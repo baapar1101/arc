@@ -83,7 +83,10 @@ class _PluginDetailSheetState extends State<PluginDetailSheet> {
     final isPurchased = widget.pluginStatus != null && widget.pluginStatus!.isNotEmpty;
     final purchasable = pluginIsPurchasable(widget.plugin);
     final included = pluginIsGloballyEnabled(widget.plugin, widget.pluginStatus);
-    final showTrial = widget.trialAllowed && !isPurchased && !widget.hasUsedTrial && purchasable;
+    final showTrial = widget.trialAllowed &&
+        !marketplaceJsonBool(widget.pluginStatus?['is_active']) &&
+        !widget.hasUsedTrial &&
+        purchasable;
 
     final mq = MediaQuery.of(context);
     final maxH = mq.size.height * 0.92;

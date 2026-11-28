@@ -1,5 +1,8 @@
 {
   "@@locale": "en",
+  "quickSalesPluginLocked": "Activate the Quick Sales plugin for this business to use it.",
+  "quickSalesViewInMarketplace": "View in the plugin marketplace",
+  "quickSalesLicenseStatusError": "Quick Sales access could not be checked. Try again.",
   "appTitle": "Hesabix",
   "login": "Login",
   "username": "Username",

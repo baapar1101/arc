@@ -44,8 +44,10 @@ class PluginCatalogCard extends StatelessWidget {
         : null;
     final highlights = pluginDescriptionHighlights(description);
     final isPurchased = pluginStatus != null && pluginStatus!.isNotEmpty;
-    final showTrialChip = trialAllowed && !isPurchased && !hasUsedTrial(pluginStatus);
-    final actionLabel = purchasable
+    final showTrialChip = trialAllowed &&
+        !marketplaceJsonBool(pluginStatus?['is_active']) &&
+        !hasUsedTrial(pluginStatus);
+    final actionLabel = purchasable && plans.isNotEmpty
         ? t.pluginMarketplaceViewAndBuy
         : t.pluginMarketplaceViewDetails;
 

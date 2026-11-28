@@ -131,6 +131,7 @@ class _DigipayPaymentDialogState extends State<DigipayPaymentDialog> {
           cellNumber: _mobileCtl.text.trim(),
           trackingCode: _trackingCtl.text.trim(),
           channel: 'qr',
+          source: 'quick_sales',
         );
         if (!mounted) return;
         Navigator.pop(context, _toPayment(purchase));
