@@ -8,6 +8,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/number_normalizer.dart';
 import '../../utils/snackbar_helper.dart';
 import '../date_input_field.dart';
+import 'product_variant_edit_dialog.dart';
 
 class ProductVariantInventorySection extends StatefulWidget {
   final int businessId;
@@ -129,6 +130,31 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
         );
       }
     });
+  }
+
+  Future<void> _editVariant(
+    Map<String, dynamic> row,
+    int variantId,
+    int version,
+  ) async {
+    final businessId = widget.businessId;
+    final productId = widget.productId;
+    if (productId == null) return;
+    await _changeVariant(() => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ProductVariantEditDialog(
+        variant: row,
+        onSave: (fields) async {
+          await _svc.updateVariant(
+            businessId: businessId,
+            productId: productId,
+            variantId: variantId,
+            payload: {...fields, 'row_version': version},
+          );
+        },
+      ),
+    ));
   }
 
   void _toggleDimension(int attributeId, bool enabled) {
@@ -315,6 +341,7 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
             final active = row['is_active'] != false;
             final variantId = _asInt(row['id']);
             final rowVersion = _asInt(row['row_version']);
+            final canChange = !_variantActionsLocked && variantId != null && rowVersion != null;
             return ListTile(
               dense: true,
               title: Text(row['display_title']?.toString() ?? row['combination_key']?.toString() ?? ''),
@@ -323,11 +350,19 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
                 if ((row['code'] ?? '').toString().isNotEmpty) '${t.productVariantCode}: ${row['code']}',
                 if ((row['barcode'] ?? '').toString().isNotEmpty) '${t.productVariantBarcode}: ${row['barcode']}',
               ].join(' · ')),
-              trailing: TextButton(
-                onPressed: _variantActionsLocked || variantId == null || rowVersion == null
-                    ? null
-                    : () => _setVariantActive(variantId, rowVersion, !active),
-                child: Text(active ? t.productVariantDeactivate : t.activate),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: t.edit,
+                    onPressed: canChange ? () => _editVariant(row, variantId, rowVersion) : null,
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                  TextButton(
+                    onPressed: canChange ? () => _setVariantActive(variantId, rowVersion, !active) : null,
+                    child: Text(active ? t.productVariantDeactivate : t.activate),
+                  ),
+                ],
               ),
             );
           }),
