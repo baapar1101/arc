@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/business_panel_ui_store.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/services/marketplace_service.dart';
+import 'package:hesabix_ui/widgets/marketplace/plugin_detail_sheet.dart';
 import 'package:hesabix_ui/widgets/marketplace/quick_sales_plugin_gate.dart';
 
 class _Marketplace extends MarketplaceService {
@@ -16,6 +17,69 @@ class _Marketplace extends MarketplaceService {
 }
 
 void main() {
+  for (final (state, isActive, canBuy) in [
+    ('expired', false, true),
+    ('active', true, true),
+    ('without purchase permission', false, false),
+  ]) {
+    testWidgets('Quick Sales market handles its previous plan when $state', (
+      tester,
+    ) async {
+      int? selectedPlanId;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: PluginDetailSheet(
+              plugin: {
+                'code': quickSalesPluginCode,
+                'name': 'Quick Sales',
+                'purchasable': true,
+                'plans': <Map<String, dynamic>>[
+                  {'id': 42, 'period': 'monthly', 'price': 500},
+                ],
+              },
+              pluginStatus: {
+                'plan_id': 42,
+                'is_active': isActive,
+                'is_expired': !isActive,
+                'is_trial': false,
+                'trial_started_at': '2026-11-01',
+              },
+              walletCurrency: 'IRR',
+              canBuy: canBuy,
+              trialAllowed: true,
+              trialDays: 14,
+              hasUsedTrial: true,
+              onStartTrial: () async {},
+              onPurchasePlan: (plan) => selectedPlanId = plan['id'] as int,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate((widget) => widget is OutlinedButton),
+        findsNothing,
+      );
+      final purchase = find.byWidgetPredicate(
+        (widget) => widget is FilledButton,
+      );
+      final canSelect = !isActive && canBuy;
+      expect(
+        tester.widget<FilledButton>(purchase).onPressed != null,
+        canSelect,
+      );
+      if (canSelect) {
+        await tester.ensureVisible(purchase);
+        await tester.tap(purchase);
+        expect(selectedPlanId, 42);
+      }
+    });
+  }
+
   for (final entry in [
     '/business/7/tab0/quick-sales',
     '/mobile-launcher/7/quick-sales',

@@ -6,6 +6,7 @@ import 'plugin_icon_avatar.dart';
 import 'plugin_marketplace_utils.dart';
 import 'plugin_pricing_selector.dart';
 import 'plugin_status_badge.dart';
+import 'quick_sales_plugin_gate.dart' show quickSalesPluginCode;
 
 class PluginDetailSheet extends StatefulWidget {
   final Map<String, dynamic> plugin;
@@ -182,6 +183,7 @@ class _PluginDetailSheetState extends State<PluginDetailSheet> {
                         walletCurrency: widget.walletCurrency,
                         pluginStatus: widget.pluginStatus,
                         canBuy: widget.canBuy,
+                        allowInactivePlanRenewal: code == quickSalesPluginCode,
                         onSelectPlan: widget.onPurchasePlan,
                       ),
                     ],

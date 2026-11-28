@@ -10,6 +10,7 @@ class PluginPricingSelector extends StatelessWidget {
   final String walletCurrency;
   final Map<String, dynamic>? pluginStatus;
   final bool canBuy;
+  final bool allowInactivePlanRenewal;
   final PluginPlanSelected? onSelectPlan;
 
   const PluginPricingSelector({
@@ -18,6 +19,7 @@ class PluginPricingSelector extends StatelessWidget {
     required this.walletCurrency,
     required this.pluginStatus,
     required this.canBuy,
+    this.allowInactivePlanRenewal = false,
     this.onSelectPlan,
   });
 
@@ -29,10 +31,13 @@ class PluginPricingSelector extends StatelessWidget {
     final savings = yearlySavingsPercent(plans);
     // Trial stores a placeholder plan_id (often monthly); do not treat it as purchased.
     final isTrial = pluginStatus?['is_trial'] == true;
-    final isPurchased =
-        pluginStatus != null && pluginStatus!.isNotEmpty && !isTrial;
+    final hasCurrentPlan = pluginStatus != null &&
+        pluginStatus!.isNotEmpty &&
+        !isTrial &&
+        (!allowInactivePlanRenewal ||
+            marketplaceJsonBool(pluginStatus?['is_active']));
     final currentPlanId =
-        isPurchased ? (pluginStatus?['plan_id'] as num?)?.toInt() : null;
+        hasCurrentPlan ? (pluginStatus?['plan_id'] as num?)?.toInt() : null;
 
     // ترتیب نمایش: ماهانه، سالانه، مادام‌العمر
     final ordered = [...plans]..sort((a, b) {
@@ -52,7 +57,7 @@ class PluginPricingSelector extends StatelessWidget {
           final period = pl['period']?.toString();
           final price = (pl['price'] ?? 0).toDouble();
           final symbol = currencySymbolFromPlan(pl, walletCurrency);
-          final isCurrent = isPurchased && currentPlanId == planId;
+          final isCurrent = hasCurrentPlan && currentPlanId == planId;
           final isYearly = period == 'yearly';
           final isPopular = isYearly && savings != null && savings > 0;
           final equiv = equivalentMonthlyPrice(pl, symbol);
