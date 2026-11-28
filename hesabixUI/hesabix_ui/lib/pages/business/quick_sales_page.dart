@@ -44,6 +44,7 @@ import '../../widgets/quick_sales/quick_sales_parked_sales_bar.dart';
 import '../../widgets/quick_sales/quick_sales_payment_dock.dart';
 import '../../widgets/quick_sales/quick_sales_product_chip_strip.dart';
 import '../../widgets/quick_sales/quick_sales_stock_shortage_dialog.dart';
+import '../../widgets/quick_sales/quick_sales_stock_count_dialog.dart';
 import '../../widgets/quick_sales/quick_sales_change_resolution_dialog.dart';
 import '../../widgets/quick_sales/quick_sales_variant_picker.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
@@ -421,13 +422,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         for (final job in failed) {
           final requestId = job['request_id']?.toString();
           if (requestId != null && requestId.isNotEmpty) {
-            final saleId = _markQueuedSaleFailed(requestId, notify: false);
-            final details = job['error_details'];
-            final shortages = details is Map ? details['shortages'] : null;
-            if (job['error_code'] == 'INSUFFICIENT_STOCK' &&
-                saleId != null &&
-                shortages is List &&
-                shortages.isNotEmpty) {
+            final shortages = quickSalesStockShortages(job['error_code'], job['error_details']);
+            final saleId = _markQueuedSaleFailed(
+              requestId, notify: false, keepRequestId: shortages.isNotEmpty,
+            );
+            if (saleId != null && shortages.isNotEmpty) {
               await _handleQueuedStockShortage(
                 saleId: saleId,
                 job: job,
@@ -1233,11 +1232,16 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     unawaited(_persistParkedSalesNow());
   }
 
-  String? _markQueuedSaleFailed(String requestId, {bool notify = true}) {
+  String? _markQueuedSaleFailed(
+    String requestId, {
+    bool notify = true,
+    bool keepRequestId = false,
+  }) {
     _pendingQuickSaleRequestIds.remove(requestId);
     if (!mounted) return null;
     final index = _sales.indexWhere((sale) => sale.id == requestId);
     if (index < 0) return null;
+    if (keepRequestId) return requestId;
     final oldSale = _sales[index];
     final renewedSaleId = QuickSalesParkedSale.newId();
     final renewedSale = QuickSalesParkedSale.fromJson({
@@ -3031,15 +3035,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (raw is! Map) return const [];
     final data = Map<String, dynamic>.from(raw);
     final errorBody = data['error'];
-    if (errorBody is! Map || errorBody['code'] != 'INSUFFICIENT_STOCK') {
-      return const [];
-    }
-    final details = errorBody['details'];
-    if (details is! Map || details['shortages'] is! List) return const [];
-    return (details['shortages'] as List)
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    if (errorBody is! Map) return const [];
+    return quickSalesStockShortages(errorBody['code'], errorBody['details']);
   }
 
   Future<_StockShortageAction?> _showStockShortageDialog(
@@ -3149,54 +3146,24 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   Future<String?> _correctShortagesBeforeSale(
     List<Map<String, dynamic>> shortages,
+    String failedRequestId,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final lines = await showDialog<List<Map<String, dynamic>>>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        scrollable: true,
-        title: const Text('اصلاح موجودی'),
-        content: const Text(
-          'این گزینه «کالای درآمدشده» را با همان تاریخ فاکتور ثبت می‌کند. فقط وقتی ادامه دهید که کالا واقعاً در انبار موجود است و خرید، انتقال یا موجودی اول دوره‌ای از قلم نیفتاده باشد.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('انصراف'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('تأیید موجودی فیزیکی'),
-          ),
-        ],
-      ),
+      builder: (_) => QuickSalesStockCountDialog(shortages: shortages),
     );
-    if (confirmed != true) return null;
+    if (lines == null || !mounted) return null;
     final documentDate = _documentDate.toIso8601String().split('T').first;
-    final requestToken = quickSalesStockCorrectionToken(
-      businessId: widget.businessId,
-      saleId: _activeSaleId,
-      documentDate: _documentDate,
-      shortages: shortages,
-    );
-    await _quickSalesService.createStockCorrection(
+    final result = await _quickSalesService.createStockCorrection(
       businessId: widget.businessId,
       payload: {
         'document_date': documentDate,
-        'request_token': requestToken,
+        'failed_request_id': failedRequestId,
         'confirm_unexplained_physical_surplus': true,
-        'description': 'اصلاح کسری کشف‌شده هنگام فروش سریع',
-        'lines': shortages
-            .map(
-              (s) => {
-                'product_id': s['product_id'],
-                'warehouse_id': s['warehouse_id'],
-                'quantity': s['shortage_quantity'],
-              },
-            )
-            .toList(),
+        'lines': lines,
       },
     );
-    return requestToken;
+    return result['request_token']?.toString();
   }
 
   Future<void> _saveInvoice({
@@ -3500,7 +3467,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               : 'ثبت قبلی این فروش ناموفق بود: $errorMessage',
           isError: true,
         );
-        _markCurrentSaleRequestForRetry();
+        if (appliedStockCorrectionToken == null) _markCurrentSaleRequestForRetry();
         return;
       }
       if (jobStatus != 'completed') {
@@ -3575,6 +3542,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             try {
               retryCorrectionToken = await _correctShortagesBeforeSale(
                 shortages,
+                quickSaleRequestId,
               );
             } catch (correctionError) {
               if (!mounted) return;
@@ -3668,20 +3636,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     required Map<String, dynamic> job,
     required bool shouldPrint,
   }) async {
-    final shortagesValue = job['error_details'] is Map
-        ? (job['error_details'] as Map)['shortages']
-        : null;
-    final shortages = shortagesValue is List
-        ? shortagesValue
-              .whereType<Map>()
-              .map((item) => Map<String, dynamic>.from(item))
-              .toList()
-        : const <Map<String, dynamic>>[];
+    final shortages = quickSalesStockShortages(job['error_code'], job['error_details']);
     if (shortages.isEmpty || !mounted) return;
 
-    // Keep the next sale intact while bringing the failed basket back for its
-    // correction/override workflow. The failed request already has a new ID,
-    // so any retry gets a fresh idempotency key.
+    // Keep the next sale intact while bringing back the original failed basket.
     _selectParkedSale(saleId);
     if (_activeSaleId != saleId) {
       setState(() => _deferredStockShortages.remove(saleId));
@@ -3705,20 +3663,22 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (!mounted || action == null || action == _StockShortageAction.cancel) {
       return;
     }
-    setState(() => _deferredStockShortages.remove(saleId));
     if (action == _StockShortageAction.park) {
+      setState(() => _deferredStockShortages.remove(saleId));
       _startNewSale();
       return;
     }
     if (action == _StockShortageAction.override) {
       final override = await _askStockOverrideReason();
       if (!mounted || override == null) return;
+      setState(() => _deferredStockShortages.remove(saleId));
+      _markCurrentSaleRequestForRetry();
       await _saveInvoice(print: shouldPrint, stockOverride: override);
       return;
     }
 
     try {
-      final correctionToken = await _correctShortagesBeforeSale(shortages);
+      final correctionToken = await _correctShortagesBeforeSale(shortages, saleId);
       if (!mounted || correctionToken == null) return;
       await _saveInvoice(
         print: shouldPrint,
@@ -3802,15 +3762,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       if (status == 'failed') {
         final errorCode = job['error_code']?.toString();
-        final failedSaleId = _markQueuedSaleFailed(requestId, notify: false);
-        final errorDetails = job['error_details'];
-        final shortageList = errorDetails is Map
-            ? errorDetails['shortages']
-            : null;
-        if (errorCode == 'INSUFFICIENT_STOCK' &&
-            failedSaleId != null &&
-            shortageList is List &&
-            shortageList.isNotEmpty) {
+        final shortages = quickSalesStockShortages(errorCode, job['error_details']);
+        final failedSaleId = _markQueuedSaleFailed(
+          requestId, notify: false, keepRequestId: shortages.isNotEmpty,
+        );
+        if (failedSaleId != null && shortages.isNotEmpty) {
           await _handleQueuedStockShortage(
             saleId: failedSaleId,
             job: job,
@@ -3818,7 +3774,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           );
           return;
         }
-        final message = errorCode == 'INSUFFICIENT_STOCK'
+        final message = quickSalesStockShortageCodes.contains(errorCode)
             ? 'فروش ثبت نشد؛ موجودی کافی نیست. لطفاً موجودی کالاها را بررسی کنید.'
             : (job['error_message']?.toString().trim().isNotEmpty == true
                   ? job['error_message'].toString()

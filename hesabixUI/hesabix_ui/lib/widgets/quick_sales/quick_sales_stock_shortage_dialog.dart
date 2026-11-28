@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/quick_sales_stock_correction.dart';
+
 /// Scrollable on phones, including when a sale contains many shortage lines.
 class QuickSalesStockShortageDialog extends StatelessWidget {
   final List<Map<String, dynamic>> shortages;
@@ -54,7 +56,7 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                title: Text('${item['product_name'] ?? 'کالا'}'),
+                title: Text(quickSalesShortageLabel(item)),
                 subtitle: Text(
                   '${item['warehouse_name'] ?? 'انبار'} — موجودی: ${item['available_quantity'] ?? 0}، موردنیاز: ${item['requested_quantity'] ?? 0}، کسری: ${item['shortage_quantity'] ?? '—'}',
                 ),

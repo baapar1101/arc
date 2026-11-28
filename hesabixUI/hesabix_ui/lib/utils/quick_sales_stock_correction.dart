@@ -1,37 +1,26 @@
-String _canonicalStockQuantity(Object? value) {
-  final number = value is num ? value : num.tryParse(value?.toString() ?? '');
-  if (number == null) return value?.toString().trim() ?? '';
-  if (number == number.truncateToDouble()) return number.toInt().toString();
-  return number
-      .toStringAsFixed(6)
-      .replaceFirst(RegExp(r'0+$'), '')
-      .replaceFirst(RegExp(r'\.$'), '');
+const quickSalesStockShortageCodes = {
+  'INSUFFICIENT_STOCK',
+  'VARIANT_INSUFFICIENT_STOCK',
+};
+
+List<Map<String, dynamic>> quickSalesStockShortages(
+  Object? code,
+  Object? details,
+) {
+  if (!quickSalesStockShortageCodes.contains(code) || details is! Map) {
+    return const [];
+  }
+  final rows = details['shortages'];
+  return rows is List
+      ? rows
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList()
+      : const [];
 }
 
-/// شناسه‌ای پایدار برای اینکه تکرار درخواست اصلاح یک فروش، سند تازه نسازد.
-String quickSalesStockCorrectionToken({
-  required int businessId,
-  required String saleId,
-  required DateTime documentDate,
-  required List<Map<String, dynamic>> shortages,
-}) {
-  final rows =
-      shortages
-          .map(
-            (row) =>
-                '${row['product_id']}:${row['warehouse_id']}:'
-                '${_canonicalStockQuantity(row['shortage_quantity'])}',
-          )
-          .toList()
-        ..sort();
-  final date = documentDate.toIso8601String().split('T').first;
-  final input = '$businessId|$saleId|$date|${rows.join(';')}';
-
-  var hash = 0x811c9dc5;
-  for (final byte in input.codeUnits) {
-    hash ^= byte;
-    hash = (hash * 0x01000193) & 0xffffffff;
-  }
-  final digest = hash.toRadixString(16).padLeft(8, '0');
-  return 'qs-stock-$businessId-$saleId-$digest';
+String quickSalesShortageLabel(Map<String, dynamic> item) {
+  final product = item['product_name'] ?? 'کالا';
+  final variant = item['variant_title'] ?? item['variant_id'];
+  return variant == null ? '$product' : '$product — $variant';
 }

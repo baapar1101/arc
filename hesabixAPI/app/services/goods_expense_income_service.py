@@ -524,6 +524,7 @@ def create_document(
 	user_can_post: bool = False,
 	user_can_change_unit_cost: bool = False,
 	commit: bool = True,
+	attach_correction_variants: bool = False,
 ) -> Dict[str, Any]:
 	biz = _get_business(db, business_id)
 	settings = get_workflow_settings(biz)
@@ -659,7 +660,9 @@ def create_document(
 		and bool(data.get("auto_post", True))
 	)
 	if should_auto_post:
-		_post_document_internal(db, business_id, user_id, doc)
+		_post_document_internal(
+			db, business_id, user_id, doc, attach_correction_variants=attach_correction_variants,
+		)
 	elif (
 		settings["workflow_mode"] == WORKFLOW_SIMPLE
 		and effect_account is not None
@@ -840,6 +843,8 @@ def _create_warehouse_and_post(
 	business_id: int,
 	user_id: int,
 	doc: GoodsExpenseIncomeDocument,
+	*,
+	attach_correction_variants: bool = False,
 ) -> WarehouseDocument:
 	from app.services.warehouse_service import (
 		_generate_warehouse_document_code,
@@ -1005,7 +1010,7 @@ def _create_warehouse_and_post(
 				"lot_allocations": line_extra.get("lot_allocations") or extra.get("lot_allocations"),
 			}
 			if (
-				(doc.extra_info or {}).get("source") == "stock_count"
+				((doc.extra_info or {}).get("source") == "stock_count" or attach_correction_variants)
 				and line_extra.get("variant_id") is not None
 				and not payload["lot_allocations"]
 			):
@@ -1269,6 +1274,8 @@ def _post_document_internal(
 	business_id: int,
 	user_id: int,
 	doc: GoodsExpenseIncomeDocument,
+	*,
+	attach_correction_variants: bool = False,
 ) -> None:
 	if doc.status == STATUS_POSTED:
 		return
@@ -1281,7 +1288,9 @@ def _post_document_internal(
 	if _money(doc.total_amount) <= 0:
 		raise ApiError("ZERO_AMOUNT", "مبلغ سند نامعتبر است", http_status=400)
 
-	wh = _create_warehouse_and_post(db, business_id, user_id, doc)
+	wh = _create_warehouse_and_post(
+		db, business_id, user_id, doc, attach_correction_variants=attach_correction_variants,
+	)
 	doc.warehouse_document_id = wh.id
 	db.flush()
 
@@ -1306,6 +1315,7 @@ def post_document(
 	document_id: int,
 	*,
 	commit: bool = True,
+	attach_correction_variants: bool = False,
 ) -> Dict[str, Any]:
 	doc = _load_document(db, business_id, document_id, for_update=True)
 	if doc.status not in (
@@ -1315,7 +1325,9 @@ def post_document(
 	):
 		raise ApiError("INVALID_STATUS", "وضعیت سند برای قطعی‌سازی مناسب نیست", http_status=400)
 
-	_post_document_internal(db, business_id, user_id, doc)
+	_post_document_internal(
+		db, business_id, user_id, doc, attach_correction_variants=attach_correction_variants,
+	)
 
 	if commit:
 		db.commit()

@@ -39,6 +39,10 @@ def _correction_request_fingerprint(document_date: date, lines: list[dict[str, A
                 int(line.get("product_id")),
                 int(line.get("warehouse_id")),
                 format(_decimal(line.get("quantity")).normalize(), "f"),
+                *(
+                    (int(line.get("variant_id") or 0), format(_decimal(line["physical_count"]).normalize(), "f"))
+                    if "physical_count" in line else ()
+                ),
             )
             for line in lines
         )
@@ -251,6 +255,7 @@ def create_goods_income_correction(
     user_can_change_unit_cost: bool,
     case_id: int | None = None,
     request_token: str | None = None,
+    quick_sale_job_id: int | None = None,
 ) -> dict[str, Any]:
     """کسری ناشی از موجودی فیزیکی ثبت‌نشده را با تاریخ واقعی کشف اصلاح می‌کند."""
     if not user_can_post:
@@ -299,6 +304,7 @@ def create_goods_income_correction(
             "inventory_discrepancy_case_id": case_id,
             "request_token": normalized_token,
             "request_fingerprint": fingerprint,
+            **({"quick_sale_job_id": quick_sale_job_id} if quick_sale_job_id is not None else {}),
         },
         "lines": lines,
     }
@@ -310,10 +316,14 @@ def create_goods_income_correction(
         user_can_allocate=user_can_allocate,
         user_can_post=user_can_post,
         user_can_change_unit_cost=user_can_change_unit_cost,
+        attach_correction_variants=quick_sale_job_id is not None,
         commit=False,
     )
     if result.get("status") != "posted":
-        result = post_document(db, business_id, user_id, int(result["id"]), commit=False)
+        result = post_document(
+            db, business_id, user_id, int(result["id"]), commit=False,
+            attach_correction_variants=quick_sale_job_id is not None,
+        )
     result["idempotent_replay"] = False
     return result
 
