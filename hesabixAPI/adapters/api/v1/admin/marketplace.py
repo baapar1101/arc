@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
+from app.core.plugin_license import QUICK_SALES_PLUGIN_CODE, get_marketplace_plugin_by_id
 from app.core.responses import success_response, ApiError
 from app.services.marketplace_service import (
 	create_plugin,
@@ -60,6 +61,13 @@ def update_plugin_endpoint(
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
 		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.is_superadmin():
+		plugin = get_marketplace_plugin_by_id(db, plugin_id)
+		if (
+			getattr(plugin, "code", None) == QUICK_SALES_PLUGIN_CODE
+			or str(payload.get("code") or "").strip() == QUICK_SALES_PLUGIN_CODE
+		):
+			raise ApiError("FORBIDDEN", "ویرایش افزونه فروش سریع به مدیر کل سیستم محدود است.", http_status=403)
 	
 	data = update_plugin(db, plugin_id, payload)
 	return success_response(data, request, "افزونه با موفقیت به‌روزرسانی شد")

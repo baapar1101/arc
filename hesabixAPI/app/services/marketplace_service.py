@@ -17,6 +17,7 @@ from adapters.db.models.wallet import WalletTransaction
 from adapters.db.models.currency import Currency
 from adapters.db.models.business import Business
 from app.core.plugin_license import (
+	QUICK_SALES_PLUGIN_CODE,
 	assert_plugin_purchasable,
 	column_flag,
 	get_business_plugin_row,
@@ -38,7 +39,7 @@ from app.core.responses import ApiError
 def _plugin_visibility_fields(plugin: Any) -> Dict[str, Any]:
 	return {
 		"listed_in_marketplace": column_flag(plugin, "listed_in_marketplace", default=True),
-		"enabled_for_all_businesses": column_flag(plugin, "enabled_for_all_businesses"),
+		"enabled_for_all_businesses": plugin_is_globally_enabled(plugin),
 		"purchasable": plugin_is_purchasable(plugin),
 	}
 
@@ -137,6 +138,8 @@ def purchase_plugin(
 	business_id: int,
 	user_id: int,
 	payload: Dict[str, Any],
+	*,
+	user_can_buy: bool = False,
 ) -> Dict[str, Any]:
 	"""
 	خرید افزونه برای کسب‌وکار با استفاده از transaction برای اطمینان از یکپارچگی داده‌ها
@@ -155,6 +158,8 @@ def purchase_plugin(
 		).with_for_update().first()
 		if not plugin:
 			raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد یا غیرفعال است", http_status=404)
+		if plugin.code == QUICK_SALES_PLUGIN_CODE and not user_can_buy:
+			raise ApiError("FORBIDDEN", "مجوز خرید افزونه را ندارید.", http_status=403)
 		assert_plugin_purchasable(plugin)
 		
 		plan = db.query(MarketplacePluginPlan).filter(
@@ -288,7 +293,8 @@ def purchase_plugin(
 			existing.starts_at = starts_at
 			existing.ends_at = ends_at
 			existing.is_trial = False  # تبدیل trial به خرید
-			existing.trial_started_at = None
+			if plugin.code != QUICK_SALES_PLUGIN_CODE:
+				existing.trial_started_at = None
 		else:
 			db.add(
 				BusinessPlugin(
@@ -733,6 +739,8 @@ def start_trial_plugin(
 	business_id: int,
 	plugin_id: int,
 	user_id: int,
+	*,
+	user_can_buy: bool = False,
 ) -> Dict[str, Any]:
 	"""
 	شروع دوره trial برای یک افزونه
@@ -742,9 +750,11 @@ def start_trial_plugin(
 	plugin = db.query(MarketplacePlugin).filter(
 		MarketplacePlugin.id == plugin_id,
 		MarketplacePlugin.is_active == True  # noqa: E712
-	).first()
+	).with_for_update().first()
 	if not plugin:
 		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد یا غیرفعال است", http_status=404)
+	if plugin.code == QUICK_SALES_PLUGIN_CODE and not user_can_buy:
+		raise ApiError("FORBIDDEN", "مجوز فعال‌سازی دوره آزمایشی را ندارید.", http_status=403)
 	assert_plugin_purchasable(plugin)
 
 	# بررسی اینکه آیا trial مجاز است
@@ -773,15 +783,16 @@ def start_trial_plugin(
 		.order_by(MarketplacePluginPlan.price.asc())
 		.first()
 	)
-	if not plan:
+	if not plan and plugin.code != QUICK_SALES_PLUGIN_CODE:
 		raise ApiError("NO_PLAN_AVAILABLE", "هیچ پلن فعالی برای این افزونه وجود ندارد", http_status=400)
+	plan_id = plan.id if plan is not None else None
 	
 	# محاسبه تاریخ شروع و پایان trial
 	starts_at = datetime.utcnow()
 	ends_at = starts_at + timedelta(days=plugin.trial_days)
 	
 	if existing is not None:
-		existing.plan_id = plan.id
+		existing.plan_id = plan_id
 		existing.status = "active"
 		existing.starts_at = starts_at
 		existing.ends_at = ends_at
@@ -793,7 +804,7 @@ def start_trial_plugin(
 		trial_license = BusinessPlugin(
 			business_id=int(business_id),
 			plugin_id=plugin.id,
-			plan_id=plan.id,
+			plan_id=plan_id,
 			status="active",
 			starts_at=starts_at,
 			ends_at=ends_at,
@@ -810,7 +821,7 @@ def start_trial_plugin(
 		"plugin_id": plugin.id,
 		"plugin_code": plugin.code,
 		"plugin_name": plugin.name,
-		"plan_id": plan.id,
+		"plan_id": plan_id,
 		"status": "active",
 		"is_trial": True,
 		"is_active": True,
@@ -854,7 +865,7 @@ def get_business_plugin_status(db: Session, business_id: int, plugin_id: int) ->
 				license.status = "expired"
 				db.commit()
 
-	is_active = license.status == "active" and not is_expired
+	is_active = column_flag(plugin, "is_active") and license.status == "active" and not is_expired
 	
 	# محاسبه روزهای باقی‌مانده trial
 	trial_remaining_days = None
@@ -930,7 +941,7 @@ def list_business_plugins(db: Session, business_id: int) -> List[Dict[str, Any]]
 								db.rollback()
 								# ادامه می‌دهیم حتی اگر commit fail شود
 
-				is_active = license.status == "active" and not is_expired
+				is_active = column_flag(plugin, "is_active") and license.status == "active" and not is_expired
 				
 				# محاسبه روزهای باقی‌مانده trial
 				trial_remaining_days = None

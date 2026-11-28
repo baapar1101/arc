@@ -16,6 +16,7 @@ from adapters.db.models.marketplace import BusinessPlugin, MarketplacePlugin, Ma
 from app.core.responses import ApiError
 
 SOURCE_SYSTEM_DEFAULT = "system_default"
+QUICK_SALES_PLUGIN_CODE = "quick_sales"
 
 
 def coerce_bool(value: Any, *, default: bool = False) -> bool:
@@ -150,7 +151,11 @@ def ensure_plugin_config_row(
 
 
 def plugin_is_globally_enabled(plugin: Any) -> bool:
-	return column_flag(plugin, "is_active") and column_flag(plugin, "enabled_for_all_businesses")
+	return (
+		getattr(plugin, "code", None) != QUICK_SALES_PLUGIN_CODE
+		and column_flag(plugin, "is_active")
+		and column_flag(plugin, "enabled_for_all_businesses")
+	)
 
 
 def license_status_is_system_default(status: Any) -> bool:
@@ -166,7 +171,7 @@ def plugin_is_listed(plugin: Any) -> bool:
 def plugin_is_purchasable(plugin: Any) -> bool:
 	if not plugin_is_listed(plugin):
 		return False
-	if column_flag(plugin, "enabled_for_all_businesses"):
+	if plugin_is_globally_enabled(plugin):
 		return False
 	return True
 
@@ -175,7 +180,7 @@ def assert_plugin_purchasable(plugin: Any) -> None:
 	"""خرید/trial فقط برای افزونه‌های لیست‌شدهٔ غیرسراسری مجاز است."""
 	if plugin is None or not column_flag(plugin, "is_active"):
 		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد یا غیرفعال است", http_status=404)
-	if column_flag(plugin, "enabled_for_all_businesses"):
+	if plugin_is_globally_enabled(plugin):
 		raise ApiError(
 			"PLUGIN_NOT_FOR_SALE",
 			"این افزونه به‌صورت پیش‌فرض برای همه کسب‌وکارها فعال است و نیازی به خرید ندارد.",
@@ -203,7 +208,7 @@ def get_plugin_access_reason(db: Session, business_id: int, plugin_code: str) ->
 		return PLUGIN_ACCESS_PLUGIN_NOT_FOUND
 	if not column_flag(plugin, "is_active"):
 		return PLUGIN_ACCESS_PLUGIN_DISABLED
-	if column_flag(plugin, "enabled_for_all_businesses"):
+	if plugin_is_globally_enabled(plugin):
 		return PLUGIN_ACCESS_ACTIVE
 	row = get_business_plugin_row(db, business_id, int(plugin.id))
 	if row is None or license_status_is_system_default(getattr(row, "status", None)):
