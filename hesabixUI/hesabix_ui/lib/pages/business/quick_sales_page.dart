@@ -12,6 +12,7 @@ import '../../services/invoice_service.dart';
 import '../../services/pdf_output_service.dart';
 import '../../services/payment_gateway_service.dart';
 import '../../services/product_service.dart';
+import '../../services/product_variant_service.dart';
 import '../../services/warehouse_service.dart';
 import '../../services/price_list_service.dart';
 import '../../services/category_service.dart';
@@ -29,6 +30,7 @@ import '../../utils/invoice_global_discount_calculator.dart';
 import '../../utils/quick_sales_customer_balance.dart';
 import '../../utils/quick_sales_pinned_products.dart';
 import '../../utils/quick_sales_stock_correction.dart';
+import '../../utils/quick_sales_variants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/business_api_service.dart';
 import '../../services/currency_service.dart';
@@ -43,6 +45,7 @@ import '../../widgets/quick_sales/quick_sales_payment_dock.dart';
 import '../../widgets/quick_sales/quick_sales_product_chip_strip.dart';
 import '../../widgets/quick_sales/quick_sales_stock_shortage_dialog.dart';
 import '../../widgets/quick_sales/quick_sales_change_resolution_dialog.dart';
+import '../../widgets/quick_sales/quick_sales_variant_picker.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
 import '../../utils/currency_display_utils.dart';
 import '../../widgets/permission/access_denied_page.dart';
@@ -160,6 +163,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   /// نمایشگرهای خیلی باریک (مثلاً آیفون ۶ ~۳۷۵pt، SE قدیمی ~۳۲۰pt)
   static const double _compactBreakpoint = 400.0;
   final QuickSalesService _quickSalesService = QuickSalesService();
+  final ProductVariantService _productVariantService = ProductVariantService();
   final InvoiceService _invoiceService = InvoiceService();
   final PaymentGatewayService _paymentGatewayService = PaymentGatewayService(
     ApiClient(),
@@ -189,6 +193,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   // موجودی محصولات (productId -> stock)
   Map<int, num> _productStocks = {};
+  final _variantStocks = <(int, int), Map<int, num>>{};
+  final _loadingVariantStocks = <(int, int)>{};
   final Set<int> _loadingStockProductIds = <int>{};
   final Set<int> _pendingStockProductIds = <int>{};
   bool _loadingStocksBulk = false;
@@ -286,7 +292,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   /// جلوگیری از دوبار اجرا شدن انتخاب با دابل‌کلیک روی همان ردیف اورلی پیشنهادها.
   DateTime? _lastOverlaySuggestionTapAt;
-  int? _lastOverlaySuggestionTapProductId;
+  String? _lastOverlaySuggestionTapKey;
 
   late final TabController _mobileTabController;
   int _mobileTabIndex = 0;
@@ -1072,6 +1078,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     _shareViaNativeShare = sale.shareViaNativeShare;
     _shareExpiryHours = sale.shareExpiryHours;
     _productStocks.clear();
+    _variantStocks.clear();
     _pendingStockProductIds.clear();
     _loadingStockProductIds.clear();
     _syncShareChannelDefaults();
@@ -1103,6 +1110,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     _globalDiscountValueController.clear();
     _autoCreatePaymentDocument = _settingsAutoCreatePaymentDocument;
     _productStocks.clear();
+    _variantStocks.clear();
     _pendingStockProductIds.clear();
     _loadingStockProductIds.clear();
     if (_settings != null) {
@@ -2066,6 +2074,25 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
     setState(() => _barcodeSearching = true);
     try {
+      final exact = await _lookupQuickSaleToken(code);
+      if (!mounted) return;
+      if (exact.isNotEmpty) {
+        final selected = exact.length == 1
+            ? exact.single
+            : showMultipleResultsDialog
+            ? await showDialog<Map<String, dynamic>>(
+                context: context,
+                builder: (_) => QuickSalesVariantPicker(
+                  title: 'چند نتیجه برای «${code.trim()}»',
+                  matches: exact,
+                ),
+              )
+            : null;
+        if (selected != null && mounted) {
+          await _selectBarcodeSuggestion(selected);
+        }
+        return;
+      }
       try {
         // جستجو در کالاهای یونیک
         final instanceData = await _warehouseService.searchInstanceByCode(
@@ -2440,6 +2467,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       // کش موجودی وابسته به انبار است
       _productStocks.clear();
+      _variantStocks.clear();
       _pendingStockProductIds.clear();
       _loadingStockProductIds.clear();
     });
@@ -2526,12 +2554,53 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     int? instanceWarehouseId,
     bool skipHydrate = false,
     bool instanceExpired = false,
+    Map<String, dynamic>? selectedVariant,
   }) async {
     if (!skipHydrate) {
       await _hydrateProductCodeIfNeeded(product);
     }
     final productId = _productIntId(product);
-    if (productId == null) return;
+    if (productId == null || !mounted) return;
+    if (instanceId == null && selectedVariant == null) {
+      if (!product.containsKey('variant_mode')) {
+        product = await _productService.getProduct(
+          businessId: widget.businessId,
+          productId: productId,
+        );
+      }
+      if (!mounted) return;
+      if (product['variant_mode'] == 'inventory') {
+        final variants = await _productVariantService.listVariants(
+          businessId: widget.businessId,
+          productId: productId,
+        );
+        if (!mounted) return;
+        final choices = [
+          for (final variant in variants)
+            if (variant['is_active'] == true)
+              {
+                'variant_id': variant['id'],
+                'variant_title':
+                    variant['display_title'] ??
+                    variant['code'] ??
+                    '${variant['id']}',
+              },
+        ];
+        final title = AppLocalizations.of(
+          context,
+        ).productVariantSelectCombination;
+        if (choices.isEmpty) {
+          SnackBarHelper.show(context, message: title, isError: true);
+          return;
+        }
+        selectedVariant = await showDialog<Map<String, dynamic>>(
+          context: context,
+          builder: (_) => QuickSalesVariantPicker(title: title, matches: choices),
+        );
+        if (selectedVariant == null || !mounted) return;
+      }
+    }
+    final variantId = (selectedVariant?['variant_id'] as num?)?.toInt();
     if (instanceId != null &&
         instanceExpired &&
         !_canSellExpiredUnique(product)) {
@@ -2539,8 +2608,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         final t = AppLocalizations.of(context);
         SnackBarHelper.show(
           context,
-          message: t?.quickSalesExpiredInstanceBlocked ??
-              'این واحد منقضی است و فروش آن مجاز نیست',
+          message: t.quickSalesExpiredInstanceBlocked,
         );
       }
       return;
@@ -2551,10 +2619,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       final trackInventory = product['track_inventory'] == true;
 
       // بررسی اینکه آیا محصول در سبد وجود دارد (فقط برای محصولات غیر یونیک)
-      if (instanceId == null) {
+      if (instanceId == null && variantId == null) {
         final existingIndex = _cartItems.indexWhere(
           (item) =>
               item.productId == productId &&
+              quickSaleVariantId(item) == null &&
               item.extraInfo?['instance_id'] == null,
         );
 
@@ -2594,13 +2663,24 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         unitPriceSource = 'base';
       }
 
+      final extraInfo = <String, dynamic>{
+        ...?_cartExtraFromProduct(
+          product,
+          instanceId: instanceId,
+          instanceWarehouseId: instanceWarehouseId,
+          allowExpiredLotSale: instanceExpired && _canSellExpiredUnique(product),
+        ),
+        if (variantId != null) 'variant_id': variantId,
+        if (variantId != null)
+          'quick_sale_variant_title': selectedVariant?['variant_title'],
+      };
       final lineItem = InvoiceLineItem(
         productId: productId,
         productCode:
             _quickSalesDisplayProductBusinessCode(product) ??
             product['code']?.toString(),
         productName: product['name']?.toString(),
-        quantity: instanceId != null ? 1 : 1, // برای کالاهای یونیک همیشه 1
+        quantity: 1,
         unitPrice: unitPrice,
         unitPriceSource: unitPriceSource,
         discountType: 'amount',
@@ -2611,14 +2691,19 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         basePurchasePriceMainUnit: product['base_purchase_price'] != null
             ? _toNum(product['base_purchase_price'])
             : null,
-        extraInfo: _cartExtraFromProduct(
-          product,
-          instanceId: instanceId,
-          instanceWarehouseId: instanceWarehouseId,
-          allowExpiredLotSale:
-              instanceExpired && _canSellExpiredUnique(product),
-        ),
+        extraInfo: extraInfo.isEmpty ? null : extraInfo,
       );
+
+      if (!mounted) return;
+      if (variantId != null) {
+        final existingIndex = _cartItems.indexWhere(
+          (item) => quickSaleSameVariantLine(item, lineItem),
+        );
+        if (existingIndex != -1) {
+          _increaseQuantity(existingIndex);
+          return;
+        }
+      }
 
       setState(() {
         _cartItems.add(lineItem);
@@ -2629,7 +2714,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       // بارگذاری موجودی اگر لازم باشد و نمایش موجودی فعال باشد
       if (trackInventory && instanceId == null && _showInventory) {
-        _scheduleStockLoads([productId]);
+        if (variantId == null) {
+          _scheduleStockLoads([productId]);
+        } else {
+          unawaited(_loadVariantStock(lineItem));
+        }
       }
     } finally {
       if (mounted && _addingProductId == productId) {
@@ -2710,11 +2799,17 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       return;
     }
 
+    for (final item in _cartItems.where(
+      (item) => quickSaleVariantId(item) != null,
+    )) {
+      unawaited(_loadVariantStock(item));
+    }
     final trackInventoryProductIds = _cartItems
         .where(
           (item) =>
               item.trackInventory &&
               item.productId != null &&
+              quickSaleVariantId(item) == null &&
               item.extraInfo?['instance_id'] == null,
         )
         .map((item) => item.productId!)
@@ -2774,13 +2869,52 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     return _productStocks[productId];
   }
 
+  (int, int)? _variantStockKey(InvoiceLineItem item) {
+    final productId = item.productId;
+    final warehouseId = item.warehouseId ?? _defaultWarehouseId;
+    return productId == null || warehouseId == null
+        ? null
+        : (productId, warehouseId);
+  }
+
+  Future<void> _loadVariantStock(InvoiceLineItem item) async {
+    final key = _variantStockKey(item);
+    if (key == null || !_loadingVariantStocks.add(key)) return;
+    try {
+      final balances = await _productVariantService.listBalances(
+        businessId: widget.businessId,
+        productId: key.$1,
+        warehouseId: key.$2,
+      );
+      if (!mounted) return;
+      setState(() {
+        _variantStocks[key] = {
+          for (final balance in balances)
+            (balance['variant_id'] as num).toInt():
+                _toNum(balance['sellable_quantity']),
+        };
+      });
+    } catch (_) {
+      // The server still validates availability when the sale is processed.
+    } finally {
+      _loadingVariantStocks.remove(key);
+    }
+  }
+
+  num? _getCartStock(InvoiceLineItem item) {
+    final variantId = quickSaleVariantId(item);
+    if (variantId == null) return _getProductStock(item.productId);
+    final balances = _variantStocks[_variantStockKey(item)];
+    return balances == null ? null : balances[variantId] ?? 0;
+  }
+
   bool _hasInsufficientStock(InvoiceLineItem item) {
     if (!item.trackInventory ||
         item.productId == null ||
         item.extraInfo?['instance_id'] != null) {
       return false; // کالاهای یونیک یا بدون کنترل موجودی
     }
-    final stock = _getProductStock(item.productId);
+    final stock = _getCartStock(item);
     if (stock == null) return false; // موجودی هنوز لود نشده
     return stock < item.quantity;
   }
@@ -2834,6 +2968,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       setState(() {
         _cartItems.clear();
         _productStocks.clear();
+        _variantStocks.clear();
         _globalDiscountValueController.clear();
       });
       _barcodeFocus.requestFocus();
@@ -2851,7 +2986,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         item.productId != null &&
         item.extraInfo?['instance_id'] == null &&
         _showInventory) {
-      _scheduleStockLoads([item.productId!]);
+      if (quickSaleVariantId(item) == null) {
+        _scheduleStockLoads([item.productId!]);
+      } else {
+        unawaited(_loadVariantStock(item));
+      }
     }
   }
 
@@ -3248,7 +3387,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           'tax_rate': item.taxRate,
           if (item.warehouseId != null) 'warehouse_id': item.warehouseId,
           if (item.extraInfo != null) ...item.extraInfo!,
+          if (quickSaleVariantId(item) != null)
+            'allocations': quickSaleVariantAllocations(item),
         };
+        extraInfoMap.remove('quick_sale_variant_title');
 
         final lineData = <String, dynamic>{
           'product_id': item.productId,
@@ -3908,7 +4050,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       builder: (context) => InvoiceLineLotPickerDialog(
         businessId: widget.businessId,
         productId: item.productId!,
-        productName: item.productName ?? '',
+        productName: quickSaleCartLabel(item),
+        variantId: quickSaleVariantId(item),
         lineQuantity: item.quantity,
         warehouseId: item.warehouseId ?? _defaultWarehouseId,
         initialAllocations: lotAllocationsFromExtra(item.extraInfo),
@@ -3982,7 +4125,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (item.trackInventory &&
           item.productId != null &&
           item.extraInfo?['instance_id'] == null) {
-        final stock = _getProductStock(item.productId);
+        final stock = _getCartStock(item);
         if (stock != null && stock <= item.quantity) {
           SnackBarHelper.show(
             context,
@@ -4198,7 +4341,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               }
               final product = _barcodeSuggestions[index];
               final selected = index == _barcodeHighlightedIndex;
-              final name = product['name']?.toString() ?? 'نامشخص';
+              final name = quickSaleLookupLabel(product);
               final code = _quickSalesDisplayProductBusinessCode(product) ?? '';
               final gb = productPrimaryBarcodeForSearchDisplay(product);
               final subStyle = TextStyle(
@@ -4279,15 +4422,18 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     _barcodeOverlayEntry?.markNeedsBuild();
     try {
       final categoryIds = _getCategoryIdsForFilter(_selectedCategoryId);
-      final products = await _productService.searchProducts(
-        businessId: widget.businessId,
-        searchQuery: query,
-        limit: 20,
-        skip: 0,
-        searchFields: const ['code', 'barcode', 'name', 'general_barcodes'],
-        categoryIds: categoryIds.isNotEmpty ? categoryIds : null,
-      );
-      await _hydrateProductMapsBatched(products);
+      final exact = await _lookupQuickSaleToken(query);
+      final products = exact.isNotEmpty
+          ? exact
+          : await _productService.searchProducts(
+              businessId: widget.businessId,
+              searchQuery: query,
+              limit: 20,
+              skip: 0,
+              searchFields: const ['code', 'barcode', 'name', 'general_barcodes'],
+              categoryIds: categoryIds.isNotEmpty ? categoryIds : null,
+            );
+      if (exact.isEmpty) await _hydrateProductMapsBatched(products);
       if (!mounted ||
           requestGeneration != _barcodeSuggestionRequestGeneration ||
           _barcodeController.text.trim() != query) {
@@ -4296,7 +4442,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       setState(() {
         _barcodeSuggestions = products;
         _barcodeSuggestionsLoadingMore = false;
-        _barcodeSuggestionsHasMore = products.length >= 20;
+        _barcodeSuggestionsHasMore = exact.isEmpty && products.length >= 20;
         _barcodeSuggestionsSkip = products.length;
         _barcodeSuggestionsQuery = query;
         _barcodeHighlightedIndex = -1;
@@ -4419,21 +4565,55 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   void _onBarcodeOverlayRowTapped(Map<String, dynamic> product) {
     final id = _productIntId(product);
+    final tapKey = '$id/${product['variant_id']}/${product['instance_id']}';
     final now = DateTime.now();
     if (id != null &&
-        _lastOverlaySuggestionTapProductId == id &&
+        _lastOverlaySuggestionTapKey == tapKey &&
         _lastOverlaySuggestionTapAt != null &&
         now.difference(_lastOverlaySuggestionTapAt!) <
             const Duration(milliseconds: 400)) {
       return;
     }
-    _lastOverlaySuggestionTapProductId = id;
+    _lastOverlaySuggestionTapKey = tapKey;
     _lastOverlaySuggestionTapAt = now;
-    unawaited(_selectBarcodeSuggestion(product));
+    unawaited(_selectBarcodeSuggestion(product).catchError((Object error) {
+      if (!mounted) return;
+      SnackBarHelper.show(
+        context,
+        message: ErrorExtractor.forContext(error, context),
+        isError: true,
+      );
+    }));
   }
 
-  Future<void> _selectBarcodeSuggestion(Map<String, dynamic> product) async {
-    await _addToCart(product, skipHydrate: true);
+  Future<List<Map<String, dynamic>>> _lookupQuickSaleToken(String token) {
+    final normalized = number_utils.toEnglishDigits(token.trim());
+    if (normalized.isEmpty || normalized.length > 128) return Future.value([]);
+    return _quickSalesService.lookupVariantToken(
+      businessId: widget.businessId,
+      token: normalized,
+    );
+  }
+
+  Future<void> _selectBarcodeSuggestion(Map<String, dynamic> match) async {
+    var product = match;
+    if (match['_quick_sale_exact'] == true) {
+      final id = _productIntId(match);
+      if (id == null) return;
+      product = await _productService.getProduct(
+        businessId: widget.businessId,
+        productId: id,
+      );
+    }
+    if (!mounted) return;
+    await _addToCart(
+      product,
+      skipHydrate: true,
+      selectedVariant: match['variant_id'] != null ? match : null,
+      instanceId: (match['instance_id'] as num?)?.toInt(),
+      instanceWarehouseId: (match['instance_warehouse_id'] as num?)?.toInt(),
+      instanceExpired: match['instance_expired'] == true,
+    );
     await _saveRecentProduct(product);
     if (!mounted) return;
     _barcodeController.clear();
@@ -5230,7 +5410,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: Text(
-                                                  'موجودی کافی نیست! موجودی: ${_formatNumber(_getProductStock(item.productId) ?? 0)}، درخواست: ${_formatNumber(item.quantity)}',
+                                                  'موجودی کافی نیست! موجودی: ${_formatNumber(_getCartStock(item) ?? 0)}، درخواست: ${_formatNumber(item.quantity)}',
                                                   style: TextStyle(
                                                     fontSize: isCompact
                                                         ? 11
@@ -5251,7 +5431,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  item.productName ?? 'نامشخص',
+                                                  quickSaleCartLabel(item),
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.bold,
                                                     fontSize: isCompact
@@ -5298,11 +5478,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                   Builder(
                                                     builder: (context) {
                                                       final stock =
-                                                          _getProductStock(
-                                                            item.productId,
-                                                          );
+                                                          _getCartStock(item);
                                                       // اگر موجودی null است و در حال بارگذاری نیست، سعی کن بارگذاری کن
                                                       if (stock == null &&
+                                                          quickSaleVariantId(item) == null &&
                                                           !_isProductStockLoading(
                                                             item.productId,
                                                           ) &&
@@ -5621,7 +5800,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'موجودی کافی نیست! موجودی: ${_formatNumber(_getProductStock(item.productId) ?? 0)}، درخواست: ${_formatNumber(item.quantity)}',
+                                            'موجودی کافی نیست! موجودی: ${_formatNumber(_getCartStock(item) ?? 0)}، درخواست: ${_formatNumber(item.quantity)}',
                                             style: TextStyle(
                                               fontSize: isCompact ? 11 : 12,
                                               color: cs.onErrorContainer,
@@ -5640,7 +5819,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            item.productName ?? 'نامشخص',
+                                            quickSaleCartLabel(item),
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: isCompact ? 14 : 16,
@@ -5681,10 +5860,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                   null)
                                             Builder(
                                               builder: (context) {
-                                                final stock = _getProductStock(
-                                                  item.productId,
-                                                );
+                                                final stock = _getCartStock(item);
                                                 if (stock == null &&
+                                                    quickSaleVariantId(item) == null &&
                                                     !_isProductStockLoading(
                                                       item.productId,
                                                     ) &&
@@ -6949,7 +7127,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                         ),
                         if (widget.item.productName != null)
                           Text(
-                            widget.item.productName!,
+                            quickSaleCartLabel(widget.item),
                             style: TextStyle(
                               fontSize: 14,
                               color: cs.onPrimaryContainer.withOpacity(0.8),
