@@ -6,6 +6,21 @@ class QuickSalesService {
 
   QuickSalesService({ApiClient? apiClient}) : _api = apiClient ?? ApiClient();
 
+  Future<List<Map<String, dynamic>>> lookupVariantToken({
+    required int businessId,
+    required String token,
+    bool includeProducts = false,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/businesses/$businessId/quick-sales/variant-lookup',
+      query: {'token': token, if (includeProducts) 'include_products': true},
+    );
+    return [
+      for (final match in (res.data?['data'] as List? ?? const []))
+        {...Map<String, dynamic>.from(match as Map), '_quick_sale_exact': true},
+    ];
+  }
+
   /// دریافت تنظیمات فروش سریع
   Future<Map<String, dynamic>> getSettings({required int businessId}) async {
     final res = await _api.get<Map<String, dynamic>>(

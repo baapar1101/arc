@@ -15,6 +15,9 @@ from adapters.db.models.cash_register import CashRegister
 from adapters.db.models.currency import BusinessCurrency, Currency
 from adapters.db.models.fiscal_year import FiscalYear
 from adapters.db.models.person import Person, PersonType
+from adapters.db.models.product import Product
+from adapters.db.models.product_general_barcode_alias import ProductGeneralBarcodeAlias
+from adapters.db.models.product_variant import ProductVariant
 from adapters.db.models.quick_sales_payment_button import QuickSalesPaymentButton
 from adapters.db.models.quick_sales_settings import QuickSalesSetting
 from app.core.responses import ApiError
@@ -24,6 +27,7 @@ from app.services.person_service import (
     calculate_person_balances_by_currency,
     invalidate_persons_cache,
 )
+from app.services.product_general_barcode_service import split_raw_general_barcodes
 from app.services.user_ui_preferences_service import (
     MAX_QUICK_SALES_PINNED_PRODUCTS_PER_BUSINESS,
     get_quick_sales_payment_shortcuts,
@@ -33,6 +37,69 @@ from app.services.user_ui_preferences_service import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def lookup_quick_sale_variant_token(
+    db: Session, business_id: int, token: str, *, include_products: bool = False
+) -> list[dict[str, Any]]:
+    """Return exact variant and competing catalog matches, including products on submit."""
+    key = token.strip().lower()
+    if not key:
+        return []
+    variants = (
+        db.query(ProductVariant, Product)
+        .join(Product, Product.id == ProductVariant.product_id)
+        .filter(
+            Product.business_id == business_id,
+            Product.is_active.is_(True),
+            Product.variant_mode == "inventory",
+            ProductVariant.business_id == business_id,
+            ProductVariant.is_active.is_(True),
+            or_(
+                func.lower(ProductVariant.code) == key,
+                func.lower(ProductVariant.barcode) == key,
+            ),
+        )
+        .order_by(ProductVariant.id)
+        .all()
+    )
+    if not variants and not include_products:
+        return []
+
+    aliases = db.query(ProductGeneralBarcodeAlias.product_id).filter_by(
+        business_id=business_id, token_normalized=key
+    )
+    exact_product = or_(func.lower(Product.code) == key, Product.id.in_(aliases))
+    products = (
+        db.query(Product, exact_product)
+        .filter(
+            Product.business_id == business_id,
+            Product.is_active.is_(True),
+            or_(exact_product, Product.general_barcodes.icontains(key, autoescape=True)),
+        )
+        .order_by(Product.id)
+        .all()
+    )
+
+    return [
+        {
+            "id": product.id,
+            "name": product.name,
+            "code": product.code,
+            "variant_id": variant.id,
+            "variant_title": variant.display_title or variant.code or str(variant.id),
+        }
+        for variant, product in variants
+    ] + [
+        {"id": product.id, "name": product.name, "code": product.code}
+        for product, exact in products
+        if exact
+        or any(
+            barcode.lower() == key
+            for barcode in split_raw_general_barcodes(product.general_barcodes)
+        )
+    ]
+
 
 DEFAULT_SHARE_CHANNELS: List[str] = ["sms", "native"]
 VALID_SHARE_CHANNEL_CODES = frozenset({"sms", "email", "native"})
@@ -1559,8 +1626,6 @@ def set_quick_sales_pinned_products(
     user_id: int,
     product_ids: Any,
 ) -> Dict[str, Any]:
-    from adapters.db.models.product import Product
-
     ids = _normalize_pinned_product_ids_payload(product_ids)
     if ids:
         rows = (

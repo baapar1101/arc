@@ -21,7 +21,6 @@ void main() {
           input: '6260151234567',
           loadedQuery: '',
           suggestionCount: 0,
-          hasMoreSuggestions: false,
           navigatedByKeyboard: false,
         ),
         QuickSalesProductSearchSubmitAction.searchField,
@@ -29,16 +28,14 @@ void main() {
     });
 
     test(
-      'rapid scanner Enter prefers the current barcode over suggestions',
+      'rapid scanner Enter ignores the highlighted row for a previous query',
       () {
         expect(
           resolveQuickSalesProductSearchSubmitAction(
             input: '6260151234567',
-            loadedQuery: '6260151234567',
+            loadedQuery: '626015123456',
             suggestionCount: 3,
-            hasMoreSuggestions: false,
             navigatedByKeyboard: true,
-            preferDirectSearch: true,
           ),
           QuickSalesProductSearchSubmitAction.searchField,
         );
@@ -51,41 +48,35 @@ void main() {
           input: 'شیر',
           loadedQuery: 'شیر',
           suggestionCount: 4,
-          hasMoreSuggestions: false,
           navigatedByKeyboard: true,
         ),
         QuickSalesProductSearchSubmitAction.selectSuggestion,
       );
     });
 
-    test('commits the only current suggestion without keyboard navigation', () {
+    test('checks exact matches even with a single current suggestion', () {
       expect(
         resolveQuickSalesProductSearchSubmitAction(
           input: 'شیر کم چرب',
           loadedQuery: 'شیر کم چرب',
           suggestionCount: 1,
-          hasMoreSuggestions: false,
           navigatedByKeyboard: false,
         ),
-        QuickSalesProductSearchSubmitAction.selectSuggestion,
+        QuickSalesProductSearchSubmitAction.searchField,
       );
     });
 
-    test(
-      'waits for an explicit selection when several results are visible',
-      () {
-        expect(
-          resolveQuickSalesProductSearchSubmitAction(
-            input: 'شیر',
-            loadedQuery: 'شیر',
-            suggestionCount: 4,
-            hasMoreSuggestions: false,
-            navigatedByKeyboard: false,
-          ),
-          QuickSalesProductSearchSubmitAction.waitForSuggestionSelection,
-        );
-      },
-    );
+    test('checks exact matches when several suggestions are visible', () {
+      expect(
+        resolveQuickSalesProductSearchSubmitAction(
+          input: 'شیر',
+          loadedQuery: 'شیر',
+          suggestionCount: 4,
+          navigatedByKeyboard: false,
+        ),
+        QuickSalesProductSearchSubmitAction.searchField,
+      );
+    });
 
     test('does not select suggestions from stale search results', () {
       expect(
@@ -93,10 +84,21 @@ void main() {
           input: 'شیر کم چرب',
           loadedQuery: 'شیر',
           suggestionCount: 4,
-          hasMoreSuggestions: false,
           navigatedByKeyboard: true,
         ),
         QuickSalesProductSearchSubmitAction.searchField,
+      );
+    });
+
+    test('ignores Enter with an empty search field', () {
+      expect(
+        resolveQuickSalesProductSearchSubmitAction(
+          input: '   ',
+          loadedQuery: '',
+          suggestionCount: 0,
+          navigatedByKeyboard: false,
+        ),
+        QuickSalesProductSearchSubmitAction.waitForSuggestionSelection,
       );
     });
   });

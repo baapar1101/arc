@@ -5,13 +5,15 @@ import logging
 import os
 import re
 from datetime import date, datetime
-from typing import Any, Dict
+from typing import Annotated, Any, Dict
 
-from fastapi import APIRouter, Body, Depends, Request, Response
+from fastapi import APIRouter, Body, Depends, Query, Request, Response
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from adapters.db.models.person import PersonType
 from adapters.db.models.document import Document
+from adapters.db.models.person import PersonType
+from adapters.db.models.product_instance import ProductInstance
 from adapters.db.models.quick_sales_settings import QuickSalesSetting
 from adapters.db.session import get_db
 from app.core.auth_dependency import AuthContext, get_current_user
@@ -37,13 +39,14 @@ from app.services.quick_sales_service import (
     get_or_create_anonymous_customer,
     get_quick_sales_customer_balance,
     get_quick_sales_settings,
-    list_quick_sales_payment_default_shortcuts,
     list_quick_sales_payment_buttons,
+    list_quick_sales_payment_default_shortcuts,
     list_quick_sales_pinned_products,
+    lookup_quick_sale_variant_token,
     reorder_quick_sales_payment_buttons,
-    set_quick_sales_payment_default_shortcuts,
     set_quick_sales_payment_button_shortcut,
     set_quick_sales_payment_button_shortcuts,
+    set_quick_sales_payment_default_shortcuts,
     set_quick_sales_pinned_products,
     update_quick_sales_payment_button,
     update_quick_sales_settings,
@@ -53,6 +56,47 @@ logger = logging.getLogger(__name__)
 
 
 router = APIRouter(prefix="/businesses/{business_id}/quick-sales", tags=["quick-sales"])
+
+
+@router.get("/variant-lookup", summary="تطبیق دقیق کد یا بارکد در فروش سریع")
+def quick_sale_variant_lookup(
+    request: Request,
+    business_id: int,
+    token: Annotated[str, Query(min_length=1, max_length=128)],
+    _: Annotated[None, Depends(require_business_permission_dep("products", "view"))],
+    ctx: Annotated[AuthContext, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    include_products: bool = False,
+) -> dict:
+    matches = lookup_quick_sale_variant_token(
+        db, business_id, token, include_products=include_products
+    )
+    if (matches or include_products) and ctx.has_business_permission("inventory", "read"):
+        from adapters.api.v1.product_instances import _instance_search_payload
+
+        code = token.strip()
+        serials = (
+            db.query(ProductInstance)
+            .filter(
+                ProductInstance.business_id == business_id,
+                or_(ProductInstance.barcode == code, ProductInstance.serial_number == code),
+            )
+            .order_by(ProductInstance.id)
+            .all()
+        )
+        for serial in serials:
+            data = _instance_search_payload(serial)
+            matches.append(
+                {
+                    "id": data["product_id"],
+                    "name": data["product_name"],
+                    "serial": data["serial_number"],
+                    "instance_id": data["id"],
+                    "instance_warehouse_id": data["warehouse_id"],
+                    "instance_expired": data["is_expired"],
+                }
+            )
+    return success_response(matches, request)
 
 
 def _anonymous_customer_data(customer) -> dict:
