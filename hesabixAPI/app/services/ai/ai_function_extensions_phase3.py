@@ -364,8 +364,10 @@ def _club_rfm_persons(db, business_id, user_id, **kwargs):
 
 
 def _quick_sales_settings(db, business_id, user_id, **kwargs):
+    from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
     from app.services.quick_sales_service import get_quick_sales_settings
 
+    ensure_quick_sales_plugin_active(db, business_id)
     return get_quick_sales_settings(db, business_id)
 
 

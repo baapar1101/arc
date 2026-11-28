@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_can, mcp_commit, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid
+from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_can, mcp_commit, mcp_db, mcp_jsonable, mcp_require_quick_sales, mcp_run, mcp_schema, mcp_uid
 
 EMPTY = mcp_schema({})
 PERSON_SUM = EMPTY
@@ -73,6 +73,7 @@ def list_recent_sales_invoice_products_handler(args, context):
 
 
 def get_quick_sales_customer_balance_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.core.business_calendar import business_today
     from app.services.quick_sales_service import get_quick_sales_customer_balance
 
@@ -92,6 +93,7 @@ def get_quick_sales_customer_balance_handler(args, context):
 
 
 def get_quick_sales_anonymous_customer_handler(args, context):
+    mcp_require_quick_sales(context)
     from adapters.api.v1.quick_sales import _anonymous_customer_data
     from app.services.quick_sales_service import get_configured_anonymous_customer
 
@@ -103,6 +105,7 @@ def get_quick_sales_anonymous_customer_handler(args, context):
 
 
 def ensure_quick_sales_anonymous_customer_handler(args, context):
+    mcp_require_quick_sales(context)
     from adapters.api.v1.quick_sales import _anonymous_customer_data
     from app.services.quick_sales_service import get_or_create_anonymous_customer
 
@@ -112,6 +115,7 @@ def ensure_quick_sales_anonymous_customer_handler(args, context):
 
 
 def list_quick_sale_jobs_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sale_invoice_job_service import list_quick_sale_invoice_jobs, serialize_quick_sale_job
 
     jobs = mcp_run(
@@ -125,6 +129,7 @@ def list_quick_sale_jobs_handler(args, context):
 
 
 def resolve_quick_sales_stock_discrepancy_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.core.business_calendar import business_today
     from app.services.inventory_discrepancy_service import resolve_case_with_goods_income
 

@@ -38,6 +38,12 @@ def mcp_db(context: Dict[str, Any]):
     return context["db"]
 
 
+def mcp_require_quick_sales(context: dict[str, Any]) -> None:
+    from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
+
+    mcp_run(ensure_quick_sales_plugin_active, mcp_db(context), mcp_bid(context))
+
+
 def mcp_uid(context: Dict[str, Any]) -> int:
     user = context.get("user_context")
     if user is None:

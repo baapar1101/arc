@@ -169,11 +169,7 @@ def plugin_is_listed(plugin: Any) -> bool:
 
 
 def plugin_is_purchasable(plugin: Any) -> bool:
-	if not plugin_is_listed(plugin):
-		return False
-	if plugin_is_globally_enabled(plugin):
-		return False
-	return True
+	return plugin_is_listed(plugin) and not plugin_is_globally_enabled(plugin)
 
 
 def assert_plugin_purchasable(plugin: Any) -> None:

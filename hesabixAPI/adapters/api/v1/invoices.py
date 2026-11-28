@@ -28,6 +28,7 @@ from app.core.permissions import (
     user_can_confirm_expired_sale,
     has_business_permission_for_business,
 )
+from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
 from app.core.responses import success_response, format_datetime_fields
 from app.core.cache import get_cache
 from app.core.transaction_lock import acquire_transaction_lock
@@ -225,6 +226,8 @@ def create_invoice_endpoint(
     # پس از کنترل ویژگی فروش سریع، تنظیمات کسب‌وکار و مجوز کاربر در سرور ساخته می‌شود.
     extra = dict(payload.get("extra_info") or {})
     extra.pop("_stock_override", None)
+    if "quick_sale" in extra and not isinstance(extra["quick_sale"], bool):
+        raise ApiError("INVALID_QUICK_SALE_FLAG", "علامت فروش سریع باید بولی باشد.", http_status=400)
     if "woo_create_key" in payload and extra.get("quick_sale"):
         raise ApiError(
             "INVALID_WOO_CREATE_KEY", "کلید صدور ووکامرس برای فروش سریع معتبر نیست.", http_status=422
@@ -243,6 +246,7 @@ def create_invoice_endpoint(
                 "شناسه یکتای درخواست فروش سریع نامعتبر است",
                 http_status=400,
             )
+        ensure_quick_sales_plugin_active(db, business_id)
         acquire_transaction_lock(
             db,
             f"quick_sale_invoice:{business_id}:{request_id}",
@@ -773,6 +777,13 @@ def update_invoice_endpoint(
         and not has_invoice_type_permission_for_business(ctx, db, business_id, requested_type, "edit")
     ):
         raise ApiError("FORBIDDEN", f"Missing invoice type permission for {requested_type}", http_status=403)
+    incoming_extra = payload.get("extra_info")
+    if isinstance(incoming_extra, dict) and "quick_sale" in incoming_extra:
+        quick_sale = incoming_extra["quick_sale"]
+        if not isinstance(quick_sale, bool):
+            raise ApiError("INVALID_QUICK_SALE_FLAG", "علامت فروش سریع باید بولی باشد.", http_status=400)
+        if quick_sale and not (doc.extra_info or {}).get("quick_sale"):
+            ensure_quick_sales_plugin_active(db, business_id)
     try:
         can_pick = _user_can_select_fx_rate_for_business(db, ctx, business_id)
         can_change_unit = user_can_change_invoice_unit_price(ctx, db, business_id)

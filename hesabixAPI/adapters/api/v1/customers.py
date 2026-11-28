@@ -8,6 +8,7 @@ from adapters.db.session import get_db
 from app.core.responses import ApiError
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.permissions import has_business_permission_for_business
+from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
 from app.services.person_service import search_persons, count_persons, get_person_by_id
 from app.services.customer_quick_entry_service import resolve_or_create_quick_customer
 
@@ -48,6 +49,8 @@ def _require_quick_sales_permission(
             f"Missing business permission: quick_sales.{action}",
             http_status=403,
         )
+    if not people_allowed:
+        ensure_quick_sales_plugin_active(db, business_id)
 
 
 class CustomerSearchRequest(BaseModel):

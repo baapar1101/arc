@@ -423,6 +423,9 @@ def test_fiscal_create_rejects_overlap():
 def test_enqueue_quick_sale_builds_extra_info_internally():
     job = MagicMock()
     with patch(
+        "app.core.quick_sales_plugin_dependency.is_plugin_active",
+        return_value=True,
+    ), patch(
         "app.services.quick_sale_invoice_job_service.enqueue_quick_sale_invoice",
         return_value=job,
     ) as enqueue, patch(
