@@ -8,6 +8,7 @@ import '../../utils/error_extractor.dart';
 import '../../utils/number_normalizer.dart';
 import '../../utils/snackbar_helper.dart';
 import '../date_input_field.dart';
+import 'product_variant_edit_dialog.dart';
 
 class ProductVariantInventorySection extends StatefulWidget {
   final int businessId;
@@ -16,6 +17,7 @@ class ProductVariantInventorySection extends StatefulWidget {
   final List<Map<String, dynamic>> attributes;
   final ValueChanged<ProductFormData> onChanged;
   final List<Map<String, dynamic>> warehouses;
+  final ProductVariantService? service;
 
   const ProductVariantInventorySection({
     super.key,
@@ -25,6 +27,7 @@ class ProductVariantInventorySection extends StatefulWidget {
     required this.attributes,
     required this.onChanged,
     this.warehouses = const [],
+    this.service,
   });
 
   @override
@@ -32,9 +35,15 @@ class ProductVariantInventorySection extends StatefulWidget {
 }
 
 class _ProductVariantInventorySectionState extends State<ProductVariantInventorySection> {
-  final _svc = ProductVariantService();
+  late final _svc = widget.service ?? ProductVariantService();
   List<Map<String, dynamic>> _variants = [];
   bool _loading = false;
+  bool _changingVariant = false;
+  String? _loadError;
+  int _loadGeneration = 0;
+
+  bool get _variantActionsLocked =>
+      _loading || _changingVariant || _loadError != null;
 
   bool get _isBulk => (widget.formData.inventoryMode ?? 'bulk') != 'unique';
 
@@ -52,26 +61,100 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
   @override
   void didUpdateWidget(covariant ProductVariantInventorySection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.productId != widget.productId) {
-      _reloadVariants();
+    if (oldWidget.productId != widget.productId ||
+        oldWidget.businessId != widget.businessId) {
+      _reloadVariants(clearRows: true);
     }
   }
 
-  Future<void> _reloadVariants() async {
+  Future<void> _reloadVariants({bool clearRows = false}) async {
+    final generation = ++_loadGeneration;
     final productId = widget.productId;
-    if (productId == null) {
-      setState(() => _variants = []);
-      return;
-    }
-    setState(() => _loading = true);
+    setState(() {
+      if (clearRows || productId == null) _variants = [];
+      _loadError = null;
+      _loading = productId != null;
+    });
+    if (productId == null) return;
     try {
       final rows = await _svc.listVariants(businessId: widget.businessId, productId: productId);
-      if (mounted) setState(() => _variants = rows);
-    } catch (_) {
-      if (mounted) setState(() => _variants = []);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _variants = rows);
+      }
+    } catch (error) {
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _loadError = ErrorExtractor.forContext(error, context));
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _loading = false);
+      }
     }
+  }
+
+  Future<void> _changeVariant(Future<void> Function() change) async {
+    if (_variantActionsLocked) return;
+    setState(() => _changingVariant = true);
+    try {
+      await change();
+    } catch (error) {
+      if (mounted) {
+        SnackBarHelper.showError(
+          context,
+          message: ErrorExtractor.forContext(error, context),
+        );
+      }
+    } finally {
+      if (mounted) await _reloadVariants();
+      if (mounted) setState(() => _changingVariant = false);
+    }
+  }
+
+  Future<void> _setVariantActive(int variantId, int version, bool active) async {
+    final businessId = widget.businessId;
+    final productId = widget.productId;
+    if (productId == null) return;
+    await _changeVariant(() async {
+      if (active) {
+        await _svc.updateVariant(
+          businessId: businessId,
+          productId: productId,
+          variantId: variantId,
+          payload: {'is_active': true, 'row_version': version},
+        );
+      } else {
+        await _svc.deactivateVariant(
+          businessId: businessId,
+          productId: productId,
+          variantId: variantId,
+        );
+      }
+    });
+  }
+
+  Future<void> _editVariant(
+    Map<String, dynamic> row,
+    int variantId,
+    int version,
+  ) async {
+    final businessId = widget.businessId;
+    final productId = widget.productId;
+    if (productId == null) return;
+    await _changeVariant(() => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ProductVariantEditDialog(
+        variant: row,
+        onSave: (fields) async {
+          await _svc.updateVariant(
+            businessId: businessId,
+            productId: productId,
+            variantId: variantId,
+            payload: {...fields, 'row_version': version},
+          );
+        },
+      ),
+    ));
   }
 
   void _toggleDimension(int attributeId, bool enabled) {
@@ -232,50 +315,55 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
               Text(t.productVariantCombinations, style: Theme.of(context).textTheme.titleSmall),
               const Spacer(),
               TextButton.icon(
-                onPressed: _addCombination,
+                onPressed: _variantActionsLocked ? null : _addCombination,
                 icon: const Icon(Icons.add),
                 label: Text(t.productVariantAddCombination),
               ),
               if (_variants.where((v) => v['is_active'] != false).isNotEmpty)
                 FilledButton(
-                  onPressed: _openEnableWizard,
+                  onPressed: _variantActionsLocked ? null : _openEnableWizard,
                   child: Text(t.productVariantEnableInventory),
                 ),
             ],
           ),
           if (_loading) const LinearProgressIndicator(),
-          if (!_loading && _variants.isEmpty)
+          if (_loadError case final message?)
+            ListTile(
+              title: Text(message),
+              trailing: TextButton(onPressed: _reloadVariants, child: Text(t.retry)),
+            ),
+          if (!_loading && _loadError == null && _variants.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(t.productVariantNoCombinations),
             ),
           ..._variants.map((row) {
             final active = row['is_active'] != false;
+            final variantId = _asInt(row['id']);
+            final rowVersion = _asInt(row['row_version']);
+            final canChange = !_variantActionsLocked && variantId != null && rowVersion != null;
             return ListTile(
               dense: true,
               title: Text(row['display_title']?.toString() ?? row['combination_key']?.toString() ?? ''),
               subtitle: Text([
+                active ? t.productVariantActive : t.inactive,
                 if ((row['code'] ?? '').toString().isNotEmpty) '${t.productVariantCode}: ${row['code']}',
                 if ((row['barcode'] ?? '').toString().isNotEmpty) '${t.productVariantBarcode}: ${row['barcode']}',
               ].join(' · ')),
-              trailing: active
-                  ? TextButton(
-                      onPressed: () async {
-                        try {
-                          await _svc.deactivateVariant(
-                            businessId: widget.businessId,
-                            productId: widget.productId!,
-                            variantId: _asInt(row['id'])!,
-                          );
-                          await _reloadVariants();
-                        } catch (e) {
-                          if (!mounted) return;
-                          SnackBarHelper.showError(context, message: ErrorExtractor.userMessage(e));
-                        }
-                      },
-                      child: Text(t.productVariantDeactivate),
-                    )
-                  : Text(t.productVariantActive, style: Theme.of(context).textTheme.bodySmall),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: t.edit,
+                    onPressed: canChange ? () => _editVariant(row, variantId, rowVersion) : null,
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                  TextButton(
+                    onPressed: canChange ? () => _setVariantActive(variantId, rowVersion, !active) : null,
+                    child: Text(active ? t.productVariantDeactivate : t.activate),
+                  ),
+                ],
+              ),
             );
           }),
         ],
