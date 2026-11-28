@@ -36,7 +36,7 @@ class PluginCatalogCard extends StatelessWidget {
     final plans = (plugin['plans'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
     final minPrice = cheapestPlanPrice(plans);
     final symbol = plans.isNotEmpty
-        ? currencySymbolFromPlan(plans.first, walletCurrency)
+        ? currencySymbolFromPlan(plans.first, walletCurrency, t)
         : walletCurrency;
     final purchasable = pluginIsPurchasable(plugin);
     final fromPrice = purchasable && minPrice != null

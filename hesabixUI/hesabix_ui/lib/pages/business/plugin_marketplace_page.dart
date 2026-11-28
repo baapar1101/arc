@@ -399,7 +399,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     final pluginName = (plugin['name'] ?? '-') as String;
     final period = plan['period']?.toString();
     final price = (plan['price'] ?? 0).toDouble();
-    final currencySymbol = currencySymbolFromPlan(plan, _walletCurrency);
+    final currencySymbol = currencySymbolFromPlan(plan, _walletCurrency, t);
 
     final confirmed = await PluginPurchaseConfirmDialog.show(
       context,

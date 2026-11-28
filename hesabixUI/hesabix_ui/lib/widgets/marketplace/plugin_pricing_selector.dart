@@ -56,7 +56,7 @@ class PluginPricingSelector extends StatelessWidget {
           final planId = (pl['id'] as num?)?.toInt();
           final period = pl['period']?.toString();
           final price = (pl['price'] ?? 0).toDouble();
-          final symbol = currencySymbolFromPlan(pl, walletCurrency);
+          final symbol = currencySymbolFromPlan(pl, walletCurrency, t);
           final isCurrent = hasCurrentPlan && currentPlanId == planId;
           final isYearly = period == 'yearly';
           final isPopular = isYearly && savings != null && savings > 0;

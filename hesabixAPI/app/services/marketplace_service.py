@@ -34,6 +34,7 @@ from app.core.plugin_license import (
 	synthetic_global_license,
 )
 from app.core.responses import ApiError
+from app.services.system_settings_service import get_wallet_settings
 
 
 def _plugin_visibility_fields(plugin: Any) -> Dict[str, Any]:
@@ -174,6 +175,16 @@ def purchase_plugin(
 		currency = db.query(Currency).filter(Currency.id == int(plan.currency_id)).first()
 		if not currency:
 			raise ApiError("CURRENCY_NOT_FOUND", "ارز پلن نامعتبر است", http_status=400)
+		if (
+			plugin.code == QUICK_SALES_PLUGIN_CODE
+			and currency.code == "IRR"
+			and get_wallet_settings(db)["wallet_base_currency_code"] != currency.code
+		):
+			raise ApiError(
+				"WALLET_CURRENCY_MISMATCH",
+				"برای پرداخت بهای ریالی فروش سریع، ارز پایهٔ کیف پول باید ریال ایران باشد.",
+				http_status=400,
+			)
 
 		business = db.query(Business).filter(Business.id == int(business_id)).first()
 		if not business:

@@ -5,6 +5,9 @@ import 'package:hesabix_ui/core/business_panel_ui_store.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/services/marketplace_service.dart';
 import 'package:hesabix_ui/widgets/marketplace/plugin_detail_sheet.dart';
+import 'package:hesabix_ui/widgets/marketplace/plugin_marketplace_utils.dart';
+import 'package:hesabix_ui/widgets/marketplace/plugin_pricing_selector.dart';
+import 'package:hesabix_ui/widgets/marketplace/plugin_purchase_confirm_dialog.dart';
 import 'package:hesabix_ui/widgets/marketplace/quick_sales_plugin_gate.dart';
 
 class _Marketplace extends MarketplaceService {
@@ -17,6 +20,73 @@ class _Marketplace extends MarketplaceService {
 }
 
 void main() {
+  for (final (label, payable) in [
+    ('ماهانه', '2,000,000 ریال'),
+    ('سالانه', '9,900,000 ریال'),
+  ]) {
+    testWidgets('Quick Sales shows the full IRR charge for $label', (
+      tester,
+    ) async {
+      const currency = {'code': 'IRR', 'symbol': 'IRR'};
+      const plans = <Map<String, dynamic>>[
+        {'period': 'monthly', 'price': 2000000, 'currency': currency},
+        {'period': 'yearly', 'price': 9900000, 'currency': currency},
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Builder(
+                builder: (context) {
+                  final t = AppLocalizations.of(context);
+                  return PluginPricingSelector(
+                    plans: plans,
+                    walletCurrency: 'IRR',
+                    pluginStatus: null,
+                    canBuy: true,
+                    onSelectPlan: (plan) => PluginPurchaseConfirmDialog.show(
+                      context,
+                      pluginName: 'فروش سریع',
+                      periodLabel: pluginPeriodLabel(
+                        t,
+                        plan['period'] as String,
+                      ),
+                      price: (plan['price'] as num).toDouble(),
+                      currencySymbol: currencySymbolFromPlan(plan, 'IRR', t),
+                      walletBalance: 12000000,
+                      walletCurrency: 'ریال',
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text(payable), findsOneWidget);
+      expect(find.text('معادل ~825,000 ریال در ماه'), findsOneWidget);
+      final option = find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      );
+      await tester.ensureVisible(option);
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      final dialog = find.byType(PluginPurchaseConfirmDialog);
+      expect(
+        find.descendant(of: dialog, matching: find.text(payable)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.textContaining('825,000')),
+        findsNothing,
+      );
+    });
+  }
+
   for (final (state, isActive, canBuy) in [
     ('expired', false, true),
     ('active', true, true),

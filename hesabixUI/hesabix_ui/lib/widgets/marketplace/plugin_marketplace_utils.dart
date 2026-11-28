@@ -145,13 +145,18 @@ String formatPluginPrice(double price, String symbol) {
   return '${formatWithThousands(price, decimalPlaces: 0)} $symbol';
 }
 
-String currencySymbolFromPlan(Map<String, dynamic>? plan, String walletFallback) {
+String currencySymbolFromPlan(
+  Map<String, dynamic>? plan,
+  String walletFallback,
+  AppLocalizations t,
+) {
   if (plan == null) return walletFallback;
   final currency = plan['currency'] as Map<String, dynamic>?;
   if (currency != null) {
+    final code = currency['code']?.toString();
+    if (code == 'IRR') return t.documentDefaultCurrency;
     final symbol = currency['symbol']?.toString();
     if (symbol != null && symbol.isNotEmpty) return symbol;
-    final code = currency['code']?.toString();
     if (code != null && code.isNotEmpty) return code;
   }
   return walletFallback;
