@@ -116,6 +116,17 @@ def enqueue_quick_sale_invoice_endpoint(
 		raise ApiError("QUICK_SALE_REQUEST_ID_REQUIRED", "شناسه یکتای درخواست فروش سریع نامعتبر است", http_status=400)
 	job_payload["extra_info"] = extra
 
+	correction_token = job_payload.get("_quick_sale_stock_correction_token")
+	if correction_token:
+		from app.services.quick_sale_stock_correction_service import retry_corrected_quick_sale
+
+		job = retry_corrected_quick_sale(
+			db, business_id=business_id, user_id=ctx.get_user_id(),
+			token=str(correction_token), payload=job_payload,
+		)
+		response.status_code = 202 if job.status in {"queued", "processing"} else 200
+		return success_response(serialize_quick_sale_job(job), request, message="QUICK_SALE_INVOICE_QUEUED")
+
 	requested_override = job_payload.pop("stock_override", None)
 	if requested_override is not None:
 		settings_row = (
@@ -575,11 +586,11 @@ def create_stock_correction_endpoint(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-    request_token = str(payload.get("request_token") or "").strip()
-    if not request_token:
+    failed_request_id = str(payload.get("failed_request_id") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", failed_request_id):
         raise ApiError(
             "STOCK_CORRECTION_REQUEST_TOKEN_REQUIRED",
-            "شناسه درخواست اصلاح موجودی الزامی است",
+            "شناسه درخواست فروش دارای کسری الزامی است",
             http_status=400,
         )
     if payload.get("confirm_unexplained_physical_surplus") is not True:
@@ -590,19 +601,18 @@ def create_stock_correction_endpoint(
         )
     if not _can(ctx, db, business_id, "goods_expense_income", "add"):
         raise ApiError("FORBIDDEN", "مجوز ایجاد کالای درآمدشده را ندارید", http_status=403)
-    from app.services.inventory_discrepancy_service import create_goods_income_correction
+    from app.services.quick_sale_stock_correction_service import correct_failed_quick_sale
 
-    result = create_goods_income_correction(
+    result = correct_failed_quick_sale(
         db,
         business_id=business_id,
         user_id=ctx.get_user_id(),
+        failed_request_id=failed_request_id,
         document_date=_body_date(payload.get("document_date")),
-        lines=list(payload.get("lines") or []),
-        description=str(payload.get("description") or "اصلاح کسری کشف‌شده در فروش سریع"),
+        lines=payload.get("lines"),
         user_can_allocate=_can(ctx, db, business_id, "goods_expense_income", "allocate"),
         user_can_post=_can(ctx, db, business_id, "goods_expense_income", "post"),
         user_can_change_unit_cost=_can(ctx, db, business_id, "goods_expense_income", "change_unit_cost"),
-        request_token=request_token,
     )
     db.commit()
     return success_response(result, request, message="QUICK_SALES_STOCK_CORRECTED")

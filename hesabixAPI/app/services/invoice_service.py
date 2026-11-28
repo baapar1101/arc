@@ -1776,6 +1776,20 @@ def collect_stock_shortages(
                     "shortage_quantity": float(req - avail),
                 }
             )
+    variant_ids = {row["variant_id"] for row in shortages if row["variant_id"] is not None}
+    if variant_ids:
+        from adapters.db.models.product_variant import ProductVariant
+
+        titles = {
+            int(row.id): row.display_title or row.code
+            for row in db.query(ProductVariant).filter(
+                ProductVariant.business_id == business_id,
+                ProductVariant.id.in_(variant_ids),
+            )
+        }
+        for row in shortages:
+            if row["variant_id"] is not None:
+                row["variant_title"] = titles.get(row["variant_id"])
     return shortages
 
 
