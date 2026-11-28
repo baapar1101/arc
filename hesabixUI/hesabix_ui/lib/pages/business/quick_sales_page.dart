@@ -290,10 +290,6 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   bool _barcodeSuggestionNavigatedByKeyboard = false;
   int _barcodeSuggestionRequestGeneration = 0;
 
-  /// جلوگیری از دوبار اجرا شدن انتخاب با دابل‌کلیک روی همان ردیف اورلی پیشنهادها.
-  DateTime? _lastOverlaySuggestionTapAt;
-  String? _lastOverlaySuggestionTapKey;
-
   late final TabController _mobileTabController;
   int _mobileTabIndex = 0;
   final Set<int> _mobileTabsBuilt = <int>{0};
@@ -2070,24 +2066,22 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     String code, {
     bool showMultipleResultsDialog = true,
   }) async {
-    if (code.trim().isEmpty || _barcodeSearching) return;
+    if (code.trim().isEmpty) return;
 
-    setState(() => _barcodeSearching = true);
-    try {
-      final exact = await _lookupQuickSaleToken(code);
+    await _runBarcodeSearch(() async {
+      final exact = await _lookupQuickSaleToken(code, includeProducts: true);
       if (!mounted) return;
       if (exact.isNotEmpty) {
+        _clearBarcodeSuggestions();
         final selected = exact.length == 1
             ? exact.single
-            : showMultipleResultsDialog
-            ? await showDialog<Map<String, dynamic>>(
+            : await showDialog<Map<String, dynamic>>(
                 context: context,
                 builder: (_) => QuickSalesVariantPicker(
                   title: 'چند نتیجه برای «${code.trim()}»',
                   matches: exact,
                 ),
-              )
-            : null;
+              );
         if (selected != null && mounted) {
           await _selectBarcodeSuggestion(selected);
         }
@@ -2108,6 +2102,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           if (!showMultipleResultsDialog) return;
           // اگر چند نتیجه پیدا شد، دیالوگ انتخاب نمایش بده
           if (!mounted) return;
+          _clearBarcodeSuggestions();
           final selected = await showDialog<Map<String, dynamic>>(
             context: context,
             builder: (context) => _InstanceSelectionDialog(
@@ -2160,6 +2155,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         // اگر یک نتیجه یا نتیجه مستقیم برگردانده شد
         final productId = instanceData['product_id'] as int?;
         if (productId != null) {
+          _clearBarcodeSuggestions();
           // دریافت اطلاعات محصول
           final product = await _productService.getProduct(
             businessId: widget.businessId,
@@ -2224,6 +2220,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (products.length > 1) {
         if (!showMultipleResultsDialog) return;
         if (!mounted) return;
+        _clearBarcodeSuggestions();
         final selected = await showDialog<Map<String, dynamic>>(
           context: context,
           builder: (context) => _ProductSelectionDialog(
@@ -2233,15 +2230,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         );
 
         if (selected != null) {
-          await _addToCart(selected, skipHydrate: true);
-          await _saveRecentProduct(selected);
-          _barcodeController.clear();
-          // پاک کردن جستجوی ناموفق قبلی
-          if (mounted) {
-            setState(() {
-              _lastFailedSearchQuery = null;
-            });
-          }
+          await _selectBarcodeSuggestion(selected);
         } else {
           // اگر دیالوگ انتخاب بسته شد بدون انتخاب، جستجوی ناموفق را ثبت کن
           if (mounted) {
@@ -2254,16 +2243,15 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       }
 
       // اگر فقط یک نتیجه پیدا شد، مستقیماً اضافه کن
-      final product = products.first;
-      await _addToCart(product, skipHydrate: true);
-      await _saveRecentProduct(product);
-      _barcodeController.clear();
-      // پاک کردن جستجوی ناموفق قبلی
-      if (mounted) {
-        setState(() {
-          _lastFailedSearchQuery = null;
-        });
-      }
+      if (mounted) await _selectBarcodeSuggestion(products.single);
+    });
+  }
+
+  Future<void> _runBarcodeSearch(Future<void> Function() action) async {
+    if (_barcodeSearching) return;
+    setState(() => _barcodeSearching = true);
+    try {
+      await action();
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -4372,7 +4360,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                           ],
                         )
                       : null,
-                  onTap: () => _onBarcodeOverlayRowTapped(product),
+                  onTap: () => unawaited(_commitBarcodeSuggestion(product)),
                 ),
               );
             },
@@ -4554,48 +4542,34 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }
 
   Future<void> _selectHighlightedBarcodeSuggestion() async {
-    if (_barcodeSuggestions.isEmpty) return;
-    final idx =
-        (_barcodeHighlightedIndex >= 0 &&
-            _barcodeHighlightedIndex < _barcodeSuggestions.length)
-        ? _barcodeHighlightedIndex
-        : 0;
-    await _selectBarcodeSuggestion(_barcodeSuggestions[idx]);
+    final index = _barcodeHighlightedIndex;
+    if (index < 0 || index >= _barcodeSuggestions.length) return;
+    await _commitBarcodeSuggestion(_barcodeSuggestions[index]);
   }
 
-  void _onBarcodeOverlayRowTapped(Map<String, dynamic> product) {
-    final id = _productIntId(product);
-    final tapKey = '$id/${product['variant_id']}/${product['instance_id']}';
-    final now = DateTime.now();
-    if (id != null &&
-        _lastOverlaySuggestionTapKey == tapKey &&
-        _lastOverlaySuggestionTapAt != null &&
-        now.difference(_lastOverlaySuggestionTapAt!) <
-            const Duration(milliseconds: 400)) {
+  Future<void> _commitBarcodeSuggestion(Map<String, dynamic> match) async {
+    if (_barcodeSuggestionsQuery != _barcodeController.text.trim() ||
+        !_barcodeSuggestions.contains(match)) {
       return;
     }
-    _lastOverlaySuggestionTapKey = tapKey;
-    _lastOverlaySuggestionTapAt = now;
-    unawaited(_selectBarcodeSuggestion(product).catchError((Object error) {
-      if (!mounted) return;
-      SnackBarHelper.show(
-        context,
-        message: ErrorExtractor.forContext(error, context),
-        isError: true,
-      );
-    }));
+    await _runBarcodeSearch(() => _selectBarcodeSuggestion(match));
   }
 
-  Future<List<Map<String, dynamic>>> _lookupQuickSaleToken(String token) {
+  Future<List<Map<String, dynamic>>> _lookupQuickSaleToken(
+    String token, {
+    bool includeProducts = false,
+  }) {
     final normalized = number_utils.toEnglishDigits(token.trim());
     if (normalized.isEmpty || normalized.length > 128) return Future.value([]);
     return _quickSalesService.lookupVariantToken(
       businessId: widget.businessId,
       token: normalized,
+      includeProducts: includeProducts,
     );
   }
 
   Future<void> _selectBarcodeSuggestion(Map<String, dynamic> match) async {
+    _clearBarcodeSuggestions();
     var product = match;
     if (match['_quick_sale_exact'] == true) {
       final id = _productIntId(match);
@@ -4657,6 +4631,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (event.logicalKey == LogicalKeyboardKey.enter &&
           !isControlPressed &&
           !isMetaPressed) {
+        if (_barcodeSearching) return true;
         // وقتی کاربر داخل فیلدهای متنی (خصوصاً فیلد جستجو) است، Enter باید همان رفتار ورودی/جستجو را داشته باشد
         // و نباید به عنوان "ثبت فاکتور" تفسیر شود.
         if (_isAnyTextInputFocused()) {
@@ -5662,9 +5637,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       ),
     );
 
-    return KeyboardListener(
+    return Focus(
       focusNode: _keyboardListenerFocus,
-      onKeyEvent: _handleKeyEvent,
+      onKeyEvent: (_, event) => _handleKeyEvent(event)
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored,
       child: scaffold,
     );
   }
@@ -6126,12 +6103,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             input: value,
             loadedQuery: _barcodeSuggestionsQuery,
             suggestionCount: _barcodeSuggestions.length,
-            hasMoreSuggestions: _barcodeSuggestionsHasMore,
             navigatedByKeyboard: _barcodeSuggestionNavigatedByKeyboard,
-            // Hardware scanners type the whole barcode and press Enter before
-            // the suggestion debounce settles. The current field must win over
-            // any previously loaded/highlighted suggestion in that window.
-            preferDirectSearch: _searchDebounce?.isActive == true,
           );
           switch (action) {
             case QuickSalesProductSearchSubmitAction.selectSuggestion:

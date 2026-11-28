@@ -58,7 +58,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/businesses/{business_id}/quick-sales", tags=["quick-sales"])
 
 
-@router.get("/variant-lookup", summary="تطبیق دقیق کد یا بارکد وارینت در فروش سریع")
+@router.get("/variant-lookup", summary="تطبیق دقیق کد یا بارکد در فروش سریع")
 def quick_sale_variant_lookup(
     request: Request,
     business_id: int,
@@ -66,9 +66,12 @@ def quick_sale_variant_lookup(
     _: Annotated[None, Depends(require_business_permission_dep("products", "view"))],
     ctx: Annotated[AuthContext, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
+    include_products: bool = False,
 ) -> dict:
-    matches = lookup_quick_sale_variant_token(db, business_id, token)
-    if matches and ctx.has_business_permission("inventory", "read"):
+    matches = lookup_quick_sale_variant_token(
+        db, business_id, token, include_products=include_products
+    )
+    if (matches or include_products) and ctx.has_business_permission("inventory", "read"):
         from adapters.api.v1.product_instances import _instance_search_payload
 
         code = token.strip()

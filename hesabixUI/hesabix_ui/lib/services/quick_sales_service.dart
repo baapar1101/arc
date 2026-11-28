@@ -9,10 +9,11 @@ class QuickSalesService {
   Future<List<Map<String, dynamic>>> lookupVariantToken({
     required int businessId,
     required String token,
+    bool includeProducts = false,
   }) async {
     final res = await _api.get<Map<String, dynamic>>(
       '/api/v1/businesses/$businessId/quick-sales/variant-lookup',
-      query: {'token': token},
+      query: {'token': token, if (includeProducts) 'include_products': true},
     );
     return [
       for (final match in (res.data?['data'] as List? ?? const []))

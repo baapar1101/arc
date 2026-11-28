@@ -27,6 +27,7 @@ from app.services.person_service import (
     calculate_person_balances_by_currency,
     invalidate_persons_cache,
 )
+from app.services.product_general_barcode_service import split_raw_general_barcodes
 from app.services.user_ui_preferences_service import (
     MAX_QUICK_SALES_PINNED_PRODUCTS_PER_BUSINESS,
     get_quick_sales_payment_shortcuts,
@@ -39,9 +40,9 @@ logger = logging.getLogger(__name__)
 
 
 def lookup_quick_sale_variant_token(
-    db: Session, business_id: int, token: str
+    db: Session, business_id: int, token: str, *, include_products: bool = False
 ) -> list[dict[str, Any]]:
-    """Return exact variant matches and any competing exact catalog products."""
+    """Return exact variant and competing catalog matches, including products on submit."""
     key = token.strip().lower()
     if not key:
         return []
@@ -62,18 +63,19 @@ def lookup_quick_sale_variant_token(
         .order_by(ProductVariant.id)
         .all()
     )
-    if not variants:
+    if not variants and not include_products:
         return []
 
     aliases = db.query(ProductGeneralBarcodeAlias.product_id).filter_by(
         business_id=business_id, token_normalized=key
     )
+    exact_product = or_(func.lower(Product.code) == key, Product.id.in_(aliases))
     products = (
-        db.query(Product)
+        db.query(Product, exact_product)
         .filter(
             Product.business_id == business_id,
             Product.is_active.is_(True),
-            or_(func.lower(Product.code) == key, Product.id.in_(aliases)),
+            or_(exact_product, Product.general_barcodes.icontains(key, autoescape=True)),
         )
         .order_by(Product.id)
         .all()
@@ -88,7 +90,15 @@ def lookup_quick_sale_variant_token(
             "variant_title": variant.display_title or variant.code or str(variant.id),
         }
         for variant, product in variants
-    ] + [{"id": product.id, "name": product.name, "code": product.code} for product in products]
+    ] + [
+        {"id": product.id, "name": product.name, "code": product.code}
+        for product, exact in products
+        if exact
+        or any(
+            barcode.lower() == key
+            for barcode in split_raw_general_barcodes(product.general_barcodes)
+        )
+    ]
 
 
 DEFAULT_SHARE_CHANNELS: List[str] = ["sms", "native"]
