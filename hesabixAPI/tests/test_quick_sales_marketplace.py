@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from adapters.api.v1 import quick_sales
 from adapters.db import session
+from adapters.db.repositories.business_permission_repo import BusinessPermissionRepository
 from app.core import permissions, quick_sales_plugin_dependency
 from app.core.auth_dependency import get_current_user
 from app.core.responses import ApiError
@@ -24,7 +25,6 @@ invoices = import_module("adapters.api.v1.invoices")
 @pytest.fixture
 def http(monkeypatch):
     db = Mock()
-    db.query.return_value.filter.return_value.first.return_value = None
     access = Mock(side_effect=lambda _, business_id, _code: business_id == 7)
     monkeypatch.setattr(quick_sales_plugin_dependency, "is_plugin_active", access)
     ctx = SimpleNamespace(
@@ -72,7 +72,7 @@ def test_license_does_not_grant_membership_or_settings_permission(http, monkeypa
     assert client.get("/businesses/9/quick-sales/settings").status_code == 403
     assert all(call.args[1] != 9 for call in access.call_args_list)
     ctx.is_business_owner = lambda _: False
-    monkeypatch.setattr(permissions, "get_business_permissions_for_user", lambda *_: {})
+    monkeypatch.setattr(BusinessPermissionRepository, "get_by_user_and_business", lambda *_: None)
     assert client.put("/businesses/7/quick-sales/settings", json={}).status_code == 403
     settings.assert_called_once()
 
