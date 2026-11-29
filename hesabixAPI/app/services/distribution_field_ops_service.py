@@ -1526,7 +1526,7 @@ def apply_auto_promotions_if_needed(
 	business_id: int,
 	promotion_ids: Optional[List[int]],
 ) -> Optional[List[int]]:
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	if promotion_ids:
 		return promotion_ids
 	if not getattr(settings, "auto_apply_promotions", True):
