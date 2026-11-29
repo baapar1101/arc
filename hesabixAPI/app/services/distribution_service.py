@@ -1368,7 +1368,7 @@ def list_territories(db: Session, business_id: int, ctx: AuthContext) -> List[Di
 	return [territory_to_dict(t, db) for t in q.order_by(DistributionTerritory.code.asc()).all()]
 
 
-def create_territory(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def create_territory(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	code = str(payload.get("code") or "").strip()
@@ -1396,7 +1396,10 @@ def create_territory(db: Session, business_id: int, payload: Dict[str, Any]) -> 
 		supervisor_user_id=supervisor_user_id,
 	)
 	db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return territory_to_dict(row, db)
 
@@ -1495,7 +1498,7 @@ def list_routes(db: Session, business_id: int, ctx: AuthContext) -> List[Dict[st
 	return out
 
 
-def create_route(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def create_route(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	code = str(payload.get("code") or "").strip()
@@ -1523,7 +1526,10 @@ def create_route(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict
 		is_active=bool(payload.get("is_active", True)),
 	)
 	db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	tname = None
 	if row.territory_id:
@@ -1632,7 +1638,7 @@ def list_route_stops(db: Session, business_id: int, route_id: int, ctx: AuthCont
 	return out
 
 
-def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
@@ -1685,7 +1691,10 @@ def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dic
 			customer_class=customer_class,
 		)
 		db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	pname = (person.alias_name or "").strip() or str(person.id)
 	return {
@@ -1877,7 +1886,7 @@ def assert_customer_owner_allows_visit(
 	)
 
 
-def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def create_assignment(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	route_id = int(payload.get("route_id") or 0)
@@ -1939,7 +1948,10 @@ def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) ->
 			prev = _claim_customer_owner(db, business_id, pid, user_id, transfer=True)
 			if prev is not None and int(prev) != int(user_id):
 				transferred.append(int(pid))
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return {
 		"id": row.id,
@@ -2984,7 +2996,7 @@ def resolve_return_request(
 	}
 
 
-def update_distribution_settings(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def update_distribution_settings(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	if {"carry_over_missed_visits", "carry_over_days", "lock_published_plans", "require_published_plan", "require_visit_in_daily_plan", "shared_routing_catalog", "exclusive_assignments", "exclusive_territories", "exclusive_customer_ownership"}.intersection(payload):
@@ -3057,7 +3069,10 @@ def update_distribution_settings(db: Session, business_id: int, payload: Dict[st
 	if "require_published_plan" in payload:
 		row.require_published_plan = bool(payload["require_published_plan"])
 	row.updated_at = datetime.utcnow()
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return settings_to_dict(row, include_secrets=True)
 
