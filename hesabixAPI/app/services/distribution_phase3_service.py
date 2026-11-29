@@ -149,14 +149,21 @@ def validate_geofence_on_start(
 	raise ApiError("GEOFENCE_VIOLATION", msg, http_status=400, details={"distance_meters": dist})
 
 
-def update_person_location(db: Session, business_id: int, person_id: int, lat: float, lng: float) -> Dict[str, Any]:
+def update_person_location(db: Session, business_id: int, person_id: int, lat: float, lng: float, *, commit: bool = True) -> Dict[str, Any]:
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
+	if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+		raise ApiError("VALIDATION_ERROR", "Invalid customer coordinates", http_status=400)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
 		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+	dist_svc.assert_customer_schedule_unlocked(db, business_id, person_id)
 	person.latitude = lat
 	person.longitude = lng
 	person.updated_at = datetime.utcnow()
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	return {"person_id": person_id, "latitude": lat, "longitude": lng}
 
 
