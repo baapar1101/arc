@@ -113,7 +113,7 @@ class BusinessPlugin(Base):
 	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 	business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), index=True, nullable=False)
 	plugin_id: Mapped[int] = mapped_column(Integer, ForeignKey("marketplace_plugins.id", ondelete="RESTRICT"), index=True, nullable=False)
-	plan_id: Mapped[int] = mapped_column(Integer, ForeignKey("marketplace_plugin_plans.id", ondelete="RESTRICT"), index=True, nullable=False)
+	plan_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("marketplace_plugin_plans.id", ondelete="RESTRICT"), index=True, nullable=True)
 	status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # active | expired | suspended
 	starts_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 	ends_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)

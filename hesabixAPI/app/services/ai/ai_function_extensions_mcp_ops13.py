@@ -9,6 +9,7 @@ from app.services.ai.ai_mcp_tool_util import (
     mcp_commit,
     mcp_db,
     mcp_jsonable,
+    mcp_require_quick_sales,
     mcp_run,
     mcp_schema,
     mcp_uid,
@@ -324,12 +325,14 @@ def delete_crm_chat_message_handler(args, context):
 
 
 def list_quick_sales_default_shortcuts_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import list_quick_sales_payment_default_shortcuts
 
     return mcp_jsonable(mcp_run(list_quick_sales_payment_default_shortcuts, mcp_db(context), mcp_bid(context)))
 
 
 def update_quick_sales_default_shortcuts_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import set_quick_sales_payment_default_shortcuts
 
     out = mcp_run(

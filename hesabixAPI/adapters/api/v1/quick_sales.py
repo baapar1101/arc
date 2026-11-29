@@ -24,6 +24,7 @@ from app.core.permissions import (
     require_invoice_type_permission_from_payload_dep,
     user_can_change_invoice_unit_price,
 )
+from app.core.quick_sales_plugin_dependency import require_quick_sales_plugin_active
 from app.core.responses import ApiError, success_response
 from app.services.quick_sale_invoice_job_service import (
     enqueue_quick_sale_invoice,
@@ -55,7 +56,11 @@ from app.services.quick_sales_service import (
 logger = logging.getLogger(__name__)
 
 
-router = APIRouter(prefix="/businesses/{business_id}/quick-sales", tags=["quick-sales"])
+router = APIRouter(
+    prefix="/businesses/{business_id}/quick-sales",
+    tags=["quick-sales"],
+    dependencies=[Depends(require_quick_sales_plugin_active)],
+)
 
 
 @router.get("/variant-lookup", summary="تطبیق دقیق کد یا بارکد در فروش سریع")

@@ -6,6 +6,7 @@ import 'plugin_icon_avatar.dart';
 import 'plugin_marketplace_utils.dart';
 import 'plugin_pricing_selector.dart';
 import 'plugin_status_badge.dart';
+import 'quick_sales_plugin_gate.dart' show quickSalesPluginCode;
 
 class PluginDetailSheet extends StatefulWidget {
   final Map<String, dynamic> plugin;
@@ -83,7 +84,10 @@ class _PluginDetailSheetState extends State<PluginDetailSheet> {
     final isPurchased = widget.pluginStatus != null && widget.pluginStatus!.isNotEmpty;
     final purchasable = pluginIsPurchasable(widget.plugin);
     final included = pluginIsGloballyEnabled(widget.plugin, widget.pluginStatus);
-    final showTrial = widget.trialAllowed && !isPurchased && !widget.hasUsedTrial && purchasable;
+    final showTrial = widget.trialAllowed &&
+        !marketplaceJsonBool(widget.pluginStatus?['is_active']) &&
+        !widget.hasUsedTrial &&
+        purchasable;
 
     final mq = MediaQuery.of(context);
     final maxH = mq.size.height * 0.92;
@@ -179,6 +183,7 @@ class _PluginDetailSheetState extends State<PluginDetailSheet> {
                         walletCurrency: widget.walletCurrency,
                         pluginStatus: widget.pluginStatus,
                         canBuy: widget.canBuy,
+                        allowInactivePlanRenewal: code == quickSalesPluginCode,
                         onSelectPlan: widget.onPurchasePlan,
                       ),
                     ],

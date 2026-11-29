@@ -9,6 +9,17 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get quickSalesPluginLocked =>
+      'برای استفاده از فروش سریع، افزونه را برای این کسب‌وکار فعال کنید.';
+
+  @override
+  String get quickSalesViewInMarketplace => 'مشاهده در بازار افزونه‌ها';
+
+  @override
+  String get quickSalesLicenseStatusError =>
+      'وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره تلاش کنید.';
+
+  @override
   String get appTitle => 'حسابیکس';
 
   @override
