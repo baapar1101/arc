@@ -699,3 +699,46 @@ def test_geofence_default_does_not_initialize_settings(db, monkeypatch):
     monkeypatch.setattr(distribution, "get_or_create_distribution_settings",
                         lambda *_a, **_kw: pytest.fail("Geofence must not commit settings"))
     assert phase3.validate_geofence_on_start(db, 10, 707, None, None)["ok"] is True
+
+
+def test_complete_visit_rejects_foreign_customer_before_writes(db, monkeypatch):
+    from app.core.responses import ApiError
+    db.add(DistributionFieldVisit(id=991, business_id=10, user_id=20, person_id=808,
+                                 status="in_progress", started_at=datetime(2026, 11, 23, 9)))
+    db.commit()
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("Rejected completion must not commit"))
+    with pytest.raises(ApiError) as error:
+        distribution.complete_visit(db, 10, 20, 991, {"outcome": "no_order", "no_order_reason": "Closed"})
+    assert error.value.status_code == 409
+    assert db.get(DistributionFieldVisit, 991).status == "in_progress"
+
+
+def test_complete_visit_crm_workflow_runs_after_commit(db, monkeypatch):
+    from app.services.workflow import workflow_trigger_service
+    db.add(DistributionFieldVisit(id=992, business_id=10, user_id=20, person_id=707,
+                                 status="in_progress", started_at=datetime(2026, 11, 23, 9)))
+    db.commit()
+    events = []
+    commit = db.commit
+    def tracked_commit():
+        commit()
+        events.append("commit")
+    monkeypatch.setattr(db, "commit", tracked_commit)
+    monkeypatch.setattr(distribution, "_create_visit_crm_activity", lambda *_a: 501)
+    monkeypatch.setattr(distribution, "visit_to_dict", lambda visit, *_a, **_kw: {"status": visit.status})
+    monkeypatch.setattr(workflow_trigger_service, "trigger_crm_activity_created", lambda *_a: events.append("crm"))
+    monkeypatch.setattr(workflow_trigger_service, "trigger_distribution_visit_completed", lambda *_a: events.append("visit"))
+    result = distribution.complete_visit(db, 10, 20, 992, {"outcome": "no_order", "no_order_reason": "Closed"})
+    assert result["status"] == "completed"
+    assert events == ["commit", "crm", "visit"]
+
+
+def test_location_direct_endpoint_rejects_locked_customer(db):
+    from app.core.responses import ApiError
+    db.add(DistributionDailyPlanLock(business_id=10, user_id=20, plan_date=DAY,
+                                    is_locked=True, published_at=datetime.utcnow()))
+    db.commit()
+    with pytest.raises(ApiError) as error:
+        phase3.update_person_location(db, 10, 707, 35.1, 51.2)
+    assert error.value.status_code == 409
+    assert float(db.get(Person, 707).latitude) == pytest.approx(35.5)
