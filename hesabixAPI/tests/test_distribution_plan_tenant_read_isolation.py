@@ -60,7 +60,7 @@ def db(monkeypatch):
     monkeypatch.setattr(distribution, "_ensure_plugin", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(distribution, "_ensure_route_allowed_for_strict", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(distribution, "get_plan_lock", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(distribution, "business_day_utc_bounds", lambda *_args: (datetime(2026, 11, 23), datetime(2026, 11, 24)))
+    monkeypatch.setattr(distribution, "business_day_utc_bounds", lambda *_args: (datetime(2026, 11, 23), datetime(2026, 11, 23, 23, 59, 59, 999999)))
     monkeypatch.setattr(
         distribution,
         "get_distribution_settings_row",
