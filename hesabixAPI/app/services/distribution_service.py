@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -25,7 +26,7 @@ from adapters.db.models.document import Document
 from adapters.db.models.person import Person
 from adapters.db.models.product import Product
 from app.core.auth_dependency import AuthContext
-from app.core.business_calendar import business_today
+from app.core.business_calendar import business_day_utc_bounds, business_today
 from app.core.distribution_plugin_dependency import check_distribution_plugin_active
 from app.core.responses import ApiError
 from app.services.distribution_geo import person_coords
@@ -587,6 +588,131 @@ def _serialize_distribution_plan_mutation(db: Session, business_id: int) -> None
 
 
 
+def _capture_plan_snapshot(
+	db: Session, business_id: int, target_user_id: int, plan_date: date,
+) -> Dict[str, Any]:
+	"""Capture only schedule data, not visit progress or publication metadata."""
+	current = get_daily_plan(db, business_id, target_user_id, plan_date)
+	if current.get("locked"):
+		raise ApiError("CONFLICT", "Existing locked plan must be explicitly unpublished before republishing", http_status=409)
+	snapshot = deepcopy({key: current[key] for key in (
+		"plan_date", "user_id", "items", "scheduled_count", "carried_over_count",
+	)})
+	snapshot["business_id"] = int(business_id)
+	_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, snapshot)
+	return snapshot
+
+
+def _validate_locked_plan_snapshot(
+	db: Session, business_id: int, target_user_id: int, plan_date: date, snapshot: Any,
+) -> None:
+	if not isinstance(snapshot, dict):
+		raise ApiError("CONFLICT", "Locked daily plan has no valid immutable snapshot", http_status=409)
+	items = snapshot.get("items")
+	if (
+		type(snapshot.get("business_id")) is not int or snapshot["business_id"] != business_id
+		or type(snapshot.get("user_id")) is not int or snapshot["user_id"] != target_user_id
+		or snapshot.get("plan_date") != plan_date.isoformat()
+		or not isinstance(items, list)
+		or any(not isinstance(item, dict) for item in items)
+		or any(type(snapshot.get(key)) is not int or snapshot[key] < 0 for key in ("scheduled_count", "carried_over_count"))
+		or snapshot["scheduled_count"] + snapshot["carried_over_count"] != len(items)
+	):
+		raise ApiError("CONFLICT", "Locked daily plan snapshot does not match the requested business, visitor or date", http_status=409)
+	_validate_locked_plan_snapshot_tenant_scope(db, business_id, target_user_id, plan_date, items)
+
+
+def _validate_locked_plan_snapshot_tenant_scope(
+	db: Session,
+	business_id: int,
+	target_user_id: int,
+	plan_date: date,
+	items: List[Dict[str, Any]],
+) -> None:
+	"""Fail closed if a persisted day plan references an unscoped customer/stop.
+
+	Only validate stable ownership and assignment IDs. Do not recalculate
+	route ordering, customer names, coordinates or carry-over status: a valid
+	immutable publication must remain the originally published snapshot.
+	"""
+	if not items:
+		return
+
+	def _positive_id(item: Dict[str, Any], field: str) -> int:
+		value = item.get(field)
+		# JSON snapshot IDs are integers; disallow bool/str/float coercion.
+		if type(value) is not int or value <= 0:
+			raise ApiError(
+				"CONFLICT",
+				"Locked daily plan contains an invalid customer, route or stop identifier",
+				http_status=409,
+			)
+		return value
+
+	by_stop: Dict[int, Tuple[int, int]] = {}
+	route_ids = set()
+	for item in items:
+		if not isinstance(item, dict):
+			raise ApiError("CONFLICT", "Invalid locked daily plan item", http_status=409)
+		person_id = _positive_id(item, "person_id")
+		route_id = _positive_id(item, "route_id")
+		stop_id = _positive_id(item, "stop_id")
+		# Duplicate stop entries are not valid itinerary items.
+		if stop_id in by_stop:
+			raise ApiError("CONFLICT", "Locked daily plan contains duplicate stops", http_status=409)
+		by_stop[stop_id] = (route_id, person_id)
+		route_ids.add(route_id)
+
+	assigned_routes = {
+		int(row[0])
+		for row in db.query(DistributionRouteAssignment.route_id).filter(
+			DistributionRouteAssignment.business_id == business_id,
+			DistributionRouteAssignment.user_id == target_user_id,
+			DistributionRouteAssignment.valid_from <= plan_date,
+			or_(
+				DistributionRouteAssignment.valid_to.is_(None),
+				DistributionRouteAssignment.valid_to >= plan_date,
+			),
+		).all()
+	}
+	if not route_ids.issubset(assigned_routes):
+		raise ApiError(
+			"CONFLICT", "Locked daily plan contains a route not assigned to this visitor",
+			http_status=409,
+		)
+
+	# Include business-scoped joins for the route *and* customer. Chunk
+	# stop IDs to stay below SQL Server's 2100 query-parameter limit.
+	verified: Dict[int, Tuple[int, int]] = {}
+	stop_ids = list(by_stop)
+	for pos in range(0, len(stop_ids), 750):
+		rows = (
+			db.query(
+				DistributionRouteStop.id,
+				DistributionRouteStop.route_id,
+				DistributionRouteStop.person_id,
+			)
+			.join(DistributionRoute, DistributionRoute.id == DistributionRouteStop.route_id)
+			.join(Person, Person.id == DistributionRouteStop.person_id)
+			.filter(
+				DistributionRouteStop.id.in_(stop_ids[pos:pos + 750]),
+				DistributionRoute.business_id == business_id,
+				Person.business_id == business_id,
+			)
+			.all()
+		)
+		verified.update({
+			int(stop_id): (int(route_id), int(person_id))
+			for stop_id, route_id, person_id in rows
+		})
+	if verified != by_stop:
+		raise ApiError(
+			"CONFLICT", "Locked daily plan has a missing or foreign-business customer, route or stop",
+			http_status=409,
+	)
+
+
+
 def _upsert_plan_lock_row(
 	db: Session,
 	business_id: int,
@@ -598,6 +724,9 @@ def _upsert_plan_lock_row(
 	notes: Optional[str] = None,
 ) -> DistributionDailyPlanLock:
 	row = get_plan_lock(db, business_id, target_user_id, plan_date)
+	if row is not None and row.is_locked:
+		raise ApiError("CONFLICT", "Existing locked plan must be explicitly unpublished before republishing", http_status=409)
+	plan_snapshot = _capture_plan_snapshot(db, business_id, target_user_id, plan_date) if locked else None
 	now = datetime.utcnow()
 	if not row:
 		row = DistributionDailyPlanLock(
@@ -608,6 +737,7 @@ def _upsert_plan_lock_row(
 			published_by_user_id=int(actor_user_id),
 			published_at=now,
 			notes=notes,
+			plan_snapshot=plan_snapshot,
 			created_at=now,
 			updated_at=now,
 		)
@@ -616,6 +746,7 @@ def _upsert_plan_lock_row(
 		if row.is_locked:
 			raise ApiError("CONFLICT", "Existing locked plan must be explicitly unpublished before republishing", http_status=409)
 		row.is_locked = bool(locked)
+		row.plan_snapshot = plan_snapshot
 		row.published_by_user_id = int(actor_user_id)
 		row.published_at = now
 		if notes is not None:
@@ -1844,8 +1975,74 @@ def _weekday_matches(plan_date: date, weekday: Optional[int]) -> bool:
 	return int(weekday) == int(plan_date.weekday())
 
 
+def _summarize_visit_progress(rows: List[Any], items: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+	"""Return live statuses for only the customers present in a day plan.
+
+	Rows must be newest-first. Visits never mutate immutable published rows;
+	instead, their current execution state is returned in a separate field.
+	"""
+	allowed: set[int] = set()
+	for item in items:
+		if not isinstance(item, dict):
+			continue
+		try:
+			allowed.add(int(item["person_id"]))
+		except (KeyError, TypeError, ValueError, OverflowError):
+			continue
+	progress: Dict[str, Dict[str, Any]] = {}
+	for row in rows:
+		person_id = int(row.person_id)
+		if person_id not in allowed:
+			continue
+		status = str(row.status or "").lower()
+		if status not in ("completed", "in_progress"):
+			continue
+		key = str(person_id)
+		if key in progress:
+			continue
+		progress[key] = {
+			"kind": "done" if status == "completed" else "current",
+			"visit_id": int(row.id),
+		}
+	return progress
+
+
+
+def _get_plan_visit_progress(
+	db: Session,
+	business_id: int,
+	target_user_id: int,
+	plan_date: date,
+	items: List[Dict[str, Any]],
+) -> Dict[str, Dict[str, Any]]:
+	if not items:
+		return {}
+	start_utc, end_utc = business_day_utc_bounds(business_id, plan_date)
+	visits = (
+		db.query(DistributionFieldVisit)
+		.filter(
+			DistributionFieldVisit.business_id == business_id,
+			DistributionFieldVisit.user_id == target_user_id,
+			DistributionFieldVisit.started_at >= start_utc,
+			DistributionFieldVisit.started_at < end_utc,
+			DistributionFieldVisit.status.in_(("completed", "in_progress")),
+		)
+		.order_by(DistributionFieldVisit.started_at.desc(), DistributionFieldVisit.id.desc())
+		.all()
+	)
+	return _summarize_visit_progress(visits, items)
+
+
+
 def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date: date) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	publication = get_plan_lock(db, business_id, target_user_id, plan_date)
+	if publication is not None and publication.is_locked:
+		_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, publication.plan_snapshot)
+		result = deepcopy(publication.plan_snapshot)
+		result.update(plan_lock_to_dict(publication))
+		result["visit_progress"] = _get_plan_visit_progress(db, business_id, target_user_id, plan_date, result["items"])
+		return result
 	assignments = (
 		db.query(DistributionRouteAssignment)
 		.options(joinedload(DistributionRouteAssignment.route))
@@ -1913,7 +2110,8 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 	from app.services.distribution_field_ops_service import enrich_daily_plan
 
 	result = enrich_daily_plan(db, business_id, target_user_id, plan_date, items)
-	result.update(plan_lock_to_dict(get_plan_lock(db, business_id, target_user_id, plan_date)))
+	result.update(plan_lock_to_dict(publication))
+	result["visit_progress"] = _get_plan_visit_progress(db, business_id, target_user_id, plan_date, result["items"])
 	return result
 
 
