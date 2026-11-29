@@ -11,7 +11,9 @@ import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 import 'package:hesabix_ui/widgets/marketplace/plugin_marketplace_utils.dart';
 
 class MarketplacePluginsAdminPage extends StatefulWidget {
-  const MarketplacePluginsAdminPage({super.key});
+  const MarketplacePluginsAdminPage({super.key, this.apiClient});
+
+  final ApiClient? apiClient;
 
   @override
   State<MarketplacePluginsAdminPage> createState() => _MarketplacePluginsAdminPageState();
@@ -29,7 +31,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
   @override
   void initState() {
     super.initState();
-    final api = ApiClient();
+    final api = widget.apiClient ?? ApiClient();
     _marketplaceService = MarketplaceService(apiClient: api);
     _currencyService = CurrencyService(api);
     _load();
@@ -136,12 +138,42 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
     bool enabledForAllBusinesses =
         marketplaceJsonBool(initialData?['enabled_for_all_businesses']);
     bool trialAllowed = marketplaceJsonBool(initialData?['trial_allowed']);
+    String revenueCode = initialData?['revenue_business_code']?.toString() ?? '';
+    String? revenueName = initialData?['revenue_business_name'] as String?;
+    String? verifiedRevenueCode = revenueName == null ? null : revenueCode;
+    String? revenueError;
+    bool checkingRevenue = false;
 
     await showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
           final theme = Theme.of(context);
+          final canSave = !checkingRevenue &&
+              (revenueCode.trim().isEmpty ||
+                  verifiedRevenueCode == revenueCode.trim());
+          Future<void> checkRevenueRecipient() async {
+            final code = revenueCode.trim();
+            setDialogState(() {
+              checkingRevenue = true;
+              revenueError = null;
+              revenueName = null;
+              verifiedRevenueCode = null;
+            });
+            try {
+              final recipient = await _marketplaceService.lookupRevenueRecipient(code);
+              if (!context.mounted || revenueCode.trim() != code) return;
+              setDialogState(() {
+                verifiedRevenueCode = code;
+                revenueName = recipient['name'] as String;
+              });
+            } catch (error) {
+              if (!context.mounted || revenueCode.trim() != code) return;
+              setDialogState(() => revenueError = ErrorExtractor.forContext(error, context));
+            } finally {
+              if (context.mounted) setDialogState(() => checkingRevenue = false);
+            }
+          }
           
           return Dialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -257,6 +289,46 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                             ),
                             const SizedBox(height: 16),
+                            TextFormField(
+                              key: const Key('marketplace-revenue-business-code'),
+                              initialValue: revenueCode,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: adminTx(context, 'کد کسب‌وکار', 'Business code'),
+                                helperText: adminTx(
+                                  context,
+                                  'مبلغ خرید موفق به کیف پول این کسب‌وکار واریز می‌شود. تعیین مقصد اختیاری است.',
+                                  'Successful purchases are credited to this business wallet. The recipient is optional.',
+                                ),
+                                helperMaxLines: 3,
+                                errorText: revenueError,
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                suffixIcon: IconButton(
+                                  tooltip: adminTx(context, 'بررسی کد کسب‌وکار', 'Verify business code'),
+                                  onPressed: checkingRevenue || revenueCode.trim().isEmpty
+                                      ? null
+                                      : checkRevenueRecipient,
+                                  icon: const Icon(Icons.search),
+                                ),
+                              ),
+                              onChanged: (value) => setDialogState(() {
+                                revenueCode = value;
+                                verifiedRevenueCode = null;
+                                revenueName = null;
+                                revenueError = null;
+                              }),
+                              onFieldSubmitted: (_) {
+                                if (!checkingRevenue && revenueCode.trim().isNotEmpty) {
+                                  checkRevenueRecipient();
+                                }
+                              },
+                            ),
+                            if (revenueName != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(adminTx(context, 'مقصد واریز $revenueName', 'Recipient $revenueName')),
+                              ),
+                            const SizedBox(height: 16),
                             CheckboxListTile(
                               title: Text(adminTx(context, 'فعال در سیستم', 'Enabled in the system')),
                               subtitle: Text(adminTx(context, 'اگر خاموش باشد افزونه برای هیچ کسب‌وکاری کار نمی‌کند', 'When off, the plugin works for no business')),
@@ -304,7 +376,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                           ),
                           const SizedBox(width: 12),
                           FilledButton(
-                            onPressed: () async {
+                            onPressed: canSave ? () async {
                               if (!(formKey.currentState?.validate() ?? false)) return;
                               
                               try {
@@ -329,6 +401,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                                   'enabled_for_all_businesses': enabledForAllBusinesses,
                                   'trial_allowed': trialAllowed && trialDaysValue != null && trialDaysValue > 0,
                                   'trial_days': trialDaysValue,
+                                  'revenue_business_code': verifiedRevenueCode,
                                 };
 
                                 if (isEdit) {
@@ -353,7 +426,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                                   backgroundColor: SemanticColorResolver.negative(context),
                                 );
                               }
-                            },
+                            } : null,
                             child: Text(isEdit ? adminTx(context, 'ذخیره', 'Save') : adminTx(context, 'ایجاد', 'Create')),
                           ),
                         ],

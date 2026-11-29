@@ -72,6 +72,10 @@ class _WalletPageState extends State<WalletPage> {
         return 'پرداخت ذخیره‌سازی';
       case 'gift_credit':
         return 'اعتبار هدیه';
+      case 'marketplace_plugin_revenue':
+        return Localizations.localeOf(context).languageCode == 'en'
+            ? 'Marketplace plugin revenue'
+            : 'واریز فروش افزونه';
       default:
         return l.unknown;
     }

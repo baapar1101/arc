@@ -4,7 +4,7 @@ API endpoints برای مدیریت بازار افزونه‌ها (Admin)
 
 from __future__ import annotations
 
-from typing import Dict, Any, Optional
+from typing import Annotated, Dict, Any, Optional
 
 from fastapi import APIRouter, Depends, Body, Query, Request
 from sqlalchemy.orm import Session
@@ -21,12 +21,26 @@ from app.services.marketplace_service import (
 	update_plugin_plan,
 	delete_plugin_plan,
 	list_all_plugins,
+	resolve_marketplace_recipient,
 	check_and_update_expired_licenses,
 	sync_default_marketplace_plugins,
 )
 
 
 router = APIRouter(prefix="/admin/marketplace", tags=["admin-marketplace"])
+
+
+@router.get("/revenue-recipient")
+def get_revenue_recipient(
+	request: Request,
+	code: str,
+	db: Annotated[Session, Depends(get_db)],
+	ctx: Annotated[AuthContext, Depends(get_current_user)],
+) -> dict:
+	if not ctx.has_app_permission("system_settings"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	business = resolve_marketplace_recipient(db, code)
+	return success_response({"code": business.id, "name": business.name}, request)
 
 
 @router.post(
