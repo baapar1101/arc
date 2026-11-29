@@ -743,8 +743,6 @@ def _upsert_plan_lock_row(
 		)
 		db.add(row)
 	else:
-		if row.is_locked:
-			raise ApiError("CONFLICT", "Existing locked plan must be explicitly unpublished before republishing", http_status=409)
 		row.is_locked = bool(locked)
 		row.plan_snapshot = plan_snapshot
 		row.published_by_user_id = int(actor_user_id)
@@ -2024,7 +2022,7 @@ def _get_plan_visit_progress(
 			DistributionFieldVisit.business_id == business_id,
 			DistributionFieldVisit.user_id == target_user_id,
 			DistributionFieldVisit.started_at >= start_utc,
-			DistributionFieldVisit.started_at < end_utc,
+			DistributionFieldVisit.started_at <= end_utc,
 			DistributionFieldVisit.status.in_(("completed", "in_progress")),
 		)
 		.order_by(DistributionFieldVisit.started_at.desc(), DistributionFieldVisit.id.desc())
