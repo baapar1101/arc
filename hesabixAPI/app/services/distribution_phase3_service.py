@@ -132,7 +132,7 @@ def validate_geofence_on_start(
 	start_lng: Optional[float],
 	allow_override: bool = False,
 ) -> Dict[str, Any]:
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	radius = int(getattr(settings, "geofence_radius_meters", 0) or 0)
 	require = bool(getattr(settings, "require_geofence", False))
 	if radius <= 0 or not require:
