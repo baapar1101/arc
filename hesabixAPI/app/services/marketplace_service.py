@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, date
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
@@ -13,7 +14,7 @@ from adapters.db.models.marketplace import (
 	MarketplaceInvoice,
 	BusinessPlugin,
 )
-from adapters.db.models.wallet import WalletTransaction
+from adapters.db.models.wallet import WalletAccount, WalletTransaction
 from adapters.db.models.currency import Currency
 from adapters.db.models.business import Business
 from app.core.plugin_license import (
@@ -35,6 +36,7 @@ from app.core.plugin_license import (
 )
 from app.core.responses import ApiError
 from app.services.system_settings_service import get_wallet_settings
+from app.services.wallet_service import _get_wallet_account_for_update
 
 
 def _plugin_visibility_fields(plugin: Any) -> Dict[str, Any]:
@@ -134,6 +136,44 @@ def list_plugins(db: Session) -> List[Dict[str, Any]]:
 	return result
 
 
+def _credit_marketplace_revenue(db: Session, order_id: int, recipient: WalletAccount) -> int | None:
+	"""Post a debited order once using the wallet account already locked by checkout."""
+	order = (
+		db.query(MarketplaceOrder)
+		.filter(MarketplaceOrder.id == order_id)
+		.populate_existing()
+		.with_for_update()
+		.one()
+	)
+	if order.revenue_business_id is not None or order.status == "paid":
+		return order.revenue_wallet_transaction_id
+	debit = db.get(WalletTransaction, order.wallet_transaction_id) if order.wallet_transaction_id else None
+	if (
+		order.status != "pending" or debit is None or debit.type != "plugin_purchase"
+		or debit.status != "succeeded" or debit.business_id != order.business_id
+		or debit.amount != order.total_price or debit.amount <= 0
+	):
+		raise ValueError("Marketplace revenue requires a matching order and wallet debit.")
+
+	recipient.available_balance = Decimal(str(recipient.available_balance or 0)) + debit.amount
+	credit = WalletTransaction(
+		business_id=recipient.business_id,
+		type="marketplace_plugin_revenue",
+		status="succeeded",
+		amount=debit.amount,
+		fee_amount=Decimal("0"),
+		description=f"واریز فروش افزونه بابت سفارش {order.id}",
+		external_ref=str(order.id),
+		extra_info=json.dumps({"marketplace_order_id": order.id, "debit_transaction_id": debit.id}),
+	)
+	db.add(credit)
+	db.flush()
+	order.revenue_business_id = recipient.business_id
+	order.revenue_wallet_transaction_id = credit.id
+	db.flush()
+	return credit.id
+
+
 def purchase_plugin(
 	db: Session,
 	business_id: int,
@@ -175,14 +215,18 @@ def purchase_plugin(
 		currency = db.query(Currency).filter(Currency.id == int(plan.currency_id)).first()
 		if not currency:
 			raise ApiError("CURRENCY_NOT_FOUND", "ارز پلن نامعتبر است", http_status=400)
+		unit_price = Decimal(str(plan.price or 0))
+		total_price = unit_price * Decimal(quantity)
+		recipient_id = plugin.revenue_business_id if total_price > 0 else None
+		is_quick_sales_rial = plugin.code == QUICK_SALES_PLUGIN_CODE and currency.code == "IRR"
 		if (
-			plugin.code == QUICK_SALES_PLUGIN_CODE
-			and currency.code == "IRR"
+			(recipient_id is not None or is_quick_sales_rial)
 			and get_wallet_settings(db)["wallet_base_currency_code"] != currency.code
 		):
 			raise ApiError(
 				"WALLET_CURRENCY_MISMATCH",
-				"برای پرداخت بهای ریالی فروش سریع، ارز پایهٔ کیف پول باید ریال ایران باشد.",
+				"برای پرداخت بهای ریالی فروش سریع، ارز پایهٔ کیف پول باید ریال ایران باشد."
+				if is_quick_sales_rial else "ارز پلن افزونه باید با ارز پایهٔ کیف پول یکسان باشد.",
 				http_status=400,
 			)
 
@@ -190,8 +234,31 @@ def purchase_plugin(
 		if not business:
 			raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
 
-		unit_price = Decimal(str(plan.price or 0))
-		total_price = unit_price * Decimal(quantity)
+		wallet_ids = {business_id}
+		if recipient_id is not None:
+			recipient_business = (
+				db.query(Business)
+				.filter(Business.id == recipient_id, Business.deleted_at.is_(None))
+				.with_for_update(read=True)
+				.first()
+			)
+			if recipient_business is None:
+				raise ApiError(
+					"MARKETPLACE_RECIPIENT_UNAVAILABLE",
+					"کسب‌وکار مقصد واریز در دسترس نیست. با مدیر سیستم تماس بگیرید.",
+					http_status=409,
+				)
+			wallet_ids.add(recipient_id)
+		# Lock accounts by business ID even when two checkouts transfer in opposite directions.
+		accounts = {bid: _get_wallet_account_for_update(db, bid) for bid in sorted(wallet_ids)}
+		account = accounts[business_id]
+		recipient = accounts.get(recipient_id)
+		if recipient is not None and recipient.status != "active":
+			raise ApiError(
+				"MARKETPLACE_RECIPIENT_UNAVAILABLE",
+				"کیف پول کسب‌وکار مقصد فعال نیست. با مدیر سیستم تماس بگیرید.",
+				http_status=409,
+			)
 
 		# ایجاد سفارش
 		order = MarketplaceOrder(
@@ -224,26 +291,6 @@ def purchase_plugin(
 		order.invoice_id = invoice.id
 		db.flush()
 
-		# تلاش برای پرداخت از کیف‌پول
-		# دریافت اتمی حساب کیف‌پول و بررسی مانده
-		from adapters.db.models.wallet import WalletAccount  # import محلی برای جلوگیری از چرخه
-		account = (
-			db.query(WalletAccount)
-			.filter(WalletAccount.business_id == int(business_id))
-			.with_for_update()
-			.first()
-		)
-		if account is None:
-			# ایجاد خودکار حساب کیف‌پول
-			account = WalletAccount(
-				business_id=int(business_id),
-				available_balance=Decimal("0"),
-				pending_balance=Decimal("0"),
-				status="active"
-			)
-			db.add(account)
-			db.flush()
-
 		available = Decimal(str(account.available_balance or 0))
 		if available < total_price:
 			# عدم کفایت موجودی - rollback نمی‌کنیم چون order و invoice باید ثبت شوند
@@ -273,12 +320,15 @@ def purchase_plugin(
 		)
 		db.add(tx)
 		db.flush()
+		order.wallet_transaction_id = tx.id
+		db.flush()
+		if recipient is not None:
+			_credit_marketplace_revenue(db, order.id, recipient)
 
 		# تسویه سفارش و صورتحساب
 		invoice.status = "paid"
 		invoice.paid_at = datetime.utcnow()
 		order.status = "paid"
-		order.wallet_transaction_id = tx.id
 		db.flush()
 
 		# فعال‌سازی لایسنس
@@ -426,6 +476,31 @@ def list_invoices(db: Session, business_id: int, limit: int = 20, skip: int = 0)
 
 # ========== Admin Functions ==========
 
+def resolve_marketplace_recipient(db: Session, code: Any) -> Business:
+	# The business details page displays businesses.id as the administrator's ID.
+	value = str(code).strip()
+	if not value.isdecimal() or len(value) > 10 or not 0 < int(value) <= 2_147_483_647:
+		raise ApiError("INVALID_BUSINESS_CODE", "کد کسب‌وکار باید یک عدد معتبر باشد.", http_status=400)
+	business = db.get(Business, int(value))
+	if business is None or business.deleted_at is not None:
+		raise ApiError("INVALID_BUSINESS_CODE", "کسب‌وکار فعالی با این کد پیدا نشد.", http_status=404)
+	wallet = db.query(WalletAccount).filter(WalletAccount.business_id == business.id).first()
+	if wallet is not None and wallet.status != "active":
+		raise ApiError("MARKETPLACE_RECIPIENT_UNAVAILABLE", "کیف پول کسب‌وکار مقصد فعال نیست.", http_status=409)
+	return business
+
+
+def _configured_recipient_id(db: Session, code: Any) -> int | None:
+	if code is None or (isinstance(code, str) and not code.strip()):
+		return None
+	return resolve_marketplace_recipient(db, code).id
+
+
+def _admin_recipient_fields(plugin: MarketplacePlugin, names: dict[int, str]) -> dict[str, Any]:
+	business_id = getattr(plugin, "revenue_business_id", None)
+	return {"revenue_business_code": business_id, "revenue_business_name": names.get(business_id)}
+
+
 def create_plugin(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
@@ -467,12 +542,15 @@ def create_plugin(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 		enabled_for_all_businesses=enabled_for_all_businesses,
 		trial_days=trial_days,
 		trial_allowed=trial_allowed,
+		revenue_business_id=_configured_recipient_id(db, payload.get("revenue_business_code")),
 	)
 	db.add(plugin)
 	db.commit()
 	db.refresh(plugin)
+	recipient = db.get(Business, plugin.revenue_business_id) if plugin.revenue_business_id else None
 
 	return {
+		**_admin_recipient_fields(plugin, {recipient.id: recipient.name} if recipient else {}),
 		"id": plugin.id,
 		"code": plugin.code,
 		"name": plugin.name,
@@ -493,6 +571,8 @@ def update_plugin(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[
 	plugin = db.query(MarketplacePlugin).filter(MarketplacePlugin.id == plugin_id).first()
 	if not plugin:
 		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد", http_status=404)
+	if "revenue_business_code" in payload:
+		plugin.revenue_business_id = _configured_recipient_id(db, payload["revenue_business_code"])
 
 	if "code" in payload:
 		new_code = str(payload.get("code") or "").strip()
@@ -552,8 +632,10 @@ def update_plugin(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[
 
 	db.commit()
 	db.refresh(plugin)
+	recipient = db.get(Business, plugin.revenue_business_id) if plugin.revenue_business_id else None
 
 	return {
+		**_admin_recipient_fields(plugin, {recipient.id: recipient.name} if recipient else {}),
 		"id": plugin.id,
 		"code": plugin.code,
 		"name": plugin.name,
@@ -702,6 +784,14 @@ def list_all_plugins(db: Session, only_active: Optional[bool] = None) -> List[Di
 	if only_active is not None:
 		query = query.filter(MarketplacePlugin.is_active == only_active)  # noqa: E712
 	items = query.order_by(MarketplacePlugin.id.desc()).all()
+	recipient_ids = {getattr(plugin, "revenue_business_id", None) for plugin in items} - {None}
+	names = {}
+	if recipient_ids:
+		names = dict(
+			db.query(Business.id, Business.name)
+			.filter(Business.id.in_(recipient_ids), Business.deleted_at.is_(None))
+			.all()
+		)
 
 	result: List[Dict[str, Any]] = []
 	for it in items:
@@ -713,6 +803,7 @@ def list_all_plugins(db: Session, only_active: Optional[bool] = None) -> List[Di
 		)
 		result.append(
 			{
+				**_admin_recipient_fields(it, names),
 				"id": it.id,
 				"code": it.code,
 				"name": it.name,

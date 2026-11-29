@@ -41,6 +41,8 @@ class MarketplacePlugin(Base):
 	)
 	trial_days: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # تعداد روزهای trial (مثلاً 7 روز)
 	trial_allowed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # آیا trial مجاز است
+	# Keep the configured ID if the business is deleted so checkout can report the stale setting.
+	revenue_business_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 	created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 	updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -67,6 +69,9 @@ class MarketplacePluginPlan(Base):
 
 class MarketplaceOrder(Base):
 	__tablename__ = "marketplace_orders"
+	__table_args__ = (
+		UniqueConstraint("revenue_wallet_transaction_id", name="uq_marketplace_order_revenue_tx"),
+	)
 
 	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 	business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), index=True, nullable=False)
@@ -78,6 +83,12 @@ class MarketplaceOrder(Base):
 	currency_id: Mapped[int] = mapped_column(Integer, ForeignKey("currencies.id", ondelete="RESTRICT"), nullable=False)
 	status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")  # pending | paid | failed | cancelled
 	wallet_transaction_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("wallet_transactions.id", ondelete="RESTRICT"), nullable=True, index=True)
+	revenue_business_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+	revenue_wallet_transaction_id: Mapped[int | None] = mapped_column(
+		Integer,
+		ForeignKey("wallet_transactions.id", name="fk_marketplace_order_revenue_tx", ondelete="SET NULL"),
+		nullable=True,
+	)
 	invoice_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("marketplace_invoices.id", ondelete="SET NULL"), nullable=True, index=True)
 	external_ref: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
 	extra_info: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
