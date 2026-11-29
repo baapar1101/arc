@@ -667,7 +667,7 @@ def test_stop_only_attribution_resolves_local_route(db):
 def test_locked_plan_visit_cannot_use_a_different_local_stop(db, monkeypatch):
     from app.core.responses import ApiError
     _add_locked_snapshot(db, monkeypatch, [_published_stop()])
-    db.add(DistributionRouteStop(id=4, route_id=99, person_id=707, weekday=0))
+    db.add(DistributionRouteStop(id=4, route_id=99, person_id=707, weekday=1))
     db.commit()
     monkeypatch.setattr(distribution, "business_today", lambda *_a: DAY)
     monkeypatch.setattr(db, "commit", lambda: pytest.fail("Rejected visit must not commit"))
