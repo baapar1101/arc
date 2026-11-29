@@ -119,6 +119,14 @@ class MarketplaceService {
     return const <Map<String, dynamic>>[];
   }
 
+  Future<Map<String, dynamic>> lookupRevenueRecipient(String code) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/admin/marketplace/revenue-recipient',
+      query: {'code': code},
+    );
+    return Map<String, dynamic>.from(res.data!['data'] as Map);
+  }
+
   /// ایجاد افزونه جدید
   Future<Map<String, dynamic>> createPlugin(Map<String, dynamic> data) async {
     final res = await _api.post<Map<String, dynamic>>(
