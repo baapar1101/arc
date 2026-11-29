@@ -638,3 +638,64 @@ def test_legacy_locked_publication_without_snapshot_is_not_recomputed(db, monkey
     with pytest.raises(ApiError) as error:
         distribution.get_daily_plan(db, 10, 20, DAY)
     assert error.value.status_code == 409
+
+
+@pytest.mark.parametrize("payload", [
+    {"person_id": 707, "route_id": 100},
+    {"person_id": 707, "route_stop_id": 2},
+    {"person_id": 707, "route_id": 100, "route_stop_id": 1},
+    {"person_id": 707, "route_id": 0},
+    {"person_id": 707, "route_stop_id": 99999},
+])
+def test_visit_rejects_invalid_route_stop_before_any_commit(db, monkeypatch, payload):
+    from app.core.responses import ApiError
+    monkeypatch.setattr(distribution, "business_today", lambda *_a: DAY)
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("Rejected visit must not commit"))
+    monkeypatch.setattr(distribution, "get_or_create_distribution_settings",
+                        lambda *_a, **_kw: pytest.fail("Must not create settings"))
+    with pytest.raises(ApiError) as error:
+        distribution.start_visit(db, 10, 20, payload)
+    assert error.value.status_code == 400
+    assert db.query(DistributionFieldVisit).count() == 0
+
+
+def test_stop_only_attribution_resolves_local_route(db):
+    assert distribution.validate_visit_route_attribution(db, 10, 707, None, 1) == (99, 1)
+    assert distribution.validate_visit_route_attribution(db, 10, 707, None, None) == (None, None)
+
+
+def test_locked_plan_visit_cannot_use_a_different_local_stop(db, monkeypatch):
+    from app.core.responses import ApiError
+    _add_locked_snapshot(db, monkeypatch, [_published_stop()])
+    db.add(DistributionRouteStop(id=4, route_id=99, person_id=707, weekday=0))
+    db.commit()
+    monkeypatch.setattr(distribution, "business_today", lambda *_a: DAY)
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("Rejected visit must not commit"))
+    with pytest.raises(ApiError) as error:
+        distribution.start_visit(db, 10, 20, {"person_id": 707, "route_stop_id": 4})
+    assert error.value.status_code == 400
+    assert db.query(DistributionFieldVisit).count() == 0
+
+
+def test_supervisor_attribution_requires_manager_and_local_territory(db, monkeypatch):
+    from app.core.responses import ApiError
+    db.add_all([
+        DistributionTerritory(id=501, business_id=10, code="LOCAL", name="Local", is_active=True, supervisor_user_id=31),
+        DistributionTerritory(id=502, business_id=11, code="FOREIGN", name="Foreign", is_active=True, supervisor_user_id=32),
+    ])
+    db.commit()
+    with pytest.raises(ApiError) as error:
+        distribution.validate_visit_supervisor_assignment(db, 31, None, 10)
+    assert error.value.status_code == 403
+    monkeypatch.setattr(distribution, "_can_manage_distribution", lambda *_a: True)
+    assert distribution.validate_visit_supervisor_assignment(db, 31, object(), 10) == 31
+    with pytest.raises(ApiError) as error:
+        distribution.validate_visit_supervisor_assignment(db, 32, object(), 10)
+    assert error.value.status_code == 400
+
+
+def test_geofence_default_does_not_initialize_settings(db, monkeypatch):
+    monkeypatch.setattr(distribution, "get_distribution_settings_row", lambda *_a: None)
+    monkeypatch.setattr(distribution, "get_or_create_distribution_settings",
+                        lambda *_a, **_kw: pytest.fail("Geofence must not commit settings"))
+    assert phase3.validate_geofence_on_start(db, 10, 707, None, None)["ok"] is True
