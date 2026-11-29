@@ -12,14 +12,75 @@ import 'package:hesabix_ui/widgets/marketplace/quick_sales_plugin_gate.dart';
 
 class _Marketplace extends MarketplaceService {
   final licenses = <int, Map<String, dynamic>>{};
+  int reads = 0;
 
   @override
   Future<List<Map<String, dynamic>>> listBusinessPlugins({
     required int businessId,
-  }) async => [?licenses[businessId]];
+  }) async {
+    reads++;
+    return [?licenses[businessId]];
+  }
 }
 
 void main() {
+  for (final (plan, days) in [
+    ('trial', 14),
+    ('monthly', 30),
+    ('yearly', 365),
+  ]) {
+    testWidgets('refreshes the $plan license on resume and after renewal', (
+      tester,
+    ) async {
+      final market = _Marketplace();
+      Map<String, dynamic> license(bool active) => {
+        'plugin_code': quickSalesPluginCode,
+        'is_active': active,
+        'is_expired': !active,
+        'is_trial': plan == 'trial',
+        'ends_at': DateTime.now()
+            .toUtc()
+            .add(Duration(days: active ? days - 1 : -1))
+            .toIso8601String()
+            .substring(0, 10),
+      };
+      market.licenses[7] = license(true);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: QuickSalesPluginGate(
+            businessId: 7,
+            marketplace: market,
+            child: const Text('sale-content'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(market.reads, 1);
+      expect(find.text('sale-content'), findsOneWidget);
+
+      await tester.pump(Duration(days: days + 1));
+      await tester.pumpAndSettle();
+      expect(market.reads, 1);
+      expect(find.text('sale-content'), findsOneWidget);
+
+      market.licenses[7] = license(false);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(market.reads, 1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(market.reads, 2);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+
+      market.licenses[7] = license(true);
+      BusinessPanelUiStore.instance.requestBusinessPluginsReload();
+      await tester.pumpAndSettle();
+      expect(market.reads, 3);
+      expect(find.text('sale-content'), findsOneWidget);
+    });
+  }
+
   for (final (label, payable) in [
     ('ماهانه', '2,000,000 ریال'),
     ('سالانه', '9,900,000 ریال'),

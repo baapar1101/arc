@@ -35,7 +35,6 @@ class _QuickSalesPluginGateState extends State<QuickSalesPluginGate>
   int _request = 0;
   bool? _active;
   bool _loadFailed = false;
-  Timer? _expiry;
 
   @override
   void initState() {
@@ -68,7 +67,6 @@ class _QuickSalesPluginGateState extends State<QuickSalesPluginGate>
   }
 
   Future<void> _load() async {
-    _expiry?.cancel();
     final request = ++_request;
     try {
       final plugins = await _marketplace.listBusinessPlugins(
@@ -84,20 +82,6 @@ class _QuickSalesPluginGateState extends State<QuickSalesPluginGate>
         _active = active;
         _loadFailed = false;
       });
-      final endsAt = license['ends_at']?.toString();
-      if (active && endsAt != null && endsAt.length >= 10) {
-        final endDate = DateTime.tryParse(
-          '${endsAt.substring(0, 10)}T00:00:00Z',
-        );
-        if (endDate != null) {
-          final nextDay = endDate.add(const Duration(days: 1));
-          final untilExpiry = nextDay.difference(DateTime.now().toUtc());
-          _expiry = Timer(untilExpiry, () {
-            setState(() => _active = false);
-            if (untilExpiry > Duration.zero) unawaited(_load());
-          });
-        }
-      }
     } catch (_) {
       if (!mounted || request != _request) return;
       setState(() {
@@ -109,7 +93,6 @@ class _QuickSalesPluginGateState extends State<QuickSalesPluginGate>
 
   @override
   void dispose() {
-    _expiry?.cancel();
     _panel.removeListener(_onPanelChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
