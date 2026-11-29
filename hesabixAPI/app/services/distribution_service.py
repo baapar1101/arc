@@ -151,8 +151,8 @@ def _use_strict_catalog_for_field_user(db: Session, business_id: int, ctx: AuthC
 		return False
 	if ctx.has_business_permission("distribution", "reports_team"):
 		return False
-	s = get_or_create_distribution_settings(db, business_id)
-	return not bool(s.shared_routing_catalog)
+	s = get_distribution_settings_row(db, business_id)
+	return not bool(getattr(s, "shared_routing_catalog", False))
 
 
 def _can_manage_distribution(ctx: AuthContext, business_id: int) -> bool:
@@ -2126,6 +2126,104 @@ def _active_visit(db: Session, business_id: int, user_id: int) -> Optional[Distr
 	)
 
 
+def assert_visit_matches_daily_plan(
+	plan: Dict[str, Any],
+	person_id: int,
+	*,
+	route_id: Optional[int] = None,
+	route_stop_id: Optional[int] = None,
+) -> None:
+	"""Validate the supplied visit attribution against the visitor's day plan.
+
+	For published/required plans, a client must not attach a visit to a route
+	or stop belonging to another customer, route or business.
+	"""
+	items = plan.get("items")
+	if not isinstance(items, list):
+		raise ApiError("VALIDATION_ERROR", "Daily plan items are invalid", http_status=400)
+	def _item_id(item: Dict[str, Any], key: str) -> Optional[int]:
+		try:
+			value = item.get(key)
+			return int(value) if value is not None else None
+		except (TypeError, ValueError, OverflowError):
+			return None
+
+	matching = [
+		item for item in items
+		if isinstance(item, dict) and _item_id(item, "person_id") == person_id
+	]
+	if route_id is not None:
+		matching = [item for item in matching if _item_id(item, "route_id") == route_id]
+	if route_stop_id is not None:
+		matching = [item for item in matching if _item_id(item, "stop_id") == route_stop_id]
+	if not matching:
+		raise ApiError(
+			"VALIDATION_ERROR",
+			"Visit person, route and stop must match a single entry in today's plan",
+			http_status=400,
+		)
+
+
+
+def validate_visit_route_attribution(
+	db: Session,
+	business_id: int,
+	person_id: int,
+	route_id: Optional[int],
+	route_stop_id: Optional[int],
+) -> Tuple[Optional[int], Optional[int]]:
+	"""Resolve submitted route/stop IDs inside one business and one customer.
+
+	Free-form visits remain possible when neither ID is provided. A stop
+	without an explicit route resolves to its owning route; forged references
+	to another business or customer never reach the visit record.
+	"""
+	resolved_route = int(route_id) if route_id is not None else None
+	resolved_stop = int(route_stop_id) if route_stop_id is not None else None
+	if resolved_route is not None and resolved_route <= 0:
+		raise ApiError("VALIDATION_ERROR", "route_id must be positive", http_status=400)
+	if resolved_stop is not None and resolved_stop <= 0:
+		raise ApiError("VALIDATION_ERROR", "route_stop_id must be positive", http_status=400)
+	if resolved_stop is not None:
+		stop = db.query(DistributionRouteStop).filter(DistributionRouteStop.id == resolved_stop).first()
+		if stop is None or int(stop.person_id) != int(person_id):
+			raise ApiError("VALIDATION_ERROR", "Stop does not belong to the supplied customer", http_status=400)
+		if resolved_route is not None and int(stop.route_id) != resolved_route:
+			raise ApiError("VALIDATION_ERROR", "Route stop does not belong to the supplied route", http_status=400)
+		resolved_route = int(stop.route_id)
+	if resolved_route is not None:
+		route = (
+			db.query(DistributionRoute)
+			.filter(DistributionRoute.id == resolved_route, DistributionRoute.business_id == business_id, DistributionRoute.is_active == true())
+			.first()
+		)
+		if route is None:
+			raise ApiError("VALIDATION_ERROR", "Route does not belong to this business", http_status=400)
+	if resolved_route is not None and resolved_stop is None:
+		if db.query(DistributionRouteStop.id).filter(
+			DistributionRouteStop.route_id == resolved_route,
+			DistributionRouteStop.person_id == person_id,
+		).first() is None:
+			raise ApiError("VALIDATION_ERROR", "Customer is not on the supplied route", http_status=400)
+	return resolved_route, resolved_stop
+
+
+
+def validate_visit_supervisor_assignment(db: Session, candidate_id: Optional[int], ctx: Optional[AuthContext], business_id: int) -> Optional[int]:
+	if candidate_id is None:
+		return None
+	if ctx is None or not _can_manage_distribution(ctx, business_id):
+		raise ApiError("FORBIDDEN", "Setting supervisor_user_id requires distribution.manage", http_status=403)
+	candidate = int(candidate_id)
+	if candidate <= 0 or db.query(DistributionTerritory.id).filter(
+		DistributionTerritory.business_id == business_id,
+		DistributionTerritory.supervisor_user_id == candidate,
+		DistributionTerritory.is_active == true(),
+	).first() is None:
+		raise ApiError("VALIDATION_ERROR", "Supervisor must be assigned to an active territory in this business", http_status=400)
+	return candidate
+
+
 def start_visit(
 	db: Session,
 	business_id: int,
@@ -2134,6 +2232,7 @@ def start_visit(
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	if _active_visit(db, business_id, user_id):
 		raise ApiError("CONFLICT", "یک ویزیت باز دارید؛ ابتدا آن را تکمیل کنید.", http_status=409)
 	person_id = int(payload.get("person_id") or 0)
@@ -2146,7 +2245,9 @@ def start_visit(
 		assert_person_visible_for_ctx(db, business_id, ctx, person_id)
 	assert_customer_owner_allows_visit(db, business_id, user_id, person_id, ctx=ctx)
 	today = business_today(business_id)
-	settings_sv = get_or_create_distribution_settings(db, business_id)
+	settings_sv = get_distribution_settings_row(db, business_id)
+	publication = get_plan_lock(db, business_id, user_id, today)
+	supervisor_id = validate_visit_supervisor_assignment(db, payload.get("supervisor_user_id"), ctx, business_id)
 	if bool(getattr(settings_sv, "require_published_plan", False)):
 		lock = get_plan_lock(db, business_id, user_id, today)
 		if not lock:
@@ -2155,17 +2256,15 @@ def start_visit(
 				"برنامهٔ امروز هنوز به‌صورت رسمی منتشر نشده است.",
 				http_status=400,
 			)
-	if settings_sv.require_visit_in_daily_plan:
-		_plan = get_daily_plan(db, business_id, user_id, today)
-		_allowed_pids = {int(it["person_id"]) for it in _plan["items"]}
-		if person_id not in _allowed_pids:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"این شخص در برنامهٔ روز ویزیت شما نیست.",
-				http_status=400,
-			)
-	route_id = payload.get("route_id")
-	route_stop_id = payload.get("route_stop_id")
+	route_id, route_stop_id = validate_visit_route_attribution(
+		db, business_id, person_id, payload.get("route_id"), payload.get("route_stop_id"),
+	)
+	validated_plan = None
+	if bool(getattr(settings_sv, "require_visit_in_daily_plan", False)) or (
+		publication is not None and publication.is_locked
+	):
+		validated_plan = get_daily_plan(db, business_id, user_id, today)
+		assert_visit_matches_daily_plan(validated_plan, person_id, route_id=route_id, route_stop_id=route_stop_id)
 	if ctx is not None and route_id:
 		_ensure_route_allowed_for_strict(db, business_id, ctx, int(route_id))
 	if ctx is not None and _use_strict_catalog_for_field_user(db, business_id, ctx):
@@ -2175,7 +2274,7 @@ def start_visit(
 		if route_id and int(route_id) not in allowed_routes:
 			raise ApiError("FORBIDDEN", "مسیر به شما تخصیص داده نشده است.", http_status=403)
 		if not route_id:
-			_plan = get_daily_plan(db, business_id, user_id, today)
+			_plan = validated_plan if validated_plan is not None else get_daily_plan(db, business_id, user_id, today)
 			plan_person_routes = {int(it["person_id"]): int(it["route_id"]) for it in _plan["items"]}
 			if person_id not in plan_person_routes:
 				raise ApiError(
@@ -2229,9 +2328,6 @@ def start_visit(
 		_extra["geofence_override"] = True
 		_extra["geofence_override_reason"] = str(payload.get("geofence_override_reason") or "").strip()
 		_extra["geofence_override_by"] = user_id
-	supervisor_id = None
-	if payload.get("supervisor_user_id") and ctx is not None and _can_manage_distribution(ctx, business_id):
-		supervisor_id = int(payload["supervisor_user_id"])
 	v = DistributionFieldVisit(
 		business_id=business_id,
 		person_id=person_id,
@@ -2248,9 +2344,9 @@ def start_visit(
 		is_carried_over=bool(payload.get("is_carried_over")),
 	)
 	if v.supervisor_user_id is None and v.route_id:
-		rt_sup = db.query(DistributionRoute).filter(DistributionRoute.id == int(v.route_id)).first()
+		rt_sup = db.query(DistributionRoute).filter(DistributionRoute.id == int(v.route_id), DistributionRoute.business_id == business_id).first()
 		if rt_sup and rt_sup.territory_id:
-			terr = db.query(DistributionTerritory).filter(DistributionTerritory.id == rt_sup.territory_id).first()
+			terr = db.query(DistributionTerritory).filter(DistributionTerritory.id == rt_sup.territory_id, DistributionTerritory.business_id == business_id, DistributionTerritory.is_active == true()).first()
 			if terr and getattr(terr, "supervisor_user_id", None):
 				v.supervisor_user_id = int(terr.supervisor_user_id)
 	db.add(v)
