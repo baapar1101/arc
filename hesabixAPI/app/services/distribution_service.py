@@ -2475,11 +2475,14 @@ def complete_visit(
 	allow_manage_override: bool = False,
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
 	if not v:
 		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
 	if v.user_id != user_id and not allow_manage_override:
 		raise ApiError("FORBIDDEN", "Only the assigned visitor can complete this visit", http_status=403)
+	if db.query(Person.id).filter(Person.id == v.person_id, Person.business_id == business_id).first() is None:
+		raise ApiError("CONFLICT", "Visit has an invalid customer reference", http_status=409)
 	if v.status != "in_progress":
 		raise ApiError("VALIDATION_ERROR", "Visit is not in progress", http_status=400)
 	outcome = str(payload.get("outcome") or "").strip()
@@ -2535,7 +2538,7 @@ def complete_visit(
 					"pod_signer_name required when pod_confirmed",
 					http_status=400,
 				)
-			settings_pod = get_or_create_distribution_settings(db, business_id)
+			settings_pod = get_distribution_settings_row(db, business_id)
 			sig = str(payload.get("pod_signature_png") or "").strip()
 			if getattr(settings_pod, "require_pod_signature", False) and len(sig) < 40 and not payload.get("pod_signature_file_id"):
 				raise ApiError("VALIDATION_ERROR", "امضای تحویل الزامی است", http_status=400)
@@ -2569,7 +2572,7 @@ def complete_visit(
 		v.shelf_photo_file_id = int(payload["shelf_photo_file_id"])
 	van_lines = payload.get("van_sale_lines")
 	if van_lines and outcome == "order":
-		settings_v = get_or_create_distribution_settings(db, business_id)
+		settings_v = get_distribution_settings_row(db, business_id)
 		if getattr(settings_v, "enable_van_sales", False) and isinstance(van_lines, list) and van_lines:
 			from app.services.distribution_phase3_service import get_van_for_user
 			from app.services.distribution_documents import create_distribution_invoice
@@ -2669,15 +2672,17 @@ def complete_visit(
 	db.refresh(v)
 
 	try:
-		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed
+		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed, trigger_crm_activity_created
 
+		if crm_activity_id:
+			trigger_crm_activity_created(db, business_id, crm_activity_id, user_id)
 		trigger_distribution_visit_completed(db, business_id, v.id, user_id)
 	except Exception:
 		import logging
 
 		logging.getLogger(__name__).warning("distribution workflow trigger failed", exc_info=True)
 
-	person = db.query(Person).filter(Person.id == v.person_id).first()
+	person = db.query(Person).filter(Person.id == v.person_id, Person.business_id == business_id).first()
 	pname = (person.alias_name or "").strip() if person else None
 	return visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
 
@@ -2689,26 +2694,25 @@ def _create_visit_crm_activity(db: Session, business_id: int, visit: Distributio
 	try:
 		from adapters.db.models.crm import CrmActivity
 		from app.services.document_numbering_service import generate_document_code
-		from app.services.workflow.workflow_trigger_service import trigger_crm_activity_created
 
-		code = generate_document_code(db, business_id, "crm_activity", date.today())
-		act = CrmActivity(
-			business_id=business_id,
-			person_id=visit.person_id,
-			lead_id=None,
-			code=code,
-			activity_type="note",
-			subject="ویزیت میدانی / پخش مویرگی",
-			description=summary[:8000] if summary else None,
-			activity_date=datetime.utcnow(),
-			deal_id=visit.deal_id,
-			created_by_user_id=user_id,
-			extra_info={"distribution_visit_id": visit.id},
-		)
-		db.add(act)
-		db.flush()
-		trigger_crm_activity_created(db, business_id, act.id, user_id)
-		return int(act.id)
+		with db.begin_nested():
+			code = generate_document_code(db, business_id, "crm_activity", date.today())
+			act = CrmActivity(
+				business_id=business_id,
+				person_id=visit.person_id,
+				lead_id=None,
+				code=code,
+				activity_type="note",
+				subject="ویزیت میدانی / پخش مویرگی",
+				description=summary[:8000] if summary else None,
+				activity_date=datetime.utcnow(),
+				deal_id=visit.deal_id,
+				created_by_user_id=user_id,
+				extra_info={"distribution_visit_id": visit.id},
+			)
+			db.add(act)
+			db.flush()
+			return int(act.id)
 	except Exception as e:
 		logger.warning("CRM activity for distribution visit skipped: %s", e)
 		return None
@@ -2723,6 +2727,7 @@ def cancel_visit(
 	allow_manage_override: bool = False,
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
 	if not v:
 		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
