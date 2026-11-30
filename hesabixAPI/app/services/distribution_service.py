@@ -2474,6 +2474,42 @@ def complete_visit(
 	payload: Dict[str, Any],
 	allow_manage_override: bool = False,
 ) -> Dict[str, Any]:
+	# This public service owns its transaction. Roll back staged invoice,
+	# inventory and visit changes immediately if any pre-commit step fails.
+	try:
+		v, crm_activity_id = _stage_complete_visit(
+			db, business_id, user_id, visit_id, payload, allow_manage_override,
+		)
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
+	db.refresh(v)
+
+	try:
+		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed, trigger_crm_activity_created
+
+		if crm_activity_id:
+			trigger_crm_activity_created(db, business_id, crm_activity_id, user_id)
+		trigger_distribution_visit_completed(db, business_id, v.id, user_id)
+	except Exception:
+		import logging
+
+		logging.getLogger(__name__).warning("distribution workflow trigger failed", exc_info=True)
+
+	person = db.query(Person).filter(Person.id == v.person_id, Person.business_id == business_id).first()
+	pname = (person.alias_name or "").strip() if person else None
+	return visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
+
+
+def _stage_complete_visit(
+	db: Session,
+	business_id: int,
+	user_id: int,
+	visit_id: int,
+	payload: Dict[str, Any],
+	allow_manage_override: bool = False,
+) -> Tuple[DistributionFieldVisit, Optional[int]]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
@@ -2598,7 +2634,7 @@ def complete_visit(
 				_base["promotion_ids"] = applied
 				v.extra_info = _base
 
-			van = get_van_for_user(db, business_id, user_id)
+			van = get_van_for_user(db, business_id, int(v.user_id))
 			if not van:
 				raise ApiError("VALIDATION_ERROR", "No van assigned for van sale", http_status=400)
 			if not v.document_id:
@@ -2668,23 +2704,7 @@ def complete_visit(
 	if crm_activity_id:
 		v.crm_activity_id = crm_activity_id
 
-	db.commit()
-	db.refresh(v)
-
-	try:
-		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed, trigger_crm_activity_created
-
-		if crm_activity_id:
-			trigger_crm_activity_created(db, business_id, crm_activity_id, user_id)
-		trigger_distribution_visit_completed(db, business_id, v.id, user_id)
-	except Exception:
-		import logging
-
-		logging.getLogger(__name__).warning("distribution workflow trigger failed", exc_info=True)
-
-	person = db.query(Person).filter(Person.id == v.person_id, Person.business_id == business_id).first()
-	pname = (person.alias_name or "").strip() if person else None
-	return visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
+	return v, crm_activity_id
 
 
 def _create_visit_crm_activity(db: Session, business_id: int, visit: DistributionFieldVisit, user_id: int, summary: str) -> Optional[int]:
