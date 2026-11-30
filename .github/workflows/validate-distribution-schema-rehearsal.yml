@@ -59,15 +59,20 @@ jobs:
           docker exec -i "$DB_CONTAINER" pg_restore --schema-only --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
           docker exec -i "$DB_CONTAINER" pg_restore --data-only --table=alembic_version --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
           docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -c "SELECT version_num FROM alembic_version"
-      - name: Seed synthetic global chart prerequisites
+      - name: Seed synthetic global currency and chart prerequisites
         shell: bash
         env:
           DB_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
           docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal <<'SQL'
-          -- Synthetic global chart only; never import business-specific accounts.
+          -- Synthetic global reference data only; never restore business-specific data.
           BEGIN;
+          -- The historical marketplace seed requires a currency. Insert before the
+          -- decimal-places migration, which sets IRR precision to zero itself.
+          INSERT INTO currencies (name, title, symbol, code, created_at, updated_at)
+          SELECT 'CI Iranian rial', 'Iranian rial', 'IRR', 'IRR', NOW(), NOW()
+          WHERE NOT EXISTS (SELECT 1 FROM currencies WHERE code = 'IRR');
           INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
           SELECT seed.name, NULL, '0', seed.code, NULL, NOW(), NOW()
           FROM (VALUES
