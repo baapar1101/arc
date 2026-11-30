@@ -313,3 +313,29 @@ def test_legacy_stock_paths_fail_closed_for_native_lot_identity(db):
         assert error.value.status_code == 409
         _assert_rolled_back(session, events)
     assert row.native_lot_id == 101 and row.variant_id == 51
+
+
+@pytest.mark.parametrize("case,status", [
+    ("existing_invoice", 409), ("disabled_sales", 403),
+    ("invalid_lines", 400), ("no_order", 400),
+])
+def test_van_sale_cannot_bypass_invoice_creation(db, monkeypatch, case, status):
+    session, events = db
+    payload = _payload()
+    if case == "existing_invoice":
+        payload["document_id"] = 501
+        monkeypatch.setattr(svc, "_validate_document_for_business", lambda *_a: None)
+    elif case == "disabled_sales":
+        session.get(DistributionBusinessSettings, 10).enable_van_sales = False
+        session.commit()
+    elif case == "invalid_lines":
+        payload["van_sale_lines"] = {"product_id": 1, "quantity": 4}
+    else:
+        payload["outcome"] = "no_order"
+        payload["no_order_reason"] = "Closed"
+    monkeypatch.setattr(invoice_service, "create_invoice",
+                        lambda *_a, **_kw: pytest.fail("Invalid sale must not issue invoice"))
+    with pytest.raises(ApiError) as error:
+        svc.complete_visit(session, 10, 20, 601, payload)
+    assert error.value.status_code == status
+    _assert_rolled_back(session, events)
