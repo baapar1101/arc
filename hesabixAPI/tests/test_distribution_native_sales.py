@@ -203,3 +203,98 @@ def test_legacy_review_lists_only_posted_scoped_warehouse_evidence(stock, monkey
         with pytest.raises(ApiError) as error:
             review_legacy_van_lot_evidence(db, business_id, van_id, legacy_id, DAY)
         assert error.value.status_code == 404
+
+@pytest.fixture
+def legacy_review(stock, monkeypatch):
+    from unittest.mock import Mock
+    from sqlalchemy import MetaData
+    from sqlalchemy.schema import CreateTable
+    from adapters.db.models.distribution import DistributionVanLotApproval
+    from app.services import distribution_van_reconciliation as reconciliation
+
+    db, product, van, native = stock
+    table = DistributionVanLotApproval.__table__.to_metadata(MetaData())
+    db.execute(CreateTable(table, include_foreign_key_constraints=[]))
+    row = db.query(DistributionVanLot).filter_by(van_id=31, native_lot_id=native[1].id).one()
+    row.native_lot_id = None
+    row.variant_id = None
+    native[2].manufacturing_date = date(2026, 11, 2)
+    db.commit()
+    monkeypatch.setattr(reconciliation, "business_today", lambda *_: DAY)
+    monkeypatch.setattr(reconciliation, "has_business_permission_for_business", lambda *_: True)
+    ctx = Mock()
+    ctx.get_user_id.return_value = 1
+    ctx.can_access_business.side_effect = lambda business_id: business_id == 1
+    review = reconciliation.review_legacy_van_lot_evidence(db, 1, 31, row.id, DAY)
+    assert review["candidate"]["status"] == "candidate_requires_review"
+    payload = dict(ctx=ctx, native_lot_id=native[1].id,
+                   review_hash=review["review_hash"],
+                   evidence_allocation_ids=[item["allocation_id"] for item in review["posted_warehouse_evidence"]
+                                            if item["movement"] == "in"],
+                   reason="Reviewed original signed loading manifest")
+    assert payload["evidence_allocation_ids"]
+    return db, row.id, review, payload
+
+
+def test_manager_approval_records_snapshot_without_remediation(legacy_review):
+    from adapters.db.models.distribution import DistributionVanLotApproval
+    from app.services.distribution_van_reconciliation import record_legacy_van_lot_approval
+
+    db, row_id, review, payload = legacy_review
+    result = record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
+    assert result["inventory_changed"] is False
+    assert result["remediation_applied"] is False
+    approval = db.query(DistributionVanLotApproval).one()
+    assert approval.review_snapshot == review
+    assert approval.approved_by_user_id == 1
+    assert approval.reason == payload["reason"]
+    row = db.get(DistributionVanLot, row_id)
+    assert row.native_lot_id is None and row.variant_id is None and row.quantity == 2
+    with pytest.raises(ApiError) as error:
+        record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
+    assert error.value.status_code == 409
+    assert db.query(DistributionVanLotApproval).count() == 1
+
+
+@pytest.mark.parametrize("case,status", [
+    ("forbidden", 403), ("foreign", 403), ("stale", 409),
+    ("bad_evidence", 400), ("wrong_candidate", 409), ("missing_reason", 400),
+])
+def test_legacy_approval_rejects_invalid_decisions(legacy_review, monkeypatch, case, status):
+    from adapters.db.models.distribution import DistributionVanLotApproval
+    from app.services import distribution_van_reconciliation as reconciliation
+
+    db, row_id, review, payload = legacy_review
+    business_id = 1
+    if case == "forbidden":
+        monkeypatch.setattr(reconciliation, "has_business_permission_for_business", lambda *_: False)
+    elif case == "foreign":
+        business_id = 2
+    elif case == "stale":
+        db.get(DistributionVanLot, row_id).quantity = Decimal("1.5")
+        db.commit()
+    elif case == "bad_evidence":
+        payload["evidence_allocation_ids"] = [999999]
+    elif case == "wrong_candidate":
+        payload["native_lot_id"] = 999999
+    elif case == "missing_reason":
+        payload["reason"] = " "
+    with pytest.raises(ApiError) as error:
+        reconciliation.record_legacy_van_lot_approval(db, business_id, 31, row_id, **payload)
+    assert error.value.status_code == status
+    assert db.query(DistributionVanLotApproval).count() == 0
+    assert db.get(DistributionVanLot, row_id).native_lot_id is None
+
+
+def test_legacy_approval_commit_failure_rolls_back_audit(legacy_review, monkeypatch):
+    from adapters.db.models.distribution import DistributionVanLotApproval
+    from app.services.distribution_van_reconciliation import record_legacy_van_lot_approval
+
+    db, row_id, _, payload = legacy_review
+    def fail_commit():
+        raise RuntimeError("Injected approval commit failure")
+    monkeypatch.setattr(db, "commit", fail_commit)
+    with pytest.raises(RuntimeError, match="Injected approval"):
+        record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
+    assert db.query(DistributionVanLotApproval).count() == 0
+    assert db.get(DistributionVanLot, row_id).native_lot_id is None

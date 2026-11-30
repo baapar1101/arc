@@ -28,6 +28,7 @@ from adapters.api.v1.schema_models.distribution import (
 	VisitStartPayload,
 	DistributionSettingsPayload,
 	VanCreatePayload,
+	VanLotApprovalPayload,
 	VanLoadPayload,
 	VanUnloadPayload,
 	VanUpdatePayload,
@@ -46,6 +47,7 @@ from adapters.api.v1.schema_models.distribution import (
 from app.core.business_calendar import business_today
 from app.services import distribution_service as dist_svc
 from app.services import distribution_phase3_service as dist_p3
+from app.services import distribution_van_reconciliation as van_reconciliation
 from app.services import distribution_phase4_service as dist_p4
 from sqlalchemy.orm import Session
 
@@ -934,6 +936,50 @@ def van_stock(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	return success_response(dist_p3.get_van_stock(db, business_id, van_id, ctx=ctx), request)
+
+
+
+@router.get(
+    "/business/{business_id}/vans/{van_id}/legacy-lots/{legacy_row_id}/review",
+    summary="بررسی مستندات لات قدیمی خودرو",
+)
+def legacy_van_lot_review(
+    request: Request,
+    business_id: int = Path(..., gt=0),
+    van_id: int = Path(..., gt=0),
+    legacy_row_id: int = Path(..., gt=0),
+    db: Session = Depends(get_db),
+    _: None = Depends(locale_dependency),
+    __: None = Depends(require_business_access_dep),
+    ___: None = Depends(require_business_permission_dep("distribution", "manage")),
+) -> Dict[str, Any]:
+    _ensure_plugin(db, business_id)
+    data = van_reconciliation.review_legacy_van_lot_evidence(
+        db, business_id, van_id, legacy_row_id, business_today(business_id),
+    )
+    return success_response(data, request)
+
+
+@router.post(
+    "/business/{business_id}/vans/{van_id}/legacy-lots/{legacy_row_id}/approve",
+    summary="ثبت تأیید مدیر برای بررسی لات قدیمی (بدون تغییر موجودی)",
+)
+def approve_legacy_van_lot(
+    request: Request,
+    business_id: int = Path(..., gt=0),
+    van_id: int = Path(..., gt=0),
+    legacy_row_id: int = Path(..., gt=0),
+    body: VanLotApprovalPayload = Body(...),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+    _: None = Depends(locale_dependency),
+    __: None = Depends(require_business_access_dep),
+    ___: None = Depends(require_business_permission_dep("distribution", "manage")),
+) -> Dict[str, Any]:
+    data = van_reconciliation.record_legacy_van_lot_approval(
+        db, business_id, van_id, legacy_row_id, ctx=ctx, **body.model_dump(),
+    )
+    return success_response(data, request)
 
 
 @router.post(

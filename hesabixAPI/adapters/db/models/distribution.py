@@ -717,3 +717,26 @@ class DistributionDailyPlanLock(Base):
 	plan_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
 	created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 	updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class DistributionVanLotApproval(Base):
+    """Historical manager decision; never an inventory movement or auto-apply."""
+
+    __tablename__ = "distribution_van_lot_approvals"
+    __table_args__ = (
+        UniqueConstraint("business_id", "legacy_row_id", "review_hash",
+                         name="uq_dist_van_lot_approval_review"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), index=True)
+    # Historical references deliberately survive van/lot/user deletion.
+    van_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    legacy_row_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    native_lot_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    approved_by_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    review_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_allocation_ids: Mapped[list] = mapped_column(JSON, nullable=False)
+    review_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

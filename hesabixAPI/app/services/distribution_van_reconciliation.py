@@ -1,13 +1,18 @@
-"""Read-only legacy van lot reconciliation; never infer or write identities."""
+"""Legacy van lot review and approval recording; never change stock identities."""
 from decimal import Decimal
+from hashlib import sha256
+import json
 
-from adapters.db.models.distribution import DistributionVan, DistributionVanLot
+from adapters.db.models.distribution import DistributionVan, DistributionVanLot, DistributionVanLotApproval
 from adapters.db.models.inventory_lot import InventoryLot
 from adapters.db.models.product import Product
 from adapters.db.models.warehouse import Warehouse
 from app.core.responses import ApiError
+from app.core.business_calendar import business_today
+from app.core.permissions import has_business_permission_for_business
+from app.services import distribution_service as dist_svc
 from app.services.distribution_field_ops_service import NO_EXPIRY
-from app.services.inventory_lot_service import compute_available_lot_stock, is_expiry_tracked_product
+from app.services.inventory_lot_service import acquire_lot_stock_locks, compute_available_lot_stock, is_expiry_tracked_product
 
 
 def audit_legacy_van_lots(db, business_id: int, van_id: int, as_of):
@@ -38,7 +43,11 @@ def audit_legacy_van_lots(db, business_id: int, van_id: int, as_of):
         for row in legacy:
             qty = Decimal(str(row.quantity))
             entry = {"legacy_row_id": row.id, "product_id": row.product_id,
-                     "legacy_quantity": str(qty), "candidate_ids": [], "status": "unresolved"}
+                     "legacy_quantity": str(qty), "candidate_ids": [], "status": "unresolved",
+                     "lot_code": row.lot_code,
+                     "manufacturing_date": row.manufacturing_date.isoformat() if row.manufacturing_date else None,
+                     "expiry_date": row.expiry_date.isoformat() if row.expiry_date else None,
+                     "updated_at": row.updated_at.isoformat() if row.updated_at else None}
             product = db.query(Product).filter_by(id=row.product_id, business_id=business_id).one_or_none()
             if product is None:
                 entry["status"] = "foreign_product"
@@ -130,10 +139,83 @@ def review_legacy_van_lot_evidence(db, business_id: int, van_id: int, legacy_row
                     "movement": line.movement,
                     "quantity_main": str(allocation.quantity),
                 })
-        return {
+        review = {
             "business_id": business_id, "van_id": van_id,
             "warehouse_id": van.warehouse_id, "as_of": report["as_of"],
             "read_only": True, "historical_identity_proven": False,
             "approval_granted": False, "candidate": entry,
             "posted_warehouse_evidence": evidence,
         }
+        review["review_hash"] = sha256(
+            json.dumps(review, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        return review
+
+
+def record_legacy_van_lot_approval(db, business_id: int, van_id: int, legacy_row_id: int, *,
+                                   ctx, native_lot_id: int, review_hash: str,
+                                   evidence_allocation_ids: list[int], reason: str):
+    """Record an authenticated manager's decision, not permission to auto-apply.
+
+    This entry point owns its transaction. Recompute the review under the
+    distribution and inventory locks. Future remediation must independently
+    revalidate the stored decision and physical stock before any write.
+    """
+    try:
+        if ctx is None or ctx.get_user_id() is None:
+            raise ApiError("UNAUTHORIZED", "Authenticated manager required", http_status=401)
+        if not ctx.can_access_business(business_id) or not has_business_permission_for_business(
+            ctx, db, business_id, "distribution", "manage",
+        ):
+            raise ApiError("FORBIDDEN", "distribution.manage required", http_status=403)
+        dist_svc._ensure_plugin(db, business_id)
+        if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > 4000:
+            raise ApiError("VALIDATION_ERROR", "A documented review reason is required", http_status=400)
+        if (type(native_lot_id) is not int or native_lot_id <= 0 or
+            not isinstance(evidence_allocation_ids, list) or not evidence_allocation_ids or
+            any(type(i) is not int or i <= 0 for i in evidence_allocation_ids) or
+            len(set(evidence_allocation_ids)) != len(evidence_allocation_ids)):
+            raise ApiError("VALIDATION_ERROR", "Select distinct posted evidence allocations", http_status=400)
+        dist_svc._serialize_distribution_plan_mutation(db, business_id)
+        with db.no_autoflush:
+            van = db.query(DistributionVan).filter_by(id=van_id, business_id=business_id).populate_existing().one_or_none()
+            row = db.query(DistributionVanLot).filter_by(
+                id=legacy_row_id, business_id=business_id, van_id=van_id, native_lot_id=None,
+            ).populate_existing().one_or_none()
+            if van is None or row is None:
+                raise ApiError("NOT_FOUND", "Unresolved legacy van lot not found", http_status=404)
+            acquire_lot_stock_locks(db, business_id, [(van.warehouse_id, row.product_id, native_lot_id)])
+            db.expire_all()
+            review = review_legacy_van_lot_evidence(db, business_id, van_id, legacy_row_id, business_today(business_id))
+            candidate = review["candidate"]
+            if review["review_hash"] != review_hash:
+                raise ApiError("CONFLICT", "Review changed; obtain a fresh review", http_status=409)
+            if candidate["status"] != "candidate_requires_review" or candidate["candidate_ids"] != [native_lot_id]:
+                raise ApiError("CONFLICT", "Candidate is not a unique balanced unresolved lot", http_status=409)
+            eligible = {
+                item["allocation_id"] for item in review["posted_warehouse_evidence"]
+                if item["native_lot_id"] == native_lot_id and item["movement"] == "in"
+            }
+            if not set(evidence_allocation_ids).issubset(eligible):
+                raise ApiError("VALIDATION_ERROR", "Evidence must reference posted incoming candidate allocations", http_status=400)
+            if db.query(DistributionVanLotApproval.id).filter_by(
+                business_id=business_id, legacy_row_id=legacy_row_id, review_hash=review_hash,
+            ).first() is not None:
+                raise ApiError("CONFLICT", "This review has already been recorded", http_status=409)
+            approval = DistributionVanLotApproval(
+                business_id=business_id, van_id=van_id, legacy_row_id=legacy_row_id,
+                native_lot_id=native_lot_id, approved_by_user_id=ctx.get_user_id(),
+                review_hash=review_hash, reason=reason.strip(),
+                evidence_allocation_ids=sorted(evidence_allocation_ids), review_snapshot=review,
+            )
+            db.add(approval)
+        db.flush()
+        result = {"approval_id": approval.id, "review_hash": review_hash,
+                  "approved_by_user_id": approval.approved_by_user_id,
+                  "status": "approval_recorded", "inventory_changed": False,
+                  "remediation_applied": False}
+        db.commit()
+        return result
+    except Exception:
+        db.rollback()
+        raise
