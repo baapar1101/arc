@@ -34,25 +34,24 @@ def _engine(env_name: str, expected_dialect: str):
     return engine
 
 
-def _key(business_id: int, warehouse_id: int, product_id: int, lot_id: int):
+def _key(warehouse_id: int, product_id: int, lot_id: int):
     return [(warehouse_id, product_id, lot_id)]
 
 
 @pytest.mark.parametrize(("env_name", "dialect"), DATABASES)
 def test_same_inventory_product_is_serialized_until_transaction_finishes(env_name, dialect):
     engine = _engine(env_name, dialect)
-    key = f"live-lock:{uuid4().hex}"
     first = Session(engine)
     started = Event()
     acquired = Event()
 
     try:
-        acquire_lot_stock_locks(first, 7001, _key(7001, 701, 801, 901))
+        acquire_lot_stock_locks(first, 7001, _key(701, 801, 901))
 
         def waiter():
             with Session(engine) as second:
                 started.set()
-                acquire_lot_stock_locks(second, 7001, _key(7001, 701, 801, 902))
+                acquire_lot_stock_locks(second, 7001, _key(701, 801, 902))
                 acquired.set()
                 second.rollback()
 
@@ -76,11 +75,11 @@ def test_inventory_locks_are_tenant_scoped(env_name, dialect):
     acquired = Event()
 
     try:
-        acquire_lot_stock_locks(first, 7101, _key(7101, 711, 811, 911))
+        acquire_lot_stock_locks(first, 7101, _key(711, 811, 911))
 
         def waiter():
             with Session(engine) as second:
-                acquire_lot_stock_locks(second, 7102, _key(7102, 711, 811, 911))
+                acquire_lot_stock_locks(second, 7102, _key(711, 811, 911))
                 acquired.set()
                 second.rollback()
 
@@ -103,12 +102,12 @@ def test_inventory_locks_release_on_commit_and_rollback(env_name, dialect, finis
     acquired = Event()
 
     try:
-        acquire_lot_stock_locks(first, 7201, _key(7201, 721, 821, 921))
+        acquire_lot_stock_locks(first, 7201, _key(721, 821, 921))
 
         def waiter():
             with Session(engine) as second:
                 started.set()
-                acquire_lot_stock_locks(second, 7201, _key(7201, 721, 821, 922))
+                acquire_lot_stock_locks(second, 7201, _key(721, 821, 922))
                 acquired.set()
                 second.rollback()
 
@@ -132,11 +131,11 @@ def test_different_warehouses_do_not_share_inventory_lock(env_name, dialect):
     acquired = Event()
 
     try:
-        acquire_lot_stock_locks(first, 7301, _key(7301, 731, 831, 931))
+        acquire_lot_stock_locks(first, 7301, _key(731, 831, 931))
 
         def waiter():
             with Session(engine) as second:
-                acquire_lot_stock_locks(second, 7301, _key(7301, 732, 831, 931))
+                acquire_lot_stock_locks(second, 7301, _key(732, 831, 931))
                 acquired.set()
                 second.rollback()
 
