@@ -763,6 +763,111 @@ def _assert_legacy_van_lot_path(db: Session, business_id: int, van_id: int, prod
 		)
 
 
+def _native_van_lot_context(db: Session, business_id: int, van_id: int, product_id: int):
+	"""Reject unresolved positive legacy stock rather than double-count it."""
+	db.flush()
+	van = db.query(DistributionVan).filter(
+		DistributionVan.id == van_id, DistributionVan.business_id == business_id,
+	).first()
+	if van is None or db.query(Product.id).filter(
+		Product.id == product_id, Product.business_id == business_id,
+	).first() is None:
+		raise ApiError("VALIDATION_ERROR", "Van and product must belong to this business", http_status=400)
+	query = db.query(DistributionVanLot).filter(
+		DistributionVanLot.business_id == business_id,
+		DistributionVanLot.van_id == van_id, DistributionVanLot.product_id == product_id,
+	)
+	if query.filter(DistributionVanLot.native_lot_id.is_(None), DistributionVanLot.quantity > 0).first() is not None:
+		raise ApiError("CONFLICT", "Resolve positive legacy van stock before using native lot identity", http_status=409)
+	return query
+
+
+def _get_authoritative_native_lot(db: Session, business_id: int, product_id: int, native_lot_id: int):
+	from adapters.db.models.inventory_lot import InventoryLot
+	from adapters.db.models.product_variant import ProductVariant
+
+	lot = db.query(InventoryLot).filter(
+		InventoryLot.id == native_lot_id, InventoryLot.business_id == business_id,
+		InventoryLot.product_id == product_id,
+	).first()
+	if lot is None:
+		raise ApiError("CONFLICT", "Native lot is outside business or product", http_status=409)
+	if lot.variant_id is not None and db.query(ProductVariant.id).filter(
+		ProductVariant.id == lot.variant_id, ProductVariant.business_id == business_id,
+		ProductVariant.product_id == product_id,
+	).first() is None:
+		raise ApiError("CONFLICT", "Native lot variant is outside business or product", http_status=409)
+	return lot
+
+
+def _validate_native_mirror_identity(row, lot) -> None:
+	if (row.variant_id != lot.variant_id or row.lot_code != lot.lot_code
+			or row.expiry_date != _lot_expiry(lot.expiry_date)
+			or row.manufacturing_date != lot.manufacturing_date):
+		raise ApiError("CONFLICT", "Native van lot metadata requires reconciliation", http_status=409)
+
+
+def add_native_van_lot(
+	db: Session, business_id: int, van_id: int, product_id: int, native_lot_id: int,
+	qty: Any, *, unit_weight_kg=None, unit_volume_m3=None,
+) -> DistributionVanLot:
+	query = _native_van_lot_context(db, business_id, van_id, product_id)
+	lot = _get_authoritative_native_lot(db, business_id, product_id, native_lot_id)
+	amount = _van_quantity(qty)
+	if amount <= 0:
+		raise ApiError("VALIDATION_ERROR", "Native van lot quantity must be positive", http_status=400)
+	row = query.filter(DistributionVanLot.native_lot_id == lot.id).one_or_none()
+	if row is None:
+		row = DistributionVanLot(
+			business_id=business_id, van_id=van_id, product_id=product_id,
+			native_lot_id=lot.id, variant_id=lot.variant_id, lot_code=lot.lot_code,
+			expiry_date=_lot_expiry(lot.expiry_date), manufacturing_date=lot.manufacturing_date,
+			quantity=0,
+		)
+		db.add(row)
+	else:
+		_validate_native_mirror_identity(row, lot)
+	row.quantity = _van_quantity(_van_quantity(row.quantity or 0) + amount)
+	if unit_weight_kg is not None:
+		row.unit_weight_kg = unit_weight_kg
+	if unit_volume_m3 is not None:
+		row.unit_volume_m3 = unit_volume_m3
+	row.updated_at = datetime.utcnow()
+	return row
+
+
+def consume_native_van_lots(
+	db: Session, business_id: int, van_id: int, product_id: int,
+	qty: Any, allocations: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+	"""Consume persisted native warehouse allocations in main units only."""
+	query = _native_van_lot_context(db, business_id, van_id, product_id)
+	amount = _van_quantity(qty)
+	totals: Dict[int, Decimal] = {}
+	for alloc in allocations:
+		lid = alloc.get("native_lot_id")
+		if type(lid) is not int or lid <= 0:
+			raise ApiError("VALIDATION_ERROR", "Native lot ID required", http_status=400)
+		quantity = _van_quantity(alloc.get("quantity"))
+		if quantity <= 0:
+			raise ApiError("VALIDATION_ERROR", "Native lot quantity must be positive", http_status=400)
+		totals[lid] = totals.get(lid, Decimal(0)) + quantity
+	if amount <= 0 or sum(totals.values(), Decimal(0)) != amount:
+		raise ApiError("VALIDATION_ERROR", "Native allocations must equal line quantity", http_status=400)
+	staged = []
+	for lid, quantity in totals.items():
+		lot = _get_authoritative_native_lot(db, business_id, product_id, lid)
+		row = query.filter(DistributionVanLot.native_lot_id == lid).one_or_none()
+		if row is None or _van_quantity(row.quantity or 0) < quantity:
+			raise ApiError("INSUFFICIENT_VAN_LOT", "Insufficient native van lot stock", http_status=409)
+		_validate_native_mirror_identity(row, lot)
+		staged.append((row, quantity))
+	for row, quantity in staged:
+		row.quantity = _van_quantity(row.quantity or 0) - quantity
+		row.updated_at = datetime.utcnow()
+	return [_van_lot_payload(row, float(quantity)) for row, quantity in staged]
+
+
 def add_van_lot(
 	db: Session,
 	business_id: int,
@@ -830,12 +935,17 @@ def _van_lot_is_expired(exp: Optional[date], as_of: date) -> bool:
 
 def _van_lot_payload(row: DistributionVanLot, take: float) -> Dict[str, Any]:
 	exp = row.expiry_date
-	return {
+	payload = {
 		"lot_code": row.lot_code,
 		"manufacturing_date": row.manufacturing_date.isoformat() if getattr(row, "manufacturing_date", None) else None,
 		"expiry_date": None if exp == NO_EXPIRY else (exp.isoformat() if exp else None),
 		"quantity": take,
 	}
+	if getattr(row, "native_lot_id", None) is not None:
+		payload["lot_id"] = int(row.native_lot_id)
+		payload["native_lot_id"] = int(row.native_lot_id)
+		payload["variant_id"] = row.variant_id
+	return payload
 
 
 def _van_lots_query(db: Session, van_id: int, product_id: int, *, business_id: Optional[int] = None):
@@ -1046,6 +1156,8 @@ def van_capacity_snapshot(db: Session, business_id: int, van: DistributionVan) -
 		lot_rows.append({
 			"id": lot.id,
 			"product_id": lot.product_id,
+			"native_lot_id": lot.native_lot_id,
+			"variant_id": lot.variant_id,
 			"lot_code": lot.lot_code,
 			"expiry_date": None if exp == NO_EXPIRY else (exp.isoformat() if exp else None),
 			"quantity": qty,
