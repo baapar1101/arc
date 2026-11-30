@@ -348,6 +348,7 @@ def load_van(
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
 	dist_svc._ensure_plugin(db, business_id)
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
 		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
@@ -360,7 +361,7 @@ def load_van(
 			message="بارگیری این ون برای شما مجاز نیست.",
 			db=db,
 		)
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	src = source_warehouse_id or getattr(settings, "default_source_warehouse_id", None)
 	if not src:
 		raise ApiError("VALIDATION_ERROR", "source_warehouse_id required", http_status=400)
@@ -526,6 +527,7 @@ def unload_van(
 ) -> Dict[str, Any]:
 	"""تخلیهٔ موجودی ون به انبار مرکزی."""
 	dist_svc._ensure_plugin(db, business_id)
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
 		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
@@ -538,7 +540,7 @@ def unload_van(
 			message="تخلیهٔ این ون برای شما مجاز نیست.",
 			db=db,
 		)
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	dest = dest_warehouse_id or getattr(settings, "default_source_warehouse_id", None)
 	if not dest:
 		raise ApiError("VALIDATION_ERROR", "dest_warehouse_id required", http_status=400)
@@ -547,7 +549,7 @@ def unload_van(
 	if not lines:
 		raise ApiError("VALIDATION_ERROR", "lines required", http_status=400)
 	from adapters.db.models.distribution import DistributionVanLot
-	from app.services.distribution_field_ops_service import NO_EXPIRY
+	from app.services.distribution_field_ops_service import NO_EXPIRY, _van_lots_query
 
 	wh_lines = []
 	for i, ln in enumerate(lines):
@@ -561,16 +563,7 @@ def unload_van(
 		if float(avail or 0) < qty:
 			raise ApiError("INSUFFICIENT_VAN_STOCK", f"Insufficient stock for product {pid}", http_status=400)
 		payload: Dict[str, Any] = {"product_id": pid, "quantity": qty}
-		van_lots = (
-			db.query(DistributionVanLot)
-			.filter(
-				DistributionVanLot.van_id == int(van.id),
-				DistributionVanLot.product_id == pid,
-				DistributionVanLot.quantity > 0,
-			)
-			.order_by(DistributionVanLot.expiry_date.asc().nullslast(), DistributionVanLot.id.asc())
-			.all()
-		)
+		van_lots = _van_lots_query(db, int(van.id), pid, business_id=business_id).all()
 		if van_lots:
 			allocs = []
 			need = float(qty)
@@ -616,6 +609,8 @@ def unload_van(
 			int(ln["product_id"]),
 			float(ln["quantity"]),
 			skip_expired=False,
+			as_of=business_today(business_id),
+			business_id=business_id,
 			allocations=allocs if isinstance(allocs, list) else None,
 		)
 	db.commit()
