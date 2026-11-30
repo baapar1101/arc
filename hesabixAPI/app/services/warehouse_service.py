@@ -3484,11 +3484,62 @@ def update_warehouse_document_line(
 	return wline
 
 
+def fire_warehouse_inventory_workflows(db: Session, wh: WarehouseDocument, lines=None) -> None:
+	"""Run inventory notifications separately from caller-owned posting."""
+	if lines is None:
+		lines = db.query(WarehouseDocumentLine).filter(
+			WarehouseDocumentLine.warehouse_document_id == wh.id,
+		).all()
+	business_id = wh.business_id
+	# افتتاحیه یک بارگذاری اولیه و بالقوه هزاران‌خطی است؛ تریگر موجودی کم
+	# برای هر خط آن معنا ندارد و مسیر ایمپورت را دوباره N+1 می‌کند.
+	if str(wh.source_type or "").strip().lower() != "opening_balance":
+		try:
+			from app.services.workflow.workflow_trigger_service import maybe_fire_inventory_low_triggers
+
+			seen_pairs: set[tuple[int, Optional[int]]] = set()
+			for ln in lines:
+				if not ln.product_id:
+					continue
+				prod = db.query(Product).filter(Product.id == int(ln.product_id)).first()
+				if not prod or not getattr(prod, "track_inventory", False):
+					continue
+				wid = int(ln.warehouse_id) if ln.warehouse_id else None
+				key = (int(ln.product_id), wid)
+				if key in seen_pairs:
+					continue
+				seen_pairs.add(key)
+				maybe_fire_inventory_low_triggers(
+					db,
+					int(business_id),
+					int(ln.product_id),
+					wid,
+					user_id=getattr(wh, "created_by_user_id", None),
+				)
+				from app.services.workflow.workflow_trigger_service import maybe_fire_inventory_expiry_triggers
+
+				maybe_fire_inventory_expiry_triggers(
+					db,
+					int(business_id),
+					int(ln.product_id),
+					wid,
+					user_id=getattr(wh, "created_by_user_id", None),
+				)
+		except Exception as inv_wf_err:
+			logger.warning(
+				"warehouse_workflow_inventory_low_failed wh_id=%s err=%s",
+				wh.id,
+				inv_wf_err,
+				exc_info=True,
+			)
+
+
 def post_warehouse_document(
 	db: Session,
 	wh_id: int,
 	*,
 	stock_exclude_warehouse_document_ids: Optional[List[int]] = None,
+	defer_inventory_workflows: bool = False,
 ) -> Dict[str, Any]:
 	"""پست حواله: کنترل کسری برای خروج‌ها و به‌روزرسانی موجودی انبار.
 	اگر doc_type='transfer' باشد، یک سند حسابداری هم ایجاد می‌شود.
@@ -3900,47 +3951,8 @@ def post_warehouse_document(
 	
 	# شناسایی بهای تمام‌شده قطعی روی خطوط فاکتور و ثبت COGS در دفتر کل
 
-	# افتتاحیه یک بارگذاری اولیه و بالقوه هزاران‌خطی است؛ تریگر موجودی کم
-	# برای هر خط آن معنا ندارد و مسیر ایمپورت را دوباره N+1 می‌کند.
-	if str(wh.source_type or "").strip().lower() != "opening_balance":
-		try:
-			from app.services.workflow.workflow_trigger_service import maybe_fire_inventory_low_triggers
-
-			seen_pairs: set[tuple[int, Optional[int]]] = set()
-			for ln in lines:
-				if not ln.product_id:
-					continue
-				prod = db.query(Product).filter(Product.id == int(ln.product_id)).first()
-				if not prod or not getattr(prod, "track_inventory", False):
-					continue
-				wid = int(ln.warehouse_id) if ln.warehouse_id else None
-				key = (int(ln.product_id), wid)
-				if key in seen_pairs:
-					continue
-				seen_pairs.add(key)
-				maybe_fire_inventory_low_triggers(
-					db,
-					int(business_id),
-					int(ln.product_id),
-					wid,
-					user_id=getattr(wh, "created_by_user_id", None),
-				)
-				from app.services.workflow.workflow_trigger_service import maybe_fire_inventory_expiry_triggers
-
-				maybe_fire_inventory_expiry_triggers(
-					db,
-					int(business_id),
-					int(ln.product_id),
-					wid,
-					user_id=getattr(wh, "created_by_user_id", None),
-				)
-		except Exception as inv_wf_err:
-			logger.warning(
-				"warehouse_workflow_inventory_low_failed wh_id=%s err=%s",
-				wh.id,
-				inv_wf_err,
-				exc_info=True,
-			)
+	if not defer_inventory_workflows:
+		fire_warehouse_inventory_workflows(db, wh, lines)
 
 	# شناسایی بهای تمام‌شده قطعی روی خطوط فاکتور مبدأ (در صورت تنظیم کسب‌وکار)
 	try:
