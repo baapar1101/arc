@@ -235,3 +235,41 @@ def test_foc_line_consumes_lots_without_changing_invoice_price(db, monkeypatch):
     result = svc.complete_visit(session, 10, 20, 601, _payload())
     assert result["document_id"] == 501
     assert float(session.get(DistributionVanLot, 71).quantity) == 2
+
+
+def test_paid_and_foc_lines_reserve_distinct_quantities_from_same_lots(db, monkeypatch):
+    from app.services import distribution_commercial_service as commercial
+    session, events = db
+    monkeypatch.setattr(commercial, "apply_promotions_to_lines",
+        lambda *_a, **_kw: ([
+            {"product_id": 1, "quantity": 4, "unit_price": 100},
+            {"product_id": 1, "quantity": 2, "unit_price": 0, "is_foc": True},
+        ], 0, []))
+    create = invoice_service.create_invoice
+    def inspect_invoice(session, business_id, actor, payload, *, commit=True):
+        assert payload["lines"][1]["extra_info"]["unit_price"] == 0
+        assert payload["lines"][1]["extra_info"]["lot_allocations"] == [
+            {"lot_code": "LATE", "manufacturing_date": None,
+             "expiry_date": "2027-01-01", "quantity": 2.0},
+        ]
+        return create(session, business_id, actor, payload, commit=commit)
+    monkeypatch.setattr(invoice_service, "create_invoice", inspect_invoice)
+    svc.complete_visit(session, 10, 20, 601, _payload())
+    assert [float(session.get(DistributionVanLot, i).quantity) for i in (71, 72, 73)] == [0, 2, 9]
+    assert events == ["visit"]
+
+
+def test_repeated_lines_cannot_overreserve_before_invoice(db, monkeypatch):
+    session, events = db
+    from app.services import distribution_commercial_service as commercial
+    monkeypatch.setattr(commercial, "apply_promotions_to_lines",
+        lambda *_a, **_kw: ([
+            {"product_id": 1, "quantity": 5, "unit_price": 100},
+            {"product_id": 1, "quantity": 4, "unit_price": 0, "is_foc": True},
+        ], 0, []))
+    monkeypatch.setattr(invoice_service, "create_invoice",
+                        lambda *_a, **_kw: pytest.fail("Insufficient total stock must fail before invoice"))
+    with pytest.raises(ApiError) as error:
+        svc.complete_visit(session, 10, 20, 601, _payload())
+    assert error.value.code == "INSUFFICIENT_VAN_LOT"
+    _assert_rolled_back(session, events)
