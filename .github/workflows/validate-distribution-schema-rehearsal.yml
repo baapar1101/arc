@@ -130,3 +130,59 @@ jobs:
               print("Historical schema upgrade verified; no business data restored.")
           engine.dispose()
           PY
+      - name: Back up migrated synthetic database and restore into a fresh database
+        shell: bash
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          dump="$(mktemp)"
+          trap 'rm -f "$dump"' EXIT
+          # Both databases are disposable, local CI service databases.
+          docker exec "$DB_CONTAINER" pg_dump -Fc --no-owner --no-acl -U rehearsal -d rehearsal > "$dump"
+          test -s "$dump"
+          docker exec "$DB_CONTAINER" createdb -U rehearsal rehearsal_restored
+          docker exec -i "$DB_CONTAINER" pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U rehearsal -d rehearsal_restored < "$dump"
+      - name: Verify restored revision, schema and synthetic data
+        working-directory: hesabixAPI
+        run: |
+          python - <<'PY'
+          import sqlalchemy as sa
+
+          def snapshot(db_name):
+              assert db_name in {"rehearsal", "rehearsal_restored"}
+              engine = sa.create_engine(sa.engine.URL.create(
+                  "postgresql+psycopg2", username="rehearsal",
+                  password="local-ci-only", host="127.0.0.1", port=5432,
+                  database=db_name,
+              ))
+              try:
+                  with engine.connect() as conn:
+                      inspector = sa.inspect(conn)
+                      revision = conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalars().all()
+                      assert revision == ["20261130_000003_van_remediation"], revision
+                      tables = sorted(inspector.get_table_names(schema="public"))
+                      metadata = sa.MetaData()
+                      counts, columns, indexes = {}, {}, {}
+                      for name in tables:
+                          table = sa.Table(name, metadata, schema="public", autoload_with=conn, resolve_fks=False)
+                          counts[name] = conn.scalar(sa.select(sa.func.count()).select_from(table))
+                          columns[name] = [(c["name"], str(c["type"]), c["nullable"]) for c in inspector.get_columns(name, schema="public")]
+                          indexes[name] = sorted((i["name"], i["unique"], tuple(i["column_names"])) for i in inspector.get_indexes(name, schema="public"))
+                      reference = {}
+                      for name in ("accounts", "currencies", "marketplace_plugins", "marketplace_plugin_plans"):
+                          table = metadata.tables[f"public.{name}"]
+                          reference[name] = [tuple(row) for row in conn.execute(sa.select(table).order_by(table.c.id))]
+                      assert counts["businesses"] == 0, "Unexpected business data in CI rehearsal"
+                      assert conn.scalar(sa.text("SELECT decimal_places FROM currencies WHERE code = 'IRR'")) == 0
+                      return counts, columns, indexes, reference
+              finally:
+                  engine.dispose()
+
+          source = snapshot("rehearsal")
+          restored = snapshot("rehearsal_restored")
+          for label, expected, actual in zip(("row counts", "columns", "indexes", "reference data"), source, restored):
+              assert expected == actual, f"Restore mismatch: {label}"
+          print(f"Synthetic backup/restore verified: {len(source[0])} public tables, revision and reference data preserved.")
+          PY
+
