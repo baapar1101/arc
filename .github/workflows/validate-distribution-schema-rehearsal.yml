@@ -104,7 +104,7 @@ jobs:
           from app.core.settings import get_settings
           settings = get_settings()
           assert settings.db_host == "127.0.0.1" and settings.db_name == "rehearsal"
-          assert ScriptDirectory("migrations").get_heads() == ["20261130_000003_van_remediation"]
+          assert ScriptDirectory("migrations").get_heads() == ["20261201_000001_ai_skills_repair"]
           PY
           python scripts/check_migration_branches.py --upgrade
       - name: Check final revision and application schema
@@ -114,7 +114,7 @@ jobs:
           import sqlalchemy as sa
           engine = sa.create_engine("postgresql+psycopg2://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal")
           with engine.connect() as conn:
-              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalars().all() == ["20261130_000003_van_remediation"]
+              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalars().all() == ["20261201_000001_ai_skills_repair"]
               inspector = sa.inspect(conn)
               required = {
                   "distribution_daily_plan_locks": {"plan_snapshot"},
@@ -169,7 +169,7 @@ jobs:
                   with engine.connect() as conn:
                       inspector = sa.inspect(conn)
                       revision = conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalars().all()
-                      assert revision == ["20261130_000003_van_remediation"], revision
+                      assert revision == ["20261201_000001_ai_skills_repair"], revision
                       tables = sorted(inspector.get_table_names(schema="public"))
                       metadata = sa.MetaData()
                       counts, columns, indexes = {}, {}, {}
@@ -193,5 +193,46 @@ jobs:
           for label, expected, actual in zip(("row counts", "columns", "indexes", "reference data"), source, restored):
               assert expected == actual, f"Restore mismatch: {label}"
           print(f"Synthetic backup/restore verified: {len(source[0])} public tables, revision and reference data preserved.")
+          PY
+      - name: Rehearse repair on an already upgraded synthetic database
+        working-directory: hesabixAPI
+        env:
+          DB_NAME: rehearsal_restored
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from app.core.settings import get_settings
+          settings = get_settings()
+          assert settings.db_host == "127.0.0.1" and settings.db_name == "rehearsal_restored"
+          PY
+          python -m alembic downgrade 20261130_000003_van_remediation
+          python - <<'PY'
+          import sqlalchemy as sa
+          engine = sa.create_engine("postgresql+psycopg2://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal_restored")
+          with engine.begin() as conn:
+              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "20261130_000003_van_remediation"
+              conn.execute(sa.text("DELETE FROM ai_skill_packages WHERE skill_slug = 'fiscal-year-close' AND is_official = true"))
+              conn.execute(sa.text("UPDATE ai_skill_packages SET compatibility_report = NULL, price_amount = 123, visibility = 'hidden' WHERE skill_slug = 'sales-return' AND is_official = true"))
+              conn.execute(sa.text("""
+                  INSERT INTO ai_skill_packages (skill_slug, title, description, skill_body, is_official, created_at, updated_at)
+                  VALUES ('fiscal-year-close', 'CI custom skill', 'Synthetic', 'Synthetic', false, NOW(), NOW())
+              """))
+          engine.dispose()
+          PY
+          python scripts/check_migration_branches.py --upgrade
+          python - <<'PY'
+          import sqlalchemy as sa
+          from adapters.db.seed_data.ai_official_skills_seed import OFFICIAL_ERP_SKILLS
+          engine = sa.create_engine("postgresql+psycopg2://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal_restored")
+          with engine.connect() as conn:
+              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "20261201_000001_ai_skills_repair"
+              rows = conn.execute(sa.text("SELECT skill_slug, compatibility_report FROM ai_skill_packages WHERE is_official = true")).all()
+              for slug in {row["skill_slug"] for row in OFFICIAL_ERP_SKILLS}:
+                  reports = [report for key, report in rows if key == slug]
+                  assert len(reports) == 1 and isinstance(reports[0], dict) and reports[0], slug
+              assert conn.execute(sa.text("SELECT price_amount, visibility FROM ai_skill_packages WHERE skill_slug = 'sales-return' AND is_official = true")).one() == (123, "hidden")
+              assert conn.execute(sa.text("SELECT title, skill_body FROM ai_skill_packages WHERE skill_slug = 'fiscal-year-close' AND is_official = false")).one() == ("CI custom skill", "Synthetic")
+              print("Existing database repair verified: missing skill restored, incomplete report repaired, price, visibility and custom skill preserved.")
+          engine.dispose()
           PY
 
