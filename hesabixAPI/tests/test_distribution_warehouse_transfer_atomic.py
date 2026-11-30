@@ -23,7 +23,7 @@ from tests.test_variant_transfer_posting import native_db, line
 @pytest.fixture
 def van_db(native_db, monkeypatch):
     db = native_db
-    for name in ("inventory_lots", "distribution_business_settings", "distribution_vans", "distribution_van_lots"):
+    for name in ("inventory_lots", "invoice_item_line_lot_allocations", "distribution_business_settings", "distribution_vans", "distribution_van_lots"):
         table = models.Base.metadata.tables[name].to_metadata(MetaData())
         for column in table.primary_key:
             if isinstance(column.type, BigInteger):
@@ -154,7 +154,7 @@ def test_native_expiry_lot_allocations_drive_van_mirror(van_db):
     })
     warehouse.post_warehouse_document(db, receipt.id)
     db.commit()
-    lot = db.query(InventoryLot).filter_by(business_id=1, product_id=4).one()
+    lot = db.query(InventoryLot).filter_by(business_id=1, product_id=4, lot_code="BATCH-A", expiry_date=date(2027, 1, 1)).one()
     result = phase3.load_van(db, 1, 1, 31, [{
         "product_id": 4, "quantity": 3,
         "lot_allocations": [{"lot_id": lot.id, "quantity": 3}],
