@@ -2617,7 +2617,7 @@ def _stage_complete_visit(
 			from app.services.distribution_field_ops_service import (
 				apply_auto_promotions_if_needed,
 				consume_van_lots_fefo,
-				plan_van_lots_fefo,
+				reserve_van_sale_lots,
 			)
 			from app.services.inventory_lot_service import is_expiry_tracked_product
 
@@ -2641,6 +2641,7 @@ def _stage_complete_visit(
 				# Fail-closed: بدون فاکتور موفق، ویزیت کامل نمی‌شود (بدون حوالهٔ خام انبار)
 				today = business_today(business_id)
 				tracked_ids = set()
+				reservations = {}
 				for ln in van_lines:
 					if not isinstance(ln, dict):
 						raise ApiError("VALIDATION_ERROR", "Invalid van sale line", http_status=400)
@@ -2654,10 +2655,12 @@ def _stage_complete_visit(
 						continue
 					tracked_ids.add(pid)
 					extra = dict(ln.get("extra_info") or {})
-					if "lot_allocations" in ln or "lot_allocations" in extra:
-						continue
-					planned = plan_van_lots_fefo(
-						db, int(van.id), pid, float(ln.get("quantity") or 0), skip_expired=True, as_of=today, business_id=business_id
+					if "lot_allocations" in ln and "lot_allocations" in extra and ln["lot_allocations"] != extra["lot_allocations"]:
+						raise ApiError("VALIDATION_ERROR", "Conflicting van lot allocation payloads", http_status=400)
+					allocations = ln.get("lot_allocations", extra.get("lot_allocations"))
+					planned = reserve_van_sale_lots(
+						db, business_id, int(van.id), pid, ln.get("quantity"), today,
+						reservations, allocations=allocations,
 					)
 					extra["lot_allocations"] = planned
 					ln["extra_info"] = extra
