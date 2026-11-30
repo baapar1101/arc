@@ -4,6 +4,9 @@ on:
     paths:
       - 'hesabixAPI/app/services/distribution*.py'
       - 'hesabixAPI/app/services/person_service.py'
+      - 'hesabixAPI/app/services/warehouse_service.py'
+      - 'hesabixAPI/tests/test_warehouse_transfer_currency.py'
+      - 'hesabixAPI/tests/test_variant_transfer_posting.py'
       - 'hesabixAPI/adapters/db/models/distribution.py'
       - 'hesabixAPI/migrations/versions/*.py'
       - 'hesabixAPI/adapters/api/v1/schema_models/distribution.py'
@@ -15,6 +18,9 @@ on:
     paths:
       - 'hesabixAPI/app/services/distribution*.py'
       - 'hesabixAPI/app/services/person_service.py'
+      - 'hesabixAPI/app/services/warehouse_service.py'
+      - 'hesabixAPI/tests/test_warehouse_transfer_currency.py'
+      - 'hesabixAPI/tests/test_variant_transfer_posting.py'
       - 'hesabixAPI/adapters/db/models/distribution.py'
       - 'hesabixAPI/migrations/versions/*.py'
       - 'hesabixAPI/adapters/api/v1/schema_models/distribution.py'
@@ -39,6 +45,6 @@ jobs:
       - name: Install API dependencies
         run: python -m pip install -e ".[dev]"
       - name: Compile changed services
-        run: python -m compileall -q app/services/distribution_service.py app/services/distribution_field_ops_service.py tests/test_distribution_plan_tenant_read_isolation.py
+        run: python -m compileall -q app/services/distribution_service.py app/services/distribution_field_ops_service.py app/services/distribution_phase3_service.py app/services/warehouse_service.py tests/test_distribution_plan_tenant_read_isolation.py
       - name: Tenant isolation regressions
-        run: python -m pytest -q tests/test_distribution_plan_tenant_read_isolation.py tests/test_distribution_sqlserver_transaction_lock.py tests/test_distribution_publication_reconciliation.py tests/test_distribution_person_snapshot_guard.py tests/test_distribution_snapshot_storage.py tests/test_distribution_setup_wizard_atomic.py tests/test_distribution_outlet_onboarding_atomic.py tests/test_distribution_visit_financial_rollback.py tests/test_distribution_invoice_core_rollback.py
+        run: python -m pytest -q tests/test_distribution_plan_tenant_read_isolation.py tests/test_distribution_sqlserver_transaction_lock.py tests/test_distribution_publication_reconciliation.py tests/test_distribution_person_snapshot_guard.py tests/test_distribution_snapshot_storage.py tests/test_distribution_setup_wizard_atomic.py tests/test_distribution_outlet_onboarding_atomic.py tests/test_distribution_visit_financial_rollback.py tests/test_distribution_invoice_core_rollback.py tests/test_distribution_warehouse_transfer_atomic.py tests/test_warehouse_transfer_currency.py tests/test_variant_transfer_posting.py
