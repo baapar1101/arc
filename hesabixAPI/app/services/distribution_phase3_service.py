@@ -341,6 +341,7 @@ def get_van_stock(db: Session, business_id: int, van_id: int, ctx: Optional[Auth
 def _native_van_transfer_rows(db: Session, business_id: int, wh_id: int, warehouse_id: int, movement: str):
 	"""Use persisted native quantities (main units), not raw request quantities."""
 	from adapters.db.models.inventory_lot import InventoryLot, WarehouseLineLotAllocation
+	from adapters.db.models.product_variant_allocation import WarehouseLineVariantAllocation
 	from adapters.db.models.warehouse_document_line import WarehouseDocumentLine
 	from app.services.inventory_lot_service import is_expiry_tracked_product
 	from app.services.distribution_field_ops_service import _van_quantity
@@ -379,6 +380,20 @@ def _native_van_transfer_rows(db: Session, business_id: int, wh_id: int, warehou
 			})
 		if items and sum(item["quantity"] for item in items) != qty:
 			raise ApiError("CONFLICT", "Native lot quantities do not match transfer line", http_status=409)
+		if items:
+			expected = {}
+			for alloc in db.query(WarehouseLineVariantAllocation).filter(
+				WarehouseLineVariantAllocation.warehouse_document_line_id == line.id,
+			).all():
+				if alloc.business_id != business_id or alloc.product_id != line.product_id:
+					raise ApiError("CONFLICT", "Foreign variant allocation", http_status=409)
+				expected[alloc.variant_id] = expected.get(alloc.variant_id, 0) + _van_quantity(alloc.quantity)
+			actual = {}
+			for item in items:
+				vid = item["variant_id"]
+				actual[vid] = actual.get(vid, 0) + item["quantity"]
+			if actual != (expected or {None: qty}):
+				raise ApiError("CONFLICT", "Native lot and variant allocations differ", http_status=409)
 		yield line, qty, items, requires_lots
 
 
