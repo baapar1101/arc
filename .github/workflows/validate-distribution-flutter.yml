@@ -32,4 +32,4 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Distribution widget regressions
-        run: flutter test test/distribution_legacy_van_lots_dialog_test.dart test/distribution_field_tab_test.dart
+        run: flutter test test/distribution_legacy_van_lots_dialog_test.dart test/distribution_field_tab_test.dart test/distribution_plan_recovery_compile_test.dart
