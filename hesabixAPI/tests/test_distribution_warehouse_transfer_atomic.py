@@ -164,6 +164,7 @@ def test_native_expiry_lot_allocations_drive_van_mirror(van_db):
     assert (mirror.lot_code, mirror.expiry_date, mirror.manufacturing_date, mirror.quantity) == (
         "BATCH-A", date(2027, 1, 1), date(2026, 11, 1), Decimal(3),
     )
+    assert mirror.native_lot_id == lot.id and mirror.variant_id is None
     allocs = db.query(WarehouseLineLotAllocation).join(
         models.WarehouseDocumentLine,
         WarehouseLineLotAllocation.warehouse_document_line_id == models.WarehouseDocumentLine.id,
@@ -180,3 +181,77 @@ def test_native_expiry_lot_allocations_drive_van_mirror(van_db):
     assert mirror.quantity == 2
     assert compute_available_lot_stock(db, 1, 4, 11, lot.id, DAY) == 3
     assert compute_available_lot_stock(db, 1, 4, 12, lot.id, DAY) == 2
+
+
+def test_variant_expiry_lots_with_same_label_remain_independent(van_db):
+    from adapters.db.models.inventory_lot import InventoryLot
+    from app.services.inventory_lot_service import compute_available_lot_stock
+
+    db = van_db
+    product = db.get(models.Product, 1)
+    product.track_expiry = True
+    db.commit()
+    receipt = warehouse.create_manual_warehouse_document(db, 1, 1, {
+        "doc_type": "receipt", "document_date": DAY.isoformat(), "warehouse_id_to": 11,
+        "lines": [line(vid, 4, lot_allocations=[{
+            "lot_code": "SHARED", "manufacturing_date": "2026-11-01",
+            "expiry_date": "2027-01-01", "quantity": 4,
+        }]) for vid in (1, 2)],
+    })
+    warehouse.post_warehouse_document(db, receipt.id)
+    db.commit()
+    lots = {lot.variant_id: lot for lot in db.query(InventoryLot).filter_by(
+        business_id=1, product_id=1, lot_code="SHARED", expiry_date=date(2027, 1, 1),
+    ).all()}
+    assert set(lots) == {1, 2}
+    phase3.load_van(db, 1, 1, 31, [
+        line(vid, 2, lot_allocations=[{"lot_id": lots[vid].id, "quantity": 2}])
+        for vid in (1, 2)
+    ], source_warehouse_id=11)
+    rows = {r.variant_id: r for r in db.query(DistributionVanLot).filter_by(van_id=31, product_id=1)}
+    assert set(rows) == {1, 2}
+    assert all(rows[vid].native_lot_id == lots[vid].id and rows[vid].quantity == 2 for vid in (1, 2))
+    phase3.unload_van(db, 1, 1, 31, [
+        line(2, 1, lot_allocations=[{"lot_id": lots[2].id, "quantity": 1}])
+    ], dest_warehouse_id=11)
+    db.expire_all()
+    assert rows[1].quantity == 2 and rows[2].quantity == 1
+    assert compute_available_lot_stock(db, 1, 1, 12, lots[1].id, DAY) == 2
+    assert compute_available_lot_stock(db, 1, 1, 12, lots[2].id, DAY) == 1
+    assert _balances(db, 12) == {1: 2, 2: 1}
+
+
+def test_native_lot_mismatch_or_unresolved_legacy_rejects_without_consumption(van_db):
+    from adapters.db.models.inventory_lot import InventoryLot
+    db = van_db
+    db.add_all([
+        InventoryLot(id=501, business_id=1, product_id=1, variant_id=1,
+                     lot_code="A", identity_key="native-a", expiry_date=date(2027, 1, 1)),
+        InventoryLot(id=502, business_id=1, product_id=1, variant_id=2,
+                     lot_code="A", identity_key="native-b", expiry_date=date(2027, 1, 1)),
+        InventoryLot(id=503, business_id=2, product_id=2, variant_id=4,
+                     lot_code="A", identity_key="foreign", expiry_date=date(2027, 1, 1)),
+    ])
+    db.commit()
+    fieldops.add_native_van_lot(db, 1, 31, 1, 501, 3)
+    fieldops.add_native_van_lot(db, 1, 31, 1, 502, 4)
+    db.commit()
+    with pytest.raises(ApiError):
+        fieldops.consume_native_van_lots(db, 1, 31, 1, 5, [
+            {"native_lot_id": 501, "quantity": 2},
+            {"native_lot_id": 503, "quantity": 3},
+        ])
+    assert _mirror(db) == 7
+    with pytest.raises(ApiError):
+        fieldops.consume_native_van_lots(db, 1, 31, 1, 4, [
+            {"native_lot_id": 501, "quantity": 2},
+            {"native_lot_id": 501, "quantity": 2},
+        ])
+    assert _mirror(db) == 7
+    db.add(DistributionVanLot(business_id=1, van_id=31, product_id=1, lot_code="A",
+                              expiry_date=date(2027, 1, 1), quantity=1))
+    db.commit()
+    with pytest.raises(ApiError) as error:
+        fieldops.add_native_van_lot(db, 1, 31, 1, 501, 1)
+    assert error.value.status_code == 409
+    assert _mirror(db) == 8
