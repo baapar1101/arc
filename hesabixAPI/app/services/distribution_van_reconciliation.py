@@ -1,13 +1,18 @@
 """Legacy van lot review and approval recording; never change stock identities."""
 from decimal import Decimal
+from datetime import datetime
 from hashlib import sha256
 import json
 
-from adapters.db.models.distribution import DistributionVan, DistributionVanLot, DistributionVanLotApproval
+from sqlalchemy.exc import IntegrityError
+
+from adapters.db.models.distribution import (DistributionVan, DistributionVanLot,
+    DistributionVanLotApproval, DistributionVanLotRemediation)
 from adapters.db.models.inventory_lot import InventoryLot
 from adapters.db.models.product import Product
 from adapters.db.models.warehouse import Warehouse
 from app.core.responses import ApiError
+from app.core.transaction_lock import acquire_transaction_lock
 from app.core.business_calendar import business_today
 from app.core.permissions import has_business_permission_for_business
 from app.services import distribution_service as dist_svc
@@ -246,4 +251,177 @@ def list_legacy_van_lot_approvals(db, business_id: int, van_id: int, *, ctx, lim
             "review_snapshot": row.review_snapshot, "created_at": row.created_at.isoformat() + "Z",
         } for row in rows[:limit]]
         return {"items": items, "next_before_id": rows[limit-1].id if len(rows) > limit else None,
+                "read_only": True}
+
+def _legacy_van_lot_identity_snapshot(row: DistributionVanLot) -> dict:
+    return {
+        "legacy_row_id": int(row.id),
+        "business_id": int(row.business_id),
+        "van_id": int(row.van_id),
+        "product_id": int(row.product_id),
+        "lot_code": row.lot_code,
+        "manufacturing_date": row.manufacturing_date.isoformat() if row.manufacturing_date else None,
+        "expiry_date": row.expiry_date.isoformat() if row.expiry_date else None,
+        "quantity": str(Decimal(str(row.quantity))),
+        "native_lot_id": int(row.native_lot_id) if row.native_lot_id is not None else None,
+        "variant_id": int(row.variant_id) if row.variant_id is not None else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+def remediate_legacy_van_lot(db, business_id: int, van_id: int, legacy_row_id: int, *,
+                             ctx, approval_id: int):
+    """Apply one manager-approved identity link without moving or changing stock.
+
+    The approval is bound to its exact review hash. A transaction-owned row lock
+    plus the shared warehouse/product/lot locks serialize the revalidation and
+    write. Unique audit constraints make approval and legacy-row consumption
+    one-time even if callers race or retry.
+    """
+    try:
+        if ctx is None or ctx.get_user_id() is None:
+            raise ApiError("UNAUTHORIZED", "Authenticated manager required", http_status=401)
+        if not ctx.can_access_business(business_id) or not has_business_permission_for_business(
+            ctx, db, business_id, "distribution", "manage",
+        ):
+            raise ApiError("FORBIDDEN", "distribution.manage required", http_status=403)
+        if type(approval_id) is not int or approval_id <= 0:
+            raise ApiError("VALIDATION_ERROR", "A valid manager approval is required", http_status=400)
+        dist_svc._ensure_plugin(db, business_id)
+        dist_svc._serialize_distribution_plan_mutation(db, business_id)
+        acquire_transaction_lock(
+            db, f"distribution_van_lot_remediation:{business_id}:{van_id}:{legacy_row_id}",
+        )
+
+        approval = db.query(DistributionVanLotApproval).filter_by(
+            id=approval_id, business_id=business_id, van_id=van_id, legacy_row_id=legacy_row_id,
+        ).one_or_none()
+        if approval is None:
+            raise ApiError("NOT_FOUND", "Manager approval not found for this legacy lot", http_status=404)
+        if db.query(DistributionVanLotRemediation.id).filter(
+            DistributionVanLotRemediation.approval_id == approval_id,
+        ).first() is not None or db.query(DistributionVanLotRemediation.id).filter_by(
+            business_id=business_id, legacy_row_id=legacy_row_id,
+        ).first() is not None:
+            raise ApiError("CONFLICT", "This legacy lot has already been remediated", http_status=409)
+
+        van = db.query(DistributionVan).filter_by(id=van_id, business_id=business_id).one_or_none()
+        row = db.query(DistributionVanLot).filter_by(
+            id=legacy_row_id, business_id=business_id, van_id=van_id,
+        ).one_or_none()
+        if van is None or row is None:
+            raise ApiError("NOT_FOUND", "Legacy van lot not found", http_status=404)
+        if row.native_lot_id is not None:
+            raise ApiError("CONFLICT", "Legacy lot already has a native identity", http_status=409)
+
+        acquire_lot_stock_locks(
+            db, business_id, [(int(van.warehouse_id), int(row.product_id), int(approval.native_lot_id))],
+        )
+        db.expire_all()
+
+        approval = db.query(DistributionVanLotApproval).filter_by(
+            id=approval_id, business_id=business_id, van_id=van_id, legacy_row_id=legacy_row_id,
+        ).one_or_none()
+        van = db.query(DistributionVan).filter_by(id=van_id, business_id=business_id).one_or_none()
+        row = db.query(DistributionVanLot).filter_by(
+            id=legacy_row_id, business_id=business_id, van_id=van_id,
+        ).one_or_none()
+        if approval is None or van is None or row is None:
+            raise ApiError("NOT_FOUND", "Approval or legacy lot no longer exists", http_status=404)
+        if row.native_lot_id is not None:
+            raise ApiError("CONFLICT", "Legacy lot already has a native identity", http_status=409)
+        if db.query(DistributionVanLotRemediation.id).filter(
+            DistributionVanLotRemediation.approval_id == approval_id,
+        ).first() is not None or db.query(DistributionVanLotRemediation.id).filter_by(
+            business_id=business_id, legacy_row_id=legacy_row_id,
+        ).first() is not None:
+            raise ApiError("CONFLICT", "This legacy lot has already been remediated", http_status=409)
+
+        if not isinstance(approval.review_snapshot, dict) or (
+            approval.review_snapshot.get("review_hash") != approval.review_hash
+        ):
+            raise ApiError("CONFLICT", "Approval snapshot is incomplete or inconsistent", http_status=409)
+
+        review = review_legacy_van_lot_evidence(
+            db, business_id, van_id, legacy_row_id, business_today(business_id),
+        )
+        candidate = review["candidate"]
+        if review["review_hash"] != approval.review_hash:
+            raise ApiError("CONFLICT", "Approved evidence or stock changed; obtain a new review and approval", http_status=409)
+        if candidate["status"] != "candidate_requires_review" or candidate["candidate_ids"] != [approval.native_lot_id]:
+            raise ApiError("CONFLICT", "Approved native lot is no longer the unique balanced candidate", http_status=409)
+
+        eligible_evidence = {
+            item["allocation_id"] for item in review["posted_warehouse_evidence"]
+            if item["native_lot_id"] == approval.native_lot_id and item["movement"] == "in"
+        }
+        if not approval.evidence_allocation_ids or not set(approval.evidence_allocation_ids).issubset(eligible_evidence):
+            raise ApiError("CONFLICT", "Approved warehouse evidence is no longer valid", http_status=409)
+
+        lot = db.query(InventoryLot).filter_by(
+            id=approval.native_lot_id, business_id=business_id, product_id=row.product_id,
+        ).one_or_none()
+        if lot is None:
+            raise ApiError("CONFLICT", "Approved native lot no longer belongs to this product", http_status=409)
+
+        before = _legacy_van_lot_identity_snapshot(row)
+        if before["quantity"] != candidate["legacy_quantity"] or candidate["native_quantity"] != candidate["legacy_quantity"]:
+            raise ApiError("CONFLICT", "Physical stock no longer matches the legacy mirror", http_status=409)
+
+        # Identity-only link: quantity, lot labels, dates and warehouse ledger are untouched.
+        row.native_lot_id = int(lot.id)
+        row.variant_id = int(lot.variant_id) if lot.variant_id is not None else None
+        row.updated_at = datetime.utcnow()
+        after = _legacy_van_lot_identity_snapshot(row)
+        event = DistributionVanLotRemediation(
+            business_id=business_id, approval_id=approval_id, van_id=van_id,
+            legacy_row_id=legacy_row_id, native_lot_id=int(lot.id),
+            applied_by_user_id=ctx.get_user_id(),
+            before_snapshot=before, after_snapshot=after,
+        )
+        db.add(event)
+        db.flush()
+        result = {
+            "remediation_id": int(event.id), "approval_id": approval_id,
+            "legacy_row_id": legacy_row_id, "native_lot_id": int(lot.id),
+            "variant_id": int(lot.variant_id) if lot.variant_id is not None else None,
+            "quantity_preserved": True, "inventory_movement_created": False,
+            "status": "remediated",
+        }
+        db.commit()
+        return result
+    except IntegrityError as exc:
+        db.rollback()
+        raise ApiError("CONFLICT", "This approval or legacy row has already been consumed", http_status=409) from exc
+    except Exception:
+        db.rollback()
+        raise
+
+
+def list_legacy_van_lot_remediations(db, business_id: int, van_id: int, *, ctx, limit=50, before_id=None):
+    """Read-only, tenant-scoped remediation history."""
+    if ctx is None or ctx.get_user_id() is None:
+        raise ApiError("UNAUTHORIZED", "Authenticated manager required", http_status=401)
+    if not ctx.can_access_business(business_id) or not has_business_permission_for_business(
+        ctx, db, business_id, "distribution", "manage",
+    ):
+        raise ApiError("FORBIDDEN", "distribution.manage required", http_status=403)
+    dist_svc._ensure_plugin(db, business_id)
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ApiError("VALIDATION_ERROR", "Invalid history page size", http_status=400)
+    if before_id is not None and (type(before_id) is not int or before_id <= 0):
+        raise ApiError("VALIDATION_ERROR", "Invalid history cursor", http_status=400)
+    with db.no_autoflush:
+        query = db.query(DistributionVanLotRemediation).filter_by(business_id=business_id, van_id=van_id)
+        if before_id is not None:
+            query = query.filter(DistributionVanLotRemediation.id < before_id)
+        rows = query.order_by(DistributionVanLotRemediation.id.desc()).limit(limit + 1).all()
+        items = [{
+            "remediation_id": row.id, "approval_id": row.approval_id,
+            "legacy_row_id": row.legacy_row_id, "native_lot_id": row.native_lot_id,
+            "applied_by_user_id": row.applied_by_user_id,
+            "before_snapshot": row.before_snapshot, "after_snapshot": row.after_snapshot,
+            "created_at": row.created_at.isoformat() + "Z",
+        } for row in rows[:limit]]
+        return {"items": items, "next_before_id": rows[limit - 1].id if len(rows) > limit else None,
                 "read_only": True}

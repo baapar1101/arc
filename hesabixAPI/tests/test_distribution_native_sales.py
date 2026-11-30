@@ -209,12 +209,14 @@ def legacy_review(stock, monkeypatch):
     from unittest.mock import Mock
     from sqlalchemy import MetaData
     from sqlalchemy.schema import CreateTable
-    from adapters.db.models.distribution import DistributionVanLotApproval
+    from adapters.db.models.distribution import DistributionVanLotApproval, DistributionVanLotRemediation
     from app.services import distribution_van_reconciliation as reconciliation
 
     db, product, van, native = stock
     table = DistributionVanLotApproval.__table__.to_metadata(MetaData())
     db.execute(CreateTable(table, include_foreign_key_constraints=[]))
+    remediation_table = DistributionVanLotRemediation.__table__.to_metadata(MetaData())
+    db.execute(CreateTable(remediation_table, include_foreign_key_constraints=[]))
     row = db.query(DistributionVanLot).filter_by(van_id=31, native_lot_id=native[1].id).one()
     row.native_lot_id = None
     row.variant_id = None
@@ -321,4 +323,122 @@ def test_legacy_approval_history_is_scoped_paginated_and_read_only(legacy_review
     monkeypatch.setattr(reconciliation, "has_business_permission_for_business", lambda *_: False)
     with pytest.raises(ApiError) as error:
         reconciliation.list_legacy_van_lot_approvals(db, 1, 31, ctx=ctx)
+    assert error.value.status_code == 403
+
+def _create_legacy_approval(db, row_id, payload):
+    from app.services.distribution_van_reconciliation import record_legacy_van_lot_approval
+    result = record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
+    return result["approval_id"]
+
+
+def test_atomic_legacy_lot_remediation_updates_identity_only(legacy_review):
+    from adapters.db.models.distribution import DistributionVanLotRemediation
+    from app.services.distribution_van_reconciliation import remediate_legacy_van_lot
+
+    db, row_id, review, payload = legacy_review
+    approval_id = _create_legacy_approval(db, row_id, payload)
+    row = db.get(DistributionVanLot, row_id)
+    quantity_before = Decimal(str(row.quantity))
+    documents_before = db.query(models.WarehouseDocument).count()
+    allocations_before = db.query(models.WarehouseLineLotAllocation).count()
+
+    result = remediate_legacy_van_lot(
+        db, 1, 31, row_id, ctx=payload["ctx"], approval_id=approval_id,
+    )
+    db.expire_all()
+    row = db.get(DistributionVanLot, row_id)
+    event = db.query(DistributionVanLotRemediation).one()
+
+    assert result["status"] == "remediated"
+    assert result["quantity_preserved"] is True
+    assert result["inventory_movement_created"] is False
+    assert row.native_lot_id == payload["native_lot_id"]
+    assert row.variant_id == 1
+    assert Decimal(str(row.quantity)) == quantity_before
+    assert event.approval_id == approval_id
+    assert event.applied_by_user_id == 1
+    assert event.before_snapshot["native_lot_id"] is None
+    assert event.after_snapshot["native_lot_id"] == payload["native_lot_id"]
+    assert event.before_snapshot["quantity"] == event.after_snapshot["quantity"]
+    assert db.query(models.WarehouseDocument).count() == documents_before
+    assert db.query(models.WarehouseLineLotAllocation).count() == allocations_before
+
+    with pytest.raises(ApiError) as error:
+        remediate_legacy_van_lot(db, 1, 31, row_id, ctx=payload["ctx"], approval_id=approval_id)
+    assert error.value.status_code == 409
+    assert db.query(DistributionVanLotRemediation).count() == 1
+
+
+def test_legacy_lot_remediation_rejects_stale_approval_and_preserves_identity(legacy_review):
+    from adapters.db.models.distribution import DistributionVanLotRemediation
+    from app.services.distribution_van_reconciliation import remediate_legacy_van_lot
+
+    db, row_id, review, payload = legacy_review
+    approval_id = _create_legacy_approval(db, row_id, payload)
+    row = db.get(DistributionVanLot, row_id)
+    row.quantity = Decimal("1.500")
+    db.commit()
+
+    with pytest.raises(ApiError) as error:
+        remediate_legacy_van_lot(db, 1, 31, row_id, ctx=payload["ctx"], approval_id=approval_id)
+    assert error.value.status_code == 409
+    db.expire_all()
+    row = db.get(DistributionVanLot, row_id)
+    assert row.native_lot_id is None and row.variant_id is None
+    assert Decimal(str(row.quantity)) == Decimal("1.500")
+    assert db.query(DistributionVanLotRemediation).count() == 0
+
+
+def test_legacy_lot_remediation_rejects_foreign_or_missing_approval(legacy_review):
+    from adapters.db.models.distribution import DistributionVanLotRemediation
+    from app.services.distribution_van_reconciliation import remediate_legacy_van_lot
+
+    db, row_id, review, payload = legacy_review
+    with pytest.raises(ApiError) as error:
+        remediate_legacy_van_lot(db, 2, 31, row_id, ctx=payload["ctx"], approval_id=999)
+    assert error.value.status_code == 403
+    with pytest.raises(ApiError) as error:
+        remediate_legacy_van_lot(db, 1, 31, row_id, ctx=payload["ctx"], approval_id=999)
+    assert error.value.status_code == 404
+    assert db.query(DistributionVanLotRemediation).count() == 0
+    assert db.get(DistributionVanLot, row_id).native_lot_id is None
+
+
+def test_legacy_lot_remediation_rolls_back_identity_and_audit_on_commit_failure(legacy_review, monkeypatch):
+    from adapters.db.models.distribution import DistributionVanLotRemediation
+    from app.services.distribution_van_reconciliation import remediate_legacy_van_lot
+
+    db, row_id, review, payload = legacy_review
+    approval_id = _create_legacy_approval(db, row_id, payload)
+    def fail_commit():
+        raise RuntimeError("Injected remediation commit failure")
+    monkeypatch.setattr(db, "commit", fail_commit)
+    with pytest.raises(RuntimeError, match="Injected remediation"):
+        remediate_legacy_van_lot(db, 1, 31, row_id, ctx=payload["ctx"], approval_id=approval_id)
+    db.expire_all()
+    row = db.get(DistributionVanLot, row_id)
+    assert row.native_lot_id is None and row.variant_id is None
+    assert db.query(DistributionVanLotRemediation).count() == 0
+
+
+def test_legacy_lot_remediation_history_is_scoped_and_read_only(legacy_review, monkeypatch):
+    from app.services import distribution_van_reconciliation as reconciliation
+
+    db, row_id, review, payload = legacy_review
+    approval_id = _create_legacy_approval(db, row_id, payload)
+    result = reconciliation.remediate_legacy_van_lot(
+        db, 1, 31, row_id, ctx=payload["ctx"], approval_id=approval_id,
+    )
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("History must not commit"))
+    history = reconciliation.list_legacy_van_lot_remediations(db, 1, 31, ctx=payload["ctx"], limit=1)
+    assert history["read_only"] is True
+    assert history["next_before_id"] is None
+    assert history["items"][0]["remediation_id"] == result["remediation_id"]
+    assert history["items"][0]["before_snapshot"]["native_lot_id"] is None
+    assert reconciliation.list_legacy_van_lot_remediations(
+        db, 1, 31, ctx=payload["ctx"], before_id=result["remediation_id"],
+    )["items"] == []
+    assert reconciliation.list_legacy_van_lot_remediations(db, 1, 99, ctx=payload["ctx"])["items"] == []
+    with pytest.raises(ApiError) as error:
+        reconciliation.list_legacy_van_lot_remediations(db, 2, 31, ctx=payload["ctx"])
     assert error.value.status_code == 403

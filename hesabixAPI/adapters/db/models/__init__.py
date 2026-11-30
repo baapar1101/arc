@@ -335,6 +335,8 @@ from .distribution import (  # noqa: F401
 	DistributionAssortment,
 	DistributionCustomerProfile,
 	DistributionVanLot,
+	DistributionVanLotApproval,
+	DistributionVanLotRemediation,
 	DistributionUserPreference,
 	DistributionDailyPlanLock,
 )

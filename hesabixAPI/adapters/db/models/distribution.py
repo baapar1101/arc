@@ -740,3 +740,25 @@ class DistributionVanLotApproval(Base):
     evidence_allocation_ids: Mapped[list] = mapped_column(JSON, nullable=False)
     review_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+class DistributionVanLotRemediation(Base):
+    """Immutable audit event for a one-time approved legacy lot identity repair."""
+
+    __tablename__ = "distribution_van_lot_remediations"
+    __table_args__ = (
+        UniqueConstraint("approval_id", name="uq_dist_van_lot_remediation_approval"),
+        UniqueConstraint("business_id", "legacy_row_id", name="uq_dist_van_lot_remediation_row"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True)
+    approval_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("distribution_van_lot_approvals.id", ondelete="NO ACTION"), nullable=False,
+    )
+    van_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    legacy_row_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    native_lot_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    applied_by_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    before_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    after_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

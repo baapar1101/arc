@@ -19,7 +19,9 @@ REVISION = "20261128_000001_plan_snapshot"
 
 def test_snapshot_is_single_migration_head():
     scripts = ScriptDirectory(str(ROOT / "migrations"))
-    assert scripts.get_heads() == ["20261130_000001_van_identity"]
+    assert scripts.get_heads() == ["20261130_000003_van_remediation"]
+    assert scripts.get_revision("20261130_000003_van_remediation").down_revision == "20261130_000002_van_approval"
+    assert scripts.get_revision("20261130_000002_van_approval").down_revision == "20261130_000001_van_identity"
     assert scripts.get_revision("20261130_000001_van_identity").down_revision == REVISION
     assert scripts.get_revision(REVISION).down_revision == "20261125_000001_safe_upstream"
 

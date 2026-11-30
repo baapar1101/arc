@@ -106,3 +106,45 @@ def test_approval_migration_is_non_destructive_and_preserves_audit_history(monke
         assert not sa.inspect(conn).has_table(migration.TABLE)
         assert conn.execute(sa.text("SELECT * FROM distribution_van_lots")).one() == (1, 3.125, None)
     engine.dispose()
+
+def test_remediation_migration_is_one_time_and_preserves_approval_audit(monkeypatch):
+    path = ROOT / "migrations/versions/20261130_000003_distribution_lot_remediation.py"
+    spec = spec_from_file_location("van_remediation_migration", path)
+    migration = module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    approval_path = ROOT / "migrations/versions/20261130_000002_distribution_lot_approval.py"
+    approval_spec = spec_from_file_location("van_approval_migration_for_remediation", approval_path)
+    approval_migration = module_from_spec(approval_spec)
+    approval_spec.loader.exec_module(approval_migration)
+    assert migration.down_revision == approval_migration.revision
+
+    engine = sa.create_engine("sqlite+pysqlite:///:memory:")
+    with engine.begin() as conn:
+        conn.execute(sa.text("CREATE TABLE businesses (id INTEGER PRIMARY KEY)"))
+        conn.execute(sa.text("INSERT INTO businesses VALUES (1)"))
+        conn.execute(sa.text("CREATE TABLE distribution_van_lot_approvals (id INTEGER PRIMARY KEY, business_id INTEGER NOT NULL)"))
+        conn.execute(sa.text("INSERT INTO distribution_van_lot_approvals VALUES (5, 1)"))
+        monkeypatch.setattr(migration, "op", Operations(MigrationContext.configure(conn)))
+        migration.upgrade()
+        table = sa.Table(migration.TABLE, sa.MetaData(), autoload_with=conn)
+        values = dict(business_id=1, approval_id=5, van_id=31, legacy_row_id=8,
+                      native_lot_id=101, applied_by_user_id=1,
+                      before_snapshot={"native_lot_id": None, "quantity": "2.000"},
+                      after_snapshot={"native_lot_id": 101, "quantity": "2.000"},
+                      created_at=datetime(2026, 11, 30))
+        conn.execute(table.insert().values(**values))
+        for duplicate in (
+            dict(values),
+            {**values, "approval_id": 6, "legacy_row_id": 8},
+        ):
+            with pytest.raises(sa.exc.IntegrityError), conn.begin_nested():
+                conn.execute(table.insert().values(**duplicate))
+        with pytest.raises(RuntimeError, match="remediation audit history exists"):
+            migration.downgrade()
+        assert conn.execute(sa.select(sa.func.count()).select_from(table)).scalar_one() == 1
+        assert conn.execute(sa.text("SELECT * FROM distribution_van_lot_approvals")).one() == (5, 1)
+        conn.execute(table.delete())
+        migration.downgrade()
+        assert not sa.inspect(conn).has_table(migration.TABLE)
+        assert conn.execute(sa.text("SELECT * FROM distribution_van_lot_approvals")).one() == (5, 1)
+    engine.dispose()

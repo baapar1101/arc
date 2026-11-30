@@ -419,3 +419,6 @@ class VanLotApprovalPayload(BaseModel):
     review_hash: str = Field(..., pattern=r"^[0-9a-f]{64}$")
     evidence_allocation_ids: List[int] = Field(..., min_length=1, max_length=500)
     reason: str = Field(..., min_length=1, max_length=4000)
+
+class VanLotRemediationPayload(BaseModel):
+    approval_id: int = Field(..., gt=0)
