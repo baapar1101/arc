@@ -202,6 +202,18 @@ class DistributionFieldTab extends StatelessWidget {
                 ),
               ),
             ),
+          if (data.planNeedsRepublish && !data.canManage)
+            SliverToBoxAdapter(
+              child: Card(
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(Localizations.localeOf(context).languageCode == 'fa'
+                      ? 'برنامه قفل‌شده نیازمند بازیابی مدیر است.'
+                      : 'The locked plan requires manager recovery.'),
+                ),
+              ),
+            ),
           if (data.canManage)
             SliverToBoxAdapter(
               child: Card(

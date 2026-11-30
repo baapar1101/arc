@@ -1,0 +1,35 @@
+name: Distribution Flutter regression
+on:
+  pull_request:
+    paths:
+      - 'hesabixUI/hesabix_ui/lib/**'
+      - 'hesabixUI/hesabix_ui/test/distribution*.dart'
+      - 'hesabixUI/hesabix_ui/pubspec.*'
+      - '.github/workflows/validate-distribution-flutter.yml'
+  push:
+    branches:
+      - integration/reconcile-master-20261125
+    paths:
+      - 'hesabixUI/hesabix_ui/lib/**'
+      - 'hesabixUI/hesabix_ui/test/distribution*.dart'
+      - 'hesabixUI/hesabix_ui/pubspec.*'
+      - '.github/workflows/validate-distribution-flutter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  distribution-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Distribution widget regressions
+        run: flutter test test/distribution_legacy_van_lots_dialog_test.dart test/distribution_field_tab_test.dart

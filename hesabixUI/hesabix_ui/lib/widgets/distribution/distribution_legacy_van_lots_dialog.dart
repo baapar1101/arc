@@ -77,6 +77,7 @@ class _DistributionLegacyVanLotsDialogState
   List<Map<String, dynamic>> _approvals = [];
   List<Map<String, dynamic>> _remediations = [];
   bool _loading = true;
+  String? _loadError;
   int? _busyRowId;
 
   @override
@@ -87,7 +88,10 @@ class _DistributionLegacyVanLotsDialogState
 
   Future<void> _reload() async {
     if (!mounted) return;
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
     try {
       final results = await Future.wait([
         widget.service.listLegacyVanLots(
@@ -111,10 +115,12 @@ class _DistributionLegacyVanLotsDialogState
       });
     } catch (error) {
       if (mounted) {
-        SnackBarHelper.showError(
-          context,
-          message: ErrorExtractor.forContext(error, context),
-        );
+        setState(() {
+          _loadError = ErrorExtractor.forContext(error, context);
+          _rows = [];
+          _approvals = [];
+          _remediations = [];
+        });
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -154,16 +160,18 @@ class _DistributionLegacyVanLotsDialogState
           item['movement'] == 'in' &&
           _legacyInt(item['native_lot_id']) == nativeLotId &&
           _legacyInt(item['allocation_id']) != null).toList();
-      final selectedEvidenceIds = eligibleEvidence
-          .map((item) => _legacyInt(item['allocation_id']))
-          .whereType<int>()
-          .toSet();
+      // A manager must deliberately select the supporting allocations.
+      final selectedEvidenceIds = <int>{};
       final reviewHash = review['review_hash']?.toString() ?? '';
       final approval = _approvalFor(rowId, reviewHash);
+      if (approval != null && approval['evidence_allocation_ids'] is List) {
+        selectedEvidenceIds.addAll((approval['evidence_allocation_ids'] as List)
+            .map(_legacyInt).whereType<int>());
+      }
       final ready = candidate['status'] == 'candidate_requires_review' &&
           nativeLotId != null &&
           eligibleEvidence.isNotEmpty;
-      final reasonController = TextEditingController();
+      String reasonInput = '';
       bool submitting = false;
 
       final result = await showGlassDialog<bool>(
@@ -230,7 +238,7 @@ class _DistributionLegacyVanLotsDialogState
                           subtitle: Text(
                             '${_legacyText(dialogContext, 'Quantity', 'مقدار')}: $quantity · ${_legacyText(dialogContext, 'Allocation', 'تخصیص')}: $allocationId',
                           ),
-                          onChanged: submitting
+                          onChanged: submitting || approval != null
                               ? null
                               : (checked) => setDialogState(() {
                                     if (checked == true) {
@@ -244,7 +252,7 @@ class _DistributionLegacyVanLotsDialogState
                     if (approval == null && ready) ...[
                       const SizedBox(height: 12),
                       TextField(
-                        controller: reasonController,
+                        onChanged: (value) => reasonInput = value,
                         minLines: 2,
                         maxLines: 4,
                         maxLength: 4000,
@@ -348,7 +356,7 @@ class _DistributionLegacyVanLotsDialogState
               else if (approval == null && ready)
                 FilledButton.icon(
                   onPressed: submitting ? null : () async {
-                    final reason = reasonController.text.trim();
+                    final reason = reasonInput.trim();
                     if (reason.isEmpty || selectedEvidenceIds.isEmpty) {
                       SnackBarHelper.showError(
                         dialogContext,
@@ -398,7 +406,6 @@ class _DistributionLegacyVanLotsDialogState
           ),
         ),
       );
-      reasonController.dispose();
       if (result == false && mounted) {
         await _reload();
       } else if (result == true && mounted) {
@@ -554,8 +561,18 @@ class _DistributionLegacyVanLotsDialogState
               ),
               const Divider(height: 20),
               Expanded(
-                child: _loading && _rows.isEmpty
+                child: _loading
                     ? const Center(child: CircularProgressIndicator())
+                    : _loadError != null
+                    ? Center(child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_legacyText(context, 'Unable to verify legacy lots', 'بررسی لات‌های قدیمی ممکن نیست'), textAlign: TextAlign.center),
+                          const SizedBox(height: 8),
+                          Text(_loadError!, textAlign: TextAlign.center),
+                          TextButton(onPressed: _reload, child: Text(_legacyText(context, 'Retry', 'تلاش مجدد'))),
+                        ],
+                      ))
                     : RefreshIndicator(
                         onRefresh: _reload,
                         child: ListView(

@@ -19,6 +19,7 @@ DistributionFieldTabData _data({
   bool canTeam = false,
   bool loadingPlan = false,
   bool setupCompleted = true,
+  bool planNeedsRepublish = false,
 }) {
   return DistributionFieldTabData(
     planDay: DateTime(2026, 10, 28),
@@ -36,8 +37,9 @@ DistributionFieldTabData _data({
     requireLocationConsent: requireLocationConsent,
     locationConsent: locationConsent,
     liveGpsOk: true,
-    planPublished: false,
-    planLocked: false,
+    planPublished: planNeedsRepublish,
+    planLocked: planNeedsRepublish,
+    planNeedsRepublish: planNeedsRepublish,
     setupCompleted: setupCompleted,
     canOperate: canOperate,
     canManage: canManage,
@@ -251,6 +253,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('No route plan for this date.'), findsOneWidget);
+    });
+
+    testWidgets('invalid locked plan tells an operator to contact a manager', (tester) async {
+      await tester.pumpWidget(_app(Builder(builder: (context) => DistributionFieldTab(
+        t: AppLocalizations.of(context),
+        calendarController: calendar,
+        businessId: 1,
+        data: _data(planNeedsRepublish: true),
+        actions: _actions(),
+      ))));
+      await tester.pumpAndSettle();
+      expect(find.text('The locked plan requires manager recovery.'), findsOneWidget);
+      expect(find.text('Start visit'), findsNothing);
     });
 
     testWidgets('asks for GPS consent when live sharing requires it', (tester) async {

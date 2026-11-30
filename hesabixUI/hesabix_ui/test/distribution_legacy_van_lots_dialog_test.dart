@@ -45,6 +45,7 @@ class _FakeDistributionService extends DistributionService {
                 'native_lot_id': 101,
                 'approved_by_user_id': 5,
                 'review_hash': reviewHash,
+                'evidence_allocation_ids': [51],
                 'created_at': '2026-11-30T10:00:00',
               },
             ]
@@ -135,6 +136,8 @@ class _FakeDistributionService extends DistributionService {
 void main() {
   testWidgets('manager can review, approve, and apply a legacy lot identity link', (tester) async {
     final service = _FakeDistributionService();
+    await tester.binding.setSurfaceSize(const Size(1200, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     bool? result;
 
     await tester.pumpWidget(
@@ -172,6 +175,10 @@ void main() {
     expect(find.text('Approve mapping'), findsOneWidget);
     expect(find.text('GRN-01 · 2026-11-30'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('GRN-01 · 2026-11-30'));
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TextField).first);
     await tester.enterText(find.byType(TextField).first, 'Signed loading manifest reviewed');
     await tester.tap(find.text('Approve mapping'));
     await tester.pumpAndSettle();
