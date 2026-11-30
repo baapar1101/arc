@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import case, func, or_
+from sqlalchemy import Date, case, cast, func, or_
 from sqlalchemy.orm import Session
 
 from adapters.db.models.distribution import (
@@ -421,14 +421,18 @@ def lookup_product_by_barcode(db: Session, business_id: int, barcode: str, *, pe
 
 
 def _completed_person_days(db: Session, business_id: int, user_id: int, from_date: date, to_date: date) -> set[Tuple[int, date]]:
+	# SQL Server has no DATE() function; keep the existing UTC-day contract.
+	day_expr = (cast(DistributionFieldVisit.started_at, Date)
+	            if db.get_bind().dialect.name == "mssql"
+	            else func.date(DistributionFieldVisit.started_at))
 	rows = (
-		db.query(DistributionFieldVisit.person_id, func.date(DistributionFieldVisit.started_at))
+		db.query(DistributionFieldVisit.person_id, day_expr)
 		.filter(
 			DistributionFieldVisit.business_id == business_id,
 			DistributionFieldVisit.user_id == user_id,
 			DistributionFieldVisit.status == "completed",
-			func.date(DistributionFieldVisit.started_at) >= from_date,
-			func.date(DistributionFieldVisit.started_at) <= to_date,
+			day_expr >= from_date,
+			day_expr <= to_date,
 		)
 		.all()
 	)
@@ -438,6 +442,8 @@ def _completed_person_days(db: Session, business_id: int, user_id: int, from_dat
 			continue
 		if isinstance(d, datetime):
 			d = d.date()
+		elif isinstance(d, str):
+			d = date.fromisoformat(d)
 		out.add((int(pid), d))
 	return out
 

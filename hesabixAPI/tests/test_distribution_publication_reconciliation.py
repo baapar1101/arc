@@ -1,4 +1,7 @@
 """Publication contract on the master-based candidate; no production connections."""
+import os
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from datetime import date, datetime
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -24,14 +27,31 @@ DAY = date(2026, 11, 23)
 
 @pytest.fixture
 def db(monkeypatch):
-    engine = sa.create_engine("sqlite+pysqlite:///:memory:")
+    live = os.getenv("TEST_PUBLICATION_DIALECT")
+    if live:
+        assert live in ("postgresql", "mssql")
+        url = sa.engine.make_url(os.environ[
+            "TEST_POSTGRES_URL" if live == "postgresql" else "TEST_MSSQL_URL"
+        ])
+        assert os.getenv("GITHUB_ACTIONS") == "true", "Live publication requires disposable CI services"
+        assert url.host == "127.0.0.1" and url.database == (
+            "postgres" if live == "postgresql" else "master"
+        ), "Refusing non-CI database"
+        engine = sa.create_engine(url, pool_pre_ping=True)
+        assert engine.dialect.name == live
+    else:
+        engine = sa.create_engine("sqlite+pysqlite:///:memory:")
+    tables = (DistributionRoute.__table__, DistributionRouteAssignment.__table__, DistributionDailyPlanLock.__table__,
+              DistributionBusinessSettings.__table__, DistributionRouteStop.__table__,
+              DistributionCustomerProfile.__table__, DistributionTerritory.__table__,
+              DistributionFieldVisit.__table__, Person.__table__)
     with engine.begin() as connection:
+        assert not set(sa.inspect(connection).get_table_names()).intersection(
+            ["businesses", *(table.name for table in tables)]
+        ), "Refusing to overwrite existing tables"
         connection.execute(sa.text("CREATE TABLE businesses (id INTEGER PRIMARY KEY, default_phone_region VARCHAR(2))"))
         connection.execute(sa.text("INSERT INTO businesses VALUES (10, 'IR')"))
-        for table in (DistributionRoute.__table__, DistributionRouteAssignment.__table__, DistributionDailyPlanLock.__table__,
-                      DistributionBusinessSettings.__table__, DistributionRouteStop.__table__,
-                      DistributionCustomerProfile.__table__, DistributionTerritory.__table__,
-                      DistributionFieldVisit.__table__, Person.__table__):
+        for table in tables:
             connection.execute(CreateTable(table, include_foreign_key_constraints=[]))
     monkeypatch.setattr(svc, "_ensure_plugin", lambda *_a: None)
     monkeypatch.setattr(svc, "business_day_utc_bounds", lambda _bid, day: (
@@ -51,6 +71,11 @@ def db(monkeypatch):
             ))
         session.commit()
         yield session
+    if live:
+        with engine.begin() as connection:
+            for table in reversed(tables):
+                connection.execute(sa.schema.DropTable(table))
+            connection.execute(sa.text("DROP TABLE businesses"))
     engine.dispose()
 
 
@@ -294,3 +319,42 @@ def test_optimizer_preserves_old_day_override(db, monkeypatch):
     assert db.get(DistributionRoute, 1).plan_sort_overrides == {
         "2026-01-01": {"3": 1}, DAY.isoformat(): {"4": 1},
     }
+
+def test_live_concurrent_locked_publication_has_exactly_one_winner(db):
+    if db.get_bind().dialect.name == "sqlite":
+        pytest.skip("Requires independent server transactions")
+    _add_plan_stop(db)
+    engine = db.get_bind()
+    barrier = Barrier(2)
+
+    def publish():
+        with Session(engine) as session:
+            barrier.wait(timeout=10)
+            try:
+                result = svc.publish_daily_plan(session, 10, 1, 20, DAY, locked=True)
+                return result["locked"]
+            except ApiError as exc:
+                assert (exc.code, exc.status_code) == ("CONFLICT", 409)
+                return False
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(publish) for _ in range(2)]
+        assert sorted(f.result(timeout=25) for f in futures) == [False, True]
+    db.expire_all()
+    assert db.query(DistributionDailyPlanLock).count() == 1
+    plan = svc.get_daily_plan(db, 10, 20, DAY)
+    assert plan["plan_snapshot_status"] == "valid"
+    assert plan["items"][0]["person_name"] == "Legacy Store"
+
+
+def test_completed_visit_days_use_real_date_values(db):
+    from app.services.distribution_field_ops_service import _completed_person_days
+    _add_plan_stop(db)
+    db.add_all([
+        DistributionFieldVisit(business_id=10, person_id=90, user_id=20,
+            status="completed", started_at=datetime(2026, 11, 23, 9)),
+        DistributionFieldVisit(business_id=11, person_id=90, user_id=20,
+            status="completed", started_at=datetime(2026, 11, 22, 9)),
+    ])
+    db.commit()
+    assert _completed_person_days(db, 10, 20, date(2026, 11, 22), DAY) == {(90, DAY)}
