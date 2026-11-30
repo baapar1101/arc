@@ -175,3 +175,31 @@ def test_legacy_reconciliation_audit_is_read_only(stock, monkeypatch, scenario, 
     with pytest.raises(ApiError) as error:
         audit_legacy_van_lots(db, 2, 31, DAY)
     assert error.value.status_code == 404
+
+
+def test_legacy_review_lists_only_posted_scoped_warehouse_evidence(stock, monkeypatch):
+    from app.services.distribution_van_reconciliation import review_legacy_van_lot_evidence
+    db, product, van, native = stock
+    row = db.query(DistributionVanLot).filter_by(van_id=31, native_lot_id=native[1].id).one()
+    row.native_lot_id = None
+    row.variant_id = None
+    db.commit()
+    row_id = row.id
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("Review must not commit"))
+    result = review_legacy_van_lot_evidence(db, 1, 31, row_id, DAY)
+    assert result["read_only"] is True
+    assert result["approval_granted"] is False
+    assert result["historical_identity_proven"] is False
+    assert result["candidate"]["status"] == "ambiguous_identity"
+    assert result["warehouse_id"] == van.warehouse_id
+    evidence = result["posted_warehouse_evidence"]
+    assert evidence
+    assert {item["native_lot_id"] for item in evidence} == {native[1].id, native[2].id}
+    assert all(item["document_date"] <= DAY.isoformat() for item in evidence)
+    assert all(item["movement"] == "in" for item in evidence)
+    assert row.native_lot_id is None and row.variant_id is None
+    assert not db.dirty
+    for business_id, van_id, legacy_id in ((2, 31, row_id), (1, 31, -1), (1, -1, row_id)):
+        with pytest.raises(ApiError) as error:
+            review_legacy_van_lot_evidence(db, business_id, van_id, legacy_id, DAY)
+        assert error.value.status_code == 404
