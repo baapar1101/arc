@@ -369,18 +369,9 @@ def _native_van_transfer_rows(db: Session, business_id: int, wh_id: int, warehou
 		for alloc, lot in allocations:
 			if alloc.business_id != business_id or lot.business_id != business_id or alloc.product_id != line.product_id or lot.product_id != line.product_id:
 				raise ApiError("CONFLICT", "Transfer contains a foreign lot allocation", http_status=409)
-			# The legacy van-lot key has no variant or native lot ID. Do not
-			# collapse variant-specific lot identity into an ambiguous mirror.
-			if lot.variant_id is not None:
-				raise ApiError("CONFLICT", "Variant-specific expiry lots require a variant-aware van ledger", http_status=409)
-			same_key = db.query(InventoryLot.id).filter(
-				InventoryLot.business_id == business_id, InventoryLot.product_id == line.product_id,
-				InventoryLot.lot_code == lot.lot_code, InventoryLot.expiry_date == lot.expiry_date,
-				InventoryLot.id != lot.id,
-			).first()
-			if same_key is not None:
-				raise ApiError("CONFLICT", "Native lot identity is ambiguous in legacy van ledger", http_status=409)
 			items.append({
+				"native_lot_id": int(lot.id),
+				"variant_id": lot.variant_id,
 				"lot_code": lot.lot_code,
 				"expiry_date": lot.expiry_date,
 				"manufacturing_date": lot.manufacturing_date,
@@ -515,18 +506,22 @@ def _stage_load_van(
 		},
 	)
 	post_warehouse_document(db, wh_doc.id, defer_inventory_workflows=True)
-	from app.services.distribution_field_ops_service import add_van_lot, assert_van_capacity
+	from app.services.distribution_field_ops_service import add_native_van_lot, add_van_lot, assert_van_capacity
 
 	for line, qty, items, _ in _native_van_transfer_rows(db, business_id, int(wh_doc.id), int(van.warehouse_id), "in"):
-		for item in items or [{"quantity": qty}]:
-			add_van_lot(
-				db, business_id, int(van.id), int(line.product_id), item["quantity"],
-				lot_code=item.get("lot_code"), expiry_date=item.get("expiry_date"),
-				manufacturing_date=item.get("manufacturing_date"),
-				unit_weight_kg=(line.extra_info or {}).get("unit_weight_kg"),
-				unit_volume_m3=(line.extra_info or {}).get("unit_volume_m3"),
-			)
-			db.flush()
+		weights = {
+			"unit_weight_kg": (line.extra_info or {}).get("unit_weight_kg"),
+			"unit_volume_m3": (line.extra_info or {}).get("unit_volume_m3"),
+		}
+		if items:
+			for item in items:
+				add_native_van_lot(
+					db, business_id, int(van.id), int(line.product_id),
+					item["native_lot_id"], item["quantity"], **weights,
+				)
+		else:
+			add_van_lot(db, business_id, int(van.id), int(line.product_id), qty, **weights)
+		db.flush()
 	db.flush()
 	assert_van_capacity(db, business_id, van)
 	return {"van_id": van_id, "warehouse_document_id": wh_doc.id, "status": "posted"}
@@ -612,19 +607,17 @@ def _stage_unload_van(
 		},
 	)
 	post_warehouse_document(db, wh_doc.id, defer_inventory_workflows=True)
-	from app.services.distribution_field_ops_service import consume_van_lots_fefo
+	from app.services.distribution_field_ops_service import consume_native_van_lots, consume_van_lots_fefo
 
 	for line, qty, items, requires_lots in _native_van_transfer_rows(db, business_id, int(wh_doc.id), int(van.warehouse_id), "out"):
-		allocs = [{
-			"lot_code": item["lot_code"],
-			"expiry_date": item["expiry_date"].isoformat() if item["expiry_date"] else None,
-			"quantity": str(item["quantity"]),
-		} for item in items]
-		consume_van_lots_fefo(
-			db, int(van.id), int(line.product_id), qty, skip_expired=False,
-			as_of=business_today(business_id), business_id=business_id,
-			allocations=allocs or None, require_lots=requires_lots,
-		)
+		if items:
+			consume_native_van_lots(db, business_id, int(van.id), int(line.product_id), qty, items)
+		else:
+			consume_van_lots_fefo(
+				db, int(van.id), int(line.product_id), qty, skip_expired=False,
+				as_of=business_today(business_id), business_id=business_id,
+				require_lots=requires_lots,
+			)
 		db.flush()
 	return {"van_id": van_id, "warehouse_document_id": wh_doc.id, "status": "posted"}
 
