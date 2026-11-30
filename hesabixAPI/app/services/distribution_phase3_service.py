@@ -341,7 +341,7 @@ def get_van_stock(db: Session, business_id: int, van_id: int, ctx: Optional[Auth
 def _native_van_transfer_rows(db: Session, business_id: int, wh_id: int, warehouse_id: int, movement: str):
 	"""Use persisted native quantities (main units), not raw request quantities."""
 	from adapters.db.models.inventory_lot import InventoryLot, WarehouseLineLotAllocation
-	from adapters.db.models.warehouse_document import WarehouseDocumentLine
+	from adapters.db.models.warehouse_document_line import WarehouseDocumentLine
 	from app.services.inventory_lot_service import is_expiry_tracked_product
 	from app.services.distribution_field_ops_service import _van_quantity
 
@@ -373,6 +373,13 @@ def _native_van_transfer_rows(db: Session, business_id: int, wh_id: int, warehou
 			# collapse variant-specific lot identity into an ambiguous mirror.
 			if lot.variant_id is not None:
 				raise ApiError("CONFLICT", "Variant-specific expiry lots require a variant-aware van ledger", http_status=409)
+			same_key = db.query(InventoryLot.id).filter(
+				InventoryLot.business_id == business_id, InventoryLot.product_id == line.product_id,
+				InventoryLot.lot_code == lot.lot_code, InventoryLot.expiry_date == lot.expiry_date,
+				InventoryLot.id != lot.id,
+			).first()
+			if same_key is not None:
+				raise ApiError("CONFLICT", "Native lot identity is ambiguous in legacy van ledger", http_status=409)
 			items.append({
 				"lot_code": lot.lot_code,
 				"expiry_date": lot.expiry_date,
@@ -413,6 +420,36 @@ def load_van(
 		raise
 	_notify_van_transfer_after_commit(db, result["warehouse_document_id"])
 	return result
+
+
+def _validate_van_transfer_stock(db: Session, business_id: int, warehouse_id: int, lines, as_of: date, *, loading: bool) -> None:
+	from decimal import Decimal
+	from app.services.invoice_unit_conversion_service import payload_line_unit, warehouse_payload_quantity_to_main
+
+	totals = {}
+	sellable_totals = {}
+	for line in lines:
+		pid = int(line["product_id"])
+		product = db.query(Product).filter(Product.id == pid, Product.business_id == business_id).first()
+		if product is None:
+			raise ApiError("NOT_FOUND", "Transfer product not found in this business", http_status=404)
+		extra = dict(line.get("extra_info") or {})
+		unit = payload_line_unit(line, extra)
+		if unit is not None:
+			extra["unit"] = unit
+		qty, _ = warehouse_payload_quantity_to_main(product, Decimal(str(line["quantity"])), extra)
+		totals[pid] = totals.get(pid, Decimal(0)) + qty
+		explicit = any(line.get(key) or extra.get(key) for key in ("lot_allocations", "lot_code", "expiry_date"))
+		if loading and not explicit:
+			sellable_totals[pid] = sellable_totals.get(pid, Decimal(0)) + qty
+	for pid, qty in totals.items():
+		available = _van_available_qty(db, business_id, pid, warehouse_id, as_of, sellable=False)
+		if Decimal(str(available)) < qty:
+			raise ApiError("INSUFFICIENT_STOCK", f"Insufficient stock for product {pid}", http_status=400)
+	for pid, qty in sellable_totals.items():
+		available = _van_available_qty(db, business_id, pid, warehouse_id, as_of, sellable=True)
+		if Decimal(str(available)) < qty:
+			raise ApiError("INSUFFICIENT_STOCK", f"Insufficient sellable stock for product {pid}", http_status=400)
 
 
 def _stage_load_van(
@@ -463,6 +500,7 @@ def _stage_load_van(
 			if ln.get(key) is not None:
 				payload_line["extra_info"][key] = float(ln[key])
 		wh_lines.append(payload_line)
+	_validate_van_transfer_stock(db, business_id, int(src), wh_lines, today, loading=True)
 	wh_doc = create_manual_warehouse_document(
 		db,
 		business_id,
@@ -488,6 +526,7 @@ def _stage_load_van(
 				unit_weight_kg=(line.extra_info or {}).get("unit_weight_kg"),
 				unit_volume_m3=(line.extra_info or {}).get("unit_volume_m3"),
 			)
+			db.flush()
 	db.flush()
 	assert_van_capacity(db, business_id, van)
 	return {"van_id": van_id, "warehouse_document_id": wh_doc.id, "status": "posted"}
@@ -558,6 +597,7 @@ def _stage_unload_van(
 			if key in ln:
 				payload[key] = ln[key]
 		wh_lines.append(payload)
+	_validate_van_transfer_stock(db, business_id, int(van.warehouse_id), wh_lines, business_today(business_id), loading=False)
 	wh_doc = create_manual_warehouse_document(
 		db,
 		business_id,
