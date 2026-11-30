@@ -303,7 +303,20 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
     );
     if (!mounted) return;
     if (remediated) {
-      await _reload();
+      try {
+        final stock = await widget.service.getVanStock(
+          businessId: widget.businessId,
+          vanId: vanId,
+        );
+        if (mounted) setState(() => _myStock = stock);
+      } catch (error) {
+        if (mounted) {
+          SnackBarHelper.showError(
+            context,
+            message: ErrorExtractor.forContext(error, context),
+          );
+        }
+      }
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,

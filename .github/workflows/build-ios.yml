@@ -88,6 +88,10 @@ jobs:
         run: flutter doctor -v
 
       ########################################################################
+
+      - name: Validate legacy lot reconciliation UI
+        run: flutter test test/distribution_legacy_van_lots_dialog_test.dart
+
       # Static Analysis
       ########################################################################
       - name: Analyze
