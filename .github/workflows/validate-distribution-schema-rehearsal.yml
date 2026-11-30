@@ -59,6 +59,34 @@ jobs:
           docker exec -i "$DB_CONTAINER" pg_restore --schema-only --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
           docker exec -i "$DB_CONTAINER" pg_restore --data-only --table=alembic_version --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
           docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -c "SELECT version_num FROM alembic_version"
+      - name: Seed synthetic global chart prerequisites
+        shell: bash
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal <<'SQL'
+          -- Synthetic global chart only; never import business-specific accounts.
+          BEGIN;
+          INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
+          SELECT seed.name, NULL, '0', seed.code, NULL, NOW(), NOW()
+          FROM (VALUES
+            ('CI current assets', '101'),
+            ('CI receivables', '104'),
+            ('CI payables', '202'),
+            ('CI non-current liabilities', '205'),
+            ('CI non-operating expenses', '708')
+          ) AS seed(name, code)
+          WHERE NOT EXISTS (
+            SELECT 1 FROM accounts WHERE business_id IS NULL AND code = seed.code
+          );
+          INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
+          SELECT 'CI loans payable', NULL, '0', '20501', id, NOW(), NOW()
+          FROM accounts
+          WHERE business_id IS NULL AND code = '205'
+            AND NOT EXISTS (SELECT 1 FROM accounts WHERE business_id IS NULL AND code = '20501');
+          COMMIT;
+          SQL
       - name: Verify single head and run real Alembic upgrade
         working-directory: hesabixAPI
         run: |

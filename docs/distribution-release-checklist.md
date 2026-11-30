@@ -34,3 +34,5 @@ The web preflight artifact is for build validation only. It uses example.invalid
 The `Distribution PostgreSQL schema rehearsal` workflow restores only the schema and the Alembic revision table from the repository's existing bootstrap dump into an isolated PostgreSQL 17 service. It executes the actual startup migration script and checks the final revision and distribution schema. It does not restore customer, accounting or inventory data, upload the seed, or access the production database.
 
 This is a historical-schema rehearsal, not a production backup/restore verification. A separately approved, sanitized production-like database with representative data is still needed before a coordinated production migration.
+
+The rehearsal also seeds a small synthetic global chart of accounts (codes 101, 104, 202, 205, 20501 and 708) required by the historical year-end and received-loan migrations. These are CI fixtures, not a production repair or a replacement chart of accounts. The original migration prerequisites and failure behavior are preserved.
