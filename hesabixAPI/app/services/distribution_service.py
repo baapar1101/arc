@@ -2640,20 +2640,24 @@ def _stage_complete_visit(
 			if not v.document_id:
 				# Fail-closed: بدون فاکتور موفق، ویزیت کامل نمی‌شود (بدون حوالهٔ خام انبار)
 				today = business_today(business_id)
+				tracked_ids = set()
 				for ln in van_lines:
-					if not isinstance(ln, dict) or ln.get("is_foc"):
-						continue
+					if not isinstance(ln, dict):
+						raise ApiError("VALIDATION_ERROR", "Invalid van sale line", http_status=400)
 					pid = int(ln.get("product_id") or 0)
 					product = db.query(Product).filter(Product.id == pid, Product.business_id == business_id).first()
-					if product is None or not is_expiry_tracked_product(product):
+					if product is None:
+						raise ApiError("NOT_FOUND", "Van sale product not found in this business", http_status=404)
+					if not is_expiry_tracked_product(product):
 						continue
 					if str(product.inventory_mode or "bulk") == "unique":
 						continue
+					tracked_ids.add(pid)
 					extra = dict(ln.get("extra_info") or {})
-					if extra.get("lot_allocations") or ln.get("lot_allocations"):
+					if "lot_allocations" in ln or "lot_allocations" in extra:
 						continue
 					planned = plan_van_lots_fefo(
-						db, int(van.id), pid, float(ln.get("quantity") or 0), skip_expired=True, as_of=today
+						db, int(van.id), pid, float(ln.get("quantity") or 0), skip_expired=True, as_of=today, business_id=business_id
 					)
 					extra["lot_allocations"] = planned
 					ln["extra_info"] = extra
@@ -2675,10 +2679,8 @@ def _stage_complete_visit(
 				_base["lines_count"] = len([ln for ln in van_lines if float(ln.get("quantity") or 0) > 0])
 				lots_used = []
 				for ln in van_lines:
-					if ln.get("is_foc"):
-						continue
 					extra = ln.get("extra_info") if isinstance(ln.get("extra_info"), dict) else {}
-					allocs = ln.get("lot_allocations") or extra.get("lot_allocations")
+					allocs = ln.get("lot_allocations", extra.get("lot_allocations"))
 					lots_used.extend(
 						consume_van_lots_fefo(
 							db,
@@ -2687,7 +2689,9 @@ def _stage_complete_visit(
 							float(ln["quantity"]),
 							skip_expired=True,
 							as_of=today,
-							allocations=allocs if isinstance(allocs, list) else None,
+							allocations=allocs,
+							business_id=business_id,
+							require_lots=int(ln["product_id"]) in tracked_ids,
 						)
 					)
 				if lots_used:
