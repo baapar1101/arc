@@ -45,18 +45,15 @@ def upgrade() -> None:
             row,
         )
 
-    # مهارت‌های رسمی جدید/به‌روز — idempotent
-    try:
-        from adapters.db.session import SessionLocal
-        from app.services.ai.ai_skill_service import seed_official_skills
+    # Use Alembic's connection: a separate SessionLocal cannot see DDL
+    # or seed rows created earlier in the same uncommitted upgrade.
+    # The service commits its session, so isolate that commit in a savepoint;
+    # Alembic retains ownership of the outer transaction and rollback.
+    from sqlalchemy.orm import Session
+    from app.services.ai.ai_skill_service import seed_official_skills
 
-        db = SessionLocal()
-        try:
-            seed_official_skills(db)
-        finally:
-            db.close()
-    except Exception:
-        pass
+    with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
+        seed_official_skills(db)
 
 
 def downgrade() -> None:
