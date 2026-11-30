@@ -292,3 +292,24 @@ def test_van_capacity_is_read_only_and_excludes_foreign_lots(db, monkeypatch):
     assert {row["id"] for row in result["lots"]} == {71, 72}
     with pytest.raises(ApiError):
         fieldops.van_capacity_snapshot(session, 11, session.get(DistributionVan, 31))
+
+
+def test_legacy_stock_paths_fail_closed_for_native_lot_identity(db):
+    session, events = db
+    row = session.get(DistributionVanLot, 71)
+    row.native_lot_id = 101
+    row.variant_id = 51
+    session.commit()
+    operations = [
+        lambda: fieldops.add_van_lot(session, 10, 31, 1, 1, lot_code="EARLY",
+                                    expiry_date=date(2026, 12, 1)),
+        lambda: fieldops.plan_van_lots_fefo(session, 31, 1, 2, business_id=10, as_of=DAY),
+        lambda: fieldops.consume_van_lots_fefo(session, 31, 1, 2, business_id=10, as_of=DAY),
+        lambda: svc.complete_visit(session, 10, 20, 601, _payload()),
+    ]
+    for operation in operations:
+        with pytest.raises(ApiError) as error:
+            operation()
+        assert error.value.status_code == 409
+        _assert_rolled_back(session, events)
+    assert row.native_lot_id == 101 and row.variant_id == 51
