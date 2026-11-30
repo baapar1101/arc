@@ -35,4 +35,4 @@ The `Distribution PostgreSQL schema rehearsal` workflow restores only the schema
 
 This is a historical-schema rehearsal, not a production backup/restore verification. A separately approved, sanitized production-like database with representative data is still needed before a coordinated production migration.
 
-The rehearsal also seeds a small synthetic global chart of accounts (codes 101, 104, 202, 205, 20501 and 708) required by the historical year-end and received-loan migrations. These are CI fixtures, not a production repair or a replacement chart of accounts. The original migration prerequisites and failure behavior are preserved.
+The rehearsal also seeds synthetic IRR currency and a small global chart of accounts (codes 101, 104, 107, 108, 202, 205, 20501, 704 and 708), required by the historical year-end, received-loan, marketplace and fixed-asset migrations. IRR is inserted before the currency precision migration, which applies zero decimal places. These are CI fixtures, not a production repair or a replacement chart of accounts. The original migration prerequisites and failure behavior are preserved.
