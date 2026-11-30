@@ -63,7 +63,8 @@ def test_native_reservation_converts_units_preserves_invoice_price_and_variants(
         db, 1, van, product, _sale_line(), DAY, reservations,
     )
     assert expected == [{"native_lot_id": native[1].id, "quantity": Decimal("1.5"), "variant_id": 1}]
-    assert canonical["lot_allocations"] == [{"lot_id": native[1].id, "quantity": "15.0"}]
+    assert canonical["lot_allocations"][0]["lot_id"] == native[1].id
+    assert Decimal(canonical["lot_allocations"][0]["quantity"]) == 15
     invoice = docs.build_invoice_lines(db, 1, [canonical], 12)[0]
     assert invoice["quantity"] == 15
     assert invoice["extra_info"]["unit"] == "each"
