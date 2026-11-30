@@ -92,7 +92,7 @@ def test_single_authorization_is_preserved(db, monkeypatch):
 def _add_plan_stop(db):
     person = Person(
         id=90, business_id=10, alias_name="Legacy Store",
-        person_types='["customer"]', mobile="09120000000",
+        person_types=["customer"],
     )
     stop = DistributionRouteStop(
         route_id=1, person_id=90, sort_order=1, weekday=DAY.weekday(),
