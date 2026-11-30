@@ -1000,11 +1000,16 @@ def _allocate_van_lots_fefo(
 
 
 def van_capacity_snapshot(db: Session, business_id: int, van: DistributionVan) -> Dict[str, Any]:
-	lots = db.query(DistributionVanLot).filter(DistributionVanLot.van_id == van.id).all()
+	if int(van.business_id) != business_id:
+		raise ApiError("NOT_FOUND", "Van not found in this business", http_status=404)
+	lots = db.query(DistributionVanLot).filter(
+		DistributionVanLot.van_id == van.id,
+		DistributionVanLot.business_id == business_id,
+	).all()
 	weight = 0.0
 	volume = 0.0
 	near = 0
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	horizon = int(getattr(settings, "near_expiry_days", 14) or 14)
 	today = business_today(business_id)
 	cutoff = today + timedelta(days=horizon)
