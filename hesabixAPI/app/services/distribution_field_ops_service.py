@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import func, or_
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import Session
 
 from adapters.db.models.distribution import (
@@ -761,12 +762,22 @@ def add_van_lot(
 	unit_weight_kg: Optional[float] = None,
 	unit_volume_m3: Optional[float] = None,
 ) -> DistributionVanLot:
+	if db.query(DistributionVan.id).filter(
+		DistributionVan.id == van_id, DistributionVan.business_id == business_id,
+	).first() is None or db.query(Product.id).filter(
+		Product.id == product_id, Product.business_id == business_id,
+	).first() is None:
+		raise ApiError("VALIDATION_ERROR", "Van and product must belong to this business", http_status=400)
+	amount = _van_quantity(qty)
+	if amount <= 0:
+		raise ApiError("VALIDATION_ERROR", "Van lot quantity must be positive", http_status=400)
 	code = (str(lot_code or "-").strip() or "-")[:64]
 	exp = _lot_expiry(expiry_date)
 	row = (
 		db.query(DistributionVanLot)
 		.filter(
 			DistributionVanLot.van_id == van_id,
+			DistributionVanLot.business_id == business_id,
 			DistributionVanLot.product_id == product_id,
 			DistributionVanLot.lot_code == code,
 			DistributionVanLot.expiry_date == exp,
@@ -774,7 +785,7 @@ def add_van_lot(
 		.first()
 	)
 	if row:
-		row.quantity = float(row.quantity or 0) + float(qty)
+		row.quantity = _van_quantity(_van_quantity(row.quantity or 0) + amount)
 		if unit_weight_kg is not None:
 			row.unit_weight_kg = unit_weight_kg
 		if unit_volume_m3 is not None:
@@ -788,7 +799,7 @@ def add_van_lot(
 		lot_code=code,
 		manufacturing_date=manufacturing_date,
 		expiry_date=exp,
-		quantity=float(qty),
+		quantity=amount,
 		unit_weight_kg=unit_weight_kg,
 		unit_volume_m3=unit_volume_m3,
 	)
@@ -812,16 +823,44 @@ def _van_lot_payload(row: DistributionVanLot, take: float) -> Dict[str, Any]:
 	}
 
 
-def _van_lots_query(db: Session, van_id: int, product_id: int):
-	return (
-		db.query(DistributionVanLot)
-		.filter(
-			DistributionVanLot.van_id == van_id,
-			DistributionVanLot.product_id == product_id,
-			DistributionVanLot.quantity > 0,
-		)
-		.order_by(DistributionVanLot.expiry_date.asc().nullslast(), DistributionVanLot.id.asc())
+def _van_lots_query(db: Session, van_id: int, product_id: int, *, business_id: Optional[int] = None):
+	query = db.query(DistributionVanLot).filter(
+		DistributionVanLot.van_id == van_id,
+		DistributionVanLot.product_id == product_id,
+		DistributionVanLot.quantity > 0,
 	)
+	if business_id is not None:
+		query = query.filter(DistributionVanLot.business_id == business_id)
+	# CASE instead of NULLS LAST, which SQL Server does not support.
+	return query.order_by(
+		case((DistributionVanLot.expiry_date.is_(None), 1), else_=0),
+		DistributionVanLot.expiry_date.asc(), DistributionVanLot.id.asc(),
+	)
+
+
+def _van_quantity(value: Any) -> Decimal:
+	try:
+		quantity = Decimal(str(value))
+		if not quantity.is_finite() or quantity < 0 or quantity > Decimal("999999999999999.999"):
+			raise ValueError("quantity outside supported range")
+		if quantity != quantity.quantize(Decimal("0.001")):
+			raise ValueError("quantity precision exceeds van lot scale")
+		return quantity
+	except (InvalidOperation, TypeError, ValueError):
+		raise ApiError("VALIDATION_ERROR", "Invalid van lot quantity (maximum three decimal places)", http_status=400)
+
+
+def _van_allocation_key(alloc: Dict[str, Any]) -> Tuple[str, Optional[date]]:
+	if not isinstance(alloc, dict) or not isinstance(alloc.get("lot_code"), str) or not alloc["lot_code"].strip():
+		raise ApiError("VALIDATION_ERROR", "Invalid van lot allocation code", http_status=400)
+	raw = alloc.get("expiry_date")
+	try:
+		exp = date.fromisoformat(raw) if isinstance(raw, str) and raw else None
+		if raw is not None and raw != "" and not isinstance(raw, str):
+			raise ValueError("invalid expiry")
+	except ValueError:
+		raise ApiError("VALIDATION_ERROR", "Invalid van lot allocation expiry date", http_status=400)
+	return alloc["lot_code"].strip(), None if exp == NO_EXPIRY else exp
 
 
 def plan_van_lots_fefo(
@@ -832,24 +871,25 @@ def plan_van_lots_fefo(
 	*,
 	skip_expired: bool = True,
 	as_of: Optional[date] = None,
+	business_id: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
-	need = float(qty)
+	need = _van_quantity(qty)
 	if need <= 0:
 		return []
-	today = as_of or business_today()
+	today = as_of or business_today(business_id)
 	planned: List[Dict[str, Any]] = []
-	for row in _van_lots_query(db, van_id, product_id).all():
-		if need <= 1e-9:
+	for row in _van_lots_query(db, van_id, product_id, business_id=business_id).all():
+		if need <= 0:
 			break
 		if skip_expired and _van_lot_is_expired(row.expiry_date, today):
 			continue
-		avail = float(row.quantity or 0)
+		avail = _van_quantity(row.quantity or 0)
 		take = min(avail, need)
 		if take <= 0:
 			continue
-		planned.append(_van_lot_payload(row, take))
+		planned.append(_van_lot_payload(row, float(take)))
 		need -= take
-	if need > 1e-6:
+	if need > 0:
 		raise ApiError(
 			"INSUFFICIENT_VAN_LOT",
 			f"لات کافی برای کالای {product_id} نیست (کمبود {round(need, 3)})",
@@ -867,94 +907,58 @@ def consume_van_lots_fefo(
 	skip_expired: bool = True,
 	as_of: Optional[date] = None,
 	allocations: Optional[List[Dict[str, Any]]] = None,
+	business_id: Optional[int] = None,
+	require_lots: bool = False,
 ) -> List[Dict[str, Any]]:
-	need = float(qty)
-	if need <= 0:
+	need = _van_quantity(qty)
+	if need <= 0 and allocations is None:
 		return []
-	today = as_of or business_today()
-	rows = _van_lots_query(db, van_id, product_id).all()
-	if not rows:
-		if allocations:
-			raise ApiError(
-				"INSUFFICIENT_VAN_LOT",
-				f"لات کافی برای کالای {product_id} نیست",
-				http_status=400,
-			)
-		return []
-	consumed: List[Dict[str, Any]] = []
-
-	def _take_from_row(row: DistributionVanLot, take_need: float) -> float:
-		avail = float(row.quantity or 0)
-		take = min(avail, take_need)
-		if take <= 0:
-			return 0.0
-		row.quantity = round(avail - take, 3)
-		row.updated_at = datetime.utcnow()
-		consumed.append(_van_lot_payload(row, take))
-		return take
-
-	if allocations:
+	today = as_of or business_today(business_id)
+	requested = []
+	if allocations is not None:
+		if not isinstance(allocations, list) or not allocations:
+			raise ApiError("VALIDATION_ERROR", "Van lot allocations must be a non-empty list", http_status=400)
 		for alloc in allocations:
-			if not isinstance(alloc, dict):
+			key = _van_allocation_key(alloc)
+			amount = _van_quantity(alloc.get("quantity"))
+			if amount <= 0:
+				raise ApiError("VALIDATION_ERROR", "Van lot allocation quantity must be positive", http_status=400)
+			requested.append((key, amount))
+		if sum((amount for _, amount in requested), Decimal(0)) != need:
+			raise ApiError("VALIDATION_ERROR", "Van lot allocation total must equal line quantity", http_status=400)
+	rows = _van_lots_query(db, van_id, product_id, business_id=business_id).all()
+	if not rows and not requested and not require_lots:
+		return []
+	# Stage all allocations in memory first. No ORM row changes on an
+	# invalid request, including a later insufficient or expired lot.
+	remaining = {row.id: _van_quantity(row.quantity or 0) for row in rows}
+	picked = []
+	def take_from_rows(amount, key=None):
+		for row in rows:
+			if amount <= 0:
+				break
+			if skip_expired and _van_lot_is_expired(row.expiry_date, today):
 				continue
-			take_need = float(alloc.get("quantity") or 0)
-			if take_need <= 0:
+			exp = None if row.expiry_date == NO_EXPIRY else row.expiry_date
+			if key is not None and key != (row.lot_code, exp):
 				continue
-			code = (str(alloc.get("lot_code") or "-").strip() or "-")
-			exp_raw = alloc.get("expiry_date")
-			exp_key = None
-			if exp_raw:
-				try:
-					exp_key = date.fromisoformat(str(exp_raw)[:10])
-				except ValueError:
-					exp_key = None
-			matched = False
-			for row in rows:
-				row_exp = None if row.expiry_date == NO_EXPIRY else row.expiry_date
-				row_code = (str(row.lot_code or "-").strip() or "-")
-				if row_code != code:
-					continue
-				if exp_key is not None and row_exp != exp_key:
-					continue
-				if exp_key is None and row_exp not in (None,):
-					if alloc.get("expiry_date") not in (None, ""):
-						continue
-				taken = _take_from_row(row, take_need)
-				if taken <= 0:
-					continue
-				take_need = round(take_need - taken, 6)
-				need = round(need - taken, 6)
-				matched = True
-				if take_need <= 1e-9:
-					break
-			if take_need > 1e-6:
-				raise ApiError(
-					"INSUFFICIENT_VAN_LOT",
-					f"لات کافی برای کالای {product_id} نیست (کمبود {round(take_need, 3)})",
-					http_status=400,
-				)
-			if not matched and float(alloc.get("quantity") or 0) > 0:
-				raise ApiError(
-					"INSUFFICIENT_VAN_LOT",
-					f"لات کافی برای کالای {product_id} نیست",
-					http_status=400,
-				)
-		return consumed
-
-	for row in rows:
-		if need <= 1e-9:
-			break
-		if skip_expired and _van_lot_is_expired(row.expiry_date, today):
-			continue
-		taken = _take_from_row(row, need)
-		need = round(need - taken, 6)
-	if need > 1e-6:
-		raise ApiError(
-			"INSUFFICIENT_VAN_LOT",
-			f"لات کافی برای کالای {product_id} نیست (کمبود {round(need, 3)})",
-			http_status=400,
-		)
-	return consumed
+			take = min(remaining[row.id], amount)
+			if take <= 0:
+				continue
+			remaining[row.id] -= take
+			amount -= take
+			picked.append((row, take))
+		if amount > 0:
+			raise ApiError("INSUFFICIENT_VAN_LOT", f"Insufficient eligible van lot stock for product {product_id}", http_status=400)
+	if requested:
+		for key, amount in requested:
+			take_from_rows(amount, key)
+	else:
+		take_from_rows(need)
+	for row, _ in picked:
+		row.quantity = remaining[row.id]
+		row.updated_at = datetime.utcnow()
+	return [_van_lot_payload(row, float(take)) for row, take in picked]
 
 
 def van_capacity_snapshot(db: Session, business_id: int, van: DistributionVan) -> Dict[str, Any]:
