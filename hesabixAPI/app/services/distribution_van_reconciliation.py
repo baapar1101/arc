@@ -219,3 +219,31 @@ def record_legacy_van_lot_approval(db, business_id: int, van_id: int, legacy_row
     except Exception:
         db.rollback()
         raise
+
+def list_legacy_van_lot_approvals(db, business_id: int, van_id: int, *, ctx, limit=50, before_id=None):
+    """Read historical decisions, including decisions for a retired van."""
+    if ctx is None or ctx.get_user_id() is None:
+        raise ApiError("UNAUTHORIZED", "Authenticated manager required", http_status=401)
+    if not ctx.can_access_business(business_id) or not has_business_permission_for_business(
+        ctx, db, business_id, "distribution", "manage",
+    ):
+        raise ApiError("FORBIDDEN", "distribution.manage required", http_status=403)
+    dist_svc._ensure_plugin(db, business_id)
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ApiError("VALIDATION_ERROR", "Invalid history page size", http_status=400)
+    if before_id is not None and (type(before_id) is not int or before_id <= 0):
+        raise ApiError("VALIDATION_ERROR", "Invalid history cursor", http_status=400)
+    with db.no_autoflush:
+        query = db.query(DistributionVanLotApproval).filter_by(business_id=business_id, van_id=van_id)
+        if before_id is not None:
+            query = query.filter(DistributionVanLotApproval.id < before_id)
+        rows = query.order_by(DistributionVanLotApproval.id.desc()).limit(limit + 1).all()
+        items = [{
+            "approval_id": row.id, "legacy_row_id": row.legacy_row_id,
+            "native_lot_id": row.native_lot_id, "approved_by_user_id": row.approved_by_user_id,
+            "review_hash": row.review_hash, "reason": row.reason,
+            "evidence_allocation_ids": row.evidence_allocation_ids,
+            "review_snapshot": row.review_snapshot, "created_at": row.created_at.isoformat() + "Z",
+        } for row in rows[:limit]]
+        return {"items": items, "next_before_id": rows[limit-1].id if len(rows) > limit else None,
+                "read_only": True}

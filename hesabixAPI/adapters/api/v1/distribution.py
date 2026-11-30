@@ -940,6 +940,46 @@ def van_stock(
 
 
 @router.get(
+    "/business/{business_id}/vans/{van_id}/legacy-lots",
+    summary="فهرست لات‌های قدیمی نیازمند تطبیق",
+)
+def legacy_van_lots(
+    request: Request,
+    business_id: int = Path(..., gt=0),
+    van_id: int = Path(..., gt=0),
+    db: Session = Depends(get_db),
+    _: None = Depends(locale_dependency),
+    __: None = Depends(require_business_access_dep),
+    ___: None = Depends(require_business_permission_dep("distribution", "manage")),
+) -> Dict[str, Any]:
+    _ensure_plugin(db, business_id)
+    return success_response(van_reconciliation.audit_legacy_van_lots(
+        db, business_id, van_id, business_today(business_id),
+    ), request)
+
+
+@router.get(
+    "/business/{business_id}/vans/{van_id}/legacy-lot-approvals",
+    summary="سوابق تأیید مدیر برای لات‌های قدیمی خودرو",
+)
+def legacy_van_lot_approvals(
+    request: Request,
+    business_id: int = Path(..., gt=0),
+    van_id: int = Path(..., gt=0),
+    limit: int = Query(50, ge=1, le=100),
+    before_id: Optional[int] = Query(None, gt=0),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+    _: None = Depends(locale_dependency),
+    __: None = Depends(require_business_access_dep),
+    ___: None = Depends(require_business_permission_dep("distribution", "manage")),
+) -> Dict[str, Any]:
+    return success_response(van_reconciliation.list_legacy_van_lot_approvals(
+        db, business_id, van_id, ctx=ctx, limit=limit, before_id=before_id,
+    ), request)
+
+
+@router.get(
     "/business/{business_id}/vans/{van_id}/legacy-lots/{legacy_row_id}/review",
     summary="بررسی مستندات لات قدیمی خودرو",
 )

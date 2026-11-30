@@ -1,5 +1,5 @@
 """Disposable schema tests for native lot identity and legacy preservation."""
-from datetime import date
+from datetime import date, datetime
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
@@ -74,3 +74,35 @@ def test_filtered_identity_indexes_compile_for_supported_dialects(dialect):
     legacy = str(CreateIndex(indexes["uq_dist_van_lot_legacy"]).compile(dialect=dialect)).upper()
     assert "CREATE UNIQUE INDEX" in native and "WHERE NATIVE_LOT_ID IS NOT NULL" in native
     assert "CREATE UNIQUE INDEX" in legacy and "WHERE NATIVE_LOT_ID IS NULL" in legacy
+
+def test_approval_migration_is_non_destructive_and_preserves_audit_history(monkeypatch):
+    path = ROOT / "migrations/versions/20261130_000002_distribution_lot_approval.py"
+    spec = spec_from_file_location("van_approval_migration", path)
+    migration = module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    assert migration.down_revision == _migration().revision
+    engine = sa.create_engine("sqlite+pysqlite:///:memory:")
+    with engine.begin() as conn:
+        conn.execute(sa.text("CREATE TABLE businesses (id INTEGER PRIMARY KEY)"))
+        conn.execute(sa.text("INSERT INTO businesses VALUES (1)"))
+        conn.execute(sa.text("CREATE TABLE distribution_van_lots (id INTEGER PRIMARY KEY, quantity NUMERIC, native_lot_id BIGINT)"))
+        conn.execute(sa.text("INSERT INTO distribution_van_lots VALUES (1, 3.125, NULL)"))
+        monkeypatch.setattr(migration, "op", Operations(MigrationContext.configure(conn)))
+        migration.upgrade()
+        table = sa.Table(migration.TABLE, sa.MetaData(), autoload_with=conn)
+        values = dict(business_id=1, van_id=31, legacy_row_id=1, native_lot_id=101,
+                      approved_by_user_id=1, review_hash="a" * 64, reason="signed manifest",
+                      evidence_allocation_ids=[10], review_snapshot={"read_only": True},
+                      created_at=datetime(2026, 11, 30))
+        conn.execute(table.insert().values(**values))
+        with pytest.raises(sa.exc.IntegrityError), conn.begin_nested():
+            conn.execute(table.insert().values(**values))
+        with pytest.raises(RuntimeError, match="approval audit history exists"):
+            migration.downgrade()
+        assert conn.execute(sa.select(sa.func.count()).select_from(table)).scalar_one() == 1
+        assert conn.execute(sa.text("SELECT * FROM distribution_van_lots")).one() == (1, 3.125, None)
+        conn.execute(table.delete())
+        migration.downgrade()
+        assert not sa.inspect(conn).has_table(migration.TABLE)
+        assert conn.execute(sa.text("SELECT * FROM distribution_van_lots")).one() == (1, 3.125, None)
+    engine.dispose()

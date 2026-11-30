@@ -298,3 +298,27 @@ def test_legacy_approval_commit_failure_rolls_back_audit(legacy_review, monkeypa
         record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
     assert db.query(DistributionVanLotApproval).count() == 0
     assert db.get(DistributionVanLot, row_id).native_lot_id is None
+
+def test_legacy_approval_history_is_scoped_paginated_and_read_only(legacy_review, monkeypatch):
+    from app.services import distribution_van_reconciliation as reconciliation
+
+    db, row_id, review, payload = legacy_review
+    result = reconciliation.record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("History must not commit"))
+    ctx = payload["ctx"]
+    history = reconciliation.list_legacy_van_lot_approvals(db, 1, 31, ctx=ctx, limit=1)
+    assert history["read_only"] is True
+    assert history["next_before_id"] is None
+    assert history["items"][0]["approval_id"] == result["approval_id"]
+    assert history["items"][0]["review_snapshot"] == review
+    assert reconciliation.list_legacy_van_lot_approvals(
+        db, 1, 31, ctx=ctx, before_id=result["approval_id"],
+    )["items"] == []
+    assert reconciliation.list_legacy_van_lot_approvals(db, 1, 99, ctx=ctx)["items"] == []
+    with pytest.raises(ApiError) as error:
+        reconciliation.list_legacy_van_lot_approvals(db, 2, 31, ctx=ctx)
+    assert error.value.status_code == 403
+    monkeypatch.setattr(reconciliation, "has_business_permission_for_business", lambda *_: False)
+    with pytest.raises(ApiError) as error:
+        reconciliation.list_legacy_van_lot_approvals(db, 1, 31, ctx=ctx)
+    assert error.value.status_code == 403
