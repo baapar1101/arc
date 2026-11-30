@@ -29,6 +29,7 @@ from adapters.api.v1.schema_models.distribution import (
 	DistributionSettingsPayload,
 	VanCreatePayload,
 	VanLotApprovalPayload,
+	VanLotRemediationPayload,
 	VanLoadPayload,
 	VanUnloadPayload,
 	VanUpdatePayload,
