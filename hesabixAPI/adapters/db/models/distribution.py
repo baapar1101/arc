@@ -6,7 +6,11 @@ from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
+	BigInteger,
 	Boolean,
+	CheckConstraint,
+	Index,
+	text,
 	Date,
 	DateTime,
 	ForeignKey,
@@ -651,13 +655,21 @@ class DistributionVanLot(Base):
 
 	__tablename__ = "distribution_van_lots"
 	__table_args__ = (
-		UniqueConstraint("van_id", "product_id", "lot_code", "expiry_date", name="uq_dist_van_lot_key"),
+		Index("uq_dist_van_lot_legacy", "van_id", "product_id", "lot_code", "expiry_date", unique=True,
+			postgresql_where=text("native_lot_id IS NULL"), mssql_where=text("native_lot_id IS NULL"),
+			sqlite_where=text("native_lot_id IS NULL")),
+		Index("uq_dist_van_lot_native", "van_id", "product_id", "native_lot_id", unique=True,
+			postgresql_where=text("native_lot_id IS NOT NULL"), mssql_where=text("native_lot_id IS NOT NULL"),
+			sqlite_where=text("native_lot_id IS NOT NULL")),
+		CheckConstraint("variant_id IS NULL OR native_lot_id IS NOT NULL", name="ck_dist_van_lot_variant_identity"),
 	)
 
 	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 	business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), index=True)
 	van_id: Mapped[int] = mapped_column(Integer, ForeignKey("distribution_vans.id", ondelete="CASCADE"), index=True)
 	product_id: Mapped[int] = mapped_column(Integer, ForeignKey("products.id", ondelete="CASCADE"), index=True)
+	native_lot_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("inventory_lots.id", name="fk_dist_van_lot_native"), nullable=True)
+	variant_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("product_variants.id", name="fk_dist_van_lot_variant"), nullable=True)
 	lot_code: Mapped[str] = mapped_column(String(64), nullable=False, default="-")
 	manufacturing_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 	expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
