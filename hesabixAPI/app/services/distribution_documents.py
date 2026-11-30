@@ -118,6 +118,10 @@ def build_invoice_lines(
 		if warehouse_id:
 			extra["warehouse_id"] = int(warehouse_id)
 		src_extra = ln.get("extra_info") if isinstance(ln.get("extra_info"), dict) else {}
+		from app.services.invoice_unit_conversion_service import payload_line_unit
+		unit = payload_line_unit(ln, src_extra)
+		if unit is not None:
+			extra["unit"] = unit
 		if ln.get("lot_allocations"):
 			extra["lot_allocations"] = ln.get("lot_allocations")
 		elif src_extra.get("lot_allocations"):
