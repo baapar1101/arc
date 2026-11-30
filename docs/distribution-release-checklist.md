@@ -28,3 +28,9 @@ Scope: integration/reconcile-master-20261125, PR #8. The candidate changes inven
 - A web-only rollback is not a database rollback. Record and verify the frontend/backend compatibility before reverting either component.
 
 The web preflight artifact is for build validation only. It uses example.invalid as its API endpoint and must never be promoted to production.
+
+## Historical schema rehearsal in CI
+
+The `Distribution PostgreSQL schema rehearsal` workflow restores only the schema and the Alembic revision table from the repository's existing bootstrap dump into an isolated PostgreSQL 17 service. It executes the actual startup migration script and checks the final revision and distribution schema. It does not restore customer, accounting or inventory data, upload the seed, or access the production database.
+
+This is a historical-schema rehearsal, not a production backup/restore verification. A separately approved, sanitized production-like database with representative data is still needed before a coordinated production migration.
