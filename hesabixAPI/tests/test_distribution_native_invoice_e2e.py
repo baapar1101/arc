@@ -12,6 +12,7 @@ from sqlalchemy.schema import CreateTable
 
 from adapters.db import models
 from adapters.db.models.distribution import DistributionBusinessSettings, DistributionFieldVisit
+from adapters.db.models.invoice_item_line import InvoiceItemLine
 from adapters.db.models.inventory_lot import InvoiceItemLineLotAllocation, WarehouseLineLotAllocation
 from app.core import cache
 from app.core.responses import ApiError
@@ -37,7 +38,8 @@ def invoice_stock(stock, monkeypatch):
     names = (
         "users", "accounts", "persons", "fa_assets", "cash_registers",
         "document_invoice_tags", "wallet_transactions", "business_plugins",
-        "marketplace_plugins", "distribution_field_visits",
+        "marketplace_plugins", "distribution_field_visits", "product_variant_values",
+        "product_attributes", "product_attribute_options", "product_variant_dimensions",
     )
     for name in names:
         if name not in existing:
@@ -69,7 +71,7 @@ def _snapshot(db, native):
     return {
         "documents": db.query(models.Document).count(),
         "gl": db.query(models.DocumentLine).count(),
-        "invoice_lines": db.query(models.InvoiceItemLine).count(),
+        "invoice_lines": db.query(InvoiceItemLine).count(),
         "invoice_lots": db.query(InvoiceItemLineLotAllocation).count(),
         "warehouses": db.query(models.WarehouseDocument).count(),
         "warehouse_lines": db.query(models.WarehouseDocumentLine).count(),
@@ -97,7 +99,7 @@ def test_real_invoice_issue_and_native_mirror_commit_once(invoice_stock, monkeyp
     assert invoice.business_id == 1 and invoice.currency_id == 2
     gl = db.query(models.DocumentLine).filter_by(document_id=invoice.id).all()
     assert gl and sum(r.debit for r in gl) == sum(r.credit for r in gl)
-    item = db.query(models.InvoiceItemLine).filter_by(document_id=invoice.id).one()
+    item = db.query(InvoiceItemLine).filter_by(document_id=invoice.id).one()
     assert item.quantity == 15
     assert item.extra_info["unit"] == "each"
     allocation = db.query(InvoiceItemLineLotAllocation).filter_by(invoice_item_line_id=item.id).one()
