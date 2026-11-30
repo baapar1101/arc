@@ -129,3 +129,54 @@ def test_repeated_transfer_lines_cannot_exceed_source_stock(van_db):
     assert _mirror(db) == 0
     assert db.query(models.WarehouseDocument).count() == before
     assert _balances(db, 11) == {1: 10, 2: 12}
+
+
+def test_native_expiry_lot_allocations_drive_van_mirror(van_db):
+    from adapters.db.models.inventory_lot import InventoryLot, WarehouseLineLotAllocation
+    from app.services.inventory_lot_service import compute_available_lot_stock
+
+    db = van_db
+    product = db.get(models.Product, 4)
+    product.variant_mode = "none"
+    product.track_inventory = True
+    product.track_expiry = True
+    product.inventory_mode = "bulk"
+    product.main_unit = "each"
+    db.commit()
+    receipt = warehouse.create_manual_warehouse_document(db, 1, 1, {
+        "doc_type": "receipt", "document_date": DAY.isoformat(), "warehouse_id_to": 11,
+        "lines": [{
+            "product_id": 4, "quantity": 5,
+            "lot_allocations": [{"lot_code": "BATCH-A", "manufacturing_date": "2026-11-01",
+                                 "expiry_date": "2027-01-01", "quantity": 5}],
+            "extra_info": {"unit": "main", "unit_cost": 100},
+        }],
+    })
+    warehouse.post_warehouse_document(db, receipt.id)
+    db.commit()
+    lot = db.query(InventoryLot).filter_by(business_id=1, product_id=4).one()
+    result = phase3.load_van(db, 1, 1, 31, [{
+        "product_id": 4, "quantity": 3,
+        "lot_allocations": [{"lot_id": lot.id, "quantity": 3}],
+        "extra_info": {"unit": "main"},
+    }], source_warehouse_id=11)
+    mirror = db.query(DistributionVanLot).filter_by(van_id=31, product_id=4).one()
+    assert (mirror.lot_code, mirror.expiry_date, mirror.manufacturing_date, mirror.quantity) == (
+        "BATCH-A", date(2027, 1, 1), date(2026, 11, 1), Decimal(3),
+    )
+    allocs = db.query(WarehouseLineLotAllocation).join(
+        models.WarehouseDocumentLine,
+        WarehouseLineLotAllocation.warehouse_document_line_id == models.WarehouseDocumentLine.id,
+    ).filter(models.WarehouseDocumentLine.warehouse_document_id == result["warehouse_document_id"]).all()
+    assert len(allocs) == 2 and all(a.lot_id == lot.id and a.quantity == 3 for a in allocs)
+    assert compute_available_lot_stock(db, 1, 4, 11, lot.id, DAY) == 2
+    assert compute_available_lot_stock(db, 1, 4, 12, lot.id, DAY) == 3
+    phase3.unload_van(db, 1, 1, 31, [{
+        "product_id": 4, "quantity": 1,
+        "lot_allocations": [{"lot_id": lot.id, "quantity": 1}],
+        "extra_info": {"unit": "main"},
+    }], dest_warehouse_id=11)
+    db.expire_all()
+    assert mirror.quantity == 2
+    assert compute_available_lot_stock(db, 1, 4, 11, lot.id, DAY) == 3
+    assert compute_available_lot_stock(db, 1, 4, 12, lot.id, DAY) == 2
