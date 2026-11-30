@@ -119,9 +119,16 @@ def test_live_migration_chain_preserves_rows_and_enforces_audit_guards(live_engi
         _run(engine, migrations[1], "downgrade", monkeypatch)
 
     with engine.begin() as conn:
-        approvals = sa.Table(ALL_TABLES[-2], sa.MetaData(), autoload_with=conn)
-        remediations = sa.Table(ALL_TABLES[-1], sa.MetaData(), autoload_with=conn)
-        locks = sa.Table("distribution_daily_plan_locks", sa.MetaData(), autoload_with=conn)
+        # MSSQL reflects JSON columns as NVARCHAR; retain JSON bind semantics
+        # explicitly, as the application's declared ORM columns do.
+        approvals = sa.Table(ALL_TABLES[-2], sa.MetaData(),
+            sa.Column("evidence_allocation_ids", sa.JSON),
+            sa.Column("review_snapshot", sa.JSON), autoload_with=conn)
+        remediations = sa.Table(ALL_TABLES[-1], sa.MetaData(),
+            sa.Column("before_snapshot", sa.JSON),
+            sa.Column("after_snapshot", sa.JSON), autoload_with=conn)
+        locks = sa.Table("distribution_daily_plan_locks", sa.MetaData(),
+            sa.Column("plan_snapshot", sa.JSON), autoload_with=conn)
         approval = dict(business_id=1, van_id=31, legacy_row_id=1, native_lot_id=101,
                         approved_by_user_id=1, review_hash="a" * 64, reason="CI evidence",
                         evidence_allocation_ids=[10], review_snapshot={"read_only": True},
