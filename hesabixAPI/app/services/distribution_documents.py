@@ -173,6 +173,7 @@ def create_distribution_invoice(
 	source_document_id: Optional[int] = None,
 	is_proforma: bool = False,
 	post_inventory: Optional[bool] = None,
+	defer_inventory_workflows: bool = False,
 ) -> Dict[str, Any]:
 	"""ایجاد فاکتور فروش/برگشت — در صورت خطا ApiError پرتاب می‌کند (fail-closed).
 
@@ -225,7 +226,8 @@ def create_distribution_invoice(
 		"extra_info": extra,
 	}
 	with db.begin_nested():
-		result = create_invoice(db, business_id, user_id, payload, commit=False)
+		result = create_invoice(db, business_id, user_id, payload, commit=False,
+			**({"defer_inventory_workflows": True} if defer_inventory_workflows else {}))
 		doc_id = _extract_invoice_id(result)
 		if not doc_id:
 			raise ApiError("VALIDATION_ERROR", "invoice id missing after create", http_status=400)
