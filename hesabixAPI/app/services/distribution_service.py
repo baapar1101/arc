@@ -2612,6 +2612,13 @@ def _stage_complete_visit(
 		v.shelf_photo_file_id = int(payload["shelf_photo_file_id"])
 	deferred_warehouse_ids = []
 	van_lines = payload.get("van_sale_lines")
+	if van_lines:
+		if not isinstance(van_lines, list) or outcome != "order":
+			raise ApiError("VALIDATION_ERROR", "Van sale lines require an order outcome", http_status=400)
+		if v.document_id:
+			raise ApiError("CONFLICT", "Van sale cannot be combined with an existing invoice reference", http_status=409)
+		if not getattr(get_distribution_settings_row(db, business_id), "enable_van_sales", False):
+			raise ApiError("FORBIDDEN", "Van sales are not enabled", http_status=403)
 	if van_lines and outcome == "order":
 		settings_v = get_distribution_settings_row(db, business_id)
 		if getattr(settings_v, "enable_van_sales", False) and isinstance(van_lines, list) and van_lines:
