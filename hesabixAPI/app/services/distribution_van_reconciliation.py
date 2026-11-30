@@ -365,7 +365,8 @@ def remediate_legacy_van_lot(db, business_id: int, van_id: int, legacy_row_id: i
             raise ApiError("CONFLICT", "Approved native lot no longer belongs to this product", http_status=409)
 
         before = _legacy_van_lot_identity_snapshot(row)
-        if before["quantity"] != candidate["legacy_quantity"] or candidate["native_quantity"] != candidate["legacy_quantity"]:
+        if (Decimal(before["quantity"]) != Decimal(candidate["legacy_quantity"]) or
+            Decimal(candidate["native_quantity"]) != Decimal(candidate["legacy_quantity"])):
             raise ApiError("CONFLICT", "Physical stock no longer matches the legacy mirror", http_status=409)
 
         # Identity-only link: quantity, lot labels, dates and warehouse ledger are untouched.
