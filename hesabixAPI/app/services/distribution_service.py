@@ -2620,6 +2620,11 @@ def _stage_complete_visit(
 				reserve_van_sale_lots,
 			)
 			from app.services.inventory_lot_service import is_expiry_tracked_product
+			from app.services.distribution_native_sales import (
+				has_native_stock, prepare_native_sale_line, verify_and_consume_native_sale,
+			)
+			from decimal import Decimal
+			from app.services.invoice_unit_conversion_service import payload_line_unit, quantity_line_to_main
 
 			promo_ids = None
 			ex = payload.get("extra_info") if isinstance(payload.get("extra_info"), dict) else {}
@@ -2642,7 +2647,8 @@ def _stage_complete_visit(
 				today = business_today(business_id)
 				tracked_ids = set()
 				reservations = {}
-				for ln in van_lines:
+				native_expected = {}
+				for index, ln in enumerate(van_lines):
 					if not isinstance(ln, dict):
 						raise ApiError("VALIDATION_ERROR", "Invalid van sale line", http_status=400)
 					pid = int(ln.get("product_id") or 0)
@@ -2653,6 +2659,13 @@ def _stage_complete_visit(
 						continue
 					if str(product.inventory_mode or "bulk") == "unique":
 						continue
+					if has_native_stock(db, business_id, int(van.id), pid):
+						canonical, expected = prepare_native_sale_line(db, business_id, van, product, ln, today, reservations)
+						van_lines[index] = canonical
+						native_expected.setdefault(pid, []).extend(expected)
+						continue
+					if quantity_line_to_main(ln.get("quantity"), product, payload_line_unit(ln)) != Decimal(str(ln.get("quantity"))):
+						raise ApiError("CONFLICT", "Legacy tracked van stock requires main-unit sales until reconciliation", http_status=409)
 					tracked_ids.add(pid)
 					extra = dict(ln.get("extra_info") or {})
 					if "lot_allocations" in ln and "lot_allocations" in extra and ln["lot_allocations"] != extra["lot_allocations"]:
@@ -2680,8 +2693,11 @@ def _stage_complete_visit(
 				_base = dict(v.extra_info or {})
 				_base["van_sale_invoice_id"] = int(inv["id"])
 				_base["lines_count"] = len([ln for ln in van_lines if float(ln.get("quantity") or 0) > 0])
-				lots_used = []
+				lots_used = verify_and_consume_native_sale(db, business_id, van, int(inv["id"]), native_expected) if native_expected else []
 				for ln in van_lines:
+					if int(ln["product_id"]) in native_expected:
+						continue
+					product = db.query(Product).filter(Product.id == int(ln["product_id"]), Product.business_id == business_id).first()
 					extra = ln.get("extra_info") if isinstance(ln.get("extra_info"), dict) else {}
 					allocs = ln.get("lot_allocations", extra.get("lot_allocations"))
 					lots_used.extend(
@@ -2689,7 +2705,7 @@ def _stage_complete_visit(
 							db,
 							int(van.id),
 							int(ln["product_id"]),
-							float(ln["quantity"]),
+							quantity_line_to_main(ln["quantity"], product, payload_line_unit(ln)),
 							skip_expired=True,
 							as_of=today,
 							allocations=allocs,
