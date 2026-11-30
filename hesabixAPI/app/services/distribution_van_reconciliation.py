@@ -76,3 +76,64 @@ def audit_legacy_van_lots(db, business_id: int, van_id: int, as_of):
             report.append(entry)
         return {"business_id": business_id, "van_id": van_id, "as_of": as_of.isoformat(),
                 "read_only": True, "rows": report}
+
+
+def review_legacy_van_lot_evidence(db, business_id: int, van_id: int, legacy_row_id: int, as_of):
+    """Provide posted warehouse evidence for a manager's review, never approval.
+
+    A posted movement proves activity for a candidate lot, not that an old
+    distribution row was created from that movement. Only tenant-scoped,
+    posted movements through the review date are included.
+    """
+    from adapters.db.models.inventory_lot import WarehouseLineLotAllocation
+    from adapters.db.models.warehouse_document import WarehouseDocument
+    from adapters.db.models.warehouse_document_line import WarehouseDocumentLine
+
+    with db.no_autoflush:
+        report = audit_legacy_van_lots(db, business_id, van_id, as_of)
+        entry = next((row for row in report["rows"]
+                      if row["legacy_row_id"] == legacy_row_id), None)
+        if entry is None:
+            raise ApiError("NOT_FOUND", "Unresolved legacy van lot not found", http_status=404)
+        van = db.query(DistributionVan).filter_by(id=van_id, business_id=business_id).one()
+        evidence = []
+        if entry["candidate_ids"]:
+            rows = (
+                db.query(WarehouseDocument, WarehouseDocumentLine, WarehouseLineLotAllocation)
+                .join(WarehouseDocumentLine,
+                      WarehouseDocumentLine.warehouse_document_id == WarehouseDocument.id)
+                .join(WarehouseLineLotAllocation,
+                      WarehouseLineLotAllocation.warehouse_document_line_id == WarehouseDocumentLine.id)
+                .filter(
+                    WarehouseDocument.business_id == business_id,
+                    WarehouseDocument.status == "posted",
+                    WarehouseDocument.document_date <= as_of,
+                    WarehouseDocumentLine.product_id == entry["product_id"],
+                    WarehouseDocumentLine.warehouse_id == van.warehouse_id,
+                    WarehouseLineLotAllocation.business_id == business_id,
+                    WarehouseLineLotAllocation.product_id == entry["product_id"],
+                    WarehouseLineLotAllocation.lot_id.in_(entry["candidate_ids"]),
+                )
+                .order_by(WarehouseDocument.document_date, WarehouseDocument.id,
+                          WarehouseDocumentLine.id, WarehouseLineLotAllocation.id)
+                .all()
+            )
+            for doc, line, allocation in rows:
+                evidence.append({
+                    "document_id": doc.id,
+                    "document_code": doc.code,
+                    "document_date": doc.document_date.isoformat(),
+                    "document_type": doc.doc_type,
+                    "line_id": line.id,
+                    "allocation_id": allocation.id,
+                    "native_lot_id": allocation.lot_id,
+                    "movement": line.movement,
+                    "quantity_main": str(allocation.quantity),
+                })
+        return {
+            "business_id": business_id, "van_id": van_id,
+            "warehouse_id": van.warehouse_id, "as_of": report["as_of"],
+            "read_only": True, "historical_identity_proven": False,
+            "approval_granted": False, "candidate": entry,
+            "posted_warehouse_evidence": evidence,
+        }
