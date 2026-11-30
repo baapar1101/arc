@@ -151,8 +151,12 @@ def review_legacy_van_lot_evidence(db, business_id: int, van_id: int, legacy_row
             "approval_granted": False, "candidate": entry,
             "posted_warehouse_evidence": evidence,
         }
+        # The observation date is retained in the audit snapshot, but is not
+        # identity evidence. Re-approval is required only when the candidate,
+        # physical balance, or posted warehouse evidence actually changes.
+        hash_payload = {key: value for key, value in review.items() if key != "as_of"}
         review["review_hash"] = sha256(
-            json.dumps(review, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            json.dumps(hash_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         ).hexdigest()
         return review
 

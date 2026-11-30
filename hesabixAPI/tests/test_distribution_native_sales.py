@@ -4,7 +4,7 @@ The full invoice orchestration is tested separately from these warehouse
 fixtures; the posted issue is created by the real warehouse service and
 linked to a test invoice ID without invoking the invoice core.
 """
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -300,6 +300,33 @@ def test_legacy_approval_commit_failure_rolls_back_audit(legacy_review, monkeypa
         record_legacy_van_lot_approval(db, 1, 31, row_id, **payload)
     assert db.query(DistributionVanLotApproval).count() == 0
     assert db.get(DistributionVanLot, row_id).native_lot_id is None
+
+def test_approved_identity_remediation_survives_day_change_without_new_evidence(legacy_review, monkeypatch):
+    from adapters.db.models.distribution import DistributionVanLot, DistributionVanLotRemediation
+    from app.services import distribution_van_reconciliation as reconciliation
+
+    db, row_id, _, payload = legacy_review
+    approval = reconciliation.record_legacy_van_lot_approval(
+        db, 1, 31, row_id, **payload,
+    )
+    monkeypatch.setattr(
+        reconciliation, "business_today",
+        lambda *_: DAY + timedelta(days=1),
+    )
+    result = reconciliation.remediate_legacy_van_lot(
+        db, 1, 31, row_id, ctx=payload["ctx"],
+        approval_id=approval["approval_id"],
+    )
+    row = db.get(DistributionVanLot, row_id)
+    event = db.query(DistributionVanLotRemediation).one()
+    assert result["status"] == "remediated"
+    assert result["quantity_preserved"] is True
+    assert result["inventory_movement_created"] is False
+    assert row.native_lot_id == payload["native_lot_id"]
+    assert Decimal(str(row.quantity)) == Decimal("2")
+    assert event.before_snapshot["native_lot_id"] is None
+    assert event.after_snapshot["native_lot_id"] == payload["native_lot_id"]
+
 
 def test_legacy_approval_history_is_scoped_paginated_and_read_only(legacy_review, monkeypatch):
     from app.services import distribution_van_reconciliation as reconciliation
