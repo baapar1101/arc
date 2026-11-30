@@ -135,3 +135,43 @@ def test_mismatched_posted_issue_never_consumes_mirror(stock):
         sales.verify_and_consume_native_sale(db, 1, van, 501, {1: expected})
     assert error.value.status_code == 409
     assert _mirror(db) == {1: 2, 2: 2}
+
+
+@pytest.mark.parametrize("scenario,expected", [
+    ("ambiguous", "ambiguous_identity"),
+    ("no_match", "no_identity_match"),
+    ("unique", "candidate_requires_review"),
+    ("mismatch", "quantity_mismatch"),
+    ("existing", "existing_native_mirror"),
+])
+def test_legacy_reconciliation_audit_is_read_only(stock, monkeypatch, scenario, expected):
+    from app.services.distribution_van_reconciliation import audit_legacy_van_lots
+    db, product, van, native = stock
+    row = db.query(DistributionVanLot).filter_by(van_id=31, native_lot_id=native[1].id).one()
+    row.native_lot_id = None
+    row.variant_id = None
+    if scenario == "no_match":
+        row.lot_code = "UNKNOWN"
+    elif scenario != "ambiguous":
+        # A distinct manufacturing date resolves the label ambiguity.
+        native[2].manufacturing_date = date(2026, 11, 2)
+        other = db.query(DistributionVanLot).filter_by(van_id=31, native_lot_id=native[2].id).one()
+        other.manufacturing_date = native[2].manufacturing_date
+        if scenario == "mismatch":
+            row.quantity = Decimal("1.5")
+        if scenario == "existing":
+            db.add(DistributionVanLot(business_id=1, van_id=31, product_id=1,
+                     native_lot_id=native[1].id, variant_id=1, lot_code=row.lot_code,
+                     manufacturing_date=row.manufacturing_date, expiry_date=row.expiry_date, quantity=0))
+    db.commit()
+    before = (row.native_lot_id, row.variant_id, row.quantity, row.lot_code)
+    monkeypatch.setattr(db, "commit", lambda: pytest.fail("Audit must not commit"))
+    result = audit_legacy_van_lots(db, 1, 31, DAY)
+    assert result["read_only"] is True
+    assert len(result["rows"]) == 1
+    assert result["rows"][0]["status"] == expected
+    assert (row.native_lot_id, row.variant_id, row.quantity, row.lot_code) == before
+    assert not db.dirty
+    with pytest.raises(ApiError) as error:
+        audit_legacy_van_lots(db, 2, 31, DAY)
+    assert error.value.status_code == 404
