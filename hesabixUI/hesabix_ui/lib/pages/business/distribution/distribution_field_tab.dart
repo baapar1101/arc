@@ -31,6 +31,7 @@ class DistributionFieldTabData {
   final bool? liveGpsOk;
   final bool planPublished;
   final bool planLocked;
+  final bool planNeedsRepublish;
   final bool setupCompleted;
   final bool canOperate;
   final bool canManage;
@@ -56,6 +57,7 @@ class DistributionFieldTabData {
     required this.liveGpsOk,
     required this.planPublished,
     required this.planLocked,
+    this.planNeedsRepublish = false,
     required this.setupCompleted,
     required this.canOperate,
     required this.canManage,
@@ -211,7 +213,11 @@ class DistributionFieldTab extends StatelessWidget {
                       leading: Icon(data.planLocked ? Icons.lock_outline : Icons.publish_outlined),
                       title: Text(data.planPublished ? t.distributionPlanPublished : t.distributionPlanUnpublished),
                       subtitle: Text(
-                        data.planLocked ? t.distributionPlanLockedHint : t.distributionPlanPublishHint,
+                        data.planNeedsRepublish
+                            ? (Localizations.localeOf(context).languageCode == 'fa'
+                                ? 'این قفل قدیمی فاقد تصویر ثابت معتبر است؛ ابتدا قفل را باز و سپس برنامه را دوباره منتشر کنید.'
+                                : 'This legacy lock has no valid snapshot. Unlock and republish to create a safe snapshot.')
+                            : data.planLocked ? t.distributionPlanLockedHint : t.distributionPlanPublishHint,
                       ),
                       trailing: FilledButton.tonal(
                         onPressed: actions.onTogglePublish,

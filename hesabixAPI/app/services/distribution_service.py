@@ -508,13 +508,18 @@ def get_plan_lock(
 
 def plan_lock_to_dict(row: Optional[DistributionDailyPlanLock]) -> Dict[str, Any]:
 	if not row:
-		return {"published": False, "locked": False, "published_at": None, "published_by_user_id": None}
+		return {"published": False, "locked": False, "published_at": None, "published_by_user_id": None, "plan_snapshot_status": "not_locked", "requires_republication": False}
 	return {
 		"published": True,
 		"locked": bool(row.is_locked),
 		"published_at": row.published_at.isoformat() + "Z" if row.published_at else None,
 		"published_by_user_id": row.published_by_user_id,
 		"notes": row.notes,
+		"plan_snapshot_status": (
+			"available" if row.is_locked and isinstance(row.plan_snapshot, dict)
+			else "missing" if row.is_locked else "not_locked"
+		),
+		"requires_republication": bool(row.is_locked and not isinstance(row.plan_snapshot, dict)),
 	}
 
 
@@ -766,23 +771,25 @@ def publish_daily_plan(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
-	if ctx is not None:
-		assert_user_visible_for_ctx(
-			db,
-			business_id,
-			ctx,
-			int(target_user_id),
-			write=True,
-			message="نشر برنامه این ویزیتور برای شما مجاز نیست.",
+	try:
+		if ctx is not None:
+			assert_user_visible_for_ctx(
+				db,
+				business_id,
+				ctx,
+				int(target_user_id),
+				write=True,
+				message="نشر برنامه این ویزیتور برای شما مجاز نیست.",
+			)
+		if int(target_user_id) not in assigned_user_ids_for_date(db, business_id, plan_date):
+			raise ApiError("VALIDATION_ERROR", "Visitor has no active route assignment for this business/date", http_status=400)
+		row = _upsert_plan_lock_row(
+			db, business_id, actor_user_id, target_user_id, plan_date, locked=locked, notes=notes,
 		)
-	if locked:
-		raise ApiError("VALIDATION_ERROR", "Locked publication is unavailable until snapshot and mutation guards are integrated", http_status=400)
-	if int(target_user_id) not in assigned_user_ids_for_date(db, business_id, plan_date):
-		raise ApiError("VALIDATION_ERROR", "Visitor has no active route assignment for this business/date", http_status=400)
-	row = _upsert_plan_lock_row(
-		db, business_id, actor_user_id, target_user_id, plan_date, locked=locked, notes=notes,
-	)
-	db.commit()
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
 	db.refresh(row)
 	return plan_lock_to_dict(row)
 
@@ -820,22 +827,24 @@ def publish_daily_plans_for_date(
 	"""نشر برنامه برای همهٔ ویزیتورهای تخصیص‌یافته در آن روز (محدود به قلمرو ناظر)."""
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
-	ids = assigned_user_ids_for_date(db, business_id, plan_date)
-	if ctx is not None:
-		scoped = scoped_user_ids_for_ctx(db, business_id, ctx)
-		if scoped is not None:
-			ids = {uid for uid in ids if uid in scoped}
-	if locked:
-		raise ApiError("VALIDATION_ERROR", "Locked publication is unavailable until snapshot and mutation guards are integrated", http_status=400)
 	items: List[Dict[str, Any]] = []
 	rows: List[DistributionDailyPlanLock] = []
-	for uid in sorted(ids):
-		rows.append(
-			_upsert_plan_lock_row(
-				db, business_id, actor_user_id, uid, plan_date, locked=locked, notes=notes,
+	try:
+		ids = assigned_user_ids_for_date(db, business_id, plan_date)
+		if ctx is not None:
+			scoped = scoped_user_ids_for_ctx(db, business_id, ctx)
+			if scoped is not None:
+				ids = {uid for uid in ids if uid in scoped}
+		for uid in sorted(ids):
+			rows.append(
+				_upsert_plan_lock_row(
+					db, business_id, actor_user_id, uid, plan_date, locked=locked, notes=notes,
+				)
 			)
-		)
-	db.commit()
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
 	for row in rows:
 		db.refresh(row)
 		item = plan_lock_to_dict(row)
@@ -880,12 +889,11 @@ def assert_route_has_no_locked_plans(
 	*,
 	plan_date: Optional[date] = None,
 ) -> None:
-	"""Block edits affecting any locked visitor plan assigned to this route.
+	"""Block shared-catalog edits affecting any locked visitor plan.
 
-	The catalog is currently shared across dates. Until immutable plan
-	snapshots are available, a lock on *any* assigned date protects the
-	underlying route, except a day-specific ordering override which only
-	checks its own date.
+	Locked day views use immutable snapshots. Source route edits remain blocked
+	while a publication is locked so the catalog and the published audit trail
+	stay aligned until an explicit unpublish.
 	"""
 	_serialize_distribution_plan_mutation(db, business_id)
 	q = (
@@ -2048,9 +2056,28 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 	_ensure_plugin(db, business_id)
 	publication = get_plan_lock(db, business_id, target_user_id, plan_date)
 	if publication is not None and publication.is_locked:
-		_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, publication.plan_snapshot)
+		try:
+			_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, publication.plan_snapshot)
+		except ApiError:
+			result = {
+				"business_id": business_id,
+				"user_id": int(target_user_id),
+				"plan_date": plan_date.isoformat(),
+				"items": [],
+				"scheduled_count": 0,
+				"carried_over_count": 0,
+				"visit_progress": {},
+			}
+			result.update(plan_lock_to_dict(publication))
+			result["plan_snapshot_status"] = (
+				"missing" if not isinstance(publication.plan_snapshot, dict) else "invalid"
+			)
+			result["requires_republication"] = True
+			return result
 		result = deepcopy(publication.plan_snapshot)
 		result.update(plan_lock_to_dict(publication))
+		result["plan_snapshot_status"] = "valid"
+		result["requires_republication"] = False
 		result["visit_progress"] = _get_plan_visit_progress(db, business_id, target_user_id, plan_date, result["items"])
 		return result
 	assignments = (
@@ -2121,6 +2148,8 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 
 	result = enrich_daily_plan(db, business_id, target_user_id, plan_date, items)
 	result.update(plan_lock_to_dict(publication))
+	result["plan_snapshot_status"] = "not_locked"
+	result["requires_republication"] = False
 	result["visit_progress"] = _get_plan_visit_progress(db, business_id, target_user_id, plan_date, result["items"])
 	return result
 

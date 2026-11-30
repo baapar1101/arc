@@ -12,6 +12,7 @@ from adapters.api.v1.schema_models.distribution import DailyPlanPublishPayload
 from adapters.db.models.distribution import (
     DistributionDailyPlanLock, DistributionRoute, DistributionRouteAssignment,
     DistributionBusinessSettings, DistributionRouteStop, DistributionCustomerProfile, DistributionTerritory,
+    DistributionFieldVisit,
 )
 from adapters.db.models.person import Person
 from app.core.responses import ApiError
@@ -27,7 +28,8 @@ def db(monkeypatch):
     with engine.begin() as connection:
         for table in (DistributionRoute.__table__, DistributionRouteAssignment.__table__, DistributionDailyPlanLock.__table__,
                       DistributionBusinessSettings.__table__, DistributionRouteStop.__table__,
-                      DistributionCustomerProfile.__table__, DistributionTerritory.__table__, Person.__table__):
+                      DistributionCustomerProfile.__table__, DistributionTerritory.__table__,
+                      DistributionFieldVisit.__table__, Person.__table__):
             connection.execute(CreateTable(table, include_foreign_key_constraints=[]))
     monkeypatch.setattr(svc, "_ensure_plugin", lambda *_a: None)
     with Session(engine) as session:
@@ -82,14 +84,108 @@ def test_single_authorization_is_preserved(db, monkeypatch):
     assert db.query(DistributionDailyPlanLock).count() == 0
 
 
-def test_explicit_locked_publication_refused(db):
-    with pytest.raises(ApiError) as error:
-        svc.publish_daily_plan(db, 10, 1, 20, DAY, locked=True)
-    assert error.value.status_code == 400
+def _add_plan_stop(db):
+    person = Person(
+        id=90, business_id=10, alias_name="Legacy Store",
+        person_types=["customer"], mobile="09120000000",
+    )
+    stop = DistributionRouteStop(
+        route_id=1, person_id=90, sort_order=1, weekday=DAY.weekday(),
+    )
+    db.add_all([person, stop])
+    db.commit()
+    return stop
+
+
+def test_locked_publication_captures_immutable_snapshot_and_unpublish_restores_live_plan(db):
+    stop = _add_plan_stop(db)
+    result = svc.publish_daily_plan(db, 10, 1, 20, DAY, locked=True)
+    assert result["published"] is True
+    assert result["locked"] is True
+    assert result["plan_snapshot_status"] == "available"
+    row = db.query(DistributionDailyPlanLock).one()
+    assert row.plan_snapshot["business_id"] == 10
+    assert row.plan_snapshot["user_id"] == 20
+    assert row.plan_snapshot["plan_date"] == DAY.isoformat()
+    assert row.plan_snapshot["items"][0]["route_name"] == "Own active"
+    assert row.plan_snapshot["items"][0]["person_name"] == "Legacy Store"
+
+    db.get(DistributionRoute, 1).name = "Changed route"
+    db.get(DistributionRouteStop, stop.id).sort_order = 9
+    db.get(Person, 90).alias_name = "Changed customer"
+    db.commit()
+
+    locked_plan = svc.get_daily_plan(db, 10, 20, DAY)
+    assert locked_plan["locked"] is True
+    assert locked_plan["plan_snapshot_status"] == "valid"
+    assert locked_plan["requires_republication"] is False
+    assert locked_plan["items"][0]["route_name"] == "Own active"
+    assert locked_plan["items"][0]["person_name"] == "Legacy Store"
+    assert locked_plan["items"][0]["sort_order"] == 1
+
+    svc.unpublish_daily_plan(db, 10, 20, DAY)
+    live_plan = svc.get_daily_plan(db, 10, 20, DAY)
+    assert live_plan["published"] is False
+    assert live_plan["items"][0]["route_name"] == "Changed route"
+    assert live_plan["items"][0]["person_name"] == "Changed customer"
+    assert live_plan["items"][0]["sort_order"] == 9
+
+
+def test_bulk_locked_publication_snapshots_all_assigned_visitors(db):
+    _add_plan_stop(db)
+    result = svc.publish_daily_plans_for_date(db, 10, 1, DAY, locked=True)
+    assert result["published_count"] == 2
+    rows = db.query(DistributionDailyPlanLock).order_by(DistributionDailyPlanLock.user_id).all()
+    assert [row.user_id for row in rows] == [20, 21]
+    assert all(row.is_locked and row.plan_snapshot for row in rows)
+    assert [row.plan_snapshot["user_id"] for row in rows] == [20, 21]
+
+
+def test_bulk_locked_publication_rolls_back_every_new_row_on_conflict(db):
+    _existing_lock(db, user=21)
     with pytest.raises(ApiError) as error:
         svc.publish_daily_plans_for_date(db, 10, 1, DAY, locked=True)
-    assert error.value.status_code == 400
-    assert db.query(DistributionDailyPlanLock).count() == 0
+    assert error.value.status_code == 409
+    db.expire_all()
+    assert db.query(DistributionDailyPlanLock).filter_by(user_id=20).count() == 0
+    existing = db.query(DistributionDailyPlanLock).filter_by(user_id=21).one()
+    assert existing.is_locked is True
+
+
+def test_legacy_locked_plan_without_snapshot_requires_explicit_republication(db):
+    _existing_lock(db)
+    legacy = svc.get_daily_plan(db, 10, 20, DAY)
+    assert legacy["published"] is True
+    assert legacy["locked"] is True
+    assert legacy["plan_snapshot_status"] == "missing"
+    assert legacy["requires_republication"] is True
+    assert legacy["items"] == []
+
+    svc.unpublish_daily_plan(db, 10, 20, DAY)
+    _add_plan_stop(db)
+    svc.publish_daily_plan(db, 10, 1, 20, DAY, locked=True)
+    rebuilt = svc.get_daily_plan(db, 10, 20, DAY)
+    assert rebuilt["plan_snapshot_status"] == "valid"
+    assert rebuilt["requires_republication"] is False
+    assert rebuilt["items"][0]["person_name"] == "Legacy Store"
+
+
+def test_invalid_legacy_snapshot_is_never_served_as_live_plan(db):
+    _add_plan_stop(db)
+    db.add(DistributionDailyPlanLock(
+        business_id=10, user_id=20, plan_date=DAY, is_locked=True,
+        published_by_user_id=1, published_at=datetime.utcnow(),
+        plan_snapshot={
+            "business_id": 11, "user_id": 20, "plan_date": DAY.isoformat(),
+            "items": [], "scheduled_count": 0, "carried_over_count": 0,
+        },
+    ))
+    db.commit()
+    result = svc.get_daily_plan(db, 10, 20, DAY)
+    assert result["locked"] is True
+    assert result["plan_snapshot_status"] == "invalid"
+    assert result["requires_republication"] is True
+    assert result["items"] == []
 
 
 def test_existing_locked_publication_requires_explicit_unpublish(db):
