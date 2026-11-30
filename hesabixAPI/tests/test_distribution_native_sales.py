@@ -1,0 +1,136 @@
+"""Native van sale reservations and actual warehouse issue reconciliation.
+
+The full invoice orchestration is tested separately from these warehouse
+fixtures; the posted issue is created by the real warehouse service and
+linked to a test invoice ID without invoking the invoice core.
+"""
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+from adapters.db import models
+from adapters.db.models.distribution import DistributionVan, DistributionVanLot
+from adapters.db.models.inventory_lot import InventoryLot
+from app.core.responses import ApiError
+from app.services import distribution_documents as docs
+from app.services import distribution_native_sales as sales
+from app.services import distribution_phase3_service as phase3
+from app.services import warehouse_service as warehouse
+from tests.test_warehouse_transfer_currency import DAY, transfer_db
+from tests.test_variant_transfer_posting import native_db, line
+from tests.test_distribution_warehouse_transfer_atomic import van_db
+
+
+@pytest.fixture
+def stock(van_db):
+    db = van_db
+    product = db.get(models.Product, 1)
+    product.track_expiry = True
+    db.commit()
+    receipt = warehouse.create_manual_warehouse_document(db, 1, 1, {
+        "doc_type": "receipt", "document_date": DAY.isoformat(), "warehouse_id_to": 11,
+        "lines": [line(vid, 4, lot_allocations=[{
+            "lot_code": "SHARED", "manufacturing_date": "2026-11-01",
+            "expiry_date": "2027-01-01", "quantity": 4,
+        }]) for vid in (1, 2)],
+    })
+    warehouse.post_warehouse_document(db, receipt.id)
+    db.commit()
+    native = {lot.variant_id: lot for lot in db.query(InventoryLot).filter_by(
+        business_id=1, product_id=1, lot_code="SHARED", expiry_date=date(2027, 1, 1),
+    ).all()}
+    phase3.load_van(db, 1, 1, 31, [
+        line(vid, 2, lot_allocations=[{"lot_id": native[vid].id, "quantity": 2}])
+        for vid in (1, 2)
+    ], source_warehouse_id=11)
+    return db, product, db.get(DistributionVan, 31), native
+
+
+def _mirror(db):
+    return {r.variant_id: Decimal(str(r.quantity)) for r in db.query(DistributionVanLot).filter_by(van_id=31)}
+
+
+def _sale_line(variant=1, quantity=15, **fields):
+    return {"product_id": 1, "quantity": quantity, "unit_price": 10,
+            "unit": "each", "variant_id": variant, **fields}
+
+
+def test_native_reservation_converts_units_preserves_invoice_price_and_variants(stock):
+    db, product, van, native = stock
+    reservations = {}
+    canonical, expected = sales.prepare_native_sale_line(
+        db, 1, van, product, _sale_line(), DAY, reservations,
+    )
+    assert expected == [{"native_lot_id": native[1].id, "quantity": Decimal("1.5"), "variant_id": 1}]
+    assert canonical["lot_allocations"] == [{"lot_id": native[1].id, "quantity": "15.0"}]
+    invoice = docs.build_invoice_lines(db, 1, [canonical], 12)[0]
+    assert invoice["quantity"] == 15
+    assert invoice["extra_info"]["unit"] == "each"
+    assert invoice["extra_info"]["unit_price"] == 10
+    assert invoice["extra_info"]["variant_id"] == 1
+    assert invoice["extra_info"]["lot_allocations"] == canonical["lot_allocations"]
+    assert _mirror(db) == {1: 2, 2: 2}
+    with pytest.raises(ApiError):
+        sales.prepare_native_sale_line(db, 1, van, product, _sale_line(quantity=6), DAY, reservations)
+    other, _ = sales.prepare_native_sale_line(db, 1, van, product, _sale_line(variant=2), DAY, reservations)
+    assert other["lot_allocations"][0]["lot_id"] == native[2].id
+
+
+@pytest.mark.parametrize("case", ["wrong_variant", "missing_variant", "wrong_total", "expired", "duplicate"])
+def test_native_sales_reject_invalid_reservations_without_mirror_changes(stock, case):
+    db, product, van, native = stock
+    payload = _sale_line()
+    if case == "wrong_variant":
+        payload["lot_allocations"] = [{"lot_id": native[2].id, "quantity": 15}]
+    elif case == "missing_variant":
+        del payload["variant_id"]
+    elif case == "wrong_total":
+        payload["lot_allocations"] = [{"lot_id": native[1].id, "quantity": 14}]
+    elif case == "expired":
+        product.min_remaining_shelf_life_days = 100
+        db.flush()
+    elif case == "duplicate":
+        payload["quantity"] = 30
+        payload["lot_allocations"] = [{"lot_id": native[1].id, "quantity": 15}] * 2
+    reservations = {}
+    with pytest.raises(ApiError):
+        sales.prepare_native_sale_line(db, 1, van, product, payload, DAY, reservations)
+    assert reservations == {}
+    assert _mirror(db) == {1: 2, 2: 2}
+
+
+def _posted_issue(db, native_id, qty):
+    doc = warehouse.create_manual_warehouse_document(db, 1, 1, {
+        "doc_type": "issue", "document_date": DAY.isoformat(), "warehouse_id_from": 12,
+        "lines": [line(1, qty, lot_allocations=[{"lot_id": native_id, "quantity": qty}])],
+    })
+    warehouse.post_warehouse_document(db, doc.id, defer_inventory_workflows=True)
+    # Associate the real warehouse allocation rows with a simulated invoice.
+    doc.source_type = "invoice"
+    doc.source_document_id = 501
+    db.flush()
+    return doc
+
+
+def test_exact_posted_native_issue_consumes_only_matching_lot(stock):
+    db, product, van, native = stock
+    _, expected = sales.prepare_native_sale_line(db, 1, van, product, _sale_line(), DAY, {})
+    _posted_issue(db, native[1].id, Decimal("1.5"))
+    consumed = sales.verify_and_consume_native_sale(db, 1, van, 501, {1: expected})
+    assert consumed[0]["native_lot_id"] == native[1].id
+    db.flush()
+    assert _mirror(db) == {1: Decimal("0.5"), 2: 2}
+    db.rollback()
+    db.expire_all()
+    assert _mirror(db) == {1: 2, 2: 2}
+
+
+def test_mismatched_posted_issue_never_consumes_mirror(stock):
+    db, product, van, native = stock
+    _, expected = sales.prepare_native_sale_line(db, 1, van, product, _sale_line(), DAY, {})
+    _posted_issue(db, native[1].id, 1)
+    with pytest.raises(ApiError) as error:
+        sales.verify_and_consume_native_sale(db, 1, van, 501, {1: expected})
+    assert error.value.status_code == 409
+    assert _mirror(db) == {1: 2, 2: 2}
