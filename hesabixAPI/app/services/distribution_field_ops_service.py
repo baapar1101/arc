@@ -910,6 +910,40 @@ def consume_van_lots_fefo(
 	business_id: Optional[int] = None,
 	require_lots: bool = False,
 ) -> List[Dict[str, Any]]:
+	return _allocate_van_lots_fefo(
+		db, van_id, product_id, qty, skip_expired=skip_expired, as_of=as_of,
+		allocations=allocations, business_id=business_id, require_lots=require_lots,
+	)
+
+
+def reserve_van_sale_lots(
+	db: Session, business_id: int, van_id: int, product_id: int, qty: float,
+	as_of: date, reservations: Dict[int, Decimal],
+	allocations: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+	"""Preview canonical lots across all sale lines without mutating stock."""
+	return _allocate_van_lots_fefo(
+		db, van_id, product_id, qty, as_of=as_of, allocations=allocations,
+		business_id=business_id, require_lots=True, reservations=reservations,
+	)
+
+
+def _allocate_van_lots_fefo(
+	db: Session,
+	van_id: int,
+	product_id: int,
+	qty: float,
+	*,
+	skip_expired: bool = True,
+	as_of: Optional[date] = None,
+	allocations: Optional[List[Dict[str, Any]]] = None,
+	business_id: Optional[int] = None,
+	require_lots: bool = False,
+	reservations: Optional[Dict[int, Decimal]] = None,
+) -> List[Dict[str, Any]]:
+	rows = _van_lots_query(db, van_id, product_id, business_id=business_id).all()
+	if not rows and allocations is None and not require_lots:
+		return []
 	need = _van_quantity(qty)
 	if need <= 0 and allocations is None:
 		return []
@@ -926,12 +960,12 @@ def consume_van_lots_fefo(
 			requested.append((key, amount))
 		if sum((amount for _, amount in requested), Decimal(0)) != need:
 			raise ApiError("VALIDATION_ERROR", "Van lot allocation total must equal line quantity", http_status=400)
-	rows = _van_lots_query(db, van_id, product_id, business_id=business_id).all()
-	if not rows and not requested and not require_lots:
-		return []
 	# Stage all allocations in memory first. No ORM row changes on an
 	# invalid request, including a later insufficient or expired lot.
-	remaining = {row.id: _van_quantity(row.quantity or 0) for row in rows}
+	remaining = {
+		row.id: max(Decimal(0), _van_quantity(row.quantity or 0) - (reservations or {}).get(row.id, Decimal(0)))
+		for row in rows
+	}
 	picked = []
 	def take_from_rows(amount, key=None):
 		for row in rows:
@@ -955,9 +989,13 @@ def consume_van_lots_fefo(
 			take_from_rows(amount, key)
 	else:
 		take_from_rows(need)
-	for row, _ in picked:
-		row.quantity = remaining[row.id]
-		row.updated_at = datetime.utcnow()
+	if reservations is not None:
+		for row, amount in picked:
+			reservations[row.id] = reservations.get(row.id, Decimal(0)) + amount
+	else:
+		for row, _ in picked:
+			row.quantity = remaining[row.id]
+			row.updated_at = datetime.utcnow()
 	return [_van_lot_payload(row, float(take)) for row, take in picked]
 
 
