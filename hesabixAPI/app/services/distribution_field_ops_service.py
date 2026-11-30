@@ -749,6 +749,20 @@ def _lot_expiry(d: Optional[date]) -> date:
 	return d if d else NO_EXPIRY
 
 
+def _assert_legacy_van_lot_path(db: Session, business_id: int, van_id: int, product_id: int) -> None:
+	"""Do not let code/expiry-only writers merge or consume native identities."""
+	if db.query(DistributionVanLot.id).filter(
+		DistributionVanLot.business_id == business_id,
+		DistributionVanLot.van_id == van_id,
+		DistributionVanLot.product_id == product_id,
+		DistributionVanLot.native_lot_id.is_not(None),
+	).first() is not None:
+		raise ApiError(
+			"CONFLICT", "Native van lot identities require the native-aware inventory path",
+			http_status=409,
+		)
+
+
 def add_van_lot(
 	db: Session,
 	business_id: int,
@@ -768,6 +782,7 @@ def add_van_lot(
 		Product.id == product_id, Product.business_id == business_id,
 	).first() is None:
 		raise ApiError("VALIDATION_ERROR", "Van and product must belong to this business", http_status=400)
+	_assert_legacy_van_lot_path(db, business_id, van_id, product_id)
 	amount = _van_quantity(qty)
 	if amount <= 0:
 		raise ApiError("VALIDATION_ERROR", "Van lot quantity must be positive", http_status=400)
@@ -830,6 +845,7 @@ def _van_lots_query(db: Session, van_id: int, product_id: int, *, business_id: O
 		DistributionVanLot.quantity > 0,
 	)
 	if business_id is not None:
+		_assert_legacy_van_lot_path(db, business_id, van_id, product_id)
 		query = query.filter(DistributionVanLot.business_id == business_id)
 	# CASE instead of NULLS LAST, which SQL Server does not support.
 	return query.order_by(
