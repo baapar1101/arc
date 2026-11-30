@@ -1,0 +1,30 @@
+# Distribution reconciliation release checklist
+
+Scope: integration/reconcile-master-20261125, PR #8. The candidate changes inventory identity reconciliation, immutable route publication, shared transaction locks, and WooCommerce money precision.
+
+## Gate before merging
+
+- Check the exact candidate SHA and compare against the current master. Resolve any drift with normal commits, not force pushes.
+- Require successful backend regressions, live PostgreSQL/SQL Server lock, publication and migration tests, WooCommerce money precision, Flutter widget and web preflight checks.
+- Confirm the iOS build result separately. Linux tests cannot validate an Xcode/CocoaPods build.
+- Confirm the intended deployment order and a recoverable database backup before merging. The existing master build automatically publishes web-dist and triggers a production Vercel deployment; do not treat a merge as staging-only.
+- Rehearse the full Alembic upgrade against a sanitized production-like clone; the CI tests for four distribution revisions use a minimal historical schema.
+- Keep unrelated upstream PRs and branches intact.
+
+## Deployment order
+
+1. Record the current source SHA, database revision, backend version, web-dist build ID and Vercel production deployment ID.
+2. Verify backup and restoration on a non-production database. Confirm the single expected migration head (20261130_000003_van_remediation at the time of writing).
+3. Coordinate the backend deployment and additive migrations before serving frontend code that calls new endpoints. Confirm the actual target database and migration revision with the operator.
+4. Test health, plugin permissions, tenant isolation, legacy snapshot recovery and lot review in staging with synthetic records. Verify no warehouse movement is created by an identity-only correction.
+5. Merge only when the gates are met and the rollout is coordinated. Check the resulting build and Vercel production version against the intended source revision.
+6. Verify the production API and frontend are compatible; perform read-only smoke checks before enabling actual operational use.
+
+## Recovery
+
+- Preserve approval and remediation audit history. Do not delete audit rows to force a downgrade.
+- The four migrations intentionally reject destructive downgrade after data is written. Prefer a compatible forward fix; restoration requires an operator-reviewed recovery plan.
+- Do not reconstruct historical locked snapshots from mutable routes or automatically link ambiguous legacy lots.
+- A web-only rollback is not a database rollback. Record and verify the frontend/backend compatibility before reverting either component.
+
+The web preflight artifact is for build validation only. It uses example.invalid as its API endpoint and must never be promoted to production.
