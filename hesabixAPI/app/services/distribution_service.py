@@ -2477,7 +2477,7 @@ def complete_visit(
 	# This public service owns its transaction. Roll back staged invoice,
 	# inventory and visit changes immediately if any pre-commit step fails.
 	try:
-		v, crm_activity_id = _stage_complete_visit(
+		v, crm_activity_id, deferred_warehouse_ids = _stage_complete_visit(
 			db, business_id, user_id, visit_id, payload, allow_manage_override,
 		)
 		db.commit()
@@ -2485,6 +2485,10 @@ def complete_visit(
 		db.rollback()
 		raise
 	db.refresh(v)
+	if deferred_warehouse_ids:
+		from app.services.distribution_phase3_service import _notify_van_transfer_after_commit
+		for wh_id in deferred_warehouse_ids:
+			_notify_van_transfer_after_commit(db, wh_id)
 
 	try:
 		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed, trigger_crm_activity_created
@@ -2509,7 +2513,7 @@ def _stage_complete_visit(
 	visit_id: int,
 	payload: Dict[str, Any],
 	allow_manage_override: bool = False,
-) -> Tuple[DistributionFieldVisit, Optional[int]]:
+) -> Tuple[DistributionFieldVisit, Optional[int], List[int]]:
 	_ensure_plugin(db, business_id)
 	_serialize_distribution_plan_mutation(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
@@ -2606,6 +2610,7 @@ def _stage_complete_visit(
 		v.checklist_answers = _ans
 	if payload.get("shelf_photo_file_id"):
 		v.shelf_photo_file_id = int(payload["shelf_photo_file_id"])
+	deferred_warehouse_ids = []
 	van_lines = payload.get("van_sale_lines")
 	if van_lines and outcome == "order":
 		settings_v = get_distribution_settings_row(db, business_id)
@@ -2688,12 +2693,22 @@ def _stage_complete_visit(
 					warehouse_id=int(van.warehouse_id),
 					description=f"فروش ون — ویزیت #{v.id}",
 					meta={"distribution_visit_id": v.id, "van_id": van.id},
+					**({"defer_inventory_workflows": True} if native_expected else {}),
 				)
 				v.document_id = int(inv["id"])
 				_base = dict(v.extra_info or {})
 				_base["van_sale_invoice_id"] = int(inv["id"])
 				_base["lines_count"] = len([ln for ln in van_lines if float(ln.get("quantity") or 0) > 0])
-				lots_used = verify_and_consume_native_sale(db, business_id, van, int(inv["id"]), native_expected) if native_expected else []
+				lots_used = []
+				if native_expected:
+					lots_used = verify_and_consume_native_sale(db, business_id, van, int(inv["id"]), native_expected)
+					from adapters.db.models.warehouse_document import WarehouseDocument
+					deferred_warehouse_ids = [int(row.id) for row in db.query(WarehouseDocument.id).filter(
+						WarehouseDocument.business_id == business_id,
+						WarehouseDocument.source_document_id == int(inv["id"]),
+						WarehouseDocument.source_type == "invoice",
+						WarehouseDocument.status == "posted",
+					).all()]
 				for ln in van_lines:
 					if int(ln["product_id"]) in native_expected:
 						continue
@@ -2727,7 +2742,7 @@ def _stage_complete_visit(
 	if crm_activity_id:
 		v.crm_activity_id = crm_activity_id
 
-	return v, crm_activity_id
+	return v, crm_activity_id, deferred_warehouse_ids
 
 
 def _create_visit_crm_activity(db: Session, business_id: int, visit: DistributionFieldVisit, user_id: int, summary: str) -> Optional[int]:
