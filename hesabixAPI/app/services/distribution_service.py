@@ -801,7 +801,7 @@ def assigned_user_ids_for_date(db: Session, business_id: int, on_date: date) -> 
 		.filter(
 			DistributionRouteAssignment.business_id == business_id,
 			DistributionRoute.business_id == business_id,
-			DistributionRoute.is_active.is_(True),
+			DistributionRoute.is_active == true(),  # SQL Server BIT requires equality.
 			DistributionRouteAssignment.valid_from <= on_date,
 			or_(
 				DistributionRouteAssignment.valid_to.is_(None),
