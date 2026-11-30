@@ -137,3 +137,5 @@ jobs:
         env:
           TEST_PUBLICATION_DIALECT: mssql
         run: python -m pytest -q tests/test_distribution_publication_reconciliation.py -k "locked_publication_captures or bulk_locked_publication or legacy_locked_plan or invalid_legacy_snapshot or live_concurrent_locked or completed_visit_days"
+      - name: Verify real distribution migration chain
+        run: python -m pytest -q tests/test_distribution_van_migrations_live.py
