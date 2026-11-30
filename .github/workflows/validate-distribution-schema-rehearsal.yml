@@ -127,6 +127,15 @@ jobs:
               assert {"uq_dist_van_lot_native", "uq_dist_van_lot_legacy"} <= {
                   i["name"] for i in inspector.get_indexes("distribution_van_lots") if i["unique"]
               }
+              from adapters.db.seed_data.ai_official_skills_seed import OFFICIAL_ERP_SKILLS
+              expected_slugs = {row["skill_slug"] for row in OFFICIAL_ERP_SKILLS}
+              skills = conn.execute(sa.text(
+                  "SELECT skill_slug, compatibility_report FROM ai_skill_packages WHERE is_official = true"
+              )).all()
+              for slug in expected_slugs:
+                  matching = [report for key, report in skills if key == slug]
+                  assert len(matching) == 1 and isinstance(matching[0], dict) and matching[0], slug
+              print(f"Official AI skill seed verified: {len(expected_slugs)} skills with compatibility reports.")
               print("Historical schema upgrade verified; no business data restored.")
           engine.dispose()
           PY
@@ -170,7 +179,7 @@ jobs:
                           columns[name] = [(c["name"], str(c["type"]), c["nullable"]) for c in inspector.get_columns(name, schema="public")]
                           indexes[name] = sorted((i["name"], i["unique"], tuple(i["column_names"])) for i in inspector.get_indexes(name, schema="public"))
                       reference = {}
-                      for name in ("accounts", "currencies", "marketplace_plugins", "marketplace_plugin_plans"):
+                      for name in ("accounts", "currencies", "marketplace_plugins", "marketplace_plugin_plans", "ai_skill_packages"):
                           table = metadata.tables[f"public.{name}"]
                           reference[name] = [tuple(row) for row in conn.execute(sa.select(table).order_by(table.c.id))]
                       assert counts["businesses"] == 0, "Unexpected business data in CI rehearsal"
