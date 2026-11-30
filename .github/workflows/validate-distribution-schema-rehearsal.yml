@@ -82,6 +82,7 @@ jobs:
             ('CI accumulated depreciation', '108'),
             ('CI payables', '202'),
             ('CI non-current liabilities', '205'),
+            ('CI non-operating income', '602'),
             ('CI depreciation expenses', '704'),
             ('CI non-operating expenses', '708')
           ) AS seed(name, code)
