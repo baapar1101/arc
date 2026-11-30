@@ -273,3 +273,22 @@ def test_repeated_lines_cannot_overreserve_before_invoice(db, monkeypatch):
         svc.complete_visit(session, 10, 20, 601, _payload())
     assert error.value.code == "INSUFFICIENT_VAN_LOT"
     _assert_rolled_back(session, events)
+
+
+def test_van_capacity_is_read_only_and_excludes_foreign_lots(db, monkeypatch):
+    session, _ = db
+    session.add(DistributionVanLot(
+        id=74, business_id=11, van_id=31, product_id=1, lot_code="FOREIGN",
+        expiry_date=date(2026, 12, 1), quantity=100, unit_weight_kg=100,
+    ))
+    session.get(DistributionVanLot, 71).unit_weight_kg = 2
+    session.commit()
+    monkeypatch.setattr(fieldops, "business_today", lambda *_a: DAY)
+    monkeypatch.setattr(svc, "get_or_create_distribution_settings",
+                        lambda *_a, **_kw: pytest.fail("Capacity read must not create settings"))
+    monkeypatch.setattr(session, "commit", lambda: pytest.fail("Capacity read must not commit"))
+    result = fieldops.van_capacity_snapshot(session, 10, session.get(DistributionVan, 31))
+    assert result["weight_kg"] == 6
+    assert {row["id"] for row in result["lots"]} == {71, 72}
+    with pytest.raises(ApiError):
+        fieldops.van_capacity_snapshot(session, 11, session.get(DistributionVan, 31))
