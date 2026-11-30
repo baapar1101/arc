@@ -142,6 +142,7 @@ class _DistributionLegacyVanLotsDialogState
         legacyRowId: rowId,
       );
       if (!mounted) return;
+      setState(() => _busyRowId = null);
       final candidate = _legacyMap(review['candidate']);
       final candidateIds = candidate['candidate_ids'] is List
           ? (candidate['candidate_ids'] as List).map(_legacyInt).whereType<int>().toList()
