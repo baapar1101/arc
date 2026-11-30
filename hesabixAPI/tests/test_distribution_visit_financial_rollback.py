@@ -154,3 +154,84 @@ def test_manager_completion_uses_visitors_van_not_managers(db):
     svc.complete_visit(session, 10, 1, 601, _payload(), allow_manage_override=True)
     assert [float(session.get(DistributionVanLot, i).quantity) for i in (71, 72, 73)] == [0, 4, 9]
     assert events == ["visit"]
+
+
+@pytest.mark.parametrize("allocations", [
+    [{"lot_code": "EARLY", "expiry_date": "2026-12-01", "quantity": 3}],
+    [{"lot_code": "EARLY", "expiry_date": "2026-12-01", "quantity": 5}],
+    [{"lot_code": "EARLY", "expiry_date": "not-a-date", "quantity": 4}],
+    [{"lot_code": "EARLY", "expiry_date": None, "quantity": 4}],
+    [{"lot_code": "EARLY", "expiry_date": "2026-12-01", "quantity": -1},
+     {"lot_code": "LATE", "expiry_date": "2027-01-01", "quantity": 5}],
+    [{"lot_code": "EARLY", "expiry_date": "2026-12-01", "quantity": "NaN"}],
+    [],
+    "invalid",
+])
+def test_explicit_lot_allocations_cannot_change_stock_on_rejection(db, allocations):
+    session, events = db
+    with pytest.raises(ApiError):
+        fieldops.consume_van_lots_fefo(
+            session, 31, 1, 4, allocations=allocations, business_id=10, as_of=DAY,
+        )
+    _assert_rolled_back(session, events)
+
+
+def test_later_missing_lot_does_not_partially_consume_earlier_lot(db):
+    session, events = db
+    with pytest.raises(ApiError) as error:
+        fieldops.consume_van_lots_fefo(
+            session, 31, 1, 4, business_id=10, as_of=DAY,
+            allocations=[
+                {"lot_code": "EARLY", "expiry_date": "2026-12-01", "quantity": 3},
+                {"lot_code": "UNKNOWN", "expiry_date": None, "quantity": 1},
+            ],
+        )
+    assert error.value.code == "INSUFFICIENT_VAN_LOT"
+    _assert_rolled_back(session, events)
+
+
+def test_expired_explicit_lot_is_rejected_for_sale_but_allowed_for_unload(db):
+    session, _ = db
+    lot = session.get(DistributionVanLot, 71)
+    lot.expiry_date = date(2026, 11, 22)
+    session.commit()
+    allocs = [{"lot_code": "EARLY", "expiry_date": "2026-11-22", "quantity": 2}]
+    with pytest.raises(ApiError):
+        fieldops.consume_van_lots_fefo(session, 31, 1, 2, allocations=allocs,
+                                      business_id=10, as_of=DAY)
+    assert float(lot.quantity) == 3
+    consumed = fieldops.consume_van_lots_fefo(
+        session, 31, 1, 2, allocations=allocs, business_id=10, as_of=DAY,
+        skip_expired=False,
+    )
+    assert consumed[0]["quantity"] == 2
+    assert float(lot.quantity) == 1
+
+
+def test_foreign_business_lot_cannot_supply_local_sale(db):
+    session, _ = db
+    session.add(DistributionVanLot(
+        id=74, business_id=11, van_id=31, product_id=1, lot_code="FOREIGN",
+        expiry_date=date(2026, 11, 24), quantity=100,
+    ))
+    session.commit()
+    with pytest.raises(ApiError):
+        fieldops.plan_van_lots_fefo(session, 31, 1, 9, business_id=10, as_of=DAY)
+    with pytest.raises(ApiError):
+        fieldops.consume_van_lots_fefo(
+            session, 31, 1, 4, business_id=10, as_of=DAY,
+            allocations=[{"lot_code": "FOREIGN", "expiry_date": "2026-11-24", "quantity": 4}],
+        )
+    assert float(session.get(DistributionVanLot, 74).quantity) == 100
+    assert float(session.get(DistributionVanLot, 71).quantity) == 3
+
+
+def test_foc_line_consumes_lots_without_changing_invoice_price(db, monkeypatch):
+    session, _ = db
+    # Simulate a legitimate server-generated gift line, not a client flag.
+    from app.services import distribution_commercial_service as commercial
+    monkeypatch.setattr(commercial, "apply_promotions_to_lines",
+        lambda *_a, **_kw: ([{"product_id": 1, "quantity": 1, "unit_price": 0, "is_foc": True}], 0, []))
+    result = svc.complete_visit(session, 10, 20, 601, _payload())
+    assert result["document_id"] == 501
+    assert float(session.get(DistributionVanLot, 71).quantity) == 2
