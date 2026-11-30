@@ -1,0 +1,131 @@
+"""Exercise real warehouse posting and van mirror under a single transaction."""
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import BigInteger, Integer, MetaData
+from sqlalchemy.schema import CreateTable
+
+from adapters.db import models
+from adapters.db.models.distribution import (
+    DistributionBusinessSettings, DistributionVan, DistributionVanLot,
+)
+from app.core.responses import ApiError
+from app.services import distribution_service as svc
+from app.services import distribution_phase3_service as phase3
+from app.services import distribution_field_ops_service as fieldops
+from app.services import warehouse_service as warehouse
+from app.services.product_variant_service import list_variant_balances
+from tests.test_warehouse_transfer_currency import DAY, transfer_db
+from tests.test_variant_transfer_posting import native_db, line
+
+
+@pytest.fixture
+def van_db(native_db, monkeypatch):
+    db = native_db
+    for name in ("inventory_lots", "distribution_business_settings", "distribution_vans", "distribution_van_lots"):
+        table = models.Base.metadata.tables[name].to_metadata(MetaData())
+        for column in table.primary_key:
+            if isinstance(column.type, BigInteger):
+                column.type = Integer()
+        db.execute(CreateTable(table, include_foreign_key_constraints=[]))
+    db.add(DistributionVan(id=31, business_id=1, user_id=1, warehouse_id=12, code="V", name="Test van"))
+    db.commit()
+    monkeypatch.setattr(svc, "_ensure_plugin", lambda *_a: None)
+    monkeypatch.setattr(phase3, "business_today", lambda *_a: DAY)
+    monkeypatch.setattr(fieldops, "business_today", lambda *_a: DAY)
+    return db
+
+
+def _balances(db, wid):
+    return {r["variant_id"]: Decimal(r["quantity"]) for r in list_variant_balances(db, 1, 1, wid)}
+
+
+def _mirror(db):
+    return sum(Decimal(str(row.quantity)) for row in db.query(DistributionVanLot).filter_by(business_id=1, van_id=31))
+
+
+def _load(db, qty=20, **kwargs):
+    return phase3.load_van(db, 1, 1, 31, [line(1, qty, "each", **kwargs)], source_warehouse_id=11)
+
+
+def _unload(db, qty=10):
+    return phase3.unload_van(db, 1, 1, 31, [line(1, qty, "each")], dest_warehouse_id=11)
+
+
+def test_native_load_unload_uses_main_units_and_balanced_accounting(van_db, monkeypatch):
+    db = van_db
+    events = []
+    monkeypatch.setattr(warehouse, "fire_warehouse_inventory_workflows",
+                        lambda *_a, **_kw: events.append("workflow"))
+    actual_commit = db.commit
+    def tracked_commit():
+        actual_commit()
+        events.append("commit")
+    monkeypatch.setattr(db, "commit", tracked_commit)
+    loaded = _load(db)
+    assert loaded["status"] == "posted"
+    assert _mirror(db) == 2
+    assert _balances(db, 11) == {1: 8, 2: 12}
+    assert _balances(db, 12) == {1: 2}
+    assert db.query(models.Document).filter_by(document_type="inventory_transfer").count() == 1
+    unloaded = _unload(db)
+    assert unloaded["status"] == "posted"
+    assert _mirror(db) == 1
+    assert _balances(db, 11) == {1: 9, 2: 12}
+    assert _balances(db, 12) == {1: 1}
+    assert db.query(models.Document).filter_by(document_type="inventory_transfer").count() == 2
+    assert events == ["commit", "workflow", "commit", "workflow"]
+
+
+def test_capacity_failure_after_native_post_rolls_back_all_rows(van_db, monkeypatch):
+    db = van_db
+    db.get(DistributionVan, 31).max_weight_kg = 1
+    db.commit()
+    before = db.query(models.WarehouseDocument).count()
+    events = []
+    monkeypatch.setattr(warehouse, "fire_warehouse_inventory_workflows", lambda *_a, **_kw: events.append("workflow"))
+    with pytest.raises(ApiError) as error:
+        _load(db, unit_weight_kg=2)
+    assert error.value.code == "VAN_OVER_CAPACITY"
+    db.expire_all()
+    assert _mirror(db) == 0
+    assert _balances(db, 11) == {1: 10, 2: 12}
+    assert _balances(db, 12) == {}
+    assert db.query(models.WarehouseDocument).count() == before
+    assert db.query(models.Document).count() == db.query(models.DocumentLine).count() == 0
+    assert events == []
+
+
+def test_unload_mirror_failure_rolls_back_native_warehouse_and_ledger(van_db, monkeypatch):
+    db = van_db
+    _load(db)
+    before = db.query(models.WarehouseDocument).count()
+    events = []
+    monkeypatch.setattr(warehouse, "fire_warehouse_inventory_workflows", lambda *_a, **_kw: events.append("workflow"))
+    consume = fieldops.consume_van_lots_fefo
+    def fail_after_consume(*args, **kwargs):
+        consume(*args, **kwargs)
+        db.flush()
+        assert _mirror(db) == 1
+        raise ApiError("CONFLICT", "Injected van mirror failure", http_status=409)
+    monkeypatch.setattr(fieldops, "consume_van_lots_fefo", fail_after_consume)
+    with pytest.raises(ApiError, match="Injected van mirror failure"):
+        _unload(db)
+    db.expire_all()
+    assert _mirror(db) == 2
+    assert _balances(db, 11) == {1: 8, 2: 12}
+    assert _balances(db, 12) == {1: 2}
+    assert db.query(models.WarehouseDocument).count() == before
+    assert db.query(models.Document).filter_by(document_type="inventory_transfer").count() == 1
+    assert events == []
+
+
+def test_repeated_transfer_lines_cannot_exceed_source_stock(van_db):
+    db = van_db
+    before = db.query(models.WarehouseDocument).count()
+    with pytest.raises(ApiError):
+        phase3.load_van(db, 1, 1, 31, [line(1, 10), line(2, 13)], source_warehouse_id=11)
+    assert _mirror(db) == 0
+    assert db.query(models.WarehouseDocument).count() == before
+    assert _balances(db, 11) == {1: 10, 2: 12}
