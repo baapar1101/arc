@@ -56,6 +56,7 @@ class DistributionService {
     int? targetUserId,
   }) async {
     final query = <String, dynamic>{
+      'include_recovery_status': 'true',
       if (planDate != null) 'plan_date': planDate,
       if (targetUserId != null) 'target_user_id': '$targetUserId',
     };

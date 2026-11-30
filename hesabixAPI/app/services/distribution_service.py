@@ -2052,13 +2052,19 @@ def _get_plan_visit_progress(
 
 
 
-def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date: date) -> Dict[str, Any]:
+def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date: date, *,
+	include_recovery_status: bool = False,
+) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	publication = get_plan_lock(db, business_id, target_user_id, plan_date)
 	if publication is not None and publication.is_locked:
 		try:
 			_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, publication.plan_snapshot)
-		except ApiError:
+		except ApiError as exc:
+			# Operational callers must fail closed. Only an explicit read-only
+			# recovery request may receive a sanitized, non-actionable status.
+			if not include_recovery_status or exc.code != "CONFLICT" or exc.status_code != 409:
+				raise
 			result = {
 				"business_id": business_id,
 				"user_id": int(target_user_id),
@@ -2069,6 +2075,7 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 				"visit_progress": {},
 			}
 			result.update(plan_lock_to_dict(publication))
+			result.pop("notes", None)
 			result["plan_snapshot_status"] = (
 				"missing" if not isinstance(publication.plan_snapshot, dict) else "invalid"
 			)

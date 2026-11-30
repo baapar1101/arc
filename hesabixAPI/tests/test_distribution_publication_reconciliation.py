@@ -26,12 +26,17 @@ DAY = date(2026, 11, 23)
 def db(monkeypatch):
     engine = sa.create_engine("sqlite+pysqlite:///:memory:")
     with engine.begin() as connection:
+        connection.execute(sa.text("CREATE TABLE businesses (id INTEGER PRIMARY KEY, default_phone_region VARCHAR(2))"))
+        connection.execute(sa.text("INSERT INTO businesses VALUES (10, 'IR')"))
         for table in (DistributionRoute.__table__, DistributionRouteAssignment.__table__, DistributionDailyPlanLock.__table__,
                       DistributionBusinessSettings.__table__, DistributionRouteStop.__table__,
                       DistributionCustomerProfile.__table__, DistributionTerritory.__table__,
                       DistributionFieldVisit.__table__, Person.__table__):
             connection.execute(CreateTable(table, include_foreign_key_constraints=[]))
     monkeypatch.setattr(svc, "_ensure_plugin", lambda *_a: None)
+    monkeypatch.setattr(svc, "business_day_utc_bounds", lambda _bid, day: (
+        datetime.combine(day, datetime.min.time()), datetime.combine(day, datetime.max.time()),
+    ))
     with Session(engine) as session:
         session.add_all([
             DistributionRoute(id=1, business_id=10, code="A", name="Own active", is_active=True),
@@ -154,7 +159,7 @@ def test_bulk_locked_publication_rolls_back_every_new_row_on_conflict(db):
 
 def test_legacy_locked_plan_without_snapshot_requires_explicit_republication(db):
     _existing_lock(db)
-    legacy = svc.get_daily_plan(db, 10, 20, DAY)
+    legacy = svc.get_daily_plan(db, 10, 20, DAY, include_recovery_status=True)
     assert legacy["published"] is True
     assert legacy["locked"] is True
     assert legacy["plan_snapshot_status"] == "missing"
@@ -181,7 +186,7 @@ def test_invalid_legacy_snapshot_is_never_served_as_live_plan(db):
         },
     ))
     db.commit()
-    result = svc.get_daily_plan(db, 10, 20, DAY)
+    result = svc.get_daily_plan(db, 10, 20, DAY, include_recovery_status=True)
     assert result["locked"] is True
     assert result["plan_snapshot_status"] == "invalid"
     assert result["requires_republication"] is True

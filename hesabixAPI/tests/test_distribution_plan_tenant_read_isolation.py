@@ -582,6 +582,13 @@ def test_mixed_locked_snapshot_fails_entire_response_without_disclosing_foreign_
         distribution.get_daily_plan(db, 10, 20, DAY)
     assert (error.value.code, error.value.status_code) == ("CONFLICT", 409)
     assert "FOREIGN-SECRET" not in str(error.value)
+    recovery = distribution.get_daily_plan(db, 10, 20, DAY, include_recovery_status=True)
+    assert recovery["items"] == []
+    assert recovery["visit_progress"] == {}
+    assert recovery["requires_republication"] is True
+    assert recovery["plan_snapshot_status"] == "invalid"
+    assert "FOREIGN-SECRET" not in repr(recovery)
+    assert "notes" not in recovery
 
 
 

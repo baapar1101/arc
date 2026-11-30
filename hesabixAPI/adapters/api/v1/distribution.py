@@ -416,6 +416,7 @@ def daily_plan(
 	business_id: int = Path(..., gt=0),
 	plan_date: Optional[str] = Query(None, description="YYYY-MM-DD"),
 	target_user_id: Optional[int] = Query(None, description="برای سرپرست — ویزیتور دیگر"),
+	include_recovery_status: bool = Query(False, description="Return only safe recovery metadata for invalid locked snapshots"),
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 	_: None = Depends(locale_dependency),
@@ -442,7 +443,7 @@ def daily_plan(
 			http_status=403,
 		)
 	d = _parse_iso_date(plan_date, "plan_date") if plan_date else business_today(business_id)
-	data = dist_svc.get_daily_plan(db, business_id, uid, d)
+	data = dist_svc.get_daily_plan(db, business_id, uid, d, include_recovery_status=include_recovery_status is True)
 	return success_response(data, request)
 
 
