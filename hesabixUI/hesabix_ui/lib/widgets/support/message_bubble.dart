@@ -75,7 +75,7 @@ class MessageBubble extends StatelessWidget {
                           Icon(Icons.lock, size: 12, color: colors.internalNoteFg),
                           const SizedBox(width: 4),
                           Text(
-                            'یادداشت داخلی',
+                            AppLocalizations.of(context).internalNote,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -190,6 +190,7 @@ class MessageBubble extends StatelessWidget {
   Future<void> _copyMessage(BuildContext context, AppLocalizations l10n) async {
     final text = formatSupportMessageForClipboard(
       message: message,
+      l10n: l10n,
       formatDateTime: (date) {
         final isJalali = calendarController?.isJalali ?? true;
         return date_utils.HesabixDateUtils.formatDateTime(date, isJalali);

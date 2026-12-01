@@ -55,19 +55,19 @@ class OperatorTicketListItem extends StatelessWidget {
     }
     final semantics = SemanticColorResolver.of(context);
     switch (status.name.toLowerCase()) {
-      case 'باز':
+      case AppLocalizations.of(context).open:
       case 'open':
         return semantics.info;
-      case 'در حال پیگیری':
+      case AppLocalizations.of(context).inProgress:
       case 'in progress':
         return theme.colorScheme.tertiary;
-      case 'در انتظار کاربر':
+      case AppLocalizations.of(context).waitingForUser:
       case 'waiting':
         return semantics.warning;
-      case 'بسته':
+      case AppLocalizations.of(context).closed:
       case 'closed':
         return theme.colorScheme.outline;
-      case 'حل شده':
+      case AppLocalizations.of(context).resolved:
       case 'resolved':
         return semantics.positive;
       default:
@@ -83,15 +83,15 @@ class OperatorTicketListItem extends StatelessWidget {
     }
     final semantics = SemanticColorResolver.of(context);
     switch (priority.name.toLowerCase()) {
-      case 'کم':
+      case AppLocalizations.of(context).low:
       case 'low':
         return semantics.positive;
-      case 'متوسط':
+      case AppLocalizations.of(context).medium:
       case 'medium':
         return semantics.warning;
-      case 'بالا':
+      case AppLocalizations.of(context).high:
       case 'high':
-      case 'فوری':
+      case AppLocalizations.of(context).urgent:
       case 'urgent':
         return semantics.negative;
       default:
@@ -124,13 +124,13 @@ class OperatorTicketListItem extends StatelessWidget {
             : null);
     final planTooltip = () {
       if (sub == null) {
-        return row['is_priority_subscriber'] == true ? 'مشترک اولویت‌دار' : null;
+        return row['is_priority_subscriber'] == true ? AppLocalizations.of(context).opTliPrioritySubscriber : null;
       }
       final parts = <String>[sub.planName, sub.statusLabel];
       if (sub.endsAt != null) {
         final isJalali = calendarController?.isJalali ?? true;
         parts.add(
-          'تا ${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}',
+          AppLocalizations.of(context).aiSubUntilP0('${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}'),
         );
       }
       return parts.join(' · ');
@@ -193,7 +193,7 @@ class OperatorTicketListItem extends StatelessWidget {
                         if (sub != null || row['is_priority_subscriber'] == true) ...[
                           const SizedBox(width: 4),
                           Tooltip(
-                            message: planTooltip ?? 'مشترک اولویت‌دار',
+                            message: planTooltip ?? AppLocalizations.of(context).opTliPrioritySubscriber,
                             child: Icon(
                               Icons.workspace_premium_rounded,
                               size: 14,
@@ -326,9 +326,9 @@ class _CompactSlaIcon extends StatelessWidget {
 
     final colors = SupportSemanticColors.of(context);
     final (color, label, icon) = switch (slaStatus) {
-      'breached' => (colors.slaBreached, 'نقض SLA', Icons.error_outline),
-      'warning' => (colors.slaWarning, 'نزدیک SLA', Icons.schedule),
-      _ => (colors.slaOk, 'در SLA', Icons.check_circle_outline),
+      'breached' => (colors.slaBreached, AppLocalizations.of(context).opTliSlaBreach, Icons.error_outline),
+      'warning' => (colors.slaWarning, AppLocalizations.of(context).opTliNearSla, Icons.schedule),
+      _ => (colors.slaOk, AppLocalizations.of(context).opTliWithinSla, Icons.check_circle_outline),
     };
 
     return Tooltip(

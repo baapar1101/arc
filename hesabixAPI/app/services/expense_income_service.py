@@ -152,9 +152,7 @@ def _resolve_selected_counterparty_account(
 ) -> Account:
     account_id = _optional_int(line.get("account_id"))
     if account_id is None:
-        raise ApiError(
-            "ACCOUNT_REQUIRED",
-            "account_id is required when counterparty type is account",
+        raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED",
             http_status=400,
         )
     account = db.query(Account).filter(
@@ -164,7 +162,7 @@ def _resolve_selected_counterparty_account(
         )
     ).first()
     if not account:
-        raise ApiError("ACCOUNT_NOT_FOUND", "Account not found for counterparty line", http_status=404)
+        raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
     return account
 
 
@@ -177,9 +175,7 @@ def _person_id_for_counterparty_line(
 ) -> Optional[int]:
     person_id = _optional_int(person_id_val)
     if transaction_type == "account" and account is not None and is_person_control_account(account) and person_id is None:
-        raise ApiError(
-            "PERSON_REQUIRED",
-            "پس از انتخاب این حساب، تفصیل شخص (سهامدار/شریک) را انتخاب کنید",
+        raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED",
             http_status=400,
         )
     if person_id is None or transaction_type not in ("person", "account"):
@@ -189,7 +185,7 @@ def _person_id_for_counterparty_line(
         and_(Person.id == person_id, Person.business_id == business_id)
     ).first()
     if not person:
-        raise ApiError("PERSON_NOT_FOUND", "Person not found", http_status=404)
+        raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
     return person_id
 
 
@@ -219,7 +215,7 @@ def _get_business_fiscal_year(db: Session, business_id: int) -> FiscalYear:
         .first()
     )
     if not fy:
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "Active fiscal year not found", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     return fy
 
 
@@ -262,7 +258,7 @@ def create_expense_income(
     """
     document_type = str(data.get("document_type", "")).lower()
     if document_type not in (DOCUMENT_TYPE_EXPENSE, DOCUMENT_TYPE_INCOME):
-        raise ApiError("INVALID_DOCUMENT_TYPE", "document_type must be 'expense' or 'income'", http_status=400)
+        raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE", http_status=400)
 
     is_income = document_type == DOCUMENT_TYPE_INCOME
 
@@ -272,10 +268,10 @@ def create_expense_income(
     # ارز
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     # سال مالی فعال
     fiscal_year = _get_business_fiscal_year(db, business_id)
@@ -284,9 +280,9 @@ def create_expense_income(
     item_lines: List[Dict[str, Any]] = list(data.get("item_lines") or [])
     counterparty_lines: List[Dict[str, Any]] = list(data.get("counterparty_lines") or [])
     if not item_lines:
-        raise ApiError("LINES_REQUIRED", "item_lines is required", http_status=400)
+        raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
     if not counterparty_lines:
-        raise ApiError("LINES_REQUIRED", "counterparty_lines is required", http_status=400)
+        raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 
     sum_items = Decimal(0)
     for idx, line in enumerate(item_lines):
@@ -310,7 +306,7 @@ def create_expense_income(
     # ایجاد سند
     user = db.query(User).filter(User.id == int(user_id)).first()
     if not user:
-        raise ApiError("USER_NOT_FOUND", "User not found", http_status=404)
+        raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 
     ensure_document_policy_allows_creation(
         db,
@@ -329,7 +325,7 @@ def create_expense_income(
             and_(Project.id == project_id, Project.business_id == business_id, Project.is_active == True)
         ).first()
         if not project:
-            raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد یا غیرفعال است", http_status=404)
+            raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 
     document: Optional[Document] = None
     max_code_attempts = 5
@@ -362,9 +358,7 @@ def create_expense_income(
             break
 
     if not document:
-        raise ApiError(
-            "DOCUMENT_CODE_RACE",
-            "تولید شماره سند پس از چند تلاش ناموفق بود. لطفاً دوباره تلاش کنید.",
+        raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE",
             http_status=409,
         )
 
@@ -377,7 +371,7 @@ def create_expense_income(
             )
         ).first()
         if not account:
-            raise ApiError("ACCOUNT_NOT_FOUND", "Item account not found", http_status=404)
+            raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 
         amount = Decimal(str(line.get("amount", 0)))
         description = (line.get("description") or "").strip() or None
@@ -473,7 +467,7 @@ def create_expense_income(
             # نوع «حساب»: همان حساب انتخاب‌شده بستانکار/بدهکار می‌شود؛ با پرداختنی جایگزین نمی‌شود.
             account = _resolve_selected_counterparty_account(db, business_id, line)
         if not account:
-            raise ApiError("ACCOUNT_NOT_FOUND", "Account not found for counterparty line", http_status=404)
+            raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 
         person_id_for_line = _person_id_for_counterparty_line(
             db, business_id, transaction_type, person_id_val, account
@@ -930,11 +924,11 @@ def update_expense_income(
     """ویرایش سند هزینه/درآمد"""
     document = db.query(Document).filter(Document.id == document_id).first()
     if not document:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     
     # بررسی نوع سند
     if document.document_type not in (DOCUMENT_TYPE_EXPENSE, DOCUMENT_TYPE_INCOME):
-        raise ApiError("INVALID_DOCUMENT_TYPE", "Document is not expense/income", http_status=400)
+        raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE", http_status=400)
     
     is_income = document.document_type == DOCUMENT_TYPE_INCOME
     
@@ -944,10 +938,10 @@ def update_expense_income(
     # ارز
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
     
     # سال مالی فعال
     fiscal_year = _get_business_fiscal_year(db, document.business_id)
@@ -956,9 +950,9 @@ def update_expense_income(
     item_lines: List[Dict[str, Any]] = list(data.get("item_lines") or [])
     counterparty_lines: List[Dict[str, Any]] = list(data.get("counterparty_lines") or [])
     if not item_lines:
-        raise ApiError("LINES_REQUIRED", "item_lines is required", http_status=400)
+        raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
     if not counterparty_lines:
-        raise ApiError("LINES_REQUIRED", "counterparty_lines is required", http_status=400)
+        raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
     
     sum_items = Decimal(0)
     for idx, line in enumerate(item_lines):
@@ -1001,7 +995,7 @@ def update_expense_income(
                 )
             ).first()
             if not project:
-                raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد یا غیرفعال است", http_status=404)
+                raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
             document.project_id = int(project_id)
         else:
             document.project_id = None
@@ -1015,7 +1009,7 @@ def update_expense_income(
             )
         ).first()
         if not account:
-            raise ApiError("ACCOUNT_NOT_FOUND", "Item account not found", http_status=404)
+            raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
         
         amount = Decimal(str(line.get("amount", 0)))
         description = (line.get("description") or "").strip() or None
@@ -1132,7 +1126,7 @@ def update_expense_income(
         elif transaction_type == "account" or line.get("account_id"):
             account = _resolve_selected_counterparty_account(db, document.business_id, line)
         if not account:
-            raise ApiError("ACCOUNT_NOT_FOUND", "Account not found for counterparty line", http_status=404)
+            raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 
         person_id_for_line = _person_id_for_counterparty_line(
             db, document.business_id, transaction_type, person_id_val, account
@@ -1517,7 +1511,7 @@ def generate_expense_income_pdf(db: Session, document_id: int) -> bytes:
     # دریافت داکیومنت به‌صورت دیکشنری قابل استفاده
     doc = get_expense_income(db, document_id)
     if not doc:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     code = escape(str(doc.get("code") or ""))
     dtype = escape(str(doc.get("document_type_name") or doc.get("document_type") or ""))
     date = escape(str(doc.get("document_date") or ""))
@@ -1635,7 +1629,7 @@ def _get_person_account(
     from adapters.db.models.person import Person
     person = db.query(Person).filter(Person.id == person_id).first()
     if not person:
-        raise ApiError("PERSON_NOT_FOUND", "Person not found", http_status=404)
+        raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
     
     # تعیین کد حساب بر اساس نوع
     if is_receivable:

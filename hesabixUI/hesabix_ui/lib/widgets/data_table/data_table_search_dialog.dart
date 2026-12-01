@@ -122,7 +122,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
       case ColumnFilterType.multiSelect:
         return t.multiSelectFilter;
       case ColumnFilterType.categoryTree:
-        return 'فیلتر دسته‌بندی درختی';
+        return AppLocalizations.of(context).dtSrchTreeCategoryFilter;
       default:
         return t.searchInColumn(widget.columnLabel);
     }
@@ -261,7 +261,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
     if (widget.businessId == null) {
       return [
         Text(
-          'برای استفاده از فیلتر دسته‌بندی، businessId لازم است',
+          AppLocalizations.of(context).dtSrchBusinessidIsRequiredToUseThe,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -271,7 +271,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
 
     return [
       Text(
-        'انتخاب دسته‌بندی (کالاهای زیرمجموعه‌ها نیز نمایش داده می‌شوند)',
+        AppLocalizations.of(context).dtSrchSelectACategoryProductsInSubcategories,
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -649,7 +649,7 @@ class ActiveFiltersWidget extends StatelessWidget {
                 final isCategoryTree = isCategoryId || 
                     (categoryNameColumn != null && categoryNameColumn.filterType == ColumnFilterType.categoryTree);
                 final columnLabel = isCategoryTree 
-                    ? 'دسته‌بندی' 
+                    ? AppLocalizations.of(context).category 
                     : DataTableUtils.getColumnLabel(columnName, columns);
                 final filterOptions = DataTableUtils.getColumnFilterOptions(columnName, columns);
                 
@@ -664,7 +664,7 @@ class ActiveFiltersWidget extends StatelessWidget {
                   }).join(', ');
                   displayText += selectedLabels;
                 } else if (isCategoryTree) {
-                  displayText += '${selectedValues.length} دسته‌بندی انتخاب شده';
+                  displayText += AppLocalizations.of(context).dtSrchP0CategoriesSelected('${selectedValues.length}');
                 } else {
                   displayText += selectedValues.join(', ');
                 }
@@ -983,15 +983,15 @@ class _CategoryTreeFilterWidgetState extends State<_CategoryTreeFilterWidget> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(child: Text('خطا: $_error'));
+      return Center(child: Text(AppLocalizations.of(context).docDlgErrorP0('${_error}')));
     }
 
     return Column(
       children: [
         // جستجو
         TextField(
-          decoration: const InputDecoration(
-            hintText: 'جستجو در دسته‌بندی‌ها...',
+          decoration: InputDecoration(
+            hintText: AppLocalizations.of(context).dtSrchSearchCategories,
             prefixIcon: Icon(Icons.search),
             border: OutlineInputBorder(),
             isDense: true,
@@ -1010,16 +1010,16 @@ class _CategoryTreeFilterWidgetState extends State<_CategoryTreeFilterWidget> {
             TextButton.icon(
               onPressed: _expandAll,
               icon: const Icon(Icons.unfold_more, size: 16),
-              label: const Text('باز کردن همه'),
+              label: Text(AppLocalizations.of(context).expandAllCategories),
             ),
             TextButton.icon(
               onPressed: _collapseAll,
               icon: const Icon(Icons.unfold_less, size: 16),
-              label: const Text('بستن همه'),
+              label: Text(AppLocalizations.of(context).collapseAllCategories),
             ),
             const Spacer(),
             Text(
-              '${_selectedIds.length} مورد انتخاب شده',
+              AppLocalizations.of(context).warrP0ItemsSelected('${_selectedIds.length}'),
               style: theme.textTheme.bodySmall,
             ),
           ],

@@ -155,23 +155,23 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
 
   Future<bool> _confirmPlanAction(AIPlan plan, {required bool isUpgrade}) async {
     if (!_planRequiresPayment(plan)) return true;
-    final periodLabel = _billingPeriod == 'yearly' ? 'سالانه' : 'ماهانه';
-    final action = isUpgrade ? 'ارتقا به' : 'فعال‌سازی';
+    final periodLabel = _billingPeriod == 'yearly' ? AppLocalizations.of(context).pluginMarketplacePlanYearly : AppLocalizations.of(context).systemReportGranularityMonth;
+    final action = isUpgrade ? AppLocalizations.of(context).aiSubUpgradeTo : AppLocalizations.of(context).activate;
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text('$action ${plan.name}'),
             content: Text(
-              'مبلغ دوره $periodLabel از کیف پول کسب‌وکار کسر می‌شود. ادامه می‌دهید؟',
+              AppLocalizations.of(context).aiSubThePeriodAmountP0WillBe('${periodLabel}'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('تأیید و پرداخت'),
+                child: Text(AppLocalizations.of(context).pluginMarketplaceConfirmPay),
               ),
             ],
           ),
@@ -190,24 +190,24 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         period: _billingPeriod,
       );
       if (mounted) {
-        SnackBarHelper.show(context, message: 'اشتراک با موفقیت فعال شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSubSubscriptionActivated);
         _load();
         if (plan.planType == AIPlanType.byok) {
           final go = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text('تنظیم ارائه‌دهنده'),
-                  content: const Text(
-                    'پلن ارائه‌دهنده اختصاصی فعال شد. برای استفاده از AI باید URL، API Key و مدل‌ها را تنظیم کنید.',
+                  title: Text(AppLocalizations.of(context).aiSubConfigureProvider),
+                  content: Text(
+                    AppLocalizations.of(context).aiSubTheCustomProviderPlanIsActive,
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: const Text('بعداً'),
+                      child: Text(AppLocalizations.of(context).verificationLater),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('رفتن به تنظیمات'),
+                      child: Text(AppLocalizations.of(context).taxHealthGoSettings),
                     ),
                   ],
                 ),
@@ -244,7 +244,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         period: _billingPeriod,
       );
       if (mounted) {
-        SnackBarHelper.show(context, message: 'اشتراک با موفقیت ارتقا یافت');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSubSubscriptionUpgraded);
         _load();
       }
     } catch (e) {
@@ -264,16 +264,16 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
     if (await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('لغو اشتراک'),
-            content: const Text('آیا از لغو اشتراک اطمینان دارید؟'),
+            title: Text(AppLocalizations.of(context).aiSubCancelSubscription),
+            content: Text(AppLocalizations.of(context).aiSubAreYouSureYouWantTo),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('بله، غیرفعال شود'),
+                child: Text(AppLocalizations.of(context).aiSubYesDeactivate),
               ),
             ],
           ),
@@ -282,7 +282,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
       try {
         await _aiService.cancelSubscription(businessId: widget.businessId);
         if (mounted) {
-          SnackBarHelper.show(context, message: 'اشتراک لغو شد');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSubSubscriptionCancelled);
           _load();
         }
       } catch (e) {
@@ -300,14 +300,11 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isJalali = Localizations.localeOf(context)
-        .languageCode
-        .toLowerCase()
-        .startsWith('fa');
+    final isJalali = ApiClient.getCalendarController()?.isJalali ?? false;
 
     if (_loading && _loadError == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('اشتراک هوش مصنوعی')),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).aiSubAiSubscription)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -318,7 +315,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         !_loading) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('اشتراک هوش مصنوعی'),
+          title: Text(AppLocalizations.of(context).aiSubAiSubscription),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
@@ -330,7 +327,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                 Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
                 const SizedBox(height: 16),
                 Text(
-                  'بارگذاری اطلاعات انجام نشد.',
+                  AppLocalizations.of(context).aiSubTheInformationCouldNotBeLoaded,
                   style: theme.textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -346,7 +343,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                 FilledButton.icon(
                   onPressed: _load,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('تلاش دوباره'),
+                  label: Text(AppLocalizations.of(context).qsTryAgain),
                 ),
               ],
             ),
@@ -357,13 +354,13 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('اشتراک هوش مصنوعی'),
+        title: Text(AppLocalizations.of(context).aiSubAiSubscription),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.businessId != null)
             IconButton(
               icon: const Icon(Icons.bar_chart_outlined),
-              tooltip: 'آمار استفاده',
+              tooltip: AppLocalizations.of(context).aiUsageMenu,
               onPressed: () {
                 final bid = widget.businessId!;
                 try {
@@ -426,7 +423,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'پلن‌های موجود',
+                      AppLocalizations.of(context).aiSubAvailablePlans,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -489,14 +486,14 @@ class _SubscriptionHero extends StatelessWidget {
             Icon(Icons.bolt_outlined, size: 32, color: theme.colorScheme.primary),
             const SizedBox(height: 12),
             Text(
-              'اشتراک فعال ندارید',
+              AppLocalizations.of(context).aiSubYouDoNotHaveAnActive,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'برای استفاده از دستیار هوش مصنوعی، یکی از پلن‌های زیر را فعال کنید.',
+              AppLocalizations.of(context).aiSubActivateOneOfThePlansBelow,
               style: theme.textTheme.bodyMedium,
             ),
           ],
@@ -505,7 +502,7 @@ class _SubscriptionHero extends StatelessWidget {
     }
 
     final plan = subscription!.plan;
-    final planName = plan?.name ?? 'پلن فعال';
+    final planName = plan?.name ?? AppLocalizations.of(context).aiSubActivePlan;
     final planType = plan?.planType ?? AIPlanType.free;
 
     return Container(
@@ -536,7 +533,7 @@ class _SubscriptionHero extends StatelessWidget {
               Icon(Icons.verified, color: theme.colorScheme.onPrimary, size: 32),
               const SizedBox(width: 12),
               Text(
-                'اشتراک فعال',
+                AppLocalizations.of(context).aSupportBillingStatsAdminActiveSubscriptions,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimary,
                   fontWeight: FontWeight.bold,
@@ -550,7 +547,7 @@ class _SubscriptionHero extends StatelessWidget {
                 ),
                 onPressed: onCancel,
                 icon: const Icon(Icons.power_settings_new, size: 18),
-                label: const Text('غیرفعال‌سازی'),
+                label: Text(AppLocalizations.of(context).productVariantDeactivate),
               )
             ],
           ),
@@ -564,7 +561,7 @@ class _SubscriptionHero extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            _planBadge(planType),
+            _planBadge(context, planType),
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.8),
             ),
@@ -582,13 +579,13 @@ class _SubscriptionHero extends StatelessWidget {
                 );
               },
               icon: const Icon(Icons.settings_suggest_outlined, size: 18),
-              label: const Text('تنظیم ارائه‌دهنده اختصاصی'),
+              label: Text(AppLocalizations.of(context).aiSubConfigureCustomProvider),
             ),
           ],
           if (subscription!.periodEnd != null) ...[
             const SizedBox(height: 12),
             Text(
-              'تاریخ انقضا: ${HesabixDateUtils.formatForDisplay(subscription!.periodEnd!.toLocal(), isJalali)}',
+              AppLocalizations.of(context).aiSubExpiresP0('${HesabixDateUtils.formatForDisplay(subscription!.periodEnd!.toLocal(), isJalali)}'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
               ),
@@ -599,18 +596,18 @@ class _SubscriptionHero extends StatelessWidget {
     );
   }
 
-  String _planBadge(AIPlanType type) {
+  String _planBadge(BuildContext context, AIPlanType type) {
     switch (type) {
       case AIPlanType.free:
-        return 'پلن رایگان';
+        return AppLocalizations.of(context).aiSubFreePlan;
       case AIPlanType.subscription:
-        return 'پلن اشتراکی';
+        return AppLocalizations.of(context).aiSubSharedPlan;
       case AIPlanType.payAsGo:
-        return 'پرداخت به ازای استفاده';
+        return AppLocalizations.of(context).aAiPlansAdminPagePayAsYouGo;
       case AIPlanType.hybrid:
-        return 'پلن ترکیبی';
+        return AppLocalizations.of(context).aiSubHybridPlan;
       case AIPlanType.byok:
-        return 'ارائه‌دهنده اختصاصی';
+        return AppLocalizations.of(context).aAiPlansAdminPageBringYourOwnKey;
     }
   }
 }
@@ -657,7 +654,7 @@ class _UsageSummary extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'وضعیت استفاده',
+                  AppLocalizations.of(context).aiSubUsageStatus,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
@@ -666,10 +663,10 @@ class _UsageSummary extends StatelessWidget {
                     avatar: Icon(Icons.hourglass_bottom,
                         size: 16, color: theme.colorScheme.primary),
                     label: Text(
-                      'تا ${HesabixDateUtils.formatForDisplay(
+                      AppLocalizations.of(context).aiSubUntilP0('${HesabixDateUtils.formatForDisplay(
                         subscription!.periodEnd!.toLocal(),
                         isJalali,
-                      )}',
+                      )}'),
                     ),
                   )
               ],
@@ -679,7 +676,7 @@ class _UsageSummary extends StatelessWidget {
               children: [
                 Expanded(
                   child: _InfoCard(
-                    label: 'مصرف شده (سهمیه)',
+                    label: AppLocalizations.of(context).aiSubUsedQuota,
                     value: formatWithThousands(tokensUsed),
                     icon: Icons.data_usage,
                   ),
@@ -687,7 +684,7 @@ class _UsageSummary extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _InfoCard(
-                    label: !hasCap ? 'باقی‌مانده' : 'باقی‌مانده (سهمیه)',
+                    label: !hasCap ? AppLocalizations.of(context).distributionStopsRemaining : AppLocalizations.of(context).aiSubRemainingQuota,
                     value: !hasCap
                         ? '∞'
                         : formatWithThousands(remaining ?? 0),
@@ -697,9 +694,9 @@ class _UsageSummary extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _InfoCard(
-                    label: 'حداکثر توکن (دوره)',
+                    label: AppLocalizations.of(context).aiSubTokenCapPeriod,
                     value: !hasCap
-                        ? 'نامحدود'
+                        ? AppLocalizations.of(context).unlimited
                         : formatWithThousands(tokensLimit!),
                     icon: Icons.speed,
                   ),
@@ -709,7 +706,7 @@ class _UsageSummary extends StatelessWidget {
             if (hasAnyLog) ...[
               const SizedBox(height: 16),
               Text(
-                'ثبت در لاگ (دوره جاری)',
+                AppLocalizations.of(context).aiSubLoggedCurrentPeriod,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
@@ -723,12 +720,12 @@ class _UsageSummary extends StatelessWidget {
                   if (logTokens > 0)
                     Chip(
                       avatar: Icon(Icons.notes, size: 16, color: theme.colorScheme.secondary),
-                      label: Text('مجموع توکن ثبت‌شده: ${formatWithThousands(logTokens)}'),
+                      label: Text(AppLocalizations.of(context).aiSubTotalLoggedTokensP0('${formatWithThousands(logTokens)}')),
                     ),
                   if (logRequests > 0)
                     Chip(
                       avatar: Icon(Icons.request_quote, size: 16, color: theme.colorScheme.secondary),
-                      label: Text('تعداد درخواست: ${formatWithThousands(logRequests)}'),
+                      label: Text(AppLocalizations.of(context).aiSubRequestCountP0('${formatWithThousands(logRequests)}')),
                     ),
                 ],
               ),
@@ -742,7 +739,7 @@ class _UsageSummary extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '${(usageRatio * 100).toStringAsFixed(1)}% از سهمیه مصرف شده است',
+                AppLocalizations.of(context).aiSubP0OfTheQuotaHasBeen('${(usageRatio * 100).toStringAsFixed(1)}'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -765,9 +762,9 @@ class _BillingPeriodSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<String>(
-      segments: const [
-        ButtonSegment(value: 'monthly', label: Text('ماهانه')),
-        ButtonSegment(value: 'yearly', label: Text('سالانه')),
+      segments: [
+        ButtonSegment(value: 'monthly', label: Text(AppLocalizations.of(context).systemReportGranularityMonth)),
+        ButtonSegment(value: 'yearly', label: Text(AppLocalizations.of(context).pluginMarketplacePlanYearly)),
       ],
       selected: {value},
       onSelectionChanged: onChanged == null
@@ -799,7 +796,7 @@ class _PlanGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (plans.isEmpty) {
-      return const Text('پلنی برای نمایش وجود ندارد');
+      return Text(AppLocalizations.of(context).aiSubThereIsNoPlanToShow);
     }
 
     return LayoutBuilder(
@@ -864,7 +861,7 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final priceText = _planPriceText(plan, billingPeriod, currencyLabel);
+    final priceText = _planPriceText(context, plan, billingPeriod, currencyLabel);
     return Card(
       elevation: isCurrent ? 6 : 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -887,7 +884,7 @@ class _PlanCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _planTypeLabel(plan.planType),
+                        _planTypeLabel(context, plan.planType),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.primary,
                         ),
@@ -900,7 +897,7 @@ class _PlanCard extends StatelessWidget {
                     avatar: Icon(Icons.check, color: theme.colorScheme.onPrimary),
                     backgroundColor: theme.colorScheme.primary,
                     label: Text(
-                      'پلن فعال',
+                      AppLocalizations.of(context).aiSubActivePlan,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onPrimary,
                       ),
@@ -935,18 +932,18 @@ class _PlanCard extends StatelessWidget {
                 _FeatureChip(
                   icon: Icons.token,
                   label: plan.tokensLimit == null
-                      ? 'توکن نامحدود'
-                      : 'سقف توکن ${formatWithThousands(plan.tokensLimit)}',
+                      ? AppLocalizations.of(context).aiSubUnlimitedTokens
+                      : AppLocalizations.of(context).aiSubTokenCapP0('${formatWithThousands(plan.tokensLimit)}'),
                 ),
                 if (plan.monthlyTokensLimit != null)
                   _FeatureChip(
                     icon: Icons.calendar_month,
-                    label: 'سقف ماهانه ${formatWithThousands(plan.monthlyTokensLimit)}',
+                    label: AppLocalizations.of(context).aiSubMonthlyCapP0('${formatWithThousands(plan.monthlyTokensLimit)}'),
                   ),
                 if (plan.autoRenew)
-                  const _FeatureChip(
+                  _FeatureChip(
                     icon: Icons.autorenew,
-                    label: 'تمدید خودکار',
+                    label: AppLocalizations.of(context).aAiPlansAdminPageAutoRenew,
                   ),
               ],
             ),
@@ -957,7 +954,7 @@ class _PlanCard extends StatelessWidget {
                 if (isCurrent)
                   Expanded(
                     child: Text(
-                      'این پلن برای شما فعال است؛ برای تغییر، پلن دیگری را انتخاب کنید.',
+                      AppLocalizations.of(context).aiSubThisPlanIsActiveForYou,
                       textAlign: TextAlign.end,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -974,7 +971,7 @@ class _PlanCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.trending_up),
-                    label: const Text('ارتقا'),
+                    label: Text(AppLocalizations.of(context).aiSubUpgrade),
                   )
                 else
                   FilledButton.icon(
@@ -986,7 +983,7 @@ class _PlanCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.playlist_add_check),
-                    label: const Text('فعال‌سازی'),
+                    label: Text(AppLocalizations.of(context).activate),
                   ),
               ],
             ),
@@ -996,12 +993,12 @@ class _PlanCard extends StatelessWidget {
     );
   }
 
-  String? _planPriceText(AIPlan plan, String billingPeriod, String currencyLabel) {
+  String? _planPriceText(BuildContext context, AIPlan plan, String billingPeriod, String currencyLabel) {
     final currency = currencyLabel.trim().isEmpty ? '' : ' ${currencyLabel.trim()}';
     final pc = plan.pricingConfig;
     if (pc.isEmpty) return null;
     if (plan.planType == AIPlanType.free) {
-      return 'رایگان';
+      return AppLocalizations.of(context).free;
     }
     if (plan.planType == AIPlanType.subscription ||
         plan.planType == AIPlanType.hybrid ||
@@ -1015,11 +1012,11 @@ class _PlanCard extends StatelessWidget {
           if (n != null && n > 0) {
             parts.add(
               plan.planType == AIPlanType.byok
-                  ? '${formatWithThousands(n)}$currency کارمزد / ماه'
-                  : '${formatWithThousands(n)}$currency / ماه',
+                  ? AppLocalizations.of(context).aiSubP0P1FeeMonth('${formatWithThousands(n)}', '${currency}')
+                  : AppLocalizations.of(context).aiSubP0P1Month('${formatWithThousands(n)}', '${currency}'),
             );
           } else if (plan.planType == AIPlanType.byok) {
-            parts.add('بدون کارمزد پلتفرم — هزینه مدل با شما');
+            parts.add(AppLocalizations.of(context).aiSubNoPlatformFeeYouPayThe);
           }
         } else {
           final y = sub['yearly_price'];
@@ -1027,18 +1024,18 @@ class _PlanCard extends StatelessWidget {
           if (n != null && n > 0) {
             parts.add(
               plan.planType == AIPlanType.byok
-                  ? '${formatWithThousands(n)}$currency کارمزد / سال'
-                  : '${formatWithThousands(n)}$currency / سال',
+                  ? AppLocalizations.of(context).aiSubP0P1FeeYear('${formatWithThousands(n)}', '${currency}')
+                  : AppLocalizations.of(context).aiSubP0P1Year('${formatWithThousands(n)}', '${currency}'),
             );
           } else if (plan.planType == AIPlanType.byok) {
-            parts.add('بدون کارمزد پلتفرم — هزینه مدل با شما');
+            parts.add(AppLocalizations.of(context).aiSubNoPlatformFeeYouPayThe);
           }
         }
         if (parts.isNotEmpty) {
           return parts.join(' — ');
         }
       } else if (plan.planType == AIPlanType.byok) {
-        return 'بدون کارمزد پلتفرم — هزینه مدل با شما';
+        return AppLocalizations.of(context).aiSubNoPlatformFeeYouPayThe;
       }
     }
     if (plan.planType == AIPlanType.payAsGo || plan.planType == AIPlanType.hybrid) {
@@ -1051,13 +1048,13 @@ class _PlanCard extends StatelessWidget {
         if (inN != null || outN != null) {
           final chunks = <String>[];
           if (inN != null && inN > 0) {
-            chunks.add('ورودی: ${formatWithThousands(inN)}');
+            chunks.add(AppLocalizations.of(context).aiSubInputP0('${formatWithThousands(inN)}'));
           }
           if (outN != null && outN > 0) {
-            chunks.add('خروجی: ${formatWithThousands(outN)}');
+            chunks.add(AppLocalizations.of(context).aiSubOutputP0('${formatWithThousands(outN)}'));
           }
           if (chunks.isNotEmpty) {
-            return 'هر ۱۰۰۰ توکن — ${chunks.join('، ')}$currency';
+            return AppLocalizations.of(context).aiSubPer1000TokensP0P1('${chunks.join('، ')}', '${currency}');
           }
         }
       }
@@ -1065,18 +1062,18 @@ class _PlanCard extends StatelessWidget {
     return null;
   }
 
-  String _planTypeLabel(AIPlanType type) {
+  String _planTypeLabel(BuildContext context, AIPlanType type) {
     switch (type) {
       case AIPlanType.free:
-        return 'رایگان';
+        return AppLocalizations.of(context).free;
       case AIPlanType.subscription:
-        return 'اشتراکی';
+        return AppLocalizations.of(context).aiSubShared;
       case AIPlanType.payAsGo:
-        return 'پرداخت به ازای استفاده';
+        return AppLocalizations.of(context).aAiPlansAdminPagePayAsYouGo;
       case AIPlanType.hybrid:
-        return 'ترکیبی';
+        return AppLocalizations.of(context).policyTypeHybrid;
       case AIPlanType.byok:
-        return 'ارائه‌دهنده اختصاصی';
+        return AppLocalizations.of(context).aAiPlansAdminPageBringYourOwnKey;
     }
   }
 }

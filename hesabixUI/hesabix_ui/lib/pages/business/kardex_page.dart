@@ -457,7 +457,6 @@ class _KardexPageState extends State<KardexPage> {
   }
 
   DataTableConfig<Map<String, dynamic>> _buildTableConfig(AppLocalizations t) {
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
     Map<String, dynamic>? baseCurrency;
     for (final currency in _currencies) {
       if (currency['is_default'] == true) {
@@ -467,7 +466,7 @@ class _KardexPageState extends State<KardexPage> {
     }
     baseCurrency ??= _currencies.isNotEmpty ? _currencies.first : null;
     final baseCurrencyCode =
-        (baseCurrency?['code'] ?? (isFa ? 'ارز پایه' : 'base currency'))
+        (baseCurrency?['code'] ?? (t.kardexBaseCurrency))
             .toString();
     final displayCurrency = _selectedCurrencyId == null
         ? baseCurrency
@@ -1308,15 +1307,15 @@ class _KardexPageState extends State<KardexPage> {
               child: DropdownButtonFormField<int?>(
                 value: _selectedCurrencyId,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'ارز نمایش',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).krdxDisplayCurrency,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
                   const DropdownMenuItem<int?>(
                     value: null,
-                    child: Text('همهٔ تراکنش‌ها (ارز پایه)'),
+                    child: Text(AppLocalizations.of(context).krdxAllTransactionsBaseCurrency),
                   ),
                   ..._currencies.map(
                     (currency) => DropdownMenuItem<int?>(

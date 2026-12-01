@@ -266,7 +266,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
     if (accounts.isEmpty) {
       SnackBarHelper.showError(
         context,
-        message: 'حساب معینی برای انتخاب یافت نشد.',
+        message: AppLocalizations.of(context).glRepNoSubsidiaryAccountWasFound,
       );
       return;
     }
@@ -340,7 +340,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
 
       final data = response.data;
       if (data == null || data.isEmpty) {
-        throw Exception('پاسخ خالی از سرور');
+        throw Exception(AppLocalizations.of(context).glRepEmptyServerResponse);
       }
 
       final exportFormat = response.headers.value('x-export-format')?.toLowerCase() ?? 'xlsx';
@@ -383,7 +383,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
       }
     }
     def ??= _currencies.isNotEmpty ? _currencies.first : null;
-    if (def == null) return 'ریال';
+    if (def == null) return AppLocalizations.of(context).taxCurrencyRial;
     return currencyUnitLabelFromBusinessCurrencyMap(def);
   }
 
@@ -409,9 +409,9 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
     final formatted = DataTableUtils.formatNumber(b.abs());
     final type = (balanceType?.toString() ?? '').toLowerCase();
     if (type == 'debit') {
-      return '$formatted بدهکار';
+      return AppLocalizations.of(context).glRepP0Debit('${formatted}');
     } else if (type == 'credit') {
-      return '$formatted بستانکار';
+      return AppLocalizations.of(context).glRepP0Credit('${formatted}');
     }
     return formatted;
   }
@@ -428,7 +428,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final date = m['document_date'];
@@ -448,27 +448,27 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          AppLocalizations.of(context).documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          AppLocalizations.of(context).docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'description',
-          'شرح',
+          AppLocalizations.of(context).workflowFieldDocDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
         TextColumn(
           'counterpart_name',
-          'طرف حساب',
+          AppLocalizations.of(context).fixedAssetsCounterparty,
           formatter: (item) => (item as Map<String, dynamic>)['counterpart_name']?.toString() ?? '',
         ),
         NumberColumn(
           'debit',
-          'بدهکار',
+          AppLocalizations.of(context).debit,
           formatter: (item) => _formatLedgerAmount(
             item as Map<String, dynamic>,
             'debit',
@@ -477,7 +477,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         ),
         NumberColumn(
           'credit',
-          'بستانکار',
+          AppLocalizations.of(context).credit,
           formatter: (item) => _formatLedgerAmount(
             item as Map<String, dynamic>,
             'credit',
@@ -486,7 +486,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         ),
         TextColumn(
           'balance',
-          'مانده',
+          AppLocalizations.of(context).installmentsTableRemaining,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final balance = m['balance'];
@@ -506,8 +506,8 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
       pdfEndpoint: '/api/v1/businesses/${widget.businessId}/reports/general-ledger/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'debit': 'جمع بدهکار',
-        'credit': 'جمع بستانکار',
+        'debit': AppLocalizations.of(context).totalsDebit,
+        'credit': AppLocalizations.of(context).totalsCredit,
       },
       defaultSortBy: 'document_date',
       defaultSortDesc: false,
@@ -525,17 +525,17 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         : const Icon(Icons.upload_file_outlined);
     if (compact) {
       return IconButton(
-        tooltip: 'خروجی دفتر کل الکترونیکی مطابق قالب سازمان امور مالیاتی (تمام حساب‌ها)',
+        tooltip: AppLocalizations.of(context).glRepElectronicLedgerExportInTheTax,
         onPressed: _isExportingElectronic ? null : _exportElectronicBooks,
         icon: icon,
       );
     }
     return Tooltip(
-      message: 'خروجی دفتر کل الکترونیکی مطابق قالب سازمان امور مالیاتی (تمام حساب‌ها)',
+      message: AppLocalizations.of(context).glRepElectronicLedgerExportInTheTax,
       child: FilledButton.tonalIcon(
         onPressed: _isExportingElectronic ? null : _exportElectronicBooks,
         icon: icon,
-        label: const Text('دفتر کل الکترونیکی'),
+        label: Text(AppLocalizations.of(context).glRepElectronicLedger),
       ),
     );
   }
@@ -550,7 +550,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.select_all, size: 18),
-      label: const Text('انتخاب همه معین‌ها'),
+      label: Text(AppLocalizations.of(context).glRepSelectAllSubsidiaryAccounts),
     );
   }
 
@@ -564,8 +564,8 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
           avatar: const Icon(Icons.account_tree_outlined, size: 16),
           label: Text(
             _allMoeinsSelected
-                ? 'همه معین‌ها (${_selectedAccounts.length} حساب)'
-                : '${_selectedAccounts.length} حساب انتخاب‌شده',
+                ? AppLocalizations.of(context).glRepAllSubsidiaryAccountsP0Accounts('${_selectedAccounts.length}')
+                : AppLocalizations.of(context).glRepP0AccountsSelected('${_selectedAccounts.length}'),
             style: const TextStyle(fontSize: 12),
           ),
           onDeleted: _clearSelectedAccounts,
@@ -614,7 +614,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
               DropdownButtonFormField<int>(
                 value: _selectedFiscalYearId,
                 decoration: InputDecoration(
-                  hintText: 'سال مالی',
+                  hintText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                   border: const OutlineInputBorder(),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   isDense: true,
@@ -647,7 +647,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   setState(() => _fromDate = date);
                   _refreshData();
                 },
-                hintText: 'از تاریخ',
+                hintText: AppLocalizations.of(context).dateFrom,
               ),
             ),
             cell(
@@ -658,7 +658,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   setState(() => _toDate = date);
                   _refreshData();
                 },
-                hintText: 'تا تاریخ',
+                hintText: AppLocalizations.of(context).dateTo,
               ),
             ),
             cell(
@@ -666,7 +666,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   ? DropdownButtonFormField<int?>(
                 value: _selectedCurrencyId,
                 decoration: InputDecoration(
-                  hintText: 'ارز',
+                  hintText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
                   border: const OutlineInputBorder(),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   isDense: true,
@@ -674,7 +674,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                 ),
                 isExpanded: true,
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('همه ارزها (معادل پایه)')),
+                  const DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent)),
                   ..._currencies.map<DropdownMenuItem<int?>>((c) {
                     final id = c['id'] as int?;
                     final code = (c['code'] ?? '').toString();
@@ -721,12 +721,12 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   _refreshData();
                 },
                 allowNull: true,
-                labelText: 'پروژه (همه)',
+                labelText: AppLocalizations.of(context).glRepProjectAll,
               ),
             ),
             cell(
               CheckboxListTile(
-                title: const Text('شامل اسناد پیش‌نویس', style: TextStyle(fontSize: 13)),
+                title: Text(AppLocalizations.of(context).glRepIncludeDraftDocuments, style: TextStyle(fontSize: 13)),
                 value: _includeProforma,
                 onChanged: (value) {
                   setState(() => _includeProforma = value ?? false);
@@ -750,7 +750,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
               TextButton.icon(
                 onPressed: _clearSelectedAccounts,
                 icon: const Icon(Icons.clear_all, size: 18),
-                label: const Text('پاک کردن انتخاب'),
+                label: Text(AppLocalizations.of(context).glRepClearSelection),
               ),
           ],
         ),
@@ -763,8 +763,8 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                 businessId: widget.businessId,
                 selectedAccount: _accountToAdd,
                 onChanged: _addAccount,
-                label: 'افزودن حساب',
-                hintText: 'انتخاب حساب',
+                label: AppLocalizations.of(context).addAccount,
+                hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
               ),
             ),
             if (!isMobile) const SizedBox(width: 12),
@@ -776,7 +776,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   children: _selectedAccounts.isEmpty
                       ? [
                           Text(
-                            'هیچ حسابی انتخاب نشده',
+                            AppLocalizations.of(context).glRepNoAccountSelected,
                             style: TextStyle(color: cs.error, fontSize: 12),
                           ),
                         ]
@@ -799,10 +799,10 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
 
   Widget _buildSummaryCards(BuildContext context, ColorScheme cs, bool isMobile) {
     final cards = [
-      ('مانده ابتدای دوره', _formatBalance(_summary!['opening_balance'], _summary!['opening_balance_type'])),
-      ('جمع بدهکار', _formatNumber(_summary!['total_debit'])),
-      ('جمع بستانکار', _formatNumber(_summary!['total_credit'])),
-      ('مانده انتهای دوره', _formatBalance(_summary!['closing_balance'], _summary!['closing_balance_type'])),
+      (AppLocalizations.of(context).glRepOpeningBalance, _formatBalance(_summary!['opening_balance'], _summary!['opening_balance_type'])),
+      (AppLocalizations.of(context).totalsDebit, _formatNumber(_summary!['total_debit'])),
+      (AppLocalizations.of(context).totalsCredit, _formatNumber(_summary!['total_credit'])),
+      (AppLocalizations.of(context).glRepClosingBalance, _formatBalance(_summary!['closing_balance'], _summary!['closing_balance_type'])),
     ];
     if (isMobile) {
       return Column(
@@ -888,7 +888,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                         Icon(Icons.filter_list, size: 20, color: cs.primary),
                         const SizedBox(width: 8),
                         Text(
-                          'فیلترها',
+                          AppLocalizations.of(context).filters,
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -896,7 +896,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                         const SizedBox(width: 8),
                         if (_selectedAccounts.isNotEmpty)
                           Text(
-                            '(${_selectedAccounts.length} حساب)',
+                            AppLocalizations.of(context).glRepP0Accounts('${_selectedAccounts.length}'),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: cs.onSurface.withOpacity(0.7),
                             ),
@@ -905,7 +905,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                     ),
                     subtitle: _selectedAccounts.isEmpty
                         ? Text(
-                            'حداقل یک حساب انتخاب کنید',
+                            AppLocalizations.of(context).glRepSelectAtLeastOneAccount,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: cs.error.withOpacity(0.9),
                             ),
@@ -933,7 +933,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                               Icon(Icons.account_tree_outlined, size: 48, color: cs.onSurface.withOpacity(0.5)),
                               const SizedBox(height: 12),
                               Text(
-                                'لطفاً حداقل یک حساب انتخاب کنید',
+                                AppLocalizations.of(context).glRepPleaseSelectAtLeastOneAccount,
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: cs.onSurface.withOpacity(0.7),
@@ -957,7 +957,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                                             child: CircularProgressIndicator(strokeWidth: 2),
                                           )
                                         : const Icon(Icons.select_all),
-                                    label: const Text('انتخاب همه معین‌ها'),
+                                    label: Text(AppLocalizations.of(context).glRepSelectAllSubsidiaryAccounts),
                                   ),
                                   _buildElectronicExportButton(),
                                 ],

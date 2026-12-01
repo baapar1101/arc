@@ -243,7 +243,7 @@ def get_business_public_info_endpoint(
     business = db.query(Business).filter(Business.id == business_id).first()
     
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب و کار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     
     # تلاش برای دریافت logo_url از file_storage
     logo_url = None
@@ -288,7 +288,7 @@ def check_warranty_endpoint(
     
     if not warranty_code:
         from app.core.responses import ApiError
-        raise ApiError("WARRANTY_NOT_FOUND", "گارانتی در این کسب و کار یافت نشد", http_status=404)
+        raise ApiError("WARRANTY_NOT_FOUND", "WARRANTY_NOT_FOUND", http_status=404)
     
     from adapters.db.models.product import Product
     from adapters.db.models.business import Business
@@ -369,7 +369,7 @@ def delete_codes_bulk_endpoint(
     
     if not isinstance(code_ids, list):
         from app.core.responses import ApiError
-        raise ApiError("INVALID_INPUT", "code_ids باید یک آرایه باشد", http_status=400)
+        raise ApiError("INVALID_INPUT", "INVALID_INPUT", http_status=400)
     
     result = delete_warranty_codes_bulk(db, business_id, code_ids, force)
     return success_response(result, request)

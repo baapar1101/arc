@@ -174,7 +174,7 @@ class AIChatCreditHint extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('ارتقا'),
+                  child: Text(AppLocalizations.of(context).aiSubUpgrade),
                 ),
             ],
           ),

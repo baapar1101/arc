@@ -160,9 +160,9 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
 
       if (mounted) {
         if (result['success'] == true) {
-          SnackBarHelper.show(context, message: 'استعلام با موفقیت انجام شد');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).zohInqInquirySucceeded);
         } else {
-          SnackBarHelper.showError(context, message: 'استعلام ناموفق بود');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).zohInqInquiryFailed);
         }
       }
     } catch (e) {
@@ -170,7 +170,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در اجرای استعلام: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).zohInqInquiryErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -238,7 +238,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
               ),
               if (!isActive)
                 Chip(
-                  label: const Text('غیرفعال'),
+                  label: Text(AppLocalizations.of(context).authChannelUnavailable),
                   backgroundColor: theme.colorScheme.errorContainer,
                   labelStyle: TextStyle(color: theme.colorScheme.onErrorContainer),
                 )
@@ -294,13 +294,13 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('استعلامات'),
+        title: Text(AppLocalizations.of(context).inquiries),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _load,
-            tooltip: 'بارگذاری مجدد',
+            tooltip: AppLocalizations.of(context).reload,
           ),
         ],
       ),
@@ -318,7 +318,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('تلاش مجدد'),
+                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -342,7 +342,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'موجودی کیف پول: ',
+                            AppLocalizations.of(context).zohInqWalletBalance,
                             style: theme.textTheme.titleMedium,
                           ),
                           Text(
@@ -370,7 +370,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'موجودی کم',
+                                    AppLocalizations.of(context).zohInqLowBalance,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onErrorContainer,
                                     ),
@@ -387,17 +387,17 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: DropdownButtonFormField<String>(
                         value: _selectedCategory,
-                        decoration: const InputDecoration(
-                          labelText: 'دسته‌بندی',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).category,
                           border: OutlineInputBorder(),
                           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
                         items: [
-                          const DropdownMenuItem<String>(value: null, child: Text('همه')),
-                          const DropdownMenuItem<String>(value: 'بانکی', child: Text('بانکی')),
-                          const DropdownMenuItem<String>(value: 'احراز هویت', child: Text('احراز هویت')),
-                          const DropdownMenuItem<String>(value: 'خدماتی', child: Text('خدماتی')),
-                          const DropdownMenuItem<String>(value: 'شرکت', child: Text('شرکت')),
+                          const DropdownMenuItem<String>(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                          const DropdownMenuItem<String>(value: AppLocalizations.of(context).aZohalServicesAdminPageBanking, child: Text(AppLocalizations.of(context).aZohalServicesAdminPageBanking)),
+                          const DropdownMenuItem<String>(value: AppLocalizations.of(context).aZohalServicesAdminPageIdentity, child: Text(AppLocalizations.of(context).aZohalServicesAdminPageIdentity)),
+                          const DropdownMenuItem<String>(value: AppLocalizations.of(context).service, child: Text(AppLocalizations.of(context).service)),
+                          const DropdownMenuItem<String>(value: AppLocalizations.of(context).company, child: Text(AppLocalizations.of(context).company)),
                         ],
                         onChanged: (v) {
                           setState(() => _selectedCategory = v);

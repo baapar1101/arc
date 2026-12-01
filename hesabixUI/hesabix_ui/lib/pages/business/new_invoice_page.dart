@@ -128,7 +128,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
   List<Map<String, dynamic>>? _businessCurrenciesCache;
   int _invoiceCurrencyDecimalPlaces = 2;
   bool _invoiceCurrencyRoundMonetary = true;
-  String _invoiceCurrencyUnitLabel = 'ریال';
+  String _invoiceCurrencyUnitLabel = '';
   int? _selectedProjectId;
   List<int> _selectedTagIds = [];
   String? _invoiceTitle;
@@ -311,7 +311,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
           defId,
           _businessCurrenciesCache,
         ) ??
-        'پایه';
+        AppLocalizations.of(context).invLeftBase;
   }
 
   int get _baseCurrencyDecimalPlaces {
@@ -446,7 +446,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       if (!order.isInProgress) {
         SnackBarHelper.showError(
           context,
-          message: 'فقط سفارش در حال اجرا قابل اتصال به فاکتور تولید است',
+          message: AppLocalizations.of(context).invLeftOnlyAnInProgressOrderCan,
         );
         return;
       }
@@ -500,7 +500,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       if (!order.isInProgress) {
         SnackBarHelper.showError(
           context,
-          message: 'فقط سفارش در حال اجرا قابل اتصال به فاکتور تولید است',
+          message: AppLocalizations.of(context).invLeftOnlyAnInProgressOrderCan,
         );
         return;
       }
@@ -1169,7 +1169,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     } catch (e) {
       if (mounted) {
         _showError(
-          'خطا در دریافت تنظیمات چاپ: ${ErrorExtractor.forContext(e, context)}',
+          AppLocalizations.of(context).invLeftErrorLoadingPrintSettingsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -1838,7 +1838,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('مشتری: ${_selectedCustomer!.name}'),
+                          Text(AppLocalizations.of(context).rpCustomerP0('${_selectedCustomer!.name}')),
                           if (_customerCreditInfo != null) ...[
                             const SizedBox(height: 4),
                             Builder(
@@ -1856,10 +1856,10 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                 final creditEnabled =
                                     _customerCreditInfo!['credit_check_enabled'];
                                 final enabledText = (creditEnabled == null)
-                                    ? 'پیروی از تنظیمات سیستم'
+                                    ? AppLocalizations.of(context).invLeftFollowSystemSettings
                                     : (creditEnabled == true
-                                          ? 'کنترل اعتبار فعال'
-                                          : 'کنترل اعتبار غیرفعال');
+                                          ? AppLocalizations.of(context).invLeftCreditControlOn
+                                          : AppLocalizations.of(context).invLeftCreditControlOff);
                                 final limitExceeded =
                                     _isCreditLimitExceededApprox;
                                 return Column(
@@ -1867,11 +1867,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                   children: [
                                     if (effectiveLimit != null)
                                       Text(
-                                        'سقف اعتبار مؤثر: ${effectiveLimit.toStringAsFixed(0)}',
+                                        AppLocalizations.of(context).invLeftEffectiveCreditLimitP0('${effectiveLimit.toStringAsFixed(0)}'),
                                       ),
                                     if (remaining != null)
                                       Text(
-                                        'اعتبار باقیمانده تقریبی: ${remaining.toStringAsFixed(0)}',
+                                        AppLocalizations.of(context).invLeftApproximateRemainingCreditP0('${remaining.toStringAsFixed(0)}'),
                                       ),
                                     Text(
                                       enabledText,
@@ -1883,7 +1883,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
-                                          'ثبت این فاکتور احتمالاً از سقف اعتبار عبور می‌کند و توسط سیستم رد می‌شود مگر این‌که گزینه نادیده گرفتن اعتبار را فعال کنید.',
+                                          AppLocalizations.of(context).invLeftSavingThisInvoiceWillLikelyExceed,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -1899,7 +1899,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
-                                          'هشدار: این فاکتور با وجود عبور از سقف اعتبار، به دلیل فعال بودن نادیده گرفتن اعتبار ثبت خواهد شد.',
+                                          AppLocalizations.of(context).invLeftWarningThisInvoiceWillBeSaved,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -1920,7 +1920,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       ),
                     ),
                     if (_customerBalance != null)
-                      Text('تراز: ${_customerBalance!.toStringAsFixed(0)}'),
+                      Text(AppLocalizations.of(context).invLeftBalanceP0('${_customerBalance!.toStringAsFixed(0)}')),
                     const SizedBox(width: 8),
                     if (_customerStatus != null)
                       Chip(label: Text(_customerStatus!)),
@@ -1935,7 +1935,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
               ElevatedButton.icon(
                 onPressed: autoDistribute,
                 icon: const Icon(Icons.auto_fix_high),
-                label: const Text('تولید خودکار اقساط'),
+                label: Text(AppLocalizations.of(context).invLeftAutoGenerateInstallments),
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
@@ -1972,7 +1972,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   });
                 },
                 icon: const Icon(Icons.add),
-                label: const Text('افزودن قسط'),
+                label: Text(AppLocalizations.of(context).invLeftAddInstallment),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
@@ -2022,11 +2022,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   setState(() {});
                   SnackBarHelper.show(
                     context,
-                    message: 'اختلاف اصل اقساط تراز شد',
+                    message: AppLocalizations.of(context).invLeftInstallmentPrincipalDifferenceBalanced,
                   );
                 },
                 icon: const Icon(Icons.tune),
-                label: const Text('تراز اختلاف اصل'),
+                label: Text(AppLocalizations.of(context).invLeftBalancePrincipalDifference),
               ),
             ],
           ),
@@ -2037,15 +2037,15 @@ class _NewInvoicePageState extends State<NewInvoicePage>
               child: Column(
                 children: [
                   Row(
-                    children: const [
+                    children: [
                       SizedBox(
                         width: 50,
-                        child: Text('ردیف', textAlign: TextAlign.center),
+                        child: Text(AppLocalizations.of(context).rowNumber, textAlign: TextAlign.center),
                       ),
-                      Expanded(child: Text('تاریخ سررسید')),
-                      Expanded(child: Text('اصل')),
-                      Expanded(child: Text('سود')),
-                      Expanded(child: Text('جمع')),
+                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableDueDate)),
+                      Expanded(child: Text(AppLocalizations.of(context).installmentsTablePrincipal)),
+                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableInterest)),
+                      Expanded(child: Text(AppLocalizations.of(context).woocommerceStatsTotalLabel)),
                       SizedBox(width: 40),
                     ],
                   ),
@@ -2079,7 +2079,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                             child: DateInputField(
                               value: due,
                               calendarController: widget.calendarController,
-                              labelText: 'تاریخ',
+                              labelText: AppLocalizations.of(context).dateLabel,
                               isDense: true,
                               onChanged: (d) {
                                 setState(
@@ -2274,7 +2274,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                               });
                             },
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: 'حذف',
+                            tooltip: AppLocalizations.of(context).reportTemplateDelete,
                           ),
                         ],
                       ),
@@ -2302,22 +2302,22 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                           children: [
                             Chip(
                               label: Text(
-                                'جمع اصل: ${formatWithThousands(sumPrincipal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                                AppLocalizations.of(context).invLeftPrincipalTotalP0('${formatWithThousands(sumPrincipal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                             ),
                             Chip(
                               label: Text(
-                                'جمع سود: ${formatWithThousands(sumInterest, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                                AppLocalizations.of(context).invLeftInterestTotalP0('${formatWithThousands(sumInterest, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                             ),
                             Chip(
                               label: Text(
-                                'جمع اقساط: ${formatWithThousands(sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                                AppLocalizations.of(context).invLeftInstallmentsTotalP0('${formatWithThousands(sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                             ),
                             Chip(
                               label: Text(
-                                'اختلاف اصل: ${formatWithThousands(diff, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                                AppLocalizations.of(context).invLeftPrincipalDifferenceP0('${formatWithThousands(diff, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                               backgroundColor: diffColor.withValues(
                                 alpha: 0.12,
@@ -2356,7 +2356,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     }
     _invoiceCurrencyDecimalPlaces = dp;
     _invoiceCurrencyRoundMonetary = rm;
-    _invoiceCurrencyUnitLabel = unitLabel ?? 'ریال';
+    _invoiceCurrencyUnitLabel = unitLabel ?? AppLocalizations.of(context).taxCurrencyRial;
   }
 
   Future<void> _loadBusinessCurrenciesAndMeta() async {
@@ -2700,11 +2700,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                 text: t.transactionsTab,
               ),
             if (_adjustmentsTabVisibleForType(_selectedInvoiceType))
-              const Tab(icon: Icon(Icons.tune), text: 'اضافات و کسورات'),
+              Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).invLeftAdditionsAndDeductions),
             if (_useInstallments &&
                 (_selectedInvoiceType == InvoiceType.sales ||
                     _selectedInvoiceType == InvoiceType.salesReturn))
-              const Tab(icon: Icon(Icons.payments_outlined), text: 'اقساط'),
+              Tab(icon: Icon(Icons.payments_outlined), text: AppLocalizations.of(context).loanFacilityScheduleSection),
             Tab(icon: const Icon(Icons.settings_outlined), text: t.settingsTab),
           ],
         ),
@@ -2955,8 +2955,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         if (!bomProductInOutputs) {
           // این یک هشدار است، نه خطا - در لاگ ثبت می‌شود
           debugPrint(
-            'هشدار: کالای فرمول تولید ${bom.name} (product_id: ${bom.productId}) '
-            'در خروجی‌های فرمول تعریف نشده است.',
+            '${AppLocalizations.of(context).invLeftWarningBomProductP0ProductId('${bom.name}', '${bom.productId}')}${AppLocalizations.of(context).invLeftIsNotDefinedInTheBom}',
           );
         }
 
@@ -2967,20 +2966,18 @@ class _NewInvoicePageState extends State<NewInvoicePage>
             final productName =
                 output.outputProductName ??
                 output.outputProductCode ??
-                'کالا #${output.outputProductId}';
+                AppLocalizations.of(context).invLeftProductP0('${output.outputProductId}');
             missingOutputs.add(productName);
           }
         }
 
         if (missingOutputs.isNotEmpty) {
           final missingNames = missingOutputs.join('، ');
-          return 'خروجی‌های فرمول تولید "${bom.name}" (نسخه: ${bom.version}) '
-              'که در فاکتور وجود ندارند: $missingNames. '
-              'لطفاً همه خروجی‌های فرمول تولید را در فاکتور شامل کنید.';
+          return '${AppLocalizations.of(context).invLeftBomOutputsOfP0VersionP1('${bom.name}', '${bom.version}')}${AppLocalizations.of(context).invLeftMissingFromTheInvoiceP0('${missingNames}')}${AppLocalizations.of(context).invLeftPleaseIncludeAllBomOutputsOn}';
         }
       } catch (e) {
         // در صورت خطا در دریافت فرمول، ادامه می‌دهیم (اعتبارسنجی در بک‌اند انجام می‌شود)
-        debugPrint('خطا در دریافت فرمول تولید $bomId: $e');
+        debugPrint(AppLocalizations.of(context).invLeftErrorLoadingBomP0P1('${bomId}', '${e}'));
       }
     }
 
@@ -3035,7 +3032,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
         if (_printAfterSave) {
           if (invoiceId == null) {
-            _showError('شناسه فاکتور برای چاپ در دسترس نیست');
+            _showError(AppLocalizations.of(context).invLeftInvoiceIdIsNotAvailableFor);
           } else {
             await _printInvoiceAfterSave(
               service: service,
@@ -3101,7 +3098,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       BytesExportService.showFeedback(context, result);
     } catch (e) {
       if (!mounted) return;
-      _showError('خطا در چاپ فاکتور: ${ErrorExtractor.forContext(e, context)}');
+      _showError(AppLocalizations.of(context).qsErrorPrintingInvoiceP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -3229,26 +3226,21 @@ class _NewInvoicePageState extends State<NewInvoicePage>
           color: theme.colorScheme.error,
           size: 48,
         ),
-        title: const Text('هشدار: مبلغ فاکتور صفر است'),
-        content: const Text(
-          'مبلغ کل فاکتور شما صفر است. این می‌تواند به دلایل زیر باشد:\n\n'
-          '• کالای رایگان یا نمونه\n'
-          '• تخفیف ۱۰۰٪\n'
-          '• کالای تبلیغاتی\n\n'
-          'آیا مطمئن هستید که می‌خواهید این فاکتور را ثبت کنید؟\n\n'
-          'توجه: فاکتور با مبلغ صفر در گزارش‌های مالی نمایش داده می‌شود و ممکن است ثبت‌های حسابداری با مبلغ صفر ایجاد شود.',
+        title: Text(AppLocalizations.of(context).invLeftWarningInvoiceAmountIsZero),
+        content: Text(
+          '${AppLocalizations.of(context).invLeftTheInvoiceTotalIsZeroThis}${AppLocalizations.of(context).invLeftFreeOrSampleItem}${AppLocalizations.of(context).invLeft100Discount}${AppLocalizations.of(context).invLeftPromotionalItem}${AppLocalizations.of(context).invLeftAreYouSureYouWantTo}${AppLocalizations.of(context).invLeftNoteAZeroAmountInvoiceAppears}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
             ),
-            child: const Text('بله، ثبت کن'),
+            child: Text(AppLocalizations.of(context).invLeftYesSave),
           ),
         ],
       ),
@@ -3259,42 +3251,42 @@ class _NewInvoicePageState extends State<NewInvoicePage>
   dynamic _validateAndBuildPayload(AppLocalizations t) {
     // اعتبارسنجی‌های پایه
     if (_selectedInvoiceType == null) {
-      return 'نوع فاکتور الزامی است';
+      return AppLocalizations.of(context).invLeftInvoiceTypeIsRequired;
     }
     if (_invoiceDate == null) {
-      return 'تاریخ فاکتور الزامی است';
+      return AppLocalizations.of(context).invLeftInvoiceDateIsRequired;
     }
     if (_selectedCurrencyId == null) {
-      return 'ارز فاکتور الزامی است';
+      return AppLocalizations.of(context).invLeftInvoiceCurrencyIsRequired;
     }
     String? manualInvoiceCode;
     if (!_autoGenerateInvoiceNumber) {
       final raw = _invoiceNumber?.trim();
       if (raw == null || raw.isEmpty) {
-        return 'شماره فاکتور الزامی است';
+        return AppLocalizations.of(context).invLeftInvoiceNumberIsRequired;
       }
       if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(raw)) {
-        return 'شماره فاکتور فقط می‌تواند شامل حروف انگلیسی، اعداد، خط تیره و زیرخط باشد';
+        return AppLocalizations.of(context).invLeftInvoiceNumberMayOnlyContainEnglish;
       }
       manualInvoiceCode = raw;
     } else {
       if (_loadingReservedCode) {
-        return 'شماره فاکتور در حال آماده‌سازی است';
+        return AppLocalizations.of(context).invLeftInvoiceNumberIsBeingPrepared;
       }
       final reservationId = _codeReservationId?.trim();
       if (reservationId == null || reservationId.isEmpty) {
-        return _reserveCodeError ?? 'شماره فاکتور هنوز آماده نیست';
+        return _reserveCodeError ?? AppLocalizations.of(context).invLeftInvoiceNumberIsNotReadyYet;
       }
     }
     if (_lineItems.isEmpty) {
-      return 'حداقل یک ردیف کالا/خدمت وارد کنید';
+      return AppLocalizations.of(context).invLeftEnterAtLeastOneProductService;
     }
 
     // اعتبارسنجی ویژه برای فاکتور تولید
     if (_selectedInvoiceType == InvoiceType.production) {
       // بررسی اینکه حداقل یک فرمول منفجر شده باشد
       if (_bomIds.isEmpty) {
-        return 'برای فاکتور تولید، باید حداقل یک فرمول تولید را منفجر کنید';
+        return AppLocalizations.of(context).invLeftForAProductionInvoiceYouMust;
       }
 
       // بررسی وجود movement در تمام ردیف‌ها
@@ -3305,7 +3297,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         final movement = r.extraInfo?['movement']?.toString();
 
         if (movement == null || (movement != 'in' && movement != 'out')) {
-          return 'ردیف ${i + 1} باید movement مشخص داشته باشد (in یا out)';
+          return AppLocalizations.of(context).invLeftRowP0MustHaveAMovement('${i + 1}');
         }
 
         if (movement == 'out') {
@@ -3317,12 +3309,12 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
       // بررسی وجود حداقل یک ردیف با movement: "out" (مواد اولیه)
       if (hasOutCount == 0) {
-        return 'فاکتور تولید باید حداقل یک ردیف با movement: "out" داشته باشد (مواد اولیه)';
+        return AppLocalizations.of(context).invLeftAProductionInvoiceMustHaveAt;
       }
 
       // بررسی وجود حداقل یک ردیف با movement: "in" (محصول نهایی)
       if (hasInCount == 0) {
-        return 'فاکتور تولید باید حداقل یک ردیف با movement: "in" داشته باشد (محصول نهایی)';
+        return AppLocalizations.of(context).invLeftAProductionInvoiceMustHaveAt2;
       }
     }
 
@@ -3330,20 +3322,20 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     for (int i = 0; i < _lineItems.length; i++) {
       final r = _lineItems[i];
       if (r.productId == null) {
-        return 'محصول ردیف ${i + 1} انتخاب نشده است';
+        return AppLocalizations.of(context).invLeftProductOnRowP0IsNot('${i + 1}');
       }
       if ((r.quantity) <= 0) {
-        return 'تعداد ردیف ${i + 1} باید بزرگ‌تر از صفر باشد';
+        return AppLocalizations.of(context).invLeftQuantityOnRowP0MustBe('${i + 1}');
       }
       if (r.unitPrice < 0) {
-        return 'قیمت واحد ردیف ${i + 1} نمی‌تواند منفی باشد';
+        return AppLocalizations.of(context).invLeftUnitPriceOnRowP0Cannot('${i + 1}');
       }
       if (r.discountType == 'percent' &&
           (r.discountValue < 0 || r.discountValue > 100)) {
-        return 'درصد تخفیف ردیف ${i + 1} باید بین 0 تا 100 باشد';
+        return AppLocalizations.of(context).invLeftDiscountPercentOnRowP0Must('${i + 1}');
       }
       if (r.taxRate < 0 || r.taxRate > 100) {
-        return 'درصد مالیات ردیف ${i + 1} باید بین 0 تا 100 باشد';
+        return AppLocalizations.of(context).invLeftTaxPercentOnRowP0Must('${i + 1}');
       }
       // الزام انبار در حالت ثبت اسناد انبار و کالاهای تحت کنترل موجودی.
       // سطر سرمایه‌ای اموال حواله/کاردکس ندارد؛ فیلد انبار هم مخفی می‌شود.
@@ -3361,7 +3353,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
             (_selectedInvoiceType == InvoiceType.production &&
                 (r.extraInfo?['movement']?.toString() == 'in'));
         if ((isOut || isIn) && r.warehouseId == null) {
-          return 'انبار ردیف ${i + 1} الزامی است';
+          return AppLocalizations.of(context).invLeftWarehouseOnRowP0IsRequired('${i + 1}');
         }
       }
     }
@@ -3399,20 +3391,20 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     if (adjValidationMsg != null) return adjValidationMsg;
 
     if (isSalesOrReturn && _selectedCustomer == null) {
-      return 'انتخاب طرف حساب الزامی است';
+      return AppLocalizations.of(context).invLeftACounterpartyIsRequired;
     }
 
     if (isPurchaseOrReturn && _selectedSupplier == null) {
-      return 'انتخاب تامین‌کننده الزامی است';
+      return AppLocalizations.of(context).invLeftASupplierIsRequired;
     }
 
     if (isSalesOrReturn && _selectedSeller != null && _commissionType != null) {
       if (_commissionType == CommissionType.percentage) {
         final p = _commissionPercentage ?? 0;
-        if (p < 0 || p > 100) return 'درصد کارمزد باید بین 0 تا 100 باشد';
+        if (p < 0 || p > 100) return AppLocalizations.of(context).invLeftFeePercentMustBeBetween0;
       } else if (_commissionType == CommissionType.amount) {
         final a = _commissionAmount ?? 0;
-        if (a < 0) return 'مبلغ کارمزد نمی‌تواند منفی باشد';
+        if (a < 0) return AppLocalizations.of(context).invLeftFeeAmountCannotBeNegative;
       }
     }
 
@@ -3514,7 +3506,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         }
         // تلورانس 1 ریال
         if ((sumPrincipal - principalTarget).abs() > 1) {
-          return 'جمع اصل اقساط (${sumPrincipal.toStringAsFixed(0)}) با مبلغ قابل دریافت (${principalTarget.toStringAsFixed(0)}) برابر نیست';
+          return AppLocalizations.of(context).invLeftInstallmentPrincipalP0DoesNotMatch('${sumPrincipal.toStringAsFixed(0)}', '${principalTarget.toStringAsFixed(0)}');
         }
       }
       final due0 = (_firstInstallmentDueDate ?? _invoiceDate ?? DateTime.now())
@@ -3732,7 +3724,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     // اگر نوع جدید null باشد، کاری نکن
     if (newType == null) return;
     if (!_canAccessInvoiceType(newType, action: 'add')) {
-      _showError('دسترسی به این نوع فاکتور برای شما فعال نیست');
+      _showError(AppLocalizations.of(context).invLeftYouDoNotHaveAccessTo);
       return;
     }
 
@@ -3857,7 +3849,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       SnackBarHelper.showInfo(
         context,
         message:
-            'ردیف‌های مربوط به فرمول تولید حذف شدند زیرا نوع فاکتور تغییر کرد.',
+            AppLocalizations.of(context).invLeftBomRelatedRowsWereRemovedBecause,
       );
     }
 
@@ -3901,7 +3893,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   child: OutlinedButton.icon(
                     onPressed: _addProductBundleRows,
                     icon: const Icon(Icons.inventory_2_outlined),
-                    label: const Text('وارد کردن باندل'),
+                    label: Text(AppLocalizations.of(context).invLeftImportBundle),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -3916,13 +3908,13 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'اتصال به سفارش تولید (اختیاری)',
+                          AppLocalizations.of(context).invLeftLinkToProductionOrderOptional,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'اگر سفارش در حال اجرا انتخاب شود، مصرف و تولید در سقف برنامهٔ همان سفارش کنترل می‌شود.',
+                          AppLocalizations.of(context).invLeftIfAnInProgressOrderIs,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: Theme.of(
@@ -3936,14 +3928,14 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         else
                           DropdownButtonFormField<int?>(
                             value: _productionOrderId,
-                            decoration: const InputDecoration(
-                              labelText: 'سفارش تولید',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).invLeftProductionOrder,
                               border: OutlineInputBorder(),
                             ),
                             items: [
-                              const DropdownMenuItem<int?>(
+                              DropdownMenuItem<int?>(
                                 value: null,
-                                child: Text('بدون سفارش (مسیر قدیمی)'),
+                                child: Text(AppLocalizations.of(context).invLeftNoOrderLegacyPath),
                               ),
                               ..._productionOrderOptions.map(
                                 (o) => DropdownMenuItem<int?>(
@@ -3962,7 +3954,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                   value: _productionOrderId,
                                   child: Text(
                                     _linkedProductionOrder?.code ??
-                                        'سفارش #$_productionOrderId',
+                                        AppLocalizations.of(context).invLeftOrderP0('${_productionOrderId}'),
                                   ),
                                 ),
                             ],
@@ -3972,7 +3964,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         if (_linkedProductionOrder != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            'BOM #${_linkedProductionOrder!.bomId} · انبار مواد #${_linkedProductionOrder!.warehouseId} · انبار محصول #${_linkedProductionOrder!.outputWarehouseId}',
+                            AppLocalizations.of(context).invLeftBomP0MaterialWarehouseP1Product('${_linkedProductionOrder!.bomId}', '${_linkedProductionOrder!.warehouseId}', '${_linkedProductionOrder!.outputWarehouseId}'),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -4021,7 +4013,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'برای فاکتور تولید، باید حداقل یک فرمول تولید را منفجر کنید',
+                            AppLocalizations.of(context).invLeftForAProductionInvoiceYouMust,
                             style: TextStyle(
                               color: Theme.of(
                                 context,
@@ -4172,18 +4164,18 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     Text(
-                      'جمع پس از ردیف‌ها: ${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                      AppLocalizations.of(context).invLeftTotalAfterRowsP0('${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                       style: Theme.of(
                         context,
                       ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
                     ),
                     if (_adjustmentsNetSum != 0 || _adjustmentsTaxSum != 0) ...[
                       Text(
-                        'جمع خالص اضافات/کسورات: ${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                        AppLocalizations.of(context).invLeftNetAdditionsDeductionsP0('${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       Text(
-                        'مالیات اضافات/کسورات: ${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}',
+                        AppLocalizations.of(context).invLeftTaxOnAdditionsDeductionsP0('${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -4293,7 +4285,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
             children: [
               // عنوان بخش
               Text(
-                'تنظیمات فاکتور',
+                AppLocalizations.of(context).invLeftInvoiceSettings,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -4442,8 +4434,8 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                 _documentWarehouseId = id;
                               });
                             },
-                            label: 'انبار کلی (سطح سند)',
-                            hintText: 'انتخاب انبار (اختیاری)',
+                            label: AppLocalizations.of(context).invLeftDocumentLevelWarehouse,
+                            hintText: AppLocalizations.of(context).invLeftSelectWarehouseOptional,
                             isRequired: false,
                             selectDefaultWhenUnset: true,
                           ),
@@ -4451,7 +4443,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                           child: Text(
-                            'این انبار در سطح سند حواله انبار استفاده می‌شود. اگر ردیف‌ها انبار نداشته باشند، از این انبار استفاده می‌شود.',
+                            AppLocalizations.of(context).invLeftThisWarehouseIsUsedAtWarehouse,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.grey[600]),
                           ),
@@ -4461,9 +4453,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       // نادیده گرفتن اعتبار مشتری (فقط برای فاکتور فروش)
                       if (_selectedInvoiceType == InvoiceType.sales)
                         SwitchListTile(
-                          title: const Text('نادیده گرفتن اعتبار مشتری'),
-                          subtitle: const Text(
-                            'در صورت فعال بودن، محدودیت اعتبار برای این فاکتور اعمال نمی‌شود',
+                          title: Text(AppLocalizations.of(context).invLeftIgnoreCustomerCredit),
+                          subtitle: Text(
+                            AppLocalizations.of(context).invLeftWhenEnabledTheCreditLimitIs,
                           ),
                           value: _ignoreCreditCheck,
                           onChanged: (value) {
@@ -4488,7 +4480,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'هزینه عملیات/سربار تولید',
+                          AppLocalizations.of(context).invLeftProductionOverheadOperatingCost,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -4497,12 +4489,12 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         TextFormField(
                           initialValue: _productionOperationsTotal?.toString(),
                           decoration: InputDecoration(
-                            labelText: 'مبلغ هزینه عملیات (ریال)',
-                            hintText: 'مثال: 50000',
+                            labelText: AppLocalizations.of(context).invLeftOperatingCostAmountIrr,
+                            hintText: AppLocalizations.of(context).invLeftExample50000,
                             prefixIcon: const Icon(Icons.attach_money),
                             border: const OutlineInputBorder(),
                             helperText:
-                                'هزینه عملیات و سربار تولید که به هزینه تمام‌شده محصول اضافه می‌شود',
+                                AppLocalizations.of(context).invLeftOperatingAndOverheadCostAddedTo,
                           ),
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
@@ -4532,9 +4524,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SwitchListTile(
-                        title: const Text('چاپ فاکتور بعد از صدور'),
-                        subtitle: const Text(
-                          'فاکتور بلافاصله پس از ذخیره چاپ شود',
+                        title: Text(AppLocalizations.of(context).invLeftPrintInvoiceAfterIssue),
+                        subtitle: Text(
+                          AppLocalizations.of(context).invLeftPrintTheInvoiceImmediatelyAfterSave,
                         ),
                         value: _printAfterSave,
                         onChanged: (value) {
@@ -4560,8 +4552,8 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                   ))
                               ? _selectedPaperSize
                               : 'A4',
-                          decoration: const InputDecoration(
-                            labelText: 'سایز کاغذ',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).labelPdfPaperSize,
                             border: OutlineInputBorder(),
                           ),
                           items: [
@@ -4589,21 +4581,21 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                             _selectedPaperOrientation,
                           ),
                           decoration: InputDecoration(
-                            labelText: 'جهت چاپ',
+                            labelText: AppLocalizations.of(context).invLeftPrintOrientation,
                             border: const OutlineInputBorder(),
                             helperText:
                                 isInvoiceReceiptPaper(_selectedPaperSize)
-                                ? 'فیش پرینتر همیشه عمودی چاپ می‌شود'
+                                ? AppLocalizations.of(context).invLeftReceiptPrintersAlwaysPrintPortrait
                                 : null,
                           ),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'portrait',
-                              child: Text('عمودی (Portrait)'),
+                              child: Text(AppLocalizations.of(context).invLeftPortrait),
                             ),
                             DropdownMenuItem(
                               value: 'landscape',
-                              child: Text('افقی (Landscape)'),
+                              child: Text(AppLocalizations.of(context).labelPdfLandscape),
                             ),
                           ],
                           onChanged: isInvoiceReceiptPaper(_selectedPaperSize)
@@ -4620,9 +4612,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
                         // فاکتور رسمی
                         SwitchListTile(
-                          title: const Text('نمایش مهر و امضا'),
-                          subtitle: const Text(
-                            'در صورت غیرفعال بودن، مهر و امضا در PDF نمایش داده نمی‌شود',
+                          title: Text(AppLocalizations.of(context).invLeftShowStampAndSignature),
+                          subtitle: Text(
+                            AppLocalizations.of(context).invLeftWhenOffStampAndSignatureAre,
                           ),
                           value: _showStampOnPrint,
                           onChanged: (value) {
@@ -4636,9 +4628,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         if (_businessPrintAllowsShareQr) ...[
                           const SizedBox(height: 4),
                           SwitchListTile(
-                            title: const Text('QR نمایش آنلاین / اعتبارسنجی'),
-                            subtitle: const Text(
-                              'درج کد QR بالای فاکتور چاپی برای مشاهدهٔ نسخهٔ آنلاین',
+                            title: Text(AppLocalizations.of(context).invLeftQrForOnlineViewValidation),
+                            subtitle: Text(
+                              AppLocalizations.of(context).invLeftAddAQrCodeAtThe,
                             ),
                             value: _showShareQrOnPrint,
                             onChanged: (value) {
@@ -4703,9 +4695,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SwitchListTile(
-                          title: const Text('ارسال به کارپوشه مودیان'),
-                          subtitle: const Text(
-                            'فاکتور پس از ثبت به کارپوشه مودیان مالیاتی ارسال شود',
+                          title: Text(AppLocalizations.of(context).invLeftSendToTaxInbox),
+                          subtitle: Text(
+                            AppLocalizations.of(context).invLeftSendTheInvoiceToTheTax,
                           ),
                           value: _sendToTaxFolder,
                           onChanged: (value) {
@@ -4741,7 +4733,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'اطلاعات',
+                            AppLocalizations.of(context).serviceLogsLegendInfo,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: theme.colorScheme.primary,
@@ -4751,9 +4743,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '• تنظیمات چاپ فقط برای فاکتورهای نهایی اعمال می‌شود\n'
-                        '• ارسال به کارپوشه مودیان فقط برای فاکتورهای فروش و برگشت از فروش فعال است\n'
-                        '• فاکتورهای پیش‌نویس به کارپوشه مودیان ارسال نمی‌شوند',
+                        '${AppLocalizations.of(context).invLeftPrintSettingsApplyOnlyToFinal}${AppLocalizations.of(context).invLeftTaxInboxSendIsOnlyAvailable}${AppLocalizations.of(context).invLeftDraftInvoicesAreNotSentTo}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

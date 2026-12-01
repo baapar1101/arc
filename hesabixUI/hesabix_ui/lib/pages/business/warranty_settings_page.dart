@@ -83,7 +83,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در بارگذاری تنظیمات: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -112,7 +112,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
       };
       await _warrantyService.updateSettings(widget.businessId, payload);
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: 'تنظیمات با موفقیت ذخیره شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).settingsSavedSuccessfully);
         _loadSettings();
       }
     } catch (e) {
@@ -120,7 +120,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در ذخیره تنظیمات: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).warSetErrorSavingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -154,7 +154,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                   children: [
                     _buildSection(
                       context,
-                      title: 'فرمت کد و سریال',
+                      title: AppLocalizations.of(context).warSetCodeAndSerialFormat,
                       children: [
                         _buildCodeFormatSection(context, theme),
                         const SizedBox(height: 16),
@@ -204,11 +204,11 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      title: 'تنظیمات مشتری',
+                      title: AppLocalizations.of(context).warSetCustomerSettings,
                       children: [
                         SwitchListTile(
-                          title: const Text('الزام ثبت مشتری در سیستم'),
-                          subtitle: const Text('در صورت فعال بودن، مشتری باید در سیستم ثبت شده باشد'),
+                          title: Text(AppLocalizations.of(context).warSetRequireCustomerRegistrationInTheSystem),
+                          subtitle: Text(AppLocalizations.of(context).warSetWhenEnabledTheCustomerMustAlready),
                           value: _requireCustomerRegistration,
                           onChanged: (value) => setState(() => _requireCustomerRegistration = value),
                         ),
@@ -238,7 +238,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      title: 'اعلان‌رسانی',
+                      title: AppLocalizations.of(context).warSetNotifications,
                       children: [
                         SwitchListTile(
                           title: Text(t.warrantyEnableSmsNotification),
@@ -266,7 +266,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('ذخیره تنظیمات'),
+                          : Text(AppLocalizations.of(context).repairShopSaveSettings),
                     ),
                   ],
                 ),
@@ -322,7 +322,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
             decoration: InputDecoration(
               labelText: t.warrantyCodePrefix,
               border: const OutlineInputBorder(),
-              hintText: 'مثال: WR-',
+              hintText: AppLocalizations.of(context).warSetExampleWr,
             ),
             initialValue: _codePrefix,
             onChanged: (value) => _codePrefix = value.isEmpty ? null : value,

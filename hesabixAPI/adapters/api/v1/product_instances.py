@@ -40,9 +40,7 @@ def _require_instance_dates(product: Product, manufacturing_date: Optional[date]
     if not is_expiry_tracked_product(product):
         return
     if manufacturing_date is None and expiry_date is None:
-        raise ApiError(
-            "INSTANCE_DATES_REQUIRED",
-            "برای کالای تاریخ‌دار باید تاریخ تولید یا انقضا روی هر واحد ثبت شود",
+        raise ApiError("INSTANCE_DATES_REQUIRED", "INSTANCE_DATES_REQUIRED",
             http_status=422,
         )
 
@@ -92,7 +90,7 @@ def search_product_instances(
 ) -> Dict[str, Any]:
     """جستجوی کالاهای یونیک."""
     if not ctx.has_business_permission("inventory", "read"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     product_id = payload.get("product_id")
     warehouse_id = payload.get("warehouse_id")
@@ -179,14 +177,14 @@ def get_available_instances(
 ) -> Dict[str, Any]:
     """دریافت کالاهای یونیک موجود برای یک محصول."""
     if not ctx.has_business_permission("inventory", "read"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # بررسی وجود محصول
     product = db.query(Product).filter(
         and_(Product.id == product_id, Product.business_id == business_id)
     ).first()
     if not product:
-        raise ApiError("NOT_FOUND", "Product not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     query = db.query(ProductInstance).filter(
         and_(
@@ -242,7 +240,7 @@ def create_product_instance(
 ) -> Dict[str, Any]:
     """ایجاد کالای یونیک."""
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     product_id = payload.get("product_id")
     serial_number = payload.get("serial_number")
@@ -262,7 +260,7 @@ def create_product_instance(
         and_(Product.id == product_id, Product.business_id == business_id)
     ).first()
     if not product:
-        raise ApiError("NOT_FOUND", "Product not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     # بررسی یکتایی سریال نامبر
     existing = db.query(ProductInstance).filter(
@@ -291,7 +289,7 @@ def create_product_instance(
             and_(Warehouse.id == warehouse_id, Warehouse.business_id == business_id)
         ).first()
         if not warehouse:
-            raise ApiError("WAREHOUSE_NOT_FOUND", "Warehouse not found", http_status=404)
+            raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
     
     # اعتبارسنجی custom_attributes
     if custom_attributes:
@@ -302,7 +300,7 @@ def create_product_instance(
             custom_attributes=custom_attributes
         )
         if not is_valid:
-            raise ApiError("INVALID_CUSTOM_ATTRIBUTES", error_message or "مقادیر ویژگی‌های کالا معتبر نیست", http_status=400)
+            raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
     
     manufacturing_date = _parse_instance_date(payload.get("manufacturing_date"))
     expiry_date = _parse_instance_date(payload.get("expiry_date"))
@@ -354,7 +352,7 @@ def create_bulk_product_instances(
 ) -> Dict[str, Any]:
     """ایجاد چند کالای یونیک به صورت یکجا."""
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     instances_data = payload.get("instances", [])
     if not instances_data:
@@ -473,10 +471,10 @@ def search_instance_by_code(
 ) -> Dict[str, Any]:
 	"""جستجوی کالای یونیک با بارکد یا سریال نامبر (پشتیبانی از جستجوی جزئی)."""
 	if not ctx.has_business_permission("inventory", "read"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	if not code or not code.strip():
-		raise ApiError("CODE_REQUIRED", "Barcode or serial number is required", http_status=400)
+		raise ApiError("CODE_REQUIRED", "CODE_REQUIRED", http_status=400)
 	
 	code_trimmed = code.strip()
 	
@@ -570,7 +568,7 @@ def search_instance_by_code(
 		)
 
 		if not partial_products:
-			raise ApiError("NOT_FOUND", "Product instance not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 		if len(partial_products) == 1:
 			product = partial_products[0]
@@ -649,7 +647,7 @@ def get_product_instance(
 ) -> Dict[str, Any]:
     """دریافت اطلاعات یک کالای یونیک."""
     if not ctx.has_business_permission("inventory", "read"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     instance = db.query(ProductInstance).filter(
         and_(
@@ -659,7 +657,7 @@ def get_product_instance(
     ).first()
     
     if not instance:
-        raise ApiError("NOT_FOUND", "Product instance not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     warehouse_name = None
     if instance.warehouse_id and instance.warehouse:
@@ -705,7 +703,7 @@ def update_product_instance(
 ) -> Dict[str, Any]:
     """به‌روزرسانی کالای یونیک."""
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     instance = db.query(ProductInstance).filter(
         and_(
@@ -715,7 +713,7 @@ def update_product_instance(
     ).first()
     
     if not instance:
-        raise ApiError("NOT_FOUND", "Product instance not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     # به‌روزرسانی فیلدها
     if "barcode" in payload:
@@ -739,7 +737,7 @@ def update_product_instance(
                 and_(Warehouse.id == warehouse_id, Warehouse.business_id == business_id)
             ).first()
             if not warehouse:
-                raise ApiError("WAREHOUSE_NOT_FOUND", "Warehouse not found", http_status=404)
+                raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
         instance.warehouse_id = warehouse_id
     
     if "status" in payload:
@@ -756,7 +754,7 @@ def update_product_instance(
                 custom_attributes=custom_attributes
             )
             if not is_valid:
-                raise ApiError("INVALID_CUSTOM_ATTRIBUTES", error_message or "مقادیر ویژگی‌های کالا معتبر نیست", http_status=400)
+                raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
         instance.custom_attributes = custom_attributes
     
     if "last_movement_date" in payload:
@@ -804,7 +802,7 @@ def delete_product_instance(
 ) -> Dict[str, Any]:
     """حذف کالای یونیک."""
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     instance = db.query(ProductInstance).filter(
         and_(
@@ -814,7 +812,7 @@ def delete_product_instance(
     ).first()
     
     if not instance:
-        raise ApiError("NOT_FOUND", "Product instance not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     # بررسی اینکه کالا فروخته نشده باشد
     if instance.status == "sold":
@@ -854,14 +852,14 @@ def convert_product_to_unique(
 	- create_for_existing_stock: اگر true باشد، برای موجودی فعلی instance ایجاد می‌کند (پیش‌فرض: true)
 	"""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# بررسی وجود کالا
 	product = db.query(Product).filter(
 		and_(Product.id == product_id, Product.business_id == business_id)
 	).first()
 	if not product:
-		raise ApiError("NOT_FOUND", "Product not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	
 	# بررسی اینکه کالا در حالت bulk است
 	if product.inventory_mode == "unique":

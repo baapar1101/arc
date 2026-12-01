@@ -100,13 +100,13 @@ async def get_cash_register_endpoint(
 ):
     result = get_cash_register_by_id(db, cash_id)
     if not result:
-        raise ApiError("CASH_REGISTER_NOT_FOUND", "Cash register not found", http_status=404)
+        raise ApiError("CASH_REGISTER_NOT_FOUND", "CASH_REGISTER_NOT_FOUND", http_status=404)
     try:
         biz_id = int(result.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CASH_REGISTER_DETAILS")
 
 
@@ -126,13 +126,13 @@ async def update_cash_register_endpoint(
     payload: Dict[str, Any] = dict(body or {})
     result = update_cash_register(db, cash_id, payload)
     if result is None:
-        raise ApiError("CASH_REGISTER_NOT_FOUND", "Cash register not found", http_status=404)
+        raise ApiError("CASH_REGISTER_NOT_FOUND", "CASH_REGISTER_NOT_FOUND", http_status=404)
     try:
         biz_id = int(result.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CASH_REGISTER_UPDATED")
 
 
@@ -155,14 +155,14 @@ async def delete_cash_register_endpoint(
         except Exception:
             biz_id = None
         if biz_id is not None and not ctx.can_access_business(biz_id):
-            raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from fastapi import HTTPException
     
     success, error_message = delete_cash_register(db, cash_id)
     if not success:
         if error_message:
             raise HTTPException(status_code=400, detail=error_message)
-        raise ApiError("CASH_REGISTER_NOT_FOUND", "Cash register not found", http_status=404)
+        raise ApiError("CASH_REGISTER_NOT_FOUND", "CASH_REGISTER_NOT_FOUND", http_status=404)
     return success_response(data=None, request=request, message="CASH_REGISTER_DELETED")
 
 
@@ -210,7 +210,7 @@ async def export_cash_registers_excel(
     from fastapi.responses import Response
     from openpyxl import Workbook
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator
 
     query_dict = {
         "take": int(body.get("take", 1000)),
@@ -425,8 +425,9 @@ async def export_cash_registers_pdf(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
-    html_lang = 'fa' if is_fa else 'en'
-    html_dir = 'rtl' if is_fa else 'ltr'
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
 
     try:
         from app.core.calendar import CalendarConverter
@@ -477,7 +478,7 @@ async def export_cash_registers_pdf(
         except Exception:
             explicit_template_id = None
         template_context = {
-            "title_text": 'گزارش صندوق‌ها' if is_fa else 'Cash Registers Report',
+            "title_text": tr.t("UI_CASH_REGISTERS_REPORT", default="Cash Registers Report"),
             "business_name": business_name,
             "generated_at": now_str,
             "is_fa": is_fa,
@@ -521,7 +522,7 @@ async def export_cash_registers_pdf(
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
     
-    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if locale in ARABIC_SCRIPT_LOCALES else "Arial, sans-serif"
     
     table_html = f"""
     <html lang="{html_lang}" dir="{html_dir}"> 
@@ -538,8 +539,8 @@ async def export_cash_registers_pdf(
         </style>
       </head>
       <body>
-        <div class="title">{esc('گزارش صندوق‌ها' if is_fa else 'Cash Registers Report')}</div>
-        <div style="margin-bottom:6px;">{esc('نام کسب‌وکار' if is_fa else 'Business Name')}: {esc(business_name)} | {esc('تاریخ گزارش' if is_fa else 'Report Date')}: {esc(now_str)}</div>
+        <div class="title">{esc(tr.t("UI_CASH_REGISTERS_REPORT", default="Cash Registers Report"))}</div>
+        <div style="margin-bottom:6px;">{esc(tr.t("UI_BUSINESS_NAME", default="Business Name"))}: {esc(business_name)} | {esc(tr.t("UI_REPORT_DATE", default="Report Date"))}: {esc(now_str)}</div>
         <table class="report-table"> 
           <thead><tr>{headers_html}</tr></thead>
           <tbody>{''.join(rows_html)}</tbody>
@@ -577,7 +578,7 @@ async def cash_petty_turnover_report_endpoint(
     """گزارش گردش صندوق و تنخواه"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -665,7 +666,7 @@ async def cash_petty_turnover_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Cash and petty cash turnover report retrieved successfully" if locale != 'fa' else "گزارش گردش صندوق و تنخواه با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_CASH_AND_PETTY_CASH_TURNOVER_REPORT_RETRIEVED_SU_22F802", default="Cash and petty cash turnover report retrieved successfully"),
         request=request
     )
 
@@ -693,7 +694,7 @@ async def export_cash_petty_turnover_excel(
     
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -861,19 +862,20 @@ async def export_cash_petty_turnover_excel(
     
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     # تعریف ستون‌ها
     columns = [
-        ('document_date', 'تاریخ' if is_fa else 'Date'),
-        ('document_type_name', 'نوع سند' if is_fa else 'Document Type'),
-        ('document_code', 'شماره سند' if is_fa else 'Document Code'),
-        ('source_type', 'نوع' if is_fa else 'Type'),
-        ('source_code', 'کد' if is_fa else 'Code'),
-        ('source_name', 'نام' if is_fa else 'Name'),
-        ('deposit', 'واریز' if is_fa else 'Deposit'),
-        ('withdrawal', 'برداشت' if is_fa else 'Withdrawal'),
-        ('balance', 'مانده' if is_fa else 'Balance'),
-        ('description', 'توضیحات' if is_fa else 'Description'),
+        ('document_date', tr.t("UI_DATE", default="Date")),
+        ('document_type_name', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+        ('document_code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+        ('source_type', tr.t("UI_TYPE", default="Type")),
+        ('source_code', tr.t("UI_CODE", default="Code")),
+        ('source_name', tr.t("UI_NAME", default="Name")),
+        ('deposit', tr.t("UI_DEPOSIT", default="Deposit")),
+        ('withdrawal', tr.t("UI_WITHDRAWAL", default="Withdrawal")),
+        ('balance', tr.t("UI_BALANCE", default="Balance")),
+        ('description', tr.t("UI_DESCRIPTION", default="Description")),
     ]
     
     wb = Workbook()
@@ -912,9 +914,9 @@ async def export_cash_petty_turnover_excel(
             if key == 'source_type':
                 # تبدیل source_type به نام فارسی
                 if value == 'cash_register':
-                    value = 'صندوق' if is_fa else 'Cash Register'
+                    value = tr.t("UI_CASH_REGISTER", default="Cash Register")
                 elif value == 'petty_cash':
-                    value = 'تنخواه' if is_fa else 'Petty Cash'
+                    value = tr.t("UI_PETTY_CASH", default="Petty Cash")
             elif isinstance(value, (int, float)):
                 if key in ('deposit', 'withdrawal', 'balance'):
                     # Format numbers with thousand separators

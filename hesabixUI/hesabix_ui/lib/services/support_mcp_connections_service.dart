@@ -1,4 +1,12 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class SupportMcpConnection {
   final int id;
@@ -96,7 +104,7 @@ class SupportMcpConnectionsService {
   Future<SupportMcpCreatedConnection> createConnection({String? name}) async {
     final res = await _api.post<Map<String, dynamic>>(
       '/api/v1/ai/mcp/support/connections',
-      data: {'name': name ?? 'اتصال MCP پشتیبانی'},
+      data: {'name': name ?? _svcL10n().mcpDefaultSupportConnectionName},
     );
     final data = _data(res.data);
     return SupportMcpCreatedConnection(

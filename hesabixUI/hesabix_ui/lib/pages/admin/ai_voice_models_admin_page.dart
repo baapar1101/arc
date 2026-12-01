@@ -315,12 +315,12 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
             onPressed: _seed,
           ),
           IconButton(
-            tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+            tooltip: AppLocalizations.of(context).workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
           IconButton(
-            tooltip: adminTx(context, 'مدل صوتی جدید', 'New voice model'),
+            tooltip: AppLocalizations.of(context).aAiVoiceModelsAdminNewVoiceModel,
             icon: const Icon(Icons.add, size: 20),
             onPressed: () => _showEditor(),
           ),

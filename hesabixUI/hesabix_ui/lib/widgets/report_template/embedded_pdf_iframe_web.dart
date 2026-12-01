@@ -2,6 +2,7 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:web/web.dart' as web;
 
 import '../../utils/web/web_utils.dart' as web_utils;
@@ -79,12 +80,12 @@ class _ReportTemplateEmbeddedPdfState extends State<ReportTemplateEmbeddedPdf> {
     if (!_viewMounted || _embed == null) return;
 
     if (widget.bytes.isEmpty) {
-      setState(() => _error = 'فایل PDF خالی است');
+      setState(() => _error = AppLocalizations.of(context).lblPdfPdfFileIsEmpty);
       return;
     }
 
     if (!_isPdfBytes(widget.bytes)) {
-      setState(() => _error = 'پاسخ سرور فایل PDF معتبر نیست');
+      setState(() => _error = AppLocalizations.of(context).pdfEmbTheServerResponseIsNotA);
       return;
     }
 
@@ -143,7 +144,7 @@ class _ReportTemplateEmbeddedPdfState extends State<ReportTemplateEmbeddedPdf> {
     if (widget.bytes.isEmpty) {
       return Center(
         child: Text(
-          'فایل PDF خالی است',
+          AppLocalizations.of(context).lblPdfPdfFileIsEmpty,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),

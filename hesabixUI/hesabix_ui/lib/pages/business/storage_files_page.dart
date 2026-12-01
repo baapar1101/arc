@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
@@ -240,7 +241,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در بارگذاری بیشتر: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).storageFilesErrorLoadingMoreP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -289,7 +290,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در دریافت پلن‌ها: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).storageFilesErrorLoadingPlansP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -309,7 +310,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در دریافت صورتحساب‌ها: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).storageFilesErrorLoadingInvoicesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -327,8 +328,8 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       
       if (mounted) {
         final message = isPaid
-            ? 'پلن با موفقیت خریداری و پرداخت شد.'
-            : 'اشتراک با موفقیت ایجاد شد. لطفاً صورتحساب را پرداخت کنید.';
+            ? AppLocalizations.of(context).storageFilesThePlanWasPurchasedAndPaid
+            : AppLocalizations.of(context).storageFilesTheSubscriptionWasCreatedPleasePay;
         SnackBarHelper.showSuccess(context, message: message);
         _load();
         _loadInvoices();
@@ -338,15 +339,15 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       }
     } on DioException catch (e) {
       if (mounted) {
-        String errorMessage = 'خطا در اشتراک';
+        String errorMessage = AppLocalizations.of(context).storageFilesSubscriptionError;
         if (e.response?.data is Map) {
           final data = e.response!.data as Map<String, dynamic>;
           if (data.containsKey('error') && data['error'] is Map) {
             final error = data['error'] as Map;
             if (error['code'] == 'FREE_PLAN_ALREADY_ACTIVE') {
-              errorMessage = error['message'] as String? ?? 'این پلن رایگان قبلاً فعال شده است';
+              errorMessage = error['message'] as String? ?? AppLocalizations.of(context).storageFilesThisFreePlanIsAlreadyActive;
             } else if (error['code'] == 'INSUFFICIENT_WALLET_FUNDS') {
-              errorMessage = error['message'] as String? ?? 'موجودی کیف پول کافی نیست';
+              errorMessage = error['message'] as String? ?? AppLocalizations.of(context).storageFilesWalletBalanceIsNotEnough;
             } else if (error.containsKey('message')) {
               errorMessage = error['message'] as String;
             }
@@ -358,7 +359,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در اشتراک: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).storageFilesErrorSubscribingP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -372,15 +373,15 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       );
       
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: 'صورتحساب با موفقیت پرداخت شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesInvoicePaidSuccessfully);
         _loadInvoices();
         _load();
       }
     } catch (e) {
       if (mounted) {
-        String errorMessage = 'خطا در پرداخت';
+        String errorMessage = AppLocalizations.of(context).storageFilesPaymentFailed;
         if (e.toString().contains('insufficient_funds')) {
-          errorMessage = 'موجودی کیف پول کافی نیست';
+          errorMessage = AppLocalizations.of(context).storageFilesWalletBalanceIsNotEnough;
         }
         SnackBarHelper.showError(context, message: errorMessage);
       }
@@ -410,7 +411,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         );
 
         if (mounted) {
-          SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت آپلود شد');
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileUploadedSuccessfully);
           _load();
         }
       } on DioException catch (e) {
@@ -422,7 +423,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
           SnackBarHelper.showError(
             context,
             message:
-                'خطا در آپلود فایل: ${ErrorExtractor.forContext(e, context)}',
+                AppLocalizations.of(context).storageFilesErrorUploadingFileP0('${ErrorExtractor.forContext(e, context)}'),
           );
         }
       } finally {
@@ -432,7 +433,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).storageFilesErrorP0('${ErrorExtractor.forContext(e, context)}'));
         setState(() => _uploading = false);
       }
     }
@@ -450,7 +451,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       }
     }
     
-    String errorMessage = 'خطا در آپلود فایل';
+    String errorMessage = AppLocalizations.of(context).storageFilesErrorUploadingFile;
     if (response?.data is Map) {
       final data = response!.data as Map<String, dynamic>;
       if (data.containsKey('message')) {
@@ -507,9 +508,9 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                 ),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'محدودیت ذخیره‌سازی',
+                  AppLocalizations.of(context).storageFilesStorageLimit,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
@@ -525,7 +526,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                error['message'] as String? ?? 'حجم فایل از محدودیت ذخیره‌سازی تجاوز می‌کند',
+                error['message'] as String? ?? AppLocalizations.of(context).storageFilesTheFileExceedsTheStorageLimit,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   height: 1.6,
                   color: theme.colorScheme.onSurface,
@@ -551,18 +552,18 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('محدودیت کل:', '${totalLimit.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(AppLocalizations.of(context).storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
                     const SizedBox(height: 12),
-                    _buildInfoRow('استفاده شده:', '${currentUsage.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(AppLocalizations.of(context).storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
                     const SizedBox(height: 12),
-                    _buildInfoRow('موجود:', '${available.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(AppLocalizations.of(context).storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Divider(),
                     ),
-                    _buildInfoRow('حجم مورد نیاز:', '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
+                    _buildInfoRow(AppLocalizations.of(context).storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
                     const SizedBox(height: 12),
-                    _buildInfoRow('حجم اضافی:', '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
+                    _buildInfoRow(AppLocalizations.of(context).storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
                   ],
                 ),
               ),
@@ -583,7 +584,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'برای آپلود این فایل، لطفاً پلن ذخیره‌سازی خود را ارتقا دهید.',
+                        AppLocalizations.of(context).storageFilesUpgradeYourStoragePlanToUpload,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                           height: 1.5,
@@ -602,7 +603,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: const Text('متوجه شدم'),
+            child: Text(AppLocalizations.of(context).storageFilesGotIt),
           ),
           FilledButton.icon(
             onPressed: () {
@@ -610,7 +611,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               _tabController.animateTo(1);
             },
             icon: const Icon(Icons.upgrade_rounded),
-            label: const Text('مشاهده پلن‌ها'),
+            label: Text(AppLocalizations.of(context).storageFilesViewPlans),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               elevation: 2,
@@ -668,7 +669,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
     try {
       // نمایش پیغام در حال دانلود
       if (mounted) {
-        SnackBarHelper.show(context, message: 'در حال آماده‌سازی فایل ZIP...');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).storageFilesPreparingZipFile);
       }
 
       final baseUrl = '/api/v1/business/${widget.businessId}/storage/export-zip';
@@ -697,7 +698,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
           BytesExportService.showFeedback(
             context,
             result,
-            successOverride: 'فایل ZIP با موفقیت دانلود شد',
+            successOverride: AppLocalizations.of(context).storageFilesZipFileDownloaded,
           );
         }
       }
@@ -705,7 +706,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در دانلود: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).storageFilesErrorDownloadingP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -718,7 +719,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('فضای ذخیره‌سازی'),
+        title: Text(AppLocalizations.of(context).storageFilesStorage),
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: theme.colorScheme.onPrimary,
         elevation: 0,
@@ -734,12 +735,12 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
                   : const Icon(Icons.cloud_upload_rounded),
-              tooltip: 'آپلود فایل',
+              tooltip: AppLocalizations.of(context).storageFilesUploadFile,
             ),
           IconButton(
             onPressed: _load,
             icon: const Icon(Icons.refresh),
-            tooltip: 'بروزرسانی',
+            tooltip: AppLocalizations.of(context).storageFilesRefresh,
           ),
         ],
       ),
@@ -759,7 +760,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _load,
-                        child: const Text('تلاش مجدد'),
+                        child: Text(AppLocalizations.of(context).storageFilesRetry),
                       ),
                     ],
                   ),
@@ -783,7 +784,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     )
                   : const Icon(Icons.cloud_upload_rounded, size: 24),
               label: Text(
-                _uploading ? 'در حال آپلود...' : 'آپلود فایل',
+                _uploading ? AppLocalizations.of(context).storageFilesUploading : AppLocalizations.of(context).storageFilesUploadFile,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
@@ -868,7 +869,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${usagePercent.toStringAsFixed(0)}% استفاده شده',
+                        AppLocalizations.of(context).storageFilesP0Used('${usagePercent.toStringAsFixed(0)}'),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
                           fontSize: 11,
@@ -934,7 +935,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                   _buildHeaderInfoChip(
                     theme,
                     Icons.check_circle_outline_rounded,
-                    'موجود',
+                    AppLocalizations.of(context).storageFilesAvailable2,
                     '${available.toStringAsFixed(1)} GB',
                     isMobile: false,
                   ),
@@ -942,7 +943,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     _buildHeaderInfoChip(
                       theme,
                       Icons.workspace_premium_rounded,
-                      'اشتراک',
+                      AppLocalizations.of(context).storageFilesSubscription,
                       '${_activeSubscriptions.length}',
                       isMobile: false,
                     ),
@@ -1018,15 +1019,15 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               tabs: [
                 Tab(
                   icon: Icon(Icons.folder),
-                  text: isMobile ? null : 'فایل‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesFiles,
                 ),
                 Tab(
                   icon: Icon(Icons.storage),
-                  text: isMobile ? null : 'پلن‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesPlans,
                 ),
                 Tab(
                   icon: const Icon(Icons.receipt),
-                  text: isMobile ? null : 'صورتحساب‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesInvoices,
                 ),
               ],
             ),
@@ -1073,7 +1074,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '${_selectedFileIds.length} فایل انتخاب شده',
+                        AppLocalizations.of(context).storageFilesP0FilesSelected('${_selectedFileIds.length}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: theme.colorScheme.primary,
@@ -1083,13 +1084,13 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       TextButton.icon(
                         onPressed: _downloadSelectedFiles,
                         icon: const Icon(Icons.download_rounded, size: 18),
-                        label: const Text('دانلود'),
+                        label: Text(AppLocalizations.of(context).storageFilesDownload),
                       ),
                       const SizedBox(width: 8),
                       TextButton.icon(
                         onPressed: _deleteSelectedFiles,
                         icon: const Icon(Icons.delete_rounded, size: 18),
-                        label: const Text('حذف'),
+                        label: Text(AppLocalizations.of(context).storageFilesDelete),
                         style: TextButton.styleFrom(
                           foregroundColor: SemanticColorResolver.negative(context),
                         ),
@@ -1098,7 +1099,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () => setState(() => _selectedFileIds.clear()),
-                        tooltip: 'لغو انتخاب',
+                        tooltip: AppLocalizations.of(context).storageFilesClearSelection,
                       ),
                     ],
                   ),
@@ -1111,7 +1112,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'جستجو در فایل‌ها...',
+                        hintText: AppLocalizations.of(context).storageFilesSearchFiles,
                         prefixIcon: const Icon(Icons.search_rounded),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -1150,7 +1151,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     child: DropdownButtonFormField<String?>(
                       value: _selectedModuleContext,
                       decoration: InputDecoration(
-                        labelText: 'بخش',
+                        labelText: AppLocalizations.of(context).storageFilesSection,
                         prefixIcon: Icon(
                           Icons.category_rounded,
                           color: theme.colorScheme.primary,
@@ -1163,11 +1164,11 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                         filled: true,
                         fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: null, child: Text('همه بخش‌ها')),
-                        DropdownMenuItem(value: 'accounting', child: Text('حسابداری')),
-                        DropdownMenuItem(value: 'tickets', child: Text('تیکت‌ها')),
-                        DropdownMenuItem(value: 'business_logo', child: Text('لوگو کسب‌وکار')),
+                      items: [
+                        DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).storageFilesAllSections)),
+                        DropdownMenuItem(value: 'accounting', child: Text(AppLocalizations.of(context).storageFilesAccounting)),
+                        DropdownMenuItem(value: 'tickets', child: Text(AppLocalizations.of(context).storageFilesTickets)),
+                        DropdownMenuItem(value: 'business_logo', child: Text(AppLocalizations.of(context).storageFilesBusinessLogo)),
                       ],
                       onChanged: (v) {
                         setState(() => _selectedModuleContext = v);
@@ -1181,7 +1182,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     child: DropdownButtonFormField<String>(
                       value: _sortBy,
                       decoration: InputDecoration(
-                        labelText: 'مرتب‌سازی',
+                        labelText: AppLocalizations.of(context).storageFilesSort,
                         prefixIcon: Icon(
                           Icons.sort_rounded,
                           color: theme.colorScheme.primary,
@@ -1194,10 +1195,10 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                         filled: true,
                         fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'created_at', child: Text('تاریخ ایجاد')),
-                        DropdownMenuItem(value: 'original_name', child: Text('نام فایل')),
-                        DropdownMenuItem(value: 'file_size', child: Text('حجم فایل')),
+                      items: [
+                        DropdownMenuItem(value: 'created_at', child: Text(AppLocalizations.of(context).storageFilesCreatedDate)),
+                        DropdownMenuItem(value: 'original_name', child: Text(AppLocalizations.of(context).storageFilesFileName)),
+                        DropdownMenuItem(value: 'file_size', child: Text(AppLocalizations.of(context).storageFilesFileSize)),
                       ],
                       onChanged: (v) {
                         if (v != null) {
@@ -1216,7 +1217,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       setState(() => _sortAscending = !_sortAscending);
                       _load();
                     },
-                    tooltip: _sortAscending ? 'صعودی' : 'نزولی',
+                    tooltip: _sortAscending ? AppLocalizations.of(context).storageFilesAscending : AppLocalizations.of(context).storageFilesDescending,
                   ),
                   // Select all
                   IconButton(
@@ -1226,14 +1227,14 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                           : Icons.select_all,
                     ),
                     onPressed: _selectAllFiles,
-                    tooltip: 'انتخاب همه',
+                    tooltip: AppLocalizations.of(context).storageFilesSelectAll,
                   ),
                   // دکمه دانلود ZIP
                   if (!isMobile)
                     OutlinedButton.icon(
                       onPressed: _downloadZip,
                       icon: const Icon(Icons.download_rounded, size: 18),
-                      label: const Text('دانلود ZIP'),
+                      label: Text(AppLocalizations.of(context).storageFilesDownloadZip),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
@@ -1245,7 +1246,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                         context.go('/business/${widget.businessId}/storage-files/file-manager');
                       },
                       icon: const Icon(Icons.folder_open_rounded, size: 18),
-                      label: const Text('فایل منیجر'),
+                      label: Text(AppLocalizations.of(context).storageFilesFileManager),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
@@ -1285,7 +1286,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'هیچ فایلی یافت نشد',
+                  AppLocalizations.of(context).storageFilesNoFilesFound,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onSurface,
@@ -1293,7 +1294,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'برای شروع، اولین فایل خود را آپلود کنید',
+                  AppLocalizations.of(context).storageFilesUploadYourFirstFileToGet,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
@@ -1303,7 +1304,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                 OutlinedButton.icon(
                   onPressed: _uploadFile,
                   icon: const Icon(Icons.add_circle_outline_rounded),
-                  label: const Text('آپلود فایل'),
+                  label: Text(AppLocalizations.of(context).storageFilesUploadFile),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                     side: BorderSide(color: theme.colorScheme.primary, width: 2),
@@ -1518,19 +1519,19 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                             IconButton(
                               icon: const Icon(Icons.preview_rounded, size: 18),
                               onPressed: () => _previewFile(file),
-                              tooltip: 'پیش‌نمایش',
+                              tooltip: AppLocalizations.of(context).storageFilesPreview,
                               color: theme.colorScheme.primary,
                             ),
                           IconButton(
                             icon: const Icon(Icons.download_rounded, size: 18),
                             onPressed: () => _downloadFile(file),
-                            tooltip: 'دانلود',
+                            tooltip: AppLocalizations.of(context).storageFilesDownload,
                             color: theme.colorScheme.primary,
                           ),
                           IconButton(
                             icon: const Icon(Icons.delete_outline_rounded, size: 18),
                             onPressed: () => _deleteFile(file),
-                            tooltip: 'حذف',
+                            tooltip: AppLocalizations.of(context).storageFilesDelete,
                             color: const Color(0xFFEF5350),
                           ),
                         ],
@@ -1589,15 +1590,15 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               tabs: [
                 Tab(
                   icon: const Icon(Icons.folder),
-                  text: isMobile ? null : 'فایل‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesFiles,
                 ),
                 Tab(
                   icon: const Icon(Icons.storage),
-                  text: isMobile ? null : 'پلن‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesPlans,
                 ),
                 Tab(
                   icon: const Icon(Icons.receipt),
-                  text: isMobile ? null : 'صورتحساب‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesInvoices,
                 ),
               ],
             ),
@@ -1643,7 +1644,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'هیچ پلنی در دسترس نیست',
+                      AppLocalizations.of(context).storageFilesNoPlansAreAvailable,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
@@ -1651,7 +1652,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'در حال حاضر پلن ذخیره‌سازی جدیدی موجود نیست',
+                      AppLocalizations.of(context).storageFilesNoNewStoragePlanIsAvailable,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
@@ -1664,7 +1665,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
           else
             ..._availablePlans.map((plan) {
               final planId = (plan['id'] as num?)?.toInt() ?? 0;
-              final planName = plan['name'] ?? 'نامشخص';
+              final planName = plan['name'] ?? AppLocalizations.of(context).storageFilesUnknown;
               final storageLimit = (plan['storage_limit_gb'] as num?)?.toDouble() ?? 0.0;
               final price = (plan['price'] as num?)?.toDouble() ?? 0.0;
               final isFree = plan['is_free'] == true;
@@ -1678,11 +1679,11 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               
               String periodText = '';
               if (period == 'lifetime') {
-                periodText = 'مادام‌العمر';
+                periodText = AppLocalizations.of(context).storageFilesLifetime;
               } else if (period == 'monthly') {
-                periodText = periodMonths != null ? '$periodMonths ماهه' : 'ماهانه';
+                periodText = periodMonths != null ? AppLocalizations.of(context).storageFilesP0Month('${periodMonths}') : AppLocalizations.of(context).storageFilesMonthly;
               } else if (period == 'yearly') {
-                periodText = periodMonths != null ? '${(periodMonths / 12).toStringAsFixed(0)} ساله' : 'سالانه';
+                periodText = periodMonths != null ? AppLocalizations.of(context).storageFilesP0Year('${(periodMonths / 12).toStringAsFixed(0)}') : AppLocalizations.of(context).storageFilesYearly;
               }
               
               // طراحی بهبود یافته کارت پلن
@@ -1924,7 +1925,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                                   const Icon(Icons.check_circle_rounded, color: Colors.white, size: 24),
                                   const SizedBox(width: 12),
                                   Text(
-                                    'پلن فعال شما',
+                                    AppLocalizations.of(context).storageFilesYourActivePlan,
                                     style: theme.textTheme.titleMedium?.copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w700,
@@ -1939,7 +1940,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                               onPressed: () => _subscribeToPlan(planId),
                               icon: Icon(isFree ? Icons.card_giftcard_rounded : Icons.shopping_cart_rounded),
                               label: Text(
-                                isFree ? 'دریافت رایگان' : 'خرید پلن',
+                                isFree ? AppLocalizations.of(context).storageFilesGetFree : AppLocalizations.of(context).storageFilesBuyPlan,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 16,
@@ -1990,7 +1991,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                               const Icon(Icons.star_rounded, color: Colors.white, size: 16),
                               const SizedBox(width: 4),
                               Text(
-                                'محبوب',
+                                AppLocalizations.of(context).storageFilesPopular,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -2025,7 +2026,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                               const Icon(Icons.card_giftcard_rounded, color: Colors.white, size: 16),
                               const SizedBox(width: 4),
                               Text(
-                                'رایگان',
+                                AppLocalizations.of(context).storageFilesFree,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -2067,15 +2068,15 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               tabs: [
                 Tab(
                   icon: const Icon(Icons.folder),
-                  text: isMobile ? null : 'فایل‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesFiles,
                 ),
                 Tab(
                   icon: const Icon(Icons.storage),
-                  text: isMobile ? null : 'پلن‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesPlans,
                 ),
                 Tab(
                   icon: const Icon(Icons.receipt),
-                  text: isMobile ? null : 'صورتحساب‌ها',
+                  text: isMobile ? null : AppLocalizations.of(context).storageFilesInvoices,
                 ),
               ],
             ),
@@ -2121,7 +2122,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'صورتحسابی وجود ندارد',
+                      AppLocalizations.of(context).storageFilesThereAreNoInvoices,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
@@ -2129,7 +2130,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'تمام صورتحساب‌های شما پرداخت شده است',
+                      AppLocalizations.of(context).storageFilesAllYourInvoicesArePaid,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
@@ -2151,24 +2152,24 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               String typeText = '';
               IconData typeIcon = Icons.receipt;
               if (invoiceType == 'subscription') {
-                typeText = 'اشتراک';
+                typeText = AppLocalizations.of(context).storageFilesSubscription;
                 typeIcon = Icons.storage;
               } else if (invoiceType == 'over_usage') {
-                typeText = 'استفاده اضافی';
+                typeText = AppLocalizations.of(context).storageFilesOverage;
                 typeIcon = Icons.warning;
               } else if (invoiceType == 'renewal') {
-                typeText = 'تمدید';
+                typeText = AppLocalizations.of(context).storageFilesRenewal;
                 typeIcon = Icons.refresh;
               }
               
               Color statusColor = SemanticColorResolver.warning(context);
-              String statusText = 'در انتظار پرداخت';
+              String statusText = AppLocalizations.of(context).storageFilesAwaitingPayment;
               if (status == 'paid') {
                 statusColor = SemanticColorResolver.positive(context);
-                statusText = 'پرداخت شده';
+                statusText = AppLocalizations.of(context).storageFilesPaid;
               } else if (status == 'cancelled') {
                 statusColor = SemanticColorResolver.negative(context);
-                statusText = 'لغو شده';
+                statusText = AppLocalizations.of(context).storageFilesCancelled;
               }
               
               // طراحی بهبود یافته کارت صورتحساب
@@ -2351,7 +2352,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
-                                        'مبلغ:',
+                                        AppLocalizations.of(context).storageFilesAmount,
                                         style: theme.textTheme.bodyLarge?.copyWith(
                                           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                           fontWeight: FontWeight.w500,
@@ -2388,8 +2389,8 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                               FilledButton.icon(
                                 onPressed: () => _payInvoice(invoiceId),
                                 icon: const Icon(Icons.account_balance_wallet_rounded),
-                                label: const Text(
-                                  'پرداخت از کیف پول',
+                                label: Text(
+                                  AppLocalizations.of(context).storageFilesPayFromWallet,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15,
@@ -2450,11 +2451,11 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       );
       if (mounted) {
         _load();
-        SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت حذف شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileDeletedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).storageFilesErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -2482,29 +2483,29 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف فایل'),
+        title: Text(AppLocalizations.of(context).storageFilesDeleteFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'آیا از حذف "${file['original_name'] ?? ''}" اطمینان دارید؟',
+              AppLocalizations.of(context).storageFilesDeleteP0('${file['original_name'] ?? ''}'),
               style: theme.textTheme.bodyMedium,
             ),
             SizedBox(height: 16),
             if (usageError != null)
               Text(
-                'خطا در دریافت وابستگی‌ها: $usageError',
+                AppLocalizations.of(context).storageFilesErrorLoadingDependenciesP0('${usageError}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: SemanticColorResolver.negative(context)),
               )
             else if (dependencies.isEmpty)
               Text(
-                'این فایل در هیچ بخشی استفاده نشده است.',
+                AppLocalizations.of(context).storageFilesThisFileIsNotUsedIn,
                 style: theme.textTheme.bodySmall,
               )
             else ...[
               Text(
-                'این فایل در بخش‌های زیر استفاده شده است:',
+                AppLocalizations.of(context).storageFilesThisFileIsUsedInThe,
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -2531,7 +2532,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
               ),
               SizedBox(height: 8),
               Text(
-                'با حذف فایل، لینک‌های بالا به صورت خودکار پاک می‌شوند.',
+                AppLocalizations.of(context).storageFilesDeletingTheFileWillRemoveThe,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -2540,12 +2541,12 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('لغو'),
+            child: Text(AppLocalizations.of(context).storageFilesCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).storageFilesDelete),
           ),
         ],
       ),
@@ -2555,7 +2556,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
   Future<void> _downloadFile(Map<String, dynamic> file) async {
     try {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'در حال دانلود فایل...');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).storageFilesDownloadingFile);
       }
 
       final fileBytes = await _storageService.downloadFile(
@@ -2573,7 +2574,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         BytesExportService.showFeedback(
           context,
           result,
-          successOverride: 'فایل با موفقیت دانلود شد',
+          successOverride: AppLocalizations.of(context).storageFilesFileDownloaded,
         );
       }
     } catch (e) {
@@ -2581,7 +2582,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در دانلود فایل: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -2594,7 +2595,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
 
     if (!isImage && !isPdf) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'پیش‌نمایش برای این نوع فایل در دسترس نیست');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).storageFilesPreviewIsNotAvailableForThis);
       }
       return;
     }
@@ -2630,7 +2631,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                       children: [
                         Expanded(
                           child: Text(
-                            file['original_name'] ?? 'پیش‌نمایش',
+                            file['original_name'] ?? AppLocalizations.of(context).storageFilesPreview,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -2663,7 +2664,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                                 }
                                 if (snapshot.hasError) {
                                   return Center(
-                                    child: Text('خطا: ${snapshot.error}'),
+                                    child: Text(AppLocalizations.of(context).storageFilesErrorP0('${snapshot.error}')),
                                   );
                                 }
                                 if (snapshot.hasData) {
@@ -2674,12 +2675,12 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
                                     ),
                                   );
                                 }
-                                return const Center(child: Text('فایل یافت نشد'));
+                                return Center(child: Text(AppLocalizations.of(context).storageFilesFileNotFound));
                               },
                             )
                           : Center(
                               child: Text(
-                                'پیش‌نمایش PDF در حال توسعه است',
+                                AppLocalizations.of(context).storageFilesPdfPreviewIsNotAvailableYet,
                                 style: Theme.of(context).textTheme.bodyLarge,
                               ),
                             ),
@@ -2700,19 +2701,19 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف فایل‌های انتخاب شده'),
+        title: Text(AppLocalizations.of(context).storageFilesDeleteSelectedFiles),
         content: Text(
-          'آیا از حذف ${_selectedFileIds.length} فایل اطمینان دارید؟',
+          AppLocalizations.of(context).storageFilesDeleteP0Files('${_selectedFileIds.length}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('لغو'),
+            child: Text(AppLocalizations.of(context).storageFilesCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).storageFilesDelete),
           ),
         ],
       ),
@@ -2741,12 +2742,12 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       if (failCount == 0) {
         SnackBarHelper.showSuccess(
           context,
-          message: '$successCount فایل با موفقیت حذف شد',
+          message: AppLocalizations.of(context).storageFilesP0FilesDeletedSuccessfully('${successCount}'),
         );
       } else {
         SnackBarHelper.showError(
           context,
-          message: '$successCount فایل حذف شد، $failCount فایل خطا داشت',
+          message: AppLocalizations.of(context).storageFilesP0FilesDeletedP1FilesFailed('${successCount}', '${failCount}'),
         );
       }
     }
@@ -2756,7 +2757,7 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
     if (_selectedFileIds.isEmpty) return;
 
     if (mounted) {
-      SnackBarHelper.show(context, message: 'در حال دانلود ${_selectedFileIds.length} فایل...');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).storageFilesDownloadingP0Files('${_selectedFileIds.length}'));
     }
 
     int successCount = 0;
@@ -2790,12 +2791,12 @@ class _StorageFilesPageState extends State<StorageFilesPage> with SingleTickerPr
       if (failCount == 0) {
         SnackBarHelper.showSuccess(
           context,
-          message: '$successCount فایل با موفقیت دانلود شد',
+          message: AppLocalizations.of(context).storageFilesP0FilesDownloadedSuccessfully('${successCount}'),
         );
       } else {
         SnackBarHelper.showError(
           context,
-          message: '$successCount فایل دانلود شد، $failCount فایل خطا داشت',
+          message: AppLocalizations.of(context).storageFilesP0FilesDownloadedP1FilesFailed('${successCount}', '${failCount}'),
         );
       }
     }

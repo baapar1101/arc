@@ -153,9 +153,9 @@ def reply_as_operator(
         access.assert_ticket_open(ticket)
     text = (content or "").strip()
     if not text:
-        raise ApiError("EMPTY_MESSAGE", "متن پیام الزامی است", http_status=400)
+        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
     if len(text) > REPLY_MAX_CHARS:
-        raise ApiError("MESSAGE_TOO_LONG", f"متن پیام حداکثر {REPLY_MAX_CHARS} کاراکتر است", http_status=400)
+        raise ApiError("MESSAGE_TOO_LONG", "MESSAGE_TOO_LONG", http_status=400)
 
     message = MessageRepository(db).create_message(
         ticket_id=ticket_id,
@@ -184,11 +184,11 @@ def assign_ticket(
 ) -> Dict[str, Any]:
     user_repo = UserRepository(db)
     if not user_repo.is_support_operator(operator_id):
-        raise ApiError("INVALID_OPERATOR", "کاربر مشخص‌شده اپراتور پشتیبانی نیست", http_status=400)
+        raise ApiError("INVALID_OPERATOR", "INVALID_OPERATOR", http_status=400)
     ticket_repo = TicketRepository(db)
     old = ticket_repo.get_operator_ticket_with_details(ticket_id)
     if not old:
-        raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+        raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
     old_operator_id = old.assigned_operator_id
     updated = TicketLifecycleService(db).assign(ticket_id, operator_id, actor_id)
     try:
@@ -214,7 +214,7 @@ def update_status(
     ticket_repo = TicketRepository(db)
     old = ticket_repo.get_operator_ticket_with_details(ticket_id)
     if not old:
-        raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+        raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
     old_status_name = old.status.name if old.status else "نامشخص"
     assignee = assigned_operator_id or actor_id
     updated = TicketLifecycleService(db).update_status(
@@ -244,11 +244,11 @@ def bulk_assign(db: Session, *, ticket_ids: List[int], operator_id: int) -> Dict
     ids = _unique_ticket_ids(ticket_ids)
     user_repo = UserRepository(db)
     if not user_repo.is_support_operator(operator_id):
-        raise ApiError("INVALID_OPERATOR", "کاربر مشخص‌شده اپراتور پشتیبانی نیست", http_status=400)
+        raise ApiError("INVALID_OPERATOR", "INVALID_OPERATOR", http_status=400)
     ticket_repo = TicketRepository(db)
     existing = ticket_repo.db.query(Ticket).filter(Ticket.id.in_(ids)).count()
     if existing != len(ids):
-        raise ApiError("TICKETS_NOT_FOUND", "برخی از تیکت‌ها یافت نشدند", http_status=400)
+        raise ApiError("TICKETS_NOT_FOUND", "TICKETS_NOT_FOUND", http_status=400)
     updated_count = ticket_repo.bulk_assign_tickets(ids, operator_id)
     if updated_count > 0:
         try:
@@ -285,7 +285,7 @@ def bulk_update_status(
     ticket_repo = TicketRepository(db)
     existing = ticket_repo.db.query(Ticket).filter(Ticket.id.in_(ids)).count()
     if existing != len(ids):
-        raise ApiError("TICKETS_NOT_FOUND", "برخی از تیکت‌ها یافت نشدند", http_status=400)
+        raise ApiError("TICKETS_NOT_FOUND", "TICKETS_NOT_FOUND", http_status=400)
     updated_count = ticket_repo.bulk_update_status(ids, status_id, actor_id)
     if updated_count > 0:
         try:
@@ -331,7 +331,7 @@ def _unique_ticket_ids(ticket_ids: List[int]) -> List[int]:
         seen.add(value)
         cleaned.append(value)
     if not cleaned:
-        raise ApiError("TICKET_IDS_REQUIRED", "حداقل یک شناسه تیکت لازم است", http_status=400)
+        raise ApiError("TICKET_IDS_REQUIRED", "TICKET_IDS_REQUIRED", http_status=400)
     if len(cleaned) > BULK_LIMIT:
-        raise ApiError("BULK_LIMIT", f"حداکثر {BULK_LIMIT} تیکت در هر درخواست مجاز است", http_status=400)
+        raise ApiError("BULK_LIMIT", "BULK_LIMIT", http_status=400)
     return cleaned

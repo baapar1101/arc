@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'dart:convert';
 
 /// یک سری داده برای نمودار (تک‌سری یا چندسری).
@@ -110,7 +111,7 @@ class AIChartSpec {
 
     return AIChartSpec(
       type: json['type'] as String? ?? 'bar',
-      title: json['title'] as String? ?? 'نمودار',
+      title: json['title'] as String? ?? AppLocalizations.of(context).aiVizChart,
       labels: rawLabels is List
           ? rawLabels.map((e) => e.toString()).toList()
           : [],
@@ -171,30 +172,30 @@ class AITableColumn {
 String tableColumnLabelFa(String key) {
   switch (key) {
     case 'id':
-      return 'شناسه';
+      return AppLocalizations.of(context).workflowFieldPersonId;
     case 'code':
-      return 'کد';
+      return AppLocalizations.of(context).code;
     case 'name':
     case 'title':
-      return 'نام';
+      return AppLocalizations.of(context).firstName;
     case 'amount':
     case 'total':
     case 'price':
-      return 'مبلغ';
+      return AppLocalizations.of(context).loanFacilityAmount;
     case 'quantity':
     case 'qty':
-      return 'تعداد';
+      return AppLocalizations.of(context).quantity;
     case 'date':
     case 'created_at':
-      return 'تاریخ';
+      return AppLocalizations.of(context).dateLabel;
     case 'status':
-      return 'وضعیت';
+      return AppLocalizations.of(context).loanFacilitySummaryStatus;
     case 'balance':
-      return 'مانده';
+      return AppLocalizations.of(context).installmentsTableRemaining;
     case 'type':
-      return 'نوع';
+      return AppLocalizations.of(context).categoryType;
     case 'description':
-      return 'شرح';
+      return AppLocalizations.of(context).workflowFieldDocDescription;
     default:
       return key;
   }

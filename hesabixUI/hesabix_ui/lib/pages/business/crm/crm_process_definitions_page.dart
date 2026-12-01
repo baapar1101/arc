@@ -67,7 +67,7 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
       });
       SnackBarHelper.show(
         context,
-        message: 'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -76,19 +76,19 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('فرایندها و مراحل قیف'),
+        title: Text(AppLocalizations.of(context).crmMenuProcessDefinitions),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.authStore.hasBusinessPermission('crm', 'write'))
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _onAdd,
-              tooltip: 'فرایند جدید',
+              tooltip: AppLocalizations.of(context).crmProcNewProcess,
             ),
         ],
       ),
@@ -104,7 +104,7 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
                       TextButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('تلاش مجدد'),
+                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -116,13 +116,13 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
                         children: [
                           Icon(Icons.account_tree_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
                           const SizedBox(height: 16),
-                          const Text('هنوز فرایندی تعریف نشده است.'),
+                          Text(AppLocalizations.of(context).crmProcNoProcessIsDefinedYet),
                           if (widget.authStore.hasBusinessPermission('crm', 'write')) ...[
                             const SizedBox(height: 8),
                             FilledButton.icon(
                               onPressed: _onAdd,
                               icon: const Icon(Icons.add),
-                              label: const Text('تعریف فرایند'),
+                              label: Text(AppLocalizations.of(context).crmProcessSectionMain),
                             ),
                           ],
                         ],
@@ -151,7 +151,7 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
                                 child: Icon(Icons.account_tree, color: isActive ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.outline),
                               ),
                               title: Text(name),
-                              subtitle: Text('$typeLabel · $code · ${stages.length} مرحله'),
+                              subtitle: Text(AppLocalizations.of(context).crmProcP0P1P2Stages('${typeLabel}', '${code}', '${stages.length}')),
                               trailing: widget.authStore.hasBusinessPermission('crm', 'write')
                                   ? PopupMenuButton<String>(
                                       onSelected: (value) {
@@ -160,9 +160,9 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
                                         if (value == 'delete') _onDelete(id, name);
                                       },
                                       itemBuilder: (_) => [
-                                        const PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                        const PopupMenuItem(value: 'stages', child: Text('مدیریت مراحل')),
-                                        const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                        PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
+                                        PopupMenuItem(value: 'stages', child: Text(AppLocalizations.of(context).crmProcManageStages)),
+                                        PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                       ],
                                     )
                                   : null,
@@ -176,7 +176,7 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
           ? FloatingActionButton(
               onPressed: _onAdd,
               child: const Icon(Icons.add),
-              tooltip: 'فرایند جدید',
+              tooltip: AppLocalizations.of(context).crmProcNewProcess,
             )
           : null,
     );
@@ -185,13 +185,13 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
   String _processTypeLabel(String type) {
     switch (type) {
       case 'lead_funnel':
-        return 'فانل سرنخ';
+        return AppLocalizations.of(context).crmProcLeadFunnel;
       case 'sales_pipeline':
-        return 'پایپلاین فروش';
+        return AppLocalizations.of(context).crmConvertPipelineLabel;
       case 'activity_type':
-        return 'نوع فعالیت';
+        return AppLocalizations.of(context).personDlgActivityType;
       case 'lead_source':
-        return 'منبع سرنخ';
+        return AppLocalizations.of(context).crmProcLeadSource;
       default:
         return type;
     }
@@ -254,11 +254,11 @@ class _CrmProcessDefinitionsPageState extends State<CrmProcessDefinitionsPage> {
     try {
       await _crmService.deleteProcessDefinition(businessId: widget.businessId, definitionId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فرایند حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmProcProcessDeleted);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }
@@ -348,13 +348,13 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
     final isEdit = widget.initial != null;
     final t = AppLocalizations.of(context);
     return CrmResponsiveDialog(
-      title: isEdit ? 'ویرایش فرایند' : 'فرایند جدید',
+      title: isEdit ? AppLocalizations.of(context).crmProcEditProcess : AppLocalizations.of(context).crmProcNewProcess,
       subtitle: t.crmProcessFormSubtitle,
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(t.cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('ذخیره'),
+          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
         ),
       ],
       child: Form(
@@ -371,44 +371,44 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
                   if (!isEdit)
                     DropdownButtonFormField<String>(
                       value: _processType,
-                      decoration: const InputDecoration(labelText: 'نوع فرایند', border: OutlineInputBorder()),
-                      items: const [
-                        DropdownMenuItem(value: 'lead_funnel', child: Text('فانل سرنخ')),
-                        DropdownMenuItem(value: 'sales_pipeline', child: Text('پایپلاین فروش')),
-                        DropdownMenuItem(value: 'activity_type', child: Text('نوع فعالیت')),
-                        DropdownMenuItem(value: 'lead_source', child: Text('منبع سرنخ')),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmProcProcessType, border: OutlineInputBorder()),
+                      items: [
+                        DropdownMenuItem(value: 'lead_funnel', child: Text(AppLocalizations.of(context).crmProcLeadFunnel)),
+                        DropdownMenuItem(value: 'sales_pipeline', child: Text(AppLocalizations.of(context).crmConvertPipelineLabel)),
+                        DropdownMenuItem(value: 'activity_type', child: Text(AppLocalizations.of(context).personDlgActivityType)),
+                        DropdownMenuItem(value: 'lead_source', child: Text(AppLocalizations.of(context).crmProcLeadSource)),
                       ],
                       onChanged: (v) => setState(() => _processType = v ?? _processType),
                     ),
                   if (!isEdit) const SizedBox(height: 12),
                   TextFormField(
                     controller: _codeController,
-                    decoration: const InputDecoration(labelText: 'کد', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).code, border: OutlineInputBorder()),
                     readOnly: isEdit,
-                    validator: (v) => v == null || v.trim().isEmpty ? 'الزامی' : null,
+                    validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(labelText: 'نام', border: OutlineInputBorder()),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'الزامی' : null,
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).firstName, border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _descController,
-                    decoration: const InputDecoration(labelText: 'توضیحات', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription, border: OutlineInputBorder()),
                     maxLines: 2,
                   ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
-                    title: const Text('فعال'),
+                    title: Text(AppLocalizations.of(context).isActive),
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v ?? true),
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: EdgeInsets.zero,
                   ),
                   CheckboxListTile(
-                    title: const Text('پیش‌فرض برای این نوع'),
+                    title: Text(AppLocalizations.of(context).crmProcDefaultForThisType),
                     value: _isDefault,
                     onChanged: (v) => setState(() => _isDefault = v ?? false),
                     controlAffinity: ListTileControlAffinity.leading,
@@ -429,7 +429,7 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
                       child: TextButton.icon(
                         onPressed: _addStageInput,
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('افزودن مرحله'),
+                        label: Text(AppLocalizations.of(context).crmProcAddStage),
                       ),
                     ),
                     ...List.generate(_stageInputs.length, (i) {
@@ -441,7 +441,7 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
                             Expanded(
                               child: TextField(
                                 controller: s.code,
-                                decoration: const InputDecoration(labelText: 'کد', isDense: true, border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: AppLocalizations.of(context).code, isDense: true, border: OutlineInputBorder()),
                                 textCapitalization: TextCapitalization.none,
                               ),
                             ),
@@ -450,13 +450,13 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
                               flex: 2,
                               child: TextField(
                                 controller: s.name,
-                                decoration: const InputDecoration(labelText: 'نام', isDense: true, border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: AppLocalizations.of(context).firstName, isDense: true, border: OutlineInputBorder()),
                               ),
                             ),
                             IconButton(
                               icon: const Icon(Icons.remove_circle_outline),
                               onPressed: () => _removeStageInput(i),
-                              tooltip: 'حذف',
+                              tooltip: AppLocalizations.of(context).reportTemplateDelete,
                             ),
                           ],
                         ),
@@ -478,7 +478,7 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
     try {
       if (widget.initial != null) {
         final id = widget.initial!['id'] as int?;
-        if (id == null) throw Exception('شناسه فرایند نامعتبر');
+        if (id == null) throw Exception(AppLocalizations.of(context).crmProcInvalidProcessId);
         await _crmService.updateProcessDefinition(
           businessId: widget.businessId,
           definitionId: id,
@@ -511,10 +511,10 @@ class _ProcessDefinitionFormDialogState extends State<_ProcessDefinitionFormDial
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -587,31 +587,31 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('افزودن مرحله'),
+        title: Text(AppLocalizations.of(context).crmProcAddStage),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: code,
-              decoration: const InputDecoration(labelText: 'کد مرحله'),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmProcStageCode),
               textCapitalization: TextCapitalization.none,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'نام'),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).firstName),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('افزودن')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context).add)),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     if (code.text.trim().isEmpty || name.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'کد و نام الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmProcCodeAndNameAreRequired, isError: true);
       return;
     }
     try {
@@ -623,11 +623,11 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
         orderIndex: _stages.length,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مرحله اضافه شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmProcStageAdded);
       _loadStages();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -656,7 +656,7 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
       _loadStages();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -671,15 +671,15 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('ویرایش مرحله'),
+          title: Text(AppLocalizations.of(context).crmProcEditStage),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'نام')),
-              TextField(controller: color, decoration: const InputDecoration(labelText: 'رنگ، مثل #1D4ED8')),
+              TextField(controller: name, decoration: InputDecoration(labelText: AppLocalizations.of(context).firstName)),
+              TextField(controller: color, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmProcColorSuchAs1d4ed8)),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('مرحله برد'),
+                title: Text(AppLocalizations.of(context).crmProcWonStage),
                 value: isWin,
                 onChanged: (v) => setLocal(() {
                   isWin = v;
@@ -688,7 +688,7 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('مرحله باخت'),
+                title: Text(AppLocalizations.of(context).crmProcLostStage),
                 value: isLost,
                 onChanged: (v) => setLocal(() {
                   isLost = v;
@@ -698,8 +698,8 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ذخیره')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).save)),
           ],
         ),
       ),
@@ -715,7 +715,7 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
     color.dispose();
     if (stageName.isEmpty) return;
     if (stageColor.isNotEmpty && !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(stageColor)) {
-      SnackBarHelper.show(context, message: 'رنگ باید مثل #1D4ED8 باشد', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmProcColorMustLookLike1d4ed8, isError: true);
       return;
     }
     try {
@@ -729,11 +729,11 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
         isLost: isLost,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مرحله ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmProcStageSaved);
       _loadStages();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -755,18 +755,18 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
         stageId: id,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مرحله حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmProcStageDeleted);
       _loadStages();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('مراحل فرایند: ${widget.processName}'),
+      title: Text(AppLocalizations.of(context).crmProcProcessStagesP0('${widget.processName}')),
       content: SizedBox(
         width: 400,
         child: Column(
@@ -779,12 +779,12 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
                 child: FilledButton.icon(
                   onPressed: _onAddStage,
                   icon: const Icon(Icons.add),
-                  label: const Text('افزودن مرحله'),
+                  label: Text(AppLocalizations.of(context).crmProcAddStage),
                 ),
               ),
             Flexible(
               child: _stages.isEmpty
-                  ? const Center(child: Text('مرحله‌ای تعریف نشده'))
+                  ? Center(child: Text(AppLocalizations.of(context).crmProcNoStageIsDefined))
                   : ListView.builder(
                       shrinkWrap: true,
                       itemCount: _stages.length,
@@ -808,8 +808,8 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
                           title: Text(name),
                           subtitle: Text([
                             code,
-                            if (isWin) 'برد',
-                            if (isLost) 'باخت',
+                            if (isWin) AppLocalizations.of(context).crmProcWon,
+                            if (isLost) AppLocalizations.of(context).crmProcLost,
                           ].join(' · ')),
                           trailing: widget.canWrite && id != null
                               ? Row(
@@ -817,23 +817,23 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
                                   children: [
                                     IconButton(
                                       icon: const Icon(Icons.arrow_upward),
-                                      tooltip: 'بالاتر',
+                                      tooltip: AppLocalizations.of(context).crmProcMoveUp,
                                       onPressed: index == 0 ? null : () => _moveStage(index, -1),
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.arrow_downward),
-                                      tooltip: 'پایین‌تر',
+                                      tooltip: AppLocalizations.of(context).crmProcMoveDown,
                                       onPressed: index == _stages.length - 1 ? null : () => _moveStage(index, 1),
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.edit_outlined),
-                                      tooltip: 'ویرایش',
+                                      tooltip: AppLocalizations.of(context).reportTemplateEdit,
                                       onPressed: () => _editStage(s),
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.delete_outline),
                                       onPressed: () => _onDeleteStage(s),
-                                      tooltip: 'حذف',
+                                      tooltip: AppLocalizations.of(context).reportTemplateDelete,
                                     ),
                                   ],
                                 )
@@ -851,7 +851,7 @@ class _StagesManagementDialogState extends State<_StagesManagementDialog> {
             widget.onSaved();
             Navigator.of(context).pop();
           },
-          child: const Text('بستن'),
+          child: Text(AppLocalizations.of(context).close),
         ),
       ],
     );

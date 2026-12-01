@@ -42,7 +42,12 @@ from .office_automation_triggers_i18n import (
 
 class SupportedLanguage(str, Enum):
     """زبان‌های پشتیبانی شده"""
-    FA = "fa"  # فارسی
+    FA = "fa"  # فارسی ایران
+    FA_AF = "fa-AF"  # دری افغانستان
+    PS = "ps"  # پشتو
+    AR = "ar"  # عربی
+    TR = "tr"  # ترکی
+    CKB = "ckb"  # کردی سورانی
     EN = "en"  # انگلیسی
 
 
@@ -1101,9 +1106,18 @@ def get_translation(key: str, lang: str = "fa", context: str = None) -> str:
     Returns:
         رشته ترجمه شده یا خود key اگر یافت نشد
     """
-    lang = lang.lower()
-    if lang not in ["fa", "en"]:
+    lang = (lang or "en").replace("_", "-")
+    low = lang.lower()
+    if low.startswith("fa-af") or low == "prs":
         lang = "fa"
+    elif low.startswith("fa"):
+        lang = "fa"
+    elif low.split("-")[0] in ("ps", "ar", "tr", "ckb", "en"):
+        lang = low.split("-")[0]
+        if lang not in COMMON_TRANSLATIONS:
+            lang = "en"
+    else:
+        lang = "en"
     
     # جستجو در ترجمه‌های خاص
     if context:

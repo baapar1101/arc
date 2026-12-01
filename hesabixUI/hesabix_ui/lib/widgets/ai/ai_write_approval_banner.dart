@@ -344,7 +344,7 @@ class _WriteApprovalOpCardState extends State<WriteApprovalOpCard> {
     final scheme = theme.colorScheme;
     final label = widget.op['label'] as String? ??
         widget.op['function'] as String? ??
-        'عملیات';
+        AppLocalizations.of(context).reportTemplateRowActions;
     final rawArgs = widget.op['arguments'];
     final args = rawArgs is Map<String, dynamic>
         ? Map<String, dynamic>.from(rawArgs)
@@ -420,7 +420,7 @@ class _WriteApprovalOpCardState extends State<WriteApprovalOpCard> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'و ${displayArgs.length - 3} فیلد دیگر…',
+                      AppLocalizations.of(context).aiWrtAndP0MoreFields('${displayArgs.length - 3}'),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.w600,
@@ -470,14 +470,14 @@ class _WriteApprovalOpCardState extends State<WriteApprovalOpCard> {
 
   String _formatArgKey(String key) {
     const labels = {
-      'name': 'نام',
-      'type': 'نوع',
-      'amount': 'مبلغ',
-      'total': 'جمع',
-      'description': 'توضیحات',
-      'date': 'تاریخ',
-      'person_id': 'شناسه شخص',
-      'product_id': 'شناسه کالا',
+      'name': AppLocalizations.of(context).firstName,
+      'type': AppLocalizations.of(context).categoryType,
+      'amount': AppLocalizations.of(context).loanFacilityAmount,
+      'total': AppLocalizations.of(context).woocommerceStatsTotalLabel,
+      'description': AppLocalizations.of(context).reportTemplateFieldDescription,
+      'date': AppLocalizations.of(context).dateLabel,
+      'person_id': AppLocalizations.of(context).procPersonId,
+      'product_id': AppLocalizations.of(context).productId,
     };
     return labels[key] ?? key.replaceAll('_', ' ');
   }

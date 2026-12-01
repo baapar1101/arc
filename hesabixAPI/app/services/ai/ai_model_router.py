@@ -233,9 +233,7 @@ class AIModelRouterMixin:
 
         if self._is_byok_subscription():
             if not self.business_id:
-                raise ApiError(
-                    "BUSINESS_REQUIRED",
-                    "برای پلن ارائه‌دهنده اختصاصی، انتخاب کسب‌وکار الزامی است",
+                raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED",
                     http_status=400,
                 )
             from app.services.ai.business_ai_provider_service import resolve_byok_connection
@@ -259,7 +257,7 @@ class AIModelRouterMixin:
             legacy_config=self.config,
         )
         if not api_key:
-            raise ApiError("API_KEY_NOT_SET", "API Key تنظیم نشده است", http_status=400)
+            raise ApiError("API_KEY_NOT_SET", "API_KEY_NOT_SET", http_status=400)
         return create_provider(
             provider_type=ptype,
             api_key=api_key,

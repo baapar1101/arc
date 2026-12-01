@@ -38,9 +38,7 @@ def _check_resolved_ips(hostname: str) -> None:
 	try:
 		infos = socket.getaddrinfo(hostname, None, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
 	except socket.gaierror as exc:
-		raise ApiError(
-			"WOOCOMMERCE_BRIDGE_HOST_UNRESOLVED",
-			f"نام میزبان فروشگاه قابل حل نیست: {exc!s}",
+		raise ApiError("WOOCOMMERCE_BRIDGE_HOST_UNRESOLVED", "WOOCOMMERCE_BRIDGE_HOST_UNRESOLVED",
 			http_status=400,
 		) from exc
 	for info in infos:
@@ -51,9 +49,7 @@ def _check_resolved_ips(hostname: str) -> None:
 		except ValueError:
 			continue
 		if _is_blocked_literal_ip(ip):
-			raise ApiError(
-				"WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
-				"آدرس حل‌شدهٔ فروشگاه در محدودهٔ شبکهٔ داخلی یا غیرمجاز است.",
+			raise ApiError("WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN", "WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
 				http_status=400,
 			)
 
@@ -64,28 +60,24 @@ def validate_woocommerce_store_base_url(raw_url: str) -> str:
 	"""
 	u = (raw_url or "").strip().rstrip("/")
 	if not u.startswith(("http://", "https://")):
-		raise ApiError(
-			"INVALID_STORE_URL",
-			"آدرس فروشگاه باید با https:// یا http:// شروع شود.",
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL",
 			http_status=400,
 		)
 	allow_http = _allow_http_store_url()
 	if u.startswith("http://") and not allow_http:
-		raise ApiError(
-			"INVALID_STORE_URL",
-			"فقط آدرس‌های https:// برای فروشگاه پذیرفته می‌شوند (برای محیط توسعه WOOCOMMERCE_ALLOW_HTTP_STORE_URL=1).",
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL",
 			http_status=400,
 		)
 
 	parsed = urlparse(u)
 	host = (parsed.hostname or "").strip().lower()
 	if not host:
-		raise ApiError("INVALID_STORE_URL", "نام میزبان فروشگاه نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL", http_status=400)
 	if woocommerce_ssrf_validation_enabled() and host in _BLOCKED_HOSTNAMES:
-		raise ApiError("INVALID_STORE_URL", "نام میزبان فروشگاه نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL", http_status=400)
 
 	if re.search(r"[\s\x00-\x1f]", host):
-		raise ApiError("INVALID_STORE_URL", "نام میزبان فروشگاه نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL", http_status=400)
 
 	if not woocommerce_ssrf_validation_enabled():
 		return u
@@ -93,9 +85,7 @@ def validate_woocommerce_store_base_url(raw_url: str) -> str:
 	try:
 		ip = ipaddress.ip_address(host)
 		if _is_blocked_literal_ip(ip):
-			raise ApiError(
-				"WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
-				"آدرس IP فروشگاه در محدودهٔ غیرمجاز است.",
+			raise ApiError("WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN", "WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
 				http_status=400,
 			)
 		_check_resolved_ips(host)

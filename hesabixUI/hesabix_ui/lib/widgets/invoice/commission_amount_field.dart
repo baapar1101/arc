@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../utils/number_normalizer.dart';
 import '../money/amount_field_words_tooltip.dart';
@@ -8,18 +9,18 @@ class CommissionAmountField extends StatefulWidget {
   final double? initialValue;
   final Function(double?) onChanged;
   final bool isRequired;
-  final String label;
-  final String hintText;
-  final String currencyUnit;
+  final String? label;
+  final String? hintText;
+  final String? currencyUnit;
 
-  const CommissionAmountField({
+  CommissionAmountField({
     super.key,
     this.initialValue,
     required this.onChanged,
     this.isRequired = false,
-    this.label = 'مبلغ کارمزد',
-    this.hintText = 'مثال: 100000',
-    this.currencyUnit = 'ریال',
+    this.label,
+    this.hintText,
+    this.currencyUnit,
   });
 
   @override
@@ -57,7 +58,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
     final doubleValue = parseFormattedDouble(value);
     if (doubleValue == null) {
       setState(() {
-        _errorText = 'لطفا مبلغ معتبر وارد کنید';
+        _errorText = AppLocalizations.of(context).commAmtPleaseEnterAValidAmount;
       });
       widget.onChanged(null);
       return;
@@ -65,7 +66,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
 
     if (doubleValue < 0) {
       setState(() {
-        _errorText = 'مبلغ کارمزد نمی‌تواند منفی باشد';
+        _errorText = AppLocalizations.of(context).invLeftFeeAmountCannotBeNegative;
       });
       widget.onChanged(null);
       return;
@@ -78,7 +79,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
   Widget build(BuildContext context) {
     return AmountFieldWordsTooltip(
       controller: _controller,
-      currencyUnit: widget.currencyUnit,
+      currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
       child: TextFormField(
         controller: _controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -89,8 +90,8 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
         decoration: InvoiceFormFieldMetrics.mergeDecoration(
           context,
           InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hintText,
+            labelText: (widget.label ?? AppLocalizations.of(context).invInfoCommissionAmount),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoExample100000),
             errorText: _errorText,
             errorStyle: TextStyle(
               color: Theme.of(context).colorScheme.error,
@@ -101,7 +102,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
         onChanged: _validateAndUpdate,
         validator: (value) {
           if (widget.isRequired && (value == null || value.isEmpty)) {
-            return 'این فیلد الزامی است';
+            return AppLocalizations.of(context).walletPayoutsAdminFormRequired;
           }
           return _errorText;
         },

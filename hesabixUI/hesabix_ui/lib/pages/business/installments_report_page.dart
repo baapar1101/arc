@@ -1336,7 +1336,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
           items: <DropdownMenuItem<int?>>[
             const DropdownMenuItem<int?>(
               value: null,
-              child: Text('همه ارزها (معادل پایه)'),
+              child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
             ),
             ..._currencies.map((currency) {
               final id = (currency['id'] as num?)?.toInt();
@@ -1359,8 +1359,8 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
             });
             _fetch(resetPage: true);
           },
-          decoration: const InputDecoration(
-            labelText: 'ارز',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
             border: OutlineInputBorder(),
           ),
         ),

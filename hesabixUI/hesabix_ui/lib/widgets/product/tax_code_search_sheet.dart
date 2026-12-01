@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -44,16 +45,16 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        _showSnack('امکان باز کردن لینک وجود ندارد. می‌توانید لینک را کپی کنید.');
+        _showSnack(AppLocalizations.of(context).taxCodeTheLinkCouldNotBeOpened);
       }
     } catch (_) {
-      _showSnack('خطا در باز کردن لینک. می‌توانید لینک را کپی کنید.');
+      _showSnack(AppLocalizations.of(context).taxCodeErrorOpeningTheLinkYouCan);
     }
   }
 
   Future<void> _copyStuffIdLink() async {
     await Clipboard.setData(const ClipboardData(text: _stuffIdUrl));
-    _showSnack('لینک کپی شد');
+    _showSnack(AppLocalizations.of(context).docDlgLinkCopied);
   }
 
   String _normalizeTaxCodeInput(String input) {
@@ -71,12 +72,12 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: const Text('ورود دستی کد مالیاتی'),
+            title: Text(AppLocalizations.of(context).taxCodeEnterTaxCodeManually),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('کد مالیاتی باید دقیقاً ۱۳ رقم باشد.'),
+                Text(AppLocalizations.of(context).taxCodeTheTaxCodeMustBeExactly),
                 const SizedBox(height: 12),
                 TextField(
                   controller: controller,
@@ -87,8 +88,8 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                     LengthLimitingTextInputFormatter(13),
                   ],
                   decoration: InputDecoration(
-                    labelText: 'کد ۱۳ رقمی',
-                    hintText: 'مثلاً 1234567890123',
+                    labelText: AppLocalizations.of(context).taxCode13DigitCode,
+                    hintText: AppLocalizations.of(context).taxCodeEG1234567890123,
                     errorText: errorText,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -103,25 +104,25 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                   onPressed: () async {
                     await _openStuffIdSite();
                   },
-                  child: const Text('باز کردن سایت stuffid.tax.gov.ir'),
+                  child: Text(AppLocalizations.of(context).taxCodeOpenStuffidTaxGovIr),
                 ),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               FilledButton(
                 onPressed: () {
                   final normalized = _normalizeTaxCodeInput(controller.text);
                   if (!RegExp(r'^\d{13}$').hasMatch(normalized)) {
-                    setState(() => errorText = 'کد باید دقیقاً ۱۳ رقم و فقط عدد باشد');
+                    setState(() => errorText = AppLocalizations.of(context).taxCodeTheCodeMustBeExactly13);
                     return;
                   }
                   Navigator.of(ctx).pop(normalized);
                 },
-                child: const Text('ثبت'),
+                child: Text(AppLocalizations.of(context).submit),
               ),
             ],
           ),
@@ -212,7 +213,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
       if (!mounted) return;
       setState(() {
         _errorMessage =
-            'خطا در دریافت نتایج: ${ErrorExtractor.forContext(e, context)}';
+            AppLocalizations.of(context).taxCodeErrorLoadingResultsP0('${ErrorExtractor.forContext(e, context)}');
       });
     } finally {
       if (mounted) {
@@ -249,7 +250,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
-                  'جستجوی کد مالیاتی کالا',
+                  AppLocalizations.of(context).taxCodeSearchProductTaxCode,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -267,12 +268,12 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                     TextButton.icon(
                       onPressed: _promptManualTaxCode,
                       icon: const Icon(Icons.edit_outlined),
-                      label: const Text('ورود دستی کد ۱۳ رقمی'),
+                      label: Text(AppLocalizations.of(context).taxCodeEnterThe13DigitCodeManually),
                     ),
                     TextButton.icon(
                       onPressed: _copyStuffIdLink,
                       icon: const Icon(Icons.copy),
-                      label: const Text('کپی لینک'),
+                      label: Text(AppLocalizations.of(context).copyLink),
                     ),
                   ],
                 ),
@@ -283,7 +284,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                   controller: _searchController,
                   autofocus: true,
                   decoration: InputDecoration(
-                    hintText: 'کد یا شرح کالا را وارد کنید...',
+                    hintText: AppLocalizations.of(context).taxCodeEnterACodeOrProductDescription,
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -295,7 +296,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 child: Text(
-                  'برای نتایج دقیق‌تر حداقل دو کاراکتر وارد کنید. جستجو بر اساس کد و شرح انجام می‌شود.',
+                  AppLocalizations.of(context).taxCodeEnterAtLeastTwoCharactersFor,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -327,13 +328,13 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'موردی یافت نشد.',
+                AppLocalizations.of(context).taxCodeNoItemsFound,
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'اگر کد را در لیست پیدا نمی‌کنید، می‌توانید از سایت stuffid.tax.gov.ir کد مالیاتی را پیدا کنید و همین‌جا کد ۱۳ رقمی را دستی وارد کنید.',
+                AppLocalizations.of(context).taxCodeIfTheCodeIsNotIn,
                 style: theme.textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -341,18 +342,18 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
               FilledButton.icon(
                 onPressed: _promptManualTaxCode,
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('ورود دستی کد ۱۳ رقمی'),
+                label: Text(AppLocalizations.of(context).taxCodeEnterThe13DigitCodeManually),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _openStuffIdSite,
                 icon: const Icon(Icons.open_in_new),
-                label: const Text('باز کردن سایت stuffid.tax.gov.ir'),
+                label: Text(AppLocalizations.of(context).taxCodeOpenStuffidTaxGovIr),
               ),
               TextButton.icon(
                 onPressed: _copyStuffIdLink,
                 icon: const Icon(Icons.copy),
-                label: const Text('کپی لینک'),
+                label: Text(AppLocalizations.of(context).copyLink),
               ),
             ],
           ),
@@ -436,7 +437,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'در حال دریافت اطلاعات...',
+                      AppLocalizations.of(context).taxCodeLoading,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

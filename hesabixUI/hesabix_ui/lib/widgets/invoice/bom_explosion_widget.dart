@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../models/bom_models.dart';
 import '../../models/invoice_line_item.dart';
 import '../../models/production_order_models.dart';
@@ -126,7 +127,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در بارگذاری فرمول سفارش: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).bomExpErrorLoadingOrderFormulaP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -154,14 +155,14 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'انفجار فرمول تولید',
+                        AppLocalizations.of(context).bomExpExplodeProductionFormula,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'برای افزودن مواد اولیه و محصولات نهایی به فاکتور، فرمول تولید را منفجر کنید',
+                        AppLocalizations.of(context).bomExpExplodeTheProductionFormulaToAdd,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -187,7 +188,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     }
                   });
                 },
-                hintText: 'کالای تولیدی را انتخاب کنید',
+                hintText: AppLocalizations.of(context).prodFmSelectTheFinishedProduct,
               ),
             SizedBox(height: 16),
             // انتخاب فرمول (اگر کالا انتخاب شده باشد)
@@ -224,7 +225,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'برای این کالا فرمول تولیدی تعریف نشده است',
+                          AppLocalizations.of(context).bomExpNoProductionFormulaIsDefinedFor,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: Theme.of(
@@ -240,8 +241,8 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                 DropdownButtonFormField<ProductBOM>(
                   value: _selectedBom,
                   decoration: InputDecoration(
-                    labelText: 'فرمول تولید',
-                    hintText: 'فرمول را انتخاب کنید',
+                    labelText: AppLocalizations.of(context).prodFmProductionFormula,
+                    hintText: AppLocalizations.of(context).bomExpSelectAFormula,
                     prefixIcon: Icon(Icons.assignment_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -285,7 +286,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                'پیش‌فرض',
+                                AppLocalizations.of(context).reportTemplateDefaultBadge,
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: SemanticColorResolver.warning(
@@ -311,10 +312,10 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    _selectedProduct?['name']?.toString() ?? 'محصول سفارش',
+                    _selectedProduct?['name']?.toString() ?? AppLocalizations.of(context).bomExpOrderProduct,
                   ),
                   subtitle: Text(
-                    'فرمول سفارش ${widget.productionOrder!.code} · مقدار مبنای باقی‌مانده: ${_remainingOrderQuantity(widget.productionOrder!)}',
+                    AppLocalizations.of(context).bomExpOrderFormulaP0RemainingBaseQty('${widget.productionOrder!.code}', '${_remainingOrderQuantity(widget.productionOrder!)}'),
                   ),
                 ),
               TextFormField(
@@ -322,10 +323,10 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     ? null
                     : _productionQuantity?.toString(),
                 decoration: InputDecoration(
-                  labelText: 'مقدار تولید',
-                  hintText: 'مثال: 100',
+                  labelText: AppLocalizations.of(context).bomExpProductionQuantity,
+                  hintText: AppLocalizations.of(context).bomExpExample100,
                   prefixIcon: const Icon(Icons.numbers_outlined),
-                  suffixText: 'واحد',
+                  suffixText: AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -359,8 +360,8 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     : const Icon(Icons.auto_awesome),
                 label: Text(
                   _isExploding
-                      ? 'در حال انفجار...'
-                      : 'انفجار و افزودن به فاکتور',
+                      ? AppLocalizations.of(context).bomExpExploding
+                      : AppLocalizations.of(context).bomExpExplodeAndAddToInvoice,
                 ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -412,7 +413,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در بارگذاری فرمول‌ها: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).bomExpErrorLoadingFormulasP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -451,7 +452,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showSuccess(
         context,
         message:
-            'فرمول با موفقیت منفجر شد و ${lineItems.length} ردیف به فاکتور اضافه شد',
+            AppLocalizations.of(context).bomExpFormulaExplodedAndP0RowsWere('${lineItems.length}'),
       );
 
       // پاک کردن فیلدها
@@ -467,7 +468,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در انفجار فرمول: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).bomExpErrorExplodingFormulaP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }

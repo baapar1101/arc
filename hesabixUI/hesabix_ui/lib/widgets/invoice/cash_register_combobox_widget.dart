@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/cash_register_service.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -19,20 +20,20 @@ class CashRegisterComboboxWidget extends StatefulWidget {
   final int businessId;
   final String? selectedRegisterId;
   final ValueChanged<CashRegisterOption?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
   final int? filterCurrencyId;
   /// نمایش به‌صورت [TextFormField] outline فشرده (هم‌ارتفاع با فیلدهای فرم).
   final bool dense;
 
-  const CashRegisterComboboxWidget({
+  CashRegisterComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedRegisterId,
-    this.label = 'صندوق',
-    this.hintText = 'جست‌وجو و انتخاب صندوق',
+    this.label,
+    this.hintText,
     this.isRequired = false,
     this.filterCurrencyId,
     this.dense = false,
@@ -100,9 +101,9 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
       if (selected.name.isNotEmpty) {
         return currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name;
       }
-      return widget.hintText;
+      return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister);
     }
-    return widget.hintText;
+    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister);
   }
 
   void _syncDenseDisplayText() {
@@ -189,7 +190,7 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
         final balanceValue = balance is num ? balance.toDouble() : (balance != null ? double.tryParse(balance.toString()) : null);
         return CashRegisterOption(
           '${m['id']}',
-          (m['name']?.toString() ?? 'نامشخص'),
+          (m['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown),
           currencyId: currencyId is int ? currencyId : int.tryParse('${currencyId ?? ''}'),
           balance: balanceValue,
         );
@@ -226,7 +227,7 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
       SnackBarHelper.showError(
       context,
       message:
-          'خطا در دریافت لیست صندوق‌ها: ${ErrorExtractor.forContext(e, context)}',
+          AppLocalizations.of(context).cashCmbErrorLoadingCashRegistersP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
@@ -260,8 +261,8 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _CashRegisterPickerBottomSheet(
-            label: widget.label,
-            hintText: widget.hintText,
+            label: (widget.label ?? AppLocalizations.of(context).cashBox),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -291,8 +292,8 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
     final text = (widget.selectedRegisterId != null && widget.selectedRegisterId!.isNotEmpty)
         ? (selected.name.isNotEmpty
             ? (currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name)
-            : widget.hintText)
-        : widget.hintText;
+            : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister))
+        : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister);
 
     if (widget.dense) {
       return TextFormField(
@@ -302,14 +303,14 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
         validator: widget.isRequired
             ? (_) {
                 if (widget.selectedRegisterId == null || widget.selectedRegisterId!.isEmpty) {
-                  return 'انتخاب ${widget.label} الزامی است';
+                  return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).cashBox)}');
                 }
                 return null;
               }
             : null,
         decoration: InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).cashBox),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -352,8 +353,8 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
 }
 
 class _CashRegisterPickerBottomSheet extends StatelessWidget {
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final List<CashRegisterOption> items;
   final TextEditingController searchController;
   final bool isLoading;
@@ -403,7 +404,7 @@ class _CashRegisterPickerBottomSheet extends StatelessWidget {
                 IconButton(
                   onPressed: onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: 'افزودن صندوق جدید',
+                  tooltip: AppLocalizations.of(context).cashCmbAddCashRegister,
                   color: colorScheme.primary,
                 ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -452,7 +453,7 @@ class _CashRegisterPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.point_of_sale, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? 'صندوقی با این مشخصات یافت نشد' : 'صندوقی ثبت نشده است',
+                              hasSearched ? AppLocalizations.of(context).cashCmbNoCashRegisterMatchedTheseDetails : AppLocalizations.of(context).cashCmbNoCashRegistersAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],

@@ -253,14 +253,14 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           setState(() {
             _projectFilterOptions = projects.map((p) => FilterOption(
                   value: p['id'].toString(),
-                  label: p['name'] ?? 'پروژه ${p['id']}',
+                  label: p['name'] ?? AppLocalizations.of(context).rpProjectP0('${p['id']}'),
                   description: p['code'],
                 )).toList();
           });
         }
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری پروژه‌ها: $e');
+      debugPrint(AppLocalizations.of(context).expIncCouldNotLoadProjectsP0('${e}'));
     }
   }
   
@@ -370,12 +370,12 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'هزینه و درآمد',
+                  AppLocalizations.of(context).expenseAndIncome,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'مدیریت اسناد هزینه و درآمد',
+                  AppLocalizations.of(context).expIncExpenseAndIncomeDocuments,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -416,7 +416,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
             IconButton.filledTonal(
               onPressed: () => _openMobileFiltersSheet(t),
               icon: const Icon(Icons.tune),
-              tooltip: 'فیلترها',
+              tooltip: AppLocalizations.of(context).filters,
             ),
             if (_hasExternalFiltersActive()) ...[
               const SizedBox(width: 8),
@@ -455,7 +455,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 icon:
                     Icon(_showDesktopFilters ? Icons.expand_less : Icons.tune),
                 label:
-                    Text(_showDesktopFilters ? 'بستن فیلترها' : 'فیلترها'),
+                    Text(_showDesktopFilters ? AppLocalizations.of(context).rpCloseFilters : AppLocalizations.of(context).filters),
               ),
               if (_hasExternalFiltersActive()) ...[
                 const SizedBox(width: 8),
@@ -548,7 +548,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           .cast<String?>()
           .firstWhere((e) => e != null && e!.isNotEmpty, orElse: () => null);
       chips.add(Chip(
-        label: Text(label ?? 'پروژه: $_selectedProjectId'),
+        label: Text(label ?? AppLocalizations.of(context).rpProjectP02('${_selectedProjectId}')),
         avatar: const Icon(Icons.folder_open, size: 16),
       ));
     }
@@ -588,9 +588,9 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   String _expenseIncomeDocTypeChipLabel(AppLocalizations t, String? type) {
     switch (type) {
       case 'income':
-        return 'درآمدها';
+        return AppLocalizations.of(context).expIncIncome;
       case 'expense':
-        return 'هزینه‌ها';
+        return AppLocalizations.of(context).repairShopCosts;
       default:
         return t.all;
     }
@@ -652,7 +652,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 children: [
                   Row(
                     children: [
-                      Text('فیلترها',
+                      Text(AppLocalizations.of(context).filters,
                           style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
@@ -763,20 +763,20 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
             style: SegmentedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             ),
-            segments: const [
+            segments: [
               ButtonSegment<String?>(
                 value: null,
-                label: Text('همه'),
+                label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                 icon: Icon(Icons.all_inclusive),
               ),
               ButtonSegment<String?>(
                 value: 'expense',
-                label: Text('هزینه‌ها'),
+                label: Text(AppLocalizations.of(context).repairShopCosts),
                 icon: Icon(Icons.trending_down),
               ),
               ButtonSegment<String?>(
                 value: 'income',
-                label: Text('درآمدها'),
+                label: Text(AppLocalizations.of(context).expIncIncome),
                 icon: Icon(Icons.trending_up),
               ),
             ],
@@ -827,7 +827,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 authStore: widget.authStore,
                 calendarController: widget.calendarController,
                 allowNull: true,
-                labelText: 'پروژه',
+                labelText: AppLocalizations.of(context).documentProject,
               ),
             ),
             SizedBox(
@@ -836,8 +836,8 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 businessId: widget.businessId,
                 selectedAccount: filterAccount,
                 onChanged: onAccountChanged,
-                label: 'حساب',
-                hintText: 'انتخاب حساب از درخت',
+                label: AppLocalizations.of(context).ledgerAccount,
+                hintText: AppLocalizations.of(context).expIncSelectAnAccountFromTheTree,
                 documentTypeFilter: documentType,
               ),
             ),
@@ -980,7 +980,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         columns: [
           CustomColumn(
             'summary',
-            'سند',
+            AppLocalizations.of(context).document,
             sortable: false,
             searchable: false,
             width: ColumnWidth.extraLarge,
@@ -1006,16 +1006,16 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         additionalParams: _expenseIncomeFilterParams(includeBusinessId: false),
         getExportParams: () => _expenseIncomeFilterParams(includeBusinessId: true),
         onRowTap: (item) => _onView(item as ExpenseIncomeDocument),
-        emptyStateMessage: 'هیچ سند هزینه یا درآمدی یافت نشد',
-        loadingMessage: 'در حال بارگذاری اسناد...',
-        errorMessage: 'خطا در بارگذاری اسناد',
+        emptyStateMessage: AppLocalizations.of(context).expIncNoExpenseOrIncomeDocumentsFound,
+        loadingMessage: AppLocalizations.of(context).expIncLoadingDocuments,
+        errorMessage: AppLocalizations.of(context).expIncCouldNotLoadDocuments,
         expandBodyHeightToFitRows: true,
       );
     }
 
     return DataTableConfig<ExpenseIncomeDocument>(
       endpoint: '/businesses/${widget.businessId}/expense-income',
-      title: 'هزینه و درآمد',
+      title: AppLocalizations.of(context).expenseAndIncome,
       excelEndpoint: '/businesses/${widget.businessId}/expense-income/export/excel',
       pdfEndpoint: '/businesses/${widget.businessId}/expense-income/export/pdf',
       businessId: widget.businessId,
@@ -1026,7 +1026,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       customHeaderActions: [
         if (widget.authStore.canDeleteSection('expenses_income'))
           Tooltip(
-            message: 'حذف انتخاب‌شده‌ها',
+            message: AppLocalizations.of(context).deleteSelected,
             child: FilledButton.icon(
               onPressed: _selectedCount > 0 ? _onBulkDelete : null,
               style: FilledButton.styleFrom(
@@ -1034,7 +1034,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 foregroundColor: theme.colorScheme.onErrorContainer,
               ),
               icon: const Icon(Icons.delete_forever),
-              label: Text('حذف ($_selectedCount)'),
+              label: Text(AppLocalizations.of(context).rpDeleteP0('${_selectedCount}')),
             ),
           ),
       ],
@@ -1043,7 +1043,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // کد سند
         TextColumn(
           'code',
-          'کد سند',
+          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
           width: ColumnWidth.medium,
           formatter: (item) => item.code,
         ),
@@ -1051,7 +1051,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // نوع سند
         TextColumn(
           'document_type',
-          'نوع',
+          AppLocalizations.of(context).categoryType,
           width: ColumnWidth.small,
           formatter: (item) => item.documentTypeName,
         ),
@@ -1059,7 +1059,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // تاریخ سند
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
           width: ColumnWidth.medium,
           formatter: (item) => HesabixDateUtils.formatForDisplay(item.documentDate, widget.calendarController.isJalali),
         ),
@@ -1067,31 +1067,31 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // مبلغ کل
         TextColumn(
           'total_amount',
-          'مبلغ کل',
+          AppLocalizations.of(context).totalAmount,
           width: ColumnWidth.large,
-          formatter: (item) => '${formatWithThousands(item.totalAmount)} ${item.currencyCode ?? 'ریال'}',
+          formatter: (item) => '${formatWithThousands(item.totalAmount)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}',
         ),
         
         // نام حساب‌ها
         TextColumn(
           'item_accounts',
-          'حساب‌ها',
+          AppLocalizations.of(context).accounts,
           width: ColumnWidth.medium,
-          formatter: (item) => item.itemAccountNames ?? 'نامشخص',
+          formatter: (item) => item.itemAccountNames ?? AppLocalizations.of(context).taxVatUnknown,
         ),
         
         // اطلاعات طرف‌حساب
         TextColumn(
           'counterparty_info',
-          'طرف‌حساب',
+          AppLocalizations.of(context).docDlgCounterparty,
           width: ColumnWidth.medium,
-          formatter: (item) => item.counterpartyInfo ?? 'نامشخص',
+          formatter: (item) => item.counterpartyInfoFor(AppLocalizations.of(context)) ?? AppLocalizations.of(context).taxVatUnknown,
         ),
         
         // توضیحات
         TextColumn(
           'description',
-          'توضیحات',
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (item) => item.description ?? '',
         ),
@@ -1099,7 +1099,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // تعداد خطوط
         NumberColumn(
           'lines_count',
-          'خطوط',
+          AppLocalizations.of(context).whDocLines,
           width: ColumnWidth.small,
           formatter: (item) => (item.itemLinesCount + item.counterpartyLinesCount).toString(),
         ),
@@ -1107,15 +1107,15 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // ایجادکننده
         TextColumn(
           'created_by_name',
-          'ایجادکننده',
+          AppLocalizations.of(context).docDlgCreatedBy,
           width: ColumnWidth.medium,
-          formatter: (item) => item.createdByName ?? 'نامشخص',
+          formatter: (item) => item.createdByName ?? AppLocalizations.of(context).taxVatUnknown,
         ),
         
         // تاریخ ثبت
         DateColumn(
           'registered_at',
-          'تاریخ ثبت',
+          AppLocalizations.of(context).registrationDate,
           width: ColumnWidth.medium,
           formatter: (item) => HesabixDateUtils.formatForDisplay(item.registeredAt, widget.calendarController.isJalali),
         ),
@@ -1123,7 +1123,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // پروژه
         TextColumn(
           'project_name',
-          'پروژه',
+          AppLocalizations.of(context).documentProject,
           width: ColumnWidth.medium,
           formatter: (item) => item.projectName ?? '-',
           searchable: true,
@@ -1134,24 +1134,24 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // عملیات
         ActionColumn(
           'actions',
-          'عملیات',
+          AppLocalizations.of(context).reportTemplateRowActions,
           width: ColumnWidth.medium,
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: 'مشاهده',
+              label: AppLocalizations.of(context).view,
               onTap: (item) => _onView(item),
             ),
             if (widget.authStore.canWriteSection('expenses_income'))
               DataTableAction(
                 icon: Icons.edit,
-                label: 'ویرایش',
+                label: AppLocalizations.of(context).reportTemplateEdit,
                 onTap: (item) => _onEdit(item),
               ),
             if (widget.authStore.canDeleteSection('expenses_income'))
               DataTableAction(
                 icon: Icons.delete,
-                label: 'حذف',
+                label: AppLocalizations.of(context).reportTemplateDelete,
                 onTap: (item) => _onDelete(item),
                 isDestructive: true,
               ),
@@ -1184,9 +1184,9 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       additionalParams: _expenseIncomeFilterParams(includeBusinessId: false),
       onRowTap: (item) => _onView(item),
       onRowDoubleTap: (item) => _onEdit(item),
-      emptyStateMessage: 'هیچ سند هزینه یا درآمدی یافت نشد',
-      loadingMessage: 'در حال بارگذاری اسناد...',
-      errorMessage: 'خطا در بارگذاری اسناد',
+      emptyStateMessage: AppLocalizations.of(context).expIncNoExpenseOrIncomeDocumentsFound,
+      loadingMessage: AppLocalizations.of(context).expIncLoadingDocuments,
+      errorMessage: AppLocalizations.of(context).expIncCouldNotLoadDocuments,
       expandBodyHeightToFitRows: true,
       onAllFiltersCleared: _onExpenseIncomeDataTableAllFiltersCleared,
     );
@@ -1196,9 +1196,9 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
     final theme = Theme.of(context);
     final isIncome = doc.isIncome;
     final typeColor = isIncome ? SemanticColorResolver.positive(context) : SemanticColorResolver.warning(context);
-    final amountText = '${formatWithThousands(doc.totalAmount)} ${doc.currencyCode ?? 'ریال'}';
+    final amountText = '${formatWithThousands(doc.totalAmount)} ${doc.currencyCode ?? AppLocalizations.of(context).invTxRial}';
     final dateText = HesabixDateUtils.formatForDisplay(doc.documentDate, widget.calendarController.isJalali);
-    final counterparty = (doc.counterpartyInfo ?? '').trim();
+    final counterparty = (doc.counterpartyInfoFor(AppLocalizations.of(context)) ?? '').trim();
     final accounts = (doc.itemAccountNames ?? '').trim();
     final description = (doc.description ?? '').trim();
     final linesCount = doc.itemLinesCount + doc.counterpartyLinesCount;
@@ -1250,7 +1250,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                     ),
                   ),
                   PopupMenuButton<String>(
-                    tooltip: 'عملیات',
+                    tooltip: AppLocalizations.of(context).reportTemplateRowActions,
                     onSelected: (value) {
                       switch (value) {
                         case 'view':
@@ -1265,14 +1265,14 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'view', child: _PopupRow(icon: Icons.visibility, label: 'مشاهده')),
-                      if (canEdit) const PopupMenuItem(value: 'edit', child: _PopupRow(icon: Icons.edit, label: 'ویرایش')),
+                      PopupMenuItem(value: 'view', child: _PopupRow(icon: Icons.visibility, label: AppLocalizations.of(context).view)),
+                      if (canEdit) PopupMenuItem(value: 'edit', child: _PopupRow(icon: Icons.edit, label: AppLocalizations.of(context).reportTemplateEdit)),
                       if (canDelete)
                         PopupMenuItem(
                           value: 'delete',
                           child: _PopupRow(
                             icon: Icons.delete,
-                            label: 'حذف',
+                            label: AppLocalizations.of(context).reportTemplateDelete,
                             isDestructive: true,
                           ),
                         ),
@@ -1354,7 +1354,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                   Icon(Icons.format_list_numbered, size: 16, color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 6),
                   Text(
-                    'تعداد خطوط: $linesCount',
+                    AppLocalizations.of(context).expIncLineCountP0('${linesCount}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -1390,7 +1390,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   /// افزودن سند جدید
   void _onAddNew() async {
     if (!widget.authStore.canWriteSection('expenses_income')) {
-      SnackBarHelper.showError(context, message: 'دسترسی لازم برای افزودن را ندارید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo);
       return;
     }
 
@@ -1459,26 +1459,26 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                         ),
                       ),
                     ),
-                    const Text(
-                      'افزودن سند',
+                    Text(
+                      AppLocalizations.of(context).expIncAddDocument,
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () => Navigator.pop(ctx, false),
                       icon: const Icon(Icons.trending_down),
-                      label: const Text('هزینه'),
+                      label: Text(AppLocalizations.of(context).documentTypeExpense),
                     ),
                     const SizedBox(height: 10),
                     FilledButton.icon(
                       onPressed: () => Navigator.pop(ctx, true),
                       icon: const Icon(Icons.trending_up),
-                      label: const Text('درآمد'),
+                      label: Text(AppLocalizations.of(context).documentTypeIncome),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, null),
-                      child: const Text('انصراف'),
+                      child: Text(AppLocalizations.of(context).cancel),
                     ),
                   ],
                 ),
@@ -1493,22 +1493,22 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('افزودن سند'),
-          content: const Text('نوع سند را انتخاب کنید:'),
+          title: Text(AppLocalizations.of(context).expIncAddDocument),
+          content: Text(AppLocalizations.of(context).expIncChooseDocumentType),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx, false),
               icon: const Icon(Icons.trending_down),
-              label: const Text('هزینه'),
+              label: Text(AppLocalizations.of(context).documentTypeExpense),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx, true),
               icon: const Icon(Icons.trending_up),
-              label: const Text('درآمد'),
+              label: Text(AppLocalizations.of(context).documentTypeIncome),
             ),
           ],
         );
@@ -1525,7 +1525,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       final fullDoc = await _service.getById(document.id);
       if (fullDoc == null) {
         if (!ctx.mounted) return;
-        SnackBarHelper.show(ctx, message: 'سند یافت نشد');
+        SnackBarHelper.show(ctx, message: AppLocalizations.of(context).rpDocumentNotFound);
         return;
       }
 
@@ -1545,7 +1545,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       SnackBarHelper.show(
         ctx,
         message:
-            'خطا در بارگذاری جزئیات: ${ErrorExtractor.forContext(e, ctx)}',
+            AppLocalizations.of(context).rpErrorLoadingDetailsP0('${ErrorExtractor.forContext(e, ctx)}'),
       );
     }
   }
@@ -1554,7 +1554,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   void _onEdit(ExpenseIncomeDocument document) async {
     if (!context.mounted) return;
     if (!widget.authStore.canWriteSection('expenses_income')) {
-      SnackBarHelper.showError(context, message: 'دسترسی لازم برای ویرایش را ندارید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo2);
       return;
     }
     final ctx = context;
@@ -1563,7 +1563,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       final fullDoc = await _service.getById(document.id);
       if (fullDoc == null) {
         if (!ctx.mounted) return;
-        SnackBarHelper.show(ctx, message: 'سند یافت نشد');
+        SnackBarHelper.show(ctx, message: AppLocalizations.of(context).rpDocumentNotFound);
         return;
       }
       if (!ctx.mounted) return;
@@ -1587,7 +1587,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       SnackBarHelper.show(
         ctx,
         message:
-            'خطا در آماده‌سازی ویرایش: ${ErrorExtractor.forContext(e, ctx)}',
+            AppLocalizations.of(context).rpErrorPreparingEditP0('${ErrorExtractor.forContext(e, ctx)}'),
       );
     }
   }
@@ -1595,26 +1595,26 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   /// حذف سند
   void _onDelete(ExpenseIncomeDocument document) {
     if (!widget.authStore.canDeleteSection('expenses_income')) {
-      SnackBarHelper.showError(context, message: 'دسترسی لازم برای حذف را ندارید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo3);
       return;
     }
     showDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تأیید حذف'),
-        content: Text('حذف سند ${document.code} غیرقابل بازگشت است. آیا ادامه می‌دهید؟'),
+        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
+        content: Text(AppLocalizations.of(context).rpDeletingDocumentP0CannotBeUndone('${document.code}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () async {
               Navigator.pop(dialogContext);
               await _performDelete(document);
             },
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -1638,7 +1638,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           navigator.pop();
         }
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: 'سند ${document.code} با موفقیت حذف شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).rpDocumentP0DeletedSuccessfully('${document.code}'));
         setState(() {
           _selectedCount = 0; // پاک‌سازی شمارنده انتخاب پس از حذف
         });
@@ -1648,7 +1648,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           navigator.pop();
         }
         if (!mounted) return;
-        SnackBarHelper.showError(context, message: 'خطا در حذف سند');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).rpErrorDeletingDocument);
       }
     } catch (e) {
       if (navigator.canPop()) {
@@ -1656,7 +1656,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       }
       if (!mounted) return;
 
-      String message = 'خطا در حذف سند';
+      String message = AppLocalizations.of(context).rpErrorDeletingDocument;
       int? statusCode;
       if (e is DioException) {
         statusCode = e.response?.statusCode;
@@ -1677,14 +1677,14 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         }
 
         if (statusCode == 404) {
-          message = 'سند یافت نشد یا قبلاً حذف شده است';
+          message = AppLocalizations.of(context).expIncDocumentNotFoundOrAlreadyDeleted;
           _refreshData();
         } else if (statusCode == 403) {
-          message = 'دسترسی لازم برای حذف این سند را ندارید';
+          message = AppLocalizations.of(context).expIncYouDoNotHavePermissionTo4;
         } else if (statusCode == 409) {
           // پیام از سرور استخراج شده است (مثلاً سند قفل/دارای وابستگی)
-          if (message == 'خطا در حذف سند') {
-            message = 'حذف این سند امکان‌پذیر نیست';
+          if (message == AppLocalizations.of(context).rpErrorDeletingDocument) {
+            message = AppLocalizations.of(context).expIncThisDocumentCannotBeDeleted;
           }
         }
       } else {
@@ -1699,7 +1699,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   Future<void> _onBulkDelete() async {
     if (!widget.authStore.canDeleteSection('expenses_income')) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'دسترسی لازم برای حذف را ندارید');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo3);
       }
       return;
     }
@@ -1726,23 +1726,23 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       useRootNavigator: true,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('تأیید حذف گروهی'),
+          title: Text(AppLocalizations.of(context).documentConfirmBulkDeleteTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('تعداد اسناد انتخاب‌شده: ${ids.length}'),
+              Text(AppLocalizations.of(context).rpSelectedDocumentsP0('${ids.length}')),
               const SizedBox(height: 8),
-              Text('این عملیات غیرقابل بازگشت است. ادامه می‌دهید؟'),
+              Text(AppLocalizations.of(context).rpThisActionCannotBeUndoneContinue),
               if (codes.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text('نمونه کدها: ${codes.take(5).join(', ')}${codes.length > 5 ? ' ...' : ''}'),
+                Text(AppLocalizations.of(context).rpSampleCodesP0P1('${codes.take(5).join(', ')}', '${codes.length > 5 ? ' ...' : ''}')),
               ],
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
           ],
         );
       },
@@ -1766,7 +1766,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       if (rootNavigator.canPop()) {
         rootNavigator.pop();
       }
-      SnackBarHelper.showSuccess(context, message: '${ids.length} سند با موفقیت حذف شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).rpP0DocumentsDeletedSuccessfully('${ids.length}'));
       setState(() {
         _selectedCount = 0; // پاک‌سازی شمارنده انتخاب پس از حذف گروهی
       });

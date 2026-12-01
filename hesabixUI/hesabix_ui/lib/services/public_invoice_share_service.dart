@@ -1,5 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class PublicInvoiceShareService {
   final ApiClient _apiClient;
@@ -24,13 +33,13 @@ class PublicInvoiceShareService {
         final error = body['error'];
         throw DioException(
           requestOptions: response.requestOptions,
-          error: error ?? {'message': 'خطا در دریافت اطلاعات'},
+          error: error ?? {'message': _svcL10n().pubInvErrorLoadingInformation},
           response: response,
         );
       }
       throw DioException(
         requestOptions: response.requestOptions,
-        error: {'message': 'پاسخ نامعتبر'},
+        error: {'message': _svcL10n().pubInvInvalidResponse},
         response: response,
       );
     } on DioException {
@@ -62,7 +71,7 @@ class PublicInvoiceShareService {
       }
       throw DioException(
         requestOptions: response.requestOptions,
-        error: {'message': 'PDF خالی دریافت شد'},
+        error: {'message': _svcL10n().pubInvAnEmptyPdfWasReceived},
         response: response,
       );
     } on DioException {
@@ -93,13 +102,13 @@ class PublicInvoiceShareService {
         final error = body['error'];
         throw DioException(
           requestOptions: response.requestOptions,
-          error: error ?? {'message': 'خطا در شروع پرداخت'},
+          error: error ?? {'message': _svcL10n().pubInvErrorStartingPayment},
           response: response,
         );
       }
       throw DioException(
         requestOptions: response.requestOptions,
-        error: {'message': 'پاسخ نامعتبر'},
+        error: {'message': _svcL10n().pubInvInvalidResponse},
         response: response,
       );
     } on DioException {

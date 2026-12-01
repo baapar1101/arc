@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../services/admin_scripts_service.dart';
@@ -59,7 +60,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            '${adminTx(context, 'خطا در بارگذاری اسکریپت‌ها', 'Could not load scripts')}: ${ErrorExtractor.forContext(e, context)}',
+            '${AppLocalizations.of(context).aSystemScriptsPageCouldNotLoadScripts}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -77,28 +78,28 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
           return StatefulBuilder(
             builder: (context, setLocal) {
               return AlertDialog(
-                title: Text(adminTx(context, 'تأیید اجرای واقعی', 'Confirm a real run')),
+                title: Text(AppLocalizations.of(context).aSystemScriptsPageConfirmARealRun),
                 content: TextField(
                   controller: controller,
                   decoration: InputDecoration(
-                    labelText: adminTx(context, 'برای اجرا RUN را بنویسید', 'Type RUN to execute'),
+                    labelText: AppLocalizations.of(context).aSystemScriptsPageTypeRunToExecute,
                     errorText: phraseError.isEmpty ? null : phraseError,
                   ),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext, false),
-                    child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                    child: Text(AppLocalizations.of(context).cancel),
                   ),
                   FilledButton(
                     onPressed: () {
                       if (controller.text.trim() != 'RUN') {
-                        setLocal(() => phraseError = adminTx(context, 'عبارت باید دقیقاً RUN باشد', 'The phrase must be exactly RUN'));
+                        setLocal(() => phraseError = AppLocalizations.of(context).aSystemScriptsPageThePhraseMustBeExactlyRun);
                         return;
                       }
                       Navigator.pop(dialogContext, true);
                     },
-                    child: Text(adminTx(context, 'اجرا', 'Run')),
+                    child: Text(AppLocalizations.of(context).execute),
                   ),
                 ],
               );
@@ -129,13 +130,13 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
         confirmation: _dryRun ? null : 'RUN',
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: adminTx(context, 'اجرای اسکریپت در صف قرار گرفت', 'Script run queued'));
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aSystemScriptsPageScriptRunQueued);
       await _refreshRuns();
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: '${adminTx(context, 'خطا در شروع اجرا', 'Could not start the run')}: ${ErrorExtractor.forContext(e, context)}',
+        message: '${AppLocalizations.of(context).aSystemScriptsPageCouldNotStartTheRun}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -171,7 +172,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            '${adminTx(context, 'خطا در دریافت جزئیات اجرا', 'Could not load run details')}: ${ErrorExtractor.forContext(e, context)}',
+            '${AppLocalizations.of(context).aSystemScriptsPageCouldNotLoadRunDetails}: ${ErrorExtractor.forContext(e, context)}',
       );
     }
   }
@@ -197,12 +198,12 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
     final hub = context.settingsHub;
     final textTheme = Theme.of(context).textTheme;
     return AdminCompactScaffold(
-      title: adminTx(context, 'اسکریپت‌های سیستمی', 'System scripts'),
+      title: AppLocalizations.of(context).settingsSystemScripts,
       actions: [
         IconButton(
           onPressed: _refreshRuns,
           icon: const Icon(Icons.refresh, size: 20),
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).workflowRefresh,
         ),
       ],
       body: _isLoading
@@ -217,14 +218,14 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          adminTx(context, 'اجرای اسکریپت', 'Run a script'),
+                          AppLocalizations.of(context).aSystemScriptsPageRunAScript,
                           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
                         ),
                         SwitchListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            adminTx(context, 'اجرای آزمایشی (بدون اعمال تغییر)', 'Dry run (no changes)'),
+                            AppLocalizations.of(context).aSystemScriptsPageDryRunNoChanges,
                             style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
                           ),
                           value: _dryRun,
@@ -239,7 +240,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                                 style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: adminTx(context, 'شناسه کسب‌وکار (اختیاری)', 'Business ID (optional)'),
+                                  labelText: AppLocalizations.of(context).aSystemScriptsPageBusinessIdOptional,
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -252,7 +253,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                                 style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: adminTx(context, 'سقف (اختیاری)', 'Limit (optional)'),
+                                  labelText: AppLocalizations.of(context).aSystemScriptsPageLimitOptional,
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -276,14 +277,14 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                               ),
                               trailing: FilledButton(
                                 onPressed: _isSubmitting ? null : () => _startRun(key),
-                                child: Text(adminTx(context, 'اجرا', 'Run')),
+                                child: Text(AppLocalizations.of(context).execute),
                               ),
                             ),
                           );
                         }),
                         const Divider(),
                         Text(
-                          adminTx(context, 'تاریخچه اجراها', 'Run history'),
+                          AppLocalizations.of(context).aSystemScriptsPageRunHistory,
                           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
                         ),
                         const SizedBox(height: 4),
@@ -305,7 +306,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                                     style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
                                   ),
                                   subtitle: Text(
-                                    '${adminTx(context, 'اسکن', 'Scanned')}: ${item['scanned_count'] ?? 0} · ${adminTx(context, 'به‌روزرسانی', 'Updated')}: ${item['updated_count'] ?? 0} · ${adminTx(context, 'خطا', 'Errors')}: ${item['error_count'] ?? 0}',
+                                    '${AppLocalizations.of(context).aSystemScriptsPageScanned}: ${item['scanned_count'] ?? 0} · ${AppLocalizations.of(context).refresh}: ${item['updated_count'] ?? 0} · ${AppLocalizations.of(context).error}: ${item['error_count'] ?? 0}',
                                     style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurfaceVariant),
                                   ),
                                   trailing: Chip(
@@ -331,7 +332,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                     child: _selectedRunDetails == null
                         ? Center(
                             child: Text(
-                              adminTx(context, 'یک اجرا را برای مشاهده جزئیات انتخاب کنید', 'Select a run to see details'),
+                              AppLocalizations.of(context).aSystemScriptsPageSelectARunToSeeDetails,
                               style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurfaceVariant),
                             ),
                           )
@@ -357,33 +358,33 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${adminTx(context, 'جزئیات اجرا', 'Run')} #${run['id'] ?? ''}',
+          '${AppLocalizations.of(context).aSystemScriptsPageRun} #${run['id'] ?? ''}',
           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
         ),
         const SizedBox(height: 6),
         Text(
-          '${adminTx(context, 'وضعیت', 'Status')}: ${run['status'] ?? '-'}',
+          '${AppLocalizations.of(context).loanFacilitySummaryStatus}: ${run['status'] ?? '-'}',
           style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
         ),
         Text(
-          '${adminTx(context, 'آزمایشی', 'Dry run')}: ${run['dry_run'] == true ? adminTx(context, 'بله', 'Yes') : adminTx(context, 'خیر', 'No')}',
+          '${AppLocalizations.of(context).aSystemScriptsPageDryRun}: ${run['dry_run'] == true ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no}',
           style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
         ),
         Text(
-          '${adminTx(context, 'به‌روزرسانی', 'Updated')}: ${run['updated_count'] ?? 0} / ${adminTx(context, 'اسکن', 'Scanned')}: ${run['scanned_count'] ?? 0}',
+          '${AppLocalizations.of(context).refresh}: ${run['updated_count'] ?? 0} / ${AppLocalizations.of(context).aSystemScriptsPageScanned}: ${run['scanned_count'] ?? 0}',
           style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
         ),
         if ((run['error_text'] ?? '').toString().isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              '${adminTx(context, 'خطا', 'Error')}: ${run['error_text']}',
+              '${AppLocalizations.of(context).error}: ${run['error_text']}',
               style: hub.cardSubtitleStyle(textTheme, color: SemanticColorResolver.negative(context)),
             ),
           ),
         const SizedBox(height: 8),
         Text(
-          adminTx(context, 'لاگ اجرا', 'Run log'),
+          AppLocalizations.of(context).workflowExecutionLogs,
           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
         ),
         const SizedBox(height: 8),

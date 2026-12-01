@@ -114,7 +114,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 	DataTableConfig<PettyCash> _buildConfig(AppLocalizations t) {
 		return DataTableConfig<PettyCash>(
 			endpoint: '/api/v1/petty-cash/businesses/${widget.businessId}/petty-cash',
-			title: (t.localeName == 'fa') ? 'تنخواه گردان' : 'Petty Cash',
+			title: AppLocalizations.of(context).pettyCash,
 			excelEndpoint: '/api/v1/petty-cash/businesses/${widget.businessId}/petty-cash/export/excel',
 			pdfEndpoint: '/api/v1/petty-cash/businesses/${widget.businessId}/petty-cash/export/pdf',
 			businessId: widget.businessId,
@@ -167,7 +167,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 					'currency_id',
 					t.currency,
 					width: ColumnWidth.medium,
-					formatter: (row) => _currencyNames[row.currencyId] ?? (t.localeName == 'fa' ? 'نامشخص' : 'Unknown'),
+					formatter: (row) => _currencyNames[row.currencyId] ?? (AppLocalizations.of(context).taxVatUnknown),
 				),
 				TextColumn(
 					'is_active',
@@ -189,7 +189,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 				),
 				CustomColumn(
 					'balance',
-					(t.localeName == 'fa') ? 'موجودی' : 'Balance',
+					AppLocalizations.of(context).inventory,
 					width: ColumnWidth.medium,
 					formatter: (row) {
 						if (row.balance == null) return '-';

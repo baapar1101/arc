@@ -257,7 +257,12 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				fa,
 				Base,
+				ps,
+				ar,
+				tr,
+				ckb,
 			);
 			mainGroup = 33CC10E42044A3C60003C045;
 			productRefGroup = 33CC10EE2044A3C60003C045 /* Products */;

@@ -77,7 +77,7 @@ class _WalletSettingsPageState extends State<WalletSettingsPage> {
     final t = AppLocalizations.of(context);
     return AdminCompactScaffold(
       title: t.walletSettingsTitle,
-      subtitle: adminTx(context, 'ارز پایه کیف پول سیستم', 'Base currency of the system wallet'),
+      subtitle: AppLocalizations.of(context).aWalletSettingsPageBaseCurrencyOfTheSystemWallet,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -87,7 +87,7 @@ class _WalletSettingsPageState extends State<WalletSettingsPage> {
                     children: [
                       Text(_error!),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+                      FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )

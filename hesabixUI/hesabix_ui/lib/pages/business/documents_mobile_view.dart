@@ -251,7 +251,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                   children: [
                   Row(
                     children: [
-                      Text('فیلترها', style: Theme.of(context).textTheme.titleMedium),
+                      Text(AppLocalizations.of(context).filters, style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
                         onPressed: () {
@@ -269,43 +269,43 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                   ),
                           DropdownButtonFormField<String?>(
                             value: draftType,
-                            decoration: const InputDecoration(
-                              labelText: 'نوع سند',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).documentType,
                               border: OutlineInputBorder(),
                               isDense: true,
                             ),
-                            items: const [
+                            items: [
                               DropdownMenuItem<String?>(
                                 value: null,
-                                child: Text('همه'),
+                                child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'manual',
-                                child: Text('سند دستی'),
+                                child: Text(AppLocalizations.of(context).documentTypeManual),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'expense',
-                                child: Text('هزینه'),
+                                child: Text(AppLocalizations.of(context).documentTypeExpense),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'income',
-                                child: Text('درآمد'),
+                                child: Text(AppLocalizations.of(context).documentTypeIncome),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'receipt',
-                                child: Text('دریافت'),
+                                child: Text(AppLocalizations.of(context).repairShopReceived),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'payment',
-                                child: Text('پرداخت'),
+                                child: Text(AppLocalizations.of(context).installmentsTablePaid),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'transfer',
-                                child: Text('انتقال'),
+                                child: Text(AppLocalizations.of(context).transfers),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'invoice',
-                                child: Text('فاکتور'),
+                                child: Text(AppLocalizations.of(context).invoice),
                               ),
                             ],
                             onChanged: (v) => setModalState(() => draftType = v),
@@ -342,16 +342,16 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                             authStore: widget.authStore,
                             calendarController: widget.calendarController,
                             allowNull: true,
-                            labelText: 'پروژه',
+                            labelText: AppLocalizations.of(context).documentProject,
                           ),
                           const SizedBox(height: 12),
                           PersonComboboxWidget(
                             businessId: widget.businessId,
                             selectedPerson: draftPerson,
                             onChanged: (v) => setModalState(() => draftPerson = v),
-                            label: 'شخص',
-                            hintText: 'همه اشخاص',
-                            searchHint: 'جست‌وجو در اشخاص...',
+                            label: AppLocalizations.of(context).person,
+                            hintText: AppLocalizations.of(context).documentAllPersons,
+                            searchHint: AppLocalizations.of(context).documentSearchPersons,
                           ),
                           const SizedBox(height: 12),
                           DateInputField(
@@ -399,21 +399,21 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
   String _typeLabel(String? type) {
     switch (type) {
       case 'manual':
-        return 'سند دستی';
+        return AppLocalizations.of(context).documentTypeManual;
       case 'expense':
-        return 'هزینه';
+        return AppLocalizations.of(context).documentTypeExpense;
       case 'income':
-        return 'درآمد';
+        return AppLocalizations.of(context).documentTypeIncome;
       case 'receipt':
-        return 'دریافت';
+        return AppLocalizations.of(context).repairShopReceived;
       case 'payment':
-        return 'پرداخت';
+        return AppLocalizations.of(context).installmentsTablePaid;
       case 'transfer':
-        return 'انتقال';
+        return AppLocalizations.of(context).transfers;
       case 'invoice':
-        return 'فاکتور';
+        return AppLocalizations.of(context).invoice;
       default:
-        return 'همه';
+        return AppLocalizations.of(context).expiryReportAllStatuses;
     }
   }
 
@@ -444,7 +444,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
     if (_documentType != null) {
       chips.add(
         InputChip(
-          label: Text('نوع: ${_typeLabel(_documentType)}'),
+          label: Text(AppLocalizations.of(context).rpTypeP0('${_typeLabel(_documentType)}')),
           onDeleted: () {
             setState(() => _documentType = null);
             _fetch(reset: true);
@@ -469,7 +469,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
       );
     }
     if (_projectId != null) {
-      var lab = 'پروژه: $_projectId';
+      var lab = AppLocalizations.of(context).rpProjectP02('${_projectId}');
       for (final p in _projectItems) {
         if (p['id'] == _projectId) {
           lab = p['name']?.toString() ?? lab;
@@ -545,12 +545,12 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تأیید حذف'),
-        content: Text('آیا از حذف ${_selectedIds.length} سند انتخاب‌شده اطمینان دارید؟\n\nتوجه: فقط اسناد دستی حذف خواهند شد.'),
+        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
+        content: Text(AppLocalizations.of(context).docMobAreYouSureYouWantTo('${_selectedIds.length}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -558,7 +558,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -580,7 +580,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
             children: [
               ListTile(
                 leading: const Icon(Icons.visibility),
-                title: const Text('مشاهده'),
+                title: Text(AppLocalizations.of(context).view),
                 onTap: () {
                   Navigator.pop(context);
                   widget.onShowDetails(doc);
@@ -588,7 +588,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
               ),
               ListTile(
                 leading: const Icon(Icons.edit),
-                title: const Text('ویرایش'),
+                title: Text(AppLocalizations.of(context).reportTemplateEdit),
                 enabled: doc.isEditable,
                 onTap: doc.isEditable
                     ? () {
@@ -599,7 +599,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
               ),
               ListTile(
                 leading: const Icon(Icons.delete),
-                title: const Text('حذف'),
+                title: Text(AppLocalizations.of(context).reportTemplateDelete),
                 enabled: doc.isDeletable,
                 onTap: doc.isDeletable
                     ? () {
@@ -649,7 +649,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 children: [
                   Expanded(
                     child: Text(
-                      'سند ${doc.code}',
+                      AppLocalizations.of(context).docMobDocumentP0('${doc.code}'),
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       textDirection: TextDirection.ltr,
                     ),
@@ -662,7 +662,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                   SizedBox(width: 8),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'عملیات',
+                    tooltip: AppLocalizations.of(context).reportTemplateRowActions,
                     onPressed: () => _openDocActions(doc),
                     icon: Icon(Icons.more_vert),
                   ),
@@ -709,14 +709,14 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 children: [
                   Expanded(
                     child: _AmountLine(
-                      label: 'بدهکار',
+                      label: AppLocalizations.of(context).debit,
                       value: '${formatWithThousands(doc.totalDebit.toInt())} $currency',
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _AmountLine(
-                      label: 'بستانکار',
+                      label: AppLocalizations.of(context).credit,
                       value: '${formatWithThousands(doc.totalCredit.toInt())} $currency',
                     ),
                   ),
@@ -726,7 +726,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 const SizedBox(height: 10),
                 if ((doc.projectName ?? '').trim().isNotEmpty)
                   Text(
-                    'پروژه: ${doc.projectName}',
+                    AppLocalizations.of(context).rpProjectP02('${doc.projectName}'),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -761,17 +761,17 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(_selectionMode ? '${_selectedIds.length} انتخاب شد' : 'اسناد حسابداری'),
+        title: Text(_selectionMode ? AppLocalizations.of(context).docMobP0Selected('${_selectedIds.length}') : AppLocalizations.of(context).accountingDocuments),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: _selectionMode
             ? [
                 IconButton(
-                  tooltip: 'حذف',
+                  tooltip: AppLocalizations.of(context).reportTemplateDelete,
                   onPressed: _confirmBulkDelete,
                   icon: const Icon(Icons.delete_forever),
                 ),
                 IconButton(
-                  tooltip: 'لغو انتخاب',
+                  tooltip: AppLocalizations.of(context).documentCancelSelection,
                   onPressed: () => setState(() => _selectedIds.clear()),
                   icon: const Icon(Icons.clear),
                 ),
@@ -805,7 +805,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                     controller: _searchCtrl,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search, size: 18),
-                      hintText: 'جستجو در شماره سند و توضیحات…',
+                      hintText: AppLocalizations.of(context).documentSearchCodeDesc,
                       border: const OutlineInputBorder(),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -814,7 +814,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
-                  tooltip: 'فیلترها',
+                  tooltip: AppLocalizations.of(context).filters,
                   onPressed: _openFiltersSheet,
                   icon: const Icon(Icons.filter_alt),
                 ),
@@ -835,7 +835,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                             const SizedBox(height: 12),
                             Center(
                               child: Text(
-                                'خطا در بارگذاری: $_error',
+                                AppLocalizations.of(context).personDlgErrorLoadingP0('${_error}'),
                                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                                 textAlign: TextAlign.center,
                               ),
@@ -867,7 +867,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                                   child: OutlinedButton.icon(
                                     onPressed: _openFiltersSheet,
                                     icon: const Icon(Icons.filter_alt),
-                                    label: const Text('فیلترها'),
+                                    label: Text(AppLocalizations.of(context).filters),
                                   ),
                                 ),
                               ],
@@ -883,7 +883,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                                       child: _loadingMore
                                           ? const CircularProgressIndicator()
                                           : (_totalPages != 0 && _page > _totalPages)
-                                              ? Text('پایان لیست', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
+                                              ? Text(AppLocalizations.of(context).documentEndOfList, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
                                               : const SizedBox.shrink(),
                                     ),
                                   );

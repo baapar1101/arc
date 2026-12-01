@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../services/hscript_report_service.dart';
 import '../../utils/error_extractor.dart';
@@ -100,7 +101,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
         }
       }
       if (!mounted) return;
-      SnackBarHelper.show(context, message: existing == null ? 'زمان‌بندی ایجاد شد' : 'زمان‌بندی به‌روز شد');
+      SnackBarHelper.show(context, message: existing == null ? AppLocalizations.of(context).hscriptSchedScheduleCreated : AppLocalizations.of(context).hscriptSchedScheduleUpdated);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -116,11 +117,11 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف زمان‌بندی'),
-        content: Text('«${item['title'] ?? ''}» حذف شود؟'),
+        title: Text(AppLocalizations.of(context).hscriptSchedDeleteSchedule),
+        content: Text(AppLocalizations.of(context).smsBankDeleteP0('${item['title'] ?? ''}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
         ],
       ),
     );
@@ -129,7 +130,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
     try {
       await widget.service.deleteSchedule(businessId: widget.businessId, scheduleId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).loanFacilityDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -146,7 +147,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
     try {
       await widget.service.runScheduleNow(businessId: widget.businessId, scheduleId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'اجرای فوری انجام شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).hscriptSchedRanImmediately);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -175,7 +176,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('زمان‌بندی تحویل', style: Theme.of(context).textTheme.titleLarge),
+                        Text(AppLocalizations.of(context).hsLeftDeliverySchedule, style: Theme.of(context).textTheme.titleLarge),
                         Text(
                           widget.reportTitle,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -186,7 +187,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _createOrEdit(),
                     icon: const Icon(Icons.add),
-                    label: const Text('جدید'),
+                    label: Text(AppLocalizations.of(context).payPageAbuseStatusNew),
                   ),
                 ],
               ),
@@ -198,7 +199,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
                   : _items.isEmpty
                       ? Center(
                           child: Text(
-                            'هنوز زمان‌بندی‌ای نیست.\nمثلاً هر روز ساعت ۸ صبح PDF بفرستید.',
+                            AppLocalizations.of(context).hscriptSchedNoSchedulesYetForExampleSend,
                             textAlign: TextAlign.center,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
@@ -228,7 +229,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            item['title']?.toString() ?? 'بدون عنوان',
+                                            item['title']?.toString() ?? AppLocalizations.of(context).aiKnowledgeUntitled,
                                             style: Theme.of(context).textTheme.titleMedium,
                                           ),
                                         ),
@@ -238,10 +239,10 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
                                             if (v == 'run') _runNow(item);
                                             if (v == 'delete') _delete(item);
                                           },
-                                          itemBuilder: (_) => const [
-                                            PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                            PopupMenuItem(value: 'run', child: Text('اجرای فوری')),
-                                            PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                          itemBuilder: (_) => [
+                                            PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
+                                            PopupMenuItem(value: 'run', child: Text(AppLocalizations.of(context).workflowRunNow)),
+                                            PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                           ],
                                         ),
                                       ],
@@ -256,7 +257,7 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
                                     if (item['last_run_status'] != null) ...[
                                       const SizedBox(height: 4),
                                       Text(
-                                        'آخرین اجرا: ${item['last_run_status']} · ${item['last_run_message'] ?? ''}',
+                                        AppLocalizations.of(context).hscriptSchedLastRunP0P1('${item['last_run_status']}', '${item['last_run_message'] ?? ''}'),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context).textTheme.bodySmall,
@@ -280,11 +281,11 @@ class _SchedulesSheetState extends State<_SchedulesSheet> {
     final fmt = item['output_format']?.toString() ?? 'pdf';
     final channels = (item['channels'] is List) ? (item['channels'] as List).join('+') : 'inapp';
     if (mode == 'cron') {
-      return 'cron: ${item['cron_expression'] ?? '—'} · خروجی $fmt · $channels';
+      return AppLocalizations.of(context).hscriptSchedCronP0OutputP1P2('${item['cron_expression'] ?? '—'}', '${fmt}', '${channels}');
     }
     final repeat = item['simple_repeat']?.toString() ?? 'daily';
     final time = item['simple_time']?.toString() ?? '08:00';
-    return '$repeat ساعت $time · خروجی $fmt · $channels';
+    return AppLocalizations.of(context).hscriptSchedP0AtP1OutputP2P3('${repeat}', '${time}', '${fmt}', '${channels}');
   }
 }
 
@@ -315,7 +316,7 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
   void initState() {
     super.initState();
     final i = widget.initial;
-    _titleCtrl = TextEditingController(text: i?['title']?.toString() ?? 'زمان‌بندی ${widget.reportTitle}');
+    _titleCtrl = TextEditingController(text: i?['title']?.toString() ?? AppLocalizations.of(context).hscriptSchedScheduleP0('${widget.reportTitle}'));
     _timeCtrl = TextEditingController(text: i?['simple_time']?.toString() ?? '08:00');
     _cronCtrl = TextEditingController(text: i?['cron_expression']?.toString() ?? '0 8 * * *');
     _enabled = i?['enabled'] != false;
@@ -361,7 +362,7 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.initial == null ? 'زمان‌بندی جدید' : 'ویرایش زمان‌بندی'),
+      title: Text(widget.initial == null ? AppLocalizations.of(context).hscriptSchedNewSchedule : AppLocalizations.of(context).hscriptSchedEditSchedule),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -370,18 +371,18 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
             children: [
               TextField(
                 controller: _titleCtrl,
-                decoration: const InputDecoration(labelText: 'عنوان', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).title, border: OutlineInputBorder()),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('فعال'),
+                title: Text(AppLocalizations.of(context).isActive),
                 value: _enabled,
                 onChanged: (v) => setState(() => _enabled = v),
               ),
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'simple', label: Text('ساده')),
-                  ButtonSegment(value: 'cron', label: Text('کرون')),
+                segments: [
+                  ButtonSegment(value: 'simple', label: Text(AppLocalizations.of(context).bizInfoSimple)),
+                  ButtonSegment(value: 'cron', label: Text(AppLocalizations.of(context).hscriptSchedCron)),
                 ],
                 selected: {_mode},
                 onSelectionChanged: (s) => setState(() => _mode = s.first),
@@ -390,11 +391,11 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
               if (_mode == 'simple') ...[
                 DropdownButtonFormField<String>(
                   value: _repeat,
-                  decoration: const InputDecoration(labelText: 'تکرار', border: OutlineInputBorder()),
-                  items: const [
-                    DropdownMenuItem(value: 'daily', child: Text('روزانه')),
-                    DropdownMenuItem(value: 'weekly', child: Text('هفتگی')),
-                    DropdownMenuItem(value: 'every_hours', child: Text('هر چند ساعت')),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).customerClubAnalyticsSortFrequency, border: OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(value: 'daily', child: Text(AppLocalizations.of(context).systemReportGranularityDay)),
+                    DropdownMenuItem(value: 'weekly', child: Text(AppLocalizations.of(context).systemReportGranularityWeek)),
+                    DropdownMenuItem(value: 'every_hours', child: Text(AppLocalizations.of(context).hscriptSchedEveryNHours)),
                   ],
                   onChanged: (v) => setState(() => _repeat = v ?? 'daily'),
                 ),
@@ -402,8 +403,8 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
                 if (_repeat != 'every_hours')
                   TextField(
                     controller: _timeCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'ساعت (HH:MM)',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).hscriptSchedTimeHhMm,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -411,15 +412,15 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<int>(
                     value: _weekday,
-                    decoration: const InputDecoration(labelText: 'روز هفته', border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 0, child: Text('یکشنبه')),
-                      DropdownMenuItem(value: 1, child: Text('دوشنبه')),
-                      DropdownMenuItem(value: 2, child: Text('سه‌شنبه')),
-                      DropdownMenuItem(value: 3, child: Text('چهارشنبه')),
-                      DropdownMenuItem(value: 4, child: Text('پنجشنبه')),
-                      DropdownMenuItem(value: 5, child: Text('جمعه')),
-                      DropdownMenuItem(value: 6, child: Text('شنبه')),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).distributionWeekdayLabel, border: OutlineInputBorder()),
+                    items: [
+                      DropdownMenuItem(value: 0, child: Text(AppLocalizations.of(context).distributionWeekdaySun)),
+                      DropdownMenuItem(value: 1, child: Text(AppLocalizations.of(context).distributionWeekdayMon)),
+                      DropdownMenuItem(value: 2, child: Text(AppLocalizations.of(context).distributionWeekdayTue)),
+                      DropdownMenuItem(value: 3, child: Text(AppLocalizations.of(context).distributionWeekdayWed)),
+                      DropdownMenuItem(value: 4, child: Text(AppLocalizations.of(context).distributionWeekdayThu)),
+                      DropdownMenuItem(value: 5, child: Text(AppLocalizations.of(context).distributionWeekdayFri)),
+                      DropdownMenuItem(value: 6, child: Text(AppLocalizations.of(context).distributionWeekdaySat)),
                     ],
                     onChanged: (v) => setState(() => _weekday = v ?? 0),
                   ),
@@ -428,7 +429,7 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<int>(
                     value: _interval,
-                    decoration: const InputDecoration(labelText: 'هر چند ساعت', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).hscriptSchedEveryNHours, border: OutlineInputBorder()),
                     items: [for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text('$i'))],
                     onChanged: (v) => setState(() => _interval = v ?? 1),
                   ),
@@ -436,8 +437,8 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
               ] else
                 TextField(
                   controller: _cronCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'عبارت cron',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).aAiEvalAdminPageCronExpression,
                     hintText: '0 8 * * *',
                     border: OutlineInputBorder(),
                   ),
@@ -445,23 +446,23 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _format,
-                decoration: const InputDecoration(labelText: 'خروجی', border: OutlineInputBorder()),
-                items: const [
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).export, border: OutlineInputBorder()),
+                items: [
                   DropdownMenuItem(value: 'pdf', child: Text('PDF')),
                   DropdownMenuItem(value: 'excel', child: Text('Excel')),
-                  DropdownMenuItem(value: 'none', child: Text('فقط اعلان')),
+                  DropdownMenuItem(value: 'none', child: Text(AppLocalizations.of(context).hscriptSchedNotificationOnly)),
                 ],
                 onChanged: (v) => setState(() => _format = v ?? 'pdf'),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('اعلان داخل برنامه'),
+                title: Text(AppLocalizations.of(context).hscriptSchedInAppNotification),
                 value: _channelInapp,
                 onChanged: (v) => setState(() => _channelInapp = v ?? true),
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('ایمیل (در صورت تنظیم SMTP)'),
+                title: Text(AppLocalizations.of(context).hscriptSchedEmailIfSmtpIsConfigured),
                 value: _channelEmail,
                 onChanged: (v) => setState(() => _channelEmail = v ?? false),
               ),
@@ -470,8 +471,8 @@ class _ScheduleEditorDialogState extends State<_ScheduleEditorDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
-        FilledButton(onPressed: _submit, child: const Text('ذخیره')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).cancel)),
+        FilledButton(onPressed: _submit, child: Text(AppLocalizations.of(context).save)),
       ],
     );
   }

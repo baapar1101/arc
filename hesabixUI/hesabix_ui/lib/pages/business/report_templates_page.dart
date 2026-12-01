@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -129,19 +130,19 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
   String _statusLabel(AppLocalizations t, String status) {
     if (status == 'published') return t.reportTemplateStatusPublished;
     if (status == 'draft') return t.reportTemplateStatusDraft;
-    if (status == 'in_review') return 'در انتظار بررسی';
-    if (status == 'approved') return 'تایید شده';
-    if (status == 'deprecated') return 'منسوخ';
+    if (status == 'in_review') return AppLocalizations.of(context).rptTplPendingReview;
+    if (status == 'approved') return AppLocalizations.of(context).isVerified;
+    if (status == 'deprecated') return AppLocalizations.of(context).rptTplObsolete;
     return status;
   }
 
   String _statusFlowLabel(String? status) {
     final s = (status ?? '').trim();
-    if (s == 'draft') return 'پیش‌نویس';
-    if (s == 'in_review') return 'در انتظار بررسی';
-    if (s == 'approved') return 'تایید شده';
-    if (s == 'published') return 'منتشر شده';
-    if (s == 'deprecated') return 'منسوخ';
+    if (s == 'draft') return AppLocalizations.of(context).reportTemplateStatusDraft;
+    if (s == 'in_review') return AppLocalizations.of(context).rptTplPendingReview;
+    if (s == 'approved') return AppLocalizations.of(context).isVerified;
+    if (s == 'published') return AppLocalizations.of(context).reportTemplateStatusPublished;
+    if (s == 'deprecated') return AppLocalizations.of(context).rptTplObsolete;
     return s.isEmpty ? '—' : s;
   }
 
@@ -428,7 +429,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
     final next = !published;
     if (next && !_canApprove) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'دسترسی تایید/انتشار قالب را ندارید');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).rptTplYouDoNotHavePermissionTo);
       }
       return;
     }
@@ -494,7 +495,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                   width: 520,
                   child: SingleChildScrollView(
                     child: Text(
-                      'این قالب هشدارهایی دارد:\n\n• ${warnings.join('\n• ')}\n\nبا وجود هشدار منتشر شود؟',
+                      AppLocalizations.of(context).rptTplThisTemplateHasWarningsP0Publish('${warnings.join('\n• ')}'),
                     ),
                   ),
                 ),
@@ -550,14 +551,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(toStatus == 'deprecated' ? 'دلیل منسوخ کردن' : 'دلیل بازگشت به پیش‌نویس'),
+            title: Text(toStatus == 'deprecated' ? AppLocalizations.of(context).rptTplReasonForObsolescence : AppLocalizations.of(context).rptTplReasonForReturningToDraft),
             content: TextField(
               controller: ctrl,
               minLines: 2,
               maxLines: 5,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'دلیل را وارد کنید',
+                hintText: AppLocalizations.of(context).rptTplEnterAReason,
               ),
             ),
             actions: [
@@ -570,14 +571,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         reason = ctrl.text.trim();
         if (reason.isEmpty) {
           if (mounted) {
-            SnackBarHelper.showError(context, message: 'ثبت دلیل الزامی است');
+            SnackBarHelper.showError(context, message: AppLocalizations.of(context).rptTplAReasonIsRequired);
           }
           return;
         }
       }
       if ((toStatus == 'approved' || toStatus == 'published') && !_canApprove) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: 'دسترسی تایید قالب را ندارید');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).rptTplYouDoNotHavePermissionTo2);
         }
         return;
       }
@@ -604,12 +605,12 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('تاریخچه وضعیت قالب'),
+          title: Text(AppLocalizations.of(context).rptTplTemplateStatusHistory),
           content: SizedBox(
             width: 620,
             height: 420,
             child: events.isEmpty
-                ? const Center(child: Text('تاریخچه‌ای ثبت نشده است'))
+                ? Center(child: Text(AppLocalizations.of(context).rptTplNoHistoryHasBeenRecorded))
                 : ListView.separated(
                     itemCount: events.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
@@ -626,8 +627,8 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         title: Text('$fromS ← $toS'),
                         subtitle: Text(
                           '${at.isEmpty ? '—' : at}'
-                          '${actor.isNotEmpty ? '\nکاربر: $actor' : ''}'
-                          '${reason.isNotEmpty ? '\nدلیل: $reason' : ''}',
+                          '${actor.isNotEmpty ? '\n${AppLocalizations.of(context).rptUserPrefixP0(actor)}' : ''}'
+                          '${reason.isNotEmpty ? '\n${AppLocalizations.of(context).rptReasonPrefixP0(reason)}' : ''}',
                         ),
                       );
                     },
@@ -844,7 +845,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
               Future.microtask(() => load(setLocal));
             }
             return AlertDialog(
-            title: const Text('گزارش مدیریتی تغییر وضعیت قالب‌ها'),
+            title: Text(AppLocalizations.of(context).rptTplTemplateStatusChangeManagementReport),
             content: SizedBox(
               width: 980,
               height: 560,
@@ -859,18 +860,18 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         width: 170,
                         child: DropdownButtonFormField<String?>(
                           value: status,
-                          decoration: const InputDecoration(
-                            labelText: 'وضعیت',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: const [
-                            DropdownMenuItem(value: null, child: Text('همه')),
-                            DropdownMenuItem(value: 'draft', child: Text('پیش‌نویس')),
-                            DropdownMenuItem(value: 'in_review', child: Text('در انتظار بررسی')),
-                            DropdownMenuItem(value: 'approved', child: Text('تایید شده')),
-                            DropdownMenuItem(value: 'published', child: Text('منتشر شده')),
-                            DropdownMenuItem(value: 'deprecated', child: Text('منسوخ')),
+                          items: [
+                            DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                            DropdownMenuItem(value: 'draft', child: Text(AppLocalizations.of(context).reportTemplateStatusDraft)),
+                            DropdownMenuItem(value: 'in_review', child: Text(AppLocalizations.of(context).rptTplPendingReview)),
+                            DropdownMenuItem(value: 'approved', child: Text(AppLocalizations.of(context).isVerified)),
+                            DropdownMenuItem(value: 'published', child: Text(AppLocalizations.of(context).reportTemplateStatusPublished)),
+                            DropdownMenuItem(value: 'deprecated', child: Text(AppLocalizations.of(context).rptTplObsolete)),
                           ],
                           onChanged: (v) => setLocal(() => status = v),
                         ),
@@ -879,8 +880,8 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         width: 140,
                         child: TextField(
                           controller: actorCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'شناسه کاربر',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).workflowFieldWorkflowUserId,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -890,8 +891,8 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         width: 220,
                         child: TextField(
                           controller: fromCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'از تاریخ (ISO)',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).woocommerceOrderDateAfterLabel,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -901,8 +902,8 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         width: 220,
                         child: TextField(
                           controller: toCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'تا تاریخ (ISO)',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).woocommerceOrderDateBeforeLabel,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -916,40 +917,40 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                 load(setLocal);
                               },
                         icon: const Icon(Icons.search),
-                        label: const Text('جستجو'),
+                        label: Text(AppLocalizations.of(context).searchInNameEmail),
                       ),
                       OutlinedButton.icon(
                         onPressed: loading ? null : () => applyDatePreset('today', setLocal),
                         icon: const Icon(Icons.today, size: 18),
-                        label: const Text('امروز'),
+                        label: Text(AppLocalizations.of(context).today),
                       ),
                       OutlinedButton.icon(
                         onPressed: loading ? null : () => applyDatePreset('7d', setLocal),
                         icon: const Icon(Icons.date_range, size: 18),
-                        label: const Text('۷ روز اخیر'),
+                        label: Text(AppLocalizations.of(context).rptTplLast7Days),
                       ),
                       OutlinedButton.icon(
                         onPressed: loading ? null : () => applyDatePreset('30d', setLocal),
                         icon: const Icon(Icons.calendar_month, size: 18),
-                        label: const Text('۳۰ روز اخیر'),
+                        label: Text(AppLocalizations.of(context).rptTplLast30Days),
                       ),
                       TextButton(
                         onPressed: loading ? null : () => applyDatePreset('clear', setLocal),
-                        child: const Text('پاک‌سازی تاریخ'),
+                        child: Text(AppLocalizations.of(context).rptTplClearDates),
                       ),
                       SizedBox(
                         width: 170,
                         child: DropdownButtonFormField<String>(
                           value: sortBy,
-                          decoration: const InputDecoration(
-                            labelText: 'مرتب‌سازی',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).reportsSortTooltip,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'created_at', child: Text('تاریخ')),
-                            DropdownMenuItem(value: 'to_status', child: Text('وضعیت مقصد')),
-                            DropdownMenuItem(value: 'actor_user_id', child: Text('کاربر')),
+                          items: [
+                            DropdownMenuItem(value: 'created_at', child: Text(AppLocalizations.of(context).dateLabel)),
+                            DropdownMenuItem(value: 'to_status', child: Text(AppLocalizations.of(context).rptTplTargetStatus)),
+                            DropdownMenuItem(value: 'actor_user_id', child: Text(AppLocalizations.of(context).user)),
                           ],
                           onChanged: (v) => setLocal(() => sortBy = v ?? 'created_at'),
                         ),
@@ -958,14 +959,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         width: 120,
                         child: DropdownButtonFormField<String>(
                           value: sortOrder,
-                          decoration: const InputDecoration(
-                            labelText: 'ترتیب',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).order,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'desc', child: Text('نزولی')),
-                            DropdownMenuItem(value: 'asc', child: Text('صعودی')),
+                          items: [
+                            DropdownMenuItem(value: 'desc', child: Text(AppLocalizations.of(context).customerClubSortDesc)),
+                            DropdownMenuItem(value: 'asc', child: Text(AppLocalizations.of(context).customerClubSortAsc)),
                           ],
                           onChanged: (v) => setLocal(() => sortOrder = v ?? 'desc'),
                         ),
@@ -979,15 +980,15 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                       runSpacing: 8,
                       children: [
                         Chip(
-                          label: Text('کل رخدادها: $totalCount'),
+                          label: Text(AppLocalizations.of(context).rptTplTotalEventsP0('${totalCount}')),
                           visualDensity: VisualDensity.compact,
                         ),
                         Chip(
-                          label: Text('تعداد انتشار: ${(summary['publish_count'] ?? 0)}'),
+                          label: Text(AppLocalizations.of(context).rptTplPublishCountP0('${(summary['publish_count'] ?? 0)}')),
                           visualDensity: VisualDensity.compact,
                         ),
                         Chip(
-                          label: Text('تعداد بازگشت/رد: ${(summary['reject_count'] ?? 0)}'),
+                          label: Text(AppLocalizations.of(context).rptTplReturnRejectCountP0('${(summary['reject_count'] ?? 0)}')),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],
@@ -995,14 +996,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                   if ((summary['top_actors'] as List?)?.isNotEmpty == true) ...[
                     const SizedBox(height: 6),
                     Text(
-                      'بیشترین کاربران: ${(summary['top_actors'] as List).map((e) => '${e['actor_display'] ?? e['actor_user_id']} (${e['count']})').join('، ')}',
+                      AppLocalizations.of(context).rptTplTopUsersP0('${(summary['top_actors'] as List).map((e) => '${e['actor_display'] ?? e['actor_user_id']} (${e['count']})').join('، ')}'),
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                   ],
                   if ((summary['top_reasons'] as List?)?.isNotEmpty == true) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'دلایل پرتکرار: ${(summary['top_reasons'] as List).map((e) => '${e['reason']} (${e['count']})').join('، ')}',
+                      AppLocalizations.of(context).rptTplFrequentReasonsP0('${(summary['top_reasons'] as List).map((e) => '${e['reason']} (${e['count']})').join('، ')}'),
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                   ],
@@ -1011,7 +1012,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                     child: loading
                         ? const Center(child: CircularProgressIndicator())
                         : events.isEmpty
-                            ? const Center(child: Text('داده‌ای یافت نشد'))
+                            ? Center(child: Text(AppLocalizations.of(context).dashNoDataFound))
                             : ListView.separated(
                                 itemCount: events.length,
                                 separatorBuilder: (_, _) => const Divider(height: 1),
@@ -1021,13 +1022,12 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                     dense: true,
                                     leading: const Icon(Icons.event_note),
                                     title: Text(
-                                      '#${e['id'] ?? ''} · قالب ${e['report_template_id'] ?? ''} · '
-                                      '${_statusFlowLabel(e['from_status']?.toString())} ← ${_statusFlowLabel(e['to_status']?.toString())}',
+                                      '${AppLocalizations.of(context).rptTplP0TemplateP1('${e['id'] ?? ''}', '${e['report_template_id'] ?? ''}')}${_statusFlowLabel(e['from_status']?.toString())} ← ${_statusFlowLabel(e['to_status']?.toString())}',
                                     ),
                                     subtitle: Text(
                                       '${e['created_at'] ?? ''}'
-                                      '${(e['actor_display'] ?? '').toString().isNotEmpty ? '\nکاربر: ${e['actor_display']}' : ''}'
-                                      '${(e['reason'] ?? '').toString().isNotEmpty ? '\nدلیل: ${e['reason']}' : ''}',
+                                      '${(e['actor_display'] ?? '').toString().isNotEmpty ? '\n${AppLocalizations.of(context).rptUserPrefixP0('${e['actor_display']}')}' : ''}'
+                                      '${(e['reason'] ?? '').toString().isNotEmpty ? '\n${AppLocalizations.of(context).rptReasonPrefixP0('${e['reason']}')}' : ''}',
                                     ),
                                   );
                                 },
@@ -1036,7 +1036,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Text('نمایش ${events.length} از $totalCount'),
+                      Text(AppLocalizations.of(context).rptTplShowingP0OfP1('${events.length}', '${totalCount}')),
                       const Spacer(),
                       OutlinedButton.icon(
                         onPressed: loading || offset <= 0
@@ -1046,7 +1046,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                 load(setLocal);
                               },
                         icon: const Icon(Icons.chevron_left),
-                        label: const Text('قبلی'),
+                        label: Text(AppLocalizations.of(context).previous),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton.icon(
@@ -1057,7 +1057,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                 load(setLocal);
                               },
                         icon: const Icon(Icons.chevron_right),
-                        label: const Text('بعدی'),
+                        label: Text(AppLocalizations.of(context).next),
                       ),
                     ],
                   ),
@@ -1086,7 +1086,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                             BytesExportService.showFeedback(
                               ctx,
                               result,
-                              successOverride: 'فایل گزارش کامل (${rows.length} ردیف) ذخیره شد',
+                              successOverride: AppLocalizations.of(context).rptTplFullReportFileP0RowsWas('${rows.length}'),
                             );
                           }
                         } catch (e) {
@@ -1096,7 +1096,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         }
                       },
                 icon: const Icon(Icons.download),
-                label: const Text('خروجی CSV'),
+                label: Text(AppLocalizations.of(context).rptTplCsvExport),
               ),
               TextButton.icon(
                 onPressed: events.isEmpty
@@ -1115,7 +1115,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                             BytesExportService.showFeedback(
                               ctx,
                               result,
-                              successOverride: 'فایل Excel (${rows.length} ردیف) ذخیره شد',
+                              successOverride: AppLocalizations.of(context).rptTplExcelFileP0RowsWasSaved('${rows.length}'),
                             );
                           }
                         } catch (e) {
@@ -1125,7 +1125,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         }
                       },
                 icon: const Icon(Icons.table_chart_outlined),
-                label: const Text('خروجی Excel'),
+                label: Text(AppLocalizations.of(context).hsLeftExcelExport),
               ),
             ],
           );
@@ -1187,7 +1187,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         studioAssets = (full['assets'] as Map?)?.cast<String, dynamic>() ?? {};
         studioDesign = (studioAssets['template_design'] as Map?)?.cast<String, dynamic>();
         if (studioDesign == null) {
-          throw StateError('طراحی استودیو خالی است');
+          throw StateError(AppLocalizations.of(context).rptTplStudioDesignIsEmpty);
         }
         res = await _service.preview(
           businessId: widget.businessId,
@@ -1536,7 +1536,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
           ],
           if (_canAudit)
             IconButton(
-              tooltip: 'گزارش Audit قالب‌ها',
+              tooltip: AppLocalizations.of(context).rptTplTemplateAuditReport,
               onPressed: _showAuditReportDialog,
               icon: const Icon(Icons.analytics_outlined),
             ),
@@ -1670,9 +1670,9 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                     DropdownMenuItem(value: null, child: Text(t.all)),
                     DropdownMenuItem(value: 'published', child: Text(t.reportTemplateStatusPublished)),
                     DropdownMenuItem(value: 'draft', child: Text(t.reportTemplateStatusDraft)),
-                    const DropdownMenuItem(value: 'in_review', child: Text('در انتظار بررسی')),
-                    const DropdownMenuItem(value: 'approved', child: Text('تایید شده')),
-                    const DropdownMenuItem(value: 'deprecated', child: Text('منسوخ')),
+                    DropdownMenuItem(value: 'in_review', child: Text(AppLocalizations.of(context).rptTplPendingReview)),
+                    DropdownMenuItem(value: 'approved', child: Text(AppLocalizations.of(context).isVerified)),
+                    DropdownMenuItem(value: 'deprecated', child: Text(AppLocalizations.of(context).rptTplObsolete)),
                   ],
                   onChanged: (v) {
                     setState(() => _statusFilter = v);
@@ -1853,11 +1853,11 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                   contentPadding: EdgeInsets.zero,
                                                 ),
                                               ),
-                                              const PopupMenuItem(
+                                              PopupMenuItem(
                                                 value: 'history',
                                                 child: ListTile(
                                                   leading: Icon(Icons.history),
-                                                  title: Text('تاریخچه وضعیت'),
+                                                  title: Text(AppLocalizations.of(context).rptTplStatusHistory),
                                                   dense: true,
                                                   contentPadding: EdgeInsets.zero,
                                                 ),
@@ -1882,41 +1882,41 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                   ),
                                                 ),
                                               if (status == 'draft')
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: 'submit_review',
                                                   child: ListTile(
                                                     leading: Icon(Icons.rate_review_outlined),
-                                                    title: Text('ارسال برای بررسی'),
+                                                    title: Text(AppLocalizations.of(context).rptTplSubmitForReview),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),
                                                 ),
                                               if (status == 'in_review' && _canApprove)
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: 'approve',
                                                   child: ListTile(
                                                     leading: Icon(Icons.verified_outlined),
-                                                    title: Text('تایید قالب'),
+                                                    title: Text(AppLocalizations.of(context).aNotificationModerationQueuePageApproveTemplate),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),
                                                 ),
                                               if (status != 'deprecated')
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: 'deprecate',
                                                   child: ListTile(
                                                     leading: Icon(Icons.archive_outlined),
-                                                    title: Text('منسوخ کردن'),
+                                                    title: Text(AppLocalizations.of(context).rptTplMarkObsolete),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),
                                                 ),
                                               if (status == 'in_review' || status == 'approved' || status == 'deprecated')
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: 'back_to_draft',
                                                   child: ListTile(
                                                     leading: Icon(Icons.edit_note_outlined),
-                                                    title: Text('بازگشت به پیش‌نویس'),
+                                                    title: Text(AppLocalizations.of(context).rptTplReturnToDraft),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),

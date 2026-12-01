@@ -11,7 +11,6 @@ import 'pages/profile/user_notifications_page.dart';
 import 'pages/profile/notification_history_page.dart';
 import 'pages/profile/notification_templates_admin_page.dart';
 import 'pages/profile/notification_event_types_admin_page.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'l10n/app_localizations.dart';
 import 'config/brand_config.dart';
@@ -245,6 +244,7 @@ import 'pages/business/installment_plans_page.dart';
 import 'pages/error_404_page.dart';
 import 'core/app_init_progress.dart';
 import 'core/locale_controller.dart';
+import 'core/locale_support.dart';
 import 'core/calendar_controller.dart';
 import 'core/api_client.dart';
 import 'theme/theme_controller.dart';
@@ -928,25 +928,20 @@ class _MyAppState extends State<MyApp> {
             ? null
             : AppTheme.build(
                 isDark: false,
-                locale: _controller?.locale ?? const Locale('fa'),
+                locale: _controller?.locale ?? AppLocale.faIR,
                 themeDef: _themeController!.themeDefinition,
               ),
         darkTheme: _themeController == null
             ? null
             : AppTheme.build(
                 isDark: true,
-                locale: _controller?.locale ?? const Locale('fa'),
+                locale: _controller?.locale ?? AppLocale.faIR,
                 themeDef: _themeController!.themeDefinition,
               ),
         themeMode: _themeController?.mode ?? ThemeMode.system,
-        locale: _controller?.locale ?? const Locale('fa'),
-        supportedLocales: const [Locale('en'), Locale('fa')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
+        locale: _controller?.locale ?? AppLocale.faIR,
+        supportedLocales: AppLocale.supportedLocales,
+        localizationsDelegates: AppLocale.localizationsDelegates,
       );
     }
 
@@ -1150,8 +1145,10 @@ class _MyAppState extends State<MyApp> {
               state.pathParameters['business_id'] ?? '',
             );
             if (businessId == null) {
-              return const Scaffold(
-                body: Center(child: Text('شناسه کسب و کار نامعتبر است')),
+              return Scaffold(
+                body: Center(
+                  child: Text(AppLocalizations.of(context).invalidBusinessId),
+                ),
               );
             }
             return PublicWarrantyActivationPage(businessId: businessId);
@@ -1837,10 +1834,10 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final en = Localizations.localeOf(context).languageCode == 'en';
+                    final t = AppLocalizations.of(context);
                     return AdminSystemReportPage(
-                      title: en ? 'Storage usage' : 'مصرف ذخیره‌سازی',
-                      subtitle: en ? 'File volume by business' : 'حجم فایل به تفکیک کسب‌وکار',
+                      title: t.systemReportStorageUsageTitle,
+                      subtitle: t.systemReportStorageUsageDescription,
                       load: (ops) => ops.storageReport(),
                     );
                   },
@@ -1853,10 +1850,10 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final en = Localizations.localeOf(context).languageCode == 'en';
+                    final t = AppLocalizations.of(context);
                     return AdminSystemReportPage(
-                      title: en ? 'Quiet businesses' : 'کسب‌وکارهای کم‌فعال',
-                      subtitle: en ? 'No update in the last 90 days' : 'بدون به‌روزرسانی در ۹۰ روز اخیر',
+                      title: t.systemReportInactiveBusinessesTitle,
+                      subtitle: t.systemReportInactiveBusinessesDescription,
                       load: (ops) => ops.inactiveBusinesses(),
                     );
                   },
@@ -1869,10 +1866,10 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final en = Localizations.localeOf(context).languageCode == 'en';
+                    final t = AppLocalizations.of(context);
                     return AdminSystemReportPage(
-                      title: en ? 'Failed sign-ins' : 'شکست ورود',
-                      subtitle: en ? 'Failed authentication events' : 'رویدادهای ناموفق احراز هویت',
+                      title: t.systemReportFailedLoginsTitle,
+                      subtitle: t.systemReportFailedLoginsDescription,
                       load: (ops) => ops.failedLogins(),
                     );
                   },
@@ -1885,10 +1882,10 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final en = Localizations.localeOf(context).languageCode == 'en';
+                    final t = AppLocalizations.of(context);
                     return AdminSystemReportPage(
-                      title: en ? 'Support revenue' : 'درآمد پشتیبانی',
-                      subtitle: en ? 'Subscriptions and invoices, last 30 days' : 'آمار اشتراک و صورت‌حساب ۳۰ روز اخیر',
+                      title: t.systemReportSupportRevenueTitle,
+                      subtitle: t.systemReportSupportRevenueDescription,
                       load: (ops) => ops.supportStats(),
                     );
                   },
@@ -2737,20 +2734,20 @@ class _MyAppState extends State<MyApp> {
                               );
                               if (_authStore == null ||
                                   !_authStore!.isMultiCurrency) {
+                                final t = AppLocalizations.of(context);
                                 return hesabixNoTransitionPage(
                                   state,
                                   AdvancedAccountingPluginGate(
                                     businessId: businessId,
                                     child: Scaffold(
                                       appBar: AppBar(
-                                        title: const Text('تسعیر ارز'),
+                                        title: Text(t.currencyRevaluation),
                                       ),
-                                      body: const Center(
+                                      body: Center(
                                         child: Padding(
-                                          padding: EdgeInsets.all(24),
+                                          padding: const EdgeInsets.all(24),
                                           child: Text(
-                                            'این بخش فقط برای کسب‌وکارهای چندارزی فعال است.\n'
-                                            'از تنظیمات کسب‌وکار، یک ارز فرعی اضافه کنید.',
+                                            '${t.fxSectionMultiCurrencyOnly}\n${t.fxAddSecondaryCurrencyHint}',
                                             textAlign: TextAlign.center,
                                           ),
                                         ),
@@ -5362,15 +5359,16 @@ class _MyAppState extends State<MyApp> {
                               );
                               Widget child;
                               if (!_authStore!.isMultiCurrency) {
+                                final t = AppLocalizations.of(context);
                                 child = Scaffold(
                                   appBar: AppBar(
-                                    title: const Text('تسعیر پایان دوره'),
+                                    title: Text(t.fxPerPeriodEndRevaluation),
                                   ),
-                                  body: const Center(
+                                  body: Center(
                                     child: Padding(
-                                      padding: EdgeInsets.all(24),
+                                      padding: const EdgeInsets.all(24),
                                       child: Text(
-                                        'این بخش فقط برای کسب‌وکارهای چندارزی فعال است.',
+                                        t.fxSectionMultiCurrencyOnly,
                                         textAlign: TextAlign.center,
                                       ),
                                     ),
@@ -6850,13 +6848,8 @@ class _MyAppState extends State<MyApp> {
               themeMode: themeController.mode,
               routerConfig: _router!,
               locale: controller.locale,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-              ],
+              supportedLocales: AppLocale.supportedLocales,
+              localizationsDelegates: AppLocale.localizationsDelegates,
               builder: (context, child) {
                 final theme = Theme.of(context);
                 final baseStyle =

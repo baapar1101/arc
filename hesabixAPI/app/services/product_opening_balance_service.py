@@ -31,9 +31,7 @@ def _resolve_default_inventory_account_id(db: Session) -> int:
             return int(_get_fixed_account_by_code(db, code).id)
         except ApiError:
             continue
-    raise ApiError(
-        "INVENTORY_ACCOUNT_NOT_FOUND",
-        "حساب موجودی کالا برای ثبت تراز افتتاحیه یافت نشد",
+    raise ApiError("INVENTORY_ACCOUNT_NOT_FOUND", "INVENTORY_ACCOUNT_NOT_FOUND",
         http_status=400,
     )
 
@@ -149,9 +147,7 @@ def _resolve_warehouse_id(
     for candidate in fallback_warehouse_ids or []:
         if candidate is not None:
             return int(candidate)
-    raise ApiError(
-        "WAREHOUSE_REQUIRED",
-        "برای ثبت یا تغییر تعداد اولیه، انتخاب انبار الزامی است",
+    raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED",
         http_status=400,
     )
 
@@ -207,9 +203,7 @@ def _ensure_inventory_lines_have_warehouse(
         product = by_id.get(int(ln["product_id"]))
         if product is None or product.default_warehouse_id is None:
             name = getattr(product, "name", None) or ln.get("product_id")
-            raise ApiError(
-                "WAREHOUSE_REQUIRED",
-                f"برای خط موجودی کالای «{name}» در تراز افتتاحیه، انبار مشخص نیست. "
+            raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED"
                 "ابتدا انبار پیش‌فرض کالا را تعیین کنید یا سند تراز افتتاحیه را اصلاح کنید.",
                 http_status=400,
             )
@@ -225,15 +219,11 @@ def _validate_product_ob_prerequisites(
     track_inventory: bool,
 ) -> None:
     if str(item_type or "").strip() != "کالا":
-        raise ApiError(
-            "OPENING_BALANCE_NOT_FOR_SERVICE",
-            "ثبت تعداد اولیه فقط برای کالا مجاز است",
+        raise ApiError("OPENING_BALANCE_NOT_FOR_SERVICE", "OPENING_BALANCE_NOT_FOR_SERVICE",
             http_status=400,
         )
     if not track_inventory:
-        raise ApiError(
-            "OPENING_BALANCE_REQUIRES_TRACK_INVENTORY",
-            "برای ثبت تعداد اولیه باید کنترل موجودی فعال باشد",
+        raise ApiError("OPENING_BALANCE_REQUIRES_TRACK_INVENTORY", "OPENING_BALANCE_REQUIRES_TRACK_INVENTORY",
             http_status=400,
         )
 
@@ -262,9 +252,7 @@ def validate_product_opening_balance_allowed(
                     {"extra_info": dict(line.extra_info or {})}
                 )
                 if line_wh is not None and int(line_wh) == int(warehouse_id):
-                    raise ApiError(
-                        "DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE",
-                        "این کالا قبلاً برای این انبار در سند تراز افتتاحیه ثبت شده است",
+                    raise ApiError("DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE", "DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE",
                         http_status=400,
                     )
 
@@ -400,7 +388,7 @@ def _build_ob_payload_with_product_line(
         business = db.query(Business).filter(Business.id == int(business_id)).first()
         currency_id = getattr(business, "default_currency_id", None) if business else None
         if not currency_id:
-            raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض کسب‌وکار تنظیم نشده است", http_status=400)
+            raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
         document_date = fy_start
 
     warehouse_ids_to_remove: Set[int] = {int(warehouse_id)}
@@ -426,16 +414,12 @@ def _build_ob_payload_with_product_line(
     if not remove_line:
         qty_dec = Decimal(str(quantity or 0))
         if qty_dec <= 0:
-            raise ApiError(
-                "INVALID_OPENING_BALANCE_QUANTITY",
-                "تعداد اولیه باید بزرگتر از صفر باشد",
+            raise ApiError("INVALID_OPENING_BALANCE_QUANTITY", "INVALID_OPENING_BALANCE_QUANTITY",
                 http_status=400,
             )
         cost_dec = Decimal(str(cost_price or 0))
         if cost_dec < 0:
-            raise ApiError(
-                "INVALID_OPENING_BALANCE_COST",
-                "بهای تمام‌شده نمی‌تواند منفی باشد",
+            raise ApiError("INVALID_OPENING_BALANCE_COST", "INVALID_OPENING_BALANCE_COST",
                 http_status=400,
             )
         extra_info: Dict[str, Any] = {
@@ -612,15 +596,11 @@ def _merge_product_opening_balance_changes(
         quantity = Decimal(str(change.get("quantity") or 0))
         cost_price = Decimal(str(change.get("cost_price") or 0))
         if quantity <= 0:
-            raise ApiError(
-                "INVALID_OPENING_BALANCE_QUANTITY",
-                "تعداد اولیه باید بزرگتر از صفر باشد",
+            raise ApiError("INVALID_OPENING_BALANCE_QUANTITY", "INVALID_OPENING_BALANCE_QUANTITY",
                 http_status=400,
             )
         if cost_price < 0:
-            raise ApiError(
-                "INVALID_OPENING_BALANCE_COST",
-                "بهای تمام‌شده نمی‌تواند منفی باشد",
+            raise ApiError("INVALID_OPENING_BALANCE_COST", "INVALID_OPENING_BALANCE_COST",
                 http_status=400,
             )
 
@@ -699,9 +679,7 @@ def apply_product_opening_balance_changes(
         business = db.query(Business).filter(Business.id == int(business_id)).first()
         currency_id = getattr(business, "default_currency_id", None) if business else None
         if not currency_id:
-            raise ApiError(
-                "CURRENCY_REQUIRED",
-                "ارز پیش‌فرض کسب‌وکار تنظیم نشده است",
+            raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED",
                 http_status=400,
             )
         document_date = fy_start
@@ -831,7 +809,7 @@ def create_product_with_opening_balance(
 
     try:
         if getattr(ob, "clear", False):
-            raise ApiError("INVALID_OPENING_BALANCE", "clear در ایجاد کالا مجاز نیست", http_status=400)
+            raise ApiError("INVALID_OPENING_BALANCE", "INVALID_OPENING_BALANCE", http_status=400)
         wh_id = _resolve_warehouse_id(
             ob,
             default_warehouse_id=result["data"].get("default_warehouse_id")

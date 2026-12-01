@@ -180,12 +180,12 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
         _deal = {...?_deal, ...updated};
         _savingStage = false;
       });
-      SnackBarHelper.show(context, message: 'مرحله به‌روز شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlRStageUpdated);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
       setState(() => _savingStage = false);
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -200,10 +200,10 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       );
       if (!mounted) return;
       setState(() => _deal = {...?_deal, ...updated, 'next_follow_up_at': at?.toIso8601String()});
-      SnackBarHelper.show(context, message: at == null ? 'پیگیری پاک شد' : 'پیگیری تنظیم شد');
+      SnackBarHelper.show(context, message: at == null ? AppLocalizations.of(context).crmDlRFollowUpCleared : AppLocalizations.of(context).crmDlRFollowUpSet);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -247,11 +247,11 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
         closeAsWon: false,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'پیش‌فاکتور صادر شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlRProformaIssued);
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -262,7 +262,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -288,13 +288,13 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       final selected = await showDialog<int?>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: const Text('سازمان'),
+          title: Text(AppLocalizations.of(context).crmDlROrganization),
           children: [
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: const Text('بدون سازمان')),
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(AppLocalizations.of(context).crmDlRNoOrganization)),
             if (compatible.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(24, 8, 24, 12),
-                child: Text('هیچ سازمانی این شخص را به‌عنوان صورتحساب یا مخاطب ندارد.'),
+                child: Text(AppLocalizations.of(context).crmDlRNoOrganizationHasThisPersonAs),
               ),
             for (final org in compatible)
               SimpleDialogOption(
@@ -313,7 +313,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -329,30 +329,30 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
     try {
       await _crm.deleteDeal(businessId: widget.businessId, dealId: widget.dealId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فرصت فروش حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlRSalesOpportunityDeleted);
       context.go('/business/${widget.businessId}/crm/deals');
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _quickLogActivity(String type) async {
     if (!_canWrite) return;
-    final labels = {'call': 'تماس', 'email': 'ایمیل', 'meeting': 'جلسه', 'note': 'یادداشت'};
+    final labels = {'call': AppLocalizations.of(context).authStepContact, 'email': AppLocalizations.of(context).email, 'meeting': AppLocalizations.of(context).crmActivityTypeMeeting, 'note': AppLocalizations.of(context).loanFacilityFieldNotes};
     final subjectCtrl = TextEditingController(text: labels[type] ?? type);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('ثبت ${labels[type] ?? type}'),
+        title: Text(AppLocalizations.of(context).crmDlRRecordP0('${labels[type] ?? type}')),
         content: TextField(
           controller: subjectCtrl,
-          decoration: const InputDecoration(labelText: 'موضوع', border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowConfigFieldSubject, border: OutlineInputBorder()),
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ثبت')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).submit)),
         ],
       ),
     );
@@ -369,11 +369,11 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
         activityDate: DateTime.now(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فعالیت ثبت شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).personDlgActivityRecorded);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -391,17 +391,17 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_deal?['title']?.toString() ?? 'فرصت فروش'),
+        title: Text(_deal?['title']?.toString() ?? AppLocalizations.of(context).oaLinkDeal),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: 'بروزرسانی'),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh),
           if (_canWrite)
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _deal == null ? null : _openFullEdit, tooltip: 'ویرایش کامل'),
+            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _deal == null ? null : _openFullEdit, tooltip: AppLocalizations.of(context).crmDlRFullEdit),
           if (_canWrite)
             PopupMenuButton<String>(
               onSelected: (v) {
@@ -410,9 +410,9 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                 if (v == 'delete') _delete();
               },
               itemBuilder: (_) => [
-                if (!_isClosed) const PopupMenuItem(value: 'close', child: Text('بستن معامله')),
-                const PopupMenuItem(value: 'proforma', child: Text('صدور پیش‌فاکتور')),
-                const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                if (!_isClosed) PopupMenuItem(value: 'close', child: Text(AppLocalizations.of(context).crmDlRCloseDeal)),
+                PopupMenuItem(value: 'proforma', child: Text(AppLocalizations.of(context).crmDlRIssueProforma)),
+                PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
               ],
             ),
         ],
@@ -426,7 +426,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton.tonal(onPressed: _load, child: const Text('تلاش مجدد')),
+                      FilledButton.tonal(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -445,23 +445,23 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                         const SizedBox(height: 12),
                       ],
                       CrmSectionCard(
-                        title: 'دسته پیش‌بینی',
-                        subtitle: 'برد قطعی بسته است؛ باخت کنار گذاشته می‌شود. روی فرصت باز فقط خط لوله، محتمل و قطعی قابل جایگزینی‌اند.',
+                        title: AppLocalizations.of(context).crmDlRForecastCategory,
+                        subtitle: AppLocalizations.of(context).crmDlRClosedWonIsClosedLostIs,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_forecastLabel(_deal?['forecast_category']?.toString())),
+                            Text(_forecastLabel(context, _deal?['forecast_category']?.toString())),
                             if (_canWrite && !_isClosed) ...[
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
                                 children: [
-                                  for (final item in const [('pipeline', 'خط لوله'), ('best_case', 'محتمل'), ('commit', 'قطعی')])
+                                  for (final item in [('pipeline', AppLocalizations.of(context).crmDlRPipeline), ('best_case', AppLocalizations.of(context).crmDlRLikely), ('commit', AppLocalizations.of(context).finalized)])
                                     ActionChip(
                                       label: Text(item.$2),
                                       onPressed: () => _setForecast(item.$1),
                                     ),
-                                  ActionChip(label: const Text('خودکار'), onPressed: () => _setForecast(null)),
+                                  ActionChip(label: Text(AppLocalizations.of(context).bizInfoAutomatic), onPressed: () => _setForecast(null)),
                                 ],
                               ),
                             ],
@@ -471,10 +471,10 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                                 onPressed: _attachOrganization,
                                 child: Text(
                                   _deal?['organization_id'] == null
-                                      ? 'اتصال به سازمان'
+                                      ? AppLocalizations.of(context).crmDlRLinkToOrganization
                                       : (_deal?['organization_name']?.toString().trim().isNotEmpty == true
                                           ? _deal!['organization_name'].toString()
-                                          : 'سازمان'),
+                                          : AppLocalizations.of(context).crmDlROrganization),
                                 ),
                               ),
                             ],
@@ -507,7 +507,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                       const SizedBox(height: 12),
                       if (_canWrite && !_isClosed) ...[
                         CrmSectionCard(
-                          title: 'پیگیری',
+                          title: AppLocalizations.of(context).oaFollowUp,
                           child: CrmFollowUpField(
                             value: DateTime.tryParse(_deal?['next_follow_up_at']?.toString() ?? ''),
                             onChanged: _setFollowUp,
@@ -592,7 +592,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                             ),
                           if (_isClosed)
                             Chip(
-                              label: const Text('بسته شده'),
+                              label: Text(AppLocalizations.of(context).crmDlRClosed),
                               visualDensity: VisualDensity.compact,
                               backgroundColor: cs.tertiaryContainer,
                             ),
@@ -617,25 +617,25 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
           FilledButton.tonalIcon(
             onPressed: () => _quickLogActivity('call'),
             icon: const Icon(Icons.phone_outlined, size: 18),
-            label: const Text('تماس'),
+            label: Text(AppLocalizations.of(context).authStepContact),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('note'),
             icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
-            label: const Text('یادداشت'),
+            label: Text(AppLocalizations.of(context).loanFacilityFieldNotes),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('meeting'),
             icon: const Icon(Icons.event_outlined, size: 18),
-            label: const Text('جلسه'),
+            label: Text(AppLocalizations.of(context).crmActivityTypeMeeting),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: _issueProforma,
             icon: const Icon(Icons.request_quote_outlined, size: 18),
-            label: const Text('پیش‌فاکتور'),
+            label: Text(AppLocalizations.of(context).proforma),
           ),
           const SizedBox(width: 8),
           CrmSequenceEnrollButton(
@@ -649,7 +649,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
           FilledButton.icon(
             onPressed: _closeDeal,
             icon: const Icon(Icons.check_circle_outline, size: 18),
-            label: const Text('بستن'),
+            label: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),
@@ -659,9 +659,9 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
   Widget _buildStageCard() {
     final current = _deal?['stage_id'] as int?;
     return CrmSectionCard(
-      title: 'مرحله پایپلاین',
+      title: AppLocalizations.of(context).crmDlRPipelineStage,
       child: _stages.isEmpty
-          ? const Text('مراحل پایپلاین در دسترس نیست.')
+          ? Text(AppLocalizations.of(context).crmDlRPipelineStagesAreNotAvailable)
           : Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -692,13 +692,13 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
     final expected = _deal?['expected_close_date']?.toString() ?? '';
     final desc = _deal?['description']?.toString() ?? '';
     return CrmSectionCard(
-      title: 'مبلغ و جزئیات',
+      title: AppLocalizations.of(context).crmDlRAmountAndDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_money(amount), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-          if (prob != null) Text('احتمال موفقیت: $prob%'),
-          if (expected.isNotEmpty) Text('تاریخ پیش‌بینی بستن: ${_fmtDt(expected)}'),
+          if (prob != null) Text(AppLocalizations.of(context).crmDlRWinProbabilityP0('${prob}')),
+          if (expected.isNotEmpty) Text(AppLocalizations.of(context).crmDlRExpectedCloseDateP0('${_fmtDt(expected)}')),
           if (desc.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(desc),
@@ -710,10 +710,10 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
 
   Widget _buildLinesCard() {
     return CrmSectionCard(
-      title: 'خطوط فرصت (${_lines.length})',
+      title: AppLocalizations.of(context).crmDlROpportunityLinesP0('${_lines.length}'),
       child: Column(
         children: _lines.map((line) {
-          final desc = line['description']?.toString() ?? line['product_name']?.toString() ?? 'خط';
+          final desc = line['description']?.toString() ?? line['product_name']?.toString() ?? AppLocalizations.of(context).barcodeLabelToolLine;
           final qty = line['quantity'];
           final price = line['unit_price'];
           return ListTile(
@@ -735,7 +735,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       events.add(_DealTimelineItem(
         at: DateTime.tryParse(m['activity_at']?.toString() ?? m['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
         icon: Icons.history_edu_outlined,
-        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? 'فعالیت',
+        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? AppLocalizations.of(context).rptLeftActivity,
         subtitle: m['activity_type']?.toString() ?? '',
       ));
     }
@@ -751,16 +751,16 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
     events.sort((a, b) => b.at.compareTo(a.at));
 
     return CrmSectionCard(
-      title: 'تایم‌لاین',
+      title: AppLocalizations.of(context).crmDlRTimeline,
       child: _timelineLoading
           ? const Padding(
               padding: EdgeInsets.all(16),
               child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
             )
           : events.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('هنوز رویدادی ثبت نشده است.'),
+                  child: Text(AppLocalizations.of(context).crmNotesAuditEmpty),
                 )
               : Column(
                   children: events.take(50).map((e) {
@@ -781,18 +781,18 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
   }
 }
 
-String _forecastLabel(String? code) {
+String _forecastLabel(BuildContext context, String? code) {
   switch (code) {
     case 'commit':
-      return 'قطعی';
+      return AppLocalizations.of(context).finalized;
     case 'best_case':
-      return 'محتمل';
+      return AppLocalizations.of(context).crmDlRLikely;
     case 'closed':
-      return 'بسته‌شده (برد)';
+      return AppLocalizations.of(context).crmDlRClosedWon;
     case 'omitted':
-      return 'کنار گذاشته‌شده';
+      return AppLocalizations.of(context).crmDlRDiscarded;
     default:
-      return 'خط لوله';
+      return AppLocalizations.of(context).crmDlRPipeline;
   }
 }
 
@@ -808,11 +808,11 @@ class _PredictiveNote extends StatelessWidget {
     final closed = predictive['closed_deals'];
     final requiredCount = predictive['required'];
     final text = available
-        ? 'احتمال برد بر اساس سابقه همین کسب‌وکار: $score از ۱۰۰'
-        : 'امتیاز پیش‌بین بعد از $requiredCount فرصت بسته‌شده فعال می‌شود. اکنون $closed فرصت بسته شده است.';
+        ? AppLocalizations.of(context).crmDlRWinChanceBasedOnThisBusiness('${score}')
+        : AppLocalizations.of(context).crmDlRTheForecastScoreActivatesAfterP0('${requiredCount}', '${closed}');
     return CrmSectionCard(
-      title: 'امتیاز پیش‌بین',
-      subtitle: available ? 'نرخ برد تاریخی، نه مدل جعبه سیاه' : 'حجم فرصت بسته‌شده هنوز کافی نیست',
+      title: AppLocalizations.of(context).crmDlRForecastScore,
+      subtitle: available ? AppLocalizations.of(context).crmDlRHistoricalWinRateNotABlack : AppLocalizations.of(context).crmDlRClosedOpportunityVolumeIsNotEnough,
       child: Text(text),
     );
   }

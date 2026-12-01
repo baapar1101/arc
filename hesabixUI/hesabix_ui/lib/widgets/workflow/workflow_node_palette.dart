@@ -84,46 +84,46 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
   }
 
   List<WorkflowNodeMetadata> _getStaticConditionNodes() {
-    return const [
+    return [
       WorkflowNodeMetadata(
         key: 'condition.if',
-        name: 'شرط IF',
-        description: 'بررسی یک شرط و اجرای مسیر مناسب',
+        name: AppLocalizations.of(context).wfPalIfCondition,
+        description: AppLocalizations.of(context).wfPalEvaluateAConditionAndTakeThe,
         type: WorkflowNodeType.condition,
       ),
       WorkflowNodeMetadata(
         key: 'condition.switch',
-        name: 'شرط چندگانه (Switch)',
-        description: 'بررسی چند شرط و انتخاب یک مسیر',
+        name: AppLocalizations.of(context).wfPalMultiConditionSwitch,
+        description: AppLocalizations.of(context).wfPalEvaluateSeveralConditionsAndPickOne,
         type: WorkflowNodeType.condition,
       ),
       WorkflowNodeMetadata(
         key: 'condition.compare',
-        name: 'مقایسه مقادیر',
-        description: 'مقایسه دو مقدار (بزرگتر، کوچکتر، مساوی)',
+        name: AppLocalizations.of(context).wfPalCompareValues,
+        description: AppLocalizations.of(context).wfPalCompareTwoValuesGreaterLessEqual,
         type: WorkflowNodeType.condition,
       ),
     ];
   }
 
   List<WorkflowNodeMetadata> _getStaticLoopNodes() {
-    return const [
+    return [
       WorkflowNodeMetadata(
         key: 'loop.for_each',
-        name: 'حلقه For Each',
-        description: 'تکرار روی آرایه یا لیست',
+        name: AppLocalizations.of(context).wfPalForEachLoop,
+        description: AppLocalizations.of(context).wfPalRepeatOverAnArrayOrList,
         type: WorkflowNodeType.loop,
       ),
       WorkflowNodeMetadata(
         key: 'loop.while',
-        name: 'حلقه While',
-        description: 'تکرار تا زمانی که شرط برقرار است',
+        name: AppLocalizations.of(context).wfPalWhileLoop,
+        description: AppLocalizations.of(context).wfPalRepeatWhileTheConditionIsTrue,
         type: WorkflowNodeType.loop,
       ),
       WorkflowNodeMetadata(
         key: 'loop.for',
-        name: 'حلقه For',
-        description: 'تکرار با بازه عددی مشخص',
+        name: AppLocalizations.of(context).wfPalForLoop,
+        description: AppLocalizations.of(context).wfPalRepeatOverANumericRange,
         type: WorkflowNodeType.loop,
       ),
     ];
@@ -149,7 +149,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
               Icon(Icons.view_list, color: theme.colorScheme.onPrimaryContainer),
               const SizedBox(width: 12),
               Text(
-                'Node ها',
+                AppLocalizations.of(context).wfPalNodes,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimaryContainer,
                 ),
@@ -280,7 +280,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.trigger)
                     _buildSection(
                       context,
-                      title: 'Trigger ها',
+                      title: AppLocalizations.of(context).wfPalTriggers,
                       icon: Icons.bolt,
                       color: SemanticColorResolver.positive(context),
                       items: filteredTriggers,
@@ -289,7 +289,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.action)
                     _buildSection(
                       context,
-                      title: 'Action ها',
+                      title: AppLocalizations.of(context).wfPalActions,
                       icon: Icons.play_arrow,
                       color: theme.colorScheme.primary,
                       items: filteredActions,
@@ -298,7 +298,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.loop)
                     _buildSection(
                       context,
-                      title: 'Loop ها',
+                      title: AppLocalizations.of(context).wfPalLoops,
                       icon: Icons.loop,
                       color: Colors.purple,
                       items: filteredLoops,
@@ -307,7 +307,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.condition)
                     _buildSection(
                       context,
-                      title: 'Condition ها',
+                      title: AppLocalizations.of(context).wfPalConditions,
                       icon: Icons.code,
                       color: SemanticColorResolver.warning(context),
                       items: filteredConditions,
@@ -349,7 +349,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'هیچ ${title.toLowerCase()}ی یافت نشد',
+                    AppLocalizations.of(context).wfPalNoP0Found('${title.toLowerCase()}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -465,37 +465,37 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
       case 'invoice.sales.created':
       case 'invoice.purchase.created':
       case 'invoice.created':
-        return 'بعد از ایجاد فاکتور فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsAfterAnInvoiceIsCreated;
       case 'document.created':
-        return 'بعد از ایجاد سند حسابداری فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsAfterAnAccountingDocumentIs;
       case 'receipt_payment.created':
-        return 'بعد از ثبت دریافت/پرداخت فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsAfterAReceiptPaymentIs;
       case 'receipt_payment.updated':
-        return 'بعد از ویرایش سند دریافت/پرداخت فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsAfterAReceiptPaymentDocument;
       case 'person.created':
-        return 'بعد از ایجاد شخص جدید فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsAfterANewPersonIs;
       case 'inventory.low':
-        return 'زمانی که موجودی کم شود فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsWhenStockIsLow;
       case 'check.due_date':
-        return 'زمانی که چک به سررسید برسد فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsWhenAChequeReachesDue;
       case 'scheduled':
-        return 'بر اساس زمان‌بندی (cron) فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsOnAScheduleCron;
       case 'webhook':
-        return 'از طریق webhook خارجی فعال می‌شود';
+        return AppLocalizations.of(context).wfPalRunsFromAnExternalWebhook;
       case 'crm.chat.conversation.started':
-        return 'بعد از ثبت مکالمه جدید در ویجت چت وب';
+        return AppLocalizations.of(context).wfPalAfterANewWebChatConversation;
       case 'crm.chat.message.received':
-        return 'وقتی بازدیدکننده در چت وب پیام بفرستد';
+        return AppLocalizations.of(context).wfPalWhenAVisitorSendsAWeb;
       case 'crm.chat.message.sent':
-        return 'وقتی عامل یا سیستم در چت وب پیام بفرستد';
+        return AppLocalizations.of(context).wfPalWhenAnAgentOrTheSystem;
       case 'crm.chat.conversation.assigned':
-        return 'وقتی مسئول مکالمه چت وب عوض شود';
+        return AppLocalizations.of(context).wfPalWhenTheWebChatConversationOwner;
       case 'crm.chat.conversation.resolved':
-        return 'وقتی مکالمه چت وب به حل‌شده برود';
+        return AppLocalizations.of(context).wfPalWhenAWebChatConversationIs;
       case 'crm.chat.conversation.reopened':
-        return 'وقتی مکالمه حل‌شده دوباره باز شود';
+        return AppLocalizations.of(context).wfPalWhenAResolvedConversationIsReopened;
       default:
-        return 'رویداد سیستم';
+        return AppLocalizations.of(context).wfPalSystemEvent;
     }
   }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../models/workflow_editor_state.dart';
 import '../../l10n/app_localizations.dart';
@@ -67,6 +68,8 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
   final WorkflowService _workflowService = WorkflowService();
   final WorkflowTranslationService _translationService = WorkflowTranslationService();
   List<Map<String, dynamic>> _telegramUsers = [];
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   bool _loadingTelegramUsers = false;
   List<Map<String, dynamic>> _baleUsers = [];
   bool _loadingBaleUsers = false;
@@ -241,7 +244,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       });
       await _prefetchSmsTemplateDetailForCurrentConfig();
     } catch (e) {
-      debugPrint('خطا در بارگذاری قالب‌های SMS: $e');
+      debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingSmsTemplatesP0('${e}'));
       if (mounted) setState(() => _loadingSmsTemplates = false);
     }
   }
@@ -272,7 +275,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         _loadingNotificationEventTypes = false;
       });
     } catch (e) {
-      debugPrint('خطا در بارگذاری انواع رویداد نوتیفیکیشن: $e');
+      debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingNotificationEventTypesP0('${e}'));
       if (mounted) setState(() => _loadingNotificationEventTypes = false);
     }
   }
@@ -308,7 +311,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         _loadingSmsCost = false;
       });
     } catch (e) {
-      debugPrint('جزئیات/برآورد قالب SMS: $e');
+      debugPrint(AppLocalizations.of(context).wfNodeSmsTemplateDetailsEstimateP0('${e}'));
       if (mounted) {
         setState(() {
           _smsTemplateDetail = null;
@@ -330,7 +333,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         });
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری ترجمه‌های ورک‌فلو: $e');
+      debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingWorkflowTranslationsP0('${e}'));
     }
   }
   
@@ -364,7 +367,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         });
       } catch (e) {
         setState(() => _loadingTelegramUsers = false);
-        debugPrint('خطا در بارگذاری کاربران تلگرام: $e');
+        debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingTelegramUsersP0('${e}'));
       }
     }
   }
@@ -398,7 +401,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         });
       } catch (e) {
         setState(() => _loadingBaleUsers = false);
-        debugPrint('خطا در بارگذاری کاربران بله: $e');
+        debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingBaleUsersP0('${e}'));
       }
     }
   }
@@ -433,14 +436,14 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           _loadingCurrencies = false;
         });
       } catch (e) {
-        debugPrint('خطا در بارگذاری ارزها: $e');
+        debugPrint(AppLocalizations.of(context).bizInfoErrorLoadingCurrenciesP0('${e}'));
         // در صورت خطا، از لیست پیش‌فرض استفاده می‌کنیم
         setState(() {
           _currencies = [
-            {'id': 1, 'code': 'IRR', 'name': 'ریال', 'symbol': '﷼', 'title': 'ریال ایران'},
-            {'id': 2, 'code': 'USD', 'name': 'دلار آمریکا', 'symbol': '\$', 'title': 'دلار آمریکا'},
-            {'id': 3, 'code': 'EUR', 'name': 'یورو', 'symbol': '€', 'title': 'یورو'},
-            {'id': 4, 'code': 'AED', 'name': 'درهم امارات', 'symbol': 'د.إ', 'title': 'درهم'},
+            {'id': 1, 'code': 'IRR', 'name': AppLocalizations.of(context).taxCurrencyRial, 'symbol': '﷼', 'title': AppLocalizations.of(context).wfNodeIranianRial},
+            {'id': 2, 'code': 'USD', 'name': AppLocalizations.of(context).wfNodeUsDollar, 'symbol': '\$', 'title': AppLocalizations.of(context).wfNodeUsDollar},
+            {'id': 3, 'code': 'EUR', 'name': AppLocalizations.of(context).wfNodeEuro, 'symbol': '€', 'title': AppLocalizations.of(context).wfNodeEuro},
+            {'id': 4, 'code': 'AED', 'name': AppLocalizations.of(context).wfNodeUaeDirham, 'symbol': AppLocalizations.of(context).wfNodeAed, 'title': AppLocalizations.of(context).wfNodeDirham},
           ];
           _loadingCurrencies = false;
         });
@@ -456,18 +459,18 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'default': 'complex',
             'enum': ['complex', 'expression'],
-            'description': 'چند شرط (AND/OR) یا یک عبارت بولی',
+            'description': AppLocalizations.of(context).wfNodeSeveralConditionsAndOrOrA,
           },
           'logical_operator': {
             'type': 'string',
             'enum': ['AND', 'OR'],
             'default': 'OR',
-            'description': 'ترکیب چند شرط ساده',
+            'description': AppLocalizations.of(context).wfNodeCombineSeveralSimpleConditions,
           },
           'expression': {
             'type': 'string',
             'description':
-                'عبارت بولی (SimpleEval). مثال: resolve("\$n1.amount") > 100 یا context["trigger_data"]["invoice_id"]',
+                AppLocalizations.of(context).wfNodeBoolExprHint,
             'ui_type': 'textarea',
             'required': false,
           },
@@ -475,7 +478,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'enum': ['fail', 'false', 'true'],
             'default': 'fail',
-            'description': 'رفتار در خطای ارزیابی',
+            'description': AppLocalizations.of(context).wfNodeBehaviorOnEvaluationError,
           },
         };
       case 'condition.if':
@@ -486,31 +489,31 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'default': 'simple',
             'enum': ['simple', 'complex', 'expression'],
-            'description': 'نوع شرط',
+            'description': AppLocalizations.of(context).wfNodeConditionType,
           },
           'left_value': {
             'type': 'string',
-            'description': 'مقدار چپ یا \$node_id.field',
+            'description': AppLocalizations.of(context).wfNodeLeftValueOrNodeIdField,
           },
           'operator': {
             'type': 'string',
             'enum': _kWorkflowConditionOperators,
             'default': '==',
-            'description': 'عملگر',
+            'description': AppLocalizations.of(context).wfNodeOperator,
           },
           'right_value': {
             'type': 'string',
-            'description': 'مقدار راست',
+            'description': AppLocalizations.of(context).workflowConfigFieldConditionRight,
           },
           'logical_operator': {
             'type': 'string',
             'enum': ['AND', 'OR'],
             'default': 'AND',
-            'description': 'ترکیب چند شرط (فقط حالت complex)',
+            'description': AppLocalizations.of(context).wfNodeCombineConditionsComplexModeOnly,
           },
           'expression': {
             'type': 'string',
-            'description': 'فقط در حالت expression',
+            'description': AppLocalizations.of(context).wfNodeExpressionModeOnly,
             'ui_type': 'textarea',
             'required': false,
           },
@@ -518,7 +521,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'enum': ['fail', 'false', 'true'],
             'default': 'fail',
-            'description': 'رفتار در خطا',
+            'description': AppLocalizations.of(context).wfNodeOnError,
           },
         };
     }
@@ -660,7 +663,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     if (ex.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'عبارت شرط (expression) را وارد کنید',
+        message: AppLocalizations.of(context).wfNodeEnterAConditionExpression,
       );
       return false;
     }
@@ -688,7 +691,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'شرط‌های ترکیبی (هر ردیف یک مقایسهٔ ساده؛ با AND/OR در بالا ترکیب می‌شود)',
+          AppLocalizations.of(context).wfNodeCombinedConditionsEachRowIsA,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
@@ -710,11 +713,11 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   children: [
                     Row(
                       children: [
-                        Text('شرط ${i + 1}', style: theme.textTheme.labelLarge),
+                        Text(AppLocalizations.of(context).wfNodeConditionP0('${i + 1}'), style: theme.textTheme.labelLarge),
                         const Spacer(),
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          tooltip: 'حذف',
+                          tooltip: AppLocalizations.of(context).reportTemplateDelete,
                           onPressed: rows.length <= 1
                               ? null
                               : () {
@@ -730,8 +733,8 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     TextFormField(
                       key: ValueKey('cond_l_${widget.node.id}_${identityHashCode(row)}'),
                       initialValue: row['left_value']?.toString() ?? '',
-                      decoration: const InputDecoration(
-                        labelText: 'مقدار چپ',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).workflowConfigFieldConditionLeft,
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (v) => row['left_value'] = v,
@@ -739,8 +742,8 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String>(
                       value: safeOp,
-                      decoration: const InputDecoration(
-                        labelText: 'عملگر',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).wfNodeOperator,
                         border: OutlineInputBorder(),
                       ),
                       items: _kWorkflowConditionOperators
@@ -756,8 +759,8 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     TextFormField(
                       key: ValueKey('cond_r_${widget.node.id}_${identityHashCode(row)}'),
                       initialValue: row['right_value']?.toString() ?? '',
-                      decoration: const InputDecoration(
-                        labelText: 'مقدار راست',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).workflowConfigFieldConditionRight,
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (v) => row['right_value'] = v,
@@ -776,7 +779,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             });
           },
           icon: const Icon(Icons.add),
-          label: const Text('افزودن شرط'),
+          label: Text(AppLocalizations.of(context).wfNodeAddCondition),
         ),
       ],
     );
@@ -785,25 +788,25 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
   Map<String, dynamic>? _getLoopConfigSchema(String loopKey) {
     if (loopKey == 'loop.for_each') {
       return {
-        'loop_type': {'type': 'string', 'default': 'for_each', 'description': 'نوع حلقه'},
+        'loop_type': {'type': 'string', 'default': 'for_each', 'description': AppLocalizations.of(context).workflowConfigFieldLoopType},
         'items_source': {
           'type': 'string',
-          'description': 'منبع آیتم‌ها (آرایه یا reference مثل \$node_id)',
+          'description': AppLocalizations.of(context).wfNodeItemsSourceArrayOrAReference,
           'required': false,
         },
-        'item_variable': {'type': 'string', 'default': 'item', 'description': 'نام متغیر آیتم'},
-        'index_variable': {'type': 'string', 'default': 'index', 'description': 'نام متغیر اندیس'},
-        'max_iterations': {'type': 'number', 'default': 1000, 'description': 'حداکثر تعداد تکرار'},
+        'item_variable': {'type': 'string', 'default': 'item', 'description': AppLocalizations.of(context).wfNodeItemVariableName},
+        'index_variable': {'type': 'string', 'default': 'index', 'description': AppLocalizations.of(context).wfNodeIndexVariableName},
+        'max_iterations': {'type': 'number', 'default': 1000, 'description': AppLocalizations.of(context).wfNodeMaximumIterations},
       };
     }
     if (loopKey == 'loop.for') {
       return {
         'loop_type': {'type': 'string', 'default': 'for_range'},
-        'start': {'type': 'number', 'default': 0, 'description': 'شروع بازه'},
-        'end': {'type': 'number', 'default': 10, 'description': 'پایان بازه'},
-        'step': {'type': 'number', 'default': 1, 'description': 'گام'},
-        'index_variable': {'type': 'string', 'default': 'index', 'description': 'نام متغیر اندیس'},
-        'max_iterations': {'type': 'number', 'default': 1000, 'description': 'حداکثر تعداد تکرار'},
+        'start': {'type': 'number', 'default': 0, 'description': AppLocalizations.of(context).wfNodeRangeStart},
+        'end': {'type': 'number', 'default': 10, 'description': AppLocalizations.of(context).wfNodeRangeEnd},
+        'step': {'type': 'number', 'default': 1, 'description': AppLocalizations.of(context).workflowConfigFieldStep},
+        'index_variable': {'type': 'string', 'default': 'index', 'description': AppLocalizations.of(context).wfNodeIndexVariableName},
+        'max_iterations': {'type': 'number', 'default': 1000, 'description': AppLocalizations.of(context).wfNodeMaximumIterations},
       };
     }
     if (loopKey == 'loop.while') {
@@ -811,19 +814,19 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         'loop_type': {'type': 'string', 'default': 'while'},
         'condition_left_value': {
           'type': 'string',
-          'description': 'مقدار چپ شرط (یا reference مثل \$node_id.field)',
+          'description': AppLocalizations.of(context).wfNodeConditionLeftValueOrAReference,
         },
         'condition_operator': {
           'type': 'string',
           'enum': ['==', '!=', '>', '<', '>=', '<=', 'contains'],
           'default': '==',
-          'description': 'عملگر مقایسه',
+          'description': AppLocalizations.of(context).workflowConfigFieldConditionOperator,
         },
         'condition_right_value': {
           'type': 'string',
-          'description': 'مقدار راست شرط',
+          'description': AppLocalizations.of(context).wfNodeConditionRightValue,
         },
-        'max_iterations': {'type': 'number', 'default': 1000, 'description': 'حداکثر تعداد تکرار'},
+        'max_iterations': {'type': 'number', 'default': 1000, 'description': AppLocalizations.of(context).wfNodeMaximumIterations},
       };
     }
     return null;
@@ -2141,11 +2144,6 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     );
   }
 
-  bool _workflowLangIsFa() {
-    final code = Localizations.localeOf(context).languageCode.toLowerCase();
-    return code == 'fa' || code.startsWith('fa');
-  }
-
   String _formatSmsEstimateNumber(dynamic n) {
     if (n == null) return '—';
     final d = n is num ? n.toDouble() : double.tryParse('$n');
@@ -2198,7 +2196,6 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     String? description,
   ) {
     final theme = Theme.of(context);
-    final isFa = _workflowLangIsFa();
 
     if (currentValue?.toString().trim().startsWith(r'$') ?? false) {
       return _buildReferenceTextField(key, schema, currentValue, required, description);
@@ -2208,9 +2205,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Text(
-          isFa
-              ? 'برای بارگذاری قالب‌ها، زمینهٔ کسب‌وکار لازم است.'
-              : 'Business context is required to load SMS templates.',
+          l10n.wfNodeBusinessContextIsRequiredToLoadSMSTemplates,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
         ),
       );
@@ -2245,9 +2240,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                isFa
-                    ? 'قالب SMS فعال و تاییدشده‌ای یافت نشد. می‌توانید با «ارجاع از نود قبلی» شناسه قالب را وارد کنید.'
-                    : 'No approved active SMS templates. Use «previous node» to set template_id.',
+                l10n.wfNodeNoApprovedActiveSMSTemplatesUsePreviousNodeToSetTemplateId,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
               ),
             ),
@@ -2259,7 +2252,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               helperText: description,
               suffixIcon: required ? Icon(Icons.star, size: 12, color: SemanticColorResolver.negative(context)) : null,
             ),
-            hint: Text(isFa ? 'انتخاب قالب پیامک' : 'Select SMS template'),
+            hint: Text(l10n.wfNodeSelectSMSTemplate),
             items: [
               for (final tpl in _smsTemplates)
                 if (_parseIntOrNull(tpl['id']) != null)
@@ -2328,9 +2321,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              isFa
-                  ? 'هزینه بر اساس طول متن (بخش پیامک) و قیمت‌گذاری ادمین است؛ کمبود موجودی ورک‌فلو را متوقف می‌کند.'
-                  : 'Cost depends on SMS segments and admin pricing; insufficient wallet stops the workflow.',
+              l10n.wfNodeCostDependsOnSMSSegmentsAndAdminPricingInsufficientWalletStopsTheWorkflow,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
@@ -2355,7 +2346,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            isFa ? 'برآورد هزینه (متن خام قالب)' : 'Cost estimate (raw template)',
+                            l10n.wfNodeCostEstimateRawTemplate,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -2365,9 +2356,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      isFa
-                          ? 'پس از جایگزینی متغیرها طول متن و هزینه ممکن است عوض شود.'
-                          : 'After variables are filled, length and cost may change.',
+                      l10n.wfNodeAfterVariablesAreFilledLengthAndCostMayChange,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -2375,23 +2364,23 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     const SizedBox(height: 8),
                     _smsEstimateRow(
                       theme,
-                      isFa ? 'تعداد کاراکتر متن خام' : 'Raw body characters',
+                      l10n.wfNodeRawBodyCharacters,
                       '${_smsCostEstimate!['body_char_count'] ?? '—'}',
                     ),
                     _smsEstimateRow(
                       theme,
-                      isFa ? 'تعداد بخش پیامک (تقریبی)' : 'SMS segments (approx.)',
+                      l10n.wfNodeSmsSegmentsApprox,
                       '${_smsCostEstimate!['sms_segments'] ?? '—'}',
                     ),
                     _smsEstimateRow(
                       theme,
-                      isFa ? 'قیمت هر بخش' : 'Price per segment',
+                      l10n.wfNodePricePerSegment,
                       _formatSmsEstimateNumber(_smsCostEstimate!['price_per_sms']),
                     ),
                     const Divider(height: 16),
                     _smsEstimateRow(
                       theme,
-                      isFa ? 'جمع تقریبی (ارز کیف پول)' : 'Estimated total (wallet currency)',
+                      l10n.wfNodeEstimatedTotalWalletCurrency,
                       _formatSmsEstimateNumber(_smsCostEstimate!['estimated_total']),
                       emphasize: true,
                     ),
@@ -2403,14 +2392,12 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                isFa
-                    ? 'متغیرهای قالب (در «متغیرهای قالب» JSON وارد کنید)'
-                    : 'Template variables (fill template_context JSON)',
+                l10n.wfNodeTemplateVariablesFillTemplateContextJSON,
                 style: theme.textTheme.titleSmall,
               ),
             ),
             const SizedBox(height: 8),
-            _buildSmsTemplateVariableChips(theme, isFa),
+            _buildSmsTemplateVariableChips(theme),
           ],
         ],
       ),
@@ -2426,7 +2413,6 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     String? description,
   ) {
     final theme = Theme.of(context);
-    final isFa = _workflowLangIsFa();
     final t = AppLocalizations.of(context);
 
     final raw = (currentValue?.toString() ?? '').trim();
@@ -2443,7 +2429,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             const LinearProgressIndicator(),
             const SizedBox(height: 8),
             Text(
-              isFa ? 'در حال بارگذاری فهرست رویدادها…' : 'Loading event types…',
+              l10n.wfNodeLoadingEventTypes,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -2496,7 +2482,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               helperText: description,
               suffixIcon: required ? Icon(Icons.star, size: 12, color: SemanticColorResolver.negative(context)) : null,
             ),
-            hint: Text(isFa ? 'انتخاب رویداد' : 'Select event'),
+            hint: Text(l10n.wfNodeSelectEvent),
             isExpanded: true,
             items: [
               ...presetCodes.map(
@@ -2512,7 +2498,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               DropdownMenuItem<String>(
                 value: _kNotificationEventCustomDropdown,
                 child: Text(
-                  isFa ? 'سفارشی (تایپ دستی یا ارجاع از نود)' : 'Custom (type or reference from node)',
+                  l10n.wfNodeCustomTypeOrReferenceFromNode,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 2,
                 ),
@@ -2557,11 +2543,9 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     TextFormField(
                       controller: c,
                       decoration: InputDecoration(
-                        labelText: isFa ? 'مقدار رویداد' : 'Event value',
+                        labelText: l10n.wfNodeEventValue,
                         border: const OutlineInputBorder(),
-                        helperText: isFa
-                            ? 'نام رویداد را تایپ کنید یا با دکمه زیر از نود قبلی پر کنید'
-                            : 'Type an event key or insert a reference from a previous node',
+                        helperText: l10n.wfNodeTypeAnEventKeyOrInsertAReferenceFromAPreviousNode,
                         prefixIcon: c.text.contains(r'$')
                             ? Icon(Icons.link, size: 18, color: theme.colorScheme.primary)
                             : null,
@@ -2612,7 +2596,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     );
   }
 
-  Widget _buildSmsTemplateVariableChips(ThemeData theme, bool isFa) {
+  Widget _buildSmsTemplateVariableChips(ThemeData theme) {
     final raw = _smsTemplateDetail?['available_variables'];
     final keys = <String>[];
     if (raw is List) {
@@ -2628,7 +2612,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     }
     if (keys.isEmpty) {
       return Text(
-        isFa ? 'لیست متغیر برای این قالب ثبت نشده است.' : 'No variable list on this template.',
+        l10n.wfNodeNoVariableListOnThisTemplate,
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
       );
     }
@@ -3975,7 +3959,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 12),
-                  Text('در حال بارگذاری ارزها...'),
+                  Text(AppLocalizations.of(context).wfNodeLoadingCurrencies),
                 ],
               ),
             )
@@ -3993,7 +3977,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'ارزی یافت نشد. لطفاً شناسه ارز را وارد کنید.',
+                      AppLocalizations.of(context).wfNodeNoCurrencyFoundPleaseEnterA,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: SemanticColorResolver.warning(context),
                       ),
@@ -4042,7 +4026,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'پیش‌فرض',
+                            AppLocalizations.of(context).reportTemplateDefaultBadge,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onPrimaryContainer,
                               fontSize: 10,
@@ -4054,7 +4038,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 );
               }).toList(),
               validator: required
-                  ? (v) => v == null ? 'این فیلد الزامی است' : null
+                  ? (v) => v == null ? AppLocalizations.of(context).walletPayoutsAdminFormRequired : null
                   : null,
               onChanged: (newValue) {
                 setState(() {
@@ -4259,38 +4243,23 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     }
     
     // Fallback به مقادیر پیش‌فرض
-    final locale = Localizations.localeOf(context);
-    final isFarsi = locale.languageCode == 'fa';
-    
     if (keyLower.contains('email') || keyLower == 'to') {
-      return isFarsi 
-          ? 'مثال: user@example.com یا \$node_id.email'
-          : 'Example: user@example.com or \$node_id.email';
+      return l10n.wfNodeExampleEmail;
     }
     if (keyLower.contains('amount') || keyLower.contains('price')) {
-      return isFarsi
-          ? 'مثال: 100000 یا \$node_id.total_amount'
-          : 'Example: 100000 or \$node_id.total_amount';
+      return l10n.wfNodeExampleAmount;
     }
     if (keyLower.contains('subject') || keyLower.contains('title')) {
-      return isFarsi
-          ? 'مثال: فاکتور شماره \$node_id.invoice_number'
-          : 'Example: Invoice #\$node_id.invoice_number';
+      return l10n.wfNodeExampleSubject;
     }
     if (keyLower.contains('message') || keyLower.contains('body')) {
-      return isFarsi
-          ? 'مثال: فاکتور \$node_id.invoice_code برای \$node_id.customer_name'
-          : 'Example: Invoice \$node_id.invoice_code for \$node_id.customer_name';
+      return l10n.wfNodeExampleMessage;
     }
     if (keyLower.contains('url')) {
-      return isFarsi
-          ? 'مثال: https://example.com/api'
-          : 'Example: https://example.com/api';
+      return l10n.wfNodeExampleUrl;
     }
     if (description != null && description.contains('reference')) {
-      return isFarsi
-          ? 'مثال: \$node_id.field_name'
-          : 'Example: \$node_id.field_name';
+      return l10n.wfNodeExampleGenericField;
     }
     
     return null;
@@ -4953,11 +4922,11 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
       if (key.contains('assigned')) {
         return [
           _workflowSuggestedField('lead_id', t.workflowFieldLeadId, t.workflowFieldDescLeadId, 'number'),
-          _workflowSuggestedField('old_assigned_to_user_id', 'شناسه مسئول قبلی', 'قبل از تغییر تخصیص', 'number'),
-          _workflowSuggestedField('new_assigned_to_user_id', 'شناسه مسئول جدید', 'پس از تغییر تخصیص', 'number'),
-          _workflowSuggestedField('lead_code', 'کد سرنخ', 'کد یکتای سرنخ', 'string'),
-          _workflowSuggestedField('stage_name', 'نام مرحله', 'نام مرحله فعلی سرنخ', 'string'),
-          _workflowSuggestedField('assigned_to_user_name', 'نام مسئول', 'نام کاربر مسئول', 'string'),
+          _workflowSuggestedField('old_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatOldAssignedUserId, AppLocalizations.of(context).wfNodeBeforeAssignmentChange, 'number'),
+          _workflowSuggestedField('new_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatNewAssignedUserId, AppLocalizations.of(context).wfNodeAfterAssignmentChange, 'number'),
+          _workflowSuggestedField('lead_code', AppLocalizations.of(context).wfNodeLeadCode, AppLocalizations.of(context).wfNodeUniqueLeadCode, 'string'),
+          _workflowSuggestedField('stage_name', AppLocalizations.of(context).wfNodeStageName, AppLocalizations.of(context).wfNodeCurrentLeadStageName, 'string'),
+          _workflowSuggestedField('assigned_to_user_name', AppLocalizations.of(context).wfNodeOwnerName, AppLocalizations.of(context).wfNodeAssignedUserName, 'string'),
         ];
       }
       if (key.contains('stage_changed')) {
@@ -4967,8 +4936,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
               'old_stage_id', t.workflowFieldOldStageId, t.workflowFieldDescOldStageId, 'number'),
           _workflowSuggestedField(
               'new_stage_id', t.workflowFieldNewStageId, t.workflowFieldDescNewStageId, 'number'),
-          _workflowSuggestedField('old_stage_name', 'نام مرحله قبلی', 'متن مرحله قبل از تغییر', 'string'),
-          _workflowSuggestedField('new_stage_name', 'نام مرحله جدید', 'متن مرحله بعد از تغییر', 'string'),
+          _workflowSuggestedField('old_stage_name', AppLocalizations.of(context).wfNodePreviousStageName, AppLocalizations.of(context).wfNodeStageTextBeforeChange, 'string'),
+          _workflowSuggestedField('new_stage_name', AppLocalizations.of(context).wfNodeNewStageName, AppLocalizations.of(context).wfNodeStageTextAfterChange, 'string'),
         ];
       }
       if (key.contains('converted')) {
@@ -4984,7 +4953,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
             t.workflowFieldDescProcessDefinitionId, 'number'),
         _workflowSuggestedField('stage_id', t.workflowFieldStageId, t.workflowFieldDescStageId, 'number'),
         _workflowSuggestedField('name', t.workflowFieldName, t.workflowFieldDescName, 'string'),
-        _workflowSuggestedField('source_code', 'کد منبع', 'منبع سرنخ در CRM', 'string'),
+        _workflowSuggestedField('source_code', AppLocalizations.of(context).wfNodeSourceCode, AppLocalizations.of(context).wfNodeLeadSourceInCrm, 'string'),
         _workflowSuggestedField('mobile', t.workflowFieldMobile, t.workflowFieldDescMobile, 'string'),
         _workflowSuggestedField('email', t.workflowFieldEmail, t.workflowFieldDescEmail, 'string'),
       ];
@@ -4992,13 +4961,13 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
 
     if (key.startsWith('crm.activity')) {
       return [
-        _workflowSuggestedField('activity_id', 'شناسه فعالیت', 'شناسه رکورد فعالیت', 'number'),
-        _workflowSuggestedField('activity_code', 'کد فعالیت', 'کد یکتای فعالیت', 'string'),
-        _workflowSuggestedField('activity_type', 'نوع فعالیت', 'call | email | meeting | note', 'string'),
+        _workflowSuggestedField('activity_id', AppLocalizations.of(context).wfNodeActivityId, AppLocalizations.of(context).wfNodeActivityRecordId, 'number'),
+        _workflowSuggestedField('activity_code', AppLocalizations.of(context).wfNodeActivityCode, AppLocalizations.of(context).wfNodeUniqueActivityCode, 'string'),
+        _workflowSuggestedField('activity_type', AppLocalizations.of(context).personDlgActivityType, 'call | email | meeting | note', 'string'),
         _workflowSuggestedField('person_id', t.workflowFieldPersonId, t.workflowFieldDescPersonId, 'number'),
         _workflowSuggestedField('lead_id', t.workflowFieldLeadId, t.workflowFieldDescLeadId, 'number'),
         _workflowSuggestedField('deal_id', t.workflowFieldDealId, t.workflowFieldDescDealId, 'number'),
-        _workflowSuggestedField('subject', 'موضوع', 'موضوع فعالیت', 'string'),
+        _workflowSuggestedField('subject', AppLocalizations.of(context).workflowConfigFieldSubject, AppLocalizations.of(context).wfNodeActivitySubject, 'string'),
       ];
     }
 
@@ -5006,8 +4975,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
       if (key.contains('assigned')) {
         return [
           _workflowSuggestedField('deal_id', t.workflowFieldDealId, t.workflowFieldDescDealId, 'number'),
-          _workflowSuggestedField('old_assigned_to_user_id', 'شناسه مسئول قبلی', 'قبل از تغییر تخصیص', 'number'),
-          _workflowSuggestedField('new_assigned_to_user_id', 'شناسه مسئول جدید', 'پس از تغییر تخصیص', 'number'),
+          _workflowSuggestedField('old_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatOldAssignedUserId, AppLocalizations.of(context).wfNodeBeforeAssignmentChange, 'number'),
+          _workflowSuggestedField('new_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatNewAssignedUserId, AppLocalizations.of(context).wfNodeAfterAssignmentChange, 'number'),
           _workflowSuggestedField('title', t.workflowFieldTitle, t.workflowFieldDescTitle, 'string'),
           _workflowSuggestedField('person_name', t.workflowFieldPersonName, t.workflowFieldDescPersonName, 'string'),
         ];
@@ -5017,7 +4986,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
           _workflowSuggestedField('deal_id', t.workflowFieldDealId, t.workflowFieldDescDealId, 'number'),
           _workflowSuggestedField('amount', t.workflowFieldAmount, t.workflowFieldDescAmount, 'number'),
           _workflowSuggestedField('is_win', t.workflowFieldIsWin, t.workflowFieldDescIsWin, 'boolean'),
-          _workflowSuggestedField('is_lost', 'شکست معامله', 'true اگر مرحله بازنده باشد', 'boolean'),
+          _workflowSuggestedField('is_lost', AppLocalizations.of(context).wfNodeDealLost, AppLocalizations.of(context).wfNodeTrueIfTheStageIsA, 'boolean'),
           _workflowSuggestedField('document_id', t.workflowFieldDocumentId, t.workflowFieldDescDocumentId, 'number'),
         ];
       }
@@ -5028,8 +4997,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
               'old_stage_id', t.workflowFieldOldStageId, t.workflowFieldDescOldStageId, 'number'),
           _workflowSuggestedField(
               'new_stage_id', t.workflowFieldNewStageId, t.workflowFieldDescNewStageId, 'number'),
-          _workflowSuggestedField('old_stage_name', 'نام مرحله قبلی', 'متن مرحله قبل از تغییر', 'string'),
-          _workflowSuggestedField('new_stage_name', 'نام مرحله جدید', 'متن مرحله بعد از تغییر', 'string'),
+          _workflowSuggestedField('old_stage_name', AppLocalizations.of(context).wfNodePreviousStageName, AppLocalizations.of(context).wfNodeStageTextBeforeChange, 'string'),
+          _workflowSuggestedField('new_stage_name', AppLocalizations.of(context).wfNodeNewStageName, AppLocalizations.of(context).wfNodeStageTextAfterChange, 'string'),
         ];
       }
       return [
@@ -5326,13 +5295,13 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
   String _getNodeTypeLabel(WorkflowNodeType type) {
     switch (type) {
       case WorkflowNodeType.trigger:
-        return 'تریگر';
+        return AppLocalizations.of(context).wfNodeTrigger;
       case WorkflowNodeType.action:
-        return 'اکشن';
+        return AppLocalizations.of(context).wfNodeAction;
       case WorkflowNodeType.condition:
-        return 'شرط';
+        return AppLocalizations.of(context).wfNodeCondition;
       case WorkflowNodeType.loop:
-        return 'حلقه';
+        return AppLocalizations.of(context).wfNodeLoop;
     }
   }
 

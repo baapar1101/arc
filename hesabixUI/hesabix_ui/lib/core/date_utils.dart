@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
 /// Utility class for date management and conversion
@@ -125,42 +127,53 @@ class HesabixDateUtils {
     return '$datePart $timePart';
   }
 
-  /// نام روزهای هفته برای شمسی/میلادی (شنبه تا جمعه) به فارسی و انگلیسی
-  static const List<String> _weekdayNamesFa = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
-  static const List<String> _weekdayNamesEn = [
-    'Saturday',
-    'Sunday',
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-  ];
-
-  /// تاریخ و زمان به‌همراه نام روز هفته؛ چندزبانه بر اساس [localeLanguageCode] (مثلاً 'fa' یا 'en').
+  /// تاریخ و زمان به‌همراه نام روز هفته؛ چندزبانه بر اساس [localeLanguageCode].
   static String formatDateTimeWithWeekday(DateTime? date, bool isJalali, String localeLanguageCode) {
     if (date == null) return '-';
     final local = date.toLocal();
     final datePart = formatForDisplay(local, isJalali);
     final timePart = '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
-    // روز هفته برای هر تاریخ در شمسی و میلادی یکسان است؛ از DateTime استفاده می‌کنیم (۰=شنبه، ۶=جمعه)
     final int weekdayIndex = (local.weekday + 1) % 7;
-    final String weekdayName = localeLanguageCode.startsWith('fa')
-        ? _weekdayNamesFa[weekdayIndex]
-        : _weekdayNamesEn[weekdayIndex];
+    final String weekdayName = _weekdayName(localeLanguageCode, weekdayIndex);
     if (datePart.isEmpty) {
       return '$weekdayName $timePart';
     }
     return '$weekdayName $datePart $timePart';
   }
 
+  static Locale _localeFromCode(String localeLanguageCode) {
+    final parts = localeLanguageCode.replaceAll('_', '-').split('-').where((p) => p.isNotEmpty).toList();
+    if (parts.length >= 2) {
+      return Locale(parts[0], parts[1]);
+    }
+    if (parts.isEmpty) {
+      return const Locale('en');
+    }
+    return Locale(parts[0]);
+  }
+
+  static String _weekdayName(String localeLanguageCode, int weekdayIndex) {
+    final t = lookupAppLocalizations(_localeFromCode(localeLanguageCode));
+    final names = [
+      t.calWeekdaySaturday,
+      t.calWeekdaySunday,
+      t.calWeekdayMonday,
+      t.calWeekdayTuesday,
+      t.calWeekdayWednesday,
+      t.calWeekdayThursday,
+      t.calWeekdayFriday,
+    ];
+    return names[weekdayIndex];
+  }
+
   /// Convert DateTime to Jalali string with month name for display
-  static String formatForDisplayWithMonthName(DateTime? date, bool isJalali) {
+  static String formatForDisplayWithMonthName(DateTime? date, bool isJalali, [AppLocalizations? l10n]) {
     if (date == null) return '';
+    final t = l10n ?? lookupAppLocalizations(const Locale('en'));
 
     if (isJalali) {
       final jalali = Jalali.fromDateTime(date);
-      final monthName = _getJalaliMonthName(jalali.month);
+      final monthName = _jalaliMonthName(t, jalali.month);
       return '${jalali.day} $monthName ${jalali.year}';
     } else {
       return '${date.day}/${date.month}/${date.year}';
@@ -273,21 +286,20 @@ class HesabixDateUtils {
     return true;
   }
 
-  /// Get Jalali month name
-  static String _getJalaliMonthName(int month) {
-    const monthNames = [
-      'فروردین',
-      'اردیبهشت',
-      'خرداد',
-      'تیر',
-      'مرداد',
-      'شهریور',
-      'مهر',
-      'آبان',
-      'آذر',
-      'دی',
-      'بهمن',
-      'اسفند',
+  static String _jalaliMonthName(AppLocalizations t, int month) {
+    final monthNames = [
+      t.dashLeftFarvardin,
+      t.dashLeftOrdibehesht,
+      t.dashLeftKhordad,
+      t.dashLeftTir,
+      t.dashLeftMordad,
+      t.dashLeftShahrivar,
+      t.dashLeftMehr,
+      t.dashLeftAban,
+      t.dashLeftAzar,
+      t.dashLeftDey,
+      t.dashLeftBahman,
+      t.dashLeftEsfand,
     ];
     return monthNames[month - 1];
   }

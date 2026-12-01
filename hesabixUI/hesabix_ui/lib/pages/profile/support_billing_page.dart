@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -66,14 +67,14 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     if (status == 'success') {
       SnackBarHelper.showSuccess(
         context,
-        message: 'پرداخت با موفقیت انجام شد و اشتراک پشتیبانی فعال شد.',
+        message: AppLocalizations.of(context).supBillPaymentSucceededAndTheSupportSubscription,
       );
       _tabs.animateTo(0);
       await _load();
     } else if (status == 'failed') {
       SnackBarHelper.showError(
         context,
-        message: 'پرداخت ناموفق بود. در صورت کسر وجه، با پشتیبانی تماس بگیرید.',
+        message: AppLocalizations.of(context).supBillPaymentFailedIfMoneyWasDeducted,
       );
       _tabs.animateTo(2);
       await _load();
@@ -120,8 +121,8 @@ class _SupportBillingPageState extends State<SupportBillingPage>
 
   String _formatPrice(dynamic price) {
     final v = (price is num) ? price.toDouble() : double.tryParse('$price') ?? 0;
-    if (v <= 0) return 'رایگان';
-    return '${formatWithThousands(v, decimalPlaces: 0)} ریال';
+    if (v <= 0) return AppLocalizations.of(context).free;
+    return AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${formatWithThousands(v, decimalPlaces: 0)}');
   }
 
   String _formatDate(dynamic value) {
@@ -142,17 +143,17 @@ class _SupportBillingPageState extends State<SupportBillingPage>
   String _subscriptionStatusLabel(String? status) {
     switch (status) {
       case 'active':
-        return 'فعال';
+        return AppLocalizations.of(context).isActive;
       case 'pending':
-        return 'در انتظار';
+        return AppLocalizations.of(context).pending;
       case 'grace':
-        return 'مهلت ارفاق';
+        return AppLocalizations.of(context).supBillGracePeriod;
       case 'expired':
-        return 'منقضی';
+        return AppLocalizations.of(context).expiryStatusExpired;
       case 'cancelled':
-        return 'لغو شده';
+        return AppLocalizations.of(context).statusCanceled;
       case 'replaced':
-        return 'جایگزین شده';
+        return AppLocalizations.of(context).supBillReplaced;
       default:
         return status ?? '—';
     }
@@ -176,19 +177,19 @@ class _SupportBillingPageState extends State<SupportBillingPage>
   String _invoiceStatusLabel(String? status) {
     switch (status) {
       case 'paid':
-        return 'پرداخت‌شده';
+        return AppLocalizations.of(context).quickSalesPayPaidLabel;
       case 'awaiting_payment':
-        return 'در انتظار پرداخت';
+        return AppLocalizations.of(context).statusAwaitingPayment;
       case 'failed':
-        return 'ناموفق';
+        return AppLocalizations.of(context).statusFailed;
       case 'expired':
-        return 'منقضی';
+        return AppLocalizations.of(context).expiryStatusExpired;
       case 'void':
-        return 'باطل';
+        return AppLocalizations.of(context).supBillVoid;
       case 'refunded':
-        return 'استرداد شده';
+        return AppLocalizations.of(context).supBillRefunded;
       case 'draft':
-        return 'پیش‌نویس';
+        return AppLocalizations.of(context).reportTemplateStatusDraft;
       default:
         return status ?? '—';
     }
@@ -228,12 +229,12 @@ class _SupportBillingPageState extends State<SupportBillingPage>
         final uri = Uri.parse(paymentUrl);
         final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
         if (!ok && mounted) {
-          SnackBarHelper.showError(context, message: 'نتوانستیم درگاه پرداخت را باز کنیم');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).supBillCouldNotOpenThePaymentGateway);
         } else if (mounted) {
-          SnackBarHelper.showSuccess(context, message: 'در حال انتقال به درگاه پرداخت…');
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).supBillRedirectingToThePaymentGateway);
         }
       } else {
-        SnackBarHelper.showSuccess(context, message: 'اشتراک پشتیبانی فعال شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).supBillSupportSubscriptionActivated);
         await _load();
       }
     } catch (e) {
@@ -253,14 +254,14 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
-        title: const Text('اشتراک و صورتحساب پشتیبانی'),
+        title: Text(AppLocalizations.of(context).supBillSupportSubscriptionAndBilling),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/user/profile/support'),
         ),
         actions: [
           IconButton(
-            tooltip: 'بروزرسانی',
+            tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -268,10 +269,10 @@ class _SupportBillingPageState extends State<SupportBillingPage>
         bottom: TabBar(
           controller: _tabs,
           indicatorSize: TabBarIndicatorSize.label,
-          tabs: const [
-            Tab(icon: Icon(Icons.verified_user_outlined, size: 20), text: 'وضعیت'),
-            Tab(icon: Icon(Icons.workspace_premium_outlined, size: 20), text: 'پلن‌ها'),
-            Tab(icon: Icon(Icons.receipt_long_outlined, size: 20), text: 'صورتحساب‌ها'),
+          tabs: [
+            Tab(icon: Icon(Icons.verified_user_outlined, size: 20), text: AppLocalizations.of(context).loanFacilitySummaryStatus),
+            Tab(icon: Icon(Icons.workspace_premium_outlined, size: 20), text: AppLocalizations.of(context).storageFilesPlans),
+            Tab(icon: Icon(Icons.receipt_long_outlined, size: 20), text: AppLocalizations.of(context).storageFilesInvoices),
           ],
         ),
       ),
@@ -326,10 +327,10 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                     children: [
                       Icon(Icons.pie_chart_outline_rounded, color: cs.primary, size: 22),
                       const SizedBox(width: 10),
-                      Text('سهمیه رایگان ماهانه', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(AppLocalizations.of(context).aSupportBillingStatsAdminFreeMonthlyQuota, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       Text(
-                        '$used از $limit',
+                        AppLocalizations.of(context).aAdminOperationsPagesP0OfP1('${used}', '${limit}'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.primary,
@@ -360,16 +361,16 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                   children: [
                     Icon(Icons.card_membership_rounded, color: cs.primary, size: 22),
                     const SizedBox(width: 10),
-                    Text('اشتراک فعلی', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(AppLocalizations.of(context).supBillCurrentSubscription, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
                 const SizedBox(height: 16),
                 if (sub == null)
                   _EmptyHint(
                     icon: Icons.workspace_premium_outlined,
-                    title: 'اشتراک فعالی ندارید',
-                    subtitle: 'با خرید یکی از پلن‌ها می‌توانید از پشتیبانی اختصاصی استفاده کنید.',
-                    actionLabel: 'مشاهده پلن‌ها',
+                    title: AppLocalizations.of(context).supBillYouDoNotHaveAnActive,
+                    subtitle: AppLocalizations.of(context).supBillBuyAPlanToUseDedicated,
+                    actionLabel: AppLocalizations.of(context).storageFilesViewPlans,
                     onAction: () => _tabs.animateTo(1),
                   )
                 else ...[
@@ -390,14 +391,14 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                   const SizedBox(height: 16),
                   _InfoRow(
                     icon: Icons.event_rounded,
-                    label: 'تاریخ پایان',
+                    label: AppLocalizations.of(context).fiscalEndDate,
                     value: _formatDate(sub['ends_at']),
                   ),
                   if (sub['grace_ends_at'] != null) ...[
                     const SizedBox(height: 10),
                     _InfoRow(
                       icon: Icons.hourglass_bottom_rounded,
-                      label: 'پایان مهلت ارفاق',
+                      label: AppLocalizations.of(context).supBillGracePeriodEnds,
                       value: _formatDate(sub['grace_ends_at']),
                     ),
                   ],
@@ -405,7 +406,7 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                     const SizedBox(height: 10),
                     _InfoRow(
                       icon: Icons.play_circle_outline_rounded,
-                      label: 'شروع',
+                      label: AppLocalizations.of(context).workflowConfigFieldStart,
                       value: _formatDate(sub['starts_at']),
                     ),
                   ],
@@ -421,11 +422,11 @@ class _SupportBillingPageState extends State<SupportBillingPage>
   String _modeLabel(String mode) {
     switch (mode) {
       case 'paid':
-        return 'پشتیبانی غیر رایگان';
+        return AppLocalizations.of(context).supBillPaidSupport;
       case 'hybrid':
-        return 'ترکیبی (سهمیه رایگان + اشتراک)';
+        return AppLocalizations.of(context).supBillMixedFreeQuotaSubscription;
       default:
-        return 'رایگان برای همه';
+        return AppLocalizations.of(context).aSystemConfigurationPageFreeForEveryone;
     }
   }
 
@@ -444,10 +445,10 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     final cs = theme.colorScheme;
 
     if (_plans.isEmpty) {
-      return const _EmptyHint(
+      return _EmptyHint(
         icon: Icons.workspace_premium_outlined,
-        title: 'پلنی برای خرید فعال نیست',
-        subtitle: 'فعلاً پلن پشتیبانی قابل خریدی تعریف نشده است.',
+        title: AppLocalizations.of(context).supBillNoPlanIsAvailableToBuy,
+        subtitle: AppLocalizations.of(context).supBillNoPurchasableSupportPlanIsDefined,
       );
     }
 
@@ -457,12 +458,12 @@ class _SupportBillingPageState extends State<SupportBillingPage>
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           Text(
-            'پلن مناسب خود را انتخاب کنید',
+            AppLocalizations.of(context).supBillChooseAPlan,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
-            'پس از پرداخت، اشتراک پشتیبانی بلافاصله فعال می‌شود.',
+            AppLocalizations.of(context).supBillAfterPaymentTheSupportSubscriptionActivates,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurface.withValues(alpha: 0.65),
             ),
@@ -472,7 +473,7 @@ class _SupportBillingPageState extends State<SupportBillingPage>
             DropdownButtonFormField<int>(
               value: _selectedGatewayId,
               decoration: InputDecoration(
-                labelText: 'درگاه پرداخت',
+                labelText: AppLocalizations.of(context).walletPaymentGateway,
                 filled: true,
                 fillColor: cs.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -512,10 +513,10 @@ class _SupportBillingPageState extends State<SupportBillingPage>
 
   Widget _buildInvoicesTab(ThemeData theme) {
     if (_invoices.isEmpty) {
-      return const _EmptyHint(
+      return _EmptyHint(
         icon: Icons.receipt_long_outlined,
-        title: 'صورت‌حسابی ثبت نشده است',
-        subtitle: 'پس از خرید اشتراک، صورت‌حساب‌ها اینجا نمایش داده می‌شوند.',
+        title: AppLocalizations.of(context).supBillNoInvoicesYet,
+        subtitle: AppLocalizations.of(context).supBillInvoicesAppearHereAfterYouBuy,
       );
     }
 
@@ -602,7 +603,7 @@ class _HeroAccessCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'وضعیت دسترسی',
+                      AppLocalizations.of(context).supBillAccessStatus,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
                       ),
@@ -636,8 +637,8 @@ class _HeroAccessCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     canCreate
-                        ? 'می‌توانید تیکت جدید ثبت کنید.'
-                        : 'ثبت تیکت جدید فعلاً ممکن نیست.',
+                        ? AppLocalizations.of(context).supBillYouCanCreateANewTicket
+                        : AppLocalizations.of(context).supBillCreatingANewTicketIsNot,
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -651,7 +652,7 @@ class _HeroAccessCard extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onBuy,
                 icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('خرید اشتراک پشتیبانی'),
+                label: Text(AppLocalizations.of(context).supBillBuySupportSubscription),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -833,7 +834,7 @@ class _PlanCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '$months ماهه',
+                              AppLocalizations.of(context).storageFilesP0Month('${months}'),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurface.withValues(alpha: 0.65),
                               ),
@@ -849,7 +850,7 @@ class _PlanCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            'پیشنهادی',
+                            AppLocalizations.of(context).pluginMarketplacePopularPlan,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: cs.onPrimary,
                               fontWeight: FontWeight.w700,
@@ -885,13 +886,13 @@ class _PlanCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0xFFEF6C00).withValues(alpha: 0.35)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFEF6C00)),
                           SizedBox(width: 4),
                           Text(
-                            'پشتیبانی اولویت‌دار',
+                            AppLocalizations.of(context).aSupportPlansAdminPagePrioritySupport,
                             style: TextStyle(
                               color: Color(0xFFEF6C00),
                               fontWeight: FontWeight.w700,
@@ -919,7 +920,7 @@ class _PlanCard extends StatelessWidget {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(isFree ? 'فعال‌سازی رایگان' : 'پرداخت و فعال‌سازی'),
+                          : Text(isFree ? AppLocalizations.of(context).supBillActivateFree : AppLocalizations.of(context).supBillPayAndActivate),
                     ),
                   ),
                 ],
@@ -1051,7 +1052,7 @@ class _InvoiceCard extends StatelessWidget {
                       if (gatewayTrace != null && gatewayTrace!.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'رهگیری درگاه: #$gatewayTrace',
+                          AppLocalizations.of(context).supBillGatewayTrackingP0('${gatewayTrace}'),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: cs.onSurface.withValues(alpha: 0.5),
                           ),
@@ -1148,7 +1149,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('تلاش مجدد')),
+            FilledButton(onPressed: onRetry, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
           ],
         ),
       ),

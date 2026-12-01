@@ -119,17 +119,17 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
       case 'invoice_delete_reversal_redeem':
         return t.customerClubTxnInvoiceDeleteReversalRedeem;
       case 'point_expiry':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'انقضای امتیاز' : 'Point expiry';
+        return t.customerClubEventPointExpiry;
       case 'referral_reward':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'پاداش معرفی' : 'Referral reward';
+        return t.customerClubEventReferralReward;
       case 'survey_reward':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'پاداش نظرسنجی' : 'Survey reward';
+        return t.customerClubEventSurveyReward;
       case 'campaign_reward':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'پاداش کمپین' : 'Campaign reward';
+        return t.customerClubEventCampaignReward;
       case 'reward_redeem':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'خرید پاداش با امتیاز' : 'Reward redemption';
+        return t.customerClubEventRewardRedemption;
       case 'invoice_sync_reassignment':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'اصلاح مالکیت امتیاز فاکتور' : 'Invoice customer correction';
+        return t.customerClubEventInvoiceCustomerCorrection;
       default:
         return raw ?? '—';
     }
@@ -284,7 +284,7 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
           tabs: [
             Tab(icon: const Icon(Icons.receipt_long_outlined), text: t.customerClubTabLedger),
             Tab(icon: const Icon(Icons.insights_outlined), text: t.customerClubTabAnalytics),
-            Tab(icon: const Icon(Icons.card_giftcard_outlined), text: _isPersian ? 'پاداش و کمپین' : 'Rewards & campaigns'),
+            Tab(icon: const Icon(Icons.card_giftcard_outlined), text: t.customerClubTabRewards),
             if (_showAdjustTab) Tab(icon: const Icon(Icons.edit_note_outlined), text: t.customerClubTabAdjust),
           ],
         ),
@@ -303,8 +303,6 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
       ),
     );
   }
-
-  bool get _isPersian => Localizations.localeOf(context).languageCode == 'fa';
 
   Widget _buildLedgerTab(ThemeData theme, AppLocalizations t) {
     if (_loadingLedger && _ledgerRows.isEmpty) {

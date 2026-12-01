@@ -197,7 +197,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (_counterpartyLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق حساب‌ها، حداقل یک ردیف طرف‌حساب لازم است',
+        message: AppLocalizations.of(context).expIncFAtLeastOneCounterpartyRowIs,
       );
       return;
     }
@@ -210,7 +210,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر طرف‌حساب پس از تعدیل منفی می‌شود.',
+        message: AppLocalizations.of(context).expIncFTheLastCounterpartyRowAmountWould,
       );
       return;
     }
@@ -225,7 +225,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (_itemLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق طرف‌حساب‌ها، حداقل یک ردیف حساب (قلم) لازم است',
+        message: AppLocalizations.of(context).expIncFAtLeastOneAccountItemRow,
       );
       return;
     }
@@ -238,7 +238,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر اقلام پس از تعدیل منفی می‌شود.',
+        message: AppLocalizations.of(context).expIncFTheLastItemRowAmountWould,
       );
       return;
     }
@@ -270,12 +270,12 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
         OutlinedButton.icon(
           onPressed: canMatchItems ? _onBalanceFavoringItemsColumn : null,
           icon: const Icon(Icons.receipt_long, size: 18),
-          label: const Text('مطابق حساب‌ها'),
+          label: Text(AppLocalizations.of(context).rpMatchAccounts),
         ),
         OutlinedButton.icon(
           onPressed: canMatchCp ? _onBalanceFavoringCounterpartiesColumn : null,
           icon: const Icon(Icons.payments, size: 18),
-          label: const Text('مطابق طرف‌حساب‌ها'),
+          label: Text(AppLocalizations.of(context).expIncFMatchCounterparties),
         ),
       ],
     );
@@ -309,7 +309,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       child: SafeArea(
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('هزینه و درآمد'),
+            title: Text(AppLocalizations.of(context).expenseAndIncome),
             toolbarHeight: 48,
             leading: IconButton(
               icon: const Icon(Icons.close),
@@ -336,9 +336,9 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: SegmentedButton<bool>(
-                                segments: const [
-                                  ButtonSegment<bool>(value: false, label: Text('هزینه')),
-                                  ButtonSegment<bool>(value: true, label: Text('درآمد')),
+                                segments: [
+                                  ButtonSegment<bool>(value: false, label: Text(AppLocalizations.of(context).documentTypeExpense)),
+                                  ButtonSegment<bool>(value: true, label: Text(AppLocalizations.of(context).documentTypeIncome)),
                                 ],
                                 selected: {_isIncome},
                                 onSelectionChanged: _onDocIncomeTypeChanged,
@@ -349,8 +349,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             calendarController: widget.calendarController,
                             isDense: true,
                             onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                            labelText: 'تاریخ سند',
-                            hintText: 'انتخاب تاریخ',
+                            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+                            hintText: AppLocalizations.of(context).selectDate,
                           ),
                           const SizedBox(height: 8),
                           CurrencyPickerWidget(
@@ -359,8 +359,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             isDense: true,
                             onChanged: (currencyId) =>
                                 setState(() => _selectedCurrencyId = currencyId),
-                            label: 'ارز',
-                            hintText: 'انتخاب ارز',
+                            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                           ),
                           const SizedBox(height: 8),
                           ProjectSelectorWidget(
@@ -370,16 +370,16 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             isDense: true,
                             onChanged: (projectId) => setState(() => _selectedProjectId = projectId),
                             allowNull: true,
-                            labelText: 'پروژه',
+                            labelText: AppLocalizations.of(context).documentProject,
                           ),
                           const SizedBox(height: 8),
                           FrequentDescriptionTextField(
                             businessId: widget.businessId,
                             scope: FrequentDescriptionScope.expenseIncome,
                             controller: _descriptionController,
-                            decoration: const InputDecoration(
-                              labelText: 'توضیحات کلی سند',
-                              hintText: 'توضیحات اختیاری...',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).rpDocumentDescription,
+                              hintText: AppLocalizations.of(context).rpOptionalDescription,
                               border: OutlineInputBorder(),
                               isDense: true,
                             ),
@@ -394,9 +394,9 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                       labelColor: scheme.primary,
                       unselectedLabelColor: scheme.onSurfaceVariant,
                       onTap: (_) => setState(() {}),
-                      tabs: const [
-                        Tab(text: 'حساب‌ها'),
-                        Tab(text: 'طرف‌حساب‌ها'),
+                      tabs: [
+                        Tab(text: AppLocalizations.of(context).accounts),
+                        Tab(text: AppLocalizations.of(context).expIncFCounterparties),
                       ],
                     ),
                     AnimatedSize(
@@ -434,9 +434,9 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             runSpacing: 8,
                             alignment: WrapAlignment.center,
                             children: [
-                              _TotalChip(label: 'حساب‌ها', value: sumItems),
-                              _TotalChip(label: 'طرف‌حساب‌ها', value: sumCounterparties),
-                              _TotalChip(label: 'اختلاف', value: diff, isError: diff != 0),
+                              _TotalChip(label: AppLocalizations.of(context).accounts, value: sumItems),
+                              _TotalChip(label: AppLocalizations.of(context).expIncFCounterparties, value: sumCounterparties),
+                              _TotalChip(label: AppLocalizations.of(context).rpDifference, value: diff, isError: diff != 0),
                             ],
                           ),
                           Padding(
@@ -472,7 +472,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           ),
                                         )
                                       : const Icon(Icons.save),
-                                  label: Text(_isSaving ? 'در حال ذخیره...' : t.save),
+                                  label: Text(_isSaving ? AppLocalizations.of(context).saving : t.save),
                                 ),
                               ),
                             ],
@@ -521,15 +521,15 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                     child: Row(
                       children: [
                         Text(
-                          'هزینه و درآمد',
+                          AppLocalizations.of(context).expenseAndIncome,
                           style: theme.textTheme.titleLarge,
                         ),
                         const Spacer(),
                         if (widget.initialDocument == null)
                           SegmentedButton<bool>(
-                            segments: const [
-                              ButtonSegment<bool>(value: false, label: Text('هزینه')),
-                              ButtonSegment<bool>(value: true, label: Text('درآمد')),
+                            segments: [
+                              ButtonSegment<bool>(value: false, label: Text(AppLocalizations.of(context).documentTypeExpense)),
+                              ButtonSegment<bool>(value: true, label: Text(AppLocalizations.of(context).documentTypeIncome)),
                             ],
                             selected: {_isIncome},
                             onSelectionChanged: _onDocIncomeTypeChanged,
@@ -539,7 +539,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                           visualDensity: VisualDensity.compact,
                           onPressed: _isSaving ? null : () => Navigator.pop(context),
                           icon: const Icon(Icons.close),
-                          tooltip: 'بستن',
+                          tooltip: AppLocalizations.of(context).close,
                         ),
                       ],
                     ),
@@ -568,8 +568,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           isDense: true,
                                           onChanged: (d) =>
                                               setState(() => _docDate = d ?? DateTime.now()),
-                                          labelText: 'تاریخ سند',
-                                          hintText: 'انتخاب تاریخ',
+                                          labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+                                          hintText: AppLocalizations.of(context).selectDate,
                                         ),
                                       ),
                                       SizedBox(width: padding * 0.5),
@@ -580,8 +580,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           isDense: true,
                                           onChanged: (currencyId) =>
                                               setState(() => _selectedCurrencyId = currencyId),
-                                          label: 'ارز',
-                                          hintText: 'انتخاب ارز',
+                                          label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                                          hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                                         ),
                                       ),
                                       SizedBox(width: padding * 0.5),
@@ -594,7 +594,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           onChanged: (projectId) =>
                                               setState(() => _selectedProjectId = projectId),
                                           allowNull: true,
-                                          labelText: 'پروژه',
+                                          labelText: AppLocalizations.of(context).documentProject,
                                         ),
                                       ),
                                     ],
@@ -608,9 +608,9 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                 businessId: widget.businessId,
                                 scope: FrequentDescriptionScope.expenseIncome,
                                 controller: _descriptionController,
-                                decoration: const InputDecoration(
-                                  labelText: 'توضیحات کلی سند',
-                                  hintText: 'توضیحات اختیاری...',
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(context).rpDocumentDescription,
+                                  hintText: AppLocalizations.of(context).rpOptionalDescription,
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -685,13 +685,13 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                 runSpacing: 6,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  _TotalChip(label: 'حساب‌ها', value: sumItems),
+                                  _TotalChip(label: AppLocalizations.of(context).accounts, value: sumItems),
                                   _TotalChip(
-                                    label: 'طرف‌حساب‌ها',
+                                    label: AppLocalizations.of(context).expIncFCounterparties,
                                     value: sumCounterparties,
                                   ),
                                   _TotalChip(
-                                    label: 'اختلاف',
+                                    label: AppLocalizations.of(context).rpDifference,
                                     value: diff,
                                     isError: diff != 0,
                                   ),
@@ -726,7 +726,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                   ),
                                 )
                               : const Icon(Icons.save),
-                          label: Text(_isSaving ? 'در حال ذخیره...' : t.save),
+                          label: Text(_isSaving ? AppLocalizations.of(context).saving : t.save),
                         ),
                       ],
                     ),
@@ -746,14 +746,14 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       if (_parseOptionalInt(line.accountId) == null) {
         SnackBarHelper.showError(
           context,
-          message: 'انتخاب حساب برای طرف‌حساب الزامی است',
+          message: AppLocalizations.of(context).expIncFSelectingAnAccountForTheCounterparty,
         );
         return false;
       }
       if (line.needsPersonDetail && _parseOptionalInt(line.personId) == null) {
         SnackBarHelper.showError(
           context,
-          message: 'پس از انتخاب این حساب، تفصیل شخص (سهامدار/شریک) را انتخاب کنید',
+          message: AppLocalizations.of(context).expIncFAfterSelectingThisAccountChooseThe,
         );
         return false;
       }
@@ -847,8 +847,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       SnackBarHelper.showSuccess(
         context,
         message: widget.initialDocument != null
-          ? 'سند با موفقیت ویرایش شد'
-          : (_isIncome ? 'سند درآمد با موفقیت ثبت شد' : 'سند هزینه با موفقیت ثبت شد'),
+          ? AppLocalizations.of(context).rpDocumentUpdatedSuccessfully
+          : (_isIncome ? AppLocalizations.of(context).expIncFIncomeDocumentWasSaved : AppLocalizations.of(context).expIncFExpenseDocumentWasSaved),
       );
     } catch (e) {
       if (!mounted) return;
@@ -856,7 +856,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       // نمایش خطا
       SnackBarHelper.showError(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -942,7 +942,7 @@ class _ItemLinesPanelState extends State<_ItemLinesPanel> {
             children: [
               Expanded(
                 child: Text(
-                  'حساب‌های هزینه/درآمد',
+                  AppLocalizations.of(context).expIncFExpenseIncomeAccounts,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1077,7 +1077,7 @@ class _ItemLineTileState extends State<_ItemLineTile> {
               accountName: acc?.displayName ?? acc?.name,
             ));
           },
-          label: 'حساب',
+          label: AppLocalizations.of(context).ledgerAccount,
           hintText: t.search,
           isRequired: true,
         ),
@@ -1163,7 +1163,7 @@ class _ItemLineTileState extends State<_ItemLineTile> {
                     accountName: acc?.displayName ?? acc?.name,
                   ));
                 },
-                label: 'حساب',
+                label: AppLocalizations.of(context).ledgerAccount,
                 hintText: t.search,
                 isRequired: true,
               ),
@@ -1295,7 +1295,7 @@ class _CounterpartyLinesPanelState extends State<_CounterpartyLinesPanel> {
             children: [
               Expanded(
                 child: Text(
-                  'طرف‌حساب‌ها',
+                  AppLocalizations.of(context).expIncFCounterparties,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1409,15 +1409,15 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
         DropdownButtonFormField<TransactionType>(
           value: widget.line.transactionType,
           isDense: true,
-          decoration: const InputDecoration(
-            labelText: 'نوع تراکنش',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).expIncFTransactionType,
             isDense: true,
             contentPadding: EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           ),
           items: TransactionType.values.map((type) {
             return DropdownMenuItem(
               value: type,
-              child: Text(type.displayName),
+              child: Text(type.localizedLabel(t)),
             );
           }).toList(),
           onChanged: (type) {
@@ -1486,14 +1486,14 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
               child: DropdownButtonFormField<TransactionType>(
                 value: widget.line.transactionType,
                 isDense: true,
-                decoration: const InputDecoration(
-                  labelText: 'نوع تراکنش',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).expIncFTransactionType,
                   isDense: true,
                 ),
                 items: TransactionType.values.map((type) {
                   return DropdownMenuItem(
                     value: type,
-                    child: Text(type.displayName),
+                    child: Text(type.localizedLabel(t)),
                   );
                 }).toList(),
                 onChanged: (type) {
@@ -1570,8 +1570,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     bankAccountName: opt?.name,
                   ));
                 },
-                label: 'بانک',
-                hintText: 'انتخاب حساب بانکی',
+                label: AppLocalizations.of(context).accountTypeBank,
+                hintText: AppLocalizations.of(context).walletSelectBankAccountHint,
                 isRequired: true,
               ),
             ),
@@ -1591,8 +1591,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     cashRegisterName: opt?.name,
                   ));
                 },
-                label: 'صندوق',
-                hintText: 'انتخاب صندوق',
+                label: AppLocalizations.of(context).cashBox,
+                hintText: AppLocalizations.of(context).quickSalesPayCashRegisterHint,
                 isRequired: true,
               ),
             ),
@@ -1612,8 +1612,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     pettyCashName: opt?.name,
                   ));
                 },
-                label: 'تنخواهگردان',
-                hintText: 'انتخاب تنخواهگردان',
+                label: AppLocalizations.of(context).docDlgPettyCash,
+                hintText: AppLocalizations.of(context).expIncFSelectPettyCash,
                 isRequired: true,
               ),
             ),
@@ -1634,8 +1634,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     checkNumber: opt?.number,
                   ));
                 },
-                label: 'چک',
-                hintText: 'انتخاب چک',
+                label: AppLocalizations.of(context).checks,
+                hintText: AppLocalizations.of(context).expIncFSelectCheck,
               ),
             ),
           ],
@@ -1650,8 +1650,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
               allowPersonControlParents: true,
               selectedAccount: widget.line.selectedAccount(widget.businessId),
               onChanged: (acc) => widget.onChanged(widget.line.withAccount(acc)),
-              label: 'حساب',
-              hintText: 'انتخاب حساب',
+              label: AppLocalizations.of(context).ledgerAccount,
+              hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
               isRequired: true,
             ),
             if (widget.line.needsPersonDetail) ...[
@@ -1662,8 +1662,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                 showFinancialBalance: true,
                 selectedPerson: widget.line.selectedPerson(widget.businessId),
                 onChanged: (person) => widget.onChanged(widget.line.withPerson(person)),
-                label: 'تفصیل شخص',
-                hintText: 'انتخاب سهامدار / شریک',
+                label: AppLocalizations.of(context).expIncFPersonDetail,
+                hintText: AppLocalizations.of(context).expIncFSelectShareholderPartner,
                 isRequired: true,
               ),
             ],
@@ -1692,8 +1692,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     personName: person?.aliasName,
                   ));
                 },
-                label: 'شخص',
-                hintText: 'انتخاب شخص',
+                label: AppLocalizations.of(context).person,
+                hintText: AppLocalizations.of(context).invTxSelectPerson,
                 isRequired: true,
               ),
             ),

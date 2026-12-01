@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../services/procurement_api.dart';
 
@@ -28,8 +29,6 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   final _reference = TextEditingController();
   final _amount = TextEditingController();
   final _note = TextEditingController();
-
-  bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
 
   @override
   void initState() {
@@ -73,9 +72,9 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final fa = _fa;
+    final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(fa ? 'پاسخ تأمین‌کننده' : 'Supplier response')),
+      appBar: AppBar(title: Text(t.publicProcurementSupplierResponse)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -93,12 +92,13 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   }
 
   Widget _bid(Map<String, dynamic> view) {
+    final t = AppLocalizations.of(context);
     final lines = (view['lines'] as List? ?? []).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text('${view['title'] ?? ''} ${view['event_code'] ?? ''}', style: Theme.of(context).textTheme.titleLarge),
-        Text(_fa ? 'مهلت: ${view['deadline_at'] ?? '—'}' : 'Deadline: ${view['deadline_at'] ?? '—'}'),
+        Text(t.publicProcurementDeadline('${view['deadline_at'] ?? '—'}')),
         for (final line in lines)
           TextField(
             controller: _prices.putIfAbsent(line['id'] as int, TextEditingController.new),
@@ -106,21 +106,22 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
             decoration: InputDecoration(labelText: '${line['description']} × ${line['qty']}'),
           ),
-        TextField(controller: _freight, decoration: InputDecoration(labelText: _fa ? 'کرایه' : 'Freight'), keyboardType: TextInputType.number),
-        TextField(controller: _tax, decoration: InputDecoration(labelText: _fa ? 'مالیات' : 'Tax'), keyboardType: TextInputType.number),
-        TextField(controller: _discount, decoration: InputDecoration(labelText: _fa ? 'تخفیف' : 'Discount'), keyboardType: TextInputType.number),
-        TextField(controller: _warranty, decoration: InputDecoration(labelText: _fa ? 'ضمانت' : 'Warranty')),
-        TextField(controller: _delivery, decoration: InputDecoration(labelText: _fa ? 'روز تحویل' : 'Delivery days'), keyboardType: TextInputType.number),
-        TextField(controller: _payment, decoration: InputDecoration(labelText: _fa ? 'مهلت پرداخت' : 'Payment days'), keyboardType: TextInputType.number),
+        TextField(controller: _freight, decoration: InputDecoration(labelText: t.publicProcurementFreight), keyboardType: TextInputType.number),
+        TextField(controller: _tax, decoration: InputDecoration(labelText: t.tax), keyboardType: TextInputType.number),
+        TextField(controller: _discount, decoration: InputDecoration(labelText: t.publicProcurementDiscount), keyboardType: TextInputType.number),
+        TextField(controller: _warranty, decoration: InputDecoration(labelText: t.warranty)),
+        TextField(controller: _delivery, decoration: InputDecoration(labelText: t.publicProcurementDeliveryDays), keyboardType: TextInputType.number),
+        TextField(controller: _payment, decoration: InputDecoration(labelText: t.publicProcurementPaymentDays), keyboardType: TextInputType.number),
         const SizedBox(height: 12),
-        FilledButton(onPressed: () => _submitBid(lines), child: Text(_fa ? 'ثبت پیشنهاد' : 'Submit bid')),
+        FilledButton(onPressed: () => _submitBid(lines), child: Text(t.publicProcurementSubmitBid)),
       ],
     );
   }
 
   Future<void> _submitBid(List<Map<String, dynamic>> lines) async {
+    final t = AppLocalizations.of(context);
     if (lines.isEmpty || lines.any((line) => (_prices[line['id']]?.text.trim().isEmpty ?? true))) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_fa ? 'برای هر قلم قیمت لازم است.' : 'Each line needs a price.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.publicProcurementPriceRequired)));
       return;
     }
     try {
@@ -137,7 +138,7 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
         ],
       });
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_fa ? 'پیشنهاد ثبت شد.' : 'Bid saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.publicProcurementBidSaved)));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(procurementErrorText(error))));
@@ -145,18 +146,19 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   }
 
   Widget _ack(Map<String, dynamic> view) {
+    final t = AppLocalizations.of(context);
     final lines = (view['lines'] as List? ?? []).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
     final acknowledged = view['acknowledged_at'];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text('${view['code']}', style: Theme.of(context).textTheme.titleLarge),
-        Text(_fa ? 'تحویل: ${view['delivery_date'] ?? '—'}' : 'Delivery: ${view['delivery_date'] ?? '—'}'),
-        if (acknowledged != null) Text(_fa ? 'قبلاً در $acknowledged تأیید شده است.' : 'Already acknowledged at $acknowledged.'),
+        Text(t.publicProcurementDelivery('${view['delivery_date'] ?? '—'}')),
+        if (acknowledged != null) Text(t.publicProcurementAlreadyAcknowledged('$acknowledged')),
         for (final line in lines)
           ListTile(
             title: Text('${line['description']}'),
-            subtitle: Text(_fa ? 'مقدار ${line['qty']} — قیمت ${line['unit_price']}' : 'Qty ${line['qty']} — price ${line['unit_price']}'),
+            subtitle: Text(t.publicProcurementLineQtyPrice('${line['qty']}', '${line['unit_price']}')),
           ),
         const SizedBox(height: 12),
         FilledButton(
@@ -169,42 +171,43 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(procurementErrorText(error))));
               }
             },
-            child: Text(_fa ? 'رؤیت سفارش را تأیید می‌کنم' : 'Acknowledge this order'),
+            child: Text(t.publicProcurementAcknowledgeOrder),
           ),
       ],
     );
   }
 
   Widget _invoice(Map<String, dynamic> view) {
+    final t = AppLocalizations.of(context);
     final lines = (view['lines'] as List? ?? []).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
           Text('${view['code'] ?? ''}', style: Theme.of(context).textTheme.titleLarge),
-          Text(_fa ? 'این اعلام سند حسابداری نمی‌سازد. فایل را جدا برای خریدار بفرستید؛ اینجا بارگذاری عمومی فایل نیست.' : 'This notice does not create an accounting document. Send the file to the buyer separately; this page has no public file upload.'),
+          Text(t.publicProcurementNoticeNoAccounting),
           for (final line in lines)
-            ListTile(title: Text('${line['description']}'), subtitle: Text(_fa ? 'مقدار ${line['qty']} — قیمت ${line['unit_price']}' : 'Qty ${line['qty']} — price ${line['unit_price']}')),
-          TextField(controller: _reference, decoration: InputDecoration(labelText: _fa ? 'شماره فاکتور شما' : 'Your invoice number')),
-          TextField(controller: _amount, decoration: InputDecoration(labelText: _fa ? 'مبلغ' : 'Amount'), keyboardType: TextInputType.number),
-          TextField(controller: _note, decoration: InputDecoration(labelText: _fa ? 'یادداشت' : 'Note')),
+            ListTile(title: Text('${line['description']}'), subtitle: Text(t.publicProcurementLineQtyPrice('${line['qty']}', '${line['unit_price']}'))),
+          TextField(controller: _reference, decoration: InputDecoration(labelText: t.publicProcurementYourInvoiceNumber)),
+          TextField(controller: _amount, decoration: InputDecoration(labelText: t.publicProcurementAmount), keyboardType: TextInputType.number),
+          TextField(controller: _note, decoration: InputDecoration(labelText: t.publicProcurementNote)),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: () async {
               final amount = num.tryParse(_amount.text);
               if (_reference.text.trim().isEmpty || amount == null || amount <= 0) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_fa ? 'شماره و مبلغ معتبر لازم است.' : 'A reference and a positive amount are required.')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.publicProcurementReferenceAmountRequired)));
                 return;
               }
               try {
                 await _api.publicInvoice(widget.token, {'reference': _reference.text.trim(), 'amount': amount, if (_note.text.trim().isNotEmpty) 'note': _note.text.trim()});
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_fa ? 'اعلام شد. این سند حسابداری نمی‌سازد.' : 'Sent. This does not create an accounting document.')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.publicProcurementInvoiceNoticeSent)));
               } catch (error) {
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(procurementErrorText(error))));
               }
             },
-            child: Text(_fa ? 'اعلام فاکتور' : 'Send invoice notice'),
+            child: Text(t.publicProcurementSendInvoiceNotice),
           ),
       ],
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../models/person_model.dart';
 import '../../services/person_service.dart';
@@ -12,19 +13,19 @@ class SellerPickerWidget extends StatefulWidget {
   final int businessId;
   final AuthStore authStore;
   final bool isRequired;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool showFinancialBalance;
 
-  const SellerPickerWidget({
+  SellerPickerWidget({
     super.key,
     this.selectedSeller,
     required this.onSellerChanged,
     required this.businessId,
     required this.authStore,
     this.isRequired = false,
-    this.label = 'فروشنده/بازاریاب',
-    this.hintText = 'جست‌وجو و انتخاب فروشنده یا بازاریاب',
+    this.label,
+    this.hintText,
     this.showFinancialBalance = true,
   });
 
@@ -66,7 +67,7 @@ class _SellerPickerWidgetState extends State<SellerPickerWidget> {
         businessId: widget.businessId,
         filters: {
           // یکسان‌سازی با API: استفاده از person_types (لیستی از مقادیر)
-          'person_types': ['فروشنده', 'بازاریاب'],
+          'person_types': [AppLocalizations.of(context).personTypeSeller, AppLocalizations.of(context).personTypeMarketer],
         },
         limit: 100, // دریافت همه فروشندگان/بازاریاب‌ها
       );
@@ -87,7 +88,7 @@ class _SellerPickerWidgetState extends State<SellerPickerWidget> {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در دریافت لیست فروشندگان: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).sellPickErrorLoadingSellersP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -113,7 +114,7 @@ class _SellerPickerWidgetState extends State<SellerPickerWidget> {
         businessId: widget.businessId,
         search: query.isEmpty ? null : query,
         filters: {
-          'person_types': ['فروشنده', 'بازاریاب'],
+          'person_types': [AppLocalizations.of(context).personTypeSeller, AppLocalizations.of(context).personTypeMarketer],
         },
         limit: query.isEmpty ? 100 : 50,
       );
@@ -152,7 +153,7 @@ class _SellerPickerWidgetState extends State<SellerPickerWidget> {
         _setModalState?.call(() {});
         SnackBarHelper.showError(
           context,
-          message: 'خطا در جست‌وجو: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).perCmbSearchErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -188,17 +189,17 @@ class _SellerPickerWidgetState extends State<SellerPickerWidget> {
 
     final displayText = widget.selectedSeller != null
         ? widget.selectedSeller!.displayName
-        : widget.hintText;
+        : (widget.hintText ?? AppLocalizations.of(context).sellPickSearchAndSelectASellerOr);
 
     return InputDecorator(
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).invInfoSellerMarketer),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).sellPickSearchAndSelectASellerOr),
           suffixIcon: widget.selectedSeller != null
               ? IconButton(
-                  tooltip: 'پاک کردن',
+                  tooltip: AppLocalizations.of(context).clear,
                   icon: Icon(Icons.clear, color: colorScheme.error, size: 18),
                   onPressed: () => widget.onSellerChanged(null),
                   padding: EdgeInsets.zero,
@@ -260,7 +261,7 @@ class _SellerPickerBottomSheetState extends State<_SellerPickerBottomSheet> {
           Row(
             children: [
               Text(
-                'انتخاب فروشنده/بازاریاب',
+                AppLocalizations.of(context).sellPickSelectSellerMarketer,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -278,7 +279,7 @@ class _SellerPickerBottomSheetState extends State<_SellerPickerBottomSheet> {
           TextField(
             controller: widget.searchController,
             decoration: InputDecoration(
-              hintText: 'جست‌وجو در فروشندگان و بازاریاب‌ها...',
+              hintText: AppLocalizations.of(context).sellPickSearchSellersAndMarketers,
               prefixIcon: const Icon(Icons.search),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -304,7 +305,7 @@ class _SellerPickerBottomSheetState extends State<_SellerPickerBottomSheet> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'فروشنده یا بازاریابی یافت نشد',
+                              AppLocalizations.of(context).sellPickNoSellerOrMarketerFound,
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               ),
@@ -331,11 +332,11 @@ class _SellerPickerBottomSheetState extends State<_SellerPickerBottomSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(seller.personTypes.isNotEmpty 
-                                    ? seller.personTypes.first.persianName
-                                    : 'نامشخص'),
+                                    ? seller.personTypes.first.localizedName(AppLocalizations.of(context))
+                                    : AppLocalizations.of(context).taxVatUnknown),
                                 if (seller.commissionSalePercent != null)
                                   Text(
-                                    'کارمزد فروش: ${seller.commissionSalePercent!.toStringAsFixed(1)}%',
+                                    AppLocalizations.of(context).sellPickSalesCommissionP0('${seller.commissionSalePercent!.toStringAsFixed(1)}'),
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                       color: Theme.of(context).colorScheme.primary,
                                     ),

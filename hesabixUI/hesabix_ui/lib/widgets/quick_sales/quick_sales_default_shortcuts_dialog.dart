@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/quick_sales_service.dart';
@@ -98,7 +99,7 @@ class _QuickSalesDefaultShortcutsDialogState
           SnackBarHelper.show(
             context,
             message:
-                'در بخش ${platform == 'web' ? 'وب' : 'ویندوز'} یک میانبر برای چند دکمه انتخاب شده است.',
+                AppLocalizations.of(context).qsDefSectionP0HasTheSameShortcut('${platform == 'web' ? AppLocalizations.of(context).qsDockWeb : AppLocalizations.of(context).qsDockWindows}'),
             isError: true,
           );
           return;
@@ -148,16 +149,16 @@ class _QuickSalesDefaultShortcutsDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('میانبرهای پیش‌فرض کسب‌وکار'),
+      title: Text(AppLocalizations.of(context).qsDefBusinessDefaultShortcuts),
       content: SizedBox(
         width: 650,
         height: 500,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _rows.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
-                  'هنوز دکمه مشترکی تعریف نشده است. ابتدا در فروش سریع یک دکمه با گزینه «نمایش برای همه کاربران» بسازید.',
+                  AppLocalizations.of(context).qsDefNoSharedButtonIsDefinedYet,
                   textAlign: TextAlign.center,
                 ),
               )
@@ -165,21 +166,21 @@ class _QuickSalesDefaultShortcutsDialogState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'این میانبرها برای همه کاربران پیش‌فرض هستند. تنظیم شخصی هر کاربر اولویت دارد.',
+                    AppLocalizations.of(context).qsDefTheseShortcutsAreTheDefaultFor,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
                   SegmentedButton<String>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: 'windows',
                         icon: Icon(Icons.desktop_windows_outlined),
-                        label: Text('ویندوز'),
+                        label: Text(AppLocalizations.of(context).qsDockWindows),
                       ),
                       ButtonSegment(
                         value: 'web',
                         icon: Icon(Icons.language_outlined),
-                        label: Text('وب'),
+                        label: Text(AppLocalizations.of(context).qsDockWeb),
                       ),
                     ],
                     selected: {_platform},
@@ -190,8 +191,8 @@ class _QuickSalesDefaultShortcutsDialogState
                   const SizedBox(height: 8),
                   Text(
                     _platform == 'web'
-                        ? 'در وب از ترکیب Ctrl یا Alt با یک حرف یا عدد استفاده کنید؛ میانبرهای مرورگر پذیرفته نمی‌شوند.'
-                        : 'در ویندوز کلیدهای F1 تا F12 و ترکیب‌هایی مانند Alt+R قابل استفاده‌اند.',
+                        ? AppLocalizations.of(context).qsDefOnTheWebUseCtrlOr
+                        : AppLocalizations.of(context).qsDefOnWindowsYouCanUseF1,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
@@ -252,7 +253,7 @@ class _QuickSalesDefaultShortcutsDialogState
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton.icon(
           onPressed: _saving || _loading || _rows.isEmpty ? null : _save,
@@ -263,7 +264,7 @@ class _QuickSalesDefaultShortcutsDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: const Text('ذخیره همه'),
+          label: Text(AppLocalizations.of(context).qsDefSaveAll),
         ),
       ],
     );
@@ -357,11 +358,11 @@ class _QuickSalesShortcutRecorderFieldState
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
           labelText: widget.compact
-              ? 'میانبر'
-              : 'کلید میانبر ${isWeb ? 'وب' : 'ویندوز'}',
+              ? AppLocalizations.of(context).qsDefShortcut
+              : AppLocalizations.of(context).qsDefShortcutKeyP0('${isWeb ? AppLocalizations.of(context).qsDockWeb : AppLocalizations.of(context).qsDockWindows}'),
           hintText: _manualEntry
-              ? (isWeb ? 'مثلاً Alt+1' : 'مثلاً F12 یا Alt+R')
-              : 'اینجا کلیک کنید و کلیدها را فشار دهید',
+              ? (isWeb ? AppLocalizations.of(context).qsDockForExampleAlt1 : AppLocalizations.of(context).qsDockForExampleF12OrAltR)
+              : AppLocalizations.of(context).qsDockClickHereAndPressTheKeys,
           border: const OutlineInputBorder(),
           prefixIcon: Icon(
             isWeb ? Icons.language_outlined : Icons.keyboard_outlined,
@@ -371,7 +372,7 @@ class _QuickSalesShortcutRecorderFieldState
             children: [
               if (widget.controller.text.isNotEmpty)
                 IconButton(
-                  tooltip: 'پاک‌کردن میانبر',
+                  tooltip: AppLocalizations.of(context).qsDockClearShortcut,
                   onPressed: widget.enabled
                       ? () => setState(widget.controller.clear)
                       : null,
@@ -386,7 +387,7 @@ class _QuickSalesShortcutRecorderFieldState
                         });
                       }
                     : null,
-                child: Text(_manualEntry ? 'ضبط کلید' : 'ورود دستی'),
+                child: Text(_manualEntry ? AppLocalizations.of(context).qsDockCaptureKey : AppLocalizations.of(context).oaCustomParty),
               ),
             ],
           ),

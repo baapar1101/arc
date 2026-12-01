@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -12,13 +13,16 @@ import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 
 /// عناوین اقدام‌های توالی خودکار
-const Map<String, String> kSequenceActionLabels = {
-  'create_task': 'ایجاد وظیفه',
-  'send_sms': 'ارسال پیامک',
-  'notify_assignee': 'اعلان به مسئول',
-  'update_lead_stage': 'تغییر مرحله سرنخ',
-  'update_deal_stage': 'تغییر مرحله فرصت',
-};
+Map<String, String> sequenceActionLabels(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return {
+    'create_task': l10n.crmSeqCreateTask,
+    'send_sms': l10n.crmSeqSendSms,
+    'notify_assignee': l10n.crmSeqNotifyOwner,
+    'update_lead_stage': l10n.crmSeqChangeLeadStage,
+    'update_deal_stage': l10n.crmSeqChangeOpportunityStage,
+  };
+}
 
 /// صفحه توالی‌های خودکار CRM
 class CrmSequencesPage extends StatefulWidget {
@@ -72,25 +76,25 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
     final canWrite = widget.authStore.hasBusinessPermission('crm', 'write');
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('توالی‌های خودکار'),
+        title: Text(AppLocalizations.of(context).crmMenuSequences),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.authStore.hasBusinessPermission('workflows', 'add'))
             IconButton(
               icon: const Icon(Icons.rule_folder_outlined),
-              tooltip: 'پیش‌نویس تأیید تخفیف',
+              tooltip: AppLocalizations.of(context).crmSeqDiscountApprovalDraft,
               onPressed: _installDiscountTemplate,
             ),
           if (canWrite)
             IconButton(
               icon: const Icon(Icons.add),
-              tooltip: 'توالی جدید',
+              tooltip: AppLocalizations.of(context).crmSeqNewSequence,
               onPressed: _onAdd,
             ),
         ],
@@ -104,7 +108,7 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 16),
-                      TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('تلاش مجدد')),
+                      TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -115,10 +119,10 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                         children: [
                           Icon(Icons.timeline_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
                           const SizedBox(height: 16),
-                          const Text('هنوز توالی خودکاری تعریف نشده است.'),
+                          Text(AppLocalizations.of(context).crmSeqNoAutomatedSequenceIsDefinedYet),
                           if (canWrite) ...[
                             const SizedBox(height: 8),
-                            FilledButton.icon(onPressed: _onAdd, icon: const Icon(Icons.add), label: const Text('توالی جدید')),
+                            FilledButton.icon(onPressed: _onAdd, icon: const Icon(Icons.add), label: Text(AppLocalizations.of(context).crmSeqNewSequence)),
                           ],
                         ],
                       ),
@@ -144,8 +148,8 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                               ),
                               title: Text(seq['name']?.toString() ?? '-'),
                               subtitle: Text([
-                                '${steps.length} گام',
-                                if (!active) 'غیرفعال',
+                                AppLocalizations.of(context).crmSeqP0Steps('${steps.length}'),
+                                if (!active) AppLocalizations.of(context).authChannelUnavailable,
                                 if (seq['description'] != null && seq['description'].toString().isNotEmpty) seq['description'].toString(),
                               ].join(' · ')),
                               trailing: canWrite
@@ -156,9 +160,9 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                                         if (v == 'delete' && id != null) _onDelete(id, seq['name']?.toString() ?? '');
                                       },
                                       itemBuilder: (_) => [
-                                        const PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                        const PopupMenuItem(value: 'preview', child: Text('پیش‌نمایش بدون ارسال')),
-                                        const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                        PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
+                                        PopupMenuItem(value: 'preview', child: Text(AppLocalizations.of(context).crmSeqPreviewWithoutSending)),
+                                        PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                       ],
                                     )
                                   : null,
@@ -203,14 +207,14 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
       final id = (result['id'] as num?)?.toInt();
       SnackBarHelper.show(
         context,
-        message: created ? 'پیش‌نویس گردش‌کار تأیید تخفیف ساخته شد' : 'این پیش‌نویس از قبل وجود دارد',
+        message: created ? AppLocalizations.of(context).crmSeqDiscountApprovalWorkflowDraftWasCreated : AppLocalizations.of(context).crmSeqThisDraftAlreadyExists,
       );
       if (id != null) {
         context.push('/business/${widget.businessId}/workflows/$id/edit');
       }
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -222,11 +226,11 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('پیش‌نمایش بدون ارسال'),
+          title: Text(AppLocalizations.of(context).crmSeqPreviewWithoutSending),
           content: SizedBox(
             width: 420,
             child: steps.isEmpty
-                ? const Text('گامی برای پیش‌نمایش نیست.')
+                ? Text(AppLocalizations.of(context).crmSeqThereIsNoStepToPreview)
                 : ListView(
                     shrinkWrap: true,
                     children: [
@@ -235,36 +239,36 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
-                              '${kSequenceActionLabels[raw['action_type']] ?? raw['action_type']}\n${raw['message'] ?? raw['subject'] ?? raw['title'] ?? ''}',
+                              '${sequenceActionLabels(context)[raw['action_type']] ?? raw['action_type']}\n${raw['message'] ?? raw['subject'] ?? raw['title'] ?? ''}',
                             ),
                           ),
                     ],
                   ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('بستن'))],
+          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(context).close))],
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _onDelete(int id, String name) async {
     final ok = await showCrmDeleteConfirmDialog(
       context,
-      title: 'حذف توالی',
-      message: 'آیا از حذف توالی «$name» مطمئن هستید؟',
+      title: AppLocalizations.of(context).crmSeqDeleteSequence,
+      message: AppLocalizations.of(context).crmSeqAreYouSureYouWantTo('${name}'),
     );
     if (ok != true || !mounted) return;
     try {
       await _crmService.deleteSequence(businessId: widget.businessId, sequenceId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'توالی حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqSequenceDeleted);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }
@@ -370,7 +374,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       if (!mounted) return;
       setState(() {
         _stagesLoading = false;
-        _stagesError = 'فهرست مرحله‌ها بارگذاری نشد.';
+        _stagesError = AppLocalizations.of(context).crmSeqTheStageListCouldNotBe;
       });
     }
   }
@@ -388,11 +392,11 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
 
   String _localPreview(String template) {
     return template.replaceAllMapped(RegExp(r'\{\{\s*([a-zA-Z0-9_]+)\s*\}\}'), (match) {
-      const samples = {
-        'name': 'مشتری نمونه',
-        'company': 'شرکت نمونه',
+      final samples = {
+        'name': AppLocalizations.of(context).crmSeqSampleCustomer,
+        'company': AppLocalizations.of(context).crmSeqSampleCompany,
         'mobile': '09120000000',
-        'title': 'فرصت نمونه',
+        'title': AppLocalizations.of(context).crmSeqSampleOpportunity,
         'code': 'CRM-0',
       };
       return samples[match.group(1)] ?? '';
@@ -403,13 +407,13 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.initial != null;
     return CrmResponsiveDialog(
-      title: isEdit ? 'ویرایش توالی' : 'توالی جدید',
-      subtitle: 'اقدام‌های خودکار زمان‌بندی‌شده روی سرنخ‌ها و فرصت‌ها',
+      title: isEdit ? AppLocalizations.of(context).crmSeqEditSequence : AppLocalizations.of(context).crmSeqNewSequence,
+      subtitle: AppLocalizations.of(context).crmSeqScheduledAutomaticActionsOnLeadsAnd,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('انصراف')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('ذخیره'),
+          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
         ),
       ],
       child: Column(
@@ -417,46 +421,46 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CrmSectionCard(
-            title: 'مشخصات',
+            title: AppLocalizations.of(context).authStepProfile,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'نام *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqName, border: OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _descController,
-                  decoration: const InputDecoration(labelText: 'توضیحات', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription, border: OutlineInputBorder()),
                   maxLines: 2,
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('فعال'),
+                  title: Text(AppLocalizations.of(context).isActive),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
                 TextField(
                   controller: _capController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'سقف پیامک روزانه',
-                    helperText: 'خالی یعنی بدون سقف. رسیدن به سقف، گام را یک ساعت به تعویق می‌اندازد.',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).crmSeqDailySmsCap,
+                    helperText: AppLocalizations.of(context).crmSeqEmptyMeansNoCapHittingThe,
                     border: OutlineInputBorder(),
                   ),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('توقف با پاسخ مشتری'),
-                  subtitle: const Text('اگر مشتری در گفت‌وگوی وب پاسخ دهد، ثبت‌نام فعال لغو می‌شود.'),
+                  title: Text(AppLocalizations.of(context).crmSeqStopOnCustomerReply),
+                  subtitle: Text(AppLocalizations.of(context).crmSeqIfTheCustomerRepliesInWeb),
                   value: _stopOnReply,
                   onChanged: (v) => setState(() => _stopOnReply = v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('توقف با بستن فرصت'),
-                  subtitle: const Text('بستن فرصت فروش، ادامه توالی همان فرصت را متوقف می‌کند.'),
+                  title: Text(AppLocalizations.of(context).crmSeqStopOnClosingTheOpportunity),
+                  subtitle: Text(AppLocalizations.of(context).crmSeqClosingASalesOpportunityStopsThat),
                   value: _stopOnClose,
                   onChanged: (v) => setState(() => _stopOnClose = v),
                 ),
@@ -465,14 +469,14 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: 'گام‌ها',
+            title: AppLocalizations.of(context).crmSeqSteps,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_steps.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('گامی اضافه نشده است.'),
+                    child: Text(AppLocalizations.of(context).crmSeqNoStepHasBeenAdded),
                   )
                 else
                   ...List.generate(_steps.length, (index) {
@@ -489,7 +493,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                               Expanded(
                                 child: TextFormField(
                                   initialValue: step.delayHours.toString(),
-                                  decoration: const InputDecoration(labelText: 'تأخیر (ساعت)', isDense: true, border: OutlineInputBorder()),
+                                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqDelayHours, isDense: true, border: OutlineInputBorder()),
                                   keyboardType: TextInputType.number,
                                   onChanged: (v) => step.delayHours = int.tryParse(v.trim()) ?? 0,
                                 ),
@@ -499,8 +503,8 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                                 flex: 2,
                                 child: DropdownButtonFormField<String>(
                                   value: step.actionType,
-                                  decoration: const InputDecoration(labelText: 'اقدام', isDense: true, border: OutlineInputBorder()),
-                                  items: kSequenceActionLabels.entries
+                                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqAction, isDense: true, border: OutlineInputBorder()),
+                                  items: sequenceActionLabels(context).entries
                                       .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
                                       .toList(),
                                   onChanged: (v) => setState(() => step.actionType = v ?? step.actionType),
@@ -520,9 +524,9 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                             TextField(
                               controller: step.message,
                               maxLines: 3,
-                              decoration: const InputDecoration(
-                                labelText: 'متن پیامک',
-                                helperText: 'متغیرها: {{name}} {{company}} {{mobile}} {{title}} {{code}}',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).crmSeqSmsText,
+                                helperText: AppLocalizations.of(context).crmSeqTemplateVarsHint,
                                 border: OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),
@@ -530,23 +534,23 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                             if (step.message.text.trim().isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),
-                                child: Text('پیش‌نمایش: ${_localPreview(step.message.text)}', style: Theme.of(context).textTheme.bodySmall),
+                                child: Text(AppLocalizations.of(context).crmSeqPreviewP0('${_localPreview(step.message.text)}'), style: Theme.of(context).textTheme.bodySmall),
                               ),
                           ],
                           if (step.actionType == 'create_task')
                             TextField(
                               controller: step.subject,
-                              decoration: const InputDecoration(labelText: 'موضوع وظیفه', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqTaskSubject, border: OutlineInputBorder()),
                             ),
                           if (step.actionType == 'notify_assignee') ...[
                             TextField(
                               controller: step.title,
-                              decoration: const InputDecoration(labelText: 'عنوان اعلان', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqNotificationTitle, border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 8),
                             TextField(
                               controller: step.message,
-                              decoration: const InputDecoration(labelText: 'متن اعلان', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqNotificationBody, border: OutlineInputBorder()),
                             ),
                           ],
                           if (step.actionType == 'update_lead_stage' || step.actionType == 'update_deal_stage')
@@ -559,7 +563,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                 OutlinedButton.icon(
                   onPressed: () => setState(() => _steps.add(_StepDraft(delayHours: 0, actionType: 'create_task'))),
                   icon: const Icon(Icons.add),
-                  label: const Text('افزودن گام'),
+                  label: Text(AppLocalizations.of(context).crmSeqAddStep),
                 ),
               ],
             ),
@@ -586,7 +590,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_stagesError!),
-          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: const Text('تلاش دوباره')),
+          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: Text(AppLocalizations.of(context).qsTryAgain)),
         ],
       );
     }
@@ -596,8 +600,8 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(dealStep ? 'در پایپلاین فروش مرحله‌ای تعریف نشده است.' : 'در فانل سرنخ مرحله‌ای تعریف نشده است.'),
-          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: const Text('بارگذاری دوباره')),
+          Text(dealStep ? AppLocalizations.of(context).crmSeqNoStageIsDefinedInThe : AppLocalizations.of(context).crmSeqNoStageIsDefinedInThe2),
+          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: Text(AppLocalizations.of(context).crmSeqReload)),
         ],
       );
     }
@@ -608,7 +612,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       children: [
         DropdownButtonFormField<int>(
           value: known ? selected : null,
-          decoration: const InputDecoration(labelText: 'مرحله', border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).step, border: OutlineInputBorder()),
           items: [
             for (final stage in stages)
               if ((stage['id'] as num?) != null)
@@ -640,11 +644,11 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: reasons.isEmpty
-          ? const Text('برای این مرحله دلیل برد یا باخت تعریف نشده است.')
+          ? Text(AppLocalizations.of(context).crmSeqNoWinLossReasonIsDefined)
           : DropdownButtonFormField<String>(
               value: known ? selected : null,
               decoration: InputDecoration(
-                labelText: won ? 'دلیل برد' : 'دلیل باخت',
+                labelText: won ? AppLocalizations.of(context).crmSeqWinReason : AppLocalizations.of(context).crmSeqLossReason,
                 border: const OutlineInputBorder(),
               ),
               items: [
@@ -662,22 +666,22 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
 
   Future<void> _save() async {
     if (_nameController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'نام الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).monNameIsRequired, isError: true);
       return;
     }
     for (final step in _steps) {
       if (step.actionType == 'send_sms' && step.message.text.trim().isEmpty) {
-        SnackBarHelper.show(context, message: 'متن پیامک هر گام ارسال را بنویسید', isError: true);
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqWriteTheSmsTextForEvery, isError: true);
         return;
       }
       if ((step.actionType == 'update_lead_stage' || step.actionType == 'update_deal_stage') && int.tryParse(step.stageId.text.trim()) == null) {
-        SnackBarHelper.show(context, message: 'مرحله را برای گام تغییر مرحله انتخاب کنید', isError: true);
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqSelectAStageForTheChange, isError: true);
         return;
       }
       if (step.actionType == 'update_deal_stage') {
         final stage = _stageById(_dealStages, step);
         if (stage != null && (stage['is_win'] == true || stage['is_lost'] == true) && step.reason.text.trim().isEmpty) {
-          SnackBarHelper.show(context, message: 'برای مرحله برد یا باخت یک دلیل انتخاب کنید', isError: true);
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqSelectAReasonForAWin, isError: true);
           return;
         }
       }
@@ -685,7 +689,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
     final capText = _capController.text.trim();
     final cap = capText.isEmpty ? null : int.tryParse(capText);
     if (capText.isNotEmpty && cap == null) {
-      SnackBarHelper.show(context, message: 'سقف پیامک باید عدد باشد', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqTheSmsCapMustBeA, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -696,7 +700,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
           'step_order': i,
           'delay_hours': _steps[i].delayHours,
           'action_type': _steps[i].actionType,
-          'action_config': _steps[i].actionConfig(stage: _steps[i].actionType == 'update_deal_stage' ? _stageById(_dealStages, _steps[i]) : null),
+          'action_config': _steps[i].actionConfig(context, stage: _steps[i].actionType == 'update_deal_stage' ? _stageById(_dealStages, _steps[i]) : null),
         });
       }
       final id = (widget.initial?['id'] as num?)?.toInt();
@@ -728,10 +732,10 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -764,15 +768,15 @@ class _StepDraft {
     reason.dispose();
   }
 
-  Map<String, dynamic> actionConfig({Map<String, dynamic>? stage}) {
+  Map<String, dynamic> actionConfig(BuildContext context, {Map<String, dynamic>? stage}) {
     switch (actionType) {
       case 'send_sms':
         return {'message': message.text.trim()};
       case 'create_task':
-        return {'subject': subject.text.trim().isEmpty ? 'پیگیری' : subject.text.trim(), 'due_in_hours': 24};
+        return {'subject': subject.text.trim().isEmpty ? AppLocalizations.of(context).oaFollowUp : subject.text.trim(), 'due_in_hours': 24};
       case 'notify_assignee':
         return {
-          'title': title.text.trim().isEmpty ? 'یادآوری توالی CRM' : title.text.trim(),
+          'title': title.text.trim().isEmpty ? AppLocalizations.of(context).crmSeqCrmSequenceReminder : title.text.trim(),
           'message': message.text.trim(),
         };
       case 'update_lead_stage':

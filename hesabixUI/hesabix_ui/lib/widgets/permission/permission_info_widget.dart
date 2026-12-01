@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -78,7 +79,7 @@ class PermissionInfoWidget extends StatelessWidget {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        'مالک',
+                        AppLocalizations.of(context).owner,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 11,
@@ -96,7 +97,7 @@ class PermissionInfoWidget extends StatelessWidget {
           // نمایش دسترسی‌ها
           if (showActions) ...[
             Text(
-              'دسترسی‌های موجود:',
+              AppLocalizations.of(context).permInfoAvailablePermissions,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
@@ -186,86 +187,86 @@ class PermissionInfoWidget extends StatelessWidget {
   String _getSectionTitle(String section) {
     switch (section) {
       case 'people':
-        return 'اشخاص';
+        return AppLocalizations.of(context).people;
       case 'products':
-        return 'کالا و خدمات';
+        return AppLocalizations.of(context).taxDataQualityProductsHeader;
       case 'price_lists':
-        return 'لیست‌های قیمت';
+        return AppLocalizations.of(context).priceLists;
       case 'categories':
-        return 'دسته‌بندی‌ها';
+        return AppLocalizations.of(context).categories;
       case 'product_attributes':
-        return 'ویژگی‌های کالا';
+        return AppLocalizations.of(context).permInfoProductAttributes;
       case 'bank_accounts':
-        return 'حساب‌های بانکی';
+        return AppLocalizations.of(context).bankAccounts;
       case 'cash':
-        return 'صندوق';
+        return AppLocalizations.of(context).cashBox;
       case 'petty_cash':
-        return 'تنخواه گردان';
+        return AppLocalizations.of(context).pettyCash;
       case 'wallet':
-        return 'کیف پول';
+        return AppLocalizations.of(context).wallet;
       case 'checks':
-        return 'چک‌ها';
+        return AppLocalizations.of(context).reportsChecksTitle;
       case 'transfers':
-        return 'انتقال‌ها';
+        return AppLocalizations.of(context).permInfoTransfers;
       case 'invoices':
-        return 'فاکتورها';
+        return AppLocalizations.of(context).invoices;
       case 'expenses_income':
-        return 'هزینه و درآمد';
+        return AppLocalizations.of(context).expenseAndIncome;
       case 'accounting_documents':
-        return 'اسناد حسابداری';
+        return AppLocalizations.of(context).accountingDocuments;
       case 'chart_of_accounts':
-        return 'جدول حساب‌ها';
+        return AppLocalizations.of(context).chartOfAccounts;
       case 'opening_balance':
-        return 'تراز افتتاحیه';
+        return AppLocalizations.of(context).openingBalance;
       case 'reports':
-        return 'گزارش‌ها';
+        return AppLocalizations.of(context).reports;
       case 'warehouses':
-        return 'انبارها';
+        return AppLocalizations.of(context).permInfoWarehouses;
       case 'warehouse_transfers':
-        return 'حواله‌ها';
+        return AppLocalizations.of(context).permInfoDeliveryNotes;
       case 'goods_expense_income':
-        return 'کالای هزینه/درآمد شده';
+        return AppLocalizations.of(context).goodsExpenseIncomeMenu;
       case 'storage':
-        return 'فضای ذخیره‌سازی';
+        return AppLocalizations.of(context).storageSpace;
       case 'settings':
-        return 'تنظیمات';
+        return AppLocalizations.of(context).settings;
       case 'marketplace':
-        return 'بازار افزونه‌ها';
+        return AppLocalizations.of(context).pluginMarketplace;
       default:
-        return 'نامشخص';
+        return AppLocalizations.of(context).taxVatUnknown;
     }
   }
 
   String _getActionTitle(String action) {
     switch (action) {
       case 'add':
-        return 'افزودن';
+        return AppLocalizations.of(context).add;
       case 'view':
-        return 'مشاهده';
+        return AppLocalizations.of(context).view;
       case 'edit':
-        return 'ویرایش';
+        return AppLocalizations.of(context).reportTemplateEdit;
       case 'delete':
-        return 'حذف';
+        return AppLocalizations.of(context).reportTemplateDelete;
       case 'draft':
-        return 'پیش‌نویس';
+        return AppLocalizations.of(context).reportTemplateStatusDraft;
       case 'collect':
-        return 'وصول';
+        return AppLocalizations.of(context).collect;
       case 'transfer':
-        return 'انتقال';
+        return AppLocalizations.of(context).transfers;
       case 'return':
-        return 'برگشت';
+        return AppLocalizations.of(context).procReturn;
       case 'charge':
-        return 'شارژ';
+        return AppLocalizations.of(context).charge;
       case 'submit':
-        return 'ارسال به حسابداری';
+        return AppLocalizations.of(context).geiFmSendToAccounting;
       case 'allocate':
-        return 'تخصیص حساب';
+        return AppLocalizations.of(context).geiFmAssignAccount;
       case 'post':
-        return 'قطعی‌سازی';
+        return AppLocalizations.of(context).payrollFinalizeRun;
       case 'cancel':
-        return 'ابطال';
+        return AppLocalizations.of(context).procRevoke;
       case 'change_unit_cost':
-        return 'تغییر بهای واحد';
+        return AppLocalizations.of(context).permInfoUnitCostChange;
       default:
         return action;
     }

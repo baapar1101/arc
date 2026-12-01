@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
@@ -125,7 +126,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         _eventTypes = items.map((e) => e as Map<String, dynamic>).toList();
         if (_eventTypes.isEmpty) {
           _eventTypesError =
-              'هیچ نوع رویدادی در سرور ثبت نشده است. پس از به‌روزرسانی سیستم (مهاجرت دیتابیس) دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.';
+              AppLocalizations.of(context).ntfLeftNoEventTypesAreRegisteredOn;
         }
       });
     } catch (e) {
@@ -133,7 +134,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
       setState(() {
         _eventTypes = [];
         _eventTypesError =
-            'بارگذاری رویدادها ناموفق بود. اتصال اینترنت یا دسترسی API را بررسی کنید. جزئیات: $e';
+            AppLocalizations.of(context).ntfLeftFailedToLoadEventsCheckInternet('${e}');
       });
     }
   }
@@ -176,7 +177,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری قالب: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).ntfLeftErrorLoadingTemplateP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -186,7 +187,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
     if (!_formKey.currentState!.validate()) return;
     
     if (_resolvedSelectedEvent == null) {
-      SnackBarHelper.show(context, message: 'لطفاً نوع رویداد را از فهرست سرور انتخاب کنید');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftPleaseSelectAnEventTypeFrom);
       return;
     }
 
@@ -222,7 +223,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         );
         
         if (mounted) {
-          SnackBarHelper.show(context, message: '✅ قالب ایجاد شد. برای فعال‌سازی باید آن را برای تایید ارسال کنید.');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftTemplateCreatedSubmitItForApproval);
           context.pop(true);
         }
       } else {
@@ -233,13 +234,13 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         );
         
         if (mounted) {
-          SnackBarHelper.show(context, message: '✅ قالب به‌روزرسانی شد');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftTemplateUpdated);
           context.pop(true);
         }
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -250,7 +251,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
 
   Future<void> _generatePreview() async {
     if (_resolvedSelectedEvent == null || _bodyController.text.isEmpty) {
-      SnackBarHelper.show(context, message: 'لطفاً رویداد و محتوای قالب را وارد کنید');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftPleaseEnterTheEventAndTemplate);
       return;
     }
 
@@ -264,7 +265,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
       
       switch (type) {
         case 'string':
-          sampleContext[key] = 'نمونه';
+          sampleContext[key] = AppLocalizations.of(context).ntfLeftSample;
           break;
         case 'number':
           sampleContext[key] = 1000000;
@@ -273,7 +274,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
           sampleContext[key] = DateTime.now().toIso8601String();
           break;
         default:
-          sampleContext[key] = 'مقدار';
+          sampleContext[key] = AppLocalizations.of(context).productCommercialInsightsQuantity;
       }
     }
 
@@ -306,7 +307,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         SnackBarHelper.show(
           context,
           message:
-              'خطا در پیش‌نمایش: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).ntfLeftPreviewErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -349,7 +350,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
         (match) => '${match[1]}،',
       );
-      return '$formatted تومان';
+      return AppLocalizations.of(context).ntfLeftP0Toman('${formatted}');
     } catch (e) {
       return value.toString();
     }
@@ -384,28 +385,28 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
   String _categoryLabel(String? code) {
     switch (code) {
       case 'sales':
-        return 'فروش';
+        return AppLocalizations.of(context).sales;
       case 'purchases':
-        return 'خرید';
+        return AppLocalizations.of(context).buy;
       case 'financial':
-        return 'مالی';
+        return AppLocalizations.of(context).workflowCategoryFinancial;
       case 'repair_shop':
-        return 'تعمیرگاه';
+        return AppLocalizations.of(context).repairShopMenu;
       case 'warranty':
-        return 'گارانتی';
+        return AppLocalizations.of(context).warranty;
       case 'people':
-        return 'اشخاص';
+        return AppLocalizations.of(context).people;
       case 'crm':
         return 'CRM';
       case 'documents':
-        return 'اسناد';
+        return AppLocalizations.of(context).documents;
       case 'warehouse':
-        return 'انبار';
+        return AppLocalizations.of(context).advancedProductionColWarehouse;
       case 'distribution':
-        return 'پخش مویرگی';
+        return AppLocalizations.of(context).distributionMenu;
       default:
         if (code != null && code.isNotEmpty) return code;
-        return 'سایر';
+        return AppLocalizations.of(context).other;
     }
   }
 
@@ -418,7 +419,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
   void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
-      SnackBarHelper.show(context, message: 'در کلیپ‌بورد کپی شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).reportTemplateCopied);
     }
   }
 
@@ -430,7 +431,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
     if (!_bootstrapComplete) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.templateId == null ? 'قالب جدید' : 'ویرایش قالب'),
+          title: Text(widget.templateId == null ? AppLocalizations.of(context).oaNewTemplate : AppLocalizations.of(context).aNotificationTemplatesAdminPageEditTemplate),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: CircularProgressIndicator()),
@@ -439,13 +440,13 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.templateId == null ? 'قالب جدید' : 'ویرایش قالب'),
+        title: Text(widget.templateId == null ? AppLocalizations.of(context).oaNewTemplate : AppLocalizations.of(context).aNotificationTemplatesAdminPageEditTemplate),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (!_isSaving)
             IconButton(
               icon: const Icon(Icons.visibility),
-              tooltip: 'پیش‌نمایش',
+              tooltip: AppLocalizations.of(context).reportTemplatePreview,
               onPressed: _generatePreview,
             ),
           if (_isSaving)
@@ -460,7 +461,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
           else
             IconButton(
               icon: const Icon(Icons.check),
-              tooltip: 'ذخیره',
+              tooltip: AppLocalizations.of(context).save,
               onPressed: _saveTemplate,
             ),
         ],
@@ -478,18 +479,18 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                 child: ExpansionTile(
                   leading: Icon(Icons.menu_book_outlined, color: colorScheme.onPrimaryContainer),
                   title: Text(
-                    'راهنما و نکات مهم',
+                    AppLocalizations.of(context).ntfLeftHelpAndImportantNotes,
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text('پیش از ذخیره بخوانید تا خطای رویداد نامعتبر تکرار نشود'),
+                  subtitle: Text(AppLocalizations.of(context).ntfLeftReadBeforeSavingSoTheInvalid),
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: Text(
-                        '• نوع رویداد باید فقط از فهرست زیر انتخاب شود؛ اگر سرور هنوز رویدادی ثبت نکرده باشد، ابتدا باید دیتابیس با مهاجرت یا اسکریپت seed به‌روز شود.\n'
-                        '• برای اتوماسیون فاکتور: «invoice.sales.created» فقط فروش، «invoice.purchase.created» فقط خرید، «invoice.created» برای همه فاکتورها در تریگر عمومی.\n'
-                        '• قالب‌ها با Jinja2 رندر می‌شوند؛ مثال متغیر: {{ customer_name }} و فیلترها: {{ amount | format_currency }}، {{ invoice_date | format_date }}.\n'
-                        '• پس از ذخیره، قالب پیش‌نویس است و برای ارسال انبوه باید از مسیر تأیید مدیر عبور کند.',
+                        '${AppLocalizations.of(context).ntfHelpEventTypes}\n'
+                        '${AppLocalizations.of(context).ntfHelpInvoiceAutomation}\n'
+                        '${AppLocalizations.of(context).ntfHelpJinja}\n'
+                        '${AppLocalizations.of(context).ntfHelpDraftAfterSave}',
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
                       ),
                     ),
@@ -517,7 +518,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         ),
                         TextButton(
                           onPressed: _retryCatalogAndTemplate,
-                          child: const Text('تلاش مجدد'),
+                          child: Text(AppLocalizations.of(context).loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -533,7 +534,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'اطلاعات پایه',
+                        AppLocalizations.of(context).adminStorageFormSectionBasic,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -541,10 +542,10 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       // کد قالب
                       TextFormField(
                         controller: _codeController,
-                        decoration: const InputDecoration(
-                          labelText: 'کد قالب (اختیاری - خودکار تولید می‌شود)',
-                          hintText: 'مثلاً: invoice_created_sms',
-                          helperText: 'اگر خالی بگذارید، خودکار تولید می‌شود',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftTemplateCodeOptionalGeneratedAutomatically,
+                          hintText: AppLocalizations.of(context).ntfLeftEGInvoiceCreatedSms,
+                          helperText: AppLocalizations.of(context).ntfLeftIfLeftEmptyItIsGenerated,
                           prefixIcon: Icon(Icons.code),
                         ),
                         enabled: widget.templateId == null, // فقط در ایجاد
@@ -554,21 +555,21 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       // نام قالب
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'نام قالب *',
-                          hintText: 'مثلاً: پیامک ثبت فاکتور',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftTemplateName,
+                          hintText: AppLocalizations.of(context).ntfLeftEGInvoiceCreatedSms2,
                           prefixIcon: Icon(Icons.title),
                         ),
-                        validator: (v) => v == null || v.isEmpty ? 'نام الزامی است' : null,
+                        validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).monNameIsRequired : null,
                       ),
                       const SizedBox(height: 16),
                       
                       // توضیحات
                       TextFormField(
                         controller: _descriptionController,
-                        decoration: const InputDecoration(
-                          labelText: 'توضیحات (اختیاری)',
-                          hintText: 'توضیح مختصر درباره این قالب',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional,
+                          hintText: AppLocalizations.of(context).ntfLeftShortDescriptionOfThisTemplate,
                           prefixIcon: Icon(Icons.description),
                         ),
                         maxLines: 2,
@@ -588,7 +589,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'رویداد و کانال',
+                        AppLocalizations.of(context).ntfLeftEventAndChannel,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -596,10 +597,10 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       // انتخاب event type
                       DropdownButtonFormField<Map<String, dynamic>>(
                         value: _resolvedSelectedEvent,
-                        decoration: const InputDecoration(
-                          labelText: 'نوع رویداد *',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftEventType,
                           prefixIcon: Icon(Icons.event),
-                          helperText: 'رویدادی که باعث ارسال نوتیفیکیشن می‌شود',
+                          helperText: AppLocalizations.of(context).ntfLeftTheEventThatTriggersTheNotification,
                         ),
                         items: _sortedEventTypes.map((et) {
                           return DropdownMenuItem(
@@ -633,20 +634,20 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                             }
                           });
                         },
-                        validator: (v) => v == null ? 'انتخاب رویداد الزامی است' : null,
+                        validator: (v) => v == null ? AppLocalizations.of(context).ntfLeftSelectingAnEventIsRequired : null,
                       ),
                       const SizedBox(height: 16),
                       
                       // انتخاب کانال
                       DropdownButtonFormField<String>(
                         value: _selectedChannel,
-                        decoration: const InputDecoration(
-                          labelText: 'کانال ارسال *',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftSendChannel,
                           prefixIcon: Icon(Icons.send),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'sms', child: Text('📱 پیامک (SMS)')),
-                          DropdownMenuItem(value: 'email', child: Text('📧 ایمیل')),
+                        items: [
+                          DropdownMenuItem(value: 'sms', child: Text(AppLocalizations.of(context).ntfLeftSms)),
+                          DropdownMenuItem(value: 'email', child: Text(AppLocalizations.of(context).ntfLeftEmail)),
                         ],
                         onChanged: (value) {
                           setState(() => _selectedChannel = value!);
@@ -657,14 +658,14 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       // نوع گیرنده
                       DropdownButtonFormField<String>(
                         value: _selectedRecipientType,
-                        decoration: const InputDecoration(
-                          labelText: 'نوع گیرنده',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftRecipientType,
                           prefixIcon: Icon(Icons.people),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'customer', child: Text('مشتری')),
-                          DropdownMenuItem(value: 'supplier', child: Text('تامین‌کننده')),
-                          DropdownMenuItem(value: 'employee', child: Text('کارمند')),
+                        items: [
+                          DropdownMenuItem(value: 'customer', child: Text(AppLocalizations.of(context).personTypeCustomer)),
+                          DropdownMenuItem(value: 'supplier', child: Text(AppLocalizations.of(context).personTypeSupplier)),
+                          DropdownMenuItem(value: 'employee', child: Text(AppLocalizations.of(context).personTypeEmployee)),
                         ],
                         onChanged: (value) {
                           setState(() => _selectedRecipientType = value!);
@@ -687,7 +688,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       Row(
                         children: [
                           Text(
-                            'محتوای قالب',
+                            AppLocalizations.of(context).ntfLeftTemplateContent,
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const Spacer(),
@@ -695,7 +696,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                             TextButton.icon(
                               onPressed: _showVariablesHelp,
                               icon: const Icon(Icons.help_outline, size: 18),
-                              label: const Text('متغیرهای قابل استفاده'),
+                              label: Text(AppLocalizations.of(context).reportTemplatePlaceholdersTitle),
                             ),
                         ],
                       ),
@@ -705,12 +706,12 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       if (_selectedChannel == 'email') ...[
                         TextFormField(
                           controller: _subjectController,
-                          decoration: const InputDecoration(
-                            labelText: 'موضوع (Subject) *',
-                            hintText: 'مثلاً: فاکتور جدید - {{ invoice_number }}',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).ntfLeftSubject,
+                            hintText: AppLocalizations.of(context).ntfSubjectHint,
                             prefixIcon: Icon(Icons.subject),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'موضوع الزامی است' : null,
+                          validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).ntfLeftSubjectIsRequired : null,
                         ),
                         const SizedBox(height: 16),
                       ],
@@ -719,10 +720,10 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       TextFormField(
                         controller: _bodyController,
                         decoration: InputDecoration(
-                          labelText: 'محتوای پیام *',
+                          labelText: AppLocalizations.of(context).ntfLeftMessageBody,
                           hintText: _selectedChannel == 'sms'
-                              ? 'سلام {{ customer_name }}، فاکتور {{ invoice_number }} ثبت شد.'
-                              : 'محتوای ایمیل با استفاده از متغیرها...',
+                              ? AppLocalizations.of(context).ntfSmsBodyHint
+                              : AppLocalizations.of(context).ntfLeftEmailBodyUsingVariables,
                           alignLabelWithHint: true,
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(bottom: 80),
@@ -731,9 +732,9 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         ),
                         maxLines: _selectedChannel == 'sms' ? 4 : 10,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'محتوا الزامی است';
+                          if (v == null || v.isEmpty) return AppLocalizations.of(context).ntfLeftContentIsRequired;
                           if (_selectedChannel == 'sms' && v.length > 500) {
-                            return 'پیامک نباید بیش از 500 کاراکتر باشد';
+                            return AppLocalizations.of(context).ntfLeftSmsMustNotExceed500Characters;
                           }
                           return null;
                         },
@@ -750,8 +751,8 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         children: [
                           Text(
                             _selectedChannel == 'sms'
-                                ? 'تعداد کاراکتر: ${_bodyController.text.length} / 500'
-                                : 'تعداد کاراکتر: ${_bodyController.text.length}',
+                                ? AppLocalizations.of(context).ntfLeftCharactersP0500('${_bodyController.text.length}')
+                                : AppLocalizations.of(context).ntfLeftCharactersP0('${_bodyController.text.length}'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: _bodyController.text.length > 500 && _selectedChannel == 'sms'
                                   ? SemanticColorResolver.negative(context)
@@ -760,7 +761,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                           ),
                           if (_selectedChannel == 'email')
                             Text(
-                              'حداکثر توصیه شده: 2000 کاراکتر',
+                              AppLocalizations.of(context).ntfLeftRecommendedMaximum2000Characters,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: _bodyController.text.length > 2000
                                     ? SemanticColorResolver.warning(context)
@@ -784,7 +785,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'تنظیمات پیشرفته',
+                        AppLocalizations.of(context).advancedSettings,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -792,18 +793,18 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       // محدودیت روزانه
                       TextFormField(
                         controller: _dailyLimitController,
-                        decoration: const InputDecoration(
-                          labelText: 'حداکثر ارسال روزانه',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).ntfLeftDailySendLimit,
                           hintText: '100',
-                          helperText: 'برای جلوگیری از spam',
+                          helperText: AppLocalizations.of(context).ntfLeftToPreventSpam,
                           prefixIcon: Icon(Icons.speed),
                         ),
                         keyboardType: TextInputType.number,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'الزامی است';
+                          if (v == null || v.isEmpty) return AppLocalizations.of(context).aAiPlansAdminPageRequired;
                           final num = int.tryParse(v);
                           if (num == null || num < 1 || num > 10000) {
-                            return 'عدد بین 1 تا 10000';
+                            return AppLocalizations.of(context).ntfLeftANumberBetween1And10000;
                           }
                           return null;
                         },
@@ -812,8 +813,8 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       
                       // ارسال خودکار
                       SwitchListTile(
-                        title: const Text('ارسال خودکار'),
-                        subtitle: const Text('ارسال خودکار هنگام وقوع رویداد'),
+                        title: Text(AppLocalizations.of(context).ntfLeftSendAutomatically),
+                        subtitle: Text(AppLocalizations.of(context).ntfLeftSendAutomaticallyWhenTheEventOccurs),
                         value: _isAutomated,
                         onChanged: (value) {
                           setState(() => _isAutomated = value);
@@ -834,7 +835,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     child: OutlinedButton.icon(
                       onPressed: _isSaving ? null : () => context.pop(),
                       icon: const Icon(Icons.cancel),
-                      label: const Text('انصراف'),
+                      label: Text(AppLocalizations.of(context).cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -849,7 +850,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_isSaving ? 'در حال ذخیره...' : 'ذخیره قالب'),
+                      label: Text(_isSaving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).ntfLeftSaveTemplate),
                     ),
                   ),
                 ],
@@ -885,7 +886,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
             children: [
               const Icon(Icons.visibility),
               const SizedBox(width: 8),
-              Text('پیش‌نمایش', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text(AppLocalizations.of(context).reportTemplatePreview, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -900,7 +901,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (_selectedChannel == 'email' && _previewSubject.isNotEmpty) ...[
-                    Text('موضوع:', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(AppLocalizations.of(context).ntfLeftSubject2, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -912,7 +913,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     ),
                     const SizedBox(height: 16),
                   ],
-                  Text('محتوا:', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(AppLocalizations.of(context).aNotificationModerationQueuePageContent, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -941,7 +942,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('متغیرها و فیلترها'),
+        title: Text(AppLocalizations.of(context).ntfLeftVariablesAndFilters),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -950,11 +951,11 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'رویداد: ${et['name']}',
+                  AppLocalizations.of(context).ntfLeftEventP0('${et['name']}'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'کد فنی: ${et['code']}',
+                  AppLocalizations.of(context).ntfLeftTechnicalCodeP0('${et['code']}'),
                   style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                 ),
                 const SizedBox(height: 12),
@@ -963,7 +964,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                   style: const TextStyle(fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 16),
-                const Text('در متن قالب بکار ببرید (ضربه روی دکمه کپی):'),
+                Text(AppLocalizations.of(context).ntfLeftUseInTheTemplateTapCopy),
                 const SizedBox(height: 8),
                 ...variables.map((v) {
                   final key = v['key'] as String;
@@ -994,7 +995,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                               ),
                             ),
                             IconButton(
-                              tooltip: 'کپی',
+                              tooltip: AppLocalizations.of(context).workflowCopy,
                               icon: const Icon(Icons.copy, size: 20),
                               onPressed: () => _copyToClipboard(tpl),
                             ),
@@ -1023,29 +1024,29 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 8),
-                const Text('فیلترهای پرکاربرد:', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(AppLocalizations.of(context).ntfLeftCommonFilters, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     ActionChip(
-                      label: const Text('مبلغ + واحد'),
+                      label: Text(AppLocalizations.of(context).ntfLeftAmountUnit),
                       onPressed: () => _copyToClipboard(r'{{ amount | format_currency }}'),
                     ),
                     ActionChip(
-                      label: const Text('تاریخ'),
+                      label: Text(AppLocalizations.of(context).dateLabel),
                       onPressed: () => _copyToClipboard(r'{{ invoice_date | format_date }}'),
                     ),
                     ActionChip(
-                      label: const Text('عدد با جداکننده'),
+                      label: Text(AppLocalizations.of(context).ntfLeftNumberWithSeparators),
                       onPressed: () => _copyToClipboard(r'{{ amount | format_number }}'),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'فاصله دور | در الگو مهم است (مثل Jinja2).',
+                  AppLocalizations.of(context).ntfLeftSpacesAroundInThePatternMatter,
                   style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                 ),
               ],
@@ -1055,7 +1056,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),

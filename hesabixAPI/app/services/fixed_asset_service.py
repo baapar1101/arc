@@ -100,9 +100,7 @@ _EDITABLE_WHEN_CAPITALIZED = frozenset(
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_fixed_assets_plugin_active(db, business_id):
-		raise ApiError(
-			"FIXED_ASSETS_PLUGIN_NOT_ACTIVE",
-			"افزونه کنترل اموال و دارایی ثابت برای این کسب‌وکار فعال نیست.",
+		raise ApiError("FIXED_ASSETS_PLUGIN_NOT_ACTIVE", "FIXED_ASSETS_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": "fixed_assets"},
 		)
@@ -114,7 +112,7 @@ def _decimal(value: Any, default: Decimal = Decimal("0")) -> Decimal:
 	try:
 		return Decimal(str(value))
 	except (InvalidOperation, ValueError, TypeError):
-		raise ApiError("INVALID_AMOUNT", f"مقدار عددی نامعتبر: {value}", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 
 def _parse_date(value: Any, field: str) -> date:
@@ -126,8 +124,8 @@ def _parse_date(value: Any, field: str) -> date:
 		try:
 			return date.fromisoformat(value.strip().split("T")[0])
 		except ValueError as exc:
-			raise ApiError("INVALID_DATE", f"تاریخ {field} نامعتبر است.", http_status=400) from exc
-	raise ApiError("DATE_REQUIRED", f"تاریخ {field} الزامی است.", http_status=400)
+			raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400) from exc
+	raise ApiError("DATE_REQUIRED", "DATE_REQUIRED", http_status=400)
 
 
 def _optional_int(value: Any) -> Optional[int]:
@@ -139,9 +137,7 @@ def _optional_int(value: Any) -> Optional[int]:
 def _validate_class_code(code: str) -> str:
 	c = str(code or "").strip().lower()
 	if not c or not _CODE_RE.match(c):
-		raise ApiError(
-			"INVALID_CODE",
-			"کد باید با حرف انگلیسی شروع شود و فقط شامل حروف کوچک، اعداد و _ باشد.",
+		raise ApiError("INVALID_CODE", "INVALID_CODE",
 			http_status=400,
 		)
 	return c
@@ -392,7 +388,7 @@ def _get_or_create_settings(db: Session, business_id: int) -> FixedAssetSettings
 		return row
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد.", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	row = FixedAssetSettings(
 		business_id=business_id,
 		enabled=True,
@@ -442,9 +438,7 @@ def update_settings(
 	if "accounting_convention" in payload:
 		conv = str(payload["accounting_convention"] or "").strip()
 		if conv not in SUPPORTED_CONVENTIONS:
-			raise ApiError(
-				"INVALID_CONVENTION",
-				"قرارداد استهلاک باید from_ready_date یا next_month باشد.",
+			raise ApiError("INVALID_CONVENTION", "INVALID_CONVENTION",
 				http_status=400,
 			)
 		row.accounting_convention = conv
@@ -452,25 +446,21 @@ def update_settings(
 		try:
 			months = int(payload["tax_idle_months"])
 		except (TypeError, ValueError) as exc:
-			raise ApiError("INVALID_IDLE_MONTHS", "آستانه ماه رکود مالیاتی نامعتبر است.", http_status=400) from exc
+			raise ApiError("INVALID_IDLE_MONTHS", "INVALID_IDLE_MONTHS", http_status=400) from exc
 		if months < 0 or months > 600:
-			raise ApiError("INVALID_IDLE_MONTHS", "آستانه ماه رکود مالیاتی باید بین ۰ و ۶۰۰ باشد.", http_status=400)
+			raise ApiError("INVALID_IDLE_MONTHS", "INVALID_IDLE_MONTHS", http_status=400)
 		row.tax_idle_months = months
 	if "tax_idle_factor" in payload:
 		factor = _decimal(payload["tax_idle_factor"])
 		if factor < 0 or factor > 1:
-			raise ApiError(
-				"INVALID_TAX_IDLE_FACTOR",
-				"عامل استهلاک مالیاتی رکود باید بین ۰ و ۱ باشد (۰٫۷ یعنی ۳۰٪ کاهش).",
+			raise ApiError("INVALID_TAX_IDLE_FACTOR", "INVALID_TAX_IDLE_FACTOR",
 				http_status=400,
 			)
 		row.tax_idle_factor = factor
 	if "accounting_idle_factor" in payload:
 		factor = _decimal(payload["accounting_idle_factor"])
 		if factor < 0 or factor > 1:
-			raise ApiError(
-				"INVALID_ACCOUNTING_IDLE_FACTOR",
-				"عامل استهلاک حسابداری هنگام رکود باید بین ۰ و ۱ باشد (۱ یعنی بدون کاهش).",
+			raise ApiError("INVALID_ACCOUNTING_IDLE_FACTOR", "INVALID_ACCOUNTING_IDLE_FACTOR",
 				http_status=400,
 			)
 		row.accounting_idle_factor = factor
@@ -481,13 +471,13 @@ def update_settings(
 		elif isinstance(raw_extra, dict):
 			row.extra_settings = raw_extra
 		else:
-			raise ApiError("INVALID_EXTRA_SETTINGS", "extra_settings باید شیء JSON باشد.", http_status=400)
+			raise ApiError("INVALID_EXTRA_SETTINGS", "INVALID_EXTRA_SETTINGS", http_status=400)
 	if "require_custodian" in payload:
 		row.require_custodian = bool(payload["require_custodian"])
 	if "plaque_prefix" in payload:
 		prefix = str(payload["plaque_prefix"] or "FA").strip() or "FA"
 		if len(prefix) > 16:
-			raise ApiError("INVALID_PREFIX", "پیشوند پلاک حداکثر ۱۶ نویسه است.", http_status=400)
+			raise ApiError("INVALID_PREFIX", "INVALID_PREFIX", http_status=400)
 		row.plaque_prefix = prefix
 	db.commit()
 	db.refresh(row)
@@ -519,7 +509,7 @@ def update_class(
 		.first()
 	)
 	if not row:
-		raise ApiError("CLASS_NOT_FOUND", "طبقه دارایی یافت نشد.", http_status=404)
+		raise ApiError("CLASS_NOT_FOUND", "CLASS_NOT_FOUND", http_status=404)
 	if "name" in payload and payload["name"]:
 		row.name = str(payload["name"]).strip()
 	if "cost_account_id" in payload:
@@ -541,7 +531,7 @@ def update_class(
 	if "default_method" in payload:
 		method = str(payload["default_method"] or "").strip()
 		if method == METHOD_UNITS or method not in SUPPORTED_METHODS:
-			raise ApiError("INVALID_METHOD", "روش استهلاک این فاز فقط خط مستقیم یا مانده نزولی است.", http_status=400)
+			raise ApiError("INVALID_METHOD", "INVALID_METHOD", http_status=400)
 		row.default_method = method
 	if "default_useful_life_months" in payload:
 		val = payload["default_useful_life_months"]
@@ -577,7 +567,7 @@ def create_location(
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
-		raise ApiError("LOCATION_REQUIRED", "کد و نام محل استقرار الزامی است.", http_status=400)
+		raise ApiError("LOCATION_REQUIRED", "LOCATION_REQUIRED", http_status=400)
 	row = FixedAssetLocation(
 		business_id=business_id,
 		code=code,
@@ -590,7 +580,7 @@ def create_location(
 		db.commit()
 	except IntegrityError as exc:
 		db.rollback()
-		raise ApiError("LOCATION_CODE_EXISTS", "کد محل استقرار تکراری است.", http_status=409) from exc
+		raise ApiError("LOCATION_CODE_EXISTS", "LOCATION_CODE_EXISTS", http_status=409) from exc
 	db.refresh(row)
 	return _location_to_dict(row)
 
@@ -609,7 +599,7 @@ def update_location(
 		.first()
 	)
 	if not row:
-		raise ApiError("LOCATION_NOT_FOUND", "محل استقرار یافت نشد.", http_status=404)
+		raise ApiError("LOCATION_NOT_FOUND", "LOCATION_NOT_FOUND", http_status=404)
 	if "code" in payload and payload["code"]:
 		row.code = str(payload["code"]).strip()
 	if "name" in payload and payload["name"]:
@@ -617,7 +607,7 @@ def update_location(
 	if "parent_id" in payload:
 		pid = _optional_int(payload["parent_id"])
 		if pid == row.id:
-			raise ApiError("INVALID_PARENT", "محل نمی‌تواند والد خودش باشد.", http_status=400)
+			raise ApiError("INVALID_PARENT", "INVALID_PARENT", http_status=400)
 		row.parent_id = pid
 	if "is_active" in payload:
 		row.is_active = bool(payload["is_active"])
@@ -633,9 +623,9 @@ def _get_class(db: Session, business_id: int, class_id: int) -> FixedAssetClass:
 		.first()
 	)
 	if not row:
-		raise ApiError("CLASS_NOT_FOUND", "طبقه دارایی یافت نشد.", http_status=404)
+		raise ApiError("CLASS_NOT_FOUND", "CLASS_NOT_FOUND", http_status=404)
 	if not row.is_active:
-		raise ApiError("CLASS_INACTIVE", "این طبقه غیرفعال است.", http_status=400)
+		raise ApiError("CLASS_INACTIVE", "CLASS_INACTIVE", http_status=400)
 	return row
 
 
@@ -666,24 +656,18 @@ def _next_asset_code(db: Session, business_id: int, settings: FixedAssetSettings
 
 def _validate_method_fields(*, method: str, depreciable: bool, life: Optional[int], rate: Optional[Decimal]) -> None:
 	if method == METHOD_UNITS or method not in SUPPORTED_METHODS:
-		raise ApiError(
-			"INVALID_METHOD",
-			"روش استهلاک این فاز فقط خط مستقیم یا مانده نزولی است.",
+		raise ApiError("INVALID_METHOD", "INVALID_METHOD",
 			http_status=400,
 		)
 	if not depreciable:
 		return
 	if method == METHOD_STRAIGHT_LINE and (life is None or int(life) < 1):
-		raise ApiError(
-			"USEFUL_LIFE_REQUIRED",
-			"برای روش خط مستقیم، عمر مفید به ماه الزامی است.",
+		raise ApiError("USEFUL_LIFE_REQUIRED", "USEFUL_LIFE_REQUIRED",
 			http_status=400,
 		)
 	if method == METHOD_DECLINING:
 		if rate is None or rate <= 0 or rate >= 1:
-			raise ApiError(
-				"DECLINING_RATE_REQUIRED",
-				"نرخ مانده نزولی باید کسری بین ۰ و ۱ باشد (مثلاً ۰٫۲۵).",
+			raise ApiError("DECLINING_RATE_REQUIRED", "DECLINING_RATE_REQUIRED",
 				http_status=400,
 			)
 
@@ -697,42 +681,38 @@ def create_asset(
 	_ensure_plugin(db, business_id)
 	settings = _get_or_create_settings(db, business_id)
 	if not settings.enabled:
-		raise ApiError("FIXED_ASSETS_DISABLED", "ماژول اموال در تنظیمات این کسب‌وکار غیرفعال است.", http_status=400)
+		raise ApiError("FIXED_ASSETS_DISABLED", "FIXED_ASSETS_DISABLED", http_status=400)
 	cls = _get_class(db, business_id, int(payload.get("class_id") or 0))
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("NAME_REQUIRED", "نام دارایی الزامی است.", http_status=400)
+		raise ApiError("NAME_REQUIRED", "NAME_REQUIRED", http_status=400)
 	acquisition_date = _parse_date(payload.get("acquisition_date"), "acquisition_date")
 	commission_raw = payload.get("commission_date") or payload.get("acquisition_date")
 	commission_date = _parse_date(commission_raw, "commission_date")
 	if commission_date < acquisition_date:
-		raise ApiError(
-			"INVALID_COMMISSION_DATE",
-			"تاریخ بهره‌برداری نمی‌تواند قبل از تاریخ تحصیل باشد.",
+		raise ApiError("INVALID_COMMISSION_DATE", "INVALID_COMMISSION_DATE",
 			http_status=400,
 		)
 	kind = str(payload.get("acquisition_kind") or "purchase").strip()
 	if kind not in _ACQUISITION_KINDS:
-		raise ApiError("INVALID_ACQUISITION_KIND", "نوع تحصیل باید purchase یا opening باشد.", http_status=400)
+		raise ApiError("INVALID_ACQUISITION_KIND", "INVALID_ACQUISITION_KIND", http_status=400)
 	quant = _quant_for_settings(db, settings)
 	cost = q_amount(_decimal(payload.get("cost")), quant)
 	if cost <= 0:
-		raise ApiError("INVALID_COST", "بهای تمام‌شده باید بزرگ‌تر از صفر باشد.", http_status=400)
+		raise ApiError("INVALID_COST", "INVALID_COST", http_status=400)
 	salvage = q_amount(_decimal(payload.get("salvage")), quant)
 	vat = q_amount(_decimal(payload.get("vat_amount")), quant)
 	opening_accum = q_amount(_decimal(payload.get("opening_accum_depreciation")), quant)
 	if salvage < 0 or vat < 0 or opening_accum < 0:
-		raise ApiError("INVALID_AMOUNT", "مبالغ نمی‌توانند منفی باشند.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	if salvage > cost:
-		raise ApiError("INVALID_SALVAGE", "ارزش اسقاط نمی‌تواند از بها بیشتر باشد.", http_status=400)
+		raise ApiError("INVALID_SALVAGE", "INVALID_SALVAGE", http_status=400)
 	if kind != "opening" and opening_accum > 0:
-		raise ApiError(
-			"OPENING_ACCUM_NOT_ALLOWED",
-			"استهلاک انباشته افتتاحیه فقط برای تحصیل opening مجاز است.",
+		raise ApiError("OPENING_ACCUM_NOT_ALLOWED", "OPENING_ACCUM_NOT_ALLOWED",
 			http_status=400,
 		)
 	if opening_accum >= cost:
-		raise ApiError("INVALID_OPENING_ACCUM", "استهلاک انباشته افتتاحیه باید از بها کمتر باشد.", http_status=400)
+		raise ApiError("INVALID_OPENING_ACCUM", "INVALID_OPENING_ACCUM", http_status=400)
 	method = str(payload.get("method") or cls.default_method or METHOD_STRAIGHT_LINE).strip()
 	life = payload.get("useful_life_months")
 	if life in (None, "") and cls.default_useful_life_months is not None:
@@ -750,7 +730,7 @@ def create_asset(
 			.first()
 		)
 		if not person:
-			raise ApiError("PERSON_NOT_FOUND", "تحویل‌گیرنده یافت نشد.", http_status=404)
+			raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 	code = str(payload.get("code") or "").strip() or _next_asset_code(db, business_id, settings, cls)
 	row = FixedAsset(
 		business_id=business_id,
@@ -781,7 +761,7 @@ def create_asset(
 		db.commit()
 	except IntegrityError as exc:
 		db.rollback()
-		raise ApiError("ASSET_CODE_EXISTS", "کد دارایی تکراری است.", http_status=409) from exc
+		raise ApiError("ASSET_CODE_EXISTS", "ASSET_CODE_EXISTS", http_status=409) from exc
 	db.refresh(row)
 	return _asset_to_dict(row, cls)
 
@@ -802,7 +782,7 @@ def list_assets(
 	q = db.query(FixedAsset).filter(FixedAsset.business_id == business_id)
 	if status:
 		if status not in _ASSET_STATUSES:
-			raise ApiError("INVALID_STATUS", "وضعیت دارایی نامعتبر است.", http_status=400)
+			raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 		q = q.filter(FixedAsset.status == status)
 	if class_id:
 		q = q.filter(FixedAsset.class_id == int(class_id))
@@ -839,7 +819,7 @@ def get_asset(db: Session, business_id: int, asset_id: int) -> Dict[str, Any]:
 		.first()
 	)
 	if not row:
-		raise ApiError("ASSET_NOT_FOUND", "دارایی یافت نشد.", http_status=404)
+		raise ApiError("ASSET_NOT_FOUND", "ASSET_NOT_FOUND", http_status=404)
 	cls = db.query(FixedAssetClass).filter(FixedAssetClass.id == row.class_id).first()
 	return _asset_to_dict(row, cls, settings)
 
@@ -858,17 +838,15 @@ def update_asset(
 		.first()
 	)
 	if not row:
-		raise ApiError("ASSET_NOT_FOUND", "دارایی یافت نشد.", http_status=404)
+		raise ApiError("ASSET_NOT_FOUND", "ASSET_NOT_FOUND", http_status=404)
 	if row.status == "disposed":
-		raise ApiError("ASSET_DISPOSED", "دارایی خارج‌شده قابل ویرایش نیست.", http_status=409)
+		raise ApiError("ASSET_DISPOSED", "ASSET_DISPOSED", http_status=409)
 	cls = _get_class(db, business_id, row.class_id)
 	locked = row.status in ("capitalized", "idle")
 	if locked:
 		unknown = set(payload.keys()) - _EDITABLE_WHEN_CAPITALIZED
 		if unknown:
-			raise ApiError(
-				"ASSET_LOCKED",
-				"پس از سرمایه‌گذاری فقط نام، محل، تحویل‌گیرنده و وضعیت راکد قابل تغییر است.",
+			raise ApiError("ASSET_LOCKED", "ASSET_LOCKED",
 				http_status=409,
 			)
 	settings = _get_or_create_settings(db, business_id)
@@ -888,7 +866,7 @@ def update_asset(
 	if "status" in payload and locked:
 		new_status = str(payload["status"]).strip()
 		if new_status not in ("capitalized", "idle"):
-			raise ApiError("INVALID_STATUS", "پس از سرمایه، وضعیت فقط capitalized یا idle است.", http_status=400)
+			raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 		row.status = new_status
 		if new_status == "idle":
 			if payload.get("idle_from"):
@@ -904,14 +882,14 @@ def update_asset(
 		if "acquisition_kind" in payload:
 			kind = str(payload["acquisition_kind"]).strip()
 			if kind not in _ACQUISITION_KINDS:
-				raise ApiError("INVALID_ACQUISITION_KIND", "نوع تحصیل نامعتبر است.", http_status=400)
+				raise ApiError("INVALID_ACQUISITION_KIND", "INVALID_ACQUISITION_KIND", http_status=400)
 			row.acquisition_kind = kind
 		if "acquisition_date" in payload:
 			row.acquisition_date = _parse_date(payload["acquisition_date"], "acquisition_date")
 		if "commission_date" in payload:
 			row.commission_date = _parse_date(payload["commission_date"], "commission_date")
 		if row.commission_date < row.acquisition_date:
-			raise ApiError("INVALID_COMMISSION_DATE", "تاریخ بهره‌برداری قبل از تحصیل است.", http_status=400)
+			raise ApiError("INVALID_COMMISSION_DATE", "INVALID_COMMISSION_DATE", http_status=400)
 		if "cost" in payload:
 			row.cost = q_amount(_decimal(payload["cost"]), quant)
 		if "salvage" in payload:
@@ -942,9 +920,9 @@ def delete_asset(db: Session, business_id: int, asset_id: int) -> Dict[str, Any]
 		.first()
 	)
 	if not row:
-		raise ApiError("ASSET_NOT_FOUND", "دارایی یافت نشد.", http_status=404)
+		raise ApiError("ASSET_NOT_FOUND", "ASSET_NOT_FOUND", http_status=404)
 	if row.status != "draft" or row.acquisition_document_id or row.invoice_id:
-		raise ApiError("ASSET_NOT_DRAFT", "فقط دارایی پیش‌نویسِ سرمایه‌نشده قابل حذف است.", http_status=409)
+		raise ApiError("ASSET_NOT_DRAFT", "ASSET_NOT_DRAFT", http_status=409)
 	db.delete(row)
 	db.commit()
 	return {"deleted": True, "id": asset_id}
@@ -965,18 +943,16 @@ def capitalize_asset(
 		.first()
 	)
 	if not row:
-		raise ApiError("ASSET_NOT_FOUND", "دارایی یافت نشد.", http_status=404)
+		raise ApiError("ASSET_NOT_FOUND", "ASSET_NOT_FOUND", http_status=404)
 	if row.status != "draft":
-		raise ApiError("ASSET_NOT_DRAFT", "فقط دارایی پیش‌نویس قابل سرمایه‌گذاری است.", http_status=409)
+		raise ApiError("ASSET_NOT_DRAFT", "ASSET_NOT_DRAFT", http_status=409)
 	if row.invoice_id or row.invoice_item_line_id:
-		raise ApiError(
-			"ASSET_CAPITALIZED_VIA_INVOICE",
-			"این دارایی از فاکتور خرید سرمایه‌ای ثبت شده است؛ سند تحصیل جدا صادر نمی‌شود.",
+		raise ApiError("ASSET_CAPITALIZED_VIA_INVOICE", "ASSET_CAPITALIZED_VIA_INVOICE",
 			http_status=409,
 		)
 	cls = _get_class(db, business_id, row.class_id)
 	if settings.require_custodian and not row.custodian_person_id:
-		raise ApiError("CUSTODIAN_REQUIRED", "تحویل‌گیرنده برای سرمایه‌گذاری الزامی است.", http_status=400)
+		raise ApiError("CUSTODIAN_REQUIRED", "CUSTODIAN_REQUIRED", http_status=400)
 	rate = Decimal(str(row.declining_annual_rate)) if row.declining_annual_rate is not None else None
 	_validate_method_fields(
 		method=row.method,
@@ -1044,29 +1020,23 @@ def prepare_invoice_capital_lines(
 	if not has_capital and not existing_fa:
 		return False
 	if invoice_type == INVOICE_PURCHASE_RETURN_TYPE and has_capital:
-		raise ApiError(
-			"CAPITAL_PURCHASE_RETURN_FORBIDDEN",
-			"برگشت کالای سرمایه‌ای از فاکتور برگشت خرید مجاز نیست. دارایی را از ماژول اموال خارج کنید.",
+		raise ApiError("CAPITAL_PURCHASE_RETURN_FORBIDDEN", "CAPITAL_PURCHASE_RETURN_FORBIDDEN",
 			http_status=409,
 		)
 	if invoice_type != INVOICE_PURCHASE_TYPE:
 		if has_capital:
-			raise ApiError(
-				"CAPITAL_LINE_ONLY_ON_PURCHASE",
-				"سطر سرمایه‌ای فقط در فاکتور خرید مجاز است.",
+			raise ApiError("CAPITAL_LINE_ONLY_ON_PURCHASE", "CAPITAL_LINE_ONLY_ON_PURCHASE",
 				http_status=400,
 			)
 		if existing_fa:
-			raise ApiError(
-				"CAPITAL_INVOICE_TYPE_LOCKED",
-				"این فاکتور به کارت دارایی پیوند دارد و نوع آن قابل تغییر نیست.",
+			raise ApiError("CAPITAL_INVOICE_TYPE_LOCKED", "CAPITAL_INVOICE_TYPE_LOCKED",
 				http_status=409,
 			)
 		return False
 	_ensure_plugin(db, business_id)
 	settings = _get_or_create_settings(db, business_id)
 	if not settings.enabled:
-		raise ApiError("FIXED_ASSETS_DISABLED", "ماژول اموال در تنظیمات این کسب‌وکار غیرفعال است.", http_status=400)
+		raise ApiError("FIXED_ASSETS_DISABLED", "FIXED_ASSETS_DISABLED", http_status=400)
 	if not has_capital:
 		return True
 	for idx, ln in enumerate(lines, start=1):
@@ -1075,9 +1045,7 @@ def prepare_invoice_capital_lines(
 			continue
 		cls_id = capital_class_id(info)
 		if not cls_id:
-			raise ApiError(
-				"FIXED_ASSET_CLASS_REQUIRED",
-				f"سطر {idx}: طبقه دارایی برای سطر سرمایه‌ای الزامی است.",
+			raise ApiError("FIXED_ASSET_CLASS_REQUIRED", "FIXED_ASSET_CLASS_REQUIRED",
 				http_status=400,
 			)
 		cls = _get_class(db, business_id, cls_id)
@@ -1119,9 +1087,7 @@ def add_capital_cost_document_lines(
 		if amount <= 0:
 			continue
 		if not class_id:
-			raise ApiError(
-				"FIXED_ASSET_CLASS_REQUIRED",
-				"طبقه دارایی برای سطر سرمایه‌ای الزامی است.",
+			raise ApiError("FIXED_ASSET_CLASS_REQUIRED", "FIXED_ASSET_CLASS_REQUIRED",
 				http_status=400,
 			)
 		cls = _get_class(db, business_id, int(class_id))
@@ -1181,9 +1147,7 @@ def assert_invoice_capital_assets_rebuildable(db: Session, business_id: int, inv
 	assets = _invoice_linked_assets(db, business_id, invoice_id)
 	blocked = [a.code for a in assets if not _asset_is_invoice_reversible(db, a)]
 	if blocked:
-		raise ApiError(
-			"CAPITAL_INVOICE_LOCKED",
-			"فاکتور خرید سرمایه‌ای پس از استهلاک، تعمیر، تغییر برآورد یا خروج دارایی قابل ویرایش یا حذف نیست.",
+		raise ApiError("CAPITAL_INVOICE_LOCKED", "CAPITAL_INVOICE_LOCKED",
 			http_status=409,
 			details={"asset_codes": blocked},
 		)
@@ -1191,9 +1155,7 @@ def assert_invoice_capital_assets_rebuildable(db: Session, business_id: int, inv
 
 def _delete_reversible_invoice_asset(db: Session, asset: FixedAsset) -> None:
 	if not _asset_is_invoice_reversible(db, asset):
-		raise ApiError(
-			"CAPITAL_INVOICE_LOCKED",
-			"این دارایی از فاکتور خرید دیگر قابل برگشت نیست.",
+		raise ApiError("CAPITAL_INVOICE_LOCKED", "CAPITAL_INVOICE_LOCKED",
 			http_status=409,
 		)
 	db.delete(asset)
@@ -1255,7 +1217,7 @@ def sync_capital_assets_from_purchase_invoice(
 		)
 		cls_id = capital_class_id(info)
 		if not cls_id:
-			raise ApiError("FIXED_ASSET_CLASS_REQUIRED", "طبقه دارایی برای سطر سرمایه‌ای الزامی است.", http_status=400)
+			raise ApiError("FIXED_ASSET_CLASS_REQUIRED", "FIXED_ASSET_CLASS_REQUIRED", http_status=400)
 		product = db.query(Product).filter(Product.id == int(row.product_id)).first()
 		fallback_name = (row.description or "").strip() or (product.name if product else None) or f"دارایی سطر {row.id}"
 		salvage = capital_optional_decimal(info, "fixed_asset_salvage", "salvage") or Decimal("0")
@@ -1323,7 +1285,7 @@ def sync_capital_assets_from_purchase_invoice(
 		method = str(cls.default_method or METHOD_STRAIGHT_LINE)
 		_validate_method_fields(method=method, depreciable=bool(cls.depreciable), life=life, rate=rate)
 		if spec["salvage"] > spec["cost"]:
-			raise ApiError("INVALID_SALVAGE", "ارزش اسقاط نمی‌تواند از بها بیشتر باشد.", http_status=400)
+			raise ApiError("INVALID_SALVAGE", "INVALID_SALVAGE", http_status=400)
 		row = FixedAsset(
 			business_id=business_id,
 			class_id=cls.id,
@@ -1391,7 +1353,7 @@ def get_depreciation_run(db: Session, business_id: int, run_id: int) -> Dict[str
 		.first()
 	)
 	if not row:
-		raise ApiError("RUN_NOT_FOUND", "اجرای استهلاک یافت نشد.", http_status=404)
+		raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 	return _run_to_dict(row, include_lines=True)
 
 
@@ -1411,16 +1373,14 @@ def create_depreciation_run(
 		year = int(payload.get("period_year") or 0)
 		month = int(payload.get("period_month") or 0)
 		if year < 1900 or year > 2100 or month < 1 or month > 12:
-			raise ApiError(
-				"INVALID_PERIOD",
-				"سال و ماه دوره استهلاک باید میلادی معتبر باشد (یا period_start را بفرستید).",
+			raise ApiError("INVALID_PERIOD", "INVALID_PERIOD",
 				http_status=400,
 			)
 		period_start = date(year, month, 1)
 	period_end = month_end(period_start)
 	convention = str(payload.get("convention") or settings.accounting_convention or CONVENTION_FROM_READY)
 	if convention not in SUPPORTED_CONVENTIONS:
-		raise ApiError("INVALID_CONVENTION", "قرارداد استهلاک نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_CONVENTION", "INVALID_CONVENTION", http_status=400)
 	quant = _quant_for_settings(db, settings)
 
 	assets = (
@@ -1454,9 +1414,7 @@ def create_depreciation_run(
 		db.flush()
 	except IntegrityError as exc:
 		db.rollback()
-		raise ApiError(
-			"PERIOD_ALREADY_OPEN",
-			"برای این ماه یک اجرای پیش‌نویس یا ثبت‌شده وجود دارد.",
+		raise ApiError("PERIOD_ALREADY_OPEN", "PERIOD_ALREADY_OPEN",
 			http_status=409,
 		) from exc
 
@@ -1549,7 +1507,7 @@ def post_depreciation_run(
 		.first()
 	)
 	if not run:
-		raise ApiError("RUN_NOT_FOUND", "اجرای استهلاک یافت نشد.", http_status=404)
+		raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 	document = post_depreciation_run_document(
 		db,
 		business_id=business_id,
@@ -1560,7 +1518,7 @@ def post_depreciation_run(
 	for ln in run.lines or []:
 		asset = db.query(FixedAsset).filter(FixedAsset.id == ln.asset_id).first()
 		if not asset:
-			raise ApiError("ASSET_NOT_FOUND", f"دارایی #{ln.asset_id} یافت نشد.", http_status=404)
+			raise ApiError("ASSET_NOT_FOUND", "ASSET_NOT_FOUND", http_status=404)
 		asset.accum_depreciation = Decimal(str(asset.accum_depreciation or 0)) + Decimal(str(ln.amount))
 	run.document_id = document.id
 	run.status = "posted"
@@ -1581,11 +1539,9 @@ def delete_depreciation_run(db: Session, business_id: int, run_id: int) -> Dict[
 		.first()
 	)
 	if not run:
-		raise ApiError("RUN_NOT_FOUND", "اجرای استهلاک یافت نشد.", http_status=404)
+		raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 	if run.status != "draft" or run.document_id:
-		raise ApiError(
-			"RUN_NOT_DRAFT",
-			"فقط اجرای پیش‌نویس قابل حذف است. سند ثبت‌شده در فاز ۱ برگشت ندارد.",
+		raise ApiError("RUN_NOT_DRAFT", "RUN_NOT_DRAFT",
 			http_status=409,
 		)
 	db.delete(run)
@@ -1600,15 +1556,13 @@ def _get_live_asset(db: Session, business_id: int, asset_id: int) -> FixedAsset:
 		.first()
 	)
 	if not row:
-		raise ApiError("ASSET_NOT_FOUND", "دارایی یافت نشد.", http_status=404)
+		raise ApiError("ASSET_NOT_FOUND", "ASSET_NOT_FOUND", http_status=404)
 	return row
 
 
 def _assert_capitalized_or_idle(row: FixedAsset) -> None:
 	if row.status not in ("capitalized", "idle"):
-		raise ApiError(
-			"ASSET_NOT_CAPITALIZED",
-			"این عملیات فقط برای دارایی سرمایه‌شده یا راکد مجاز است.",
+		raise ApiError("ASSET_NOT_CAPITALIZED", "ASSET_NOT_CAPITALIZED",
 			http_status=409,
 		)
 
@@ -1623,9 +1577,7 @@ def _assert_no_draft_run(db: Session, business_id: int) -> None:
 		.first()
 	)
 	if open_draft:
-		raise ApiError(
-			"DRAFT_RUN_OPEN",
-			"پیش‌نویس استهلاک باز است؛ ابتدا آن را حذف یا ثبت کنید.",
+		raise ApiError("DRAFT_RUN_OPEN", "DRAFT_RUN_OPEN",
 			http_status=409,
 		)
 
@@ -1661,9 +1613,7 @@ def _catch_up_depreciation(
 		return Decimal("0")
 	last_end = _last_posted_period_end(db, asset.business_id, asset.id)
 	if last_end is not None and last_end > through:
-		raise ApiError(
-			"DISPOSAL_BEFORE_DEPRECIATION",
-			"تاریخ خروج قبل از آخرین استهلاک ثبت‌شده است.",
+		raise ApiError("DISPOSAL_BEFORE_DEPRECIATION", "DISPOSAL_BEFORE_DEPRECIATION",
 			http_status=400,
 		)
 	convention = str(settings.accounting_convention or CONVENTION_FROM_READY)
@@ -1708,7 +1658,7 @@ def set_asset_idle(
 	_assert_capitalized_or_idle(row)
 	idle_from = _parse_date(payload.get("idle_from") or date.today(), "idle_from")
 	if idle_from < row.commission_date:
-		raise ApiError("INVALID_IDLE_FROM", "شروع رکود نمی‌تواند قبل از بهره‌برداری باشد.", http_status=400)
+		raise ApiError("INVALID_IDLE_FROM", "INVALID_IDLE_FROM", http_status=400)
 	row.status = "idle"
 	row.idle_from = idle_from
 	db.commit()
@@ -1749,10 +1699,10 @@ def dispose_asset(
 	cls = _get_class(db, business_id, row.class_id)
 	kind = str(payload.get("kind") or KIND_SALE).strip()
 	if kind not in SUPPORTED_DISPOSAL_KINDS:
-		raise ApiError("INVALID_DISPOSAL_KIND", "نوع خروج باید sale یا scrap باشد.", http_status=400)
+		raise ApiError("INVALID_DISPOSAL_KIND", "INVALID_DISPOSAL_KIND", http_status=400)
 	disposal_date = _parse_date(payload.get("disposal_date") or date.today(), "disposal_date")
 	if disposal_date < row.acquisition_date:
-		raise ApiError("INVALID_DISPOSAL_DATE", "تاریخ خروج نمی‌تواند قبل از تحصیل باشد.", http_status=400)
+		raise ApiError("INVALID_DISPOSAL_DATE", "INVALID_DISPOSAL_DATE", http_status=400)
 	quant = _quant_for_settings(db, settings)
 	proceeds = q_amount(_decimal(payload.get("proceeds")), quant)
 	vat_output = q_amount(_decimal(payload.get("vat_output") or payload.get("vat_amount")), quant)
@@ -1812,10 +1762,10 @@ def post_subsequent_expenditure(
 	cls = _get_class(db, business_id, row.class_id)
 	kind = str(payload.get("kind") or EXP_ROUTINE).strip()
 	if kind not in SUPPORTED_EXPENDITURE_KINDS:
-		raise ApiError("INVALID_EXPENDITURE_KIND", "نوع مخارج باید routine یا major باشد.", http_status=400)
+		raise ApiError("INVALID_EXPENDITURE_KIND", "INVALID_EXPENDITURE_KIND", http_status=400)
 	exp_date = _parse_date(payload.get("expenditure_date") or date.today(), "expenditure_date")
 	if exp_date < row.acquisition_date:
-		raise ApiError("INVALID_DATE", "تاریخ مخارج نمی‌تواند قبل از تحصیل باشد.", http_status=400)
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400)
 	quant = _quant_for_settings(db, settings)
 	amount = q_amount(_decimal(payload.get("amount")), quant)
 	vat = q_amount(_decimal(payload.get("vat_amount")), quant)
@@ -1841,9 +1791,7 @@ def post_subsequent_expenditure(
 		if cls.depreciable and row.method == METHOD_STRAIGHT_LINE:
 			life_raw = payload.get("remaining_useful_life_months")
 			if life_raw in (None, ""):
-				raise ApiError(
-					"REMAINING_LIFE_REQUIRED",
-					"پس از تعمیر اساسی خط مستقیم، عمر باقیمانده به ماه الزامی است تا ماهانه از تاریخ مؤثر محاسبه شود.",
+				raise ApiError("REMAINING_LIFE_REQUIRED", "REMAINING_LIFE_REQUIRED",
 					http_status=400,
 				)
 			remaining_months = int(life_raw)
@@ -1892,10 +1840,10 @@ def change_asset_estimate(
 	_assert_capitalized_or_idle(row)
 	cls = _get_class(db, business_id, row.class_id)
 	if not cls.depreciable:
-		raise ApiError("CLASS_NOT_DEPRECIABLE", "تغییر برآورد برای طبقه غیراستهلاک‌پذیر معنی ندارد.", http_status=400)
+		raise ApiError("CLASS_NOT_DEPRECIABLE", "CLASS_NOT_DEPRECIABLE", http_status=400)
 	effective = _parse_date(payload.get("effective_date") or date.today(), "effective_date")
 	if effective < row.commission_date:
-		raise ApiError("INVALID_DATE", "تاریخ مؤثر نمی‌تواند قبل از بهره‌برداری باشد.", http_status=400)
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400)
 	new_method = str(payload.get("method") or row.method).strip()
 	new_salvage = Decimal(str(row.salvage or 0))
 	if "salvage" in payload and payload["salvage"] not in (None, ""):
@@ -1903,7 +1851,7 @@ def change_asset_estimate(
 		quant = _quant_for_settings(db, settings)
 		new_salvage = q_amount(_decimal(payload["salvage"]), quant)
 		if new_salvage > Decimal(str(row.cost)):
-			raise ApiError("INVALID_SALVAGE", "ارزش اسقاط نمی‌تواند از بها بیشتر باشد.", http_status=400)
+			raise ApiError("INVALID_SALVAGE", "INVALID_SALVAGE", http_status=400)
 	life_raw = payload.get("remaining_useful_life_months")
 	rate_raw = payload.get("declining_annual_rate")
 	new_life = int(life_raw) if life_raw not in (None, "") else None
@@ -1928,9 +1876,7 @@ def change_asset_estimate(
 	override = None
 	if new_method == METHOD_STRAIGHT_LINE:
 		if new_life is None or new_life < 1:
-			raise ApiError(
-				"REMAINING_LIFE_REQUIRED",
-				"برای تغییر برآورد خط مستقیم، عمر باقیمانده به ماه از تاریخ مؤثر الزامی است.",
+			raise ApiError("REMAINING_LIFE_REQUIRED", "REMAINING_LIFE_REQUIRED",
 				http_status=400,
 			)
 		try:

@@ -184,7 +184,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                     TextFormField(
                       initialValue: widget.formData.name,
                       decoration: InputDecoration(labelText: t.title),
-                      validator: ProductFormValidator.validateName,
+                      validator: (value) => ProductFormValidator.validateName(value, t),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(name: value)),
                     ),
                     SizedBox(height: spacing),
@@ -247,7 +247,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
           TextFormField(
             initialValue: widget.formData.name,
             decoration: InputDecoration(labelText: t.title),
-            validator: ProductFormValidator.validateName,
+            validator: (value) => ProductFormValidator.validateName(value, t),
             onChanged: (value) => _updateFormData(widget.formData.copyWith(name: value)),
           ),
           SizedBox(height: spacing),
@@ -293,9 +293,9 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
           SizedBox(height: spacing),
           _buildUnitsSection(context),
         ],
-        if (widget.formData.itemType == 'کالا' && widget.controller != null) ...[
+        if (widget.formData.itemType == AppLocalizations.of(context).product && widget.controller != null) ...[
           SizedBox(height: spacing * 2),
-          Text('مشخصات فیزیکی', style: Theme.of(context).textTheme.titleSmall),
+          Text(AppLocalizations.of(context).prodPgPhysicalSpecifications, style: Theme.of(context).textTheme.titleSmall),
           SizedBox(height: spacing),
           _buildMeasurements(widget.controller!, spacing),
         ],
@@ -317,7 +317,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
             runSpacing: spacing,
             children: widget.attributes.map((attr) {
               final id = (attr['id'] as num).toInt();
-              final title = (attr['title'] ?? 'ویژگی ${attr['id']}').toString();
+              final title = (attr['title'] ?? AppLocalizations.of(context).prodBasAttributeP0('${attr['id']}')).toString();
               final selected = widget.formData.selectedAttributeIds.contains(id);
               return FilterChip(
                 label: Text(title),
@@ -358,7 +358,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
 
   Widget _buildMeasurements(ProductFormController controller, double spacing) {
     if (controller.measurementUnit(ProductMeasurement.length) == null) {
-      return const Text('واحدهای کالا دریافت نشد. برای ورود اندازه‌ها فرم را دوباره باز کنید.');
+      return Text(AppLocalizations.of(context).prodBasProductUnitsWereNotLoadedReopen);
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -388,9 +388,9 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
       key: ValueKey(field.apiKey),
       initialValue: controller.measurementInput(field),
       decoration: InputDecoration(
-        labelText: '${field.label} (${unit.label})',
+        labelText: '${field.localizedLabel(AppLocalizations.of(context))} (${unit.localizedLabel(AppLocalizations.of(context))})',
         helperText: controller.isMeasurementApproximate(field)
-            ? 'نمایش تقریبی'
+            ? AppLocalizations.of(context).prodBasApproximateDisplay
             : null,
       ),
       textDirection: TextDirection.ltr,
@@ -421,8 +421,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 _updateFormData(widget.formData.copyWith(autoGenerateCode: false));
               }
             },
-            title: const Text('تولید خودکار کد'),
-            subtitle: const Text('کد کالا توسط سیستم به‌صورت یکتا تولید می‌شود'),
+            title: Text(AppLocalizations.of(context).whFrmGenerateCodeAutomatically),
+            subtitle: Text(AppLocalizations.of(context).prodBasTheProductCodeIsGeneratedUniquely),
           ),
           SizedBox(height: spacing),
         ],
@@ -430,13 +430,13 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
           controller: _codeController,
           enabled: !widget.formData.autoGenerateCode,
           decoration: InputDecoration(
-            labelText: '${t.code} (اختیاری)',
-            hintText: widget.formData.autoGenerateCode ? 'کد پس از ثبت به‌صورت خودکار تولید می‌شود' : null,
+            labelText: AppLocalizations.of(context).prodBasP0Optional('${t.code}'),
+            hintText: widget.formData.autoGenerateCode ? AppLocalizations.of(context).prodBasTheCodeIsGeneratedAutomaticallyAfter : null,
             filled: widget.formData.autoGenerateCode,
           ),
           validator: (value) {
             if (widget.formData.autoGenerateCode) return null;
-            return ProductFormValidator.validateCode(value);
+            return ProductFormValidator.validateCode(value, t);
           },
           onChanged: (value) {
             if (widget.formData.autoGenerateCode) return;
@@ -487,7 +487,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 initialValue: widget.formData.unitConversionFactor.toString(),
                 decoration: InputDecoration(
                   labelText: t.unitConversionFactor,
-                  helperText: '۱ واحد اصلی = ضریب × واحد فرعی؛ مثال: ۱ کارتن = ۲۰ عدد، ضریب ۲۰',
+                  helperText: AppLocalizations.of(context).prodBas1MainUnitFactorXSubunit,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -499,7 +499,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                   if (hasSecondary && (value == null || value.trim().isEmpty)) {
                     return t.required;
                   }
-                  return ProductFormValidator.validateConversionFactor(value);
+                  return ProductFormValidator.validateConversionFactor(value, t);
                 },
                 onChanged: (value) => _updateFormData(widget.formData.copyWith(unitConversionFactor: num.tryParse(value))),
               ),
@@ -538,7 +538,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                   initialValue: widget.formData.unitConversionFactor.toString(),
                   decoration: InputDecoration(
                     labelText: t.unitConversionFactor,
-                    helperText: '۱ واحد اصلی = ضریب × واحد فرعی؛ مثال: ۱ کارتن = ۲۰ عدد، ضریب ۲۰',
+                    helperText: AppLocalizations.of(context).prodBas1MainUnitFactorXSubunit,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
@@ -550,7 +550,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                     if (hasSecondary && (value == null || value.trim().isEmpty)) {
                       return t.required;
                     }
-                    return ProductFormValidator.validateConversionFactor(value);
+                    return ProductFormValidator.validateConversionFactor(value, t);
                   },
                   onChanged: (value) => _updateFormData(widget.formData.copyWith(unitConversionFactor: num.tryParse(value))),
                 ),
@@ -581,11 +581,11 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
             Expanded(
               child: _buildItemTypeCard(
                 context: context,
-                title: 'کالا',
+                title: t.product,
                 subtitle: t.productPhysicalDesc,
                 icon: Icons.inventory_2_outlined,
-                value: 'کالا',
-                isSelected: widget.formData.itemType == 'کالا',
+                value: AppLocalizations.of(context).product,
+                isSelected: widget.formData.itemType == AppLocalizations.of(context).product,
               ),
             ),
             SizedBox(width: spacing),
@@ -595,8 +595,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 title: t.services,
                 subtitle: t.serviceDesc,
                 icon: Icons.handyman_outlined,
-                value: 'خدمت',
-                isSelected: widget.formData.itemType == 'خدمت',
+                value: AppLocalizations.of(context).serviceType,
+                isSelected: widget.formData.itemType == AppLocalizations.of(context).serviceType,
               ),
             ),
           ],
@@ -618,8 +618,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
         // اگر نوع کالا به "خدمت" تغییر کرد، کنترل موجودی را غیرفعال کن
         final newData = widget.formData.copyWith(
           itemType: value,
-          trackInventory: value == 'خدمت' ? false : widget.formData.trackInventory,
-          defaultWarehouseId: value == 'خدمت' ? null : widget.formData.defaultWarehouseId,
+          trackInventory: value == AppLocalizations.of(context).serviceType ? false : widget.formData.trackInventory,
+          defaultWarehouseId: value == AppLocalizations.of(context).serviceType ? null : widget.formData.defaultWarehouseId,
         );
         _updateFormData(newData);
       },

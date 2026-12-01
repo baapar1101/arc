@@ -79,7 +79,7 @@ class AIUsageMeterMixin:
         """
         # Validation
         if input_tokens < 0 or output_tokens < 0:
-            raise ApiError("INVALID_TOKEN_COUNT", "تعداد توکن نمی‌تواند منفی باشد", http_status=400)
+            raise ApiError("INVALID_TOKEN_COUNT", "INVALID_TOKEN_COUNT", http_status=400)
         
         # دسترسی‌های سیستمی (اپراتور/سوپرادمین) بدون نیاز به اشتراک
         if self.ctx.can_access_support_operator() or self.ctx.is_superadmin():
@@ -95,9 +95,7 @@ class AIUsageMeterMixin:
             plan_repo = AIPlanRepository(self.db)
             available_plans = plan_repo.get_active_plans()
             
-            raise ApiError(
-                "NO_ACTIVE_SUBSCRIPTION",
-                "اشتراک فعالی وجود ندارد. لطفاً یک پلن را انتخاب کنید.",
+            raise ApiError("NO_ACTIVE_SUBSCRIPTION", "NO_ACTIVE_SUBSCRIPTION",
                 http_status=400,
                 details={
                     "available_plans": [
@@ -109,9 +107,7 @@ class AIUsageMeterMixin:
             )
         
         if not self.subscription.is_active:
-            raise ApiError(
-                "SUBSCRIPTION_INACTIVE",
-                "اشتراک شما منقضی شده است. لطفاً اشتراک خود را تمدید کنید.",
+            raise ApiError("SUBSCRIPTION_INACTIVE", "SUBSCRIPTION_INACTIVE",
                 http_status=400,
                 details={
                     "expired_at": self.subscription.expires_at.isoformat() if self.subscription.expires_at else None,
@@ -121,15 +117,13 @@ class AIUsageMeterMixin:
 
         self._lock_subscription_for_update()
         if not self.subscription.is_active:
-            raise ApiError(
-                "SUBSCRIPTION_INACTIVE",
-                "اشتراک شما منقضی شده است. لطفاً اشتراک خود را تمدید کنید.",
+            raise ApiError("SUBSCRIPTION_INACTIVE", "SUBSCRIPTION_INACTIVE",
                 http_status=400,
             )
         
         plan = self.subscription.plan
         if not plan:
-            raise ApiError("PLAN_NOT_FOUND", "پلن اشتراک یافت نشد", http_status=404)
+            raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
         
         from app.services.ai.ai_quota_helpers import (
             compute_tokens_remaining,
@@ -162,9 +156,7 @@ class AIUsageMeterMixin:
             ):
                 remaining = compute_tokens_remaining(tokens_used, self.subscription.tokens_limit) or 0
                 cap = effective_tokens_limit(self.subscription.tokens_limit) or 0
-                raise ApiError(
-                    "QUOTA_EXCEEDED",
-                    f"سهمیه رایگان تمام شده است. باقیمانده: {remaining:,} توکن",
+                raise ApiError("QUOTA_EXCEEDED", "QUOTA_EXCEEDED",
                     http_status=400,
                     details={
                         "tokens_used": tokens_used,
@@ -196,9 +188,7 @@ class AIUsageMeterMixin:
                 self.db.commit()
                 return {"payment_method": "subscription", "cost": 0, "wallet_transaction_id": None, "document_id": None}
             else:
-                raise ApiError(
-                    "QUOTA_EXCEEDED",
-                    f"سهمیه اشتراک تمام شده است. باقیمانده: {remaining:,} توکن",
+                raise ApiError("QUOTA_EXCEEDED", "QUOTA_EXCEEDED",
                     http_status=400,
                     details={
                         "tokens_used": tokens_used,
@@ -213,9 +203,7 @@ class AIUsageMeterMixin:
         elif plan.plan_type == "pay_as_go":
             # بررسی الزامی بودن business_id چون کیف پول‌ها business-specific هستند
             if not self.business_id:
-                raise ApiError(
-                    "BUSINESS_REQUIRED",
-                    "برای استفاده از پلن پرداخت به ازای مصرف، انتخاب کسب‌وکار الزامی است",
+                raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED",
                     http_status=400
                 )
             
@@ -225,9 +213,7 @@ class AIUsageMeterMixin:
         
         elif plan.plan_type == "hybrid":
             if not self.business_id:
-                raise ApiError(
-                    "BUSINESS_REQUIRED",
-                    "برای استفاده از پلن ترکیبی، انتخاب کسب‌وکار الزامی است",
+                raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED",
                     http_status=400
                 )
             
@@ -255,7 +241,7 @@ class AIUsageMeterMixin:
                 self.db.commit()
                 return result
         
-        raise ApiError("INVALID_PLAN_TYPE", "نوع پلن نامعتبر است", http_status=400)
+        raise ApiError("INVALID_PLAN_TYPE", "INVALID_PLAN_TYPE", http_status=400)
 
     def _calculate_cost(
         self,

@@ -290,7 +290,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'پیش‌نویس ذخیره‌نشده بازیابی شد',
+          message: AppLocalizations.of(context).openingBalUnsavedDraftRestored,
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         );
       }
@@ -333,7 +333,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در دریافت تراز افتتاحیه: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).openingBalCouldNotLoadTheOpeningBalance('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -408,7 +408,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             _bankCashPettyLines.add({
               'type': type,
               'refId': refId,
-              'name': name ?? 'نامشخص',
+              'name': name ?? AppLocalizations.of(context).openingBalUnknown,
               'debit': debit,
               'credit': credit,
             });
@@ -422,7 +422,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         if (debit > 0 || credit > 0) {
           _personLines.add({
             'personId': lineMap['person_id'],
-            'personName': lineMap['person_name'] ?? 'نامشخص',
+            'personName': lineMap['person_name'] ?? AppLocalizations.of(context).openingBalUnknown,
             'debit': debit,
             'credit': credit,
           });
@@ -436,7 +436,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         final description = lineMap['description'] as String? ?? '';
 
         // سطر تجمیعی بهای موجودی — فقط در تب کالا نمایش داده می‌شود؛ در «سایر حساب» تکرار نشود
-        if (description == 'موجودی ابتدای دوره') {
+        if (description == AppLocalizations.of(context).openingBalOpeningInventory) {
           if (_inventoryAccountId == null && accountId != null) {
             _inventoryAccountId = accountId;
           }
@@ -444,7 +444,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         }
 
         // خطوط auto-balance را نادیده بگیر (دارای description خاص هستند)
-        if (description.contains('بستن اختلاف تراز افتتاحیه')) {
+        if (description.contains(AppLocalizations.of(context).openingBalCloseTheOpeningBalanceDifference)) {
           // این خط auto-balance است، فقط account_id را برای equity ذخیره کن
           if (_equityAccountId == null && accountId != null) {
             _equityAccountId = accountId;
@@ -525,13 +525,13 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
           for (final it in items) {
             final acc = Account.fromJson(Map<String, dynamic>.from(it as Map));
             if (acc.code == code) {
-              debugPrint('حساب با کد $code پیدا شد: ${acc.name} (ID: ${acc.id})');
+              debugPrint(AppLocalizations.of(context).openingBalAccountWithCodeP0FoundP1('${code}', '${acc.name}', '${acc.id}'));
               return acc;
             }
           }
-          debugPrint('حساب با کد $code پیدا نشد');
+          debugPrint(AppLocalizations.of(context).openingBalAccountWithCodeP0WasNot('${code}'));
         } catch (e) {
-          debugPrint('خطا در جستجوی حساب با کد $code: $e');
+          debugPrint(AppLocalizations.of(context).openingBalCouldNotSearchForAccountCode('${code}', '${e}'));
         }
         return null;
       }
@@ -566,14 +566,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       if (!mounted) return;
       
       // Debug: لاگ کردن حساب‌های پیدا شده
-      debugPrint('حساب‌های پیش‌فرض پیدا شده:');
-      debugPrint('  موجودی: ${inv?.code} - ${inv?.name}');
-      debugPrint('  بانک: ${bank?.code} - ${bank?.name}');
-      debugPrint('  صندوق: ${cash?.code} - ${cash?.name}');
-      debugPrint('  تنخواه: ${petty?.code} - ${petty?.name}');
-      debugPrint('  دریافتنی: ${ar?.code} - ${ar?.name}');
-      debugPrint('  پرداختنی: ${ap?.code} - ${ap?.name}');
-      debugPrint('  حقوق صاحبان سهام: ${equity?.code} - ${equity?.name}');
+      debugPrint(AppLocalizations.of(context).openingBalDefaultAccountsFound);
+      debugPrint(AppLocalizations.of(context).openingBalInventoryP0P1('${inv?.code}', '${inv?.name}'));
+      debugPrint(AppLocalizations.of(context).openingBalBankP0P1('${bank?.code}', '${bank?.name}'));
+      debugPrint(AppLocalizations.of(context).openingBalCashRegisterP0P1('${cash?.code}', '${cash?.name}'));
+      debugPrint(AppLocalizations.of(context).openingBalPettyCashP0P1('${petty?.code}', '${petty?.name}'));
+      debugPrint(AppLocalizations.of(context).openingBalReceivableP0P1('${ar?.code}', '${ar?.name}'));
+      debugPrint(AppLocalizations.of(context).openingBalPayableP0P1('${ap?.code}', '${ap?.name}'));
+      debugPrint(AppLocalizations.of(context).openingBalEquityP0P1('${equity?.code}', '${equity?.name}'));
       
       setState(() {
         _inventoryAccount = inv;
@@ -605,7 +605,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
     } catch (e) {
       // در صورت خطا، لاگ کن اما ادامه بده
       if (mounted) {
-        debugPrint('خطا در بارگذاری حساب‌های پیش‌فرض: $e');
+        debugPrint(AppLocalizations.of(context).openingBalCouldNotLoadDefaultAccountsP0('${e}'));
       }
     }
   }
@@ -696,7 +696,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       });
     } catch (e) {
       if (mounted) {
-        debugPrint('خطا در بارگذاری حساب‌های ذخیره شده: $e');
+        debugPrint(AppLocalizations.of(context).openingBalCouldNotLoadSavedAccountsP0('${e}'));
       }
     }
   }
@@ -742,7 +742,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         actions: isCompactAppBar
             ? [
                 PopupMenuButton<String>(
-                  tooltip: 'اقدامات',
+                  tooltip: AppLocalizations.of(context).openingBalActions,
                   icon: const Icon(Icons.more_vert),
                   onSelected: (value) {
                     if (serverBusy) return;
@@ -755,11 +755,11 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                           PopupMenuItem<String>(
                             value: 'unpost',
                             enabled: canUnpost,
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Icon(Icons.undo, size: 18),
                                 SizedBox(width: 8),
-                                Text('لغو نهایی‌سازی'),
+                                Text(AppLocalizations.of(context).openingBalUndoFinalize),
                               ],
                             ),
                           ),
@@ -779,11 +779,11 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                           PopupMenuItem<String>(
                             value: 'finalize',
                             enabled: canFinalize,
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Icon(Icons.how_to_reg, size: 18),
                                 SizedBox(width: 8),
-                                Text('نهایی‌سازی'),
+                                Text(AppLocalizations.of(context).openingBalFinalize),
                               ],
                             ),
                           ),
@@ -796,7 +796,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     OutlinedButton.icon(
                       onPressed: canUnpost ? _confirmUnpost : null,
                       icon: _toolbarUnpostIcon(),
-                      label: const Text('لغو نهایی‌سازی'),
+                      label: Text(AppLocalizations.of(context).openingBalUndoFinalize),
                     ),
                     const SizedBox(width: 12),
                   ]
@@ -813,7 +813,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     FilledButton.icon(
                       onPressed: canFinalize ? _post : null,
                       icon: _toolbarFinalizeIcon(),
-                      label: const Text('نهایی‌سازی'),
+                      label: Text(AppLocalizations.of(context).openingBalFinalize),
                     ),
                     const SizedBox(width: 12),
                   ],
@@ -843,7 +843,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Chip(
-                      label: const Text('نهایی شده'),
+                      label: Text(AppLocalizations.of(context).openingBalFinalized),
                       avatar: const Icon(Icons.check_circle, size: 18),
                       backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                       labelStyle: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer),
@@ -858,24 +858,24 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('سال مالی: ${_document?['fiscal_year_title'] ?? '-'}'),
+                        Text(AppLocalizations.of(context).openingBalFiscalYearP0('${_document?['fiscal_year_title'] ?? '-'}')),
                         const SizedBox(height: 8),
-                        Text('تاریخ سند: ${_document?['document_date'] ?? '-'}'),
+                        Text(AppLocalizations.of(context).openingBalDocumentDateP0('${_document?['document_date'] ?? '-'}')),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
                             Chip(
-                              label: Text('جمع بدهکار: ${formatNumberForInput(totals['debit'], decimalPlaces: 0)}'),
+                              label: Text(AppLocalizations.of(context).openingBalTotalDebitP0('${formatNumberForInput(totals['debit'], decimalPlaces: 0)}')),
                               avatar: const Icon(Icons.call_received_outlined, size: 18),
                             ),
                             Chip(
-                              label: Text('جمع بستانکار: ${formatNumberForInput(totals['credit'], decimalPlaces: 0)}'),
+                              label: Text(AppLocalizations.of(context).openingBalTotalCreditP0('${formatNumberForInput(totals['credit'], decimalPlaces: 0)}')),
                               avatar: const Icon(Icons.call_made_outlined, size: 18),
                             ),
                             Chip(
-                              label: Text('اختلاف: ${formatNumberForInput(totals['diff'], decimalPlaces: 0)}'),
+                              label: Text(AppLocalizations.of(context).openingBalDifferenceP0('${formatNumberForInput(totals['diff'], decimalPlaces: 0)}')),
                               avatar: const Icon(Icons.balance_outlined, size: 18),
                               backgroundColor: ((totals['diff'] ?? 0).abs() > 0.01)
                                   ? Theme.of(context).colorScheme.errorContainer
@@ -889,7 +889,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                           dense: true,
                           value: _autoBalance,
                           onChanged: isPosted ? null : (v) => setState(() => _autoBalance = v),
-                          title: const Text('بستن خودکار اختلاف به حقوق صاحبان سهام'),
+                          title: Text(AppLocalizations.of(context).openingBalAutomaticallyCloseTheDifferenceToEquity),
                         ),
                         const SizedBox(height: 8),
                         _buildQuickSelectors(isPosted: isPosted),
@@ -915,13 +915,13 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       length: 4,
       child: Column(
         children: [
-          const TabBar(
+          TabBar(
             isScrollable: true,
             tabs: [
-              Tab(text: 'بانک/صندوق/تنخواه'),
-              Tab(text: 'اشخاص'),
-              Tab(text: 'کالا'),
-              Tab(text: 'سایر حساب‌ها'),
+              Tab(text: AppLocalizations.of(context).openingBalBankCashPettyCash),
+              Tab(text: AppLocalizations.of(context).openingBalPeople),
+              Tab(text: AppLocalizations.of(context).openingBalProduct),
+              Tab(text: AppLocalizations.of(context).openingBalOtherAccounts),
             ],
           ),
           const SizedBox(height: 12),
@@ -965,14 +965,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   _bankCashPettyLines.add({
                     'type': 'bank',
                     'refId': bankId,
-                    'name': opt.name ?? 'نامشخص',
+                    'name': opt.name ?? AppLocalizations.of(context).openingBalUnknown,
                     'debit': 0.0,
                     'credit': 0.0,
                   });
                   setState(() {});
                 },
-                label: 'افزودن بانک',
-                hintText: 'انتخاب و افزودن بانک',
+                label: AppLocalizations.of(context).openingBalAddBank,
+                hintText: AppLocalizations.of(context).openingBalSelectAndAddABank,
                 filterCurrencyId: widget.authStore.selectedCurrencyId,
               ),
             ),
@@ -989,14 +989,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   _bankCashPettyLines.add({
                     'type': 'cash',
                     'refId': cashId,
-                    'name': opt.name ?? 'نامشخص',
+                    'name': opt.name ?? AppLocalizations.of(context).openingBalUnknown,
                     'debit': 0.0,
                     'credit': 0.0,
                   });
                   setState(() {});
                 },
-                label: 'افزودن صندوق',
-                hintText: 'انتخاب و افزودن صندوق',
+                label: AppLocalizations.of(context).openingBalAddCashRegister,
+                hintText: AppLocalizations.of(context).openingBalSelectAndAddACashRegister,
                 filterCurrencyId: widget.authStore.selectedCurrencyId,
               ),
             ),
@@ -1013,14 +1013,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   _bankCashPettyLines.add({
                     'type': 'petty',
                     'refId': pettyId,
-                    'name': opt.name ?? 'نامشخص',
+                    'name': opt.name ?? AppLocalizations.of(context).openingBalUnknown,
                     'debit': 0.0,
                     'credit': 0.0,
                   });
                   setState(() {});
                 },
-                label: 'افزودن تنخواه',
-                hintText: 'انتخاب و افزودن تنخواه',
+                label: AppLocalizations.of(context).openingBalAddPettyCash,
+                hintText: AppLocalizations.of(context).openingBalSelectAndAddPettyCash,
                 filterCurrencyId: widget.authStore.selectedCurrencyId,
               ),
             ),
@@ -1040,20 +1040,20 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   }
                 : null,
             icon: const Icon(Icons.content_copy_outlined),
-            label: const Text('تکرار آخرین سطر'),
+            label: Text(AppLocalizations.of(context).openingBalRepeatLastRow),
           ),
         ),
         const SizedBox(height: 8),
         Expanded(
           child: _bankCashPettyLines.isEmpty
-              ? const Center(child: Text('هیچ موردی اضافه نشده است'))
+              ? Center(child: Text(AppLocalizations.of(context).openingBalNothingHasBeenAdded))
               : ListView.separated(
                   itemCount: _bankCashPettyLines.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
               final m = _bankCashPettyLines[index];
-              final typeLabel = m['type'] == 'bank' ? 'بانک' : (m['type'] == 'cash' ? 'صندوق' : 'تنخواه');
-              final name = m['name'] as String? ?? 'نامشخص';
+              final typeLabel = m['type'] == 'bank' ? AppLocalizations.of(context).openingBalBank : (m['type'] == 'cash' ? AppLocalizations.of(context).openingBalCashRegister : AppLocalizations.of(context).openingBalPettyCash);
+              final name = m['name'] as String? ?? AppLocalizations.of(context).openingBalUnknown;
               return ListTile(
                 leading: Icon(m['type'] == 'bank' ? Icons.account_balance : (m['type'] == 'cash' ? Icons.point_of_sale : Icons.wallet)),
                 title: Text('$typeLabel: $name'),
@@ -1062,7 +1062,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     Expanded(
                       child: TextFormField(
                         initialValue: formatNumberForInput(m['debit'] as double?, decimalPlaces: 0),
-                        decoration: const InputDecoration(isDense: true, labelText: 'بدهکار'),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalDebit),
                         keyboardType: TextInputType.number,
                         inputFormatters: const [
                           NumberInputFormatter(allowDecimal: false),
@@ -1079,7 +1079,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     Expanded(
                       child: TextFormField(
                         initialValue: formatNumberForInput(m['credit'] as double?, decimalPlaces: 0),
-                        decoration: const InputDecoration(isDense: true, labelText: 'بستانکار'),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalCredit),
                         keyboardType: TextInputType.number,
                         inputFormatters: const [
                           NumberInputFormatter(allowDecimal: false),
@@ -1122,14 +1122,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
               if (p == null) return;
               _personLines.add({
                 'personId': p.id, 
-                'personName': p.aliasName ?? 'نامشخص',
+                'personName': p.aliasName ?? AppLocalizations.of(context).openingBalUnknown,
                 'debit': 0.0, 
                 'credit': 0.0
               });
               setState(() {});
             },
-            label: 'افزودن شخص',
-            searchHint: 'نام/کد/تلفن...',
+            label: AppLocalizations.of(context).openingBalAddPerson,
+            searchHint: AppLocalizations.of(context).openingBalNameCodePhone,
           ),
         ),
         const SizedBox(height: 12),
@@ -1146,19 +1146,19 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   }
                 : null,
             icon: const Icon(Icons.content_copy_outlined),
-            label: const Text('تکرار آخرین سطر'),
+            label: Text(AppLocalizations.of(context).openingBalRepeatLastRow),
           ),
         ),
         const SizedBox(height: 8),
         Expanded(
           child: _personLines.isEmpty
-              ? const Center(child: Text('هیچ موردی اضافه نشده است'))
+              ? Center(child: Text(AppLocalizations.of(context).openingBalNothingHasBeenAdded))
               : ListView.separated(
                   itemCount: _personLines.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
               final m = _personLines[index];
-              final personName = m['personName'] as String? ?? 'شخص #${m['personId']}';
+              final personName = m['personName'] as String? ?? AppLocalizations.of(context).openingBalPersonP0('${m['personId']}');
               return ListTile(
                 leading: const Icon(Icons.person_outline),
                 title: Text(personName),
@@ -1167,7 +1167,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     Expanded(
                       child: TextFormField(
                         initialValue: formatNumberForInput(m['debit'] as double?, decimalPlaces: 0),
-                        decoration: const InputDecoration(isDense: true, labelText: 'بدهکار'),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalDebit),
                         keyboardType: TextInputType.number,
                         inputFormatters: const [
                           NumberInputFormatter(allowDecimal: false),
@@ -1184,7 +1184,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     Expanded(
                       child: TextFormField(
                         initialValue: formatNumberForInput(m['credit'] as double?, decimalPlaces: 0),
-                        decoration: const InputDecoration(isDense: true, labelText: 'بستانکار'),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalCredit),
                         keyboardType: TextInputType.number,
                         inputFormatters: const [
                           NumberInputFormatter(allowDecimal: false),
@@ -1234,7 +1234,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   _inventoryLines.add({'product': p, 'warehouseId': null, 'quantity': 0.0, 'cost_price': 0.0});
                   setState(() {});
                 },
-                label: 'افزودن کالا',
+                label: AppLocalizations.of(context).openingBalAddProduct,
               ),
             ),
             SizedBox(
@@ -1248,8 +1248,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   _inventoryAccountId = acc?.id;
                   setState(() {});
                 },
-                label: 'حساب موجودی',
-                hintText: 'انتخاب حساب موجودی کالا',
+                label: AppLocalizations.of(context).openingBalInventoryAccount,
+                hintText: AppLocalizations.of(context).openingBalSelectInventoryAccount,
                 isRequired: false,
               ),
             ),
@@ -1269,13 +1269,13 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   }
                 : null,
             icon: const Icon(Icons.content_copy_outlined),
-            label: const Text('تکرار آخرین سطر'),
+            label: Text(AppLocalizations.of(context).openingBalRepeatLastRow),
           ),
         ),
         const SizedBox(height: 8),
         Expanded(
           child: _inventoryLines.isEmpty
-              ? const Center(child: Text('هیچ موردی اضافه نشده است'))
+              ? Center(child: Text(AppLocalizations.of(context).openingBalNothingHasBeenAdded))
               : ListView.separated(
                   itemCount: _inventoryLines.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
@@ -1351,8 +1351,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     setState(() {});
                   }
                 },
-                label: 'افزودن حساب',
-                hintText: 'جستجو و انتخاب حساب',
+                label: AppLocalizations.of(context).openingBalAddAccount,
+                hintText: AppLocalizations.of(context).openingBalSearchAndSelectAnAccount,
               ),
             ),
             SizedBox(
@@ -1366,8 +1366,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   _equityAccountId = acc?.id;
                   setState(() {});
                 },
-                label: 'حساب حقوق صاحبان سهام',
-                hintText: 'انتخاب حساب سرمایه/سنواتی',
+                label: AppLocalizations.of(context).openingBalEquityAccount,
+                hintText: AppLocalizations.of(context).openingBalSelectCapitalRetainedEarningsAccount,
               ),
             ),
           ],
@@ -1386,13 +1386,13 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   }
                 : null,
             icon: const Icon(Icons.content_copy_outlined),
-            label: const Text('تکرار آخرین سطر'),
+            label: Text(AppLocalizations.of(context).openingBalRepeatLastRow),
           ),
         ),
         const SizedBox(height: 8),
         Expanded(
           child: _otherAccountLines.isEmpty
-              ? const Center(child: Text('هیچ موردی اضافه نشده است'))
+              ? Center(child: Text(AppLocalizations.of(context).openingBalNothingHasBeenAdded))
               : ListView.separated(
                   itemCount: _otherAccountLines.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
@@ -1400,13 +1400,13 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
               final m = _otherAccountLines[index];
               return ListTile(
                 leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: Text(m['account'] != null ? (m['account'] as Account).displayName : 'حساب'),
+                title: Text(m['account'] != null ? (m['account'] as Account).displayName : AppLocalizations.of(context).openingBalAccount),
                 subtitle: Row(
                   children: [
                     Expanded(
                       child: TextFormField(
                         initialValue: formatNumberForInput(m['debit'] as double?, decimalPlaces: 0),
-                        decoration: const InputDecoration(isDense: true, labelText: 'بدهکار'),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalDebit),
                         keyboardType: TextInputType.number,
                         inputFormatters: const [
                           NumberInputFormatter(allowDecimal: false),
@@ -1423,7 +1423,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     Expanded(
                       child: TextFormField(
                         initialValue: formatNumberForInput(m['credit'] as double?, decimalPlaces: 0),
-                        decoration: const InputDecoration(isDense: true, labelText: 'بستانکار'),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalCredit),
                         keyboardType: TextInputType.number,
                         inputFormatters: const [
                           NumberInputFormatter(allowDecimal: false),
@@ -1507,15 +1507,15 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
   Widget _buildValidationWarnings() {
     final List<Widget> msgs = [];
     if (_inventoryLines.isNotEmpty && _inventoryAccountId == null) {
-      msgs.add(_warn('برای ثبت موجودی ابتدای دوره، انتخاب «حساب موجودی» الزامی است.'));
+      msgs.add(_warn(AppLocalizations.of(context).openingBalSelectAnInventoryAccountToRecord));
     }
     final totals = _calcTotals();
     final diff = (totals['diff'] ?? 0.0);
     if (diff.abs() > 0.01) {
       if (!_autoBalance) {
-        msgs.add(_warn('سند متوازن نیست. اختلاف ${diff.toStringAsFixed(2)}. برای نهایی‌سازی، تراز را برابر کنید یا «تراز خودکار» را روشن کنید.'));
+        msgs.add(_warn(AppLocalizations.of(context).openingBalTheDocumentIsNotBalancedDifference('${diff.toStringAsFixed(2)}')));
       } else if (_autoBalance && _equityAccountId == null) {
-        msgs.add(_warn('تراز خودکار فعال است اما «حساب حقوق صاحبان سهام» انتخاب نشده است.'));
+        msgs.add(_warn(AppLocalizations.of(context).openingBalAutoBalanceIsOnButNo));
       }
     }
     if (msgs.isEmpty) return const SizedBox.shrink();
@@ -1563,7 +1563,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
           children: [
             Expanded(
               child: Text(
-                'حساب‌های کلیدی (به صورت خودکار تکمیل شده):',
+                AppLocalizations.of(context).openingBalKeyAccountsFilledAutomatically,
                 style: textStyle?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
@@ -1579,7 +1579,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Text(
-              'حساب‌های پیش‌فرض به صورت خودکار انتخاب شده‌اند. در صورت نیاز می‌توانید تغییر دهید.',
+              AppLocalizations.of(context).openingBalDefaultAccountsWereSelectedAutomaticallyYou,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -1589,7 +1589,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Text(
-              'لطفاً حساب‌های کلیدی را انتخاب کنید تا بتوانید تراز افتتاحیه را ثبت کنید.',
+              AppLocalizations.of(context).openingBalSelectTheKeyAccountsToRecord,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.error,
               ),
@@ -1610,8 +1610,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('inventory_account_id', _inventoryAccountId);
                 },
-                label: 'حساب موجودی',
-                hintText: 'انتخاب حساب موجودی (مثل 10101)',
+                label: AppLocalizations.of(context).openingBalInventoryAccount,
+                hintText: AppLocalizations.of(context).openingBalSelectInventoryAccountEG10101,
               ),
             ),
             const SizedBox(width: 8),
@@ -1627,8 +1627,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('equity_account_id', _equityAccountId);
                 },
-                label: 'حساب حقوق صاحبان سهام',
-                hintText: 'انتخاب سرمایه/سنواتی (مثل 30201/30101)',
+                label: AppLocalizations.of(context).openingBalEquityAccount,
+                hintText: AppLocalizations.of(context).openingBalSelectCapitalRetainedEarningsEG,
               ),
             ),
           ],
@@ -1648,8 +1648,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('bank_control_id', _bankControlAccountId);
                 },
-                label: 'حساب کنترل بانک',
-                hintText: 'مثال: 10203',
+                label: AppLocalizations.of(context).openingBalBankControlAccount,
+                hintText: AppLocalizations.of(context).openingBalExample10203,
               ),
             ),
             const SizedBox(width: 8),
@@ -1665,8 +1665,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('cash_control_id', _cashControlAccountId);
                 },
-                label: 'حساب کنترل صندوق',
-                hintText: 'مثال: 10202',
+                label: AppLocalizations.of(context).openingBalCashRegisterControlAccount,
+                hintText: AppLocalizations.of(context).openingBalExample10202,
               ),
             ),
           ],
@@ -1686,8 +1686,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('petty_control_id', _pettyControlAccountId);
                 },
-                label: 'حساب کنترل تنخواه',
-                hintText: 'مثال: 10201',
+                label: AppLocalizations.of(context).openingBalPettyCashControlAccount,
+                hintText: AppLocalizations.of(context).openingBalExample10201,
               ),
             ),
             const SizedBox(width: 8),
@@ -1703,8 +1703,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('ar_control_id', _personReceivableAccountId);
                 },
-                label: 'حساب دریافتنی اشخاص',
-                hintText: 'مثال: 10401',
+                label: AppLocalizations.of(context).openingBalPeopleReceivableAccount,
+                hintText: AppLocalizations.of(context).openingBalExample10401,
               ),
             ),
           ],
@@ -1724,8 +1724,8 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                   });
                   _saveDefault('ap_control_id', _personPayableAccountId);
                 },
-                label: 'حساب پرداختنی اشخاص',
-                hintText: 'مثال: 20201',
+                label: AppLocalizations.of(context).openingBalPeoplePayableAccount,
+                hintText: AppLocalizations.of(context).openingBalExample20201,
               ),
             ),
             const SizedBox(width: 8),
@@ -1750,11 +1750,11 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       
       final accountId = _inferAccountIdForType(m['type'] as String);
       if (accountId == null) {
-        final typeLabel = m['type'] == 'bank' ? 'بانک' : (m['type'] == 'cash' ? 'صندوق' : 'تنخواه');
+        final typeLabel = m['type'] == 'bank' ? AppLocalizations.of(context).openingBalBank : (m['type'] == 'cash' ? AppLocalizations.of(context).openingBalCashRegister : AppLocalizations.of(context).openingBalPettyCash);
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: 'برای ثبت $typeLabel، انتخاب حساب کنترل الزامی است',
+            message: AppLocalizations.of(context).openingBalAControlAccountIsRequiredTo('${typeLabel}'),
           );
         }
         return;
@@ -1778,7 +1778,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: 'برای ثبت اشخاص، انتخاب حساب دریافتنی یا پرداختنی الزامی است',
+            message: AppLocalizations.of(context).openingBalAReceivableOrPayableAccountIs,
           );
         }
         return;
@@ -1806,7 +1806,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: 'شناسه کالا نامعتبر است',
+            message: AppLocalizations.of(context).openingBalProductIdIsInvalid,
           );
         }
         return;
@@ -1815,7 +1815,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: 'برای ثبت موجودی، انتخاب انبار الزامی است',
+            message: AppLocalizations.of(context).openingBalAWarehouseIsRequiredToRecord,
           );
         }
         return;
@@ -1851,14 +1851,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       await _clearDraft();
       SnackBarHelper.show(
         context,
-        message: 'ذخیره شد',
+        message: AppLocalizations.of(context).openingBalSaved,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       );
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'خطا در ذخیره: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).openingBalCouldNotSaveP0('${ErrorExtractor.forContext(e, context)}'),
           backgroundColor: Theme.of(context).colorScheme.error,
           isError: true,
         );
@@ -1901,14 +1901,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       await _clearDraft();
       SnackBarHelper.show(
         context,
-        message: 'تراز افتتاحیه نهایی شد',
+        message: AppLocalizations.of(context).openingBalOpeningBalanceFinalized,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       );
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'خطا در نهایی‌سازی: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).openingBalCouldNotFinalizeP0('${ErrorExtractor.forContext(e, context)}'),
           backgroundColor: Theme.of(context).colorScheme.error,
           isError: true,
         );
@@ -1924,14 +1924,13 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
     final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('لغو نهایی‌سازی تراز افتتاحیه'),
-            content: const Text(
-              'فقط در صورتی مجاز است که در همین سال مالی به‌جز سند افتتاحیه، سند حسابداری دیگری ثبت نشده باشد. '
-              'در غیر این صورت پیام خطا از سامانه نشان داده می‌شود.\nآیا ادامه می‌دهید؟',
+            title: Text(AppLocalizations.of(context).openingBalUndoOpeningBalanceFinalize),
+            content: Text(
+              '${AppLocalizations.of(context).openingBalAllowedOnlyIfNoOtherAccounting}${AppLocalizations.of(context).openingBalOtherwiseTheSystemShowsAnError}',
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('خیر')),
-              FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('بله')),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).openingBalNo)),
+              FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context).openingBalYes)),
             ],
           ),
         ) ??
@@ -1951,14 +1950,14 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       setState(() => _document = restored);
       SnackBarHelper.show(
         context,
-        message: 'نهایی‌سازی تراز افتتاحیه لغو شد؛ اکنون می‌توانید ویرایش کنید.',
+        message: AppLocalizations.of(context).openingBalOpeningBalanceFinalizeWasUndoneYou,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       );
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'خطا در لغو نهایی‌سازی: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).openingBalCouldNotUndoFinalizeP0('${ErrorExtractor.forContext(e, context)}'),
           backgroundColor: Theme.of(context).colorScheme.error,
           isError: true,
         );
@@ -2041,7 +2040,7 @@ class _OpeningBalanceInventoryQtyPriceFieldsState extends State<_OpeningBalanceI
           child: TextField(
             controller: _quantityController,
             enabled: widget.enabled,
-            decoration: const InputDecoration(isDense: true, labelText: 'تعداد'),
+            decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalQuantity),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,
@@ -2054,7 +2053,7 @@ class _OpeningBalanceInventoryQtyPriceFieldsState extends State<_OpeningBalanceI
           child: TextField(
             controller: _costPriceController,
             enabled: widget.enabled,
-            decoration: const InputDecoration(isDense: true, labelText: 'بهای واحد'),
+            decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).openingBalUnitCost),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,

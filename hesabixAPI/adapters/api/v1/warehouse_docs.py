@@ -134,11 +134,11 @@ def get_invoice_line_quantities(
 ) -> Dict[str, Any]:
 	"""محاسبه مقادیر مورد نیاز، از قبل و باقی مانده برای خطوط فاکتور."""
 	if not ctx.has_business_permission("inventory", "read"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	inv = db.query(Document).filter(Document.id == invoice_id).first()
 	if not inv or inv.business_id != business_id:
-		raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
+		raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
 	
 	line_quantities = compute_invoice_line_quantities(db, business_id, inv)
 	
@@ -161,14 +161,12 @@ def create_warehouse_doc_from_invoice(
 ) -> Dict[str, Any]:
 	"""ایجاد حواله از فاکتور."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	inv = db.query(Document).filter(Document.id == invoice_id).first()
 	if not inv or inv.business_id != business_id:
-		raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
+		raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
 	if bool(getattr(inv, "is_proforma", False)):
-		raise ApiError(
-			"PROFORMA_INVOICE",
-			"برای پیش‌فاکتور ایجاد حواله از فاکتور مجاز نیست؛ ابتدا فاکتور را قطعی کنید تا ثبت موجودی با گزارش‌ها همسو باشد.",
+		raise ApiError("PROFORMA_INVOICE", "PROFORMA_INVOICE",
 			http_status=400,
 		)
 
@@ -176,7 +174,7 @@ def create_warehouse_doc_from_invoice(
 	if not isinstance(lines, list) or not lines:
 		lines = _load_invoice_lines(db, invoice_id)
 	if not lines:
-		raise ApiError("LINES_REQUIRED", "هیچ کالایی برای این فاکتور ثبت نشده است", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 
 	movement_filter = str(payload.get("movement") or "").strip().lower()
 	if movement_filter not in ("", "in", "out"):
@@ -187,7 +185,7 @@ def create_warehouse_doc_from_invoice(
 			if (ln.get("extra_info") or {}).get("movement") == movement_filter
 		]
 		if not filtered:
-			raise ApiError("NO_LINES_FOR_MOVEMENT", "هیچ خطی با حرکت انتخاب‌شده یافت نشد", http_status=400)
+			raise ApiError("NO_LINES_FOR_MOVEMENT", "NO_LINES_FOR_MOVEMENT", http_status=400)
 		lines = filtered
 
 	doc_type_override = payload.get("doc_type")
@@ -226,13 +224,13 @@ def search_invoice_sources_for_warehouse(
 ) -> Dict[str, Any]:
 	"""فهرست فاکتورهایی که می‌توان برای آن‌ها حواله انبار ایجاد کرد."""
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	body = payload or {}
 	source_key = str(body.get("invoice_type") or "sales").strip().lower()
 	cfg = _INVOICE_SOURCE_CONFIG.get(source_key)
 	if not cfg:
-		raise ApiError("INVALID_INVOICE_TYPE", "نوع فاکتور معتبر نیست", http_status=400)
+		raise ApiError("INVALID_INVOICE_TYPE", "INVALID_INVOICE_TYPE", http_status=400)
 
 	def _to_bool(val: Any) -> bool:
 		if isinstance(val, bool):
@@ -286,7 +284,7 @@ def create_warehouse_doc_manual(
 ) -> Dict[str, Any]:
 	"""ایجاد حواله انبار دستی."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	wh = create_manual_warehouse_document(db, business_id, ctx.get_user_id(), payload)
 	db.commit()
 	return success_response(data=warehouse_document_to_dict(db, wh), request=request)
@@ -307,7 +305,7 @@ def post_warehouse_doc_endpoint(
 ) -> Dict[str, Any]:
 	"""پست کردن حواله."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	res = post_warehouse_document(db, wh_id)
 	db.commit()
 	return success_response(data=res, request=request)
@@ -328,10 +326,10 @@ def get_warehouse_doc(
 ) -> Dict[str, Any]:
 	"""دریافت جزئیات حواله."""
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(data={"item": warehouse_document_to_dict(db, wh)}, request=request)
 
 
@@ -351,7 +349,7 @@ def update_warehouse_doc(
 ) -> Dict[str, Any]:
 	"""ویرایش حواله انبار (فقط draft)."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	wh = update_warehouse_document(db, business_id, wh_id, ctx.get_user_id(), payload)
 	db.commit()
 	return success_response(data=warehouse_document_to_dict(db, wh), request=request)
@@ -374,7 +372,7 @@ def update_warehouse_doc_line(
 ) -> Dict[str, Any]:
 	"""به‌روزرسانی یک خط حواله."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	wline = update_warehouse_document_line(db, business_id, wh_id, line_id, payload)
 	db.commit()
 	return success_response(data={
@@ -402,7 +400,7 @@ def search_warehouse_docs(
 ) -> Dict[str, Any]:
 	"""جستجو و فیلتر حواله‌ها."""
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from app.core.cache import get_cache
 
 	body_dict = warehouse_doc_list_to_dict(body, request=request)
@@ -492,7 +490,7 @@ def export_warehouse_docs_excel_endpoint(
 ) -> Response:
 	"""خروجی Excel لیست حواله‌های انبار با همان فیلترهای جستجو (حداکثر ۱۰٬۰۰۰ ردیف)."""
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	excel_data = export_warehouse_documents_excel(db, business_id, body)
 	return Response(
 		content=excel_data,
@@ -519,7 +517,7 @@ def delete_warehouse_doc(
 ) -> Dict[str, Any]:
 	"""حذف حواله انبار (فقط draft)."""
 	if not ctx.has_business_permission("inventory", "delete"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.delete", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	deleted = delete_warehouse_document(db, business_id, wh_id)
 	db.commit()
 	return success_response(data={"deleted": deleted}, request=request)
@@ -540,10 +538,10 @@ def bulk_delete_warehouse_docs(
 ) -> Dict[str, Any]:
 	"""حذف گروهی حواله‌های انبار (فقط draft)."""
 	if not ctx.has_business_permission("inventory", "delete"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.delete", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	doc_ids = payload.get("ids") or payload.get("doc_ids") or []
 	if not isinstance(doc_ids, list) or not doc_ids:
-		raise ApiError("INVALID_PAYLOAD", "ids list is required", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 	doc_ids = [int(d) for d in doc_ids if d]
 	result = bulk_delete_warehouse_documents(db, business_id, doc_ids)
 	db.commit()
@@ -565,7 +563,7 @@ def cancel_warehouse_doc(
 ) -> Dict[str, Any]:
 	"""لغو حواله posted با ایجاد حواله معکوس."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	cancel_wh = cancel_warehouse_document(db, business_id, wh_id, ctx.get_user_id())
 	db.commit()
 	return success_response(data=warehouse_document_to_dict(db, cancel_wh), request=request)
@@ -586,7 +584,7 @@ async def get_warehouse_doc_pdf(
 ) -> Response:
 	"""چاپ حواله انبار به صورت PDF."""
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from weasyprint import HTML
 	from weasyprint.text.fonts import FontConfiguration
 	from app.core.i18n import negotiate_locale
@@ -596,7 +594,7 @@ async def get_warehouse_doc_pdf(
 	
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	
 	# دریافت اطلاعات کامل حواله
 	doc_data = warehouse_document_to_dict(db, wh)
@@ -842,7 +840,7 @@ async def get_warehouse_doc_pdf(
 		import logging
 		logger = logging.getLogger(__name__)
 		logger.error(f"PDF generation failed: {e}", exc_info=True)
-		raise ApiError("PDF_GENERATION_ERROR", "خطا در تولید فایل PDF", http_status=500)
+		raise ApiError("PDF_GENERATION_ERROR", "PDF_GENERATION_ERROR", http_status=500)
 	
 	filename = f"warehouse_doc_{_slugify(doc_data.get('code', ''))}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 	
@@ -872,7 +870,7 @@ async def get_warehouse_postal_label_pdf(
 ) -> Response:
 	"""برگه مرسوله پستی (PDF) با قالب گزارش warehouse_documents/postal_label و پارامترهای چاپ."""
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	from weasyprint import HTML
 	from weasyprint.text.fonts import FontConfiguration
@@ -899,7 +897,7 @@ async def get_warehouse_postal_label_pdf(
 
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	qp = request.query_params
 	field_flags = parse_label_field_flags(qp)
@@ -930,13 +928,14 @@ async def get_warehouse_postal_label_pdf(
 			wh=wh,
 			calendar_type=calendar_type,
 			is_fa=is_fa,
+			locale=locale,
 			field_flags=field_flags,
 			paper_size=paper_size,
 			orientation=orientation,
 		)
 	except Exception as e:
 		logger.exception("postal label context: %s", e)
-		raise ApiError("POSTAL_LABEL_CONTEXT", "خطا در آماده‌سازی دادهٔ برگه مرسوله", http_status=500)
+		raise ApiError("POSTAL_LABEL_CONTEXT", "POSTAL_LABEL_CONTEXT", http_status=500)
 
 	# لوگوی اختیاری کسب‌وکار (برای قالب‌های سفارشی)
 	business_logo_data_uri = None
@@ -989,7 +988,7 @@ async def get_warehouse_postal_label_pdf(
 		pdf_bytes = HTML(string=html_content).write_pdf(font_config=FontConfiguration())
 	except Exception as e:
 		logger.error("postal label PDF failed: %s", e, exc_info=True)
-		raise ApiError("PDF_GENERATION_ERROR", "خطا در تولید فایل PDF", http_status=500)
+		raise ApiError("PDF_GENERATION_ERROR", "PDF_GENERATION_ERROR", http_status=500)
 
 	def _slugify(text: str) -> str:
 		return re.sub(r"[^A-Za-z0-9_-]+", "_", (text or "")).strip("_") or "postal_label"
@@ -1027,7 +1026,7 @@ def start_stock_count_endpoint(
 ) -> Dict[str, Any]:
 	"""شروع انبار گردانی: دریافت لیست محصولات با موجودی سیستم."""
 	if not ctx.has_business_permission("inventory", "read"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	from app.services.transfer_service import _parse_iso_date as _parse_date
 	from datetime import date as date_type
@@ -1081,11 +1080,11 @@ def calculate_stock_count_differences_endpoint(
 ) -> Dict[str, Any]:
 	"""محاسبه تفاوت‌های انبار گردانی."""
 	if not ctx.has_business_permission("inventory", "read"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	items = payload.get("items", [])
 	if not isinstance(items, list) or not items:
-		raise ApiError("INVALID_PAYLOAD", "items list is required", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
 	from app.services.transfer_service import _parse_iso_date as _parse_date
 
@@ -1116,7 +1115,7 @@ def create_stock_count_adjustment_endpoint(
 ) -> Dict[str, Any]:
 	"""ایجاد حواله تعدیل یا اسناد کالای هزینه/درآمد از تفاوت‌های انبار گردانی."""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	from app.services.transfer_service import _parse_iso_date as _parse_date
 	from datetime import date as date_type
@@ -1147,7 +1146,7 @@ def create_stock_count_adjustment_endpoint(
 	
 	items = payload.get("items", [])
 	if not isinstance(items, list):
-		raise ApiError("INVALID_PAYLOAD", "items list is required", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 	
 	notes = payload.get("notes")
 
@@ -1173,9 +1172,7 @@ def create_stock_count_adjustment_endpoint(
 		if not has_business_permission_for_business(
 			ctx, db, business_id, "goods_expense_income", "add"
 		):
-			raise ApiError(
-				"FORBIDDEN",
-				"برای ثبت کالای هزینه/درآمد از انبارگردانی، مجوز goods_expense_income.add لازم است",
+			raise ApiError("FORBIDDEN", "FORBIDDEN",
 				http_status=403,
 			)
 		created = create_from_stock_count(
@@ -1231,7 +1228,7 @@ def bulk_warehouse_invoice_operations(
 	برای post_drafts: existing_posted_policy = skip | post_drafts_only | remove_all_then_create_and_post
 	"""
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	body = payload or {}
 	operation = str(body.get("operation") or "").strip().lower()
@@ -1240,7 +1237,7 @@ def bulk_warehouse_invoice_operations(
 		existing_posted_policy = "skip"
 	raw_ids = body.get("invoice_ids")
 	if not isinstance(raw_ids, list) or not raw_ids:
-		raise ApiError("INVALID_BODY", "invoice_ids (لیست شناسه فاکتور) الزامی است", http_status=400)
+		raise ApiError("INVALID_BODY", "INVALID_BODY", http_status=400)
 
 	invoice_ids: List[int] = []
 	for x in raw_ids:
@@ -1259,7 +1256,7 @@ def bulk_warehouse_invoice_operations(
 
 	user_id = ctx.get_user_id()
 	if user_id is None:
-		raise ApiError("UNAUTHORIZED", "کاربر نامعتبر", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 
 	results: List[Dict[str, Any]] = []
 	for iid in invoice_ids:

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -77,7 +78,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
   DataTableConfig<Map<String, dynamic>> _config() => DataTableConfig(
     endpoint: '/api/v1/businesses/${widget.businessId}/reports/fx-revaluation',
     businessId: widget.businessId,
-    title: 'گزارش تسعیر ارز',
+    title: AppLocalizations.of(context).reportsFxRevaluationTitle,
     reportModuleKey: 'fx_revaluation',
     reportSubtype: 'list',
     showRowNumbers: true,
@@ -95,32 +96,32 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     columns: [
       TextColumn(
         'document_code',
-        'شماره سند',
+        AppLocalizations.of(context).docDetailsDocumentNumber,
         formatter: (i) => (i as Map)['document_code']?.toString() ?? '',
       ),
       DateColumn(
         'document_date',
-        'تاریخ سند',
+        AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
         formatter: (i) => _date((i as Map)['document_date']),
       ),
       TextColumn(
         'description',
-        'شرح',
+        AppLocalizations.of(context).workflowFieldDocDescription,
         formatter: (i) => (i as Map)['description']?.toString() ?? '',
       ),
       NumberColumn(
         'fx_gain',
-        'سود تسعیر',
+        AppLocalizations.of(context).fxRevFxGain,
         formatter: (i) => _amount((i as Map)['fx_gain']),
       ),
       NumberColumn(
         'fx_loss',
-        'زیان تسعیر',
+        AppLocalizations.of(context).fxRevFxLoss,
         formatter: (i) => _amount((i as Map)['fx_loss']),
       ),
       NumberColumn(
         'net_fx',
-        'خالص تسعیر',
+        AppLocalizations.of(context).fxRevNetFx,
         formatter: (i) => _amount((i as Map)['net_fx']),
       ),
     ],
@@ -131,7 +132,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: const Text('گزارش تسعیر ارز'),
+        title: Text(AppLocalizations.of(context).reportsFxRevaluationTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -153,8 +154,8 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                     width: 260,
                     child: DropdownButtonFormField<int>(
                       value: _fiscalYearId,
-                      decoration: const InputDecoration(
-                        labelText: 'سال مالی',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -173,7 +174,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _fromDate = value),
@@ -182,7 +183,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _toDate = value),
@@ -191,7 +192,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   FilledButton.icon(
                     onPressed: () => setState(() {}),
                     icon: const Icon(Icons.assessment_outlined),
-                    label: const Text('نمایش گزارش'),
+                    label: Text(AppLocalizations.of(context).cashFlShowReport),
                   ),
                 ],
               ),
@@ -223,13 +224,13 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
         spacing: 24,
         children: [
           Text(
-            'جمع سود تسعیر: ${_amount(_summary!['fx_gain'] ?? _summary!['total_fx_gain'])}',
+            AppLocalizations.of(context).fxRevTotalFxGainP0('${_amount(_summary!['fx_gain'] ?? _summary!['total_fx_gain'])}'),
           ),
           Text(
-            'جمع زیان تسعیر: ${_amount(_summary!['fx_loss'] ?? _summary!['total_fx_loss'])}',
+            AppLocalizations.of(context).fxRevTotalFxLossP0('${_amount(_summary!['fx_loss'] ?? _summary!['total_fx_loss'])}'),
           ),
           Text(
-            'خالص تسعیر: ${_amount(_summary!['net_fx'] ?? _summary!['total_net_fx'])}',
+            AppLocalizations.of(context).fxRevNetFxP0('${_amount(_summary!['net_fx'] ?? _summary!['total_net_fx'])}'),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],
@@ -241,11 +242,11 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
     child: ListTile(
       leading: const Icon(Icons.visibility_outlined),
-      title: const Text('پیش‌نمایش تسعیر'),
+      title: Text(AppLocalizations.of(context).fxRevFxPreview),
       subtitle: Text(
         _preview is Map
-            ? 'اطلاعات پیش‌نمایش برای دوره انتخاب‌شده آماده است.'
-            : 'پیش‌نمایش محاسبات تسعیر',
+            ? AppLocalizations.of(context).fxRevPreviewDataForTheSelectedPeriod
+            : AppLocalizations.of(context).fxRevFxCalculationPreview,
       ),
     ),
   );

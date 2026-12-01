@@ -1,10 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shamsi_date/shamsi_date.dart';
-
-const _jalaliWeekdayShort = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-const _gregorianWeekdayShortMonFirst = ['د', 'س', 'چ', 'پ', 'ج', 'ش', 'ی'];
 
 /// اگر `dashboardColSpan` از داشبورد پاس داده شود و کمتر از این باشد، نمای فشرده (دو هفته اول) فعال می‌شود.
 const int kCrmCalendarMiniColSpanThreshold = 6;
@@ -12,41 +10,61 @@ const int kCrmCalendarMiniColSpanThreshold = 6;
 /// حداکثر سلول‌های شبکه در حالت مینی (دو ردیف × ۷).
 const int kCrmCalendarMiniMaxCells = 14;
 
-String _jalaliMonthName(int m) {
-  const months = [
+String _jalaliMonthName(AppLocalizations l10n, int m) {
+  final months = [
     '',
-    'فروردین',
-    'اردیبهشت',
-    'خرداد',
-    'تیر',
-    'مرداد',
-    'شهریور',
-    'مهر',
-    'آبان',
-    'آذر',
-    'دی',
-    'بهمن',
-    'اسفند',
+    l10n.dashLeftFarvardin,
+    l10n.dashLeftOrdibehesht,
+    l10n.dashLeftKhordad,
+    l10n.dashLeftTir,
+    l10n.dashLeftMordad,
+    l10n.dashLeftShahrivar,
+    l10n.dashLeftMehr,
+    l10n.dashLeftAban,
+    l10n.dashLeftAzar,
+    l10n.dashLeftDey,
+    l10n.dashLeftBahman,
+    l10n.dashLeftEsfand,
   ];
   if (m >= 1 && m <= 12) return months[m];
   return '$m';
 }
 
-const _gregorianMonthsFa = [
-  '',
-  'ژانویه',
-  'فوریه',
-  'مارس',
-  'آوریل',
-  'مه',
-  'ژوئن',
-  'ژوئیه',
-  'اوت',
-  'سپتامبر',
-  'اکتبر',
-  'نوامبر',
-  'دسامبر',
-];
+List<String> _gregorianMonthNames(AppLocalizations l10n) => [
+      '',
+      l10n.dashLeftJanuary,
+      l10n.dashLeftFebruary,
+      l10n.dashLeftMarch,
+      l10n.dashLeftApril,
+      l10n.dashLeftMay,
+      l10n.dashLeftJune,
+      l10n.dashLeftJuly,
+      l10n.dashLeftAugust,
+      l10n.dashLeftSeptember,
+      l10n.dashLeftOctober,
+      l10n.dashLeftNovember,
+      l10n.dashLeftDecember,
+    ];
+
+List<String> _jalaliWeekdayShort(AppLocalizations l10n) => [
+      l10n.calWeekdaySat,
+      l10n.calWeekdaySun,
+      l10n.calWeekdayMon,
+      l10n.calWeekdayTue,
+      l10n.calWeekdayWed,
+      l10n.calWeekdayThu,
+      l10n.calWeekdayFri,
+    ];
+
+List<String> _gregorianWeekdayShortMonFirst(AppLocalizations l10n) => [
+      l10n.calWeekdayMon,
+      l10n.calWeekdayTue,
+      l10n.calWeekdayWed,
+      l10n.calWeekdayThu,
+      l10n.calWeekdayFri,
+      l10n.calWeekdaySat,
+      l10n.calWeekdaySun,
+    ];
 
 String _isoDate(DateTime dt) =>
     '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
@@ -169,7 +187,7 @@ void _showDayEventsSheet(BuildContext context, String dayKey, List<Map<String, d
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(
-                          'رویدادی نیست.',
+                          AppLocalizations.of(context).crmCalNoEvents,
                           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                         ),
                       ),
@@ -196,7 +214,7 @@ void _showDayEventsSheet(BuildContext context, String dayKey, List<Map<String, d
                               overflow: TextOverflow.ellipsis,
                             ),
                             subtitle: Text(
-                              (e['kind']?.toString() == 'note') ? 'یادداشت تقویم' : 'فعالیت',
+                              (e['kind']?.toString() == 'note') ? AppLocalizations.of(context).crmCalCalendarNote : AppLocalizations.of(context).rptLeftActivity,
                               style: theme.textTheme.bodySmall,
                             ),
                           );
@@ -297,12 +315,12 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
                     children: [
                       Expanded(
                         child: Text(
-                          '$monthTitle — ماه کامل',
+                          AppLocalizations.of(context).crmCalP0FullMonth('${monthTitle}'),
                           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       IconButton(
-                        tooltip: 'بستن',
+                        tooltip: AppLocalizations.of(context).close,
                         onPressed: () => Navigator.pop(ctx),
                         icon: const Icon(Icons.close),
                       ),
@@ -497,7 +515,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
     if (payload['forbidden'] == true) {
       return Center(
         child: Text(
-          'دسترسی به CRM برای مشاهدهٔ این ویجت لازم است.',
+          AppLocalizations.of(context).crmCalCrmAccessIsRequiredToView,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
           textAlign: TextAlign.center,
         ),
@@ -506,7 +524,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
 
     final err = payload['error'];
     if (err != null && err.toString().isNotEmpty && err != 'NO_CONTEXT') {
-      return Center(child: Text('خطا: $err', style: theme.textTheme.bodySmall));
+      return Center(child: Text(AppLocalizations.of(context).docDlgErrorP0('${err}'), style: theme.textTheme.bodySmall));
     }
 
     final dy = (payload['display_year'] as num?)?.toInt();
@@ -528,6 +546,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
     }
 
     final isJalali = widget.isJalali;
+    final l10n = AppLocalizations.of(context);
     late final int monthLength;
     late final int leadingBlanks;
     late final List<String> weekdayLabels;
@@ -536,14 +555,14 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
       final first = Jalali(dy, dm, 1);
       monthLength = first.monthLength;
       leadingBlanks = first.weekDay - 1;
-      weekdayLabels = _jalaliWeekdayShort;
+      weekdayLabels = _jalaliWeekdayShort(l10n);
     } else {
       monthLength = DateTime(dy, dm + 1, 0).day;
       leadingBlanks = DateTime(dy, dm, 1).weekday - 1;
-      weekdayLabels = _gregorianWeekdayShortMonFirst;
+      weekdayLabels = _gregorianWeekdayShortMonFirst(l10n);
     }
 
-    final monthTitle = isJalali ? '${_jalaliMonthName(dm)} $dy' : '${_gregorianMonthsFa[dm]} $dy';
+    final monthTitle = isJalali ? '${_jalaliMonthName(l10n, dm)} $dy' : '${_gregorianMonthNames(l10n)[dm]} $dy';
 
     final todayJ = Jalali.now();
     final todayG = DateTime.now();
@@ -574,7 +593,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
             Row(
               children: [
                 IconButton(
-                  tooltip: 'ماه قبل',
+                  tooltip: AppLocalizations.of(context).crmNotesMonthPrev,
                   constraints: mini || isCompact
                       ? const BoxConstraints(minWidth: 40, minHeight: 40)
                       : null,
@@ -599,7 +618,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
                   ),
                 ),
                 IconButton(
-                  tooltip: 'ماه بعد',
+                  tooltip: AppLocalizations.of(context).crmNotesMonthNext,
                   constraints: mini || isCompact
                       ? const BoxConstraints(minWidth: 40, minHeight: 40)
                       : null,
@@ -618,8 +637,8 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
             ),
             Text(
               mini
-                  ? (isJalali ? 'نمای فشرده · تقویم شمسی' : 'نمای فشرده · تقویم میلادی')
-                  : (isJalali ? 'تقویم شمسی' : 'تقویم میلادی'),
+                  ? (isJalali ? AppLocalizations.of(context).crmCalCompactViewJalaliCalendar : AppLocalizations.of(context).crmCalCompactViewGregorianCalendar)
+                  : (isJalali ? AppLocalizations.of(context).crmCalJalaliCalendar : AppLocalizations.of(context).crmCalGregorianCalendar),
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.outline,
@@ -665,7 +684,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
                     todayG: todayG,
                   ),
                   icon: const Icon(Icons.calendar_view_month_outlined, size: 20),
-                  label: const Text('مشاهدهٔ ماه کامل'),
+                  label: Text(AppLocalizations.of(context).crmCalViewFullMonth),
                 ),
               ),
             ],

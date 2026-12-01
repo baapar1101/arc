@@ -1,3 +1,13 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
+
 /// نسخه‌ی stub برای پلتفرم‌های غیرپشتیبانی‌شده.
 /// هدف: build وب نشکند و UI بتواند پیام مناسب نشان دهد.
 class VoiceChatController {
@@ -25,7 +35,7 @@ class VoiceChatController {
   bool get isRecording => false;
 
   Future<void> start() async {
-    onError('مکالمه صوتی روی این پلتفرم پشتیبانی نمی‌شود.');
+    onError(_svcL10n().voiceNotSupportedOnPlatform);
   }
 
   Future<void> startRecording() async {}

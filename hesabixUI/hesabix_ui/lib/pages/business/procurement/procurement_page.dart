@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/procurement_api.dart';
@@ -33,8 +34,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Map<String, dynamic> _settings = {};
   Map<String, dynamic>? _event;
 
-  bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
-  String _t(String fa, String en) => _fa ? fa : en;
+  AppLocalizations get t => AppLocalizations.of(context);
   bool _can(String action) {
     if (widget.authStore.hasBusinessPermission('procurement', 'admin')) return true;
     if (widget.authStore.hasBusinessPermission('procurement', action)) return true;
@@ -157,9 +157,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   String _itemKind(String? raw) => raw == 'service' ? 'service' : 'goods';
 
   List<_Field> _catalogInputs(Map? line) => [
-        _Field('product_id', _t('شناسه کالا، برای رسید و فاکتور', 'Product id, for receipt and invoice'), number: true, initial: '${line?['product_id'] ?? ''}'),
-        _Field('warehouse_id', _t('شناسه انبار', 'Warehouse id'), number: true, initial: '${line?['warehouse_id'] ?? ''}'),
-        _Field('item_kind', _t('goods یا service', 'goods or service'), initial: '${line?['item_kind'] ?? 'goods'}'),
+        _Field('product_id', t.procProductIdForReceiptAndInvoice, number: true, initial: '${line?['product_id'] ?? ''}'),
+        _Field('warehouse_id', t.procWarehouseId, number: true, initial: '${line?['warehouse_id'] ?? ''}'),
+        _Field('item_kind', t.procGoodsOrService, initial: '${line?['item_kind'] ?? 'goods'}'),
       ];
 
   Map<String, dynamic> _catalogFields(Map<String, String> values) {
@@ -259,7 +259,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     try {
       await action();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('انجام شد', 'Done'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.procDone)));
       }
       await _reload();
     } catch (error) {
@@ -292,14 +292,14 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('انصراف', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
           FilledButton(
             onPressed: () {
               final missing = fields.where((field) => field.required && controllers[field.key]!.text.trim().isEmpty);
               if (missing.isNotEmpty) return;
               Navigator.pop(context, {for (final field in fields) field.key: controllers[field.key]!.text.trim()});
             },
-            child: Text(_t('ثبت', 'Save')),
+            child: Text(t.save),
           ),
         ],
       ),
@@ -314,20 +314,20 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_t('خرید و تدارکات', 'Procurement')),
+        title: Text(t.procurementMenu),
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,
           tabs: [
-            Tab(text: _t('داشبورد', 'Dashboard')),
-            Tab(text: _t('درخواست‌ها', 'Needs')),
-            Tab(text: _t('سفارش‌ها', 'Orders')),
-            Tab(text: _t('استعلام', 'Sourcing')),
-            Tab(text: _t('تأمین‌کنندگان', 'Suppliers')),
-            Tab(text: _t('بودجه', 'Budgets')),
-            Tab(text: _t('قراردادها', 'Contracts')),
-            Tab(text: _t('نقطه سفارش', 'Reorder')),
-            Tab(text: _t('تنظیمات', 'Settings')),
+            Tab(text: t.procDashboard),
+            Tab(text: t.procNeeds),
+            Tab(text: t.procOrders),
+            Tab(text: t.procSourcing),
+            Tab(text: t.procSuppliers),
+            Tab(text: t.procBudgets),
+            Tab(text: t.procContracts),
+            Tab(text: t.procReorder),
+            Tab(text: t.settings),
           ],
         ),
         actions: [IconButton(onPressed: _reload, icon: const Icon(Icons.refresh))],
@@ -341,7 +341,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
-                hintText: _t('جست‌وجو در فهرست همین صفحه', 'Search the loaded lists'),
+                hintText: t.procSearchTheLoadedLists,
                 isDense: true,
               ),
             ),
@@ -352,7 +352,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
               child: Row(
                 children: [
                   Expanded(child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-                  TextButton(onPressed: _reload, child: Text(_t('تلاش دوباره', 'Retry'))),
+                  TextButton(onPressed: _reload, child: Text(t.retry)),
                 ],
               ),
             ),
@@ -381,10 +381,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
 
   Widget _dashboardTab() {
     final cards = [
-      [_t('درخواست در انتظار تأیید', 'Requisitions awaiting approval'), '${_dashboard['pending_requisitions'] ?? 0}'],
-      [_t('سفارش باز', 'Open orders'), '${_dashboard['open_orders'] ?? 0}'],
-      [_t('مغایرت فاکتور', 'Invoice exceptions'), '${_dashboard['invoice_exceptions'] ?? 0}'],
-      [_t('پیشنهاد خرید', 'Reorder suggestions'), '${_dashboard['reorder_open'] ?? 0}'],
+      [t.procRequisitionsAwaitingApproval, '${_dashboard['pending_requisitions'] ?? 0}'],
+      [t.procOpenOrders, '${_dashboard['open_orders'] ?? 0}'],
+      [t.procInvoiceExceptions, '${_dashboard['invoice_exceptions'] ?? 0}'],
+      [t.procReorderSuggestions, '${_dashboard['reorder_open'] ?? 0}'],
     ];
     final expiring = _maps(_dashboard['expiring_contracts']);
     final warnings = _maps(_dashboard['budget_warnings']);
@@ -408,12 +408,12 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
           ],
         ),
         const SizedBox(height: 12),
-        Text(_t('قراردادهای رو به انقضا', 'Contracts ending within 30 days'), style: Theme.of(context).textTheme.titleMedium),
-        if (expiring.isEmpty) _empty(_t('قرارداد رو به انقضایی نیست.', 'No contracts are ending soon.')),
+        Text(t.procContractsEndingWithin30Days, style: Theme.of(context).textTheme.titleMedium),
+        if (expiring.isEmpty) _empty(t.procNoContractsAreEndingSoon),
         for (final row in expiring.where(_matches)) ListTile(title: Text('${row['code']} ${row['title'] ?? ''}'), subtitle: Text('${row['end_date'] ?? ''}')),
-        Text(_t('هشدار بودجه', 'Budget warnings'), style: Theme.of(context).textTheme.titleMedium),
-        if (warnings.isEmpty) _empty(_t('بودجه‌ای به آستانه مصرف نرسیده است.', 'No budget has reached its warning threshold.')),
-        for (final row in warnings.where(_matches)) ListTile(title: Text('${row['name']}'), subtitle: Text(_t('مانده ${row['available']}', 'Available ${row['available']}'))),
+        Text(t.procBudgetWarnings, style: Theme.of(context).textTheme.titleMedium),
+        if (warnings.isEmpty) _empty(t.procNoBudgetHasReachedItsWarningThreshold),
+        for (final row in warnings.where(_matches)) ListTile(title: Text('${row['name']}'), subtitle: Text(t.procAvailableP0('${row['available']}'))),
       ],
     );
   }
@@ -422,7 +422,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final rows = _requisitions.where(_matches).toList();
     return _list(
       onAdd: _can('operate') ? _createRequisition : null,
-      empty: _t('درخواستی ثبت نشده است.', 'No purchase needs yet.'),
+      empty: t.procNoPurchaseNeedsYet,
       children: [
         for (final row in rows)
           ExpansionTile(
@@ -431,33 +431,30 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
             trailing: Chip(label: Text('${row['status']}')),
             children: [
               if (_can('operate') && (row['status'] == 'draft' || row['status'] == 'returned')) ...[
-                TextButton(onPressed: () => _editRequisition(row), child: Text(_t('ویرایش', 'Edit'))),
-                TextButton(onPressed: () => _addNeedLine(row), child: Text(_t('قلم جدید', 'Add line'))),
-                TextButton(onPressed: () => _submitRequisition(row['id'] as int), child: Text(_t('ارسال برای تأیید', 'Submit'))),
+                TextButton(onPressed: () => _editRequisition(row), child: Text(t.edit)),
+                TextButton(onPressed: () => _addNeedLine(row), child: Text(t.procAddLine)),
+                TextButton(onPressed: () => _submitRequisition(row['id'] as int), child: Text(t.submit)),
               ],
               if (_can('approve') && row['status'] == 'pending_approval') ...[
-                TextButton(onPressed: () => _run(() => _api.decide(widget.businessId, 'requisition', row['id'] as int, 'approve')), child: Text(_t('تأیید', 'Approve'))),
-                TextButton(onPressed: () => _reject('requisition', row['id'] as int, action: 'return'), child: Text(_t('برگشت', 'Return'))),
-                TextButton(onPressed: () => _reject('requisition', row['id'] as int), child: Text(_t('رد', 'Reject'))),
+                TextButton(onPressed: () => _run(() => _api.decide(widget.businessId, 'requisition', row['id'] as int, 'approve')), child: Text(t.procApprove)),
+                TextButton(onPressed: () => _reject('requisition', row['id'] as int, action: 'return'), child: Text(t.procReturn)),
+                TextButton(onPressed: () => _reject('requisition', row['id'] as int), child: Text(t.procReject)),
               ],
               if (_can('operate') && row['status'] == 'approved') ...[
-                TextButton(onPressed: () => _orderFromNeed(row), child: Text(_t('تبدیل به سفارش', 'Create order'))),
-                TextButton(onPressed: () => _sourceFromNeed(row), child: Text(_t('استعلام', 'Request quotes'))),
+                TextButton(onPressed: () => _orderFromNeed(row), child: Text(t.procCreateOrder)),
+                TextButton(onPressed: () => _sourceFromNeed(row), child: Text(t.procRequestQuotes)),
               ],
               if (row['file_ids'] is List && (row['file_ids'] as List).isNotEmpty)
-                ListTile(title: Text(_t('پیوست', 'Attachments')), subtitle: Text('${row['file_ids']}')),
+                ListTile(title: Text(t.procAttachments), subtitle: Text('${row['file_ids']}')),
               for (final step in _maps(row['approvals']))
                 ListTile(
-                  title: Text(_t('گام ${step['step_no']}', 'Step ${step['step_no']}')),
-                  subtitle: Text(_t('کاربر ${step['approver_user_id'] ?? 'هر دارنده مجوز'} — ${step['status']}', 'User ${step['approver_user_id'] ?? 'anyone with permission'} — ${step['status']}')),
+                  title: Text(t.procStepP0('${step['step_no']}')),
+                  subtitle: Text(t.procUserP0P1('${step['approver_user_id'] ?? 'anyone with permission'}', '${step['status']}')),
                 ),
               for (final line in _maps(row['lines']))
                 ListTile(
                   title: Text('${line['description']}'),
-                  subtitle: Text(_t(
-                    'مقدار ${line['qty']} — برآورد ${line['unit_price_estimate'] ?? 0}${line['product_id'] != null ? ' — کالا ' : ''}${line['product_id'] ?? ''}',
-                    'Qty ${line['qty']} — estimate ${line['unit_price_estimate'] ?? 0}${line['product_id'] != null ? ' — product ' : ''}${line['product_id'] ?? ''}',
-                  )),
+                  subtitle: Text(t.procQtyP0EstimateP1P2P3('${line['qty']}', '${line['unit_price_estimate'] ?? 0}', '${line['product_id'] != null ? ' — product ' : ''}', '${line['product_id'] ?? ''}')),
                 ),
             ],
           ),
@@ -469,82 +466,76 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final rows = _orders.where(_matches).toList();
     return _list(
       onAdd: _can('operate') ? _createOrder : null,
-      empty: _t('سفارشی ثبت نشده است.', 'No purchase orders yet.'),
+      empty: t.procNoPurchaseOrdersYet,
       children: [
         for (final row in rows)
           ExpansionTile(
             title: Text('${row['code']}'),
-            subtitle: Text(_t(
-              'شخص ${row['person_id']} — جمع ${row['total']}${row['cost_center_id'] == null ? '' : ' — مرکز '}${row['cost_center_id'] ?? ''}${row['delivery_date'] == null ? '' : ' — تحویل '}${row['delivery_date'] ?? ''}',
-              'Person ${row['person_id']} — total ${row['total']}${row['cost_center_id'] == null ? '' : ' — cost center '}${row['cost_center_id'] ?? ''}${row['delivery_date'] == null ? '' : ' — delivery '}${row['delivery_date'] ?? ''}',
-            )),
+            subtitle: Text(t.procPersonP0TotalP1P2P3P4P5('${row['person_id']}', '${row['total']}', '${row['cost_center_id'] == null ? '' : ' — cost center '}', '${row['cost_center_id'] ?? ''}', '${row['delivery_date'] == null ? '' : ' — delivery '}', '${row['delivery_date'] ?? ''}')),
             trailing: Chip(label: Text('${row['status']}')),
             children: [
               if (_can('operate') && row['status'] == 'draft') ...[
-                TextButton(onPressed: () => _editOrder(row), child: Text(_t('ویرایش', 'Edit'))),
-                TextButton(onPressed: () => _addOrderLine(row), child: Text(_t('قلم جدید', 'Add line'))),
-                TextButton(onPressed: () => _submitOrder(row['id'] as int), child: Text(_t('ارسال برای تأیید', 'Submit'))),
+                TextButton(onPressed: () => _editOrder(row), child: Text(t.edit)),
+                TextButton(onPressed: () => _addOrderLine(row), child: Text(t.procAddLine)),
+                TextButton(onPressed: () => _submitOrder(row['id'] as int), child: Text(t.submit)),
               ],
               if (_can('approve') && row['status'] == 'pending_approval') ...[
-                TextButton(onPressed: () => _run(() => _api.decide(widget.businessId, 'order', row['id'] as int, 'approve')), child: Text(_t('تأیید و ثبت تعهد', 'Approve and commit'))),
-                TextButton(onPressed: () => _reject('order', row['id'] as int, action: 'return'), child: Text(_t('برگشت', 'Return'))),
-                TextButton(onPressed: () => _reject('order', row['id'] as int), child: Text(_t('رد', 'Reject'))),
+                TextButton(onPressed: () => _run(() => _api.decide(widget.businessId, 'order', row['id'] as int, 'approve')), child: Text(t.procApproveAndCommit)),
+                TextButton(onPressed: () => _reject('order', row['id'] as int, action: 'return'), child: Text(t.procReturn)),
+                TextButton(onPressed: () => _reject('order', row['id'] as int), child: Text(t.procReject)),
               ],
               if (_can('operate') && row['status'] == 'approved')
-                TextButton(onPressed: () => _run(() => _api.sendOrder(widget.businessId, row['id'] as int)), child: Text(_t('ارسال برای تأمین‌کننده', 'Send to supplier'))),
+                TextButton(onPressed: () => _run(() => _api.sendOrder(widget.businessId, row['id'] as int)), child: Text(t.procSendToSupplier)),
               if (_can('operate') && !['closed', 'cancelled', 'draft'].contains(row['status']))
-                TextButton(onPressed: () => _run(() => _api.cancelOrder(widget.businessId, row['id'] as int)), child: Text(_t('لغو مقدار باز', 'Cancel open quantity'))),
+                TextButton(onPressed: () => _run(() => _api.cancelOrder(widget.businessId, row['id'] as int)), child: Text(t.procCancelOpenQuantity)),
               if (_can('operate') && _orderClosable(row))
-                TextButton(onPressed: () => _run(() => _api.closeOrder(widget.businessId, row['id'] as int)), child: Text(_t('بستن', 'Close'))),
+                TextButton(onPressed: () => _run(() => _api.closeOrder(widget.businessId, row['id'] as int)), child: Text(t.close)),
               if (_can('operate') && !['cancelled', 'closed'].contains(row['status']))
-                TextButton(onPressed: () => _prepay(row), child: Text(_t('پیش‌پرداخت', 'Prepayment'))),
+                TextButton(onPressed: () => _prepay(row), child: Text(t.procPrepayment)),
               if (_can('operate') && _canPurchaseInvoice && _orderBillable(row))
-                TextButton(onPressed: () => _invoice(row), child: Text(_t('فاکتور خرید', 'Supplier invoice'))),
+                TextButton(onPressed: () => _invoice(row), child: Text(t.procSupplierInvoice)),
               if (_can('operate') && !['draft', 'pending_approval', 'cancelled'].contains(row['status']))
-                TextButton(onPressed: () => _share(row), child: Text(_t('لینک تأمین‌کننده', 'Supplier link'))),
+                TextButton(onPressed: () => _share(row), child: Text(t.procSupplierLink)),
               for (final link in _maps(row['share_links']))
                 if (link['revoked'] != true && _can('operate'))
-                  TextButton(onPressed: () => _run(() => _api.revokeShare(widget.businessId, link['id'] as int)), child: Text(_t('ابطال لینک ${link['kind']}', 'Revoke ${link['kind']} link'))),
+                  TextButton(onPressed: () => _run(() => _api.revokeShare(widget.businessId, link['id'] as int)), child: Text(t.procRevokeP0Link('${link['kind']}'))),
               if (row['file_ids'] is List && (row['file_ids'] as List).isNotEmpty)
-                ListTile(title: Text(_t('پیوست', 'Attachments')), subtitle: Text('${row['file_ids']}')),
+                ListTile(title: Text(t.procAttachments), subtitle: Text('${row['file_ids']}')),
               for (final step in _maps(row['approvals']))
                 ListTile(
-                  title: Text(_t('گام ${step['step_no']}', 'Step ${step['step_no']}')),
-                  subtitle: Text(_t('کاربر ${step['approver_user_id'] ?? 'هر دارنده مجوز'} — ${step['status']}', 'User ${step['approver_user_id'] ?? 'anyone with permission'} — ${step['status']}')),
+                  title: Text(t.procStepP0('${step['step_no']}')),
+                  subtitle: Text(t.procUserP0P1('${step['approver_user_id'] ?? 'anyone with permission'}', '${step['status']}')),
                 ),
               for (final receipt in _maps(row['receipts'])) ...[
                 ListTile(
-                  title: Text(receipt['note'] == 'supplier_return' ? _t('برگشت ${receipt['received_on'] ?? ''}', 'Return ${receipt['received_on'] ?? ''}') : _t('رسید ${receipt['received_on'] ?? ''}', 'Receipt ${receipt['received_on'] ?? ''}')),
-                  subtitle: Text(_t('حواله ${receipt['warehouse_document_ids'] is List && (receipt['warehouse_document_ids'] as List).isNotEmpty ? (receipt['warehouse_document_ids'] as List).join('، ') : (receipt['warehouse_document_id'] ?? '—')}', 'Warehouse document ${receipt['warehouse_document_ids'] is List && (receipt['warehouse_document_ids'] as List).isNotEmpty ? (receipt['warehouse_document_ids'] as List).join(', ') : (receipt['warehouse_document_id'] ?? '—')}')),
+                  title: Text(receipt['note'] == 'supplier_return' ? t.procReturnP0('${receipt['received_on'] ?? ''}') : t.procReceiptP0('${receipt['received_on'] ?? ''}')),
+                  subtitle: Text(t.procWarehouseDocumentP0('${receipt['warehouse_document_ids'] is List && (receipt['warehouse_document_ids'] as List).isNotEmpty ? (receipt['warehouse_document_ids'] as List).join(', ') : (receipt['warehouse_document_id'] ?? '—')}')),
                 ),
                 for (final item in _maps(receipt['lines']))
                   ListTile(
-                    title: Text(_t('قلم ${item['order_line_id']}', 'Line ${item['order_line_id']}')),
-                    subtitle: Text(_t('پذیرفته ${item['qty']}، مردود ${item['rejected_qty']}، کیفیت ${item['qc_status']}', 'Accepted ${item['qty']}, rejected ${item['rejected_qty']}, QC ${item['qc_status']}')),
+                    title: Text(t.procLineP0('${item['order_line_id']}')),
+                    subtitle: Text(t.procAcceptedP0RejectedP1QCP2('${item['qty']}', '${item['rejected_qty']}', '${item['qc_status']}')),
                   ),
               ],
               for (final invoice in _maps(row['invoices']))
                 ListTile(
-                  title: Text(_t('فاکتور سند ${invoice['document_id']}', 'Invoice document ${invoice['document_id']}')),
-                  subtitle: Text(_t('تطبیق ${invoice['match_status']}${invoice['price_variance_accepted'] == true ? ' — اختلاف قیمت پذیرفته شده' : ''}', 'Match ${invoice['match_status']}${invoice['price_variance_accepted'] == true ? ' — price difference accepted' : ''}')),
+                  title: Text(t.procInvoiceDocumentP0('${invoice['document_id']}')),
+                  subtitle: Text(t.procMatchP0P1('${invoice['match_status']}', '${invoice['price_variance_accepted'] == true ? ' — price difference accepted' : ''}')),
                 ),
               for (final notice in _maps(row['portal_invoices']))
-                ListTile(title: Text(_t('اعلام فاکتور ${notice['reference']}', 'Invoice notice ${notice['reference']}')), subtitle: Text(_t('مبلغ ${notice['amount']}. این اعلام سند حسابداری نیست.', 'Amount ${notice['amount']}. This notice is not an accounting document.'))),
+                ListTile(title: Text(t.procInvoiceNoticeP0('${notice['reference']}')), subtitle: Text(t.procAmountP0ThisNoticeIsNotAnAccountingDocument('${notice['amount']}'))),
               for (final payment in _maps(row['prepayments']))
-                ListTile(title: Text(_t('پیش‌پرداخت', 'Prepayment')), subtitle: Text(_t('سند ${payment['document_id']} — مبلغ ${payment['amount']}', 'Document ${payment['document_id']} — amount ${payment['amount']}'))),
+                ListTile(title: Text(t.procPrepayment), subtitle: Text(t.procDocumentP0AmountP1('${payment['document_id']}', '${payment['amount']}'))),
               for (final line in _maps(row['lines']))
                 ListTile(
                   title: Text('${line['description']}${line['product_id'] != null ? ' · ' : ''}${line['product_id'] ?? ''}'),
-                  subtitle: Text(_t(
-                    'سفارش ${line['qty']}، قیمت ${line['unit_price']}، تخفیف ${line['discount'] ?? 0}، مالیات ${line['tax'] ?? 0}، پذیرفته ${line['accepted_qty']}، فاکتور ${line['invoiced_qty']}${line['requisition_line_id'] == null ? '' : '، قلم درخواست '}${line['requisition_line_id'] ?? ''}',
-                    'Ordered ${line['qty']}, price ${line['unit_price']}, discount ${line['discount'] ?? 0}, tax ${line['tax'] ?? 0}, accepted ${line['accepted_qty']}, invoiced ${line['invoiced_qty']}${line['requisition_line_id'] == null ? '' : ', requisition line '}${line['requisition_line_id'] ?? ''}',
-                  )),
+                  subtitle: Text(t.procOrderedP0PriceP1DiscountP2TaxP3AcceptedP4InvoicedP5P6P7('${line['qty']}', '${line['unit_price']}', '${line['discount'] ?? 0}', '${line['tax'] ?? 0}', '${line['accepted_qty']}', '${line['invoiced_qty']}', '${line['requisition_line_id'] == null ? '' : ', requisition line '}', '${line['requisition_line_id'] ?? ''}')),
                   trailing: _can('operate') && (_lineReceivable(row, line) || _lineReturnable(row, line))
                       ? Wrap(
                           spacing: 4,
                           children: [
-                            if (_lineReceivable(row, line)) TextButton(onPressed: () => _receive(row, line), child: Text(_t('رسید', 'Receive'))),
-                            if (_lineReturnable(row, line)) TextButton(onPressed: () => _returnLine(row, line), child: Text(_t('برگشت', 'Return'))),
+                            if (_lineReceivable(row, line)) TextButton(onPressed: () => _receive(row, line), child: Text(t.procReceive)),
+                            if (_lineReturnable(row, line)) TextButton(onPressed: () => _returnLine(row, line), child: Text(t.procReturn)),
                           ],
                         )
                       : null,
@@ -561,8 +552,8 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       padding: const EdgeInsets.all(12),
       children: [
         if (_can('operate'))
-          FilledButton(onPressed: _createSourcing, child: Text(_t('استعلام یا مناقصه جدید', 'New RFQ or tender'))),
-        if (event == null && _sourcing.where(_matches).isEmpty) _empty(_t('رویداد منبع‌یابی ثبت نشده است.', 'No sourcing event yet.')),
+          FilledButton(onPressed: _createSourcing, child: Text(t.procNewRFQOrTender)),
+        if (event == null && _sourcing.where(_matches).isEmpty) _empty(t.procNoSourcingEventYet),
         if (event == null)
           for (final row in _sourcing.where(_matches))
             ListTile(
@@ -571,45 +562,42 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
               onTap: () => _openSourcing(row['id'] as int),
             ),
         if (event != null) ...[
-          Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: () => setState(() => _event = null), child: Text(_t('بازگشت به فهرست', 'Back to the list')))),
+          Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: () => setState(() => _event = null), child: Text(t.procBackToTheList))),
           ListTile(title: Text('${event['code']} ${event['title']}'), subtitle: Text('${event['event_type']} — ${event['status']}')),
           if (_can('operate') && (event['status'] == 'draft' || event['status'] == 'open')) ...[
-            TextButton(onPressed: _invite, child: Text(_t('دعوت تأمین‌کننده', 'Invite suppliers'))),
+            TextButton(onPressed: _invite, child: Text(t.procInviteSuppliers)),
             if (!(event['event_type'] == 'tender' && event['technical_opened_at'] != null))
-              TextButton(onPressed: _internalBid, child: Text(_t('ثبت پیشنهاد داخلی', 'Record a bid'))),
+              TextButton(onPressed: _internalBid, child: Text(t.procRecordABid)),
             if (event['requisition_id'] == null && !_maps(event['invites']).any((invite) => invite['bid'] != null))
-              TextButton(onPressed: _addSourcingLine, child: Text(_t('قلم جدید', 'Add line'))),
-            TextButton(onPressed: _cancelSourcing, child: Text(_t('لغو رویداد', 'Cancel event'))),
+              TextButton(onPressed: _addSourcingLine, child: Text(t.procAddLine)),
+            TextButton(onPressed: _cancelSourcing, child: Text(t.procCancelEvent)),
           ],
           for (final line in _maps(event['lines']))
             ListTile(
               title: Text('${line['description']}'),
-              subtitle: Text(_t(
-                'مقدار ${line['qty']}${line['product_id'] == null ? '' : ' — کالا '}${line['product_id'] ?? ''}${line['warehouse_id'] == null ? '' : ' — انبار '}${line['warehouse_id'] ?? ''}',
-                'Qty ${line['qty']}${line['product_id'] == null ? '' : ' — product '}${line['product_id'] ?? ''}${line['warehouse_id'] == null ? '' : ' — warehouse '}${line['warehouse_id'] ?? ''}',
-              )),
+              subtitle: Text(t.procQtyP0P1P2P3P4('${line['qty']}', '${line['product_id'] == null ? '' : ' — product '}', '${line['product_id'] ?? ''}', '${line['warehouse_id'] == null ? '' : ' — warehouse '}', '${line['warehouse_id'] ?? ''}')),
             ),
-          if (_can('approve') && event['status'] != 'cancelled' && event['status'] != 'awarded') TextButton(onPressed: _technicalScore, child: Text(_t('امتیاز فنی', 'Technical score'))),
+          if (_can('approve') && event['status'] != 'cancelled' && event['status'] != 'awarded') TextButton(onPressed: _technicalScore, child: Text(t.procTechnicalScore)),
           if (event['event_type'] == 'tender' && _can('approve') && event['status'] != 'cancelled' && event['status'] != 'awarded') ...[
             if (event['technical_opened_at'] == null)
-              TextButton(onPressed: () => _run(() async { _event = await _api.openTechnical(widget.businessId, event['id'] as int); }), child: Text(_t('بازگشایی فنی', 'Open technical'))),
+              TextButton(onPressed: () => _run(() async { _event = await _api.openTechnical(widget.businessId, event['id'] as int); }), child: Text(t.procOpenTechnical)),
             if (event['technical_opened_at'] != null && event['financial_opened_at'] == null && _tenderBidsScored(event))
-              TextButton(onPressed: () => _run(() async { _event = await _api.openFinancial(widget.businessId, event['id'] as int); }), child: Text(_t('بازگشایی مالی', 'Open financial'))),
-            TextButton(onPressed: _minutes, child: Text(_t('ثبت صورت‌جلسه', 'Record minutes'))),
+              TextButton(onPressed: () => _run(() async { _event = await _api.openFinancial(widget.businessId, event['id'] as int); }), child: Text(t.procOpenFinancial)),
+            TextButton(onPressed: _minutes, child: Text(t.procRecordMinutes)),
           ],
-          if (_can('view') || _can('approve')) TextButton(onPressed: _compare, child: Text(_t('مقایسه وزنی', 'Weighted comparison'))),
+          if (_can('view') || _can('approve')) TextButton(onPressed: _compare, child: Text(t.procWeightedComparison)),
           for (final invite in _maps(event['invites']))
             ListTile(
-              title: Text(_t('شخص ${invite['person_id']}', 'Person ${invite['person_id']}')),
-              subtitle: Text('${invite['status']} ${invite['bid'] == null ? '' : invite['bid']['total'] ?? _t('قیمت پنهان', 'price sealed')}'),
+              title: Text(t.procPersonP0('${invite['person_id']}')),
+              subtitle: Text('${invite['status']} ${invite['bid'] == null ? '' : invite['bid']['total'] ?? t.procPriceSealed}'),
               trailing: Wrap(
                 spacing: 4,
                 children: [
-                  if (_can('operate') && (event['status'] == 'draft' || event['status'] == 'open')) TextButton(onPressed: () => _shareInvite(invite), child: Text(_t('لینک پیشنهاد', 'Quote link'))),
+                  if (_can('operate') && (event['status'] == 'draft' || event['status'] == 'open')) TextButton(onPressed: () => _shareInvite(invite), child: Text(t.procQuoteLink)),
                   for (final link in _maps(invite['share_links']))
                     if (link['revoked'] != true && _can('operate'))
-                      TextButton(onPressed: () => _run(() => _api.revokeShare(widget.businessId, link['id'] as int)), child: Text(_t('ابطال لینک', 'Revoke link'))),
-                  if (_can('approve') && (event['status'] == 'draft' || event['status'] == 'open') && invite['status'] == 'responded') TextButton(onPressed: () => _award(event, invite['id'] as int), child: Text(_t('انتخاب', 'Award'))),
+                      TextButton(onPressed: () => _run(() => _api.revokeShare(widget.businessId, link['id'] as int)), child: Text(t.procRevokeLink)),
+                  if (_can('approve') && (event['status'] == 'draft' || event['status'] == 'open') && invite['status'] == 'responded') TextButton(onPressed: () => _award(event, invite['id'] as int), child: Text(t.procAward)),
                 ],
               ),
             ),
@@ -622,7 +610,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final rows = _suppliers.where(_matches).toList();
     return _list(
       onAdd: _can('manage') ? _saveSupplier : null,
-      empty: _t('پرونده تأمین‌کننده‌ای نیست. هویت در اشخاص می‌ماند و اینجا فقط وضعیت مجاز ساخته می‌شود.', 'No supplier profile yet. The person record stays in People; this list only stores approval status.'),
+      empty: t.procNoSupplierProfileYetThePersonRecordStaysInPeopleThisListOnlyStoresApprovalSt,
       children: [
         for (final row in rows)
           ListTile(
@@ -632,8 +620,8 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
               spacing: 4,
               children: [
                 Chip(label: Text('${row['status']}')),
-                TextButton(onPressed: () => _supplierDocuments(row), child: Text(_t('مدارک', 'Documents'))),
-                if (_can('manage')) TextButton(onPressed: () => _score(row), child: Text(_t('امتیاز', 'Score'))),
+                TextButton(onPressed: () => _supplierDocuments(row), child: Text(t.documents)),
+                if (_can('manage')) TextButton(onPressed: () => _score(row), child: Text(t.procScore)),
               ],
             ),
           ),
@@ -645,47 +633,47 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final rows = _budgets.where(_matches).toList();
     return _list(
       onAdd: _can('manage') ? _createBudget : null,
-      addLabel: _t('ردیف بودجه', 'Budget line'),
-      empty: _t('ردیف بودجه‌ای تعریف نشده است.', 'No procurement budget yet.'),
+      addLabel: t.procBudgetLine,
+      empty: t.procNoProcurementBudgetYet,
       children: [
-        if (_budgetMovements.any((row) => row['status'] != 'returned')) Text(_t('در انتظار تأیید', 'Awaiting approval'), style: Theme.of(context).textTheme.titleMedium),
+        if (_budgetMovements.any((row) => row['status'] != 'returned')) Text(t.procAwaitingApproval, style: Theme.of(context).textTheme.titleMedium),
         for (final movement in _budgetMovements.where((row) => row['status'] != 'returned' && _matches(row)))
           ListTile(
             title: Text(movement['kind'] == 'increase'
-                ? _t('افزایش ${movement['budget_name'] ?? movement['budget_id']}', 'Increase ${movement['budget_name'] ?? movement['budget_id']}')
-                : _t('انتقال از ${movement['budget_name'] ?? movement['budget_id']} به ${movement['counter_budget_name'] ?? movement['counter_budget_id']}', 'Transfer from ${movement['budget_name'] ?? movement['budget_id']} to ${movement['counter_budget_name'] ?? movement['counter_budget_id']}')),
-            subtitle: Text(_t('مبلغ ${movement['amount']} — ${movement['reason'] ?? ''}', 'Amount ${movement['amount']} — ${movement['reason'] ?? ''}')),
+                ? t.procIncreaseP0('${movement['budget_name'] ?? movement['budget_id']}')
+                : t.procTransferFromP0ToP1('${movement['budget_name'] ?? movement['budget_id']}', '${movement['counter_budget_name'] ?? movement['counter_budget_id']}')),
+            subtitle: Text(t.procAmountP0P1('${movement['amount']}', '${movement['reason'] ?? ''}')),
             trailing: _can('approve')
                 ? Wrap(
                     spacing: 4,
                     children: [
-                      IconButton(tooltip: _t('تأیید', 'Approve'), onPressed: () => _run(() => _api.decide(widget.businessId, 'budget_movement', movement['id'] as int, 'approve')), icon: const Icon(Icons.check)),
-                      IconButton(tooltip: _t('برگشت', 'Return'), onPressed: () => _reject('budget_movement', movement['id'] as int, action: 'return'), icon: const Icon(Icons.undo)),
-                      IconButton(tooltip: _t('رد', 'Reject'), onPressed: () => _reject('budget_movement', movement['id'] as int), icon: const Icon(Icons.close)),
+                      IconButton(tooltip: t.procApprove, onPressed: () => _run(() => _api.decide(widget.businessId, 'budget_movement', movement['id'] as int, 'approve')), icon: const Icon(Icons.check)),
+                      IconButton(tooltip: t.procReturn, onPressed: () => _reject('budget_movement', movement['id'] as int, action: 'return'), icon: const Icon(Icons.undo)),
+                      IconButton(tooltip: t.procReject, onPressed: () => _reject('budget_movement', movement['id'] as int), icon: const Icon(Icons.close)),
                     ],
                   )
                 : null,
           ),
-        if (_budgetMovements.any((row) => row['status'] == 'returned')) Text(_t('برگشت‌خورده', 'Returned'), style: Theme.of(context).textTheme.titleMedium),
+        if (_budgetMovements.any((row) => row['status'] == 'returned')) Text(t.procReturned, style: Theme.of(context).textTheme.titleMedium),
         for (final movement in _budgetMovements.where((row) => row['status'] == 'returned' && _matches(row)))
           ListTile(
             title: Text(movement['kind'] == 'increase'
-                ? _t('افزایش ${movement['budget_name'] ?? movement['budget_id']}', 'Increase ${movement['budget_name'] ?? movement['budget_id']}')
-                : _t('انتقال از ${movement['budget_name'] ?? movement['budget_id']} به ${movement['counter_budget_name'] ?? movement['counter_budget_id']}', 'Transfer from ${movement['budget_name'] ?? movement['budget_id']} to ${movement['counter_budget_name'] ?? movement['counter_budget_id']}')),
-            subtitle: Text(_t('مبلغ ${movement['amount']} — ${movement['reason'] ?? ''}', 'Amount ${movement['amount']} — ${movement['reason'] ?? ''}')),
-            trailing: _can('operate') ? TextButton(onPressed: () => _resubmitBudget(movement), child: Text(_t('ارسال دوباره', 'Resubmit'))) : null,
+                ? t.procIncreaseP0('${movement['budget_name'] ?? movement['budget_id']}')
+                : t.procTransferFromP0ToP1('${movement['budget_name'] ?? movement['budget_id']}', '${movement['counter_budget_name'] ?? movement['counter_budget_id']}')),
+            subtitle: Text(t.procAmountP0P1('${movement['amount']}', '${movement['reason'] ?? ''}')),
+            trailing: _can('operate') ? TextButton(onPressed: () => _resubmitBudget(movement), child: Text(t.procResubmit)) : null,
           ),
         if (_can('operate') && _budgets.length >= 2)
-          Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _transferBudget, child: Text(_t('انتقال بین ردیف‌ها', 'Transfer between lines')))),
+          Align(alignment: AlignmentDirectional.centerStart, child: TextButton(onPressed: _transferBudget, child: Text(t.procTransferBetweenLines))),
         for (final row in rows)
           ListTile(
             title: Text('${row['name']} ${row['period_key']}'),
-            subtitle: Text(_t('اصل ${row['amount']} — مانده ${row['available']} — رزرو انتقال ${row['pending_transfers'] ?? 0} — تعهد ${row['open_commitments']} — واحد ${row['org_unit_name'] ?? '—'} — پروژه ${row['project_id'] ?? '—'} — مرکز ${row['cost_center_id'] ?? '—'}', 'Original ${row['amount']} — available ${row['available']} — transfer hold ${row['pending_transfers'] ?? 0} — committed ${row['open_commitments']} — unit ${row['org_unit_name'] ?? '—'} — project ${row['project_id'] ?? '—'} — cost center ${row['cost_center_id'] ?? '—'}')),
+            subtitle: Text(t.procOriginalP0AvailableP1TransferHoldP2CommittedP3UnitP4ProjectP5CostCenterP6('${row['amount']}', '${row['available']}', '${row['pending_transfers'] ?? 0}', '${row['open_commitments']}', '${row['org_unit_name'] ?? '—'}', '${row['project_id'] ?? '—'}', '${row['cost_center_id'] ?? '—'}')),
             trailing: Wrap(
               spacing: 4,
               children: [
-                if (row['warn'] == true) Chip(label: Text(_t('هشدار', 'Warning'))),
-                if (_can('operate')) TextButton(onPressed: () => _increaseBudget(row), child: Text(_t('افزایش', 'Increase'))),
+                if (row['warn'] == true) Chip(label: Text(t.procWarning)),
+                if (_can('operate')) TextButton(onPressed: () => _increaseBudget(row), child: Text(t.procIncrease)),
               ],
             ),
           ),
@@ -697,23 +685,20 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final rows = _contracts.where(_matches).toList();
     return _list(
       onAdd: _can('manage') ? _createContract : null,
-      empty: _t('قراردادی ثبت نشده است.', 'No contracts yet.'),
+      empty: t.procNoContractsYet,
       children: [
         for (final row in rows)
           ListTile(
             title: Text('${row['code']} ${row['title'] ?? ''}'),
-            subtitle: Text(_t(
-              'پایان ${row['end_date'] ?? '—'} — سقف ${row['ceiling_amount'] ?? '—'} — آزادشده ${row['released_amount'] ?? 0}${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : ' — تخفیف '}${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : _maps(row['lines']).first['discount_percent']}${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : '٪'}${_maps(row['lines']).isEmpty || _maps(row['lines']).first['warehouse_id'] == null ? '' : ' — انبار '}${_maps(row['lines']).isEmpty || _maps(row['lines']).first['warehouse_id'] == null ? '' : _maps(row['lines']).first['warehouse_id']}',
-              'Ends ${row['end_date'] ?? '—'} — ceiling ${row['ceiling_amount'] ?? '—'} — released ${row['released_amount'] ?? 0}${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : ' — discount '}${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : _maps(row['lines']).first['discount_percent']}${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : '%'}${_maps(row['lines']).isEmpty || _maps(row['lines']).first['warehouse_id'] == null ? '' : ' — warehouse '}${_maps(row['lines']).isEmpty || _maps(row['lines']).first['warehouse_id'] == null ? '' : _maps(row['lines']).first['warehouse_id']}',
-            )),
+            subtitle: Text(t.procEndsP0CeilingP1ReleasedP2P3P4P5P6P7('${row['end_date'] ?? '—'}', '${row['ceiling_amount'] ?? '—'}', '${row['released_amount'] ?? 0}', '${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : ' — discount '}', '${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : _maps(row['lines']).first['discount_percent']}', '${_maps(row['lines']).isEmpty || _asNum(_maps(row['lines']).first['discount_percent']) == 0 ? '' : '%'}', '${_maps(row['lines']).isEmpty || _maps(row['lines']).first['warehouse_id'] == null ? '' : ' — warehouse '}', '${_maps(row['lines']).isEmpty || _maps(row['lines']).first['warehouse_id'] == null ? '' : _maps(row['lines']).first['warehouse_id']}')),
             trailing: Wrap(spacing: 4, children: [
               Chip(label: Text('${row['status']}')),
               if (_can('manage') && row['status'] == 'draft')
-                IconButton(tooltip: _t('فعال‌سازی', 'Activate'), onPressed: () => _run(() => _api.activateContract(widget.businessId, row['id'] as int)), icon: const Icon(Icons.play_arrow)),
+                IconButton(tooltip: t.procActivate, onPressed: () => _run(() => _api.activateContract(widget.businessId, row['id'] as int)), icon: const Icon(Icons.play_arrow)),
               if (_can('operate') && row['status'] == 'active')
-                IconButton(tooltip: _t('آزادسازی سفارش', 'Release order'), onPressed: () => _releaseContract(row), icon: const Icon(Icons.output)),
+                IconButton(tooltip: t.procReleaseOrder, onPressed: () => _releaseContract(row), icon: const Icon(Icons.output)),
               if (_can('manage'))
-                IconButton(tooltip: _t('ضمانت', 'Guarantee'), onPressed: () => _guarantee(row), icon: const Icon(Icons.verified_user_outlined)),
+                IconButton(tooltip: t.procGuarantee, onPressed: () => _guarantee(row), icon: const Icon(Icons.verified_user_outlined)),
             ]),
           ),
       ],
@@ -724,15 +709,15 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final rows = _reorder.where(_matches).toList();
     return _list(
       onAdd: _can('operate') ? () => _run(() => _api.refreshReorder(widget.businessId)) : null,
-      addLabel: _t('به‌روزرسانی از نقطه سفارش', 'Refresh from reorder point'),
-      empty: _t('پیشنهاد بازی نیست. به‌روزرسانی فقط پیش‌نویس نیاز می‌سازد، نه سفارش.', 'No open suggestion. Refresh creates a draft need only after you convert it, never an order.'),
+      addLabel: t.procRefreshFromReorderPoint,
+      empty: t.procNoOpenSuggestionRefreshCreatesADraftNeedOnlyAfterYouConvertItNeverAnOrder,
       children: [
-        TextButton(onPressed: _lookupSources, child: Text(_t('منابع داخلی کالا', 'Internal product sources'))),
+        TextButton(onPressed: _lookupSources, child: Text(t.procInternalProductSources)),
         for (final row in rows)
           ListTile(
-            title: Text(_t('کالا ${row['product_id']}', 'Product ${row['product_id']}')),
-            subtitle: Text(_t('پیشنهاد ${row['suggested_qty']} — موجودی ${row['on_hand']} — سفارش باز ${row['open_qty']} — مدت تأمین ${row['lead_time_days'] ?? '—'} روز — منبع ${row['source_name'] ?? '—'} — آخرین قیمت ${row['last_price'] ?? '—'}. نقطه سفارش برای کل کالا است، نه هر انبار.', 'Suggested ${row['suggested_qty']} — on hand ${row['on_hand']} — open PO ${row['open_qty']} — lead time ${row['lead_time_days'] ?? '—'} days — source ${row['source_name'] ?? '—'} — last price ${row['last_price'] ?? '—'}. The reorder point is for the whole product, not each warehouse.')),
-            trailing: _can('operate') ? TextButton(onPressed: () => _run(() => _api.convertReorder(widget.businessId, row['id'] as int)), child: Text(_t('ساخت درخواست', 'Create need'))) : null,
+            title: Text(t.procProductP0('${row['product_id']}')),
+            subtitle: Text(t.procSuggestedP0OnHandP1OpenPOP2LeadTimeP3DaysSourceP4LastPriceP5TheReorderPointI('${row['suggested_qty']}', '${row['on_hand']}', '${row['open_qty']}', '${row['lead_time_days'] ?? '—'}', '${row['source_name'] ?? '—'}', '${row['last_price'] ?? '—'}')),
+            trailing: _can('operate') ? TextButton(onPressed: () => _run(() => _api.convertReorder(widget.businessId, row['id'] as int)), child: Text(t.procCreateNeed)) : null,
           ),
       ],
     );
@@ -742,7 +727,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        if (onAdd != null) Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: onAdd, child: Text(addLabel ?? _t('مورد جدید', 'New')))),
+        if (onAdd != null) Align(alignment: AlignmentDirectional.centerStart, child: FilledButton(onPressed: onAdd, child: Text(addLabel ?? t.procNew))),
         if (children.isEmpty) _empty(empty),
         ...children,
       ],
@@ -760,31 +745,31 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        ListTile(title: Text(_t('حالت', 'Mode')), subtitle: Text('${_settings['mode'] ?? ''}')),
-        ListTile(title: Text(_t('رواداری مقدار / قیمت', 'Quantity / price tolerance')), subtitle: Text('${_settings['qty_tolerance_pct'] ?? 0} / ${_settings['price_tolerance'] ?? 0}')),
-        ListTile(title: Text(_t('بودجه اجباری', 'Budget required')), subtitle: Text('${_settings['budget_required'] == true}')),
-        ListTile(title: Text(_t('سفارش مستقیم', 'Direct purchase order')), subtitle: Text('${_settings['allow_direct_po'] == true}')),
+        ListTile(title: Text(t.procMode), subtitle: Text('${_settings['mode'] ?? ''}')),
+        ListTile(title: Text(t.procQuantityPriceTolerance), subtitle: Text('${_settings['qty_tolerance_pct'] ?? 0} / ${_settings['price_tolerance'] ?? 0}')),
+        ListTile(title: Text(t.procBudgetRequired), subtitle: Text('${_settings['budget_required'] == true}')),
+        ListTile(title: Text(t.procDirectPurchaseOrder), subtitle: Text('${_settings['allow_direct_po'] == true}')),
         if (_can('manage'))
-          FilledButton(onPressed: _editSettings, child: Text(_t('ویرایش تنظیمات', 'Edit settings'))),
+          FilledButton(onPressed: _editSettings, child: Text(t.procEditSettings)),
         const SizedBox(height: 16),
-        Text(_t('مراکز هزینه', 'Cost centers'), style: Theme.of(context).textTheme.titleMedium),
-        if (_costCenters.isEmpty) _empty(_t('مرکز هزینه‌ای نیست.', 'No cost center yet.')),
+        Text(t.procCostCenters, style: Theme.of(context).textTheme.titleMedium),
+        if (_costCenters.isEmpty) _empty(t.procNoCostCenterYet),
         for (final row in _costCenters) ListTile(title: Text('${row['code']} ${row['name']}')),
-        if (_can('manage')) TextButton(onPressed: _addCostCenter, child: Text(_t('مرکز هزینه جدید', 'New cost center'))),
-        if (_can('manage')) TextButton(onPressed: _addDelegation, child: Text(_t('جانشین تأییدکننده', 'Approval delegate'))),
+        if (_can('manage')) TextButton(onPressed: _addCostCenter, child: Text(t.procNewCostCenter)),
+        if (_can('manage')) TextButton(onPressed: _addDelegation, child: Text(t.procApprovalDelegate)),
       ],
     );
   }
 
   Future<void> _createRequisition() async {
-    final values = await _form(_t('درخواست خرید', 'Purchase need'), [
-      _Field('description', _t('شرح', 'Description'), required: true),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
-      _Field('price', _t('برآورد قیمت', 'Estimated price'), number: true, initial: '0'),
+    final values = await _form(t.procPurchaseNeed, [
+      _Field('description', t.description, required: true),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
+      _Field('price', t.procEstimatedPrice, number: true, initial: '0'),
       ..._catalogInputs(null),
-      _Field('reason', _t('دلیل', 'Reason')),
-      _Field('org_unit_name', _t('واحد سازمانی، متنی اگر اتوماسیون خاموش است', 'Org unit name when office automation is off')),
-      _Field('file_ids', _t('شناسه فایل‌ها با ویرگول', 'File ids, comma separated')),
+      _Field('reason', t.procReason),
+      _Field('org_unit_name', t.procOrgUnitNameWhenOfficeAutomationIsOff),
+      _Field('file_ids', t.procFileIdsCommaSeparated),
     ]);
     if (values == null) return;
     final payload = <String, dynamic>{
@@ -810,11 +795,11 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       final accept = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('نیاز پوشیده شده است', 'Demand is already covered')),
-          content: Text(_t('موجودی و سفارش باز این مقدار را می‌پوشاند. باز هم ثبت شود؟', 'Stock and open orders already cover this quantity. Save it anyway?')),
+          title: Text(t.procDemandIsAlreadyCovered),
+          content: Text(t.procStockAndOpenOrdersAlreadyCoverThisQuantitySaveItAnyway),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('انصراف', 'Cancel'))),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('ثبت شود', 'Save anyway'))),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.procSaveAnyway)),
           ],
         ),
       );
@@ -829,21 +814,21 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       }
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_t('انجام شد', 'Done'))));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.procDone)));
     await _reload();
   }
 
   Future<void> _editRequisition(Map<String, dynamic> row) async {
     final lines = _maps(row['lines']);
     final first = lines.isEmpty ? <String, dynamic>{} : lines.first;
-    final values = await _form(_t('ویرایش درخواست', 'Edit purchase need'), [
-      _Field('description', _t('شرح', 'Description'), required: true, initial: '${first['description'] ?? ''}'),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '${first['qty'] ?? 1}'),
-      _Field('price', _t('برآورد قیمت', 'Estimated price'), number: true, initial: '${first['unit_price_estimate'] ?? 0}'),
+    final values = await _form(t.procEditPurchaseNeed, [
+      _Field('description', t.description, required: true, initial: '${first['description'] ?? ''}'),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '${first['qty'] ?? 1}'),
+      _Field('price', t.procEstimatedPrice, number: true, initial: '${first['unit_price_estimate'] ?? 0}'),
       ..._catalogInputs(first),
-      _Field('reason', _t('دلیل', 'Reason'), initial: '${row['reason'] ?? ''}'),
-      _Field('org_unit_name', _t('واحد سازمانی', 'Org unit'), initial: '${row['org_unit_name'] ?? ''}'),
-      _Field('file_ids', _t('شناسه فایل‌ها با ویرگول', 'File ids, comma separated'), initial: row['file_ids'] is List ? (row['file_ids'] as List).join(', ') : ''),
+      _Field('reason', t.procReason, initial: '${row['reason'] ?? ''}'),
+      _Field('org_unit_name', t.procOrgUnit, initial: '${row['org_unit_name'] ?? ''}'),
+      _Field('file_ids', t.procFileIdsCommaSeparated, initial: row['file_ids'] is List ? (row['file_ids'] as List).join(', ') : ''),
     ]);
     if (values == null) return;
     await _saveNeed(
@@ -861,10 +846,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _addNeedLine(Map<String, dynamic> row) async {
-    final values = await _form(_t('قلم جدید', 'New line'), [
-      _Field('description', _t('شرح', 'Description'), required: true),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
-      _Field('price', _t('برآورد قیمت', 'Estimated price'), number: true, initial: '0'),
+    final values = await _form(t.procNewLine, [
+      _Field('description', t.description, required: true),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
+      _Field('price', t.procEstimatedPrice, number: true, initial: '0'),
       ..._catalogInputs(null),
     ]);
     if (values == null) return;
@@ -880,19 +865,19 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _createOrder() async {
-    final values = await _form(_t('سفارش مستقیم', 'Direct order'), [
-      _Field('person_id', _t('شناسه شخص تأمین‌کننده', 'Supplier person id'), number: true, required: true),
-      _Field('description', _t('شرح', 'Description'), required: true),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
-      _Field('price', _t('قیمت واحد', 'Unit price'), number: true, required: true),
-      _Field('discount', _t('تخفیف قلم', 'Line discount'), number: true, initial: '0'),
-      _Field('tax', _t('مالیات قلم', 'Line tax'), number: true, initial: '0'),
+    final values = await _form(t.procDirectOrder, [
+      _Field('person_id', t.procSupplierPersonId, number: true, required: true),
+      _Field('description', t.description, required: true),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
+      _Field('price', t.procUnitPrice, number: true, required: true),
+      _Field('discount', t.procLineDiscount, number: true, initial: '0'),
+      _Field('tax', t.procLineTax, number: true, initial: '0'),
       ..._catalogInputs(null),
-      _Field('header_discount', _t('تخفیف سربرگ', 'Header discount'), number: true, initial: '0'),
-      _Field('currency_id', _t('شناسه ارز', 'Currency id'), number: true, required: true, help: _t('برای فاکتور بعدی لازم است.', 'Required before invoicing.')),
-      _Field('budget_id', _t('شناسه بودجه، اگر اجباری است', 'Budget id if required'), number: true),
-      _Field('cost_center_id', _t('شناسه مرکز هزینه', 'Cost center id'), number: true),
-      _Field('file_ids', _t('شناسه فایل‌ها با ویرگول', 'File ids, comma separated')),
+      _Field('header_discount', t.procHeaderDiscount, number: true, initial: '0'),
+      _Field('currency_id', t.procCurrencyId, number: true, required: true, help: t.procRequiredBeforeInvoicing),
+      _Field('budget_id', t.procBudgetIdIfRequired, number: true),
+      _Field('cost_center_id', t.procCostCenterId, number: true),
+      _Field('file_ids', t.procFileIdsCommaSeparated),
     ]);
     if (values == null) return;
     await _run(() => _api.createOrder(widget.businessId, {
@@ -918,19 +903,19 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _editOrder(Map<String, dynamic> row) async {
     final lines = _maps(row['lines']);
     final first = lines.isEmpty ? <String, dynamic>{} : lines.first;
-    final values = await _form(_t('ویرایش سفارش', 'Edit order'), [
-      _Field('description', _t('شرح', 'Description'), required: true, initial: '${first['description'] ?? ''}'),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '${first['qty'] ?? 1}'),
-      _Field('price', _t('قیمت واحد', 'Unit price'), number: true, required: true, initial: '${first['unit_price'] ?? 0}'),
-      _Field('discount', _t('تخفیف قلم', 'Line discount'), number: true, initial: '${first['discount'] ?? 0}'),
-      _Field('tax', _t('مالیات قلم', 'Line tax'), number: true, initial: '${first['tax'] ?? 0}'),
+    final values = await _form(t.procEditOrder, [
+      _Field('description', t.description, required: true, initial: '${first['description'] ?? ''}'),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '${first['qty'] ?? 1}'),
+      _Field('price', t.procUnitPrice, number: true, required: true, initial: '${first['unit_price'] ?? 0}'),
+      _Field('discount', t.procLineDiscount, number: true, initial: '${first['discount'] ?? 0}'),
+      _Field('tax', t.procLineTax, number: true, initial: '${first['tax'] ?? 0}'),
       ..._catalogInputs(first),
-      _Field('currency_id', _t('شناسه ارز', 'Currency id'), number: true, required: true, initial: '${row['currency_id'] ?? ''}'),
-      _Field('budget_id', _t('شناسه بودجه', 'Budget id'), number: true, initial: '${row['budget_id'] ?? ''}'),
-      _Field('cost_center_id', _t('شناسه مرکز هزینه', 'Cost center id'), number: true, initial: '${row['cost_center_id'] ?? ''}'),
-      _Field('freight', _t('کرایه', 'Freight'), number: true, initial: '${row['freight'] ?? 0}'),
-      _Field('header_discount', _t('تخفیف سربرگ', 'Header discount'), number: true, initial: '${row['header_discount'] ?? 0}'),
-      _Field('file_ids', _t('شناسه فایل‌ها با ویرگول', 'File ids, comma separated'), initial: row['file_ids'] is List ? (row['file_ids'] as List).join(', ') : ''),
+      _Field('currency_id', t.procCurrencyId, number: true, required: true, initial: '${row['currency_id'] ?? ''}'),
+      _Field('budget_id', t.procBudgetId, number: true, initial: '${row['budget_id'] ?? ''}'),
+      _Field('cost_center_id', t.procCostCenterId, number: true, initial: '${row['cost_center_id'] ?? ''}'),
+      _Field('freight', t.procFreight, number: true, initial: '${row['freight'] ?? 0}'),
+      _Field('header_discount', t.procHeaderDiscount, number: true, initial: '${row['header_discount'] ?? 0}'),
+      _Field('file_ids', t.procFileIdsCommaSeparated, initial: row['file_ids'] is List ? (row['file_ids'] as List).join(', ') : ''),
     ]);
     if (values == null) return;
     final edited = _keptOrderLine(
@@ -960,12 +945,12 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _addOrderLine(Map<String, dynamic> row) async {
-    final values = await _form(_t('قلم جدید', 'New line'), [
-      _Field('description', _t('شرح', 'Description'), required: true),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
-      _Field('price', _t('قیمت واحد', 'Unit price'), number: true, required: true),
-      _Field('discount', _t('تخفیف قلم', 'Line discount'), number: true, initial: '0'),
-      _Field('tax', _t('مالیات قلم', 'Line tax'), number: true, initial: '0'),
+    final values = await _form(t.procNewLine, [
+      _Field('description', t.description, required: true),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
+      _Field('price', t.procUnitPrice, number: true, required: true),
+      _Field('discount', t.procLineDiscount, number: true, initial: '0'),
+      _Field('tax', t.procLineTax, number: true, initial: '0'),
       ..._catalogInputs(null),
     ]);
     if (values == null) return;
@@ -987,12 +972,12 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _invoice(Map<String, dynamic> order) async {
     final lines = _maps(order['lines']).where((line) => line['product_id'] != null && _asNum(line['accepted_qty']) > _asNum(line['invoiced_qty']) + 0.0001).toList();
     if (lines.isEmpty) return;
-    final values = await _form(_t('فاکتور خرید', 'Supplier invoice'), [
+    final values = await _form(t.procSupplierInvoice, [
       for (final line in lines) ...[
-        _Field('qty_${line['id']}', _t('مقدار ${line['description']}', 'Quantity ${line['description']}'), number: true, initial: '${_asNum(line['accepted_qty']) - _asNum(line['invoiced_qty'])}'),
-        _Field('price_${line['id']}', _t('قیمت پس از تخفیف ${line['description']}', 'Price after discount ${line['description']}'), number: true, initial: '${_payableUnit(order, line)}'),
+        _Field('qty_${line['id']}', t.procQuantityP0('${line['description']}'), number: true, initial: '${_asNum(line['accepted_qty']) - _asNum(line['invoiced_qty'])}'),
+        _Field('price_${line['id']}', t.procPriceAfterDiscountP0('${line['description']}'), number: true, initial: '${_payableUnit(order, line)}'),
       ],
-      if (_can('approve')) _Field('accept', _t('۱ برای پذیرش اختلاف قیمت', '1 to accept a price difference'), initial: '0'),
+      if (_can('approve')) _Field('accept', t.procN1ToAcceptAPriceDifference, initial: '0'),
     ]);
     if (values == null) return;
     final selected = <Map<String, dynamic>>[];
@@ -1015,7 +1000,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(_t('لینک یک‌بار نمایش', 'Token shown once')),
+        title: Text(t.procTokenShownOnce),
         content: SelectableText('/public/procurement/${link['token']}'),
         actions: [
           if (link['id'] != null)
@@ -1029,9 +1014,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(procurementErrorText(error))));
                 }
               },
-              child: Text(_t('ابطال', 'Revoke')),
+              child: Text(t.procRevoke),
             ),
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('بستن', 'Close'))),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(t.close)),
         ],
       ),
     );
@@ -1058,8 +1043,8 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _share(Map<String, dynamic> order) async {
-    final values = await _form(_t('لینک تأمین‌کننده', 'Supplier link'), [
-      _Field('kind', _t('order یا invoice', 'order or invoice'), initial: 'order', required: true),
+    final values = await _form(t.procSupplierLink, [
+      _Field('kind', t.procOrderOrInvoice, initial: 'order', required: true),
     ]);
     if (values == null) return;
     try {
@@ -1076,11 +1061,11 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _receive(Map<String, dynamic> order, Map<String, dynamic> line) async {
-    final values = await _form(_t('رسید', 'Receipt'), [
-      _Field('qty', _t('مقدار پذیرفته', 'Accepted quantity'), number: true, required: true, initial: '${line['open_qty'] ?? ''}'),
-      _Field('rejected', _t('مقدار مردود', 'Rejected quantity'), number: true, initial: '0'),
-      _Field('warehouse_id', _t('انبار، برای کالای شناسه‌دار', 'Warehouse for a stocked product'), number: true),
-      _Field('qc', _t('accept، conditional یا reject', 'accept, conditional, or reject'), initial: 'accept', required: true),
+    final values = await _form(t.procReceipt, [
+      _Field('qty', t.procAcceptedQuantity, number: true, required: true, initial: '${line['open_qty'] ?? ''}'),
+      _Field('rejected', t.procRejectedQuantity, number: true, initial: '0'),
+      _Field('warehouse_id', t.procWarehouseForAStockedProduct, number: true),
+      _Field('qc', t.procAcceptConditionalOrReject, initial: 'accept', required: true),
     ]);
     if (values == null) return;
     await _run(() => _api.receive(widget.businessId, order['id'] as int, {
@@ -1097,14 +1082,14 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _reject(String entityType, int id, {String action = 'reject'}) async {
-    final values = await _form(action == 'return' ? _t('دلیل برگشت', 'Return reason') : _t('دلیل رد', 'Rejection reason'), [_Field('note', _t('دلیل', 'Reason'), required: true)]);
+    final values = await _form(action == 'return' ? t.procReturnReason : t.procRejectionReason, [_Field('note', t.procReason, required: true)]);
     if (values == null) return;
     await _run(() => _api.decide(widget.businessId, entityType, id, action, note: values['note']));
   }
 
   Future<List<int>?> _askApprovers() async {
-    final values = await _form(_t('مسیر تأیید', 'Approval path'), [
-      _Field('approvers', _t('شناسه تأییدکنندگان به ترتیب، با ویرگول. خالی یعنی تأییدکننده پیش‌فرض یا هر دارنده مجوز', 'Approver user ids in order, comma separated. Empty uses the default approver, or anyone with permission')),
+    final values = await _form(t.procApprovalPath, [
+      _Field('approvers', t.procApproverUserIdsInOrderCommaSeparatedEmptyUsesTheDefaultApproverOrAnyoneWithP),
     ]);
     if (values == null) return null;
     return (values['approvers'] ?? '').split(',').map((item) => int.tryParse(item.trim())).whereType<int>().toList();
@@ -1123,10 +1108,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _orderFromNeed(Map<String, dynamic> row) async {
-    final values = await _form(_t('سفارش از درخواست', 'Order from need'), [
-      _Field('person_id', _t('شناسه شخص تأمین‌کننده', 'Supplier person id'), number: true, required: true),
-      _Field('currency_id', _t('شناسه ارز', 'Currency id'), number: true, required: true),
-      _Field('budget_id', _t('شناسه بودجه', 'Budget id'), number: true),
+    final values = await _form(t.procOrderFromNeed, [
+      _Field('person_id', t.procSupplierPersonId, number: true, required: true),
+      _Field('currency_id', t.procCurrencyId, number: true, required: true),
+      _Field('budget_id', t.procBudgetId, number: true),
     ]);
     if (values == null) return;
     await _run(() => _api.orderFromRequisition(widget.businessId, row['id'] as int, {
@@ -1137,9 +1122,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _sourceFromNeed(Map<String, dynamic> row) async {
-    final values = await _form(_t('استعلام از درخواست', 'Quotes from this need'), [
-      _Field('title', _t('عنوان', 'Title'), required: true, initial: '${row['code'] ?? ''}'),
-      _Field('event_type', _t('rfq یا tender', 'rfq or tender'), initial: 'rfq', required: true),
+    final values = await _form(t.procQuotesFromThisNeed, [
+      _Field('title', t.procTitle, required: true, initial: '${row['code'] ?? ''}'),
+      _Field('event_type', t.procRfqOrTender, initial: 'rfq', required: true),
     ]);
     if (values == null) return;
     await _run(() async {
@@ -1153,9 +1138,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _returnLine(Map<String, dynamic> order, Map<String, dynamic> line) async {
-    final values = await _form(_t('برگشت به تأمین‌کننده', 'Return to supplier'), [
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '${_asNum(line['accepted_qty']) - _asNum(line['invoiced_qty'])}'),
-      _Field('warehouse_id', _t('انبار خروج', 'Issue warehouse'), number: true),
+    final values = await _form(t.procReturnToSupplier, [
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '${_asNum(line['accepted_qty']) - _asNum(line['invoiced_qty'])}'),
+      _Field('warehouse_id', t.procIssueWarehouse, number: true),
     ]);
     if (values == null) return;
     await _run(() => _api.returnOrder(widget.businessId, order['id'] as int, {
@@ -1170,9 +1155,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _prepay(Map<String, dynamic> order) async {
-    final values = await _form(_t('اتصال پیش‌پرداخت', 'Link prepayment'), [
-      _Field('document_id', _t('شناسه سند پرداخت هسته', 'Core payment document id'), number: true, required: true),
-      _Field('amount', _t('مبلغ', 'Amount'), number: true, required: true),
+    final values = await _form(t.procLinkPrepayment, [
+      _Field('document_id', t.procCorePaymentDocumentId, number: true, required: true),
+      _Field('amount', t.amount, number: true, required: true),
     ]);
     if (values == null) return;
     await _run(() => _api.prepay(widget.businessId, order['id'] as int, {
@@ -1182,10 +1167,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _resubmitBudget(Map<String, dynamic> movement) async {
-    final values = await _form(_t('ارسال دوباره', 'Resubmit'), [
-      _Field('amount', _t('مبلغ', 'Amount'), number: true, required: true, initial: '${movement['amount'] ?? ''}'),
-      _Field('reason', _t('دلیل', 'Reason'), required: true, initial: '${movement['reason'] ?? ''}'),
-      _Field('approvers', _t('شناسه تأییدکنندگان، با ویرگول', 'Approver user ids, comma separated')),
+    final values = await _form(t.procResubmit, [
+      _Field('amount', t.amount, number: true, required: true, initial: '${movement['amount'] ?? ''}'),
+      _Field('reason', t.procReason, required: true, initial: '${movement['reason'] ?? ''}'),
+      _Field('approvers', t.procApproverUserIdsCommaSeparated),
     ]);
     if (values == null) return;
     final approvers = (values['approvers'] ?? '').split(',').map((item) => int.tryParse(item.trim())).whereType<int>().toList();
@@ -1197,10 +1182,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _increaseBudget(Map<String, dynamic> row) async {
-    final values = await _form(_t('افزایش بودجه', 'Budget increase'), [
-      _Field('amount', _t('مبلغ', 'Amount'), number: true, required: true),
-      _Field('reason', _t('دلیل', 'Reason'), required: true),
-      _Field('approvers', _t('شناسه تأییدکنندگان، با ویرگول', 'Approver user ids, comma separated')),
+    final values = await _form(t.procBudgetIncrease, [
+      _Field('amount', t.amount, number: true, required: true),
+      _Field('reason', t.procReason, required: true),
+      _Field('approvers', t.procApproverUserIdsCommaSeparated),
     ]);
     if (values == null) return;
     final approvers = (values['approvers'] ?? '').split(',').map((item) => int.tryParse(item.trim())).whereType<int>().toList();
@@ -1214,8 +1199,8 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('درخواست ثبت شد', 'Request saved')),
-          content: Text(_t('اگر الان تأیید نکنید، درخواست در فهرست «در انتظار تأیید» می‌ماند.', 'If you do not approve it now, the request stays under Awaiting approval.')),
+          title: Text(t.procRequestSaved),
+          content: Text(t.procIfYouDoNotApproveItNowTheRequestStaysUnderAwaitingApproval),
           actions: [
             if (_can('approve'))
               FilledButton(
@@ -1223,9 +1208,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
                   Navigator.pop(context);
                   await _run(() => _api.decide(widget.businessId, 'budget_movement', created['id'] as int, 'approve'));
                 },
-                child: Text(_t('تأیید همین حالا', 'Approve now')),
+                child: Text(t.procApproveNow),
               ),
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('بستن', 'Close'))),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(t.close)),
           ],
         ),
       );
@@ -1237,12 +1222,12 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _transferBudget() async {
-    final values = await _form(_t('انتقال بودجه', 'Budget transfer'), [
-      _Field('from_budget_id', _t('شناسه مبدأ', 'Source budget id'), number: true, required: true),
-      _Field('to_budget_id', _t('شناسه مقصد', 'Target budget id'), number: true, required: true),
-      _Field('amount', _t('مبلغ', 'Amount'), number: true, required: true),
-      _Field('reason', _t('دلیل', 'Reason'), required: true),
-      _Field('approvers', _t('شناسه تأییدکنندگان، با ویرگول', 'Approver user ids, comma separated')),
+    final values = await _form(t.procBudgetTransfer, [
+      _Field('from_budget_id', t.procSourceBudgetId, number: true, required: true),
+      _Field('to_budget_id', t.procTargetBudgetId, number: true, required: true),
+      _Field('amount', t.amount, number: true, required: true),
+      _Field('reason', t.procReason, required: true),
+      _Field('approvers', t.procApproverUserIdsCommaSeparated),
     ]);
     if (values == null) return;
     final approvers = (values['approvers'] ?? '').split(',').map((item) => int.tryParse(item.trim())).whereType<int>().toList();
@@ -1259,11 +1244,11 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       final approve = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('انتقال در انتظار تأیید', 'Transfer awaits approval')),
-          content: Text(_t('اگر بعداً بگذارید، خروج انتقال در فهرست «در انتظار تأیید» می‌ماند.', 'Choosing later keeps the outgoing transfer under Awaiting approval.')),
+          title: Text(t.procTransferAwaitsApproval),
+          content: Text(t.procChoosingLaterKeepsTheOutgoingTransferUnderAwaitingApproval),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(_t('بعداً', 'Later'))),
-            if (_can('approve')) FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(_t('تأیید', 'Approve'))),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.procLater)),
+            if (_can('approve')) FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.procApprove)),
           ],
         ),
       );
@@ -1281,10 +1266,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _releaseContract(Map<String, dynamic> row) async {
     final lines = _maps(row['lines']);
     if (lines.isEmpty) return;
-    final values = await _form(_t('آزادسازی قرارداد', 'Release contract'), [
-      _Field('contract_line_id', _t('شناسه قلم', 'Contract line id'), number: true, required: true, initial: '${lines.first['id']}'),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
-      _Field('currency_id', _t('شناسه ارز، اگر قرارداد ارز ندارد', 'Currency id if the contract has none'), number: true),
+    final values = await _form(t.procReleaseContract, [
+      _Field('contract_line_id', t.procContractLineId, number: true, required: true, initial: '${lines.first['id']}'),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
+      _Field('currency_id', t.procCurrencyIdIfTheContractHasNone, number: true),
     ]);
     if (values == null) return;
     await _run(() => _api.releaseContract(widget.businessId, row['id'] as int, {
@@ -1296,9 +1281,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _guarantee(Map<String, dynamic> row) async {
-    final values = await _form(_t('ضمانت قرارداد', 'Contract guarantee'), [
-      _Field('amount', _t('مبلغ', 'Amount'), number: true, required: true),
-      _Field('kind', _t('نوع', 'Kind'), initial: 'performance'),
+    final values = await _form(t.procContractGuarantee, [
+      _Field('amount', t.amount, number: true, required: true),
+      _Field('kind', t.procKind, initial: 'performance'),
     ]);
     if (values == null) return;
     await _run(() => _api.addGuarantee(widget.businessId, {
@@ -1309,14 +1294,14 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _editSettings() async {
-    final values = await _form(_t('تنظیمات تدارکات', 'Procurement settings'), [
-      _Field('mode', _t('small، standard یا enterprise', 'small, standard, or enterprise'), initial: '${_settings['mode'] ?? 'standard'}', required: true),
-      _Field('qty_tolerance_pct', _t('رواداری مقدار درصد', 'Quantity tolerance percent'), number: true, initial: '${_settings['qty_tolerance_pct'] ?? 0}'),
-      _Field('price_tolerance', _t('رواداری قیمت', 'Price tolerance'), number: true, initial: '${_settings['price_tolerance'] ?? 0}'),
-      _Field('budget_required', _t('۱ اگر بودجه اجباری است', '1 if a budget is required'), initial: _settings['budget_required'] == true ? '1' : '0'),
-      _Field('allow_direct_po', _t('۱ اگر سفارش مستقیم مجاز است', '1 if a direct order is allowed'), initial: _settings['allow_direct_po'] == true ? '1' : '0'),
-      _Field('require_approved_supplier', _t('۱ اگر تأمین‌کننده باید تأییدشده باشد', '1 if the supplier must be approved'), initial: _settings['require_approved_supplier'] == true ? '1' : '0'),
-      _Field('default_approver_user_id', _t('شناسه تأییدکننده پیش‌فرض', 'Default approver user id'), number: true, initial: '${_settings['default_approver_user_id'] ?? ''}'),
+    final values = await _form(t.procProcurementSettings, [
+      _Field('mode', t.procSmallStandardOrEnterprise, initial: '${_settings['mode'] ?? 'standard'}', required: true),
+      _Field('qty_tolerance_pct', t.procQuantityTolerancePercent, number: true, initial: '${_settings['qty_tolerance_pct'] ?? 0}'),
+      _Field('price_tolerance', t.procPriceTolerance, number: true, initial: '${_settings['price_tolerance'] ?? 0}'),
+      _Field('budget_required', t.procN1IfABudgetIsRequired, initial: _settings['budget_required'] == true ? '1' : '0'),
+      _Field('allow_direct_po', t.procN1IfADirectOrderIsAllowed, initial: _settings['allow_direct_po'] == true ? '1' : '0'),
+      _Field('require_approved_supplier', t.procN1IfTheSupplierMustBeApproved, initial: _settings['require_approved_supplier'] == true ? '1' : '0'),
+      _Field('default_approver_user_id', t.procDefaultApproverUserId, number: true, initial: '${_settings['default_approver_user_id'] ?? ''}'),
     ]);
     if (values == null) return;
     final mode = values['mode'];
@@ -1332,18 +1317,18 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _addCostCenter() async {
-    final values = await _form(_t('مرکز هزینه', 'Cost center'), [
-      _Field('code', _t('کد', 'Code'), required: true),
-      _Field('name', _t('نام', 'Name'), required: true),
+    final values = await _form(t.procCostCenter, [
+      _Field('code', t.procCode, required: true),
+      _Field('name', t.procName, required: true),
     ]);
     if (values == null) return;
     await _run(() => _api.createCostCenter(widget.businessId, {'code': values['code'], 'name': values['name']}));
   }
 
   Future<void> _addDelegation() async {
-    final values = await _form(_t('جانشینی', 'Delegation'), [
-      _Field('user_id', _t('شناسه تأییدکننده اصلی', 'Original approver user id'), number: true, required: true),
-      _Field('delegate_user_id', _t('شناسه جانشین', 'Delegate user id'), number: true, required: true),
+    final values = await _form(t.procDelegation, [
+      _Field('user_id', t.procOriginalApproverUserId, number: true, required: true),
+      _Field('delegate_user_id', t.procDelegateUserId, number: true, required: true),
     ]);
     if (values == null) return;
     await _run(() => _api.createDelegation(widget.businessId, {
@@ -1360,30 +1345,30 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('مدارک تأمین‌کننده', 'Supplier documents')),
+          title: Text(t.procSupplierDocuments),
           content: SizedBox(
             width: 420,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (items.isEmpty) Text(_t('مدرکی ثبت نشده است.', 'No documents yet.')),
+                if (items.isEmpty) Text(t.procNoDocumentsYet),
                 for (final item in items)
                   ListTile(
                     title: Text('${item['title']}'),
-                    subtitle: Text(_t('انقضا ${item['expires_on'] ?? '—'}${item['expires_on'] is String && (item['expires_on'] as String).compareTo(DateTime.now().toIso8601String().substring(0, 10)) < 0 ? ' — منقضی' : ''} — فایل ${item['file_id'] ?? '—'}', 'Expires ${item['expires_on'] ?? '—'}${item['expires_on'] is String && (item['expires_on'] as String).compareTo(DateTime.now().toIso8601String().substring(0, 10)) < 0 ? ' — expired' : ''} — file ${item['file_id'] ?? '—'}')),
+                    subtitle: Text(t.procExpiresP0P1FileP2('${item['expires_on'] ?? '—'}', '${item['expires_on'] is String && (item['expires_on'] as String).compareTo(DateTime.now().toIso8601String().substring(0, 10)) < 0 ? ' — expired' : ''}', '${item['file_id'] ?? '—'}')),
                   ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('بستن', 'Close'))),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(t.close)),
             if (_can('manage'))
               FilledButton(
                 onPressed: () {
                   Navigator.pop(context);
                   _supplierDocument(row);
                 },
-                child: Text(_t('مدرک جدید', 'Add document')),
+                child: Text(t.procAddDocument),
               ),
           ],
         ),
@@ -1395,10 +1380,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _supplierDocument(Map<String, dynamic> row) async {
-    final values = await _form(_t('مدرک تأمین‌کننده', 'Supplier document'), [
-      _Field('title', _t('عنوان', 'Title'), required: true),
-      _Field('file_id', _t('شناسه فایل', 'File id')),
-      _Field('expires_on', _t('تاریخ انقضا', 'Expiry date')),
+    final values = await _form(t.procSupplierDocument, [
+      _Field('title', t.procTitle, required: true),
+      _Field('file_id', t.procFileId),
+      _Field('expires_on', t.procExpiryDate),
     ]);
     if (values == null) return;
     await _run(() => _api.addSupplierDocument(widget.businessId, row['id'] as int, {
@@ -1410,8 +1395,8 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
 
   Future<void> _score(Map<String, dynamic> row) async {
     final now = DateTime.now();
-    final values = await _form(_t('امتیاز دوره', 'Period score'), [
-      _Field('period_key', _t('دوره، مثل 2026-11', 'Period, such as 2026-11'), required: true, initial: '${now.year}-${now.month.toString().padLeft(2, '0')}'),
+    final values = await _form(t.procPeriodScore, [
+      _Field('period_key', t.procPeriodSuchAs202611, required: true, initial: '${now.year}-${now.month.toString().padLeft(2, '0')}'),
     ]);
     if (values == null) return;
     try {
@@ -1421,9 +1406,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('امتیاز ${scored['period_key']}', 'Score ${scored['period_key']}')),
-          content: Text(_t('${scored['grade']} — ${scored['total']}\nکیفیت ${metrics['quality'] ?? '—'}، تحویل ${metrics['delivery'] ?? '—'}، قیمت ${metrics['price'] ?? '—'}', '${scored['grade']} — ${scored['total']}\nQuality ${metrics['quality'] ?? '—'}, delivery ${metrics['delivery'] ?? '—'}, price ${metrics['price'] ?? '—'}')),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('بستن', 'Close')))],
+          title: Text(t.procScoreP0('${scored['period_key']}')),
+          content: Text(t.procP0P1NQualityP2DeliveryP3PriceP4('${scored['grade']}', '${scored['total']}', '${metrics['quality'] ?? '—'}', '${metrics['delivery'] ?? '—'}', '${metrics['price'] ?? '—'}')),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(t.close))],
         ),
       );
     } catch (error) {
@@ -1438,16 +1423,16 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
     final invites = _maps(event['invites']);
     final lines = _maps(event['lines']);
     if (invites.isEmpty || lines.isEmpty) return;
-    final values = await _form(_t('پیشنهاد', 'Bid'), [
-      _Field('invite_id', _t('شناسه دعوت', 'Invite id'), number: true, required: true, initial: '${invites.first['id']}'),
+    final values = await _form(t.procBid, [
+      _Field('invite_id', t.procInviteId, number: true, required: true, initial: '${invites.first['id']}'),
       for (final line in lines)
-        _Field('price_${line['id']}', _t('قیمت ${line['description']} × ${line['qty']}', 'Price ${line['description']} × ${line['qty']}'), number: true, required: true),
-      _Field('freight', _t('کرایه', 'Freight'), number: true, initial: '0'),
-      _Field('tax', _t('مالیات', 'Tax'), number: true, initial: '0'),
-      _Field('discount', _t('تخفیف', 'Discount'), number: true, initial: '0'),
-      _Field('warranty', _t('ضمانت', 'Warranty')),
-      _Field('delivery_days', _t('روز تحویل', 'Delivery days'), number: true, initial: '7'),
-      _Field('payment_days', _t('مهلت پرداخت', 'Payment days'), number: true, initial: '30'),
+        _Field('price_${line['id']}', t.procPriceP0P1('${line['description']}', '${line['qty']}'), number: true, required: true),
+      _Field('freight', t.procFreight, number: true, initial: '0'),
+      _Field('tax', t.tax, number: true, initial: '0'),
+      _Field('discount', t.procDiscount, number: true, initial: '0'),
+      _Field('warranty', t.warranty),
+      _Field('delivery_days', t.procDeliveryDays, number: true, initial: '7'),
+      _Field('payment_days', t.procPaymentDays, number: true, initial: '30'),
     ]);
     if (values == null) return;
     await _run(() async {
@@ -1469,9 +1454,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _technicalScore() async {
     final event = _event;
     if (event == null) return;
-    final values = await _form(_t('امتیاز فنی', 'Technical score'), [
-      _Field('invite_id', _t('شناسه دعوت', 'Invite id'), number: true, required: true),
-      _Field('technical_score', _t('امتیاز ۰ تا ۱۰۰', 'Score from 0 to 100'), number: true, required: true),
+    final values = await _form(t.procTechnicalScore, [
+      _Field('invite_id', t.procInviteId, number: true, required: true),
+      _Field('technical_score', t.procScoreFrom0To100, number: true, required: true),
     ]);
     if (values == null) return;
     await _run(() async {
@@ -1484,7 +1469,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _lookupSources() async {
-    final values = await _form(_t('منابع کالا', 'Product sources'), [_Field('product_id', _t('شناسه کالا', 'Product id'), number: true, required: true)]);
+    final values = await _form(t.procProductSources, [_Field('product_id', t.procProductId, number: true, required: true)]);
     if (values == null) return;
     try {
       final result = await _api.productSources(widget.businessId, int.parse(values['product_id']!));
@@ -1493,15 +1478,15 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('تأمین‌کنندگان همین کسب‌وکار', 'Suppliers already in this business')),
+          title: Text(t.procSuppliersAlreadyInThisBusiness),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (items.isEmpty) Text(_t('منبع ترجیحی یا قیمت سفارش قبلی نیست.', 'There is no preferred source or previous order price.')),
-              for (final item in items) ListTile(title: Text('${item['name'] ?? item['person_id']}'), subtitle: Text(_t('آخرین قیمت ${item['last_price'] ?? '—'}', 'Last price ${item['last_price'] ?? '—'}'))),
+              if (items.isEmpty) Text(t.procThereIsNoPreferredSourceOrPreviousOrderPrice),
+              for (final item in items) ListTile(title: Text('${item['name'] ?? item['person_id']}'), subtitle: Text(t.procLastPriceP0('${item['last_price'] ?? '—'}'))),
             ],
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('بستن', 'Close')))],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(t.close))],
         ),
       );
     } catch (error) {
@@ -1511,11 +1496,11 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _createSourcing() async {
-    final values = await _form(_t('رویداد خرید', 'Sourcing event'), [
-      _Field('title', _t('عنوان', 'Title'), required: true),
-      _Field('event_type', _t('rfq یا tender', 'rfq or tender'), initial: 'rfq', required: true),
-      _Field('description', _t('شرح قلم', 'Line description'), required: true),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
+    final values = await _form(t.procSourcingEvent, [
+      _Field('title', t.procTitle, required: true),
+      _Field('event_type', t.procRfqOrTender, initial: 'rfq', required: true),
+      _Field('description', t.procLineDescription, required: true),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
       ..._catalogInputs(null),
     ]);
     if (values == null) return;
@@ -1534,9 +1519,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _addSourcingLine() async {
     final event = _event;
     if (event == null) return;
-    final values = await _form(_t('قلم جدید', 'New line'), [
-      _Field('description', _t('شرح', 'Description'), required: true),
-      _Field('qty', _t('مقدار', 'Quantity'), number: true, required: true, initial: '1'),
+    final values = await _form(t.procNewLine, [
+      _Field('description', t.description, required: true),
+      _Field('qty', t.procQuantity, number: true, required: true, initial: '1'),
       ..._catalogInputs(null),
     ]);
     if (values == null) return;
@@ -1550,7 +1535,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _cancelSourcing() async {
     final event = _event;
     if (event == null) return;
-    final values = await _form(_t('لغو رویداد', 'Cancel event'), [_Field('reason', _t('دلیل', 'Reason'), required: true)]);
+    final values = await _form(t.procCancelEvent, [_Field('reason', t.procReason, required: true)]);
     if (values == null) return;
     await _run(() async {
       _event = await _api.cancelSourcing(widget.businessId, event['id'] as int, reason: values['reason']);
@@ -1560,7 +1545,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _invite() async {
     final event = _event;
     if (event == null) return;
-    final values = await _form(_t('دعوت', 'Invite'), [_Field('ids', _t('شناسه اشخاص، با ویرگول', 'Person ids, comma separated'), required: true)]);
+    final values = await _form(t.procInvite, [_Field('ids', t.procPersonIdsCommaSeparated, required: true)]);
     if (values == null) return;
     final ids = values['ids']!.split(',').map((item) => int.tryParse(item.trim())).whereType<int>().toList();
     if (ids.isEmpty) return;
@@ -1581,15 +1566,15 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       String label(String key) {
         switch (key) {
           case 'price':
-            return _t('قیمت', 'Price');
+            return t.procPrice;
           case 'delivery':
-            return _t('تحویل', 'Delivery');
+            return t.procDelivery;
           case 'payment':
-            return _t('پرداخت', 'Payment');
+            return t.procPayment;
           case 'quality':
-            return _t('کیفیت', 'Quality');
+            return t.procQuality;
           case 'risk':
-            return _t('ریسک', 'Risk');
+            return t.procRisk;
           default:
             return key;
         }
@@ -1599,7 +1584,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(_t('رتبه‌بندی وزنی', 'Weighted ranking')),
+          title: Text(t.procWeightedRanking),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -1608,21 +1593,21 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (result['quality_period'] != null)
-                    Text(_t('کیفیت از امتیاز دوره ${result['quality_period']}', 'Quality uses the score for ${result['quality_period']}')),
+                    Text(t.procQualityUsesTheScoreForP0('${result['quality_period']}')),
                   if (weights.isNotEmpty)
-                    Text('${_t('وزن مؤثر', 'Applied weight')}: ${weights.entries.map((item) => '${label(item.key)} ${item.value}').join(' · ')}'),
+                    Text('${t.procAppliedWeight}: ${weights.entries.map((item) => '${label(item.key)} ${item.value}').join(' · ')}'),
                   for (final row in ranking)
                     ListTile(
-                      title: Text(_t('رتبه ${row['rank']} · شخص ${people[row['invite_id']] ?? row['invite_id']}', 'Rank ${row['rank']} · person ${people[row['invite_id']] ?? row['invite_id']}')),
+                      title: Text(t.procRankP0PersonP1('${row['rank']}', '${people[row['invite_id']] ?? row['invite_id']}')),
                       trailing: Text('${row['total']}'),
                       subtitle: Text(asMap(row['parts']).entries.map((item) => '${label(item.key)} ${item.value}').join(' · ')),
                     ),
-                  if (ranking.isEmpty) Text(_t('پیشنهادی برای مقایسه نیست.', 'There is no bid to compare.')),
+                  if (ranking.isEmpty) Text(t.procThereIsNoBidToCompare),
                 ],
               ),
             ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(_t('بستن', 'Close')))],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(t.close))],
         ),
       );
     } catch (error) {
@@ -1634,7 +1619,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Future<void> _minutes() async {
     final event = _event;
     if (event == null) return;
-    final values = await _form(_t('صورت‌جلسه', 'Minutes'), [_Field('minutes', _t('متن جلسه', 'Committee notes'), required: true)]);
+    final values = await _form(t.procMinutes, [_Field('minutes', t.procCommitteeNotes, required: true)]);
     if (values == null) return;
     await _run(() async {
       _event = await _api.minutes(widget.businessId, event['id'] as int, values['minutes']!);
@@ -1642,9 +1627,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _award(Map<String, dynamic> event, int inviteId) async {
-    final values = await _form(_t('انتخاب برنده', 'Award'), [
-      _Field('reason', _t('دلیل انتخاب', 'Award reason'), required: true),
-      _Field('currency_id', _t('شناسه ارز سفارش', 'Order currency id'), number: true, required: true),
+    final values = await _form(t.procAward, [
+      _Field('reason', t.procAwardReason, required: true),
+      _Field('currency_id', t.procOrderCurrencyId, number: true, required: true),
     ]);
     if (values == null) return;
     await _run(() async {
@@ -1658,10 +1643,10 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _saveSupplier() async {
-    final values = await _form(_t('پرونده تأمین‌کننده', 'Supplier profile'), [
-      _Field('person_id', _t('شناسه شخص', 'Person id'), number: true, required: true),
-      _Field('status', _t('prospective، review، approved، suspended یا ended', 'prospective, review, approved, suspended, or ended'), initial: 'approved', required: true),
-      _Field('category', _t('دسته', 'Category')),
+    final values = await _form(t.procSupplierProfile, [
+      _Field('person_id', t.procPersonId, number: true, required: true),
+      _Field('status', t.procProspectiveReviewApprovedSuspendedOrEnded, initial: 'approved', required: true),
+      _Field('category', t.procCategory),
     ]);
     if (values == null) return;
     await _run(() => _api.saveSupplier(widget.businessId, {
@@ -1672,13 +1657,13 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _createBudget() async {
-    final values = await _form(_t('بودجه خرید', 'Purchase budget'), [
-      _Field('name', _t('نام', 'Name'), required: true),
-      _Field('amount', _t('مبلغ', 'Amount'), number: true, required: true),
-      _Field('period_key', _t('دوره، مثل 2026-11', 'Period, such as 2026-11'), required: true),
-      _Field('org_unit_name', _t('واحد سازمانی', 'Org unit')),
-      _Field('project_id', _t('شناسه پروژه', 'Project id'), number: true),
-      _Field('cost_center_id', _t('شناسه مرکز هزینه', 'Cost center id'), number: true),
+    final values = await _form(t.procPurchaseBudget, [
+      _Field('name', t.procName, required: true),
+      _Field('amount', t.amount, number: true, required: true),
+      _Field('period_key', t.procPeriodSuchAs202611, required: true),
+      _Field('org_unit_name', t.procOrgUnit),
+      _Field('project_id', t.procProjectId, number: true),
+      _Field('cost_center_id', t.procCostCenterId, number: true),
     ]);
     if (values == null) return;
     await _run(() => _api.createBudget(widget.businessId, {
@@ -1692,16 +1677,16 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   }
 
   Future<void> _createContract() async {
-    final values = await _form(_t('قرارداد', 'Contract'), [
-      _Field('title', _t('عنوان', 'Title'), required: true),
-      _Field('person_id', _t('شناسه شخص', 'Person id'), number: true, required: true),
-      _Field('qty', _t('سقف مقدار', 'Quantity ceiling'), number: true, required: true, initial: '1'),
-      _Field('unit_price', _t('قیمت واحد', 'Unit price'), number: true, required: true),
-      _Field('discount_percent', _t('درصد تخفیف قلم', 'Line discount percent'), number: true, initial: '0'),
-      _Field('product_id', _t('شناسه کالا، برای رسید آزادسازی', 'Product id, for a stocked release'), number: true),
-      _Field('warehouse_id', _t('شناسه انبار', 'Warehouse id'), number: true),
-      _Field('ceiling_amount', _t('سقف ریالی، اگر هست', 'Money ceiling, if any'), number: true),
-      _Field('end_date', _t('تاریخ پایان میلادی', 'End date, YYYY-MM-DD')),
+    final values = await _form(t.procContract, [
+      _Field('title', t.procTitle, required: true),
+      _Field('person_id', t.procPersonId, number: true, required: true),
+      _Field('qty', t.procQuantityCeiling, number: true, required: true, initial: '1'),
+      _Field('unit_price', t.procUnitPrice, number: true, required: true),
+      _Field('discount_percent', t.procLineDiscountPercent, number: true, initial: '0'),
+      _Field('product_id', t.procProductIdForAStockedRelease, number: true),
+      _Field('warehouse_id', t.procWarehouseId, number: true),
+      _Field('ceiling_amount', t.procMoneyCeilingIfAny, number: true),
+      _Field('end_date', t.procEndDateYYYYMMDD),
     ]);
     if (values == null) return;
     await _run(() => _api.createContract(widget.businessId, {

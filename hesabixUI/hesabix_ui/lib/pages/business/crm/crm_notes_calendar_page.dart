@@ -245,16 +245,26 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
       return HesabixDateUtils.formatForDisplayWithMonthName(
         Jalali(j.year, j.month, 15).toDateTime(),
         true,
+        AppLocalizations.of(context),
       );
     }
-    return HesabixDateUtils.formatForDisplayWithMonthName(_monthStartLocal, false);
+    return HesabixDateUtils.formatForDisplayWithMonthName(
+      _monthStartLocal,
+      false,
+      AppLocalizations.of(context),
+    );
   }
 
-  List<String> _weekdayHeaders(String lang) {
-    if (lang.startsWith('fa')) {
-      return const ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
-    }
-    return const ['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr'];
+  List<String> _weekdayHeaders(AppLocalizations t) {
+    return [
+      t.calWeekdaySat,
+      t.calWeekdaySun,
+      t.calWeekdayMon,
+      t.calWeekdayTue,
+      t.calWeekdayWed,
+      t.calWeekdayThu,
+      t.calWeekdayFri,
+    ];
   }
 
   int _leadingBlanksForMonthStart() {
@@ -523,12 +533,11 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
     required ThemeData theme,
     required ColorScheme cs,
   }) {
-    final lang = Localizations.localeOf(context).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
-          children: _weekdayHeaders(lang)
+          children: _weekdayHeaders(t)
               .map(
                 (wd) => Expanded(
                   child: Center(
@@ -624,8 +633,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
   Widget _buildWeekStrip(BuildContext context, AppLocalizations t) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final lang = Localizations.localeOf(context).languageCode;
-    final headers = _weekdayHeaders(lang);
+    final headers = _weekdayHeaders(t);
     final sel = _selectedDay ?? DateTime.now();
     final start = _saturdayWeekStart(sel);
     return Column(

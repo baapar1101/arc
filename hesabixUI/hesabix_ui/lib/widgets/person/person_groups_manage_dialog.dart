@@ -70,7 +70,7 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.delete),
-        content: Text('حذف گروه «${g.name}»؟'),
+        content: Text(AppLocalizations.of(context).pGrpDeleteGroupP0('${g.name}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),
@@ -131,7 +131,7 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
                                   subtitle: Text(
                                     [
                                       if (g.code != null) '${t.personCode}: ${g.code}',
-                                      if (!g.isActive) 'غیرفعال',
+                                      if (!g.isActive) AppLocalizations.of(context).authChannelUnavailable,
                                     ].where((s) => s.isNotEmpty).join(' · '),
                                   ),
                                   trailing: Row(
@@ -157,7 +157,7 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
               child: FilledButton.icon(
                 onPressed: () => _openForm(),
                 icon: const Icon(Icons.add),
-                label: const Text('گروه جدید'),
+                label: Text(AppLocalizations.of(context).pGrpNewGroup),
               ),
             ),
           ],

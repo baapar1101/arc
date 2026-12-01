@@ -99,13 +99,13 @@ async def get_petty_cash_endpoint(
 ):
     result = get_petty_cash_by_id(db, petty_cash_id)
     if not result:
-        raise ApiError("PETTY_CASH_NOT_FOUND", "Petty cash not found", http_status=404)
+        raise ApiError("PETTY_CASH_NOT_FOUND", "PETTY_CASH_NOT_FOUND", http_status=404)
     try:
         biz_id = int(result.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="PETTY_CASH_DETAILS")
 
 
@@ -125,13 +125,13 @@ async def update_petty_cash_endpoint(
     payload: Dict[str, Any] = dict(body or {})
     result = update_petty_cash(db, petty_cash_id, payload)
     if result is None:
-        raise ApiError("PETTY_CASH_NOT_FOUND", "Petty cash not found", http_status=404)
+        raise ApiError("PETTY_CASH_NOT_FOUND", "PETTY_CASH_NOT_FOUND", http_status=404)
     try:
         biz_id = int(result.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="PETTY_CASH_UPDATED")
 
 
@@ -154,14 +154,14 @@ async def delete_petty_cash_endpoint(
         except Exception:
             biz_id = None
         if biz_id is not None and not ctx.can_access_business(biz_id):
-            raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from fastapi import HTTPException
     
     success, error_message = delete_petty_cash(db, petty_cash_id)
     if not success:
         if error_message:
             raise HTTPException(status_code=400, detail=error_message)
-        raise ApiError("PETTY_CASH_NOT_FOUND", "Petty cash not found", http_status=404)
+        raise ApiError("PETTY_CASH_NOT_FOUND", "PETTY_CASH_NOT_FOUND", http_status=404)
     return success_response(data=None, request=request, message="PETTY_CASH_DELETED")
 
 
@@ -209,7 +209,7 @@ async def export_petty_cash_excel(
     from fastapi.responses import Response
     from openpyxl import Workbook
     from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator
 
     query_dict = {
         "take": int(body.get("take", 1000)),
@@ -420,8 +420,9 @@ async def export_petty_cash_pdf(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
-    html_lang = 'fa' if is_fa else 'en'
-    html_dir = 'rtl' if is_fa else 'ltr'
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
 
     try:
         from app.core.calendar import CalendarConverter
@@ -472,7 +473,7 @@ async def export_petty_cash_pdf(
         except Exception:
             explicit_template_id = None
         template_context = {
-            "title_text": 'گزارش تنخواه گردان‌ها' if is_fa else 'Petty Cash Report',
+            "title_text": tr.t("UI_PETTY_CASH_REPORT", default="Petty Cash Report"),
             "business_name": business_name,
             "generated_at": now_str,
             "is_fa": is_fa,
@@ -516,7 +517,7 @@ async def export_petty_cash_pdf(
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
     
-    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if locale in ARABIC_SCRIPT_LOCALES else "Arial, sans-serif"
     
     table_html = f"""
     <html lang="{html_lang}" dir="{html_dir}"> 
@@ -533,8 +534,8 @@ async def export_petty_cash_pdf(
         </style>
       </head>
       <body>
-        <div class="title">{esc('گزارش تنخواه گردان‌ها' if is_fa else 'Petty Cash Report')}</div>
-        <div style="margin-bottom:6px;">{esc('نام کسب‌وکار' if is_fa else 'Business Name')}: {esc(business_name)} | {esc('تاریخ گزارش' if is_fa else 'Report Date')}: {esc(now_str)}</div>
+        <div class="title">{esc(tr.t("UI_PETTY_CASH_REPORT", default="Petty Cash Report"))}</div>
+        <div style="margin-bottom:6px;">{esc(tr.t("UI_BUSINESS_NAME", default="Business Name"))}: {esc(business_name)} | {esc(tr.t("UI_REPORT_DATE", default="Report Date"))}: {esc(now_str)}</div>
         <table class="report-table"> 
           <thead><tr>{headers_html}</tr></thead>
           <tbody>{''.join(rows_html)}</tbody>

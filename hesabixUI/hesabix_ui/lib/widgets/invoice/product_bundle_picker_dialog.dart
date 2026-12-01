@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../models/invoice_line_item.dart';
 import '../../models/product_bundle.dart';
@@ -108,7 +109,7 @@ class _ProductBundlePickerDialogState
   Future<void> _submit() async {
     final selected = _selected;
     if (selected == null) {
-      SnackBarHelper.show(context, message: 'یک باندل را انتخاب کنید.');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).bunPickSelectABundle);
       return;
     }
     final multiplier = num.tryParse(
@@ -117,7 +118,7 @@ class _ProductBundlePickerDialogState
     if (multiplier == null || multiplier <= 0) {
       SnackBarHelper.show(
         context,
-        message: 'تعداد باندل باید بیشتر از صفر باشد.',
+        message: AppLocalizations.of(context).bunPickBundleQuantityMustBeGreaterThan,
       );
       return;
     }
@@ -213,7 +214,7 @@ class _ProductBundlePickerDialogState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: const Text('وارد کردن باندل کالا'),
+      title: Text(AppLocalizations.of(context).bunPickInsertProductBundle),
       content: SizedBox(
         width: 720,
         height: 560,
@@ -223,10 +224,10 @@ class _ProductBundlePickerDialogState
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                labelText: 'جست‌وجوی باندل',
+                labelText: AppLocalizations.of(context).bunPickSearchBundles,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
-                  tooltip: 'جست‌وجو',
+                  tooltip: AppLocalizations.of(context).prodOrdPgSearch,
                   onPressed: () => _loadBundles(_searchController.text),
                   icon: const Icon(Icons.arrow_forward),
                 ),
@@ -247,7 +248,7 @@ class _ProductBundlePickerDialogState
                       child: _loading
                           ? const Center(child: CircularProgressIndicator())
                           : _bundles.isEmpty
-                          ? const Center(child: Text('باندل فعالی یافت نشد.'))
+                          ? Center(child: Text(AppLocalizations.of(context).bunPickNoActiveBundleWasFound))
                           : ListView.separated(
                               itemCount: _bundles.length,
                                   separatorBuilder: (_, _) =>
@@ -258,7 +259,7 @@ class _ProductBundlePickerDialogState
                                   selected: _selected?.id == bundle.id,
                                   title: Text(bundle.name),
                                   subtitle: Text(
-                                    '${bundle.itemsCount} قلم کالا',
+                                    AppLocalizations.of(context).bunPickP0Products('${bundle.itemsCount}'),
                                   ),
                                   trailing: _selected?.id == bundle.id
                                       ? const Icon(Icons.check_circle)
@@ -276,8 +277,8 @@ class _ProductBundlePickerDialogState
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: _selected == null
-                            ? const Center(
-                                child: Text('یک باندل را انتخاب کنید.'),
+                            ? Center(
+                                child: Text(AppLocalizations.of(context).bunPickSelectABundle),
                               )
                             : _loadingDetails
                             ? const Center(child: CircularProgressIndicator())
@@ -341,9 +342,9 @@ class _ProductBundlePickerDialogState
                 decimal: true,
               ),
               inputFormatters: const [EnglishDigitsFormatter()],
-              decoration: const InputDecoration(
-                labelText: 'تعداد باندل',
-                helperText: 'تعداد هر کالا در این ضریب ضرب می‌شود.',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bunPickBundleQuantity,
+                helperText: AppLocalizations.of(context).bunPickEachProductQuantityIsMultipliedBy,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -353,7 +354,7 @@ class _ProductBundlePickerDialogState
       actions: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton.icon(
           onPressed: _submitting || _loadingDetails ? null : _submit,
@@ -364,7 +365,7 @@ class _ProductBundlePickerDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.playlist_add),
-          label: const Text('افزودن ردیف‌ها'),
+          label: Text(AppLocalizations.of(context).bunPickAddRows),
         ),
       ],
     );

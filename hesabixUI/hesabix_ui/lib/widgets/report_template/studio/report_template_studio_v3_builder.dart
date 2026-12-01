@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import 'report_template_media_settings.dart';
@@ -489,7 +490,7 @@ class _ReportTemplateStudioV3BuilderState
     final definition = _definition(found.block['type'].toString());
     if (definition?['required'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('این بخش برای فاکتور الزامی است.')),
+        SnackBar(content: Text(AppLocalizations.of(context).stV3ThisSectionIsRequiredForInvoices)),
       );
       return;
     }
@@ -675,12 +676,12 @@ class _ReportTemplateStudioV3BuilderState
           length: 3,
           child: Column(
             children: [
-              const Material(
+              Material(
                 child: TabBar(
                   tabs: [
-                    Tab(icon: Icon(Icons.dashboard_customize), text: 'طراحی'),
-                    Tab(icon: Icon(Icons.edit_note_outlined), text: 'صفحه'),
-                    Tab(icon: Icon(Icons.tune), text: 'تنظیمات'),
+                    Tab(icon: Icon(Icons.dashboard_customize), text: AppLocalizations.of(context).stV3Design),
+                    Tab(icon: Icon(Icons.edit_note_outlined), text: AppLocalizations.of(context).page),
+                    Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).settings),
                   ],
                 ),
               ),
@@ -714,8 +715,8 @@ class _ReportTemplateStudioV3BuilderState
                 Expanded(
                   child: Text(
                     _showLivePreview
-                        ? 'پیش‌نمایش واقعی خروجی'
-                        : 'بوم طراحی تعاملی',
+                        ? AppLocalizations.of(context).stV3LiveOutputPreview
+                        : AppLocalizations.of(context).stV3InteractiveDesignCanvas,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -733,16 +734,16 @@ class _ReportTemplateStudioV3BuilderState
                       EdgeInsets.symmetric(horizontal: 5),
                     ),
                   ),
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: false,
                       icon: Icon(Icons.touch_app_outlined, size: 18),
-                      label: Text('طراحی'),
+                      label: Text(AppLocalizations.of(context).stV3Design),
                     ),
                     ButtonSegment(
                       value: true,
                       icon: Icon(Icons.visibility_outlined, size: 18),
-                      label: Text('خروجی'),
+                      label: Text(AppLocalizations.of(context).export),
                     ),
                   ],
                   selected: {_showLivePreview},
@@ -779,7 +780,7 @@ class _ReportTemplateStudioV3BuilderState
           IconButton(
             key: const ValueKey('studio-zoom-out'),
             visualDensity: VisualDensity.compact,
-            tooltip: 'کوچک‌نمایی',
+            tooltip: AppLocalizations.of(context).stV3ZoomOut,
             onPressed: _canvasZoom <= 0.5
                 ? null
                 : () => _setCanvasZoom(_canvasZoom - 0.1),
@@ -791,13 +792,13 @@ class _ReportTemplateStudioV3BuilderState
             borderRadius: BorderRadius.circular(6),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: Text('${(_canvasZoom * 100).round()}٪'),
+              child: Text(AppLocalizations.of(context).crmEntLeftP0('${(_canvasZoom * 100).round()}')),
             ),
           ),
           IconButton(
             key: const ValueKey('studio-zoom-in'),
             visualDensity: VisualDensity.compact,
-            tooltip: 'بزرگ‌نمایی',
+            tooltip: AppLocalizations.of(context).stV3ZoomIn,
             onPressed: _canvasZoom >= 2.5
                 ? null
                 : () => _setCanvasZoom(_canvasZoom + 0.1),
@@ -1193,7 +1194,7 @@ class _ReportTemplateStudioV3BuilderState
                                                         vertical: 3,
                                                       ),
                                                   child: Text(
-                                                    'گرید کل صفحه · ${gridMm.toStringAsFixed(0)}mm${snapEnabled ? ' · Snap' : ''}',
+                                                    AppLocalizations.of(context).stV3FullPageGridP0MmP1('${gridMm.toStringAsFixed(0)}', '${snapEnabled ? ' · Snap' : ''}'),
                                                     style: Theme.of(
                                                       context,
                                                     ).textTheme.labelSmall,
@@ -1295,9 +1296,9 @@ class _ReportTemplateStudioV3BuilderState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _canvasRegion(context, 'header', 'سربرگ'),
-                      _canvasRegion(context, 'body', 'بدنه فاکتور'),
-                      _canvasRegion(context, 'footer', 'پاورقی'),
+                      _canvasRegion(context, 'header', AppLocalizations.of(context).oaLetterhead),
+                      _canvasRegion(context, 'body', AppLocalizations.of(context).stV3InvoiceBody),
+                      _canvasRegion(context, 'footer', AppLocalizations.of(context).oaFooter),
                       if (isRoll)
                         Padding(
                           padding: const EdgeInsets.only(top: 16),
@@ -1311,7 +1312,7 @@ class _ReportTemplateStudioV3BuilderState
                                   horizontal: 8,
                                 ),
                                 child: Text(
-                                  'ادامه رول',
+                                  AppLocalizations.of(context).stV3ContinueRoll,
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(color: Colors.grey.shade600),
                                 ),
@@ -1771,7 +1772,7 @@ class _ReportTemplateStudioV3BuilderState
     final axis = _anchorAxis(pendingPoint);
     if (axis == null || axis != _anchorAxis(point)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('نقطه‌های اتصال باید روی یک محور باشند.')),
+        SnackBar(content: Text(AppLocalizations.of(context).stV3ConnectionPointsMustBeOnThe)),
       );
       return;
     }
@@ -1788,7 +1789,7 @@ class _ReportTemplateStudioV3BuilderState
     if (source == null || target == null) return;
     if (_wouldCreateAnchorCycle(pendingId, blockId)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('این اتصال یک چرخه ایجاد می‌کند.')),
+        SnackBar(content: Text(AppLocalizations.of(context).stV3ThisConnectionWouldCreateACycle)),
       );
       setState(() {
         _pendingAnchorBlockId = null;
@@ -1810,9 +1811,9 @@ class _ReportTemplateStudioV3BuilderState
       );
       if (alreadyFollowed) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'این نقطه یک دنبال‌کننده دارد؛ بلوک جدید را به انتهای همان زنجیره وصل کنید.',
+              AppLocalizations.of(context).stV3ThisPointAlreadyHasAFollower,
             ),
           ),
         );
@@ -2182,7 +2183,7 @@ class _ReportTemplateStudioV3BuilderState
                       vertical: 3,
                     ),
                     child: Text(
-                      'آزاد · شبکه ${gridMm.toStringAsFixed(0)}mm${snapEnabled ? ' · Snap' : ''}',
+                      AppLocalizations.of(context).stV3FreeGridP0MmP1('${gridMm.toStringAsFixed(0)}', '${snapEnabled ? ' · Snap' : ''}'),
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ),
@@ -2309,8 +2310,8 @@ class _ReportTemplateStudioV3BuilderState
                         alignment: entry.value,
                         child: Tooltip(
                           message: _pendingAnchorBlockId == null
-                              ? 'شروع اتصال از ${_anchorPointLabel(entry.key)}'
-                              : 'اتصال به ${_anchorPointLabel(entry.key)}',
+                              ? AppLocalizations.of(context).stV3StartConnectionFromP0('${_anchorPointLabel(entry.key)}')
+                              : AppLocalizations.of(context).stV3ConnectToP0('${_anchorPointLabel(entry.key)}'),
                           child: GestureDetector(
                             key: ValueKey('anchor-handle-$id-${entry.key}'),
                             behavior: HitTestBehavior.opaque,
@@ -2412,12 +2413,12 @@ class _ReportTemplateStudioV3BuilderState
   }
 
   String _anchorPointLabel(String point) => switch (point) {
-    'top' => 'بالا',
-    'right' => 'راست',
-    'bottom' => 'پایین',
-    'left' => 'چپ',
-    'center_x' => 'مرکز افقی',
-    _ => 'مرکز عمودی',
+    'top' => AppLocalizations.of(context).high,
+    'right' => AppLocalizations.of(context).right,
+    'bottom' => AppLocalizations.of(context).down,
+    'left' => AppLocalizations.of(context).left,
+    'center_x' => AppLocalizations.of(context).stV3HorizontalCenter,
+    _ => AppLocalizations.of(context).stV3VerticalCenter,
   };
 
   bool _canDropOnRegion(_BlockDragData data, String region) {
@@ -2451,7 +2452,7 @@ class _ReportTemplateStudioV3BuilderState
           ),
         ),
         child: Text(
-          '$title — بلوک را اینجا رها کنید',
+          AppLocalizations.of(context).stV3P0DropTheBlockHere('${title}'),
           style: Theme.of(
             context,
           ).textTheme.labelSmall?.copyWith(color: Colors.grey.shade600),
@@ -2679,13 +2680,13 @@ class _ReportTemplateStudioV3BuilderState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'فاکتور فروش',
+                    AppLocalizations.of(context).basalamSyncInvoiceTypeSales,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text('شماره: ۱۰۰۱  •  تاریخ: ۱۴۰۵/۰۷/۲۷', style: small),
+                  Text(AppLocalizations.of(context).stV3No1001Date14050727, style: small),
                 ],
               ),
             ),
@@ -2704,14 +2705,14 @@ class _ReportTemplateStudioV3BuilderState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                (props['title'] ?? 'طرف حساب').toString(),
+                (props['title'] ?? AppLocalizations.of(context).fixedAssetsCounterparty).toString(),
                 style: small?.copyWith(
                   color: primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
-              const Text('نام و مشخصات طرف حساب'),
+              Text(AppLocalizations.of(context).stV3PartyNameAndDetails),
             ],
           ),
         );
@@ -2722,7 +2723,7 @@ class _ReportTemplateStudioV3BuilderState
             .take(4)
             .toList();
         final titles = columns.isEmpty
-            ? const ['شرح', 'تعداد', 'مبلغ']
+            ? [AppLocalizations.of(context).workflowFieldDocDescription, AppLocalizations.of(context).quantity, AppLocalizations.of(context).loanFacilityAmount]
             : columns
                   .map(
                     (column) => (column['title'] ?? column['key']).toString(),
@@ -2753,7 +2754,7 @@ class _ReportTemplateStudioV3BuilderState
                       padding: const EdgeInsets.all(5),
                       child: Text(
                         column == 0
-                            ? 'نمونه کالا ${row + 1}'
+                            ? AppLocalizations.of(context).stV3SampleItemP0('${row + 1}')
                             : '${row + column + 1}',
                         style: const TextStyle(fontSize: 9),
                       ),
@@ -2764,49 +2765,49 @@ class _ReportTemplateStudioV3BuilderState
         );
       case 'invoice_totals':
         return Column(
-          children: const [
-            _CanvasTotalRow(label: 'جمع اقلام', value: '۱٬۲۰۰٬۰۰۰'),
-            _CanvasTotalRow(label: 'تخفیف', value: '۵۰٬۰۰۰'),
+          children: [
+            _CanvasTotalRow(label: AppLocalizations.of(context).stV3ItemsTotal, value: '۱٬۲۰۰٬۰۰۰'),
+            _CanvasTotalRow(label: AppLocalizations.of(context).publicProcurementDiscount, value: '۵۰٬۰۰۰'),
             _CanvasTotalRow(
-              label: 'قابل پرداخت',
+              label: AppLocalizations.of(context).docDlgPayable,
               value: '۱٬۱۵۰٬۰۰۰',
               bold: true,
             ),
           ],
         );
       case 'payments':
-        return const ListTile(
+        return ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.payments_outlined),
-          title: Text('پرداخت‌ها'),
-          subtitle: Text('کارت‌خوان — ۱٬۱۵۰٬۰۰۰'),
+          title: Text(AppLocalizations.of(context).payments),
+          subtitle: Text(AppLocalizations.of(context).stV3CardReader1150000),
         );
       case 'note':
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.all(8),
           color: const Color(0xfffffbeb),
-          child: const Text('یادداشت فاکتور در این قسمت نمایش داده می‌شود.'),
+          child: Text(AppLocalizations.of(context).stV3TheInvoiceNoteIsShownIn),
         );
       case 'signatures':
-        return const Row(
+        return Row(
           children: [
-            Expanded(child: _CanvasSignature(label: 'امضای فروشنده')),
+            Expanded(child: _CanvasSignature(label: AppLocalizations.of(context).stV3SellerSignature)),
             SizedBox(width: 12),
-            Expanded(child: _CanvasSignature(label: 'امضای خریدار')),
+            Expanded(child: _CanvasSignature(label: AppLocalizations.of(context).stV3BuyerSignature)),
           ],
         );
       case 'qr':
         return const Center(child: Icon(Icons.qr_code_2, size: 72));
       case 'footer_meta':
         return Text(
-          'زمان چاپ  •  تهیه‌کننده سند',
+          AppLocalizations.of(context).stV3PrintTimeDocumentAuthor,
           textAlign: TextAlign.center,
           style: small?.copyWith(color: Colors.grey.shade600),
         );
       case 'custom_text':
-        return Text((props['text'] ?? 'متن دلخواه').toString());
+        return Text((props['text'] ?? AppLocalizations.of(context).stV3CustomText).toString());
       case 'divider':
         return Divider(color: Colors.grey.shade500);
       case 'spacer':
@@ -2844,8 +2845,8 @@ class _ReportTemplateStudioV3BuilderState
           children: [
             Text(
               isReportTemplateV4(widget.design)
-                  ? 'طراح گرید تمام‌صفحه'
-                  : 'طراح بلوکی',
+                  ? AppLocalizations.of(context).stV3FullPageGridDesigner
+                  : AppLocalizations.of(context).stV3BlockDesigner,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -2854,26 +2855,26 @@ class _ReportTemplateStudioV3BuilderState
             IconButton(
               onPressed: _historyIndex > 0 ? _undo : null,
               icon: const Icon(Icons.undo),
-              tooltip: 'بازگشت',
+              tooltip: AppLocalizations.of(context).undo,
             ),
             IconButton(
               onPressed: _historyIndex + 1 < _history.length ? _redo : null,
               icon: const Icon(Icons.redo),
-              tooltip: 'انجام دوباره',
+              tooltip: AppLocalizations.of(context).stV3Redo,
             ),
           ],
         ),
         Text(
           isReportTemplateV4(widget.design)
-              ? 'قطعه را از فهرست روی هر نقطهٔ صفحه رها کنید؛ سپس آن را آزادانه جابه‌جا یا تغییر اندازه دهید.'
-              : 'برای ساخت ردیف جدید، قطعه را بین ردیف‌ها رها کنید؛ برای چیدن چند قطعه کنار هم، آن را روی یک قطعهٔ دیگر رها کنید.',
+              ? AppLocalizations.of(context).stV3DropAPieceFromTheList
+              : AppLocalizations.of(context).stV3DropAPieceBetweenRowsTo,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
         _buildAppearance(context),
         const SizedBox(height: 12),
         Text(
-          'قطعات',
+          AppLocalizations.of(context).repairShopParts,
           style: Theme.of(
             context,
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -2887,11 +2888,11 @@ class _ReportTemplateStudioV3BuilderState
               .toList(),
         ),
         const SizedBox(height: 16),
-        _region(context, 'header', 'سربرگ'),
+        _region(context, 'header', AppLocalizations.of(context).oaLetterhead),
         const SizedBox(height: 10),
-        _region(context, 'body', 'بدنه فاکتور'),
+        _region(context, 'body', AppLocalizations.of(context).stV3InvoiceBody),
         const SizedBox(height: 10),
-        _region(context, 'footer', 'پاورقی'),
+        _region(context, 'footer', AppLocalizations.of(context).oaFooter),
         if (selected != null) ...[
           const SizedBox(height: 16),
           _inspector(context, selected),
@@ -2909,7 +2910,7 @@ class _ReportTemplateStudioV3BuilderState
           initiallyExpanded: selected == null,
           tilePadding: EdgeInsets.zero,
           leading: const Icon(Icons.straighten_outlined),
-          title: const Text('صفحه و چاپ'),
+          title: Text(AppLocalizations.of(context).stV3PageAndPrint),
           subtitle: Text(_mediaSummary()),
           children: [
             ReportTemplateMediaSettings(
@@ -2929,10 +2930,10 @@ class _ReportTemplateStudioV3BuilderState
                   dense: true,
                   leading: const Icon(Icons.devices_fold_outlined),
                   title: Text(
-                    'Variant فعال: ${reportTemplateV4ProfileKey(widget.design)}',
+                    AppLocalizations.of(context).stV3ActiveVariantP0('${reportTemplateV4ProfileKey(widget.design)}'),
                   ),
-                  subtitle: const Text(
-                    'چیدمان هر کاغذ مستقل است؛ با تغییر اندازه کاغذ، variant همان کاغذ ویرایش می‌شود.',
+                  subtitle: Text(
+                    AppLocalizations.of(context).stV3EachPaperSizeHasItsOwn,
                   ),
                 ),
               ),
@@ -2953,8 +2954,8 @@ class _ReportTemplateStudioV3BuilderState
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'یک بلوک را انتخاب کنید تا تنظیمات آن زیر تنظیمات صفحه نمایش داده شود.',
+                  Text(
+                    AppLocalizations.of(context).stV3SelectABlockToShowIts,
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -2973,11 +2974,11 @@ class _ReportTemplateStudioV3BuilderState
       preferRoll: widget.design['layout'] == 'invoice_receipt',
     );
     if (media['type'] == 'roll') {
-      return 'رول ${reportTemplatePaperSizeFromMedia(media)} با ارتفاع خودکار';
+      return AppLocalizations.of(context).stV3RollP0WithAutomaticHeight('${reportTemplatePaperSizeFromMedia(media)}');
     }
-    final orientation = media['orientation'] == 'landscape' ? 'افقی' : 'عمودی';
+    final orientation = media['orientation'] == 'landscape' ? AppLocalizations.of(context).labelPdfOrientationLandscape : AppLocalizations.of(context).labelPdfOrientationPortrait;
     final preset = (media['preset'] ?? 'A4').toString();
-    return '${preset == 'custom' ? reportTemplatePaperSizeFromMedia(media) : preset}، $orientation';
+    return AppLocalizations.of(context).stV3P0P1('${preset == 'custom' ? reportTemplatePaperSizeFromMedia(media) : preset}', '${orientation}');
   }
 
   Widget _buildAppearance(BuildContext context) {
@@ -2998,24 +2999,24 @@ class _ReportTemplateStudioV3BuilderState
     final direction = theme['direction'] == 'ltr' ? 'ltr' : 'rtl';
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
-      title: const Text('ظاهر، برندینگ و جهت نوشتار'),
+      title: Text(AppLocalizations.of(context).stV3AppearanceBrandingAndWritingDirection),
       children: [
-        const Align(
+        Align(
           alignment: Alignment.centerRight,
-          child: Text('جهت کلی فاکتور'),
+          child: Text(AppLocalizations.of(context).stV3OverallInvoiceDirection),
         ),
         const SizedBox(height: 6),
         SegmentedButton<String>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: 'rtl',
               icon: Icon(Icons.format_textdirection_r_to_l),
-              label: Text('راست‌به‌چپ'),
+              label: Text(AppLocalizations.of(context).stV3RightToLeft),
             ),
             ButtonSegment(
               value: 'ltr',
               icon: Icon(Icons.format_textdirection_l_to_r),
-              label: Text('چپ‌به‌راست'),
+              label: Text(AppLocalizations.of(context).stV3LeftToRight),
             ),
           ],
           selected: {direction},
@@ -3068,7 +3069,7 @@ class _ReportTemplateStudioV3BuilderState
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('نمایش لوگو'),
+          title: Text(AppLocalizations.of(context).stV3ShowLogo),
           value: branding['show_logo'] != false,
           onChanged: (value) => _patchRoot((design) {
             final next =
@@ -3079,10 +3080,10 @@ class _ReportTemplateStudioV3BuilderState
         ),
         if (branding['show_logo'] != false) ...[
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'business', label: Text('کسب‌وکار')),
-              ButtonSegment(value: 'custom', label: Text('سفارشی')),
-              ButtonSegment(value: 'none', label: Text('بدون لوگو')),
+            segments: [
+              ButtonSegment(value: 'business', label: Text(AppLocalizations.of(context).mobileLauncherBusinessFallback)),
+              ButtonSegment(value: 'custom', label: Text(AppLocalizations.of(context).productCommercialInsightsPresetCustom)),
+              ButtonSegment(value: 'none', label: Text(AppLocalizations.of(context).stV3NoLogo)),
             ],
             selected: {logoSource},
             onSelectionChanged: (values) => _patchRoot((design) {
@@ -3100,15 +3101,15 @@ class _ReportTemplateStudioV3BuilderState
                 icon: const Icon(Icons.upload_file),
                 label: Text(
                   (branding['custom_logo_data_uri'] ?? '').toString().isEmpty
-                      ? 'بارگذاری لوگو'
-                      : 'تغییر لوگو',
+                      ? AppLocalizations.of(context).stV3UploadLogo
+                      : AppLocalizations.of(context).stV3ChangeLogo,
                 ),
               ),
             ),
         ],
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('نمایش نام کسب‌وکار'),
+          title: Text(AppLocalizations.of(context).stV3ShowBusinessName),
           value: branding['show_business_name'] != false,
           onChanged: (value) => _patchRoot((design) {
             final next =
@@ -3118,7 +3119,7 @@ class _ReportTemplateStudioV3BuilderState
           }),
         ),
         Text(
-          'اندازه فونت: ${((theme['font_size_base'] as num?) ?? 11).round()}',
+          AppLocalizations.of(context).stV3FontSizeP0('${((theme['font_size_base'] as num?) ?? 11).round()}'),
         ),
         Slider(
           min: 8,
@@ -3265,7 +3266,7 @@ class _ReportTemplateStudioV3BuilderState
           ),
           alignment: Alignment.center,
           child: expanded
-              ? Text(active ? 'اینجا رها کنید' : 'قطعه‌ای به این بخش بکشید')
+              ? Text(active ? AppLocalizations.of(context).stV3DropHere : AppLocalizations.of(context).stV3DragAPieceIntoThisSection)
               : null,
         );
       },
@@ -3310,7 +3311,7 @@ class _ReportTemplateStudioV3BuilderState
           children: [
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: 'بالا',
+              tooltip: AppLocalizations.of(context).high,
               onPressed: index > 0
                   ? () => _moveBlock(id, region, index - 1)
                   : null,
@@ -3318,7 +3319,7 @@ class _ReportTemplateStudioV3BuilderState
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: 'پایین',
+              tooltip: AppLocalizations.of(context).down,
               onPressed: index + 1 < _regionBlocks(widget.design, region).length
                   ? () => _moveBlock(id, region, index + 2)
                   : null,
@@ -3326,7 +3327,7 @@ class _ReportTemplateStudioV3BuilderState
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: 'کپی',
+              tooltip: AppLocalizations.of(context).workflowCopy,
               onPressed: _canAdd(_definition(type) ?? const <String, dynamic>{})
                   ? () => _duplicateBlock(id)
                   : null,
@@ -3334,7 +3335,7 @@ class _ReportTemplateStudioV3BuilderState
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: 'حذف',
+              tooltip: AppLocalizations.of(context).reportTemplateDelete,
               onPressed: () => _removeBlock(id),
               icon: const Icon(Icons.delete_outline, size: 19),
             ),
@@ -3432,37 +3433,37 @@ class _ReportTemplateStudioV3BuilderState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'تنظیمات ${_labelForType(type)}',
+              AppLocalizations.of(context).stV3P0Settings('${_labelForType(type)}'),
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('نمایش این بخش'),
+              title: Text(AppLocalizations.of(context).stV3ShowThisSection),
               value: block['visible'] != false,
               onChanged: (value) =>
                   _patchBlock(id, (next) => next['visible'] = value),
             ),
             if (alignableTypes.contains(type)) ...[
-              const Text('تراز متن این بلوک'),
+              Text(AppLocalizations.of(context).stV3TextAlignmentForThisBlock),
               const SizedBox(height: 6),
               SegmentedButton<String>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 'right',
                     icon: Icon(Icons.format_align_right),
-                    label: Text('راست'),
+                    label: Text(AppLocalizations.of(context).right),
                   ),
                   ButtonSegment(
                     value: 'center',
                     icon: Icon(Icons.format_align_center),
-                    label: Text('وسط'),
+                    label: Text(AppLocalizations.of(context).center),
                   ),
                   ButtonSegment(
                     value: 'left',
                     icon: Icon(Icons.format_align_left),
-                    label: Text('چپ'),
+                    label: Text(AppLocalizations.of(context).left),
                   ),
                 ],
                 selected: {
@@ -3476,9 +3477,9 @@ class _ReportTemplateStudioV3BuilderState
               const SizedBox(height: 12),
             ],
             if (pageGrid) ...[
-              const Text('جای‌گذاری روی گرید کل صفحه'),
+              Text(AppLocalizations.of(context).stV3PlaceOnTheFullPageGrid),
               Text(
-                'همه اجزا روی یک بوم مشترک حرکت و تغییر اندازه می‌دهند.',
+                AppLocalizations.of(context).stV3AllPartsMoveAndResizeOn,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 14),
@@ -3487,9 +3488,9 @@ class _ReportTemplateStudioV3BuilderState
                 children: [
                   const Icon(Icons.hub_outlined, size: 18),
                   const SizedBox(width: 6),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Anchor و اتصال داینامیک',
+                      AppLocalizations.of(context).stV3AnchorAndDynamicConnection,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -3499,14 +3500,14 @@ class _ReportTemplateStudioV3BuilderState
                         _pendingAnchorBlockId = null;
                         _pendingAnchorPoint = null;
                       }),
-                      child: const Text('لغو'),
+                      child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
                     ),
                 ],
               ),
               Text(
                 _pendingAnchorBlockId == id
-                    ? 'حالا نقطه هم‌محور روی بلوک مقصد را انتخاب کنید.'
-                    : 'یکی از نقطه‌های سبز بلوک را بزنید، سپس نقطهٔ مقصد را انتخاب کنید.',
+                    ? AppLocalizations.of(context).stV3NowSelectTheAlignedPointOn
+                    : AppLocalizations.of(context).stV3TapOneOfTheBlockGreen,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               if (links.isNotEmpty) ...[
@@ -3530,7 +3531,7 @@ class _ReportTemplateStudioV3BuilderState
                               ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
-                                tooltip: 'قطع اتصال',
+                                tooltip: AppLocalizations.of(context).notificationsTelegramDisconnectButton,
                                 onPressed: () => _removeAnchorAxis(
                                   id,
                                   (link['axis'] ?? '').toString(),
@@ -3540,13 +3541,13 @@ class _ReportTemplateStudioV3BuilderState
                             ],
                           ),
                           Text(
-                            'فاصله در این اندازه کاغذ: ${_activeAnchorOffset(link).toStringAsFixed(1)} mm',
+                            AppLocalizations.of(context).stV3GapOnThisPaperSizeP0('${_activeAnchorOffset(link).toStringAsFixed(1)}'),
                           ),
                           if (link['axis'] == 'vertical' &&
                               link['source_anchor'] == 'top' &&
                               (link['target'] as Map?)?['anchor'] == 'bottom')
                             Text(
-                              'در چاپ بعد از ارتفاع واقعی محتوای مقصد قرار می‌گیرد.',
+                              AppLocalizations.of(context).stV3InPrintItIsPlacedAfter,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           Slider(
@@ -3563,7 +3564,7 @@ class _ReportTemplateStudioV3BuilderState
                   ),
               ],
               const SizedBox(height: 8),
-              const Text('نقاط ثابت نسبت به صفحه'),
+              Text(AppLocalizations.of(context).stV3FixedPointsRelativeToThePage),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -3594,18 +3595,18 @@ class _ReportTemplateStudioV3BuilderState
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: bottomMode,
-                  decoration: const InputDecoration(
-                    labelText: 'رفتار اتصال پایین در چاپ',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).stV3BottomConnectionBehaviorInPrint,
                     isDense: true,
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: 'last_page',
-                      child: Text('پایین صفحه آخر'),
+                      child: Text(AppLocalizations.of(context).stV3BottomOfTheLastPage),
                     ),
                     DropdownMenuItem(
                       value: 'every_page',
-                      child: Text('پایین همه صفحات'),
+                      child: Text(AppLocalizations.of(context).stV3BottomOfEveryPage),
                     ),
                   ],
                   onChanged: (value) => value == null
@@ -3615,8 +3616,8 @@ class _ReportTemplateStudioV3BuilderState
               ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('بلوک هنگام شکست صفحه یکپارچه بماند'),
-                subtitle: const Text('برای پرداخت، جمع‌بندی و امضا مناسب است.'),
+                title: Text(AppLocalizations.of(context).stV3KeepTheBlockTogetherAcrossPage),
+                subtitle: Text(AppLocalizations.of(context).stV3UsefulForPaymentTotalsAndSignatures),
                 value:
                     anchorConstraints['keep_together'] == true ||
                     (anchorConstraints['keep_together'] == null &&
@@ -3631,7 +3632,7 @@ class _ReportTemplateStudioV3BuilderState
               const Divider(),
             ],
             if (layoutType == 'freeform' || pageGrid) ...[
-              Text(pageGrid ? 'شبکه کل صفحه و Snap' : 'شبکه و Snap'),
+              Text(pageGrid ? AppLocalizations.of(context).stV3FullPageGridAndSnap : AppLocalizations.of(context).stV3GridAndSnap),
               const SizedBox(height: 6),
               SegmentedButton<int>(
                 segments: const [
@@ -3651,8 +3652,8 @@ class _ReportTemplateStudioV3BuilderState
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Snap هوشمند'),
-                subtitle: const Text('گرید، حاشیه، لبه و مرکز عناصر'),
+                title: Text(AppLocalizations.of(context).stV3SmartSnap),
+                subtitle: Text(AppLocalizations.of(context).stV3GridMarginEdgesAndElementCenters),
                 value: style[pageGrid ? 'page_snap' : 'freeform_snap'] != false,
                 onChanged: (value) => pageGrid
                     ? _patchPageGridSettings({'page_snap': value})
@@ -3663,7 +3664,7 @@ class _ReportTemplateStudioV3BuilderState
               ),
               if (!pageGrid || media['type'] == 'roll') ...[
                 Text(
-                  '${pageGrid ? 'طول بوم رول' : 'ارتفاع محدوده'}: ${freeformHeight.toStringAsFixed(0)} mm',
+                  '${pageGrid ? AppLocalizations.of(context).stV3RollCanvasLength : AppLocalizations.of(context).stV3RangeHeight}: ${freeformHeight.toStringAsFixed(0)} mm',
                 ),
                 Slider(
                   min: pageGrid ? 120 : 10,
@@ -3727,13 +3728,13 @@ class _ReportTemplateStudioV3BuilderState
               ),
               const SizedBox(height: 6),
               Text(
-                'عنصر را در کل صفحه بکشید؛ برای تغییر اندازه از دستگیرهٔ گوشه استفاده کنید.',
+                AppLocalizations.of(context).stV3DragTheElementAnywhereOnThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ] else ...[
-              const Text('عرض بلوک'),
+              Text(AppLocalizations.of(context).stV3BlockWidth),
               Text(
-                'شبکهٔ دقیق ۶۰ ستونه',
+                AppLocalizations.of(context).stV3Precise60ColumnGrid,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 6),
@@ -3741,13 +3742,13 @@ class _ReportTemplateStudioV3BuilderState
                 spacing: 6,
                 runSpacing: 6,
                 children:
-                    const <(String, int)>[
-                      ('تمام عرض', 60),
-                      ('نصف', 30),
-                      ('یک‌سوم', 20),
-                      ('یک‌چهارم', 15),
-                      ('یک‌پنجم', 12),
-                      ('یک‌ششم', 10),
+                    <(String, int)>[
+                      (AppLocalizations.of(context).stV3FullWidth, 60),
+                      (AppLocalizations.of(context).stV3Half, 30),
+                      (AppLocalizations.of(context).stV3OneThird, 20),
+                      (AppLocalizations.of(context).stV3OneFourth, 15),
+                      (AppLocalizations.of(context).stV3OneFifth, 12),
+                      (AppLocalizations.of(context).stV3OneSixth, 10),
                     ].map((preset) {
                       return ChoiceChip(
                         label: Text(preset.$1),
@@ -3763,7 +3764,7 @@ class _ReportTemplateStudioV3BuilderState
               ),
               const SizedBox(height: 8),
               Text(
-                '$gridSpan از ۶۰ ستون (${(gridSpan * 100 / 60).toStringAsFixed(1)}٪)',
+                AppLocalizations.of(context).stV3P0Of60ColumnsP1('${gridSpan}', '${(gridSpan * 100 / 60).toStringAsFixed(1)}'),
               ),
               Slider(
                 min: 1,
@@ -3776,17 +3777,17 @@ class _ReportTemplateStudioV3BuilderState
                 }),
               ),
               Text(
-                'دستگیرهٔ عمودی کنار بلوک را هم می‌توانید با ماوس بکشید.',
+                AppLocalizations.of(context).stV3YouCanAlsoDragTheVertical,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
-              const Text('ارتفاع ردیف'),
+              Text(AppLocalizations.of(context).stV3RowHeight),
               const SizedBox(height: 6),
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'auto', label: Text('خودکار')),
-                  ButtonSegment(value: 'minimum', label: Text('حداقل')),
-                  ButtonSegment(value: 'fixed', label: Text('ثابت')),
+                segments: [
+                  ButtonSegment(value: 'auto', label: Text(AppLocalizations.of(context).bizInfoAutomatic)),
+                  ButtonSegment(value: 'minimum', label: Text(AppLocalizations.of(context).stV3Minimum)),
+                  ButtonSegment(value: 'fixed', label: Text(AppLocalizations.of(context).stV3Fixed)),
                 ],
                 selected: {
                   const {'auto', 'minimum', 'fixed'}.contains(rowHeightMode)
@@ -3803,7 +3804,7 @@ class _ReportTemplateStudioV3BuilderState
               ),
               if (rowHeightMode != 'auto') ...[
                 const SizedBox(height: 8),
-                Text('ارتفاع: ${rowHeightMm.toStringAsFixed(0)} میلی‌متر'),
+                Text(AppLocalizations.of(context).stV3HeightP0Mm('${rowHeightMm.toStringAsFixed(0)}')),
                 Slider(
                   min: 4,
                   max: 200,
@@ -3818,7 +3819,7 @@ class _ReportTemplateStudioV3BuilderState
                 ),
               ],
               Text(
-                'دستگیرهٔ افقی پایین ردیف را بکشید؛ دوبار کلیک، ارتفاع را خودکار می‌کند.',
+                AppLocalizations.of(context).stV3DragTheHorizontalHandleAtThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -3828,8 +3829,8 @@ class _ReportTemplateStudioV3BuilderState
                 key: ValueKey('$id-custom-text'),
                 initialValue: (props['text'] ?? '').toString(),
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'متن',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).workflowConfigFieldBody,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _patchProps(id, {'text': value}),
@@ -3838,27 +3839,27 @@ class _ReportTemplateStudioV3BuilderState
               TextFormField(
                 key: ValueKey('$id-party-title'),
                 initialValue: (props['title'] ?? '').toString(),
-                decoration: const InputDecoration(
-                  labelText: 'عنوان بخش',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).stV3SectionTitle,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _patchProps(id, {'title': value}),
               ),
             if (type == 'signatures') ...[
-              _propertySwitch(id, props, 'show_seller', 'امضای فروشنده'),
-              _propertySwitch(id, props, 'show_buyer', 'امضای خریدار'),
+              _propertySwitch(id, props, 'show_seller', AppLocalizations.of(context).stV3SellerSignature),
+              _propertySwitch(id, props, 'show_buyer', AppLocalizations.of(context).stV3BuyerSignature),
             ],
             if (type == 'footer_meta') ...[
-              _propertySwitch(id, props, 'show_print_time', 'زمان چاپ'),
-              _propertySwitch(id, props, 'show_preparer', 'نام صادرکننده'),
+              _propertySwitch(id, props, 'show_print_time', AppLocalizations.of(context).stV3PrintTime),
+              _propertySwitch(id, props, 'show_preparer', AppLocalizations.of(context).stV3IssuerName),
             ],
             if (type == 'divider')
               DropdownButtonFormField<String>(
                 initialValue: (props['style'] ?? 'solid').toString(),
-                decoration: const InputDecoration(labelText: 'نوع خط'),
-                items: const [
-                  DropdownMenuItem(value: 'solid', child: Text('پیوسته')),
-                  DropdownMenuItem(value: 'dashed', child: Text('خط‌چین')),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).stV3LineType),
+                items: [
+                  DropdownMenuItem(value: 'solid', child: Text(AppLocalizations.of(context).stV3Solid)),
+                  DropdownMenuItem(value: 'dashed', child: Text(AppLocalizations.of(context).stV3Dashed)),
                 ],
                 onChanged: (value) => _patchProps(id, {'style': value}),
               ),
@@ -3867,7 +3868,7 @@ class _ReportTemplateStudioV3BuilderState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'ارتفاع فاصله: ${(props['height'] as num?)?.round() ?? 12}px',
+                    AppLocalizations.of(context).stV3SpacerHeightP0Px('${(props['height'] as num?)?.round() ?? 12}'),
                   ),
                   Slider(
                     min: 4,
@@ -3930,7 +3931,7 @@ class _ReportTemplateStudioV3BuilderState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(),
-        const Text('ستون‌های جدول'),
+        Text(AppLocalizations.of(context).tableColumns),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -3970,8 +3971,8 @@ class _ReportTemplateStudioV3BuilderState
                                 '$id-column-title-${column['key']}',
                               ),
                               initialValue: (column['title'] ?? '').toString(),
-                              decoration: const InputDecoration(
-                                labelText: 'عنوان',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).title,
                                 isDense: true,
                               ),
                               onChanged: (value) => _updateColumn(
@@ -4001,8 +4002,8 @@ class _ReportTemplateStudioV3BuilderState
                                   ].contains(column['width'])
                                   ? column['width'].toString()
                                   : 'auto',
-                              decoration: const InputDecoration(
-                                labelText: 'عرض',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).width,
                                 isDense: true,
                               ),
                               items:
@@ -4064,7 +4065,7 @@ class _ReportTemplateStudioV3BuilderState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(),
-        const Text('ردیف‌های جمع‌بندی'),
+        Text(AppLocalizations.of(context).stV3SummaryRows),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

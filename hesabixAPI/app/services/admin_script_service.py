@@ -166,7 +166,7 @@ def list_script_runs(db: Session, script_key: Optional[str], status: Optional[st
 def get_script_run_details(db: Session, run_id: int) -> Dict[str, Any]:
 	run = db.query(AdminScriptRun).filter(AdminScriptRun.id == run_id).first()
 	if not run:
-		raise ApiError("RUN_NOT_FOUND", "Run not found", http_status=404)
+		raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 	logs = (
 		db.query(AdminScriptRunLog)
 		.filter(AdminScriptRunLog.run_id == run_id)
@@ -190,7 +190,7 @@ def get_script_run_details(db: Session, run_id: int) -> Dict[str, Any]:
 def cancel_script_run(db: Session, run_id: int) -> Dict[str, Any]:
 	run = db.query(AdminScriptRun).filter(AdminScriptRun.id == run_id).first()
 	if not run:
-		raise ApiError("RUN_NOT_FOUND", "Run not found", http_status=404)
+		raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 	if run.status in ("completed", "failed", "cancelled"):
 		return _serialize_run(run)
 	run.status = "cancelled"
@@ -691,11 +691,11 @@ def _run_migrate_purchase_invoice_accounting_lines(db: Session, run: AdminScript
 	inventory_id = _account_id_by_code(db, INVENTORY_ACCOUNT_CODE)
 	grni_std_id = _account_id_by_code(db, GRNI_ACCOUNT_CODE_STANDARD)
 	if legacy_id is None:
-		raise ApiError("ACCOUNT_NOT_FOUND", "حساب 30101 یافت نشد", http_status=500)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=500)
 	if target_mode == PURCHASE_ACCOUNTING_DIRECT and inventory_id is None:
-		raise ApiError("ACCOUNT_NOT_FOUND", "حساب 10102 یافت نشد", http_status=500)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=500)
 	if target_mode == PURCHASE_ACCOUNTING_GRNI and grni_std_id is None:
-		raise ApiError("ACCOUNT_NOT_FOUND", "حساب 10107 یافت نشد — ابتدا migration را اجرا کنید", http_status=500)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=500)
 
 	target_debit_account_id = inventory_id if target_mode == PURCHASE_ACCOUNTING_DIRECT else grni_std_id
 

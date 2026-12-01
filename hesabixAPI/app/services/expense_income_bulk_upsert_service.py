@@ -39,12 +39,10 @@ def bulk_upsert_expense_income_integration(
 ) -> Dict[str, Any]:
     items = body.get("items")
     if not isinstance(items, list):
-        raise ApiError("INVALID_REQUEST", "items باید آرایه باشد", http_status=400)
+        raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
 
     if len(items) > MAX_BULK_EXPENSE_INCOME_ITEMS:
-        raise ApiError(
-            "BULK_TOO_LARGE",
-            f"حداکثر {MAX_BULK_EXPENSE_INCOME_ITEMS} آیتم در هر درخواست مجاز است",
+        raise ApiError("BULK_TOO_LARGE", "BULK_TOO_LARGE",
             http_status=400,
         )
 
@@ -54,7 +52,7 @@ def bulk_upsert_expense_income_integration(
         if not has_business_permission_for_business(
             auth_context, db, business_id, "expenses_income", "add"
         ):
-            raise ApiError("FORBIDDEN", "مجوز مهاجرت هزینه/درآمد وجود ندارد", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
         from app.services.legacy_import.context import set_legacy_import_active
 
         token = set_legacy_import_active(True)

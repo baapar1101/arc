@@ -1,6 +1,16 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hesabix_ui/models/saved_filter.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class SavedFiltersService {
   static const String _operatorKeyPrefix = 'operator_tickets_saved_filters_';
@@ -70,21 +80,21 @@ class SavedFiltersService {
   static List<SavedFilter> getDefaultFilters(int? currentUserId) {
     return [
       SavedFilter(
-        name: 'تیکت‌های من',
+        name: _svcL10n().savFltMyTickets,
         filters: currentUserId != null
             ? {'assigned_operator_id': currentUserId}
             : {},
       ),
       SavedFilter(
-        name: 'تیکت‌های بدون اپراتور',
+        name: _svcL10n().savFltUnassignedTickets,
         filters: {'assigned_operator_id': null},
       ),
       SavedFilter(
-        name: 'اولویت بالا',
+        name: _svcL10n().savFltHighPriority,
         filters: {'priority.name': ['بالا', 'فوری']},
       ),
       SavedFilter(
-        name: 'تیکت‌های باز',
+        name: _svcL10n().savFltOpenTickets,
         filters: {'status.name': ['باز']},
       ),
     ];

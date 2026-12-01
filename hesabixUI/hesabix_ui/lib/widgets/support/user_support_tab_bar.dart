@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/support/user_support_types.dart';
 
 /// Material 3 pill-style tab selector for user support inbox views.
@@ -13,11 +14,11 @@ class UserSupportTabBar extends StatelessWidget {
   });
 
   static const _tabs = <(UserSupportTab, String, IconData)>[
-    (UserSupportTab.all, 'همه', Icons.inbox_rounded),
-    (UserSupportTab.open, 'باز', Icons.lock_open_rounded),
-    (UserSupportTab.unread, 'جدید', Icons.mark_email_unread_rounded),
-    (UserSupportTab.waiting, 'منتظر پاسخ', Icons.schedule_rounded),
-    (UserSupportTab.resolved, 'بسته‌شده', Icons.check_circle_outline_rounded),
+    (UserSupportTab.all, AppLocalizations.of(context).expiryReportAllStatuses, Icons.inbox_rounded),
+    (UserSupportTab.open, AppLocalizations.of(context).open, Icons.lock_open_rounded),
+    (UserSupportTab.unread, AppLocalizations.of(context).payPageAbuseStatusNew, Icons.mark_email_unread_rounded),
+    (UserSupportTab.waiting, AppLocalizations.of(context).usrSupAwaitingReply, Icons.schedule_rounded),
+    (UserSupportTab.resolved, AppLocalizations.of(context).oaClosed, Icons.check_circle_outline_rounded),
   ];
 
   @override

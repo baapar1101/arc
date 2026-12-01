@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/tax_provider_admin_service.dart';
@@ -171,7 +172,7 @@ class _TaxProviderAdminPageState extends State<TaxProviderAdminPage> {
     final cs = Theme.of(context).colorScheme;
     return AdminCompactScaffold(
       title: t.taxProviderAdminTitle,
-      subtitle: adminTx(context, 'ارائه‌دهندهٔ ارسال صورتحساب مالیاتی', 'Tax invoice provider'),
+      subtitle: AppLocalizations.of(context).aTaxProviderAdminPageTaxInvoiceProvider,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null

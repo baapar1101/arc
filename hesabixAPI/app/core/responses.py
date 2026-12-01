@@ -6,6 +6,7 @@ from datetime import datetime, date, timezone as dt_timezone
 from fastapi import HTTPException, status, Request
 
 from .calendar import CalendarConverter
+from .i18n import apply_format
 from .datetime_utils import (
 	localize_assumed_utc_naive_for_display,
 	resolve_display_timezone_from_request,
@@ -186,7 +187,13 @@ def _format_datetime_fields_impl(data: Any, request: Request, tz_name: str) -> A
 	return data
 
 
-def success_response(data: Any, request: Request = None, message: str = None, **kwargs) -> dict[str, Any]:
+def success_response(
+	data: Any,
+	request: Request = None,
+	message: str = None,
+	message_params: dict[str, Any] | None = None,
+	**kwargs,
+) -> dict[str, Any]:
 	response = {"success": True}
 
 	if data is not None:
@@ -201,6 +208,8 @@ def success_response(data: Any, request: Request = None, message: str = None, **
 				translated = request.state.translator.t(message, default=message)
 		except Exception:
 			translated = message
+		if message_params:
+			translated = apply_format(translated, **message_params)
 		response["message"] = translated
 
 	if request and hasattr(request.state, "calendar_type"):

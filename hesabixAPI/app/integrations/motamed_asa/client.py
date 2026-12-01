@@ -103,10 +103,10 @@ class MotamedAsaClient:
             )
         except httpx.TimeoutException as exc:
             raise MotamedAsaApiError(
-                "پاسخی از معتمد آسا دریافت نشد؛ وضعیت عملیات باید استعلام شود.", code="TIMEOUT"
+                "MOTAMED_ASA_TIMEOUT", code="TIMEOUT"
             ) from exc
         except httpx.HTTPError as exc:
-            raise MotamedAsaApiError("ارتباط با معتمد آسا برقرار نشد.", code="NETWORK_ERROR") from exc
+            raise MotamedAsaApiError("MOTAMED_ASA_NETWORK_ERROR", code="NETWORK_ERROR") from exc
 
         try:
             payload = response.json() if response.content else None
@@ -116,9 +116,9 @@ class MotamedAsaClient:
             code, message = _envelope_error(payload)
             if response.status_code == 401:
                 code = code or "UNAUTHORIZED"
-                message = message or "دسترسی به معتمد آسا تأیید نشد."
+                message = message or "MOTAMED_ASA_UNAUTHORIZED"
             raise MotamedAsaApiError(
-                str(message or f"پاسخ ناموفق معتمد آسا ({response.status_code}).")[:500],
+                str(message or "MOTAMED_ASA_HTTP_ERROR")[:500],
                 status_code=response.status_code,
                 code=str(code or "HTTP_ERROR"),
                 details=payload,
@@ -136,7 +136,7 @@ class MotamedAsaClient:
         )
         token = payload.get("access_token") if isinstance(payload, dict) else None
         if not token:
-            raise MotamedAsaApiError("معتمد آسا توکن دسترسی برنگرداند.", code="TOKEN_MISSING")
+            raise MotamedAsaApiError("MOTAMED_ASA_TOKEN_MISSING", code="TOKEN_MISSING")
         try:
             expires_in = int(payload.get("expires_in") or 3600)
         except (TypeError, ValueError):
@@ -160,7 +160,7 @@ class MotamedAsaClient:
             self.request("POST", "/api/v2/partner/onboarding-sessions", body=body, token=token)
         )
         if not isinstance(data, dict) or not data.get("sessionId"):
-            raise MotamedAsaApiError("پاسخ ساخت لینک ثبت‌نام معتمد آسا ساختار معتبری ندارد.", code="INVALID_RESPONSE")
+            raise MotamedAsaApiError("MOTAMED_ASA_ONBOARDING_INVALID_RESPONSE", code="INVALID_RESPONSE")
         return data
 
     def list_onboarding_sessions(self, token: str, *, reference: str, page_size: int = 20) -> list[dict[str, Any]]:
@@ -196,10 +196,10 @@ class MotamedAsaClient:
     @staticmethod
     def _invoice_result(payload: Any) -> dict[str, Any]:
         if not isinstance(payload, dict):
-            raise MotamedAsaApiError("پاسخ صورتحساب معتمد آسا ساختار معتبری ندارد.", code="INVALID_RESPONSE")
+            raise MotamedAsaApiError("MOTAMED_ASA_INVOICE_INVALID_RESPONSE", code="INVALID_RESPONSE")
         if payload.get("result") == _RESULT_UNAUTHORIZED:
             raise MotamedAsaApiError(
-                str(payload.get("message") or "دسترسی به معتمد آسا تأیید نشد."),
+                str(payload.get("message") or "MOTAMED_ASA_UNAUTHORIZED"),
                 status_code=401,
                 code="UNAUTHORIZED",
                 details=payload,
@@ -245,7 +245,7 @@ class MotamedAsaClient:
             first = items[0] if items else {}
             errors = first.get("error") if isinstance(first.get("error"), list) else []
             raise MotamedAsaApiError(
-                str(errors[0] if errors else "استعلام صورتحساب از معتمد آسا پذیرفته نشد."),
+                str(errors[0] if errors else "MOTAMED_ASA_INQUIRY_REJECTED"),
                 status_code=401,
                 code="UNAUTHORIZED" if errors else "INQUIRY_REJECTED",
                 details=payload,

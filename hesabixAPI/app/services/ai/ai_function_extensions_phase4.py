@@ -313,9 +313,7 @@ def register_phase4_business_functions(registry: "AIFunctionRegistry") -> None:
         if not has_business_permission_for_business(
             user_context, db, int(business_id), "opening_balance", "edit"
         ):
-            raise ApiError(
-                "OPENING_BALANCE_PERMISSION_REQUIRED",
-                "برای ثبت تعداد اولیه به دسترسی ویرایش تراز افتتاحیه نیاز است",
+            raise ApiError("OPENING_BALANCE_PERMISSION_REQUIRED", "OPENING_BALANCE_PERMISSION_REQUIRED",
                 http_status=403,
             )
 
@@ -339,9 +337,7 @@ def register_phase4_business_functions(registry: "AIFunctionRegistry") -> None:
                 user_context, db, int(business_id), "price_lists", "add"
             )
         ):
-            raise ApiError(
-                "PRICE_LIST_PERMISSION_REQUIRED",
-                "برای ثبت قیمت در لیست‌های قیمت به دسترسی ویرایش لیست قیمت نیاز است",
+            raise ApiError("PRICE_LIST_PERMISSION_REQUIRED", "PRICE_LIST_PERMISSION_REQUIRED",
                 http_status=403,
             )
 

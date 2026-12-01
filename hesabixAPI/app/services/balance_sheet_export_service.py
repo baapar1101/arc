@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
 from adapters.db.models.fiscal_year import FiscalYear
+from app.core.export_i18n import export_translator, is_arabic_script, pair_label, statement_line_label
 from app.core.weasyprint_runtime import load_weasyprint
 
 
@@ -37,7 +38,8 @@ def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
     return s
 
 
-def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> bytes:
+def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool, locale: str | None = None) -> bytes:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
     summary = result.get("summary") or {}
     statement_lines = result.get("statement_lines") or []
     comparison = result.get("comparison") or {}
@@ -56,15 +58,18 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> byte
     center = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     ws_summary = wb.active
-    ws_summary.title = "خلاصه" if is_fa else "Summary"
+    ws_summary.title = tr.t("UI_SUMMARY", default="Summary")
     if has_compare:
         ws_summary.append(
-            ["عنوان", "دوره جاری", "دوره قبل", "تغییر"]
-            if is_fa
-            else ["Label", "Current", "Prior", "Variance"]
+            [
+                tr.t("UI_LABEL", default="Label"),
+                tr.t("UI_CURRENT", default="Current"),
+                tr.t("UI_PRIOR", default="Prior"),
+                tr.t("UI_CHANGE", default="Change"),
+            ]
         )
     else:
-        ws_summary.append(["عنوان", "مبلغ"] if is_fa else ["Label", "Amount"])
+        ws_summary.append([tr.t("UI_LABEL", default="Label"), tr.t("UI_AMOUNT", default="Amount")])
     header_cols = 4 if has_compare else 2
     for col_idx in range(1, header_cols + 1):
         cell = ws_summary.cell(row=1, column=col_idx)
@@ -82,7 +87,7 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> byte
         ("balance_difference", "اختلاف معادله", "Equation Difference"),
     ]
     for key, fa, en in summary_keys:
-        label = fa if is_fa else en
+        label = pair_label(tr, en)
         if has_compare and key in comparison:
             comp = comparison[key]
             ws_summary.append([label, comp.get("current"), comp.get("prior"), comp.get("variance")])
@@ -95,7 +100,7 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> byte
             cell.border = border
             cell.alignment = center
 
-    ws_stmt = wb.create_sheet("ترازنامه" if is_fa else "Balance Sheet")
+    ws_stmt = wb.create_sheet(tr.t("UI_BALANCE_SHEET", default="Balance Sheet"))
     if has_compare:
         stmt_headers = (
             ["شرح", "کد حساب", "نام حساب", "دوره جاری", "دوره قبل", "تغییر"]
@@ -119,7 +124,7 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> byte
     for line in statement_lines:
         line_type = line.get("type")
         if line_type == "section_header":
-            label = line.get("label_fa" if is_fa else "label_en", "")
+            label = statement_line_label(line, locale)
             ws_stmt.append([label] + [""] * (len(stmt_headers) - 1))
             row = ws_stmt.max_row
             for c in range(1, len(stmt_headers) + 1):
@@ -139,7 +144,7 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> byte
             else:
                 ws_stmt.append(["", line.get("account_code", ""), line.get("account_name", ""), line.get("amount", 0)])
         elif line_type in ("subtotal", "grand_total"):
-            label = line.get("label_fa" if is_fa else "label_en", "")
+            label = statement_line_label(line, locale)
             if has_compare:
                 ws_stmt.append([
                     label, "", "",
@@ -156,7 +161,7 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool) -> byte
                 cell.fill = fill
                 cell.font = Font(bold=True)
         elif line_type == "equation_check":
-            label = line.get("label_fa" if is_fa else "label_en", "")
+            label = statement_line_label(line, locale)
             ws_stmt.append([label, "", "", line.get("amount", 0)])
             row = ws_stmt.max_row
             fill = balanced_fill if line.get("equation_balanced") else unbalanced_fill
@@ -186,7 +191,9 @@ def _build_filters_html(
     currency_id: Optional[int],
     project_id: Optional[int],
     account_level: Optional[int] = None,
+    locale: str | None = None,
 ) -> str:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
     filters: List[Tuple[str, str]] = []
     if fiscal_year_id:
         fy_title = str(fiscal_year_id)
@@ -200,25 +207,25 @@ def _build_filters_html(
                 fy_title = fy_obj.title or fy_title
         except Exception:
             pass
-        filters.append(("سال مالی" if is_fa else "Fiscal Year", fy_title))
+        filters.append((tr.t("UI_FISCAL_YEAR", default="Fiscal Year"), fy_title))
     if date_to:
-        filters.append(("تاریخ مبنا" if is_fa else "As of", date_to))
+        filters.append((tr.t("UI_AS_OF", default="As of"), date_to))
     if date_from:
-        filters.append(("از تاریخ" if is_fa else "From", date_from))
+        filters.append((tr.t("UI_FROM", default="From"), date_from))
     if currency_id:
         cur_label = str(currency_id)
         try:
             cur = db.query(Currency).filter(Currency.id == int(currency_id)).first()
             if cur is not None:
-                cur_label = (cur.title or cur.name or "") if is_fa else (cur.code or cur.name or cur.title or "")
+                cur_label = cur.title or cur.name or cur.code or ""
         except Exception:
             pass
-        filters.append(("ارز" if is_fa else "Currency", cur_label))
+        filters.append((tr.t("UI_CURRENCY", default="Currency"), cur_label))
     if project_id:
-        filters.append(("پروژه" if is_fa else "Project", str(project_id)))
+        filters.append((tr.t("UI_PROJECT", default="Project"), str(project_id)))
     if account_level:
         level_labels = {1: "گروه", 2: "کل", 3: "معین", 4: "تفصیل"}
-        filters.append(("سطح نمایش" if is_fa else "Level", level_labels.get(int(account_level), str(account_level))))
+        filters.append((tr.t("UI_LEVEL", default="Level"), level_labels.get(int(account_level), str(account_level))))
 
     if not filters:
         return ""
@@ -240,12 +247,14 @@ def build_balance_sheet_pdf_bytes(
     generated_at: str,
     filters_html: str,
     load_farsi_font_data_uris: Callable[[], Tuple[Optional[str], Optional[str]]],
+    locale: str | None = None,
 ) -> bytes:
     summary = result.get("summary") or {}
     statement_lines = result.get("statement_lines") or []
     comparison = result.get("comparison") or {}
     has_compare = bool(comparison)
     equation_ok = bool(summary.get("equation_balanced"))
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
 
     def esc(v: Any) -> str:
         return escape("" if v is None else str(v))
@@ -253,16 +262,16 @@ def build_balance_sheet_pdf_bytes(
     def fmt(raw_value: Any) -> str:
         return esc(_format_number_for_export(raw_value, is_fa))
 
-    title_text = report_title_fa if is_fa else report_title_en
-    html_lang = "fa" if is_fa else "en"
-    html_dir = "rtl" if is_fa else "ltr"
+    title_text = statement_line_label({"label_fa": report_title_fa, "label_en": report_title_en}, locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if is_arabic_script(locale) else "ltr"
 
     summary_cards = [
-        ("جمع دارایی‌ها" if is_fa else "Total Assets", summary.get("total_assets", 0), "assets"),
-        ("جمع بدهی‌ها" if is_fa else "Total Liabilities", summary.get("total_liabilities", 0), "liab"),
-        ("حقوق صاحبان سهام" if is_fa else "Equity", summary.get("total_equity", 0), "equity"),
+        (tr.t("UI_TOTAL_ASSETS", default="Total Assets"), summary.get("total_assets", 0), "assets"),
+        (tr.t("UI_TOTAL_LIABILITIES", default="Total Liabilities"), summary.get("total_liabilities", 0), "liab"),
+        (tr.t("UI_EQUITY", default="Equity"), summary.get("total_equity", 0), "equity"),
         (
-            "وضعیت معادله" if is_fa else "Equation",
+            tr.t("UI_EQUATION", default="Equation"),
             "متوازن" if equation_ok else f"اختلاف: {summary.get('balance_difference', 0)}",
             "balanced" if equation_ok else "unbalanced",
         ),
@@ -276,7 +285,7 @@ def build_balance_sheet_pdf_bytes(
     stmt_rows: List[str] = []
     for line in statement_lines:
         line_type = line.get("type")
-        label = line.get("label_fa" if is_fa else "label_en", "")
+        label = statement_line_label(line, locale)
         amount = line.get("amount", 0)
         if line_type == "section_header":
             stmt_rows.append(f"<tr class='section-row'><td colspan='4'>{esc(label)}</td></tr>")
@@ -327,13 +336,13 @@ def build_balance_sheet_pdf_bytes(
                 "</tr>"
             )
 
-    col_desc = "شرح" if is_fa else "Description"
-    col_code = "کد" if is_fa else "Code"
-    col_name = "نام حساب" if is_fa else "Account"
-    col_amount = "مبلغ" if is_fa else "Amount"
+    col_desc = tr.t("UI_DESCRIPTION", default="Description")
+    col_code = tr.t("UI_CODE", default="Code")
+    col_name = tr.t("UI_ACCOUNT", default="Account")
+    col_amount = tr.t("UI_AMOUNT", default="Amount")
     header_cells = f"<th>{esc(col_desc)}</th><th>{esc(col_code)}</th><th>{esc(col_name)}</th><th>{esc(col_amount)}</th>"
     if has_compare:
-        header_cells += f"<th>{esc('دوره قبل' if is_fa else 'Prior')}</th><th>{esc('تغییر' if is_fa else 'Change')}</th>"
+        header_cells += f"<th>{esc(tr.t("UI_PRIOR", default="Prior"))}</th><th>{esc(tr.t("UI_CHANGE", default="Change"))}</th>"
 
     table_html = f"""
     <html lang="{html_lang}" dir="{html_dir}">
@@ -342,8 +351,8 @@ def build_balance_sheet_pdf_bytes(
         <div class="header">
           <div class="title">{esc(title_text)}</div>
           <div class="meta">
-            <div><strong>{esc('نام کسب‌وکار' if is_fa else 'Business')}:</strong> {esc(business_name)}</div>
-            <div><strong>{esc('تاریخ گزارش' if is_fa else 'Report Date')}:</strong> {esc(generated_at)}</div>
+            <div><strong>{esc(tr.t("UI_BUSINESS", default="Business"))}:</strong> {esc(business_name)}</div>
+            <div><strong>{esc(tr.t("UI_REPORT_DATE", default="Report Date"))}:</strong> {esc(generated_at)}</div>
           </div>
         </div>
         {filters_html}
@@ -370,7 +379,7 @@ def build_balance_sheet_pdf_bytes(
     if fa_font_url_bold:
         font_face_css += f'@font-face {{ font-family: \'YekanBakhFaNum\'; src: url("{fa_font_url_bold}") format(\'truetype\'); font-weight: 700; }}\n'
 
-    preferred_stack = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    preferred_stack = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_arabic_script(locale) else "Arial, sans-serif"
     try:
         from app.services.theme_brand_colors import resolve_theme_brand_context
 
@@ -405,7 +414,7 @@ def build_balance_sheet_pdf_bytes(
       table.report-table {{ width: 100%; border-collapse: collapse; }}
       thead th {{ background: #f0f3f7; border: 1px solid #c7cdd6; padding: 6px; text-align: center; }}
       tbody td {{ border: 1px solid #d7dde6; padding: 5px; }}
-      tbody td.name {{ text-align: {'right' if is_fa else 'left'}; }}
+      tbody td.name {{ text-align: {'right' if is_arabic_script(locale) else 'left'}; }}
       tbody td.num {{ text-align: center; }}
       tr.section-row td {{ background: #dce6f1; font-weight: 700; }}
       tr.subtotal-row td {{ background: #fff8e1; font-weight: 700; }}
@@ -424,6 +433,7 @@ def balance_sheet_excel_response(
     business_id: int,
     filename_prefix: str,
     is_fa: bool,
+    locale: str | None = None,
     export_filename_timestamp: Callable[[int], str],
 ) -> Response:
     biz_name = ""
@@ -433,7 +443,7 @@ def balance_sheet_excel_response(
             biz_name = b.name or ""
     except Exception:
         pass
-    content = build_balance_sheet_excel_bytes(result, is_fa)
+    content = build_balance_sheet_excel_bytes(result, is_fa, locale=locale)
     filename = f"{filename_prefix}_{_slugify(biz_name) or business_id}_{export_filename_timestamp(business_id)}.xlsx"
     return Response(
         content=content,
@@ -464,6 +474,7 @@ def balance_sheet_pdf_response(
     account_level: Optional[int],
     export_filename_timestamp: Callable[[int], str],
     load_farsi_font_data_uris: Callable[[], Tuple[Optional[str], Optional[str]]],
+    locale: str | None = None,
 ) -> Response:
     biz_name = ""
     try:
@@ -473,7 +484,7 @@ def balance_sheet_pdf_response(
     except Exception:
         pass
     filters_html = _build_filters_html(
-        db, business_id, is_fa, fiscal_year_id, date_from, date_to, currency_id, project_id, account_level
+        db, business_id, is_fa, fiscal_year_id, date_from, date_to, currency_id, project_id, account_level, locale=locale
     )
     pdf_bytes = build_balance_sheet_pdf_bytes(
         result,
@@ -484,6 +495,7 @@ def balance_sheet_pdf_response(
         generated_at=generated_at,
         filters_html=filters_html,
         load_farsi_font_data_uris=load_farsi_font_data_uris,
+        locale=locale,
     )
     filename = f"{filename_prefix}_{_slugify(biz_name) or business_id}_{export_filename_timestamp(business_id)}.pdf"
     return Response(

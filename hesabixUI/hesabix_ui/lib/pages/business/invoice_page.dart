@@ -45,7 +45,7 @@ class _InvoicePageState extends State<InvoicePage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'صفحه فاکتور در حال توسعه است',
+              AppLocalizations.of(context).invPageTheInvoicePageIsUnderDevelopment,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
               ),

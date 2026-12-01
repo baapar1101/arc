@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -80,13 +81,13 @@ class PriorityIndicator extends StatelessWidget {
     final semantics = SemanticColorResolver.of(context);
     // Default colors based on priority name
     switch (priority.name.toLowerCase()) {
-      case 'کم':
+      case AppLocalizations.of(context).low:
         return semantics.positive;
-      case 'متوسط':
+      case AppLocalizations.of(context).medium:
         return semantics.warning;
-      case 'بالا':
+      case AppLocalizations.of(context).high:
         return semantics.negative;
-      case 'فوری':
+      case AppLocalizations.of(context).urgent:
         return theme.colorScheme.error;
       default:
         return theme.colorScheme.primary;

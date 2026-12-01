@@ -27,7 +27,7 @@ class TicketLifecycleService:
             .first()
         )
         if not status:
-            raise ApiError("STATUS_NOT_FOUND", "وضعیت بسته یافت نشد", http_status=500)
+            raise ApiError("STATUS_NOT_FOUND", "STATUS_NOT_FOUND", http_status=500)
         return status
 
     def _find_open_status(self) -> Status:
@@ -38,19 +38,19 @@ class TicketLifecycleService:
             .first()
         )
         if not status:
-            raise ApiError("STATUS_NOT_FOUND", "وضعیت باز یافت نشد", http_status=500)
+            raise ApiError("STATUS_NOT_FOUND", "STATUS_NOT_FOUND", http_status=500)
         return status
 
     def close_by_user(self, ticket_id: int, user_id: int) -> Ticket:
         ticket = self.access.get_user_ticket(ticket_id, user_id)
         if ticket.status and ticket.status.is_final:
-            raise ApiError("TICKET_ALREADY_CLOSED", "این تیکت قبلاً بسته شده است", http_status=409)
+            raise ApiError("TICKET_ALREADY_CLOSED", "TICKET_ALREADY_CLOSED", http_status=409)
 
         closed_status = self._find_closed_status()
         old_status_id = ticket.status_id
         updated = self.ticket_repo.update_ticket_status(ticket_id, closed_status.id)
         if not updated:
-            raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+            raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
 
         self.events.record(
             ticket_id,
@@ -65,13 +65,13 @@ class TicketLifecycleService:
     def reopen_by_user(self, ticket_id: int, user_id: int) -> Ticket:
         ticket = self.access.get_user_ticket(ticket_id, user_id)
         if not ticket.status or not ticket.status.is_final:
-            raise ApiError("TICKET_ALREADY_OPEN", "این تیکت در حال حاضر باز است", http_status=409)
+            raise ApiError("TICKET_ALREADY_OPEN", "TICKET_ALREADY_OPEN", http_status=409)
 
         open_status = self._find_open_status()
         old_status_id = ticket.status_id
         updated = self.ticket_repo.update_ticket_status(ticket_id, open_status.id)
         if not updated:
-            raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+            raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
 
         self.events.record(
             ticket_id,
@@ -98,7 +98,7 @@ class TicketLifecycleService:
             ticket_id, status_id, operator_id=assigned_operator_id
         )
         if not updated:
-            raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+            raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
 
         self.events.record(
             ticket_id,
@@ -131,7 +131,7 @@ class TicketLifecycleService:
         old_operator_id = ticket.assigned_operator_id
         updated = self.ticket_repo.assign_ticket(ticket_id, operator_id)
         if not updated:
-            raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+            raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
 
         self.events.record(
             ticket_id,

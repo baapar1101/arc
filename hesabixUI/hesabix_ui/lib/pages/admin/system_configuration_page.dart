@@ -11,6 +11,7 @@ import '../../utils/snackbar_helper.dart';
 import 'admin_compact_scaffold.dart';
 import '../../theme/tokens/extensions.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import '../../core/locale_support.dart';
 
 class SystemConfigurationPage extends StatefulWidget {
   const SystemConfigurationPage({super.key});
@@ -163,7 +164,9 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         setState(() {
           _appName = data['app_name']?.toString() ?? BrandConfig.materialTitle;
           _appVersion = data['app_version']?.toString() ?? '1.0.23';
-          _defaultLanguage = data['default_language']?.toString() ?? 'fa';
+          _defaultLanguage = AppLocale.toApiCode(
+            AppLocale.parse(data['default_language']?.toString() ?? 'fa'),
+          );
           _defaultTheme = data['default_theme']?.toString() ?? 'system';
           final themeIdRaw = data['default_theme_id']?.toString().trim().toLowerCase();
           _defaultThemeId = (themeIdRaw != null &&
@@ -315,10 +318,10 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
 
     return AdminCompactScaffold(
       title: t.systemConfiguration,
-      subtitle: adminTx(context, 'هر بخش جدا ذخیره می‌شود', 'Each section saves on its own'),
+      subtitle: AppLocalizations.of(context).aSystemConfigurationPageEachSectionSavesOnItsOwn,
       actions: [
         IconButton(
-          tooltip: _isLoading ? t.saving : adminTx(context, 'ذخیره این بخش', 'Save this section'),
+          tooltip: _isLoading ? t.saving : AppLocalizations.of(context).aSystemConfigurationPageSaveThisSection,
           onPressed: _isLoading ? null : _saveConfiguration,
           icon: _isLoading
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -336,10 +339,10 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                   spacing: 6,
                   children: [
                     for (final entry in [
-                      (0, adminTx(context, 'عمومی', 'General')),
-                      (1, adminTx(context, 'ثبت‌نام', 'Registration')),
-                      (2, adminTx(context, 'پشتیبانی', 'Support')),
-                      (3, adminTx(context, 'امنیت', 'Security')),
+                      (0, AppLocalizations.of(context).aSystemConfigurationPageGeneral),
+                      (1, AppLocalizations.of(context).aSystemConfigurationPageRegistration),
+                      (2, AppLocalizations.of(context).support),
+                      (3, AppLocalizations.of(context).authStepSecurity),
                     ])
                       ChoiceChip(
                         label: Text(entry.$2, style: const TextStyle(fontSize: 12)),
@@ -370,8 +373,11 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       label: t.defaultLanguage,
                       value: _defaultLanguage,
                       items: [
-                        DropdownMenuItem(value: 'fa', child: Text(t.persian)),
-                        DropdownMenuItem(value: 'en', child: Text(t.english)),
+                        for (final locale in AppLocale.supportedLocales)
+                          DropdownMenuItem(
+                            value: AppLocale.toApiCode(locale),
+                            child: Text(AppLocale.displayName(t, locale)),
+                          ),
                       ],
                       onChanged: (value) => setState(() => _defaultLanguage = value!),
                     ),
@@ -406,14 +412,14 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       ),
                     ),
                     _buildTextField(
-                      label: adminTx(context, 'منطقهٔ زمانی نمایش (IANA)', 'Display timezone (IANA)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageDisplayTimezoneIana,
                       value: _defaultDisplayTimezone,
                       onChanged: (value) => setState(() => _defaultDisplayTimezone = value),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        adminTx(context, 'مثال: Asia/Tehran، UTC، Europe/Berlin. همهٔ تاریخ/زمان‌های ارسالی API بر اساس این منطقه نمایش داده می‌شوند.', 'Example: Asia/Tehran, UTC, Europe/Berlin. API dates are shown in this timezone.'),
+                        AppLocalizations.of(context).aSystemConfigurationPageExampleAsiaTehranUtcEuropeBerlin,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -449,7 +455,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       unlimitedLabel: t.unlimited,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'مدت اعتبار اتصال ChatGPT و ابزارهای هوش مصنوعی (روز)', 'ChatGPT and AI tool session (days)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageChatgptAndAiToolSessionDays,
                       value: _mcpOauthSessionDays,
                       onChanged: (value) => setState(() => _mcpOauthSessionDays = value),
                       min: 1,
@@ -458,35 +464,35 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        adminTx(context, 'پس از این مدت، کاربر باید اتصال حسابیکس را دوباره تایید کند. مقدار پیش‌فرض ۳۰ روز است.', 'After this, the user must approve the connection again. Default is 30 days.'),
+                        AppLocalizations.of(context).aSystemConfigurationPageAfterThisTheUserMustApprove,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
                     _buildDropdownField(
-                      label: adminTx(context, 'محدودیت ایجاد کسب و کار', 'Who can create a business'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageWhoCanCreateABusiness,
                       value: _businessCreationRequirement,
                       items: [
                         DropdownMenuItem(
                           value: 'none',
-                          child: Text(adminTx(context, 'بدون محدودیت (همه کاربران)', 'No restriction')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageNoRestriction),
                         ),
                         DropdownMenuItem(
                           value: 'email_only',
-                          child: Text(adminTx(context, 'فقط ایمیل تایید شده', 'Verified email only')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageVerifiedEmailOnly),
                         ),
                         DropdownMenuItem(
                           value: 'mobile_only',
-                          child: Text(adminTx(context, 'فقط شماره موبایل تایید شده', 'Verified mobile only')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageVerifiedMobileOnly),
                         ),
                         DropdownMenuItem(
                           value: 'both',
-                          child: Text(adminTx(context, 'هر دو (ایمیل و موبایل)', 'Both email and mobile')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageBothEmailAndMobile),
                         ),
                         DropdownMenuItem(
                           value: 'either',
-                          child: Text(adminTx(context, 'هر کدام (ایمیل یا موبایل)', 'Either email or mobile')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageEitherEmailOrMobile),
                         ),
                       ],
                       onChanged: (value) => setState(() => _businessCreationRequirement = value!),
@@ -494,7 +500,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        adminTx(context, 'این تنظیم تعیین می‌کند که چه کاربرانی می‌توانند کسب و کار جدید ایجاد کنند.', 'This controls which users can create a new business.'),
+                        AppLocalizations.of(context).aSystemConfigurationPageThisControlsWhichUsersCanCreate,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -606,35 +612,35 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     DropdownButtonFormField<String>(
                       value: _supportBillingMode,
                       decoration: InputDecoration(
-                        labelText: adminTx(context, 'حالت صورتحساب پشتیبانی', 'Support billing mode'),
+                        labelText: AppLocalizations.of(context).aSystemConfigurationPageSupportBillingMode,
                         border: const OutlineInputBorder(),
                       ),
                       items: [
                         DropdownMenuItem(
                           value: 'free',
-                          child: Text(adminTx(context, 'رایگان برای همه', 'Free for everyone')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageFreeForEveryone),
                         ),
                         DropdownMenuItem(
                           value: 'paid',
-                          child: Text(adminTx(context, 'پشتیبانی غیررایگان', 'Paid support')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPagePaidSupport),
                         ),
                         DropdownMenuItem(
                           value: 'hybrid',
-                          child: Text(adminTx(context, 'ترکیبی (سهمیه + اشتراک)', 'Hybrid (quota + subscription)')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageHybridQuotaSubscription),
                         ),
                       ],
                       onChanged: (v) => setState(() => _supportBillingMode = v ?? 'free'),
                     ),
                     if (_supportBillingMode == 'hybrid')
                       _buildNumberField(
-                        label: adminTx(context, 'سهمیه رایگان ماهانه (تیکت)', 'Free monthly ticket quota'),
+                        label: AppLocalizations.of(context).aSystemConfigurationPageFreeMonthlyTicketQuota,
                         value: _supportFreeQuotaPerMonth,
                         onChanged: (value) => setState(() => _supportFreeQuotaPerMonth = value),
                         min: 0,
                         max: 1000,
                       ),
                     _buildNumberField(
-                      label: adminTx(context, 'مهلت ارفاق بعد از انقضا (روز)', 'Grace period after expiry (days)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageGracePeriodAfterExpiryDays,
                       value: _supportGracePeriodDays,
                       onChanged: (value) => setState(() => _supportGracePeriodDays = value),
                       min: 0,
@@ -643,22 +649,22 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     TextFormField(
                       controller: _supportInvoicePrefixCtrl,
                       decoration: InputDecoration(
-                        labelText: adminTx(context, 'پیشوند کد صورت‌حساب', 'Invoice code prefix'),
+                        labelText: AppLocalizations.of(context).aSystemConfigurationPageInvoiceCodePrefix,
                         border: const OutlineInputBorder(),
                       ),
                     ),
                     _buildSwitchField(
-                      label: adminTx(context, 'مشاهده تیکت‌های قبلی بدون اشتراک', 'Read old tickets without a subscription'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageReadOldTicketsWithoutASubscription,
                       value: _supportAllowReadWithoutSub,
                       onChanged: (value) => setState(() => _supportAllowReadWithoutSub = value),
                     ),
                     _buildSwitchField(
-                      label: adminTx(context, 'برای پاسخ هم اشتراک لازم باشد', 'Require a subscription to reply'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageRequireASubscriptionToReply,
                       value: _supportRequireSubToReply,
                       onChanged: (value) => setState(() => _supportRequireSubToReply = value),
                     ),
                     _buildSwitchField(
-                      label: adminTx(context, 'اولویت‌دهی تیکت مشترکان در صف اپراتور', 'Prioritize subscriber tickets in the operator queue'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPagePrioritizeSubscriberTicketsInTheOperator,
                       value: _supportPaidPriorityBoost,
                       onChanged: (value) => setState(() => _supportPaidPriorityBoost = value),
                     ),
@@ -701,64 +707,64 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                 const SizedBox(height: 24),
                 _buildSectionCard(
                   theme,
-                  adminTx(context, 'امنیت کپچا و محدودیت نرخ احراز هویت', 'Captcha and sign-in rate limits'),
+                  AppLocalizations.of(context).aSystemConfigurationPageCaptchaAndSignInRateLimits,
                   Icons.shield_outlined,
                   [
                     _buildNumberField(
-                      label: adminTx(context, 'حداکثر تلاش اشتباه برای هر کپچا', 'Wrong attempts per captcha'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageWrongAttemptsPerCaptcha,
                       value: _captchaMaxAttempts,
                       onChanged: (v) => setState(() => _captchaMaxAttempts = v),
                       min: 1,
                       max: 30,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'طول کد کپچا (۴ تا ۸)', 'Captcha length (4–8)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaLength48,
                       value: _captchaLength,
                       onChanged: (v) => setState(() => _captchaLength = v),
                       min: 4,
                       max: 8,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'زمان انقضای کپچا (ثانیه، ۶۰–۶۰۰)', 'Captcha expiry (seconds, 60–600)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaExpirySeconds60600,
                       value: _captchaTtlSeconds,
                       onChanged: (v) => setState(() => _captchaTtlSeconds = v),
                       min: 60,
                       max: 600,
                     ),
                     _buildDropdownField(
-                      label: adminTx(context, 'نوع کاراکتر کپچا', 'Captcha character set'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaCharacterSet,
                       value: _captchaMode,
                       items: [
                         DropdownMenuItem(
                           value: 'numeric',
-                          child: Text(adminTx(context, 'فقط عدد', 'Digits only')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageDigitsOnly),
                         ),
                         DropdownMenuItem(
                           value: 'alphanumeric',
-                          child: Text(adminTx(context, 'حروف انگلیسی + عدد', 'Letters and digits')),
+                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageLettersAndDigits),
                         ),
                       ],
                       onChanged: (v) => setState(() => _captchaMode = v ?? 'numeric'),
                     ),
                     _buildSwitchField(
-                      label: adminTx(context, 'اتصال کپچا به IP مشتری', 'Bind captcha to client IP'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageBindCaptchaToClientIp,
                       value: _captchaBindIp,
                       onChanged: (v) => setState(() => _captchaBindIp = v),
                     ),
                     _buildSwitchField(
-                      label: adminTx(context, 'تصویر کپچای قوی‌تر (نویز بیشتر)', 'Stronger captcha image'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageStrongerCaptchaImage,
                       value: _captchaStrongImage,
                       onChanged: (v) => setState(() => _captchaStrongImage = v),
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'سقف درخواست تولید کپچا به‌ازای هر IP (در پنجره)', 'Captcha requests per IP in the window'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaRequestsPerIpInThe,
                       value: _captchaRateMax,
                       onChanged: (v) => setState(() => _captchaRateMax = v),
                       min: 1,
                       max: 200,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'پنجره نرخ تولید کپچا (ثانیه)', 'Captcha rate window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaRateWindowSeconds,
                       value: _captchaRateWindowSec,
                       onChanged: (v) => setState(() => _captchaRateWindowSec = v),
                       min: 10,
@@ -766,33 +772,33 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                     const Divider(height: 32),
                     Text(
-                      adminTx(context, 'محدودیت درخواست ورود (رمز عبور) به‌ازای هر IP', 'Password sign-in limit per IP'),
+                      AppLocalizations.of(context).aSystemConfigurationPagePasswordSignInLimitPerIp,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     _buildNumberField(
-                      label: adminTx(context, 'کوتاه‌مدت: حداکثر درخواست', 'Short window: max requests'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageShortWindowMaxRequests,
                       value: _loginRateMaxShort,
                       onChanged: (v) => setState(() => _loginRateMaxShort = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'کوتاه‌مدت: پنجره (ثانیه)', 'Short window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageShortWindowSeconds,
                       value: _loginRateWindowShortSec,
                       onChanged: (v) => setState(() => _loginRateWindowShortSec = v),
                       min: 10,
                       max: 3600,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'بلندمدت: حداکثر درخواست', 'Long window: max requests'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageLongWindowMaxRequests,
                       value: _loginRateMaxLong,
                       onChanged: (v) => setState(() => _loginRateMaxLong = v),
                       min: 1,
                       max: 500,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'بلندمدت: پنجره (ثانیه)', 'Long window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageLongWindowSeconds,
                       value: _loginRateWindowLongSec,
                       onChanged: (v) => setState(() => _loginRateWindowLongSec = v),
                       min: 60,
@@ -800,17 +806,17 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                     const Divider(height: 32),
                     Text(
-                      adminTx(context, 'Backoff پس از ورود ناموفق (بر اساس IP + شناسه)', 'Backoff after failed sign-in (IP + identifier)'),
+                      AppLocalizations.of(context).aSystemConfigurationPageBackoffAfterFailedSignInIp,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      adminTx(context, 'با ۰ در «حداکثر خطا» این قابلیت غیرفعال می‌شود.', 'Set the failure limit to 0 to turn this off.'),
+                      AppLocalizations.of(context).aSystemConfigurationPageSetTheFailureLimitTo0,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
                     _buildNumberField(
-                      label: adminTx(context, 'حداکثر خطای رمز در پنجره (۰ = غیرفعال)', 'Password failures in the window (0 = off)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPagePasswordFailuresInTheWindow0,
                       value: _loginBackoffMaxFails,
                       onChanged: (v) => setState(() => _loginBackoffMaxFails = v),
                       min: 0,
@@ -818,34 +824,34 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       allowUnlimited: false,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'پنجره شمارش خطا (دقیقه)', 'Failure counting window (minutes)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageFailureCountingWindowMinutes,
                       value: _loginBackoffWindowMinutes,
                       onChanged: (v) => setState(() => _loginBackoffWindowMinutes = v),
                       min: 1,
                       max: 1440,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'مدت مسدودسازی پس از رسیدن به سقف (ثانیه)', 'Lockout after the limit (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageLockoutAfterTheLimitSeconds,
                       value: _loginBackoffSeconds,
                       onChanged: (v) => setState(() => _loginBackoffSeconds = v),
                       min: 0,
                       max: 3600,
                       allowUnlimited: true,
-                      unlimitedLabel: adminTx(context, 'بدون انتظار اجباری', 'No forced wait'),
+                      unlimitedLabel: AppLocalizations.of(context).aSystemConfigurationPageNoForcedWait,
                     ),
                     const SizedBox(height: 12),
                     _buildSwitchField(
-                      label: adminTx(context, 'فایروال: بن خودکار IP پس از رسیدن به همان سقف خطای بالا', 'Firewall: auto-ban IP after that failure limit'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageFirewallAutoBanIpAfterThat,
                       value: _firewallAutoBanOnLoginFail,
                       onChanged: (v) => setState(() => _firewallAutoBanOnLoginFail = v),
                     ),
                     Text(
-                      adminTx(context, 'نیازمند فعال بودن backoff (حداکثر خطا > 0). مدت بن جدا از انتظار backoff است.', 'Requires backoff (failure limit > 0). Ban length is separate from the backoff wait.'),
+                      AppLocalizations.of(context).aSystemConfigurationPageRequiresBackoffFailureLimit0Ban,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
                     _buildNumberField(
-                      label: adminTx(context, 'مدت بن خودکار در فایروال (ثانیه، ۶۰ تا ۸۶۴۰۰)', 'Auto-ban duration (seconds, 60–86400)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageAutoBanDurationSeconds6086400,
                       value: _firewallAutoBanDurationSec,
                       onChanged: (v) => setState(() => _firewallAutoBanDurationSec = v),
                       min: 60,
@@ -853,61 +859,61 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                     const Divider(height: 32),
                     Text(
-                      adminTx(context, 'سایر محدودیت‌ها (به‌ازای هر IP)', 'Other limits per IP'),
+                      AppLocalizations.of(context).aSystemConfigurationPageOtherLimitsPerIp,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     _buildNumberField(
-                      label: adminTx(context, 'ثبت‌نام: حداکثر درخواست / پنجره (ثانیه در فیلد بعد)', 'Sign-up: max requests (window is the next field)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageSignUpMaxRequestsWindowIs,
                       value: _registerRateMax,
                       onChanged: (v) => setState(() => _registerRateMax = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'ثبت‌نام: پنجره (ثانیه)', 'Sign-up window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageSignUpWindowSeconds,
                       value: _registerRateWindowSec,
                       onChanged: (v) => setState(() => _registerRateWindowSec = v),
                       min: 60,
                       max: 86400,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'فراموشی رمز: حداکثر درخواست', 'Forgot password: max requests'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageForgotPasswordMaxRequests,
                       value: _forgotPasswordRateMax,
                       onChanged: (v) => setState(() => _forgotPasswordRateMax = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'فراموشی رمز: پنجره (ثانیه)', 'Forgot password window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageForgotPasswordWindowSeconds,
                       value: _forgotPasswordRateWindowSec,
                       onChanged: (v) => setState(() => _forgotPasswordRateWindowSec = v),
                       min: 60,
                       max: 86400,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'بازنشانی رمز با توکن: حداکثر درخواست', 'Token reset: max requests'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageTokenResetMaxRequests,
                       value: _resetPasswordRateMax,
                       onChanged: (v) => setState(() => _resetPasswordRateMax = v),
                       min: 1,
                       max: 200,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'بازنشانی رمز با توکن: پنجره (ثانیه)', 'Token reset window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPageTokenResetWindowSeconds,
                       value: _resetPasswordRateWindowSec,
                       onChanged: (v) => setState(() => _resetPasswordRateWindowSec = v),
                       min: 60,
                       max: 86400,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'ارسال OTP بازیابی رمز: حداکثر درخواست', 'Password OTP: max requests'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPagePasswordOtpMaxRequests,
                       value: _passwordResetOtpRateMax,
                       onChanged: (v) => setState(() => _passwordResetOtpRateMax = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: adminTx(context, 'ارسال OTP بازیابی رمز: پنجره (ثانیه)', 'Password OTP window (seconds)'),
+                      label: AppLocalizations.of(context).aSystemConfigurationPagePasswordOtpWindowSeconds,
                       value: _passwordResetOtpRateWindowSec,
                       onChanged: (v) => setState(() => _passwordResetOtpRateWindowSec = v),
                       min: 60,
@@ -918,7 +924,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                 const SizedBox(height: 24),
                 _buildSectionCard(
                   theme,
-                  adminTx(context, 'گزارش امنیت احراز هویت (۲۴ ساعت اخیر)', 'Sign-in security report (last 24 hours)'),
+                  AppLocalizations.of(context).aSystemConfigurationPageSignInSecurityReportLast24,
                   Icons.analytics_outlined,
                   [
                     Row(
@@ -932,29 +938,25 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.refresh, size: 20),
-                          label: Text(adminTx(context, 'بروزرسانی گزارش', 'Refresh report')),
+                          label: Text(AppLocalizations.of(context).aSystemConfigurationPageRefreshReport),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     if (_authReport == null && !_authReportLoading)
                       Text(
-                        adminTx(context, 'داده‌ای برای نمایش نیست.', 'Nothing to show yet.'),
+                        AppLocalizations.of(context).aSystemConfigurationPageNothingToShowYet,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       )
                     else if (_authReport != null) ...[
-                      Text(adminTx(
-                        context,
-                        'مجموع رویدادها: ${_authReport!['total'] ?? 0}',
-                        'Total events: ${_authReport!['total'] ?? 0}',
-                      )),
+                      Text(AppLocalizations.of(context).aSystemConfigurationPageTotalEventsP0('${_authReport!['total'] ?? 0}')),
                       const SizedBox(height: 8),
                       if (_authReport!['by_type'] is Map &&
                           (_authReport!['by_type'] as Map).isNotEmpty) ...[
                         Text(
-                          adminTx(context, 'به تفکیک نوع', 'By type'),
+                          AppLocalizations.of(context).aSystemConfigurationPageByType,
                           style: theme.textTheme.labelLarge,
                         ),
                         const SizedBox(height: 4),
@@ -967,7 +969,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                         const SizedBox(height: 12),
                       ],
                       Text(
-                        adminTx(context, 'آخرین رویدادها', 'Latest events'),
+                        AppLocalizations.of(context).aSystemConfigurationPageLatestEvents,
                         style: theme.textTheme.labelLarge,
                       ),
                       const SizedBox(height: 4),
@@ -1006,7 +1008,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.save, size: 18),
                     label: Text(
-                      _isLoading ? t.saving : adminTx(context, 'ذخیره این بخش', 'Save this section'),
+                      _isLoading ? t.saving : AppLocalizations.of(context).aSystemConfigurationPageSaveThisSection,
                     ),
                   ),
                 ),

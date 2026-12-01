@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -121,7 +122,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
         // اگر نه خودکار و نه دستی، خطا
         setState(() => _isLoading = false);
         if (mounted) {
-          SnackBarHelper.showError(context, message: 'لطفاً کد پروژه را وارد کنید');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).projFormPleaseEnterTheProjectCode);
         }
         return;
       }
@@ -166,7 +167,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
         );
         
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: 'پروژه با موفقیت ایجاد شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).projFormProjectCreated);
       } else {
         // ویرایش پروژه
         await _projectService.updateProject(
@@ -175,7 +176,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
         );
         
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: 'پروژه با موفقیت ویرایش شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).projFormProjectUpdated);
       }
 
       if (widget.onSuccess != null) {
@@ -188,7 +189,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -228,7 +229,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    isEditing ? 'ویرایش پروژه' : 'افزودن پروژه جدید',
+                    isEditing ? AppLocalizations.of(context).projFormEditProject : AppLocalizations.of(context).projFormAddProject,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                       fontWeight: FontWeight.bold,
@@ -260,15 +261,15 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             child: TextFormField(
                               controller: _codeController,
                               enabled: !_autoGenerateCode,
-                              decoration: const InputDecoration(
-                                labelText: 'کد پروژه',
-                                hintText: 'خودکار',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).projFormProjectCode,
+                                hintText: AppLocalizations.of(context).bizInfoAutomatic,
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.tag),
                               ),
                               validator: (value) {
                                 if (!_autoGenerateCode && (value == null || value.trim().isEmpty)) {
-                                  return 'کد پروژه الزامی است';
+                                  return AppLocalizations.of(context).projFormProjectCodeIsRequired;
                                 }
                                 return null;
                               },
@@ -278,7 +279,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                           SizedBox(
                             width: 150,
                             child: CheckboxListTile(
-                              title: const Text('خودکار', style: TextStyle(fontSize: 12)),
+                              title: Text(AppLocalizations.of(context).bizInfoAutomatic, style: TextStyle(fontSize: 12)),
                               value: _autoGenerateCode,
                               onChanged: (value) {
                                 setState(() {
@@ -299,15 +300,15 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       // نام پروژه
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'نام پروژه *',
-                          hintText: 'مثال: پروژه توسعه نرم‌افزار',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).projFormProjectName,
+                          hintText: AppLocalizations.of(context).projFormExampleSoftwareDevelopmentProject,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.business_center),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'نام پروژه الزامی است';
+                            return AppLocalizations.of(context).projFormProjectNameIsRequired;
                           }
                           return null;
                         },
@@ -318,9 +319,9 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       // توضیحات
                       TextFormField(
                         controller: _descriptionController,
-                        decoration: const InputDecoration(
-                          labelText: 'توضیحات',
-                          hintText: 'توضیحات تکمیلی درباره پروژه',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
+                          hintText: AppLocalizations.of(context).projFormAdditionalProjectDescription,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.description),
                         ),
@@ -332,16 +333,16 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       // وضعیت پروژه
                       DropdownButtonFormField<String>(
                         value: _status,
-                        decoration: const InputDecoration(
-                          labelText: 'وضعیت پروژه',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).projFormProjectStatus,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.flag),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'active', child: Text('فعال')),
-                          DropdownMenuItem(value: 'completed', child: Text('تکمیل شده')),
-                          DropdownMenuItem(value: 'on_hold', child: Text('معلق')),
-                          DropdownMenuItem(value: 'cancelled', child: Text('لغو شده')),
+                        items: [
+                          DropdownMenuItem(value: 'active', child: Text(AppLocalizations.of(context).isActive)),
+                          DropdownMenuItem(value: 'completed', child: Text(AppLocalizations.of(context).woocommerceOrderStatusCompleted)),
+                          DropdownMenuItem(value: 'on_hold', child: Text(AppLocalizations.of(context).woocommerceOrderStatusOnHold)),
+                          DropdownMenuItem(value: 'cancelled', child: Text(AppLocalizations.of(context).statusCanceled)),
                         ],
                         onChanged: (value) {
                           if (value != null) {
@@ -359,7 +360,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                           Expanded(
                             child: DateInputField(
                               calendarController: widget.calendarController,
-                              labelText: 'تاریخ شروع',
+                              labelText: AppLocalizations.of(context).fiscalStartDate,
                               value: _startDate,
                               onChanged: (date) {
                                 setState(() {
@@ -372,7 +373,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                           Expanded(
                             child: DateInputField(
                               calendarController: widget.calendarController,
-                              labelText: 'تاریخ پایان',
+                              labelText: AppLocalizations.of(context).fiscalEndDate,
                               value: _endDate,
                               onChanged: (date) {
                                 setState(() {
@@ -392,8 +393,8 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             flex: 2,
                             child: TextFormField(
                               controller: _budgetController,
-                              decoration: const InputDecoration(
-                                labelText: 'بودجه',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.of(context).procBudgets,
                                 hintText: '0',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.attach_money),
@@ -431,8 +432,8 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             _selectedPerson = person;
                           });
                         },
-                        label: 'مشتری/تامین‌کننده',
-                        hintText: 'جست‌وجو و انتخاب مشتری یا تامین‌کننده (اختیاری)',
+                        label: AppLocalizations.of(context).projCustomerSupplier,
+                        hintText: AppLocalizations.of(context).projFormSearchAndSelectACustomerOr,
                         isRequired: false,
                       ),
                       const SizedBox(height: 16),
@@ -443,8 +444,8 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       
                       // فعال/غیرفعال
                       SwitchListTile(
-                        title: const Text('پروژه فعال است'),
-                        subtitle: const Text('پروژه‌های غیرفعال در لیست‌ها نمایش داده نمی‌شوند'),
+                        title: Text(AppLocalizations.of(context).projFormProjectIsActive),
+                        subtitle: Text(AppLocalizations.of(context).projFormInactiveProjectsAreHiddenFromLists),
                         value: _isActive,
                         onChanged: (value) {
                           setState(() {
@@ -474,7 +475,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                 children: [
                   TextButton(
                     onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                    child: const Text('انصراف'),
+                    child: Text(AppLocalizations.of(context).cancel),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
@@ -486,7 +487,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save),
-                    label: Text(isEditing ? 'ذخیره تغییرات' : 'ایجاد پروژه'),
+                    label: Text(isEditing ? AppLocalizations.of(context).saveChanges : AppLocalizations.of(context).projFormCreateProject),
                   ),
                 ],
               ),

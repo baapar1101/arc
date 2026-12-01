@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import 'auth_text_field.dart';
 
@@ -39,7 +40,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       autofillHint: widget.autofillHint ?? AutofillHints.password,
       suffixIcon: IconButton(
-        tooltip: _visible ? 'مخفی کردن رمز' : 'نمایش رمز',
+        tooltip: _visible ? AppLocalizations.of(context).authPwdHidePassword : AppLocalizations.of(context).authPwdShowPassword,
         icon: Icon(
           _visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
           size: 22,

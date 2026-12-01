@@ -45,7 +45,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
 
   Future<void> _handleVerify() async {
     if (_otp.length != 6) {
-      SnackBarHelper.showError(context, message: 'کد تایید باید ۶ رقم باشد');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpDlgTheVerificationCodeMustBe6);
       return;
     }
 
@@ -57,7 +57,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
       if (success) {
         Navigator.of(context).pop(true);
       } else {
-        SnackBarHelper.showError(context, message: 'کد تایید اشتباه است');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpDlgTheVerificationCodeIsIncorrect);
         _pinKey.currentState?.clear();
         setState(() => _otp = '');
       }
@@ -65,7 +65,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در تایید: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).verifyPgVerificationErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _verifying = false);
@@ -79,7 +79,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
     try {
       await widget.onResend!();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'کد جدید ارسال شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgANewCodeWasSent);
       _startResendCooldown();
       _pinKey.currentState?.clear();
       setState(() => _otp = '');
@@ -87,7 +87,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در ارسال مجدد: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).verifyPgResendErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _resending = false);
@@ -176,7 +176,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'کد را دریافت نکردید؟',
+                    AppLocalizations.of(context).otpDlgDidNotReceiveTheCode,
                     style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                   TextButton(
@@ -191,7 +191,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
                             ),
                           )
                         : Text(
-                            _resendCooldown > 0 ? 'ارسال مجدد (${_resendCooldown}s)' : 'ارسال مجدد',
+                            _resendCooldown > 0 ? AppLocalizations.of(context).otpDlgResendP0S('${_resendCooldown}') : AppLocalizations.of(context).otpDlgResend,
                           ),
                   ),
                 ],

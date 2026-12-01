@@ -329,11 +329,9 @@ def resolve_or_create_quick_customer(
     phone_region = get_business_default_phone_region(db, int(business_id))
     normalized_mobile = normalize_customer_mobile(mobile, default_region=phone_region)
     if mobile and not normalized_mobile:
-        raise ApiError("INVALID_CUSTOMER_MOBILE", "شماره موبایل معتبر نیست")
+        raise ApiError("INVALID_CUSTOMER_MOBILE", "INVALID_CUSTOMER_MOBILE")
     if not cleaned_alias and not normalized_mobile:
-        raise ApiError(
-            "CUSTOMER_QUICK_ENTRY_REQUIRED",
-            "نام مشتری یا شماره موبایل را وارد کنید",
+        raise ApiError("CUSTOMER_QUICK_ENTRY_REQUIRED", "CUSTOMER_QUICK_ENTRY_REQUIRED",
         )
 
     # درخواست‌های هم‌زمان یک کسب‌وکار نباید بین بررسی تکراری و ایجاد فاصله بیفتند.

@@ -1,6 +1,15 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
 import '../models/person_model.dart';
 import '../models/person_share_link.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class PersonService {
   final ApiClient _apiClient;
@@ -94,10 +103,10 @@ class PersonService {
         final data = response.data['data'];
         return data;
       } else {
-        throw Exception('خطا در دریافت لیست اشخاص');
+        throw Exception(_svcL10n().persSvcErrorLoadingThePersonList);
       }
     } catch (e) {
-      throw Exception('خطا در دریافت لیست اشخاص: $e');
+      throw Exception(_svcL10n().persSvcErrorLoadingThePersonListP0('${e}'));
     }
   }
 
@@ -109,10 +118,10 @@ class PersonService {
       if (response.statusCode == 200) {
         return Person.fromJson(response.data['data']);
       } else {
-        throw Exception('خطا در دریافت جزئیات شخص');
+        throw Exception(_svcL10n().persSvcErrorLoadingPersonDetails);
       }
     } catch (e) {
-      throw Exception('خطا در دریافت جزئیات شخص: $e');
+      throw Exception(_svcL10n().persSvcErrorLoadingPersonDetailsP0('${e}'));
     }
   }
 
@@ -128,9 +137,9 @@ class PersonService {
         if (data is Map) return Map<String, dynamic>.from(data);
         return <String, dynamic>{};
       }
-      throw Exception('خطا در دریافت مانده ارزی شخص');
+      throw Exception(_svcL10n().persSvcErrorLoadingThePersonSCurrency);
     } catch (e) {
-      throw Exception('خطا در دریافت مانده ارزی شخص: $e');
+      throw Exception(_svcL10n().persSvcErrorLoadingThePersonSCurrency2('${e}'));
     }
   }
 
@@ -148,10 +157,10 @@ class PersonService {
       if (response.statusCode == 200) {
         return Person.fromJson(response.data['data']);
       } else {
-        throw Exception('خطا در ایجاد شخص');
+        throw Exception(_svcL10n().persSvcErrorCreatingThePerson);
       }
     } catch (e) {
-      throw Exception('خطا در ایجاد شخص: $e');
+      throw Exception(_svcL10n().persSvcErrorCreatingThePersonP0('${e}'));
     }
   }
 
@@ -169,10 +178,10 @@ class PersonService {
       if (response.statusCode == 200) {
         return Person.fromJson(response.data['data']);
       } else {
-        throw Exception('خطا در ویرایش شخص');
+        throw Exception(_svcL10n().persSvcErrorUpdatingThePerson);
       }
     } catch (e) {
-      throw Exception('خطا در ویرایش شخص: $e');
+      throw Exception(_svcL10n().persSvcErrorUpdatingThePersonP0('${e}'));
     }
   }
 
@@ -184,10 +193,10 @@ class PersonService {
       if (response.statusCode == 200) {
         return true;
       } else {
-        throw Exception('خطا در حذف شخص');
+        throw Exception(_svcL10n().persSvcErrorDeletingThePerson);
       }
     } catch (e) {
-      throw Exception('خطا در حذف شخص: $e');
+      throw Exception(_svcL10n().persSvcErrorDeletingThePersonP0('${e}'));
     }
   }
 
@@ -201,10 +210,10 @@ class PersonService {
       if (response.statusCode == 200) {
         return response.data['data'];
       } else {
-        throw Exception('خطا در دریافت خلاصه اشخاص');
+        throw Exception(_svcL10n().persSvcErrorLoadingThePersonsSummary);
       }
     } catch (e) {
-      throw Exception('خطا در دریافت خلاصه اشخاص: $e');
+      throw Exception(_svcL10n().persSvcErrorLoadingThePersonsSummaryP0('${e}'));
     }
   }
 
@@ -237,7 +246,7 @@ class PersonService {
         Map<String, dynamic>.from(linkJson as Map),
       );
     } catch (e) {
-      throw Exception('خطا در دریافت لینک اشتراک: $e');
+      throw Exception(_svcL10n().persSvcErrorLoadingTheShareLinkP0('${e}'));
     }
   }
 
@@ -268,7 +277,7 @@ class PersonService {
         Map<String, dynamic>.from(response.data['data'] as Map),
       );
     } catch (e) {
-      throw Exception('خطا در ایجاد لینک اشتراک: $e');
+      throw Exception(_svcL10n().persSvcErrorCreatingTheShareLinkP0('${e}'));
     }
   }
 
@@ -277,7 +286,7 @@ class PersonService {
     try {
       await _apiClient.delete('/api/v1/persons/persons/$personId/share-link');
     } catch (e) {
-      throw Exception('خطا در لغو لینک اشتراک: $e');
+      throw Exception(_svcL10n().persSvcErrorRevokingTheShareLinkP0('${e}'));
     }
   }
 }

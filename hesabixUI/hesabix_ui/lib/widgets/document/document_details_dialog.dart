@@ -233,7 +233,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         if (mounted) {
           SnackBarHelper.showSuccess(
             context,
-            message: 'فایل با موفقیت الصاق شد',
+            message: AppLocalizations.of(context).docDlgFileAttachedSuccessfully,
           );
           // رفرش لیست فایل‌ها
           _attachedFilesKey.refresh();
@@ -247,7 +247,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           SnackBarHelper.showError(
             context,
             message:
-                'خطا در آپلود فایل: ${ErrorExtractor.forContext(e, context)}',
+                AppLocalizations.of(context).docDlgErrorUploadingFileP0(ErrorExtractor.forContext(e, context)),
           );
         }
       } finally {
@@ -259,7 +259,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).docDlgErrorP0(ErrorExtractor.forContext(e, context)),
         );
         setState(() => _uploadingFile = false);
       }
@@ -280,7 +280,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     }
 
     // خطای عمومی
-    String errorMessage = 'خطا در آپلود فایل';
+    String errorMessage = AppLocalizations.of(context).docDlgErrorUploadingFile;
     if (response?.data is Map) {
       final data = response!.data as Map<String, dynamic>;
       if (data.containsKey('message')) {
@@ -316,9 +316,9 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               size: 28,
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'محدودیت ذخیره‌سازی',
+                AppLocalizations.of(context).docDlgStorageLimit,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -331,7 +331,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             children: [
               Text(
                 error['message'] as String? ??
-                    'حجم فایل از محدودیت ذخیره‌سازی تجاوز می‌کند',
+                    AppLocalizations.of(context).docDlgTheFileExceedsTheStorageLimit,
                 style: theme.textTheme.bodyLarge,
               ),
               const SizedBox(height: 20),
@@ -345,29 +345,29 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildStorageInfoRow(
-                      'محدودیت کل:',
+                      AppLocalizations.of(context).storageFilesTotalLimit,
                       '${totalLimit.toStringAsFixed(3)} GB',
                       theme,
                     ),
                     _buildStorageInfoRow(
-                      'استفاده شده:',
+                      AppLocalizations.of(context).storageFilesUsed,
                       '${currentUsage.toStringAsFixed(3)} GB',
                       theme,
                     ),
                     _buildStorageInfoRow(
-                      'موجود:',
+                      AppLocalizations.of(context).storageFilesAvailable,
                       '${available.toStringAsFixed(3)} GB',
                       theme,
                     ),
                     const Divider(height: 24),
                     _buildStorageInfoRow(
-                      'حجم مورد نیاز:',
+                      AppLocalizations.of(context).storageFilesRequiredSize,
                       '${required.toStringAsFixed(3)} GB',
                       theme,
                       isHighlight: true,
                     ),
                     _buildStorageInfoRow(
-                      'حجم اضافی:',
+                      AppLocalizations.of(context).storageFilesExtraSize,
                       '${overUsage.toStringAsFixed(3)} GB',
                       theme,
                       isHighlight: true,
@@ -378,7 +378,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               ),
               const SizedBox(height: 16),
               Text(
-                'برای آپلود این فایل، لطفاً پلن ذخیره‌سازی خود را ارتقا دهید یا فایل کوچکتری انتخاب کنید.',
+                AppLocalizations.of(context).docDlgToUploadThisFileUpgradeYour,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -389,7 +389,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('متوجه شدم'),
+            child: Text(AppLocalizations.of(context).docDlgGotIt),
           ),
           FilledButton.icon(
             onPressed: () {
@@ -397,7 +397,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               context.go('/business/${_document!.businessId}/storage-files');
             },
             icon: const Icon(Icons.storage_outlined),
-            label: const Text('مدیریت ذخیره‌سازی'),
+            label: Text(AppLocalizations.of(context).docDlgManageStorage),
           ),
         ],
       ),
@@ -570,7 +570,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         SnackBarHelper.showError(
           context,
           message:
-              'برای این کسب‌وکار درگاه پرداخت فعالی وجود ندارد. از مسیر کیف‌پول یا مدیر سیستم درگاه اضافه کنید.',
+              AppLocalizations.of(context).docDlgThisBusinessHasNoActivePayment,
         );
         return;
       }
@@ -578,7 +578,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         if (!mounted) return;
         SnackBarHelper.showError(
           context,
-          message: 'انتخاب درگاه پرداخت الزامی است.',
+          message: AppLocalizations.of(context).docDlgSelectingAPaymentGatewayIsRequired,
         );
         return;
       }
@@ -605,14 +605,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       });
       SnackBarHelper.showSuccess(
         context,
-        message: 'تنظیمات پرداخت آنلاین ذخیره شد',
+        message: AppLocalizations.of(context).docDlgOnlinePaymentSettingsSaved,
       );
     } catch (e) {
       if (mounted) {
         setState(() => _savingInvoiceOnlinePayment = false);
         SnackBarHelper.showError(
           context,
-          message: 'خطا در ذخیره: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).docDlgErrorSavingP0(ErrorExtractor.forContext(e, context)),
         );
       }
     }
@@ -623,7 +623,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     if (u == null || u.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: u));
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: 'لینک کپی شد');
+    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCopied);
   }
 
   Future<void> _createOrRefreshInvoicePublicLink() async {
@@ -659,14 +659,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       });
       SnackBarHelper.showSuccess(
         context,
-        message: 'لینک نمایش عمومی فاکتور ایجاد شد',
+        message: AppLocalizations.of(context).docDlgPublicInvoiceViewLinkCreated,
       );
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در ایجاد لینک: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).docDlgErrorCreatingLinkP0(ErrorExtractor.forContext(e, context)),
         );
       }
     }
@@ -687,14 +687,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         _revokingInvoiceShareLink = false;
         _applyInvoiceShareOnlinePaymentFromLink(null);
       });
-      SnackBarHelper.showSuccess(context, message: 'لینک لغو شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCancelled);
       await _loadInvoiceShareLinkInfo(d);
     } catch (e) {
       if (mounted) {
         setState(() => _revokingInvoiceShareLink = false);
         SnackBarHelper.showError(
           context,
-          message: 'خطا در لغو لینک: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).docDlgErrorCancellingLinkP0(ErrorExtractor.forContext(e, context)),
         );
       }
     }
@@ -708,7 +708,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     if (!mounted) return;
     SnackBarHelper.showSuccess(
       context,
-      message: 'لینک کپی و آمادهٔ اشتراک‌گذاری است',
+      message: AppLocalizations.of(context).docDlgLinkCopiedAndReadyToShare,
     );
   }
 
@@ -771,7 +771,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در تولید PDF: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).docDlgErrorGeneratingPdfP0(ErrorExtractor.forContext(e, context)),
       );
     } finally {
       if (mounted) setState(() => _isGeneratingPdf = false);
@@ -1104,21 +1104,21 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       _detailTab(
         compact: compact,
         icon: Icons.info_outline,
-        label: 'اطلاعات سند',
+        label: AppLocalizations.of(context).docDlgDocumentInfo,
       ),
       if (_document != null && _document!.documentType.startsWith('invoice'))
         _detailTab(
           compact: compact,
           icon: Icons.shopping_cart,
-          label: 'کالاها',
+          label: AppLocalizations.of(context).docDlgItems,
         ),
       _detailTab(
         compact: compact,
         icon: Icons.account_balance,
-        label: 'حساب‌ها',
+        label: AppLocalizations.of(context).docDlgAccounts,
       ),
       if (_document != null && _document!.documentType.startsWith('invoice'))
-        _detailTab(compact: compact, icon: Icons.payment, label: 'تراکنش‌ها'),
+        _detailTab(compact: compact, icon: Icons.payment, label: AppLocalizations.of(context).docDlgTransactions),
       if (_document != null &&
           _document!.documentType.startsWith('invoice') &&
           _showInstallmentsTab)
@@ -1128,8 +1128,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           label: t.documentDetailsInstallmentsTab,
         ),
       if (_document != null && _document!.documentType.startsWith('invoice'))
-        _detailTab(compact: compact, icon: Icons.share, label: 'اشتراک‌گذاری'),
-      _detailTab(compact: compact, icon: Icons.attach_file, label: 'فایل‌ها'),
+        _detailTab(compact: compact, icon: Icons.share, label: AppLocalizations.of(context).docDlgShare),
+      _detailTab(compact: compact, icon: Icons.attach_file, label: AppLocalizations.of(context).docDlgFiles),
     ];
     return TabBar(
       controller: _tabController,
@@ -1182,13 +1182,13 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         _buildHeaderChip(_document!.getDocumentTypeName(l10n), theme),
       if (_document?.documentDateDisplay != null)
         _buildHeaderChip(
-          'تاریخ: ${_document!.documentDateDisplay}',
+          AppLocalizations.of(context).rpDateP0('${_document!.documentDateDisplay}'),
           theme,
           icon: Icons.calendar_today,
         ),
       if (isInvoice && _document != null)
         _buildHeaderChip(
-          'مبلغ: ${formatter.format((_document!.extraInfo?['totals']?['net'] as num?)?.toDouble() ?? 0)}',
+          AppLocalizations.of(context).docDetailsAmountP0('${formatter.format((_document!.extraInfo?['totals']?['net'] as num?)?.toDouble() ?? 0)}'),
           theme,
           icon: Icons.attach_money,
           iconColor: balanceColor,
@@ -1203,14 +1203,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       if (_isLoading)
         Row(
           mainAxisSize: MainAxisSize.min,
-          children: const [
+          children: [
             SizedBox(
               width: 14,
               height: 14,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 6),
-            Text('در حال بروزرسانی...'),
+            Text(AppLocalizations.of(context).docDlgUpdating),
           ],
         ),
     ];
@@ -1264,7 +1264,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _document?.code ?? 'در حال بارگذاری...',
+                  _document?.code ?? AppLocalizations.of(context).docDlgLoading,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: dense ? 18 : null,
@@ -1327,12 +1327,12 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           ),
           const SizedBox(height: 16),
           Text(
-            'خطا در بارگذاری سند',
+            AppLocalizations.of(context).docDlgErrorLoadingDocument,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
           Text(
-            _errorMessage ?? 'خطای نامشخص',
+            _errorMessage ?? AppLocalizations.of(context).docDlgUnknownError,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -1340,7 +1340,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           ElevatedButton.icon(
             onPressed: _loadDocument,
             icon: const Icon(Icons.refresh),
-            label: const Text('تلاش مجدد'),
+            label: Text(AppLocalizations.of(context).docDlgRetry),
           ),
         ],
       ),
@@ -1395,7 +1395,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          'پرداخت آنلاین از لینک پس از قطعی شدن فاکتور فعال می‌شود.',
+          AppLocalizations.of(context).docDlgOnlinePaymentFromTheLinkIs,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.outline,
           ),
@@ -1418,7 +1418,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       children: [
         const Divider(height: 28),
         Text(
-          'پرداخت آنلاین (صفحهٔ عمومی فاکتور)',
+          AppLocalizations.of(context).docDlgOnlinePaymentPublicInvoicePage,
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -1426,9 +1426,9 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('امکان پرداخت آنلاین برای مشتری'),
-          subtitle: const Text(
-            'مشتری از صفحهٔ عمومی به درگاه پرداخت کسب‌وکار هدایت می‌شود.',
+          title: Text(AppLocalizations.of(context).docDlgAllowOnlinePaymentForTheCustomer),
+          subtitle: Text(
+            AppLocalizations.of(context).docDlgTheCustomerIsRedirectedFromThe,
           ),
           value: _invoiceOnlinePayEnabled,
           onChanged: canEdit && !_savingInvoiceOnlinePayment
@@ -1449,7 +1449,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           )
         else if (_invoiceShareGateways.isEmpty)
           Text(
-            'درگاه پرداختی برای این کسب‌وکار تعریف نشده است.',
+            AppLocalizations.of(context).docDlgNoPaymentGatewayIsDefinedFor,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.error,
             ),
@@ -1458,8 +1458,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           const SizedBox(height: 4),
           DropdownButtonFormField<int?>(
             value: dropdownValue,
-            decoration: const InputDecoration(
-              labelText: 'درگاه پرداخت',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).docDlgPaymentGateway,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -1497,8 +1497,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 : const Icon(Icons.save_outlined),
             label: Text(
               _savingInvoiceOnlinePayment
-                  ? 'در حال ذخیره…'
-                  : 'ذخیره تنظیمات پرداخت',
+                  ? AppLocalizations.of(context).docDlgSaving
+                  : AppLocalizations.of(context).docDlgSavePaymentSettings,
             ),
           ),
         ],
@@ -1534,7 +1534,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         expiryText = expRaw;
       }
     } else {
-      expiryText = 'بدون محدودیت';
+      expiryText = AppLocalizations.of(context).docDetailsUnlimited;
     }
 
     String lastViewText = '—';
@@ -1552,10 +1552,12 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
 
     Color statusColor;
     switch (status) {
-      case 'فعال':
+      case AppLocalizations.of(context).isActive:
+      case 'active':
         statusColor = SemanticColorResolver.positive(context);
         break;
-      case 'منقضی':
+      case AppLocalizations.of(context).expiryStatusExpired:
+      case 'expired':
         statusColor = theme.colorScheme.error;
         break;
       default:
@@ -1563,10 +1565,10 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     }
 
     final expiryOptions = <Map<String, dynamic>>[
-      {'label': '۷ روز', 'value': 168},
-      {'label': '۱۴ روز', 'value': 336},
-      {'label': '۳۰ روز', 'value': 720},
-      {'label': 'پیش‌فرض سامانه', 'value': null},
+      {'label': AppLocalizations.of(context).quickSalesSettingsShareExpiry7Days, 'value': 168},
+      {'label': AppLocalizations.of(context).personShareExpiry14Days, 'value': 336},
+      {'label': AppLocalizations.of(context).productCommercialInsightsPreset30Days, 'value': 720},
+      {'label': AppLocalizations.of(context).docDetailsSystemDefault, 'value': null},
     ];
 
     return SingleChildScrollView(
@@ -1581,7 +1583,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('لینک فعال', style: theme.textTheme.titleMedium),
+                    Text(AppLocalizations.of(context).docDlgActiveLink, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1596,7 +1598,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                           ),
                         ),
                         IconButton(
-                          tooltip: 'کپی',
+                          tooltip: AppLocalizations.of(context).docDlgCopy,
                           onPressed: _copyInvoicePublicLink,
                           icon: const Icon(Icons.copy),
                         ),
@@ -1609,25 +1611,25 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                       children: [
                         _invoiceShareStatChip(
                           theme,
-                          'وضعیت',
+                          AppLocalizations.of(context).loanFacilitySummaryStatus,
                           status,
                           statusColor,
                         ),
                         _invoiceShareStatChip(
                           theme,
-                          'انقضا',
+                          AppLocalizations.of(context).personShareExpiry,
                           expiryText,
                           theme.colorScheme.onSurface,
                         ),
                         _invoiceShareStatChip(
                           theme,
-                          'بازدید',
+                          AppLocalizations.of(context).personShareViews,
                           viewCount,
                           theme.colorScheme.primary,
                         ),
                         _invoiceShareStatChip(
                           theme,
-                          'آخرین بازدید',
+                          AppLocalizations.of(context).personShareLastView,
                           lastViewText,
                           theme.colorScheme.onSurface,
                         ),
@@ -1641,7 +1643,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                         FilledButton.icon(
                           onPressed: _copyAndShareInvoicePublicLink,
                           icon: const Icon(Icons.share),
-                          label: const Text('کپی و اشتراک'),
+                          label: Text(AppLocalizations.of(context).docDlgCopyAndShare),
                         ),
                         OutlinedButton.icon(
                           onPressed:
@@ -1659,8 +1661,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                               : const Icon(Icons.link_off),
                           label: Text(
                             _revokingInvoiceShareLink
-                                ? 'در حال لغو…'
-                                : 'لغو لینک',
+                                ? AppLocalizations.of(context).docDlgCancelling
+                                : AppLocalizations.of(context).docDlgCancelLink,
                           ),
                         ),
                         TextButton.icon(
@@ -1670,7 +1672,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                                     ? _loadInvoiceShareLinkInfo(_document!)
                                     : null,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('بروزرسانی وضعیت'),
+                          label: Text(AppLocalizations.of(context).docDlgRefreshStatus),
                         ),
                       ],
                     ),
@@ -1690,7 +1692,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               child: Padding(
                 padding: EdgeInsets.all(cardPad),
                 child: Text(
-                  'لینک قبلی منقضی یا غیرفعال است. می‌توانید لینک جدید بسازید.',
+                  AppLocalizations.of(context).docDlgThePreviousLinkIsExpiredOr,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -1703,10 +1705,10 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ایجاد لینک جدید', style: theme.textTheme.titleMedium),
+                  Text(AppLocalizations.of(context).docDlgCreateNewLink, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
-                    'با این لینک، بدون ورود به حساب، نسخهٔ ثبت‌شدهٔ این فاکتور قابل مشاهده است. در صورت وجود لینک فعال، ابتدا لغو و لینک تازه ایجاد می‌شود.',
+                    AppLocalizations.of(context).docDlgThisLinkShowsThePostedInvoice,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -1714,8 +1716,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int?>(
                     value: _invoiceShareExpiryChoiceHours,
-                    decoration: const InputDecoration(
-                      labelText: 'مدت اعتبار',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).docDlgValidityPeriod,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -1735,9 +1737,9 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   const SizedBox(height: 12),
                   TextField(
                     controller: _invoiceShareMaxViewsController,
-                    decoration: const InputDecoration(
-                      labelText: 'حداکثر بازدید (اختیاری)',
-                      hintText: 'خالی = نامحدود',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).docDlgMaxViewsOptional,
+                      hintText: AppLocalizations.of(context).docDlgEmptyUnlimited,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -1756,7 +1758,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                         : null,
                     icon: const Icon(Icons.add_link),
                     label: Text(
-                      link == null ? 'ایجاد لینک' : 'ایجاد لینک جدید',
+                      link == null ? AppLocalizations.of(context).docDlgCreateLink : AppLocalizations.of(context).docDlgCreateNewLink,
                     ),
                   ),
                 ],
@@ -1765,7 +1767,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           ),
           const SizedBox(height: 12),
           Text(
-            'آدرس کوتاه مشابه کارت حساب اشخاص است: دامنهٔ شما /i/کد — پس از باز کردن، به صفحهٔ عمومی فاکتور هدایت می‌شوید.',
+            AppLocalizations.of(context).docDlgTheShortUrlIsLikeThe,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1792,7 +1794,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _loadDocument,
-              child: const Text('تلاش مجدد'),
+              child: Text(AppLocalizations.of(context).docDlgRetry),
             ),
           ],
         ),
@@ -1801,7 +1803,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
 
     final document = _document;
     if (document == null) {
-      return const Center(child: Text('اطلاعاتی برای نمایش وجود ندارد.'));
+      return Center(child: Text(AppLocalizations.of(context).docDlgNothingToDisplay));
     }
 
     final isInvoice = document.documentType.startsWith('invoice');
@@ -1825,18 +1827,18 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             _buildProfitSection(theme),
             SizedBox(height: _documentDetailsSectionGap(context)),
           ],
-          _buildSectionHeader('مشخصات پایه'),
+          _buildSectionHeader(AppLocalizations.of(context).docDetailsBasics),
           _buildInfoGrid([
-            _InfoRow('شماره سند', document.code),
-            _InfoRow('نوع سند', document.getDocumentTypeName(AppLocalizations.of(context))),
-            _InfoRow('تاریخ سند', document.documentDateDisplay ?? '-'),
-            _InfoRow('سال مالی', document.fiscalYearTitle ?? '-'),
-            _InfoRow('ارز', document.currencyCode ?? '-'),
-            _InfoRow('وضعیت', document.statusText(AppLocalizations.of(context))),
-            _InfoRow('ایجادکننده', document.createdByName ?? '-'),
+            _InfoRow(AppLocalizations.of(context).docDetailsDocumentNumber, document.code),
+            _InfoRow(AppLocalizations.of(context).documentType, document.getDocumentTypeName(AppLocalizations.of(context))),
+            _InfoRow(AppLocalizations.of(context).yearEndSplitBasisDocumentDate, document.documentDateDisplay ?? '-'),
+            _InfoRow(AppLocalizations.of(context).installmentsFiltersFiscalYear, document.fiscalYearTitle ?? '-'),
+            _InfoRow(AppLocalizations.of(context).loanFacilitySummaryCurrency, document.currencyCode ?? '-'),
+            _InfoRow(AppLocalizations.of(context).loanFacilitySummaryStatus, document.statusText(AppLocalizations.of(context))),
+            _InfoRow(AppLocalizations.of(context).docDlgCreatedBy, document.createdByName ?? '-'),
             if (document.description != null &&
                 document.description!.isNotEmpty)
-              _InfoRow('توضیحات', document.description!),
+              _InfoRow(AppLocalizations.of(context).reportTemplateFieldDescription, document.description!),
           ]),
           if (isInvoice) ...[
             SizedBox(height: _documentDetailsSectionGap(context)),
@@ -2350,45 +2352,45 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     final rows = <_InfoRow>[];
     final p = loaded;
     if (p != null) {
-      rows.add(_InfoRow('نام', p.displayName));
+      rows.add(_InfoRow(AppLocalizations.of(context).firstName, p.displayName));
       if (p.aliasName.trim().isNotEmpty) {
-        rows.add(_InfoRow('نام مستعار', p.aliasName));
+        rows.add(_InfoRow(AppLocalizations.of(context).personAliasName, p.aliasName));
       }
       if (p.code != null) {
-        rows.add(_InfoRow('کد', '${p.code}'));
+        rows.add(_InfoRow(AppLocalizations.of(context).code, '${p.code}'));
       }
       if (p.personGroupName != null && p.personGroupName!.trim().isNotEmpty) {
-        rows.add(_InfoRow('گروه اشخاص', p.personGroupName!));
+        rows.add(_InfoRow(AppLocalizations.of(context).personGroup, p.personGroupName!));
       }
       if (p.personTypes.isNotEmpty) {
         rows.add(
-          _InfoRow('نوع', p.personTypes.map((e) => e.persianName).join('، ')),
+          _InfoRow(AppLocalizations.of(context).categoryType, p.personTypes.map((e) => e.localizedName(AppLocalizations.of(context))).join('، ')),
         );
       }
       if (p.companyName != null && p.companyName!.trim().isNotEmpty) {
-        rows.add(_InfoRow('شرکت', p.companyName!));
+        rows.add(_InfoRow(AppLocalizations.of(context).company, p.companyName!));
       }
       if (p.nationalId != null && p.nationalId!.trim().isNotEmpty) {
-        rows.add(_InfoRow('کد ملی / شناسه ملی', p.nationalId!));
+        rows.add(_InfoRow(AppLocalizations.of(context).docDetailsNationalId, p.nationalId!));
       }
       if (p.economicId != null && p.economicId!.trim().isNotEmpty) {
-        rows.add(_InfoRow('شماره اقتصادی', p.economicId!));
+        rows.add(_InfoRow(AppLocalizations.of(context).docDetailsEconomicId, p.economicId!));
       }
       if (p.registrationNumber != null &&
           p.registrationNumber!.trim().isNotEmpty) {
-        rows.add(_InfoRow('شماره ثبت', p.registrationNumber!));
+        rows.add(_InfoRow(AppLocalizations.of(context).registrationNumber, p.registrationNumber!));
       }
       if (p.phone != null && p.phone!.trim().isNotEmpty) {
-        rows.add(_InfoRow('تلفن', p.phone!));
+        rows.add(_InfoRow(AppLocalizations.of(context).userPhone, p.phone!));
       }
       if (p.mobile != null && p.mobile!.trim().isNotEmpty) {
-        rows.add(_InfoRow('موبایل', p.mobile!));
+        rows.add(_InfoRow(AppLocalizations.of(context).mobile, p.mobile!));
       }
       if (p.fax != null && p.fax!.trim().isNotEmpty) {
-        rows.add(_InfoRow('فکس', p.fax!));
+        rows.add(_InfoRow(AppLocalizations.of(context).personFax, p.fax!));
       }
       if (p.email != null && p.email!.trim().isNotEmpty) {
-        rows.add(_InfoRow('ایمیل', p.email!));
+        rows.add(_InfoRow(AppLocalizations.of(context).email, p.email!));
       }
       final addrParts = <String>[];
       if (p.province != null && p.province!.trim().isNotEmpty)
@@ -2397,15 +2399,15 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       if (p.address != null && p.address!.trim().isNotEmpty)
         addrParts.add(p.address!);
       if (p.postalCode != null && p.postalCode!.trim().isNotEmpty) {
-        addrParts.add('کدپستی: ${p.postalCode}');
+        addrParts.add(AppLocalizations.of(context).docDetailsPostalCodeP0('${p.postalCode}'));
       }
       if (addrParts.isNotEmpty) {
-        rows.add(_InfoRow('آدرس', addrParts.join('، ')));
+        rows.add(_InfoRow(AppLocalizations.of(context).address, addrParts.join('، ')));
       }
       if (p.balance != null) {
         rows.add(
           _InfoRow(
-            'مانده حساب',
+            AppLocalizations.of(context).docDetailsAccountBalance,
             formatWithThousands(
               p.balance!,
               decimalPlaces: (p.balance! % 1 == 0) ? 0 : 2,
@@ -2414,28 +2416,28 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         );
       }
       if (p.status != null && p.status!.trim().isNotEmpty) {
-        rows.add(_InfoRow('وضعیت مالی', p.status!));
+        rows.add(_InfoRow(AppLocalizations.of(context).docDetailsFinancialStatus, p.status!));
       }
       return rows;
     }
 
     final name = extracted['name'];
-    if (name != null && name.isNotEmpty) rows.add(_InfoRow('نام', name));
+    if (name != null && name.isNotEmpty) rows.add(_InfoRow(AppLocalizations.of(context).firstName, name));
     void add(String label, String? k) {
       final v = extracted[k];
       if (v != null && v.trim().isNotEmpty) rows.add(_InfoRow(label, v));
     }
 
-    add('نام مستعار', 'alias_name');
-    add('کد', 'code');
-    add('گروه اشخاص', 'person_group_name');
-    add('شرکت', 'company_name');
-    add('کد ملی / شناسه ملی', 'national_id');
-    add('شماره اقتصادی', 'economic_id');
-    add('شماره ثبت', 'registration_number');
-    add('تلفن', 'phone');
-    add('موبایل', 'mobile');
-    add('ایمیل', 'email');
+    add(AppLocalizations.of(context).personAliasName, 'alias_name');
+    add(AppLocalizations.of(context).code, 'code');
+    add(AppLocalizations.of(context).personGroup, 'person_group_name');
+    add(AppLocalizations.of(context).company, 'company_name');
+    add(AppLocalizations.of(context).docDetailsNationalId, 'national_id');
+    add(AppLocalizations.of(context).docDetailsEconomicId, 'economic_id');
+    add(AppLocalizations.of(context).registrationNumber, 'registration_number');
+    add(AppLocalizations.of(context).userPhone, 'phone');
+    add(AppLocalizations.of(context).mobile, 'mobile');
+    add(AppLocalizations.of(context).email, 'email');
     final addrParts = <String>[];
     final prov = extracted['province'];
     final city = extracted['city'];
@@ -2444,8 +2446,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     if (prov != null && prov.trim().isNotEmpty) addrParts.add(prov);
     if (city != null && city.trim().isNotEmpty) addrParts.add(city);
     if (addr != null && addr.trim().isNotEmpty) addrParts.add(addr);
-    if (pc != null && pc.trim().isNotEmpty) addrParts.add('کدپستی: $pc');
-    if (addrParts.isNotEmpty) rows.add(_InfoRow('آدرس', addrParts.join('، ')));
+    if (pc != null && pc.trim().isNotEmpty) addrParts.add(AppLocalizations.of(context).docDetailsPostalCodeP0('${pc}'));
+    if (addrParts.isNotEmpty) rows.add(_InfoRow(AppLocalizations.of(context).address, addrParts.join('، ')));
     return rows;
   }
 
@@ -2463,7 +2465,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
 
     // تعیین نوع طرف حساب بر اساس نوع فاکتور
     final isSales = document.documentType.contains('sales');
-    final counterpartyType = isSales ? 'مشتری' : 'فروشنده';
+    final counterpartyType = isSales ? AppLocalizations.of(context).personTypeCustomer : AppLocalizations.of(context).personTypeSeller;
     final detailRows = _counterpartyDetailRows(
       counterpartyInfo,
       _counterpartyPerson,
@@ -2486,7 +2488,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'اطلاعات $counterpartyType',
+                    AppLocalizations.of(context).docDlgP0Info(counterpartyType),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -2496,7 +2498,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   FilledButton.tonalIcon(
                     onPressed: () => _openPersonKardex(document),
                     icon: const Icon(Icons.table_chart_outlined, size: 18),
-                    label: const Text('کارت حساب'),
+                    label: Text(AppLocalizations.of(context).docDlgAccountCard),
                   ),
               ],
             ),
@@ -2572,7 +2574,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'سود فاکتور',
+                  AppLocalizations.of(context).docDlgInvoiceProfit,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -2608,18 +2610,18 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'سود ${totalProfit != null && netProfit != null
-                            ? 'کل'
+                        AppLocalizations.of(context).docDlgP0Profit(totalProfit != null && netProfit != null
+                            ? AppLocalizations.of(context).docDlgProfitKindTotal
                             : grossProfit != null
-                            ? 'ناخالص'
-                            : 'خالص'}:',
+                            ? AppLocalizations.of(context).docDlgProfitKindGross
+                            : AppLocalizations.of(context).docDlgProfitKindNet),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       if (totalOverhead != null && totalOverhead.toDouble() > 0)
                         Text(
-                          'هزینه سربار:',
+                          AppLocalizations.of(context).docDlgOverheadCost,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -2685,7 +2687,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                       ),
                       child: Column(
                         children: [
-                          Text('سود ناخالص', style: theme.textTheme.bodySmall),
+                          Text(AppLocalizations.of(context).docDlgGrossProfit, style: theme.textTheme.bodySmall),
                           SizedBox(height: 4),
                           Text(
                             formatWithThousands(grossProfit.toDouble()),
@@ -2718,7 +2720,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                       ),
                       child: Column(
                         children: [
-                          Text('سود خالص', style: theme.textTheme.bodySmall),
+                          Text(AppLocalizations.of(context).docDlgNetProfit, style: theme.textTheme.bodySmall),
                           const SizedBox(height: 4),
                           Text(
                             formatWithThousands(netProfit.toDouble()),
@@ -2770,7 +2772,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'خلاصه مالی فاکتور',
+              AppLocalizations.of(context).docDlgInvoiceFinancialSummary,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -2782,7 +2784,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               children: [
                 _buildSummaryStat(
                   theme,
-                  label: 'جمع کل',
+                  label: AppLocalizations.of(context).docDlgGrandTotal,
                   value: gross,
                   color: theme.colorScheme.primary,
                   icon: Icons.receipt_long,
@@ -2790,7 +2792,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ),
                 _buildSummaryStat(
                   theme,
-                  label: 'تخفیف',
+                  label: AppLocalizations.of(context).docDlgDiscount,
                   value: discount,
                   color: SemanticColorResolver.warning(context),
                   icon: Icons.discount,
@@ -2798,7 +2800,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ),
                 _buildSummaryStat(
                   theme,
-                  label: 'مالیات',
+                  label: AppLocalizations.of(context).docDlgTax,
                   value: tax,
                   color: SemanticColorResolver.info(context),
                   icon: Icons.account_balance,
@@ -2806,7 +2808,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ),
                 _buildSummaryStat(
                   theme,
-                  label: 'خالص ردیف‌ها',
+                  label: AppLocalizations.of(context).docDlgNetOfLines,
                   value: net,
                   color: SemanticColorResolver.positive(context),
                   icon: Icons.account_balance_wallet,
@@ -2815,7 +2817,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 if (adjNet != 0 || adjTax != 0)
                   _buildSummaryStat(
                     theme,
-                    label: 'اضافات/کسورات',
+                    label: AppLocalizations.of(context).docDlgAdditionsDeductions,
                     value: adjNet + adjTax,
                     color: theme.colorScheme.tertiary,
                     icon: Icons.tune,
@@ -2823,7 +2825,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   ),
                 _buildSummaryStat(
                   theme,
-                  label: 'قابل پرداخت',
+                  label: AppLocalizations.of(context).docDlgPayable,
                   value: payable,
                   color: theme.colorScheme.primary,
                   icon: Icons.payments_outlined,
@@ -2879,7 +2881,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
   /// ساخت تب محصولات
   Widget _buildProductsTab(BuildContext context, ThemeData theme) {
     if (_document == null || _rawDocumentData == null) {
-      return const Center(child: Text('اطلاعاتی برای نمایش وجود ندارد.'));
+      return Center(child: Text(AppLocalizations.of(context).docDlgNothingToDisplay));
     }
 
     final productLines = _rawDocumentData?['product_lines'] as List<dynamic>?;
@@ -2896,7 +2898,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             ),
             const SizedBox(height: 16),
             Text(
-              'هیچ کالایی در این فاکتور ثبت نشده است',
+              AppLocalizations.of(context).docDlgNoItemsAreRecordedOnThis,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -2912,7 +2914,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
   /// ساخت تب حساب‌ها
   Widget _buildAccountsTab(BuildContext context, ThemeData theme) {
     if (_document == null) {
-      return const Center(child: Text('اطلاعاتی برای نمایش وجود ندارد.'));
+      return Center(child: Text(AppLocalizations.of(context).docDlgNothingToDisplay));
     }
 
     return SingleChildScrollView(
@@ -2931,7 +2933,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
   /// ساخت تب تراکنش‌ها
   Widget _buildTransactionsTab(BuildContext context, ThemeData theme) {
     if (_document == null) {
-      return const Center(child: Text('اطلاعاتی برای نمایش وجود ندارد.'));
+      return Center(child: Text(AppLocalizations.of(context).docDlgNothingToDisplay));
     }
 
     // بررسی اینکه آیا می‌توان تراکنش اضافه کرد
@@ -2947,7 +2949,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             children: [
               Expanded(
                 child: Text(
-                  'تراکنش‌های دریافت/پرداخت',
+                  AppLocalizations.of(context).docDlgReceiptPaymentTransactions,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -2957,7 +2959,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ElevatedButton.icon(
                   onPressed: _addTransaction,
                   icon: const Icon(Icons.add),
-                  label: const Text('افزودن تراکنش'),
+                  label: Text(AppLocalizations.of(context).docDlgAddTransaction),
                 ),
             ],
           ),
@@ -2983,7 +2985,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'هیچ تراکنش پرداختی ثبت نشده است',
+                    AppLocalizations.of(context).docDlgNoPaymentTransactionsAreRecorded,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -2993,7 +2995,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                     ElevatedButton.icon(
                       onPressed: _addTransaction,
                       icon: const Icon(Icons.add),
-                      label: const Text('افزودن اولین تراکنش'),
+                      label: Text(AppLocalizations.of(context).docDlgAddFirstTransaction),
                     ),
                   ],
                 ],
@@ -3837,8 +3839,8 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
   /// ساخت تب فایل‌ها
   Widget _buildAttachmentsTab(BuildContext context, ThemeData theme) {
     if (_document == null) {
-      return const Center(
-        child: Text('برای الصاق فایل نیاز به شناسه معتبر سند است.'),
+      return Center(
+        child: Text(AppLocalizations.of(context).docDlgAValidDocumentIdIsRequired),
       );
     }
 
@@ -3853,7 +3855,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               businessId: _document!.businessId,
               moduleContext: 'accounting',
               contextId: _document!.id.toString(),
-              title: 'فایل‌های الصاق شده',
+              title: AppLocalizations.of(context).docDlgAttachedFiles,
               autoLoad: true,
               allowDelete: false,
             ),
@@ -3868,7 +3870,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.attach_file),
-            label: Text(_uploadingFile ? 'در حال آپلود...' : 'افزودن فایل'),
+            label: Text(_uploadingFile ? AppLocalizations.of(context).docDlgUploading : AppLocalizations.of(context).docDlgAddFile),
           ),
         ],
       ),
@@ -3913,7 +3915,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             Padding(
               padding: titlePad,
               child: Text(
-                'لیست کالاها',
+                AppLocalizations.of(context).docDlgItemList,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -3939,17 +3941,17 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                       dataRowMinHeight: 48,
                       dataRowMaxHeight: 200,
                       columns: [
-                        _productLineColumnLabel('ردیف'),
-                        _productLineColumnLabel('نام کالا'),
-                        _productLineColumnLabel('تعداد'),
-                        _productLineColumnLabel('واحد'),
-                        _productLineColumnLabel('فی'),
-                        _productLineColumnLabel('تخفیف'),
-                        _productLineColumnLabel('مالیات'),
-                        _productLineColumnLabel('قیمت'),
+                        _productLineColumnLabel(AppLocalizations.of(context).rowNumber),
+                        _productLineColumnLabel(AppLocalizations.of(context).productName),
+                        _productLineColumnLabel(AppLocalizations.of(context).quantity),
+                        _productLineColumnLabel(AppLocalizations.of(context).productCommercialInsightsUnitShortLabel),
+                        _productLineColumnLabel(AppLocalizations.of(context).docDetailsUnitPrice),
+                        _productLineColumnLabel(AppLocalizations.of(context).publicProcurementDiscount),
+                        _productLineColumnLabel(AppLocalizations.of(context).tax),
+                        _productLineColumnLabel(AppLocalizations.of(context).price),
                         if (_rawDocumentData?['line_profits'] != null)
-                          _productLineColumnLabel('سود'),
-                        _productLineColumnLabel('توضیحات'),
+                          _productLineColumnLabel(AppLocalizations.of(context).installmentsTableInterest),
+                        _productLineColumnLabel(AppLocalizations.of(context).reportTemplateFieldDescription),
                       ],
                       rows: productLines.asMap().entries.map((entry) {
                         final index = entry.key;
@@ -3984,7 +3986,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                               discountValue,
                               decimalPlaces: discountValue % 1 == 0 ? 0 : 2,
                             );
-                            discountText = '$pctText٪ ($amountText)';
+                            discountText = AppLocalizations.of(context).docDetailsP0P1('${pctText}', '${amountText}');
                           } else {
                             discountText = amountText;
                           }
@@ -4265,7 +4267,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           padding: const EdgeInsets.all(32),
           child: Center(
             child: Text(
-              'هیچ سطری برای این سند ثبت نشده است',
+              AppLocalizations.of(context).docDlgNoLinesAreRecordedForThis,
               style: theme.textTheme.bodyLarge?.copyWith(color: Colors.grey),
             ),
           ),
@@ -4281,7 +4283,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'سطرهای سند',
+              AppLocalizations.of(context).docDlgDocumentLines,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -4294,40 +4296,40 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               headingRowColor: WidgetStateProperty.all(
                 theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
               ),
-              columns: const [
+              columns: [
                 DataColumn(
                   label: Text(
-                    'ردیف',
+                    AppLocalizations.of(context).docDlgRow,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 DataColumn(
                   label: Text(
-                    'حساب',
+                    AppLocalizations.of(context).docDlgAccount,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 DataColumn(
                   label: Text(
-                    'طرف‌حساب',
+                    AppLocalizations.of(context).docDlgCounterparty,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 DataColumn(
                   label: Text(
-                    'بدهکار',
+                    AppLocalizations.of(context).docDlgDebit,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 DataColumn(
                   label: Text(
-                    'بستانکار',
+                    AppLocalizations.of(context).docDlgCredit,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
                 DataColumn(
                   label: Text(
-                    'توضیحات',
+                    AppLocalizations.of(context).docDlgDescription,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -4455,7 +4457,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       final payable = invoicePayableTotalFromTotals(totals) ?? net;
 
       final globalDiscount = _document?.extraInfo?['global_discount'];
-      String discountLabel = 'تخفیف';
+      String discountLabel = AppLocalizations.of(context).publicProcurementDiscount;
       String discountDisplay = formatWithThousands(discount);
       if (globalDiscount is Map) {
         final gdType = (globalDiscount['type'] as String?)?.toLowerCase();
@@ -4475,14 +4477,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         if (gdAmount > 0 || (gdType == 'percent' && (gdValue ?? 0) > 0)) {
           final amountText = formatWithThousands(gdAmount);
           final globalText = (gdType == 'percent' && gdValue != null)
-              ? '${formatWithThousands(gdValue, decimalPlaces: gdValue % 1 == 0 ? 0 : 2)}٪ ($amountText)'
+              ? AppLocalizations.of(context).docDetailsP0P1('${formatWithThousands(gdValue, decimalPlaces: gdValue % 1 == 0 ? 0 : 2)}', '${amountText}')
               : amountText;
           if (lineDiscSum > 0) {
-            discountLabel = 'تخفیف (سطری + کلی)';
+            discountLabel = AppLocalizations.of(context).docDetailsDiscountLineInvoice;
             discountDisplay =
                 '${formatWithThousands(lineDiscSum)} + $globalText';
           } else {
-            discountLabel = 'تخفیف کلی';
+            discountLabel = AppLocalizations.of(context).docDetailsInvoiceDiscount;
             discountDisplay = globalText;
           }
         }
@@ -4501,7 +4503,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _buildTotalItem(
-                    'جمع کل (قبل از تخفیف)',
+                    AppLocalizations.of(context).docDetailsTotalBeforeDiscount,
                     formatWithThousands(gross),
                     theme.colorScheme.primary,
                   ),
@@ -4513,27 +4515,27 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                   ),
                   Container(width: 2, height: 40, color: theme.dividerColor),
                   _buildTotalItem(
-                    'مالیات',
+                    AppLocalizations.of(context).tax,
                     formatWithThousands(tax),
                     SemanticColorResolver.info(context),
                   ),
                   Container(width: 2, height: 40, color: theme.dividerColor),
                   _buildTotalItem(
-                    'خالص ردیف‌ها',
+                    AppLocalizations.of(context).docDlgNetOfLines,
                     formatWithThousands(net),
                     SemanticColorResolver.positive(context),
                   ),
                   if (adjNet != 0 || adjTax != 0) ...[
                     Container(width: 2, height: 40, color: theme.dividerColor),
                     _buildTotalItem(
-                      'اضافات/کسورات',
+                      AppLocalizations.of(context).docDlgAdditionsDeductions,
                       formatWithThousands(adjNet + adjTax),
                       theme.colorScheme.tertiary,
                     ),
                   ],
                   Container(width: 2, height: 40, color: theme.dividerColor),
                   _buildTotalItem(
-                    'قابل پرداخت',
+                    AppLocalizations.of(context).docDlgPayable,
                     formatWithThousands(payable),
                     theme.colorScheme.primary,
                   ),
@@ -4568,19 +4570,19 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _buildTotalItem(
-                    'جمع بدهکار',
+                    AppLocalizations.of(context).totalsDebit,
                     formatWithThousands(_document!.totalDebit),
                     SemanticColorResolver.negative(context),
                   ),
                   Container(width: 2, height: 40, color: theme.dividerColor),
                   _buildTotalItem(
-                    'جمع بستانکار',
+                    AppLocalizations.of(context).totalsCredit,
                     formatWithThousands(_document!.totalCredit),
                     SemanticColorResolver.positive(context),
                   ),
                   Container(width: 2, height: 40, color: theme.dividerColor),
                   _buildTotalItem(
-                    'تعداد سطرها',
+                    AppLocalizations.of(context).docDetailsRowCount,
                     '${_document!.linesCount}',
                     theme.colorScheme.secondary,
                   ),
@@ -4602,19 +4604,19 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _buildTotalItem(
-              'جمع بدهکار',
+              AppLocalizations.of(context).totalsDebit,
               formatWithThousands(_document!.totalDebit),
               SemanticColorResolver.negative(context),
             ),
             Container(width: 2, height: 40, color: theme.dividerColor),
             _buildTotalItem(
-              'جمع بستانکار',
+              AppLocalizations.of(context).totalsCredit,
               formatWithThousands(_document!.totalCredit),
               SemanticColorResolver.positive(context),
             ),
             Container(width: 2, height: 40, color: theme.dividerColor),
             _buildTotalItem(
-              'تعداد سطرها',
+              AppLocalizations.of(context).docDetailsRowCount,
               '${_document!.linesCount}',
               theme.colorScheme.primary,
             ),
@@ -4706,7 +4708,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 const CircularProgressIndicator(),
                 const SizedBox(height: 16),
                 Text(
-                  'در حال بارگذاری تراکنش‌های پرداخت...',
+                  AppLocalizations.of(context).docDlgLoadingPaymentTransactions,
                   style: theme.textTheme.bodyMedium,
                 ),
               ],
@@ -4728,14 +4730,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 Icon(Icons.payment, color: theme.colorScheme.primary, size: 24),
                 const SizedBox(width: 8),
                 Text(
-                  'تراکنش‌های پرداخت',
+                  AppLocalizations.of(context).docDlgPaymentTransactions,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
                 Text(
-                  '${displayEntries.length} تراکنش',
+                  AppLocalizations.of(context).docDlgP0Transactions('${displayEntries.length}'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -4789,42 +4791,42 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         case 'bank':
           final detail =
               eiStr(accountLine, 'bank_name') ?? accountTitle(accountLine);
-          methodName = detail != null ? 'بانک ($detail)' : 'بانک';
+          methodName = detail != null ? AppLocalizations.of(context).docDetailsBankP0('${detail}') : AppLocalizations.of(context).accountTypeBank;
           break;
         case 'cash_register':
           final detail =
               eiStr(accountLine, 'cash_register_name') ??
               accountTitle(accountLine);
-          methodName = detail != null ? 'صندوق ($detail)' : 'صندوق';
+          methodName = detail != null ? AppLocalizations.of(context).docDetailsCashRegisterP0('${detail}') : AppLocalizations.of(context).cashBox;
           break;
         case 'petty_cash':
           final detail =
               eiStr(accountLine, 'petty_cash_name') ??
               accountTitle(accountLine);
-          methodName = detail != null ? 'تنخواهگردان ($detail)' : 'تنخواهگردان';
+          methodName = detail != null ? AppLocalizations.of(context).docDetailsPettyCashP0('${detail}') : AppLocalizations.of(context).docDlgPettyCash;
           break;
         case 'check':
         case 'check_expense':
           final detail =
               eiStr(accountLine, 'check_number') ?? accountTitle(accountLine);
-          methodName = detail != null ? 'چک ($detail)' : 'چک';
+          methodName = detail != null ? AppLocalizations.of(context).docDetailsCheckP0('${detail}') : AppLocalizations.of(context).checks;
           break;
         case 'person':
           final detail =
               eiStr(accountLine, 'person_name') ?? accountTitle(accountLine);
-          methodName = detail != null ? 'شخص ($detail)' : 'شخص';
+          methodName = detail != null ? AppLocalizations.of(context).docDetailsPersonP0('${detail}') : AppLocalizations.of(context).person;
           break;
         case 'wallet':
           final detail = accountTitle(accountLine);
-          methodName = detail != null ? 'کیف پول ($detail)' : 'کیف پول';
+          methodName = detail != null ? AppLocalizations.of(context).docDetailsWalletP0('${detail}') : AppLocalizations.of(context).wallet;
           break;
         case 'account':
           methodName = accountLine.accountName.trim().isNotEmpty
               ? accountLine.accountName
-              : 'حساب';
+              : AppLocalizations.of(context).ledgerAccount;
           break;
         default:
-          methodName = accountLine.transactionType ?? 'نامشخص';
+          methodName = accountLine.transactionType ?? AppLocalizations.of(context).taxVatUnknown;
       }
       if (!transactionMethods.contains(methodName)) {
         transactionMethods.add(methodName);
@@ -4889,7 +4891,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    isReceipt ? 'دریافت' : 'پرداخت',
+                    isReceipt ? AppLocalizations.of(context).docDlgReceipt : AppLocalizations.of(context).docDlgPayment,
                     style: TextStyle(
                       color: isReceipt
                           ? SemanticColorResolver.positive(context)
@@ -4904,14 +4906,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 IconButton(
                   onPressed: () => _editTransaction(doc),
                   icon: const Icon(Icons.edit),
-                  tooltip: 'ویرایش',
+                  tooltip: AppLocalizations.of(context).docDlgEdit,
                   iconSize: 20,
                 ),
                 // دکمه حذف
                 IconButton(
                   onPressed: () => _deleteTransaction(doc),
                   icon: const Icon(Icons.delete),
-                  tooltip: 'حذف',
+                  tooltip: AppLocalizations.of(context).docDlgDelete,
                   iconSize: 20,
                   color: theme.colorScheme.error,
                 ),
@@ -4922,7 +4924,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               children: [
                 Expanded(
                   child: _buildPaymentInfoRow(
-                    'تاریخ:',
+                    AppLocalizations.of(context).invTxDate,
                     HesabixDateUtils.formatForDisplay(
                       displayDate,
                       widget.calendarController.isJalali == true,
@@ -4931,7 +4933,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ),
                 Expanded(
                   child: _buildPaymentInfoRow(
-                    'مبلغ:',
+                    AppLocalizations.of(context).storageFilesAmount,
                     formatWithThousands(displayAmount),
                     isAmount: true,
                   ),
@@ -4943,7 +4945,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 line.commission! > 0) ...[
               const SizedBox(height: 8),
               _buildPaymentInfoRow(
-                'کارمزد بانکی:',
+                AppLocalizations.of(context).invTxBankFee,
                 formatWithThousands(line.commission!),
                 isAmount: true,
               ),
@@ -4951,14 +4953,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             if (transactionMethods.isNotEmpty) ...[
               const SizedBox(height: 8),
               _buildPaymentInfoRow(
-                'روش پرداخت:',
+                AppLocalizations.of(context).docDetailsPaymentMethod,
                 transactionMethods.join('، '),
               ),
             ],
             if (displayDescription != null &&
                 displayDescription.isNotEmpty) ...[
               const SizedBox(height: 8),
-              _buildPaymentInfoRow('توضیحات:', displayDescription),
+              _buildPaymentInfoRow(AppLocalizations.of(context).invTxNotes, displayDescription),
             ],
           ],
         ),
@@ -5113,7 +5115,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'خلاصه مالی',
+                  AppLocalizations.of(context).docDlgFinancialSummary,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -5126,7 +5128,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 Expanded(
                   child: _buildBalanceRow(
                     theme,
-                    'مبلغ کل فاکتور:',
+                    AppLocalizations.of(context).invTxInvoiceTotal,
                     formatWithThousands(invoiceTotal),
                     theme.colorScheme.onSurface,
                   ),
@@ -5134,7 +5136,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 Expanded(
                   child: _buildBalanceRow(
                     theme,
-                    'مجموع تراکنش‌ها:',
+                    AppLocalizations.of(context).invTxTransactionsTotal,
                     formatWithThousands(totalPaid),
                     theme.colorScheme.onSurface,
                   ),
@@ -5147,7 +5149,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 Expanded(
                   child: _buildBalanceRow(
                     theme,
-                    'مانده فاکتور:',
+                    AppLocalizations.of(context).invTxInvoiceBalance,
                     formatWithThousands(remaining),
                     remainingColor,
                     isBold: true,
@@ -5156,7 +5158,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                 Expanded(
                   child: _buildBalanceRow(
                     theme,
-                    'درصد پرداخت شده:',
+                    AppLocalizations.of(context).invTxPaidPercent,
                     '${paidPercentage.toStringAsFixed(1)}%',
                     theme.colorScheme.onSurface,
                     showCurrency: false,
@@ -5185,7 +5187,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'فاکتور هنوز تسویه نشده است. مانده باقی‌مانده: ${formatWithThousands(remaining)} ${_document?.currencySymbol ?? _document?.currencyCode ?? 'ریال'}',
+                        AppLocalizations.of(context).docDlgTheInvoiceIsNotFullySettled(formatWithThousands(remaining), _document?.currencySymbol ?? _document?.currencyCode ?? AppLocalizations.of(context).taxCurrencyRial),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.error,
                           fontWeight: FontWeight.w500,
@@ -5258,14 +5260,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
 
     final newDocId = _documentDetailsParseApiInt(created['id']);
     if (newDocId == null) {
-      throw Exception('شناسه سند دریافت/پرداخت از سرور نامعتبر است');
+      throw Exception(AppLocalizations.of(context).docDetailsReceiptPaymentDocumentIdFromThe);
     }
     await _updateInvoiceLinks([
       newDocId,
     ], unionWithServerReceiptPaymentIds: true);
 
     if (mounted) {
-      SnackBarHelper.showSuccess(context, message: 'تراکنش با موفقیت اضافه شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgTransactionAddedSuccessfully);
     }
     return created;
   }
@@ -5279,7 +5281,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     final personName = _document!.extraInfo?['person_name'] as String?;
 
     if (personId == null) {
-      SnackBarHelper.showError(context, message: 'فاکتور باید دارای شخص باشد');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgTheInvoiceMustHaveAPerson);
       return;
     }
 
@@ -5303,7 +5305,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               SnackBarHelper.showError(
                 context,
                 message:
-                    'خطا در افزودن تراکنش: ${ErrorExtractor.forContext(e, context)}',
+                    AppLocalizations.of(context).docDlgErrorAddingTransactionP0(ErrorExtractor.forContext(e, context)),
               );
             }
             rethrow;
@@ -5331,11 +5333,11 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     final personId = _document!.extraInfo?['person_id'] as int?;
     final personName = _document!.extraInfo?['person_name'] as String?;
     if (personId == null) {
-      SnackBarHelper.showError(context, message: 'فاکتور باید دارای شخص باشد');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgTheInvoiceMustHaveAPerson);
       return;
     }
     final code = _document!.code;
-    final desc = 'قسط $seq فاکتور $code';
+    final desc = AppLocalizations.of(context).docDlgInstallmentP0OfInvoiceP1('$seq', '$code');
 
     await showDialog<Map<String, dynamic>>(
       context: context,
@@ -5360,7 +5362,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               SnackBarHelper.showError(
                 context,
                 message:
-                    'خطا در افزودن تراکنش: ${ErrorExtractor.forContext(e, context)}',
+                    AppLocalizations.of(context).docDlgErrorAddingTransactionP0(ErrorExtractor.forContext(e, context)),
               );
             }
             rethrow;
@@ -5415,7 +5417,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
             if (mounted) {
               SnackBarHelper.showSuccess(
                 context,
-                message: 'تراکنش با موفقیت به‌روزرسانی شد',
+                message: AppLocalizations.of(context).docDlgTransactionUpdatedSuccessfully,
               );
             }
 
@@ -5425,7 +5427,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
               SnackBarHelper.showError(
                 context,
                 message:
-                    'خطا در به‌روزرسانی تراکنش: ${ErrorExtractor.forContext(e, context)}',
+                    AppLocalizations.of(context).docDlgErrorUpdatingTransactionP0(ErrorExtractor.forContext(e, context)),
               );
             }
             rethrow;
@@ -5441,19 +5443,19 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف تراکنش'),
-        content: Text('آیا از حذف تراکنش ${doc.code} اطمینان دارید؟'),
+        title: Text(AppLocalizations.of(context).docDlgDeleteTransaction),
+        content: Text(AppLocalizations.of(context).docDlgDeleteTransactionP0(doc.code)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).docDlgCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).docDlgDelete),
           ),
         ],
       ),
@@ -5469,14 +5471,14 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
       // توجه: _updateInvoiceLinks خودش _loadDocument را فراخوانی می‌کند که _loadPaymentDocuments را هم فراخوانی می‌کند
 
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: 'تراکنش با موفقیت حذف شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgTransactionDeletedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در حذف تراکنش: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).docDlgErrorDeletingTransactionP0(ErrorExtractor.forContext(e, context)),
         );
       }
     }
@@ -5593,13 +5595,13 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         } catch (e) {
           // اگر خطا رخ داد، خطا را throw کن
           throw Exception(
-            'خطا در دریافت اطلاعات فاکتور: ${ErrorExtractor.userMessage(e)}',
+            AppLocalizations.of(context).docDetailsCouldNotLoadInvoiceP0('${ErrorExtractor.userMessage(e)}'),
           );
         }
       }
 
       if (lines.isEmpty) {
-        throw Exception('خطا: فاکتور باید حداقل یک ردیف داشته باشد');
+        throw Exception(AppLocalizations.of(context).docDetailsTheInvoiceMustHaveAtLeast);
       }
 
       await api.put(
@@ -5616,7 +5618,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در به‌روزرسانی لینک‌های فاکتور: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).docDlgErrorUpdatingInvoiceLinksP0(ErrorExtractor.forContext(e, context)),
         );
       }
       rethrow;
@@ -5678,7 +5680,7 @@ class _DocumentDetailsDialogState extends State<DocumentDetailsDialog>
 
     Widget closeButton() => ElevatedButton(
       onPressed: () => Navigator.pop(context),
-      child: const Text('بستن'),
+      child: Text(AppLocalizations.of(context).docDlgClose),
     );
 
     final rowChildren = <Widget>[
@@ -5822,7 +5824,7 @@ class _ReceiptPaymentTransactionDialogState
   bool _amountManuallyEdited = false;
   bool _commissionManuallyEdited = false;
   String get _currencyLabel =>
-      widget.document.currencySymbol ?? widget.document.currencyCode ?? 'ریال';
+      widget.document.currencySymbol ?? widget.document.currencyCode ?? AppLocalizations.of(context).taxCurrencyRial;
 
   DateTime _transactionDate = DateTime.now();
   String?
@@ -6036,7 +6038,7 @@ class _ReceiptPaymentTransactionDialogState
               ),
               SizedBox(width: 8),
               Text(
-                isEdit ? 'ویرایش تراکنش' : 'افزودن تراکنش',
+                isEdit ? AppLocalizations.of(context).docDlgEditTransaction : AppLocalizations.of(context).docDlgAddTransaction,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimary,
                   fontWeight: FontWeight.bold,
@@ -6080,7 +6082,7 @@ class _ReceiptPaymentTransactionDialogState
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'نوع تراکنش: ${widget.transactionType == 'receipt' ? 'دریافت' : 'پرداخت'}',
+                          AppLocalizations.of(context).docDlgTransactionTypeP0(widget.transactionType == 'receipt' ? AppLocalizations.of(context).docDlgReceipt : AppLocalizations.of(context).docDlgPayment),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -6103,7 +6105,7 @@ class _ReceiptPaymentTransactionDialogState
                           const Icon(Icons.person),
                           const SizedBox(width: 8),
                           Text(
-                            'شخص: ${widget.personName}',
+                            AppLocalizations.of(context).docDlgPersonP0(widget.personName ?? ''),
                             style: theme.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -6123,7 +6125,7 @@ class _ReceiptPaymentTransactionDialogState
                         });
                       }
                     },
-                    labelText: 'تاریخ تراکنش *',
+                    labelText: AppLocalizations.of(context).docDlgTransactionDate,
                     calendarController: widget.calendarController,
                     firstDate: DateTime(2020),
                     lastDate: DateTime(2030),
@@ -6137,7 +6139,7 @@ class _ReceiptPaymentTransactionDialogState
                     child: TextFormField(
                       controller: _amountController,
                       decoration: InputDecoration(
-                        labelText: 'مبلغ *',
+                        labelText: AppLocalizations.of(context).docDlgAmount,
                         border: OutlineInputBorder(),
                         suffixText: _currencyLabel,
                       ),
@@ -6155,16 +6157,16 @@ class _ReceiptPaymentTransactionDialogState
                       onChanged: (_) => _amountManuallyEdited = true,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'مبلغ الزامی است';
+                          return AppLocalizations.of(context).invTxAmountIsRequired;
                         }
                         final cleanValue = value.replaceAll(',', '');
                         final amount = double.tryParse(cleanValue);
                         if (amount == null || amount <= 0) {
-                          return 'مبلغ باید عدد مثبت باشد';
+                          return AppLocalizations.of(context).docDetailsAmountMustBeAPositiveNumber;
                         }
                         // اعتبارسنجی محدودیت مبلغ
                         if (!_validateAmount(amount)) {
-                          return 'مجموع تراکنش‌ها از مبلغ فاکتور بیشتر است';
+                          return AppLocalizations.of(context).docDetailsTransactionsTotalExceedsTheInvoiceAmount;
                         }
                         return null;
                       },
@@ -6176,31 +6178,31 @@ class _ReceiptPaymentTransactionDialogState
                   DropdownButtonFormField<String>(
                     key: ValueKey(_selectedTransactionMethod),
                     initialValue: _selectedTransactionMethod,
-                    decoration: const InputDecoration(
-                      labelText: 'روش پرداخت *',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).docDlgPaymentMethod,
                       border: OutlineInputBorder(),
                     ),
                     items: [
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: 'bank',
-                        child: Text('بانک'),
+                        child: Text(AppLocalizations.of(context).docDlgBank),
                       ),
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: 'cash_register',
-                        child: Text('صندوق'),
+                        child: Text(AppLocalizations.of(context).docDlgCashRegister),
                       ),
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: 'petty_cash',
-                        child: Text('تنخواهگردان'),
+                        child: Text(AppLocalizations.of(context).docDlgPettyCash),
                       ),
-                      const DropdownMenuItem(value: 'check', child: Text('چک')),
-                      const DropdownMenuItem(
+                      DropdownMenuItem(value: 'check', child: Text(AppLocalizations.of(context).docDlgCheque)),
+                      DropdownMenuItem(
                         value: 'person',
-                        child: Text('شخص'),
+                        child: Text(AppLocalizations.of(context).docDlgPerson),
                       ),
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: 'account',
-                        child: Text('حساب'),
+                        child: Text(AppLocalizations.of(context).docDlgAccount),
                       ),
                     ],
                     onChanged: (value) {
@@ -6229,8 +6231,8 @@ class _ReceiptPaymentTransactionDialogState
                           _selectedBankId = opt?.id;
                         });
                       },
-                      label: 'بانک *',
-                      hintText: 'جست‌وجو و انتخاب بانک',
+                      label: AppLocalizations.of(context).docDlgBank2,
+                      hintText: AppLocalizations.of(context).docDlgSearchAndSelectBank,
                       isRequired: true,
                     ),
                   if (_selectedTransactionMethod == 'cash_register')
@@ -6243,8 +6245,8 @@ class _ReceiptPaymentTransactionDialogState
                           _selectedCashRegisterId = opt?.id;
                         });
                       },
-                      label: 'صندوق *',
-                      hintText: 'جست‌وجو و انتخاب صندوق',
+                      label: AppLocalizations.of(context).docDlgCashRegister2,
+                      hintText: AppLocalizations.of(context).docDlgSearchAndSelectCashRegister,
                       isRequired: true,
                     ),
                   if (_selectedTransactionMethod == 'petty_cash')
@@ -6257,8 +6259,8 @@ class _ReceiptPaymentTransactionDialogState
                           _selectedPettyCashId = opt?.id;
                         });
                       },
-                      label: 'تنخواهگردان *',
-                      hintText: 'جست‌وجو و انتخاب تنخواه‌گردان',
+                      label: AppLocalizations.of(context).docDlgPettyCash2,
+                      hintText: AppLocalizations.of(context).docDlgSearchAndSelectPettyCash,
                       isRequired: true,
                     ),
                   if (_selectedTransactionMethod == 'check')
@@ -6276,8 +6278,8 @@ class _ReceiptPaymentTransactionDialogState
                           _selectedCheckNumber = opt?.number;
                         });
                       },
-                      label: 'چک *',
-                      hintText: 'جست‌وجو و انتخاب چک',
+                      label: AppLocalizations.of(context).docDlgCheque2,
+                      hintText: AppLocalizations.of(context).docDlgSearchAndSelectCheque,
                       calendarController: widget.calendarController,
                       authStore: null, // اختیاری است
                     ),
@@ -6294,7 +6296,7 @@ class _ReceiptPaymentTransactionDialogState
                     child: TextFormField(
                       controller: _commissionController,
                       decoration: InputDecoration(
-                        labelText: 'کارمزد',
+                        labelText: AppLocalizations.of(context).docDlgFee,
                         border: OutlineInputBorder(),
                         suffixText: _currencyLabel,
                       ),
@@ -6317,8 +6319,8 @@ class _ReceiptPaymentTransactionDialogState
                   // توضیحات
                   TextFormField(
                     controller: _descriptionController,
-                    decoration: const InputDecoration(
-                      labelText: 'توضیحات',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).docDlgDescription,
                       border: OutlineInputBorder(),
                     ),
                     maxLines: 3,
@@ -6351,7 +6353,7 @@ class _ReceiptPaymentTransactionDialogState
             children: [
               TextButton(
                 onPressed: _isSaving ? null : () => Navigator.pop(context),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).docDlgCancel),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
@@ -6362,7 +6364,7 @@ class _ReceiptPaymentTransactionDialogState
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(isEdit ? 'ذخیره' : 'افزودن'),
+                    : Text(isEdit ? AppLocalizations.of(context).docDlgSave : AppLocalizations.of(context).docDlgAdd),
               ),
             ],
           ),
@@ -6417,7 +6419,7 @@ class _ReceiptPaymentTransactionDialogState
                 Icon(Icons.calendar_today, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
-                  'تخصیص به اقساط',
+                  AppLocalizations.of(context).docDlgAllocateToInstallments,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -6438,10 +6440,10 @@ class _ReceiptPaymentTransactionDialogState
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   children: [
-                    Expanded(child: Text('قسط $seq')),
+                    Expanded(child: Text(AppLocalizations.of(context).docDlgInstallmentP0('$seq'))),
                     Expanded(
                       child: Text(
-                        'مانده: ${formatWithThousands(remaining, decimalPlaces: _currencyDecimalPlaces)}',
+                        AppLocalizations.of(context).docDlgRemainingP0(formatWithThousands(remaining, decimalPlaces: _currencyDecimalPlaces)),
                       ),
                     ),
                     Expanded(
@@ -6456,7 +6458,7 @@ class _ReceiptPaymentTransactionDialogState
                               )
                             : '',
                         decoration: InputDecoration(
-                          labelText: 'مبلغ تخصیص',
+                          labelText: AppLocalizations.of(context).docDlgAllocationAmount,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -6535,8 +6537,8 @@ class _ReceiptPaymentTransactionDialogState
               _selectedDetail = null;
             });
           },
-          label: 'حساب *',
-          hintText: 'انتخاب حساب',
+          label: AppLocalizations.of(context).docDlgAccount2,
+          hintText: AppLocalizations.of(context).docDlgSelectAccount,
           isRequired: true,
         ),
         if (detailType != null && detailIdKey != null) ...[
@@ -6554,7 +6556,7 @@ class _ReceiptPaymentTransactionDialogState
                     _selectedDetail?[detailIdKey]?.toString() ?? '',
                   ),
             onChanged: (detail) => setState(() => _selectedDetail = detail),
-            label: 'تفصیل',
+            label: AppLocalizations.of(context).docDlgDetail,
             isRequired: true,
           ),
         ],
@@ -6614,35 +6616,35 @@ class _ReceiptPaymentTransactionDialogState
     if (_selectedTransactionMethod == null) {
       SnackBarHelper.showError(
         context,
-        message: 'انتخاب روش پرداخت الزامی است',
+        message: AppLocalizations.of(context).docDlgSelectingAPaymentMethodIsRequired,
       );
       return;
     }
 
     // اعتبارسنجی فیلدهای خاص هر روش
     if (_selectedTransactionMethod == 'bank' && _selectedBankId == null) {
-      SnackBarHelper.showError(context, message: 'انتخاب بانک الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgSelectingABankIsRequired);
       return;
     }
     if (_selectedTransactionMethod == 'cash_register' &&
         _selectedCashRegisterId == null) {
-      SnackBarHelper.showError(context, message: 'انتخاب صندوق الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgSelectingACashRegisterIsRequired);
       return;
     }
     if (_selectedTransactionMethod == 'petty_cash' &&
         _selectedPettyCashId == null) {
       SnackBarHelper.showError(
         context,
-        message: 'انتخاب تنخواه‌گردان الزامی است',
+        message: AppLocalizations.of(context).docDlgSelectingPettyCashIsRequired,
       );
       return;
     }
     if (_selectedTransactionMethod == 'check' && _selectedCheckId == null) {
-      SnackBarHelper.showError(context, message: 'انتخاب چک الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgSelectingAChequeIsRequired);
       return;
     }
     if (_selectedTransactionMethod == 'account' && _selectedAccount == null) {
-      SnackBarHelper.showError(context, message: 'انتخاب حساب الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgSelectingAnAccountIsRequired);
       return;
     }
     if (_selectedTransactionMethod == 'account' && _selectedAccount != null) {
@@ -6651,7 +6653,7 @@ class _ReceiptPaymentTransactionDialogState
       if (detailKey != null && _selectedDetail?[detailKey] == null) {
         SnackBarHelper.showError(
           context,
-          message: 'انتخاب تفصیل حساب الزامی است',
+          message: AppLocalizations.of(context).docDlgSelectingAnAccountDetailIsRequired,
         );
         return;
       }
@@ -6669,7 +6671,7 @@ class _ReceiptPaymentTransactionDialogState
       if (totalAllocated > transactionAmount) {
         SnackBarHelper.showError(
           context,
-          message: 'مجموع تخصیص اقساط از مبلغ تراکنش بیشتر است',
+          message: AppLocalizations.of(context).docDlgInstallmentAllocationsExceedTheTransactionAmount,
         );
         return;
       }
@@ -6809,7 +6811,7 @@ class _ReceiptPaymentTransactionDialogState
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).docDlgErrorP0(ErrorExtractor.forContext(e, context)),
         );
       }
     } finally {

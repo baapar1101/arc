@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/announcements_service.dart';
 import '../../utils/date_formatters.dart';
@@ -95,7 +96,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
       barrierDismissible: false,
       builder: (ctx) {
         return AlertDialog(
-          title: Text(initial == null ? adminTx(ctx, 'اطلاعیه جدید', 'New announcement') : adminTx(ctx, 'ویرایش اطلاعیه', 'Edit announcement'), style: const TextStyle(fontSize: 16)),
+          title: Text(initial == null ? AppLocalizations.of(ctx).aAnnouncementsAdminPageNewAnnouncement : AppLocalizations.of(ctx).aAnnouncementsAdminPageEditAnnouncement, style: const TextStyle(fontSize: 16)),
           content: SizedBox(
             width: 520,
             child: Form(
@@ -106,24 +107,24 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                   children: [
                     TextFormField(
                       controller: titleCtrl,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'عنوان', 'Title'), isDense: true),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? adminTx(ctx, 'عنوان الزامی است', 'Title is required') : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).title, isDense: true),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(ctx).monTitleIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: bodyCtrl,
                       maxLines: 6,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'متن', 'Body'), isDense: true),
-                      validator: (v) => (v == null || v.trim().length < 10) ? adminTx(ctx, 'حداقل ۱۰ کاراکتر', 'At least 10 characters') : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).workflowConfigFieldBody, isDense: true),
+                      validator: (v) => (v == null || v.trim().length < 10) ? AppLocalizations.of(ctx).aAnnouncementsAdminPageAtLeast10Characters : null,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: level,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'سطح', 'Level'), isDense: true),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).aAnnouncementsAdminPageLevel, isDense: true),
                       items: [
-                        DropdownMenuItem(value: 'info', child: Text(adminTx(ctx, 'اطلاع‌رسانی', 'Info'))),
-                        DropdownMenuItem(value: 'warning', child: Text(adminTx(ctx, 'هشدار', 'Warning'))),
-                        DropdownMenuItem(value: 'critical', child: Text(adminTx(ctx, 'حیاتی', 'Critical'))),
+                        DropdownMenuItem(value: 'info', child: Text(AppLocalizations.of(ctx).aAnnouncementsAdminPageInfo)),
+                        DropdownMenuItem(value: 'warning', child: Text(AppLocalizations.of(ctx).serviceLogsLegendWarn)),
+                        DropdownMenuItem(value: 'critical', child: Text(AppLocalizations.of(ctx).aAnnouncementsAdminPageCritical)),
                       ],
                       onChanged: (v) => level = v ?? 'info',
                     ),
@@ -131,14 +132,14 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                     SwitchListTile(
                       value: isPinned,
                       onChanged: (v) => isPinned = v,
-                      title: Text(adminTx(ctx, 'پین شود', 'Pin'), style: const TextStyle(fontSize: 13)),
+                      title: Text(AppLocalizations.of(ctx).aAnnouncementsAdminPagePin, style: const TextStyle(fontSize: 13)),
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                     ),
                     SwitchListTile(
                       value: isActive,
                       onChanged: (v) => isActive = v,
-                      title: Text(adminTx(ctx, 'فعال', 'Active'), style: const TextStyle(fontSize: 13)),
+                      title: Text(AppLocalizations.of(ctx).isActive, style: const TextStyle(fontSize: 13)),
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -149,7 +150,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                           child: OutlinedButton.icon(
                             onPressed: pickStarts,
                             icon: const Icon(Icons.play_arrow),
-                            label: Text('${adminTx(ctx, 'شروع', 'Start')}: ${startsAt != null ? DateFormatters.formatServerDateOnly(startsAt!.toIso8601String()) : '—'}'),
+                            label: Text('${AppLocalizations.of(ctx).workflowConfigFieldStart}: ${startsAt != null ? DateFormatters.formatServerDateOnly(startsAt!.toIso8601String()) : '—'}'),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -157,7 +158,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                           child: OutlinedButton.icon(
                             onPressed: pickEnds,
                             icon: const Icon(Icons.stop),
-                            label: Text('${adminTx(ctx, 'پایان', 'End')}: ${endsAt != null ? DateFormatters.formatServerDateOnly(endsAt!.toIso8601String()) : '—'}'),
+                            label: Text('${AppLocalizations.of(ctx).workflowConfigFieldEnd}: ${endsAt != null ? DateFormatters.formatServerDateOnly(endsAt!.toIso8601String()) : '—'}'),
                           ),
                         ),
                       ],
@@ -168,19 +169,19 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(adminTx(ctx, 'انصراف', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(ctx).cancel)),
             FilledButton(
               onPressed: () {
                 if (formKey.currentState?.validate() != true) return;
                 if (startsAt != null && endsAt != null && endsAt!.isBefore(startsAt!)) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(adminTx(ctx, 'پایان نباید قبل از شروع باشد', 'The end cannot be before the start'))),
+                    SnackBar(content: Text(AppLocalizations.of(ctx).aAnnouncementsAdminPageTheEndCannotBeBeforeThe)),
                   );
                   return;
                 }
                 Navigator.of(ctx).pop(true);
               },
-              child: Text(adminTx(ctx, 'ذخیره', 'Save')),
+              child: Text(AppLocalizations.of(ctx).save),
             ),
           ],
         );
@@ -217,23 +218,23 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
       initialDate: initial,
       firstDate: DateTime(now.year - 10, 1, 1),
       lastDate: DateTime(now.year + 10, 12, 31),
-      helpText: adminTx(ctx, 'انتخاب تاریخ', 'Choose a date'),
+      helpText: AppLocalizations.of(ctx).selectDate,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'اطلاعیه‌ها', 'Announcements'),
-      subtitle: adminTx(context, 'اطلاعیه‌های سراسری سیستم', 'System-wide announcements'),
+      title: AppLocalizations.of(context).aAnnouncementsAdminPageAnnouncements,
+      subtitle: AppLocalizations.of(context).aAnnouncementsAdminPageSystemWideAnnouncements,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(
-          tooltip: adminTx(context, 'اطلاعیه جدید', 'New announcement'),
+          tooltip: AppLocalizations.of(context).aAnnouncementsAdminPageNewAnnouncement,
           onPressed: () => _openForm(),
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -248,11 +249,11 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                       Icon(Icons.error, size: 40, color: Theme.of(context).colorScheme.error),
                       const SizedBox(height: 8),
                       Text(
-                        '${adminTx(context, 'خطا در بارگذاری', 'Could not load')}\n$_error',
+                        '${AppLocalizations.of(context).crmNotesErrorLoading}\n$_error',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
-                      FilledButton(onPressed: _load, child: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+                      FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -260,7 +261,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                   children: [
                     Expanded(
                       child: _items.isEmpty
-                  ? Center(child: Text(adminTx(context, 'موردی یافت نشد', 'Nothing here yet')))
+                  ? Center(child: Text(AppLocalizations.of(context).aAnnouncementsAdminPageNothingHereYet))
                   : ListView.separated(
                     itemCount: _items.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
@@ -292,12 +293,12 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                           spacing: 8,
                           children: [
                             IconButton(
-                              tooltip: adminTx(context, 'ویرایش', 'Edit'),
+                              tooltip: AppLocalizations.of(context).reportTemplateEdit,
                               icon: const Icon(Icons.edit),
                               onPressed: () => _openForm(initial: it),
                             ),
                             IconButton(
-                              tooltip: isActive ? adminTx(context, 'توقف', 'Unpublish') : adminTx(context, 'انتشار', 'Publish'),
+                              tooltip: isActive ? AppLocalizations.of(context).aiChatStop : AppLocalizations.of(context).reportTemplatePublish,
                               icon: Icon(isActive ? Icons.pause : Icons.publish),
                               onPressed: () async {
                                 final annId = (id is int) ? id : int.tryParse('$id');
@@ -307,7 +308,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                               },
                             ),
                             IconButton(
-                              tooltip: adminTx(context, 'حذف', 'Delete'),
+                              tooltip: AppLocalizations.of(context).reportTemplateDelete,
                               icon: const Icon(Icons.delete),
                               onPressed: () async {
                                 final annId = (id is int) ? id : int.tryParse('$id');
@@ -315,11 +316,11 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                                 final ok = await showDialog<bool>(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
-                                    title: Text(adminTx(context, 'حذف اطلاعیه', 'Delete announcement')),
-                                    content: Text(adminTx(context, 'این اطلاعیه حذف شود؟', 'Delete this announcement?')),
+                                    title: Text(AppLocalizations.of(context).aAnnouncementsAdminPageDeleteAnnouncement),
+                                    content: Text(AppLocalizations.of(context).aAnnouncementsAdminPageDeleteThisAnnouncement),
                                     actions: [
-                                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
-                                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(adminTx(context, 'حذف', 'Delete'))),
+                                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+                                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                     ],
                                   ),
                                 );
@@ -338,7 +339,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${adminTx(context, 'صفحه', 'Page')} $_page ${adminTx(context, 'از', 'of')} $_totalPages'),
+              Text('${AppLocalizations.of(context).page} $_page ${AppLocalizations.of(context).ofText} $_totalPages'),
               Row(
                 children: [
                   IconButton(

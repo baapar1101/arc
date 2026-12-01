@@ -138,7 +138,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
         ),
         TextColumn(
           'display_name',
-          'نام',
+          AppLocalizations.of(context).firstName,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return m['display_name']?.toString() ?? 
@@ -163,7 +163,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
         ),
         DateColumn(
           'last_transaction_date',
-          'تاریخ آخرین تراکنش',
+          AppLocalizations.of(context).credRptLastTransactionDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             // استفاده از فیلد فرمت شده یا raw
@@ -301,7 +301,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
                       items: [
                         const DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                           final id = c['id'] as int?;
@@ -311,7 +311,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
                           return DropdownMenuItem<int?>(
                             value: id,
                             child: Text(
-                              isDefault ? '$title (پایه)' : title,
+                              isDefault ? AppLocalizations.of(context).credRptP0Base('${title}') : title,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                             ),
@@ -356,7 +356,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
                     child: TextFormField(
                       controller: _minBalanceController,
                       decoration: InputDecoration(
-                        labelText: 'حداقل بستانکاری',
+                        labelText: AppLocalizations.of(context).credRptMinimumCredit,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),

@@ -439,7 +439,7 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
 
     return AdminCompactScaffold(
       title: t.settingsServiceLogs,
-      subtitle: adminTx(context, 'خروجی زنده‌ی سرویس‌های سیستم', 'Live output of system services'),
+      subtitle: AppLocalizations.of(context).aServiceLogsPageLiveOutputOfSystemServices,
       actions: [
         IconButton(
           icon: Icon(_autoRefresh ? Icons.pause : Icons.play_arrow, size: 20),

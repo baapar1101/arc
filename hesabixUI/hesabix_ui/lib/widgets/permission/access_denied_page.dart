@@ -61,7 +61,7 @@ class AccessDeniedPage extends StatelessWidget {
                 
                 // پیام
                 Text(
-                  message ?? 'شما دسترسی لازم برای مشاهده این بخش را ندارید',
+                  message ?? AppLocalizations.of(context).accDenYouDoNotHavePermissionTo,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -78,7 +78,7 @@ class AccessDeniedPage extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => context.pop(),
                       icon: const Icon(Icons.arrow_back),
-                      label: const Text('بازگشت'),
+                      label: Text(AppLocalizations.of(context).undo),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,

@@ -430,12 +430,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     );
     if (widget.scope == NotificationsSettingsScope.systemChannels) {
       return AdminCompactScaffold(
-        title: adminTx(context, 'کانال‌های اعلان سیستم', 'System notification channels'),
-        subtitle: adminTx(
-          context,
-          'توکن ربات، وب‌هوک و پیامک. ترجیح شخصی در تنظیمات حساب است.',
-          'Bot tokens, webhooks, and SMS. Personal preferences stay in account settings.',
-        ),
+        title: AppLocalizations.of(context).systemAdminNotificationChannelsTitle,
+        subtitle: AppLocalizations.of(context).aNotificationsSettingsPageBotTokensWebhooksAndSmsPersonal,
         body: page,
       );
     }
@@ -771,11 +767,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       child: ExpansionTile(
         leading: Icon(Icons.admin_panel_settings_outlined, color: colorScheme.primary),
         title: Text(
-          adminTx(context, 'تنظیمات پیشرفته تلگرام', 'Advanced Telegram'),
+          AppLocalizations.of(context).aNotificationsSettingsPageAdvancedTelegram,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          adminTx(context, 'توکن ربات، نام کاربری و وب‌هوک', 'Bot token, username, and webhook'),
+          AppLocalizations.of(context).aNotificationsSettingsPageBotTokenUsernameAndWebhook,
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -883,11 +879,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       child: ExpansionTile(
         leading: Icon(Icons.admin_panel_settings_outlined, color: colorScheme.primary),
         title: Text(
-          adminTx(context, 'تنظیمات پیشرفته پیامک', 'Advanced SMS'),
+          AppLocalizations.of(context).aNotificationsSettingsPageAdvancedSms,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          adminTx(context, 'ارائه‌دهنده، کلید و فرستنده', 'Provider, key, and sender'),
+          AppLocalizations.of(context).aNotificationsSettingsPageProviderKeyAndSender,
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -905,7 +901,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   value: _selectedSmsProvider,
                   decoration: InputDecoration(
                     labelText: t.notificationsFieldSmsProvider,
-                    helperText: adminTx(context, 'از فهرست انتخاب کنید یا نام دلخواه بنویسید', 'Pick from the list or type a custom name'),
+                    helperText: AppLocalizations.of(context).aNotificationsSettingsPagePickFromTheListOrType,
                     border: const OutlineInputBorder(),
                   ),
                   items: [
@@ -915,7 +911,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                     )),
                     DropdownMenuItem(
                       value: _customProviderValue,
-                      child: Text(adminTx(context, 'سایر', 'Other')),
+                      child: Text(AppLocalizations.of(context).other),
                     ),
                   ],
                   onChanged: (value) {
@@ -933,8 +929,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   const SizedBox(height: 12),
                   _buildCredentialField(
                     _smsProviderCtrl, 
-                    adminTx(context, 'نام ارائه‌دهنده', 'Provider name'),
-                    helper: adminTx(context, 'نام دلخواه را وارد کنید', 'Enter a custom name'),
+                    AppLocalizations.of(context).oaProviderName,
+                    helper: AppLocalizations.of(context).aNotificationsSettingsPageEnterACustomName,
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -942,17 +938,13 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                 const SizedBox(height: 12),
                 _buildCredentialField(_smsSenderCtrl, t.notificationsFieldSmsSender, helper: t.notificationsFieldSmsSenderHint),
                 const SizedBox(height: 12),
-                _buildCredentialField(_smsUsernameCtrl, adminTx(context, 'نام کاربری پیامک', 'SMS username')),
+                _buildCredentialField(_smsUsernameCtrl, AppLocalizations.of(context).aNotificationsSettingsPageSmsUsername),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _smsPasswordCtrl,
                   decoration: InputDecoration(
-                    labelText: adminTx(context, 'گذرواژه پیامک', 'SMS password'),
-                    helperText: adminTx(
-                      context,
-                      'رمز وب‌سرویس پنل پیامک. خالی کردن و ذخیره، رمز را پاک می‌کند. مقدار ماسک را عوض نکنید تا همان رمز بماند.',
-                      'Password for the SMS panel web service. Clear and save to remove it. Leave the mask unchanged to keep it.',
-                    ),
+                    labelText: AppLocalizations.of(context).aNotificationsSettingsPageSmsPassword,
+                    helperText: AppLocalizations.of(context).aNotificationsSettingsPagePasswordForTheSmsPanelWeb,
                     helperMaxLines: 4,
                     border: const OutlineInputBorder(),
                   ),
@@ -968,8 +960,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   onChanged: (val) => setState(() {
                     _smsIsFlash = val;
                   }),
-                  title: Text(adminTx(context, 'پیامک فلش', 'Flash message')),
-                  subtitle: Text(adminTx(context, 'روی صفحه نشان داده می‌شود و در حافظه نمی‌ماند', 'Shown on screen and not stored on the phone')),
+                  title: Text(AppLocalizations.of(context).aNotificationsSettingsPageFlashMessage),
+                  subtitle: Text(AppLocalizations.of(context).aNotificationsSettingsPageShownOnScreenAndNotStored),
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
@@ -1044,11 +1036,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
 
   Widget _buildCredentialField(TextEditingController controller, String label, {String? helper, bool secret = false}) {
     final clearHint = secret
-        ? adminTx(
-            context,
-            'خالی کردن و ذخیره، رمز را پاک می‌کند. مقدار ماسک را عوض نکنید تا همان رمز بماند.',
-            'Clear and save to remove the secret. Leave the mask unchanged to keep it.',
-          )
+        ? AppLocalizations.of(context).aNotificationsSettingsPageClearAndSaveToRemoveThe
         : null;
     final helperText = [helper, clearHint].whereType<String>().where((part) => part.isNotEmpty).join(' ');
     return TextField(

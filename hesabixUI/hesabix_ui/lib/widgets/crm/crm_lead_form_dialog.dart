@@ -103,12 +103,12 @@ class _CrmConvertLeadDialogState extends State<CrmConvertLeadDialog> {
       final title = _titleController.text.trim();
       final amountStr = _amountController.text.trim();
       if (pid == null || sid == null || title.isEmpty) {
-        SnackBarHelper.show(context, message: 'پایپلاین، مرحله و عنوان فرصت فروش را وارد کنید.', isError: true);
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdEnterThePipelineStageAndDeal, isError: true);
         return;
       }
       final amount = int.tryParse(amountStr.replaceAll(',', '')) ?? 0;
       if (amount < 0) {
-        SnackBarHelper.show(context, message: 'مبلغ نامعتبر است.', isError: true);
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdTheAmountIsInvalid, isError: true);
         return;
       }
       Navigator.of(context).pop(<String, dynamic>{
@@ -360,7 +360,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
     final isEdit = widget.initial != null;
     final t = AppLocalizations.of(context);
     return CrmResponsiveDialog(
-      title: isEdit ? 'ویرایش سرنخ' : 'سرنخ جدید',
+      title: isEdit ? AppLocalizations.of(context).crmLdEditLead : AppLocalizations.of(context).crmLdNewLead,
       subtitle: t.crmLeadFormSubtitle,
       actions: [
         if (isEdit &&
@@ -371,12 +371,12 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
           TextButton.icon(
             onPressed: _saving ? null : () => _convertAndClose(),
             icon: const Icon(Icons.person_add, size: 18),
-            label: const Text('تبدیل به مشتری'),
+            label: Text(AppLocalizations.of(context).crmConvertLeadTitle),
           ),
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('انصراف')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('ذخیره'),
+          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
         ),
       ],
       child: Form(
@@ -408,7 +408,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'تبدیل شده به مشتری${widget.initial!['person_name'] != null ? ': ${widget.initial!['person_name']}' : ''}',
+                              AppLocalizations.of(context).crmLdConvertedToCustomerP0('${widget.initial!['person_name'] != null ? ': ${widget.initial!['person_name']}' : ''}'),
                               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
                                     color: cs.onTertiaryContainer,
                                     fontWeight: FontWeight.w600,
@@ -428,9 +428,9 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                     if (widget.leadSources.isNotEmpty)
                       DropdownButtonFormField<String?>(
                         value: _selectedSourceCode,
-                        decoration: const InputDecoration(labelText: 'منبع سرنخ', isDense: true, border: OutlineInputBorder()),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).crmProcLeadSource, isDense: true, border: OutlineInputBorder()),
                         items: [
-                          const DropdownMenuItem<String?>(value: null, child: Text('انتخاب نشده')),
+                          DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
                           ...widget.leadSources.map((s) => DropdownMenuItem<String?>(
                                 value: s['code'] as String?,
                                 child: Text(s['label']?.toString() ?? s['code']?.toString() ?? ''),
@@ -441,7 +441,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                     if (widget.leadSources.isNotEmpty) const SizedBox(height: 12),
                     DropdownButtonFormField<int?>(
                       value: _selectedProcessId,
-                      decoration: const InputDecoration(labelText: 'فانل سرنخ', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmLdLeadFunnel, border: OutlineInputBorder()),
                       items: widget.processDefs.map((p) => DropdownMenuItem<int?>(value: p['id'] as int?, child: Text(p['name']?.toString() ?? ''))).toList(),
                       onChanged: isEdit
                           ? null
@@ -462,7 +462,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int?>(
                       value: _selectedStageId,
-                      decoration: const InputDecoration(labelText: 'مرحله', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).step, border: OutlineInputBorder()),
                       items: _stages.map((s) => DropdownMenuItem<int?>(value: s['id'] as int?, child: Text(s['name']?.toString() ?? ''))).toList(),
                       onChanged: (v) => setState(() => _selectedStageId = v),
                     ),
@@ -478,14 +478,14 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                     if (isEdit)
                       TextFormField(
                         controller: _codeController,
-                        decoration: const InputDecoration(labelText: 'کد', border: OutlineInputBorder()),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).code, border: OutlineInputBorder()),
                         textCapitalization: TextCapitalization.characters,
                       ),
                     if (isEdit) const SizedBox(height: 12),
                     if (!isEdit) ...[
                       SwitchListTile(
-                        title: const Text('کد خودکار'),
-                        subtitle: Text(_codeAuto ? 'کد به صورت خودکار تولید می‌شود' : 'کد دستی وارد کنید'),
+                        title: Text(AppLocalizations.of(context).crmActAutomaticCode),
+                        subtitle: Text(_codeAuto ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).crmActEnterAManualCode),
                         value: _codeAuto,
                         onChanged: (v) => setState(() => _codeAuto = v),
                         contentPadding: EdgeInsets.zero,
@@ -493,7 +493,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                       if (!_codeAuto) ...[
                         TextFormField(
                           controller: _codeController,
-                          decoration: const InputDecoration(labelText: 'کد دستی', hintText: 'مثال: L-001', border: OutlineInputBorder()),
+                          decoration: InputDecoration(labelText: AppLocalizations.of(context).crmActManualCode, hintText: AppLocalizations.of(context).crmLdExampleL001, border: OutlineInputBorder()),
                           textCapitalization: TextCapitalization.characters,
                         ),
                         const SizedBox(height: 12),
@@ -501,24 +501,24 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                     ],
                     TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(labelText: 'نام *', border: OutlineInputBorder()),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'الزامی' : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqName, border: OutlineInputBorder()),
+                      validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _companyController,
-                      decoration: const InputDecoration(labelText: 'نام شرکت', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).personCompanyName, border: OutlineInputBorder()),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _mobileController,
-                      decoration: const InputDecoration(labelText: 'موبایل', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).mobile, border: OutlineInputBorder()),
                       keyboardType: TextInputType.phone,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _emailController,
-                      decoration: const InputDecoration(labelText: 'ایمیل', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).email, border: OutlineInputBorder()),
                       keyboardType: TextInputType.emailAddress,
                     ),
                   ],
@@ -529,13 +529,13 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                 title: t.crmSectionDescription,
                 child: TextFormField(
                   controller: _descController,
-                  decoration: const InputDecoration(labelText: 'توضیحات', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription, border: OutlineInputBorder()),
                   maxLines: 2,
                 ),
               ),
               const SizedBox(height: 16),
               CrmSectionCard(
-                title: 'برچسب‌ها',
+                title: AppLocalizations.of(context).pubShareTags,
                 child: CrmTagSelector(
                   businessId: widget.businessId,
                   crmService: widget.crmService,
@@ -560,9 +560,9 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                     if (_businessUsers.isNotEmpty)
                       DropdownButtonFormField<int?>(
                         value: _selectedAssignedToUserId,
-                        decoration: const InputDecoration(labelText: 'تخصیص به', isDense: true, border: OutlineInputBorder()),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).crmWebChatAssignTo, isDense: true, border: OutlineInputBorder()),
                         items: [
-                          const DropdownMenuItem<int?>(value: null, child: Text('انتخاب نشده')),
+                          DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
                           ..._businessUsers.map((u) => DropdownMenuItem<int?>(
                                 value: (u['id'] as num?)?.toInt(),
                                 child: Text(u['name']?.toString() ?? ''),
@@ -576,13 +576,13 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
                       title: Text(
                         _nextFollowUpAt == null
-                            ? 'یادآور پیگیری: تعیین نشده'
-                            : 'یادآور پیگیری: ${HesabixDateUtils.formatDateTime(
+                            ? AppLocalizations.of(context).crmLdFollowUpReminderNotSet
+                            : AppLocalizations.of(context).crmLdFollowUpReminderP0('${HesabixDateUtils.formatDateTime(
                                 _nextFollowUpAt,
                                 widget.calendarController?.isJalali ??
                                     ApiClient.getCalendarController()?.isJalali ??
                                     true,
-                              )}',
+                              )}'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       trailing: Row(
@@ -606,12 +606,12 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                                 setState(() => _nextFollowUpAt = DateTime(date.year, date.month, date.day, time.hour, time.minute));
                               }
                             },
-                            child: const Text('انتخاب'),
+                            child: Text(AppLocalizations.of(context).loanFacilityFieldContractDateHint),
                           ),
                           if (_nextFollowUpAt != null)
                             TextButton(
                               onPressed: () => setState(() => _nextFollowUpAt = null),
-                              child: const Text('پاک کردن'),
+                              child: Text(AppLocalizations.of(context).clear),
                             ),
                         ],
                       ),
@@ -622,7 +622,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
               if (isEdit && (widget.initial!['id'] as int?) != null) ...[
                 const SizedBox(height: 16),
                 ExpansionTile(
-                  title: const Text('تاریخچه تغییرات'),
+                  title: Text(AppLocalizations.of(context).crmNotesAudit),
                   initiallyExpanded: false,
                   onExpansionChanged: (exp) {
                     if (exp && _changeHistory.isEmpty && !_historyLoading) _loadLeadHistory();
@@ -634,9 +634,9 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
                         child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
                       )
                     else if (_changeHistory.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(16),
-                        child: Text('تغییری ثبت نشده است.', style: TextStyle(fontSize: 13)),
+                        child: Text(AppLocalizations.of(context).crmLdNoChangeWasSaved, style: TextStyle(fontSize: 13)),
                       )
                     else
                       Padding(
@@ -701,18 +701,18 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
 
   Future<void> _save({bool allowSimilar = false}) async {
     if (_nameController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'نام الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).monNameIsRequired, isError: true);
       return;
     }
     if (_selectedProcessId == null || _selectedStageId == null) {
-      SnackBarHelper.show(context, message: 'فانل و مرحله الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdFunnelAndStageAreRequired, isError: true);
       return;
     }
     setState(() => _saving = true);
     try {
       if (widget.initial != null) {
         final id = widget.initial!['id'] as int?;
-        if (id == null) throw Exception('شناسه نامعتبر');
+        if (id == null) throw Exception(AppLocalizations.of(context).crmLdInvalidId);
         await widget.crmService.updateLead(
           businessId: widget.businessId,
           leadId: id,
@@ -756,18 +756,18 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
     } catch (e) {
       if (!mounted) return;
       if (!allowSimilar && _isDuplicateLead(e)) {
         final proceed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('شباهت با رکورد موجود'),
-            content: const Text('سرنخ یا شخصی با همین موبایل یا ایمیل وجود دارد. ذخیره با آگاهی از این شباهت انجام شود؟'),
+            title: Text(AppLocalizations.of(context).crmLdSimilarToAnExistingRecord),
+            content: Text(AppLocalizations.of(context).crmLdALeadOrPersonWithThe),
             actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('انصراف')),
-              FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('ادامه')),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).cancel)),
+              FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context).authContinue)),
             ],
           ),
         );
@@ -776,7 +776,7 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
         }
         return;
       }
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -807,10 +807,10 @@ class _CrmLeadFormDialogState extends State<CrmLeadFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'سرنخ به مشتری تبدیل شد${createDeal != null ? ' و فرصت فروش ایجاد شد' : ''}');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdLeadWasConvertedToACustomer('${createDeal != null ? AppLocalizations.of(context).crmLeadDealCreatedSuffix : ''}'));
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

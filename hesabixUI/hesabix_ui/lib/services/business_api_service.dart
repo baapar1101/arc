@@ -1,7 +1,17 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart' as dio;
 
 import '../core/api_client.dart';
 import '../models/business_models.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class BusinessApiService {
   static const String _basePath = '/api/v1/businesses';
@@ -18,7 +28,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return BusinessResponse.fromJson(response.data['data']);
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در ایجاد کسب و کار');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorCreatingTheBusiness);
     }
   }
 
@@ -38,7 +48,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     }
-    throw Exception(data?['message'] ?? 'خطا در پیش‌نمایش انتقال از نسخه قدیم');
+    throw Exception(data?['message'] ?? _svcL10n().bizApiErrorPreviewingTheLegacyMigration);
   }
 
   /// ایجاد کسب‌وکار از نسخه قدیم با کلید API
@@ -77,7 +87,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     }
-    throw Exception(data?['message'] ?? 'خطا در انتقال از نسخه قدیم');
+    throw Exception(data?['message'] ?? _svcL10n().bizApiErrorMigratingFromTheLegacyVersion);
   }
 
   // ایجاد کسب و کار جدید از فایل پشتیبان (.hbx)
@@ -101,7 +111,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(data?['message'] ?? 'خطا در ایمپورت کسب و کار از فایل پشتیبان');
+      throw Exception(data?['message'] ?? _svcL10n().bizApiErrorImportingTheBusinessFromA);
     }
   }
 
@@ -112,7 +122,7 @@ class BusinessApiService {
       final List<dynamic> items = response.data['data'];
       return items.cast<Map<String, dynamic>>();
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در دریافت فهرست ارزها');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorLoadingTheCurrencyList);
     }
   }
 
@@ -147,7 +157,7 @@ class BusinessApiService {
       final List<dynamic> items = response.data['data']['items'];
       return items.map((item) => BusinessResponse.fromJson(item)).toList();
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در دریافت لیست کسب و کارها');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorLoadingTheBusinessList);
     }
   }
 
@@ -161,7 +171,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return BusinessResponse.fromJson(response.data['data']);
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در دریافت جزئیات کسب و کار');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorLoadingBusinessDetails);
     }
   }
 
@@ -172,7 +182,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true && data['data'] is Map) {
       return (data['data'] as Map).cast<String, dynamic>();
     }
-    throw Exception(data?['message'] ?? 'خطا در دریافت جزئیات خام کسب و کار');
+    throw Exception(data?['message'] ?? _svcL10n().bizApiErrorLoadingRawBusinessDetails);
   }
 
   // ویرایش کسب و کار
@@ -188,7 +198,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return BusinessResponse.fromJson(response.data['data']);
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در ویرایش کسب و کار');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorUpdatingTheBusiness);
     }
   }
 
@@ -199,7 +209,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return response.data['data'] as Map<String, dynamic>;
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در دریافت اطلاعات حذف');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorLoadingDeletionInformation);
     }
   }
 
@@ -224,7 +234,7 @@ class BusinessApiService {
     if (response.data != null && response.data!['success'] == true) {
       return response.data!['data'] as Map<String, dynamic>;
     } else {
-      throw Exception(response.data?['message'] ?? 'خطا در حذف کسب و کار');
+      throw Exception(response.data?['message'] ?? _svcL10n().bizApiErrorDeletingTheBusiness);
     }
   }
 
@@ -235,7 +245,7 @@ class BusinessApiService {
     if (response.data != null && response.data!['success'] == true) {
       return response.data!['data'] as Map<String, dynamic>;
     } else {
-      throw Exception(response.data?['message'] ?? 'خطا در بازیابی کسب و کار');
+      throw Exception(response.data?['message'] ?? _svcL10n().bizApiErrorRestoringTheBusiness);
     }
   }
 
@@ -246,7 +256,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return response.data['data'];
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در دریافت آمار کسب و کارها');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorLoadingBusinessStatistics);
     }
   }
 
@@ -267,7 +277,7 @@ class BusinessApiService {
     if (response.data != null && response.data!['success'] == true) {
       return (response.data!['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(response.data?['message'] ?? 'خطا در آپلود لوگو');
+      throw Exception(response.data?['message'] ?? _svcL10n().bizApiErrorUploadingTheLogo);
     }
   }
 
@@ -288,7 +298,7 @@ class BusinessApiService {
     if (response.data != null && response.data!['success'] == true) {
       return (response.data!['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(response.data?['message'] ?? 'خطا در آپلود مهر/امضا');
+      throw Exception(response.data?['message'] ?? _svcL10n().bizApiErrorUploadingTheStampOrSignature);
     }
   }
 
@@ -301,7 +311,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(data?['message'] ?? 'خطا در دریافت تنظیمات چاپ');
+      throw Exception(data?['message'] ?? _svcL10n().bizApiErrorLoadingPrintSettings);
     }
   }
 
@@ -318,7 +328,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(data?['message'] ?? 'خطا در ذخیره تنظیمات چاپ');
+      throw Exception(data?['message'] ?? _svcL10n().bizApiErrorSavingPrintSettings);
     }
   }
 
@@ -331,7 +341,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(data?['message'] ?? 'خطا در دریافت تنظیمات لینک فاکتور');
+      throw Exception(data?['message'] ?? _svcL10n().bizApiErrorLoadingInvoiceLinkSettings);
     }
   }
 
@@ -347,7 +357,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(data?['message'] ?? 'خطا در ذخیره تنظیمات لینک فاکتور');
+      throw Exception(data?['message'] ?? _svcL10n().bizApiErrorSavingInvoiceLinkSettings);
     }
   }
 
@@ -402,7 +412,7 @@ class BusinessApiService {
     if (data != null && data['success'] == true) {
       return (data['data'] as Map).cast<String, dynamic>();
     } else {
-      throw Exception(data?['message'] ?? 'خطا در دریافت لیست کسب و کارها');
+      throw Exception(data?['message'] ?? _svcL10n().bizApiErrorLoadingTheBusinessList);
     }
   }
 
@@ -415,7 +425,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return response.data['data'];
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در دریافت اطلاعات کیف‌پول');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorLoadingWalletInformation);
     }
   }
 
@@ -446,7 +456,7 @@ class BusinessApiService {
     if (response.data['success'] == true) {
       return response.data['data'];
     } else {
-      throw Exception(response.data['message'] ?? 'خطا در افزودن موجودی هدیه');
+      throw Exception(response.data['message'] ?? _svcL10n().bizApiErrorAddingGiftBalance);
     }
   }
 }

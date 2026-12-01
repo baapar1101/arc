@@ -182,7 +182,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       }
     } catch (e) {
       if (mounted) {
-        _showOverlayMessage('خطا در آپلود فایل', SemanticColorResolver.negative(context), const Duration(seconds: 3));
+        _showOverlayMessage(AppLocalizations.of(context).errorExtractorFileUpload, SemanticColorResolver.negative(context), const Duration(seconds: 3));
       }
     } finally {
       if (mounted) setState(() => _isUploadingAttachment = false);
@@ -195,14 +195,14 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       final updated = await SupportService(ApiClient()).closeTicket(_ticket.id);
       if (!mounted) return;
       setState(() => _ticket = updated);
-      _showOverlayMessage('تیکت بسته شد', SemanticColorResolver.positive(context), const Duration(seconds: 2), isSuccess: true);
+      _showOverlayMessage(AppLocalizations.of(context).tktDetTicketClosed, SemanticColorResolver.positive(context), const Duration(seconds: 2), isSuccess: true);
       widget.onTicketUpdated?.call();
       if (!widget.isOperator && updated.csatSubmittedAt == null) {
         widget.onRequestCsat?.call();
       }
     } catch (e) {
       if (mounted) {
-        _showOverlayMessage('خطا در بستن تیکت', SemanticColorResolver.negative(context), const Duration(seconds: 3));
+        _showOverlayMessage(AppLocalizations.of(context).tktDetErrorClosingTicket, SemanticColorResolver.negative(context), const Duration(seconds: 3));
       }
     } finally {
       if (mounted) setState(() => _isActionBusy = false);
@@ -215,11 +215,11 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       final updated = await SupportService(ApiClient()).reopenTicket(_ticket.id);
       if (!mounted) return;
       setState(() => _ticket = updated);
-      _showOverlayMessage('تیکت بازگشایی شد', SemanticColorResolver.positive(context), const Duration(seconds: 2), isSuccess: true);
+      _showOverlayMessage(AppLocalizations.of(context).tktDetTicketReopened, SemanticColorResolver.positive(context), const Duration(seconds: 2), isSuccess: true);
       widget.onTicketUpdated?.call();
     } catch (e) {
       if (mounted) {
-        _showOverlayMessage('خطا در بازگشایی تیکت', SemanticColorResolver.negative(context), const Duration(seconds: 3));
+        _showOverlayMessage(AppLocalizations.of(context).tktDetErrorReopeningTicket, SemanticColorResolver.negative(context), const Duration(seconds: 3));
       }
     } finally {
       if (mounted) setState(() => _isActionBusy = false);
@@ -239,7 +239,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       widget.onTicketUpdated?.call();
     } catch (e) {
       if (mounted) {
-        _showOverlayMessage('خطا در تغییر وضعیت', SemanticColorResolver.negative(context), const Duration(seconds: 3));
+        _showOverlayMessage(AppLocalizations.of(context).workflowErrorUpdatingStatus, SemanticColorResolver.negative(context), const Duration(seconds: 3));
       }
     } finally {
       if (mounted) setState(() => _isActionBusy = false);
@@ -259,7 +259,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       widget.onTicketUpdated?.call();
     } catch (e) {
       if (mounted) {
-        _showOverlayMessage('خطا در تغییر اولویت', SemanticColorResolver.negative(context), const Duration(seconds: 3));
+        _showOverlayMessage(AppLocalizations.of(context).tktDetErrorChangingPriority, SemanticColorResolver.negative(context), const Duration(seconds: 3));
       }
     } finally {
       if (mounted) setState(() => _isActionBusy = false);
@@ -279,7 +279,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       widget.onTicketUpdated?.call();
     } catch (e) {
       if (mounted) {
-        _showOverlayMessage('خطا در تخصیص تیکت', SemanticColorResolver.negative(context), const Duration(seconds: 3));
+        _showOverlayMessage(AppLocalizations.of(context).tktDetErrorAssigningTicket, SemanticColorResolver.negative(context), const Duration(seconds: 3));
       }
     } finally {
       if (mounted) setState(() => _isActionBusy = false);
@@ -310,7 +310,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
     if (selectedTemplate != null) {
       // Replace variables in template
       final variables = {
-        'user_name': _ticket.user?.displayName ?? 'کاربر',
+        'user_name': _ticket.user?.displayName ?? AppLocalizations.of(context).user,
         'ticket_id': _ticket.id.toString(),
         'ticket_title': _ticket.title,
       };
@@ -543,7 +543,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                   }
                 },
                 icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                tooltip: 'بازگشت به صندوق',
+                tooltip: AppLocalizations.of(context).tktDetBackToInbox,
                 visualDensity: VisualDensity.compact,
               ),
             Expanded(
@@ -587,7 +587,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
         childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
         initiallyExpanded: false,
         leading: Icon(Icons.info_outline, size: 18, color: theme.colorScheme.primary),
-        title: Text('اطلاعات تیکت', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
+        title: Text(AppLocalizations.of(context).ticketInfo, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600)),
         children: [
           TicketMetaSidebar(
             ticket: _ticket,
@@ -622,7 +622,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       onShowAiAssistant: widget.isOperator ? _showAiAssistantSheet : null,
       onApplyTemplate: (template) {
         final variables = {
-          'user_name': _ticket.user?.displayName ?? 'کاربر',
+          'user_name': _ticket.user?.displayName ?? AppLocalizations.of(context).user,
           'ticket_id': _ticket.id.toString(),
           'ticket_title': _ticket.title,
         };
@@ -782,6 +782,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       ticket: _ticket,
       messages: _messages,
       includeInternalNotes: widget.isOperator,
+      l10n: AppLocalizations.of(context),
       formatDateTime: _formatClipboardDateTime,
     );
     await copySupportTextToClipboard(context, text);
@@ -811,7 +812,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
               IconButton(
                 onPressed: () => context.pop(),
                 icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: 'بازگشت',
+                tooltip: AppLocalizations.of(context).undo,
               ),
             Expanded(
               child: Column(
@@ -841,9 +842,9 @@ class _TicketDetailViewState extends State<TicketDetailView> {
               },
               itemBuilder: (context) => [
                 if (!_ticket.isClosedFinal)
-                  const PopupMenuItem(value: 'close', child: Text('بستن تیکت')),
+                  PopupMenuItem(value: 'close', child: Text(AppLocalizations.of(context).tktDetCloseTicket)),
                 if (_ticket.isClosedFinal)
-                  const PopupMenuItem(value: 'reopen', child: Text('بازگشایی تیکت')),
+                  PopupMenuItem(value: 'reopen', child: Text(AppLocalizations.of(context).tktDetReopenTicket)),
               ],
             ),
           ],
@@ -911,7 +912,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
             ),
             if (_userTicketHistory.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text('تیکت‌های قبلی کاربر', style: theme.textTheme.labelLarge),
+              Text(AppLocalizations.of(context).tktDetPreviousTicketsFromThisUser, style: theme.textTheme.labelLarge),
               const SizedBox(height: 6),
               ..._userTicketHistory.where((t) => t['id'] != _ticket.id).map(
                 (t) => ListTile(
@@ -1016,13 +1017,13 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                     TextButton.icon(
                       onPressed: _isActionBusy ? null : _closeTicket,
                       icon: const Icon(Icons.check_circle_outline, size: 18),
-                      label: const Text('بستن تیکت'),
+                      label: Text(AppLocalizations.of(context).tktDetCloseTicket),
                     ),
                   if (!widget.isOperator && _ticket.isClosedFinal)
                     TextButton.icon(
                       onPressed: _isActionBusy ? null : _reopenTicket,
                       icon: const Icon(Icons.refresh, size: 18),
-                      label: const Text('بازگشایی'),
+                      label: Text(AppLocalizations.of(context).tktDetReopen),
                     ),
                   if (widget.isOperator) _buildCopyTicketButton(l10n),
                   if (widget.displayMode != TicketDetailDisplayMode.embedded)
@@ -1059,13 +1060,13 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'تیکت بسته شد. لطفاً رضایت خود را ثبت کنید.',
+                          AppLocalizations.of(context).tktDetTicketClosedPleaseSubmitYourSatisfaction,
                           style: theme.textTheme.bodyMedium,
                         ),
                       ),
                       FilledButton.tonal(
                         onPressed: widget.onRequestCsat,
-                        child: const Text('ثبت رضایت'),
+                        child: Text(AppLocalizations.of(context).tktDetSubmitRating),
                       ),
                     ],
                   ),
@@ -1109,12 +1110,12 @@ class _TicketDetailViewState extends State<TicketDetailView> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'این تیکت بسته شده است. برای ادامه گفتگو آن را بازگشایی کنید.',
+                        AppLocalizations.of(context).tktDetThisTicketIsClosedReopenIt,
                         style: TextStyle(color: SemanticColorResolver.warning(context), fontSize: useCompactChrome ? 12 : 13),
                       ),
                     ),
                     if (!widget.isOperator)
-                      TextButton(onPressed: _reopenTicket, child: const Text('بازگشایی')),
+                      TextButton(onPressed: _reopenTicket, child: Text(AppLocalizations.of(context).tktDetReopen)),
                   ],
                 ),
               ),
@@ -1243,7 +1244,7 @@ class _TemplatesDialog extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'قالب‌های پاسخ',
+                  AppLocalizations.of(context).tktDetReplyTemplates,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1260,7 +1261,7 @@ class _TemplatesDialog extends StatelessWidget {
               child: templates.isEmpty
                   ? Center(
                       child: Text(
-                        'هیچ قالبی یافت نشد',
+                        AppLocalizations.of(context).tktDetNoTemplatesFound,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: Colors.grey,
                         ),

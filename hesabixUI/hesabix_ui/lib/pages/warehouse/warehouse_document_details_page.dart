@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/warehouse_service.dart';
 import '../../core/api_client.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
@@ -122,21 +123,21 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
 
   String _getDocTypeName(String? type) {
     switch (type) {
-      case 'receipt': return 'حواله ورود';
-      case 'issue': return 'حواله خروج';
-      case 'transfer': return 'انتقال بین انبارها';
-      case 'adjustment': return 'تعدیل موجودی';
-      case 'production_in': return 'ورود تولید';
-      case 'production_out': return 'خروج تولید';
+      case 'receipt': return AppLocalizations.of(context).docTypeReceipt;
+      case 'issue': return AppLocalizations.of(context).docTypeIssue;
+      case 'transfer': return AppLocalizations.of(context).whDocWarehouseTransfer;
+      case 'adjustment': return AppLocalizations.of(context).whDocInventoryAdjustment;
+      case 'production_in': return AppLocalizations.of(context).docTypeProductionIn;
+      case 'production_out': return AppLocalizations.of(context).docTypeProductionOut;
       default: return type ?? '-';
     }
   }
 
   String _getStatusName(String? status) {
     switch (status) {
-      case 'draft': return 'پیش‌نویس';
-      case 'posted': return 'پست شده';
-      case 'cancelled': return 'لغو شده';
+      case 'draft': return AppLocalizations.of(context).reportTemplateStatusDraft;
+      case 'posted': return AppLocalizations.of(context).statusPosted;
+      case 'cancelled': return AppLocalizations.of(context).statusCanceled;
       default: return status ?? '-';
     }
   }
@@ -181,19 +182,19 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
   String _getDeliveryMethodName(String? method) {
     switch (method) {
       case 'warehouse_door':
-        return 'تحویل درب انبار';
+        return AppLocalizations.of(context).whDocWarehousePickup;
       case 'post_regular':
-        return 'پست عادی';
+        return AppLocalizations.of(context).whDocRegularPost;
       case 'post_express':
-        return 'پست پیشتاز';
+        return AppLocalizations.of(context).whDocExpressPost;
       case 'freight':
-        return 'باربری';
+        return AppLocalizations.of(context).whDocFreight;
       case 'bus':
-        return 'اتوبوس';
+        return AppLocalizations.of(context).whDocBus;
       case 'tipax':
-        return 'تیپاکس';
+        return AppLocalizations.of(context).whDocTipax;
       case 'courier':
-        return 'پیک';
+        return AppLocalizations.of(context).whDocCourier;
       default:
         return method ?? '-';
     }
@@ -231,13 +232,13 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('انبار به‌روزرسانی شد')),
+        SnackBar(content: Text(AppLocalizations.of(context).whDocPageWarehouseUpdated)),
       );
       _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
       );
     }
   }
@@ -277,13 +278,13 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('محل انبار به‌روزرسانی شد')),
+        SnackBar(content: Text(AppLocalizations.of(context).whDocPageWarehouseLocationUpdated)),
       );
       _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
       );
     }
   }
@@ -293,14 +294,14 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       await _svc.postDoc(businessId: widget.businessId, docId: widget.documentId);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حواله پست شد')),
+        SnackBar(content: Text(AppLocalizations.of(context).whDocPageTransferPosted)),
       );
       _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('خطا در پست: ${ErrorExtractor.forContext(e, context)}'),
+          content: Text(AppLocalizations.of(context).whDocPageCouldNotPostP0('${ErrorExtractor.forContext(e, context)}')),
         ),
       );
     }
@@ -310,16 +311,16 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف حواله'),
-        content: const Text('آیا از حذف این حواله مطمئن هستید؟'),
+        title: Text(AppLocalizations.of(context).deleteWarehouseDocument),
+        content: Text(AppLocalizations.of(context).whDocPageDeleteThisTransfer),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -330,14 +331,14 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       if (!mounted) return;
       if (deleted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حواله حذف شد')),
+          SnackBar(content: Text(AppLocalizations.of(context).whDocPageTransferDeleted)),
         );
         Navigator.of(context).pop();
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
       );
     }
   }
@@ -346,16 +347,16 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('لغو حواله'),
-        content: const Text('آیا از لغو این حواله مطمئن هستید؟ حواله معکوس ایجاد خواهد شد.'),
+        title: Text(AppLocalizations.of(context).cancelWarehouseDocument),
+        content: Text(AppLocalizations.of(context).whDocPageCancelThisTransferAReversingTransfer),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('لغو'),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
         ],
       ),
@@ -366,8 +367,8 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
       if (!mounted) return;
       final cancelDocCode = result['code'] as String?;
       final message = cancelDocCode != null
-          ? 'حواله لغو شد. حواله پیش‌نویس با کد $cancelDocCode ایجاد شد.'
-          : 'حواله لغو شد و حواله معکوس ایجاد شد.';
+          ? AppLocalizations.of(context).whDocPageTransferCancelledDraftTransferP0Was('${cancelDocCode}')
+          : AppLocalizations.of(context).whDocPageTransferCancelledAndAReversingTransfer;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
@@ -375,7 +376,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
       );
     }
   }
@@ -385,7 +386,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     if (_loading) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('جزئیات حواله'),
+          title: Text(AppLocalizations.of(context).whDocPageTransferDetails),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: CircularProgressIndicator()),
@@ -394,19 +395,19 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
     if (_error != null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('جزئیات حواله'),
+          title: Text(AppLocalizations.of(context).whDocPageTransferDetails),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
-        body: Center(child: Text('خطا: $_error')),
+        body: Center(child: Text(AppLocalizations.of(context).docDlgErrorP0('${_error}'))),
       );
     }
     if (_doc == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('جزئیات حواله'),
+          title: Text(AppLocalizations.of(context).whDocPageTransferDetails),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
-        body: const Center(child: Text('حواله یافت نشد')),
+        body: Center(child: Text(AppLocalizations.of(context).whDocPageTransferNotFound)),
       );
     }
 
@@ -419,7 +420,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('جزئیات حواله'),
+        title: Text(AppLocalizations.of(context).whDocPageTransferDetails),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
@@ -443,31 +444,31 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'خطا در دانلود PDF: ${ErrorExtractor.forContext(e, context)}',
+                      AppLocalizations.of(context).whDocPageCouldNotDownloadPdfP0('${ErrorExtractor.forContext(e, context)}'),
                     ),
                   ),
                 );
               }
             },
-            tooltip: 'چاپ PDF',
+            tooltip: AppLocalizations.of(context).printPdf,
           ),
           if (isDraft) ...[
             IconButton(
               icon: const Icon(Icons.delete_outline),
               onPressed: _deleteDoc,
-              tooltip: 'حذف',
+              tooltip: AppLocalizations.of(context).reportTemplateDelete,
             ),
             IconButton(
               icon: const Icon(Icons.publish),
               onPressed: _postDoc,
-              tooltip: 'پست',
+              tooltip: AppLocalizations.of(context).whDocPagePost,
             ),
           ],
           if (isPosted)
             IconButton(
               icon: const Icon(Icons.cancel_outlined),
               onPressed: _cancelDoc,
-              tooltip: 'لغو',
+              tooltip: AppLocalizations.of(context).aiVoiceAdminCancel,
             ),
         ],
       ),
@@ -489,7 +490,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                         children: [
                           Expanded(
                             child: Text(
-                              'کد: ${doc['code'] ?? '-'}',
+                              AppLocalizations.of(context).rpCodeP0('${doc['code'] ?? '-'}'),
                               style: theme.textTheme.titleLarge,
                             ),
                           ),
@@ -501,49 +502,49 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                         ],
                       ),
                       const SizedBox(height: 12),
-                      _buildInfoRow(theme, 'نوع حواله', _getDocTypeName(doc['doc_type'] as String?)),
+                      _buildInfoRow(theme, AppLocalizations.of(context).warehouseDocumentType, _getDocTypeName(doc['doc_type'] as String?)),
                       if (doc['document_date'] != null && _calendarController != null)
                         _buildInfoRow(
                           theme,
-                          'تاریخ حواله',
+                          AppLocalizations.of(context).warehouseDocumentDate,
                           HesabixDateUtils.formatForDisplay(
                             DateTime.tryParse(doc['document_date'] as String),
                             _calendarController!.isJalali,
                           ),
                         )
                       else
-                        _buildInfoRow(theme, 'تاریخ حواله', doc['document_date']?.toString() ?? '-'),
+                        _buildInfoRow(theme, AppLocalizations.of(context).warehouseDocumentDate, doc['document_date']?.toString() ?? '-'),
                       if (doc['fiscal_year_title'] != null)
-                        _buildInfoRow(theme, 'سال مالی', doc['fiscal_year_title'].toString()),
+                        _buildInfoRow(theme, AppLocalizations.of(context).installmentsFiltersFiscalYear, doc['fiscal_year_title'].toString()),
                       if (doc['total_quantity'] != null)
-                        _buildInfoRow(theme, 'جمع تعداد (طبق نوع حواله)', _formatQuantity(doc['total_quantity'] as num?)),
+                        _buildInfoRow(theme, AppLocalizations.of(context).whDocPageTotalQuantityByTransferType, _formatQuantity(doc['total_quantity'] as num?)),
                       if (doc['doc_type'] == 'transfer') ...[
                         if (doc['warehouse_name_from'] != null || doc['warehouse_id_from'] != null)
                           _buildInfoRow(
                             theme,
-                            'انبار مبدأ',
+                            AppLocalizations.of(context).distributionSourceWarehouse,
                             doc['warehouse_name_from']?.toString() ??
-                                (doc['warehouse_id_from'] != null ? 'شناسه ${doc['warehouse_id_from']}' : '-'),
+                                (doc['warehouse_id_from'] != null ? AppLocalizations.of(context).whDocPageIdP0('${doc['warehouse_id_from']}') : '-'),
                           ),
                         if (doc['warehouse_name_to'] != null || doc['warehouse_id_to'] != null)
                           _buildInfoRow(
                             theme,
-                            'انبار مقصد',
+                            AppLocalizations.of(context).distributionDestWarehouse,
                             doc['warehouse_name_to']?.toString() ??
-                                (doc['warehouse_id_to'] != null ? 'شناسه ${doc['warehouse_id_to']}' : '-'),
+                                (doc['warehouse_id_to'] != null ? AppLocalizations.of(context).whDocPageIdP0('${doc['warehouse_id_to']}') : '-'),
                           ),
                       ],
                       if (doc['created_by_name'] != null || doc['created_by_user_id'] != null)
                         _buildInfoRow(
                           theme,
-                          'ایجادکننده',
+                          AppLocalizations.of(context).docDlgCreatedBy,
                           doc['created_by_name']?.toString() ??
-                              (doc['created_by_user_id'] != null ? 'کاربر ${doc['created_by_user_id']}' : '-'),
+                              (doc['created_by_user_id'] != null ? AppLocalizations.of(context).whDocPageUserP0('${doc['created_by_user_id']}') : '-'),
                         ),
                       if (doc['created_at'] != null)
-                        _buildInfoRow(theme, 'زمان ایجاد', _formatDocDateTime(doc['created_at'] as String?)),
+                        _buildInfoRow(theme, AppLocalizations.of(context).reportsBasalamColumnCreatedAt, _formatDocDateTime(doc['created_at'] as String?)),
                       if (doc['updated_at'] != null)
-                        _buildInfoRow(theme, 'آخرین به‌روزرسانی', _formatDocDateTime(doc['updated_at'] as String?)),
+                        _buildInfoRow(theme, AppLocalizations.of(context).distributionLastUpdated, _formatDocDateTime(doc['updated_at'] as String?)),
                       if (doc['accounting_document_id'] != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
@@ -566,7 +567,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                               );
                             },
                             child: Text(
-                              'سند حسابداری مرتبط: ${doc['accounting_document_id']}',
+                              AppLocalizations.of(context).whDocPageRelatedAccountingDocumentP0('${doc['accounting_document_id']}'),
                               style: TextStyle(
                                 color: theme.colorScheme.primary,
                                 decoration: TextDecoration.underline,
@@ -593,7 +594,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                                 Icon(Icons.link, size: 16, color: theme.colorScheme.primary),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'حواله مرتبط: ${_relatedDoc!['code'] ?? _relatedDoc!['id']} (${_getStatusName(_relatedDoc!['status'])})',
+                                  AppLocalizations.of(context).whDocPageRelatedTransferP0P1('${_relatedDoc!['code'] ?? _relatedDoc!['id']}', '${_getStatusName(_relatedDoc!['status'])}'),
                                   style: TextStyle(
                                     color: theme.colorScheme.primary,
                                     decoration: TextDecoration.underline,
@@ -619,22 +620,22 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                           children: [
                             Icon(Icons.local_shipping, size: 20, color: theme.colorScheme.primary),
                             const SizedBox(width: 8),
-                            Text('اطلاعات ارسال', style: theme.textTheme.titleMedium),
+                            Text(AppLocalizations.of(context).whDocPageShipping, style: theme.textTheme.titleMedium),
                           ],
                         ),
                         const SizedBox(height: 12),
                         if (doc['description'] != null && (doc['description'] as String).isNotEmpty)
-                          _buildInfoRow(theme, 'شرح/توضیحات', doc['description'] as String),
+                          _buildInfoRow(theme, AppLocalizations.of(context).whDocNotes, doc['description'] as String),
                         if (doc['delivery_method'] != null)
-                          _buildInfoRow(theme, 'روش ارسال', _getDeliveryMethodName(doc['delivery_method'] as String?)),
+                          _buildInfoRow(theme, AppLocalizations.of(context).whDocShippingMethod, _getDeliveryMethodName(doc['delivery_method'] as String?)),
                         if (doc['carrier_name'] != null && (doc['carrier_name'] as String).isNotEmpty)
-                          _buildInfoRow(theme, 'نام باربری/حمل و نقل', doc['carrier_name'] as String),
+                          _buildInfoRow(theme, AppLocalizations.of(context).whDocPageCarrierFreightName, doc['carrier_name'] as String),
                         if (doc['recipient_name'] != null && (doc['recipient_name'] as String).isNotEmpty)
-                          _buildInfoRow(theme, 'تحویل گیرنده', doc['recipient_name'] as String),
+                          _buildInfoRow(theme, AppLocalizations.of(context).whDocRecipient, doc['recipient_name'] as String),
                         if (doc['recipient_phone'] != null && (doc['recipient_phone'] as String).isNotEmpty)
-                          _buildInfoRow(theme, 'تلفن تحویل گیرنده', doc['recipient_phone'] as String),
+                          _buildInfoRow(theme, AppLocalizations.of(context).whDocPageRecipientPhone, doc['recipient_phone'] as String),
                         if (doc['tracking_number'] != null && (doc['tracking_number'] as String).isNotEmpty)
-                          _buildInfoRow(theme, 'شماره پیگیری/بارنامه/قبض', doc['tracking_number'] as String),
+                          _buildInfoRow(theme, AppLocalizations.of(context).whDocPageTrackingBillOfLading, doc['tracking_number'] as String),
                       ],
                     ),
                   ),
@@ -647,21 +648,21 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text('خطوط حواله', style: theme.textTheme.titleMedium),
+                      child: Text(AppLocalizations.of(context).whDocTransferLines, style: theme.textTheme.titleMedium),
                     ),
                     if (lines.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(16),
-                        child: Center(child: Text('خطی وجود ندارد')),
+                        child: Center(child: Text(AppLocalizations.of(context).whDocPageNoLines)),
                       )
                     else
                       DataTable(
-                        columns: const [
-                          DataColumn(label: Text('محصول')),
-                          DataColumn(label: Text('انبار')),
-                          DataColumn(label: Text('محل انبار')),
-                          DataColumn(label: Text('نوع حرکت')),
-                          DataColumn(label: Text('تعداد')),
+                        columns: [
+                          DataColumn(label: Text(AppLocalizations.of(context).workflowConfigProduct)),
+                          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
+                          DataColumn(label: Text(AppLocalizations.of(context).whDocWarehouseLocation)),
+                          DataColumn(label: Text(AppLocalizations.of(context).whDocMovementType)),
+                          DataColumn(label: Text(AppLocalizations.of(context).quantity)),
                         ],
                         rows: lines.map<DataRow>((line) {
                           final lineMap = Map<String, dynamic>.from(line as Map);
@@ -685,7 +686,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                                 businessId: widget.businessId,
                                 warehouseId: resolvedWh,
                                 selectedLocationId: locationId,
-                                label: 'محل',
+                                label: AppLocalizations.of(context).whDocPageLocation,
                                 onChanged: (v) =>
                                     _updateLineLocation(lineId, v),
                               ),
@@ -715,7 +716,7 @@ class _WarehouseDocumentDetailsPageState extends State<WarehouseDocumentDetailsP
                                     : Text(warehouseId?.toString() ?? '-'),
                               ),
                               DataCell(locationCell),
-                              DataCell(Text(movement == 'in' ? 'ورود' : 'خروج')),
+                              DataCell(Text(movement == 'in' ? AppLocalizations.of(context).login : AppLocalizations.of(context).logout)),
                               DataCell(Text(quantity?.toString() ?? '-')),
                             ],
                           );

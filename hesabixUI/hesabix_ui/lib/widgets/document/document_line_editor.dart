@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/models/account_model.dart';
 import 'package:hesabix_ui/models/document_model.dart';
@@ -38,7 +39,7 @@ class DocumentLineEdit {
   /// تبدیل به DocumentLineCreateRequest
   DocumentLineCreateRequest toRequest() {
     if (account == null) {
-      throw Exception('حساب نباید خالی باشد');
+      throw Exception(AppLocalizations.of(context).docLineAccountCannotBeEmpty);
     }
     return DocumentLineCreateRequest(
       accountId: account!.id!,
@@ -173,7 +174,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
 
   void _removeLine(int index) {
     if (_lines.length <= 2) {
-      SnackBarHelper.show(context, message: 'سند باید حداقل 2 سطر داشته باشد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).documentNeedMinLines);
       return;
     }
 
@@ -224,13 +225,13 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'سطرهای سند',
+                  AppLocalizations.of(context).docDlgDocumentLines,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 FilledButton.icon(
                   onPressed: _addNewLine,
                   icon: const Icon(Icons.add),
-                  label: const Text('افزودن سطر'),
+                  label: Text(AppLocalizations.of(context).geiFmAddRow),
                 ),
               ],
             ),
@@ -269,19 +270,19 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                   width: 40,
                   child: Text('#', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
                 ),
-                Expanded(flex: 3, child: Text('حساب', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold))),
+                Expanded(flex: 3, child: Text(AppLocalizations.of(context).ledgerAccount, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold))),
                 const SizedBox(width: 8),
-                Expanded(flex: 2, child: Text('تفضیل', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold))),
+                Expanded(flex: 2, child: Text(AppLocalizations.of(context).detSelDetail, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold))),
                 const SizedBox(width: 8),
-                SizedBox(width: 100, child: Text('تعداد', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
+                SizedBox(width: 100, child: Text(AppLocalizations.of(context).quantity, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
                 const SizedBox(width: 8),
-                SizedBox(width: 120, child: Text('بدهکار', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
+                SizedBox(width: 120, child: Text(AppLocalizations.of(context).debit, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
                 const SizedBox(width: 8),
-                SizedBox(width: 120, child: Text('بستانکار', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
+                SizedBox(width: 120, child: Text(AppLocalizations.of(context).credit, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
                 const SizedBox(width: 8),
-                Expanded(flex: 2, child: Text('توضیحات', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold))),
+                Expanded(flex: 2, child: Text(AppLocalizations.of(context).reportTemplateFieldDescription, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold))),
                 const SizedBox(width: 8),
-                SizedBox(width: 48, child: Text('عملیات', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
+                SizedBox(width: 48, child: Text(AppLocalizations.of(context).reportTemplateRowActions, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
               ],
             ),
           ),
@@ -321,10 +322,10 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
           children: [
             Row(
               children: [
-                Text('سطر ${index + 1}', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                Text(AppLocalizations.of(context).geiFmRowP0('${index + 1}'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'حذف سطر',
+                  tooltip: AppLocalizations.of(context).bomDeleteLine,
                   onPressed: () => _removeLine(index),
                   icon: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
                 ),
@@ -345,8 +346,8 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                 });
                 _notifyChanged();
               },
-              label: 'حساب',
-              hintText: 'انتخاب حساب',
+              label: AppLocalizations.of(context).ledgerAccount,
+              hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
               isRequired: true,
             ),
             const SizedBox(height: 10),
@@ -368,14 +369,14 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                 });
                 _notifyChanged();
               },
-              label: 'تفضیل',
+              label: AppLocalizations.of(context).detSelDetail,
             ),
             if (_shouldShowQuantityField(line)) ...[
               const SizedBox(height: 10),
               TextFormField(
                 key: ValueKey('qty_${line.uid}'),
                 controller: c.quantityCtrl,
-                decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'تعداد', hintText: '0'),
+                decoration: InputDecoration(border: OutlineInputBorder(), labelText: AppLocalizations.of(context).quantity, hintText: '0'),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 textAlign: TextAlign.left,
                 inputFormatters: [
@@ -396,7 +397,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                   child: TextFormField(
                     key: ValueKey('debit_${line.uid}'),
                     controller: c.debitCtrl,
-                    decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'بدهکار'),
+                    decoration: InputDecoration(border: OutlineInputBorder(), labelText: AppLocalizations.of(context).debit),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     textAlign: TextAlign.left,
                     textDirection: TextDirection.ltr,
@@ -420,7 +421,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                   child: TextFormField(
                     key: ValueKey('credit_${line.uid}'),
                     controller: c.creditCtrl,
-                    decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'بستانکار'),
+                    decoration: InputDecoration(border: OutlineInputBorder(), labelText: AppLocalizations.of(context).credit),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     textAlign: TextAlign.left,
                     textDirection: TextDirection.ltr,
@@ -447,7 +448,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
               businessId: widget.businessId,
               scope: FrequentDescriptionScope.documentLine,
               controller: c.descCtrl,
-              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: 'توضیحات', hintText: 'اختیاری'),
+              decoration: InputDecoration(border: OutlineInputBorder(), labelText: AppLocalizations.of(context).reportTemplateFieldDescription, hintText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint),
               maxLines: 2,
               onChanged: (value) {
                 line.description = value.trim().isEmpty ? null : value;
@@ -509,7 +510,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                 _notifyChanged();
               },
               label: '',
-              hintText: 'انتخاب حساب',
+              hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
               isRequired: true,
             ),
           ),
@@ -549,9 +550,9 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                 ? TextFormField(
                     key: ValueKey('quantity_${line.uid}'),
                     controller: c.quantityCtrl,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       border: OutlineInputBorder(),
-                      labelText: 'تعداد',
+                      labelText: AppLocalizations.of(context).quantity,
                       hintText: '0',
                     ),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -641,9 +642,9 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
               businessId: widget.businessId,
               scope: FrequentDescriptionScope.documentLine,
               controller: c.descCtrl,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'توضیحات',
+                hintText: AppLocalizations.of(context).reportTemplateFieldDescription,
               ),
               maxLines: 1,
               onChanged: (value) {
@@ -659,7 +660,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
             width: 48,
             child: IconButton(
               icon: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
-              tooltip: 'حذف سطر',
+              tooltip: AppLocalizations.of(context).bomDeleteLine,
               onPressed: () => _removeLine(index),
             ),
           ),
@@ -684,7 +685,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
             Column(
               children: [
                 Text(
-                  'جمع بدهکار',
+                  AppLocalizations.of(context).totalsDebit,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.grey,
@@ -712,7 +713,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
             Column(
               children: [
                 Text(
-                  'جمع بستانکار',
+                  AppLocalizations.of(context).totalsCredit,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.grey,
@@ -740,7 +741,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
             Column(
               children: [
                 Text(
-                  'مانده',
+                  AppLocalizations.of(context).installmentsTableRemaining,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: Colors.grey,
@@ -777,7 +778,7 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
-                  '⚠️ سند متوازن نیست',
+                  AppLocalizations.of(context).docLineDocumentIsNotBalanced,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -791,8 +792,8 @@ class _DocumentLinesEditorState extends State<DocumentLinesEditor> {
                   color: SemanticColorResolver.positive(context),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Text(
-                  '✓ سند متوازن است',
+                child: Text(
+                  AppLocalizations.of(context).docLineDocumentIsBalanced,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

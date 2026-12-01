@@ -62,10 +62,10 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
       for (var i = 0; i < parsed.length; i++) {
         final lineNo = i + 2; // after header
         final map = parsed[i];
-        final code = (map['code'] ?? map['کد'] ?? '').trim();
-        final barcode = (map['barcode'] ?? map['بارکد'] ?? '').trim();
-        final name = (map['name'] ?? map['نام'] ?? '').trim();
-        final qty = int.tryParse((map['qty'] ?? map['تعداد'] ?? '1').trim()) ?? 1;
+        final code = (map['code'] ?? map[AppLocalizations.of(context).code] ?? '').trim();
+        final barcode = (map['barcode'] ?? map[AppLocalizations.of(context).barcode] ?? '').trim();
+        final name = (map['name'] ?? map[AppLocalizations.of(context).firstName] ?? '').trim();
+        final qty = int.tryParse((map['qty'] ?? map[AppLocalizations.of(context).quantity] ?? '1').trim()) ?? 1;
         if (code.isEmpty && barcode.isEmpty) {
           errs.add(t.barcodeLabelExcelRowError(lineNo, 'code/barcode'));
           continue;
@@ -129,13 +129,13 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
     // normalize FA headers
     final mappedHeaders = headers.map((h) {
       switch (h) {
-        case 'کد':
+        case AppLocalizations.of(context).code:
           return 'code';
-        case 'بارکد':
+        case AppLocalizations.of(context).barcode:
           return 'barcode';
-        case 'نام':
+        case AppLocalizations.of(context).firstName:
           return 'name';
-        case 'تعداد':
+        case AppLocalizations.of(context).quantity:
           return 'qty';
         default:
           return h;

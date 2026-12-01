@@ -1,11 +1,19 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_sound/flutter_sound.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/api_client.dart';
 import 'voice_ws_client.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// کنترلر Voice Chat (Android/iOS/Desktop):
 /// - اتصال WS
@@ -55,13 +63,13 @@ class VoiceChatController {
     final authStore = ApiClient.getAuthStore();
     final apiKey = authStore?.apiKey;
     if (apiKey == null || apiKey.isEmpty) {
-      onError('کلید API موجود نیست.');
+      onError(_svcL10n().voiceWebTheApiKeyIsMissing);
       return;
     }
 
     final mic = await Permission.microphone.request();
     if (!mic.isGranted) {
-      onError('دسترسی میکروفون داده نشد.');
+      onError(_svcL10n().voiceMicDenied);
       return;
     }
 
@@ -100,7 +108,7 @@ class VoiceChatController {
         } catch (_) {}
       },
       onError: (e) => onError(e.toString()),
-      onDone: () => onError('اتصال صوت قطع شد.'),
+      onDone: () => onError(_svcL10n().voiceWebTheVoiceConnectionWasDropped),
       onReconnected: () => onEvent({'type': 'reconnected'}),
     );
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/services/business_dashboard_service.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../utils/error_extractor.dart';
@@ -58,7 +59,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
   void _onCalendarChanged() {
     if (mounted && _endDate != null) {
       // اگر عنوان به صورت خودکار تولید شده، آن را به‌روزرسانی کن
-      const autoPrefix = 'سال مالی منتهی به';
+      const autoPrefix = AppLocalizations.of(context).fySetFiscalYearEnding;
       final currentTitle = _titleController.text.trim();
       if (currentTitle.isEmpty || currentTitle.startsWith(autoPrefix)) {
         setState(() {
@@ -72,7 +73,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     if (_endDate == null || _calendarController == null) return '';
     final isJalali = _calendarController!.isJalali;
     final endStr = HesabixDateUtils.formatForDisplay(_endDate, isJalali);
-    return 'سال مالی منتهی به $endStr';
+    return AppLocalizations.of(context).fySetFiscalYearEndingP0('${endStr}');
   }
 
   @override
@@ -284,8 +285,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
       final os0 = HesabixDateUtils.toDateOnlyLocal(os);
       final oe0 = HesabixDateUtils.toDateOnlyLocal(oe);
       if (!_rangesOverlap(s, e, os0, oe0)) continue;
-      final title = row['title']?.toString() ?? 'سال مالی دیگر';
-      return 'بازهٔ انتخاب‌شده با سال مالی «$title» همپوشانی دارد.';
+      final title = row['title']?.toString() ?? AppLocalizations.of(context).fySetOtherFiscalYear;
+      return AppLocalizations.of(context).fySetTheSelectedRangeOverlapsFiscalYear('${title}');
     }
     return null;
   }
@@ -322,12 +323,12 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     }
 
     if (_startDate == null || _endDate == null) {
-      SnackBarHelper.show(context, message: 'لطفاً تاریخ شروع و پایان را انتخاب کنید', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).fySetPleaseSelectStartAndEndDates, isError: true);
       return;
     }
 
     if (_startDate!.isAfter(_endDate!) || _startDate!.isAtSameMomentAs(_endDate!)) {
-      SnackBarHelper.show(context, message: 'تاریخ شروع باید قبل از تاریخ پایان باشد', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).fySetStartDateMustBeBeforeEnd, isError: true);
       return;
     }
 
@@ -352,8 +353,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
 
       if (mounted) {
         final message = _currentFiscalYear == null
-            ? 'سال مالی جدید با موفقیت ایجاد شد'
-            : 'سال مالی جاری با موفقیت به‌روزرسانی شد';
+            ? AppLocalizations.of(context).fySetFiscalYearCreated
+            : AppLocalizations.of(context).fySetCurrentFiscalYearUpdated;
         SnackBarHelper.show(context, message: message, isError: false);
         await _loadData();
       }
@@ -365,7 +366,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در به‌روزرسانی سال مالی جاری: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).fySetErrorUpdatingTheCurrentFiscalYear('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -385,7 +386,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     if (_calendarController == null) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('ویرایش سال مالی جاری'),
+          title: Text(AppLocalizations.of(context).permissionFiscalYearEditCurrent),
           leading: businessSubpageBackLeading(context, widget.businessId),
           backgroundColor: cs.surface,
           foregroundColor: cs.onSurface,
@@ -398,7 +399,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('ویرایش سال مالی جاری'),
+        title: Text(AppLocalizations.of(context).permissionFiscalYearEditCurrent),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -413,7 +414,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                       Icon(Icons.error_outline, size: 64, color: cs.error),
                       SizedBox(height: 16),
                       Text(
-                        'خطا در بارگذاری داده‌ها',
+                        AppLocalizations.of(context).dataLoadingError,
                         style: TextStyle(color: cs.error, fontSize: 18),
                       ),
                       const SizedBox(height: 8),
@@ -426,7 +427,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                       FilledButton.icon(
                         onPressed: _loadData,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('تلاش مجدد'),
+                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -458,8 +459,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                 Expanded(
                                   child: Text(
                                     _currentFiscalYear == null
-                                        ? 'سال مالی جاری برای این کسب‌وکار وجود ندارد. لطفاً اطلاعات سال مالی جدید را وارد کنید تا به عنوان سال مالی جاری ایجاد شود.'
-                                        : 'شما می‌توانید عنوان و تاریخ‌های سال مالی جاری را ویرایش کنید. توجه داشته باشید که تغییر این اطلاعات ممکن است بر روی گزارش‌ها تأثیر بگذارد.',
+                                        ? AppLocalizations.of(context).fySetThisBusinessHasNoCurrentFiscal
+                                        : AppLocalizations.of(context).fySetYouCanEditTheCurrentFiscal,
                                     style: TextStyle(
                                       color: _currentFiscalYear == null 
                                           ? SemanticColorResolver.warning(context) 
@@ -473,7 +474,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          'سال مالی',
+                          AppLocalizations.of(context).installmentsFiltersFiscalYear,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
@@ -498,7 +499,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                   Expanded(
                                     child: DateInputField(
                                       value: _startDate,
-                                      labelText: 'تاریخ شروع *',
+                                      labelText: AppLocalizations.of(context).fySetStartDate,
                                       firstDate: picker.first,
                                       lastDate: picker.last,
                                       calendarController: _calendarController!,
@@ -515,7 +516,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                                 !_endDate!.isAfter(_startDate!)) {
                                               _endDate = suggestedEnd;
                                             }
-                                            const autoPrefix = 'سال مالی منتهی به';
+                                            const autoPrefix = AppLocalizations.of(context).fySetFiscalYearEnding;
                                             if (_titleController.text.trim().isEmpty ||
                                                 _titleController.text.trim().startsWith(autoPrefix)) {
                                               _titleController.text = _autoTitle();
@@ -529,14 +530,14 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                   Expanded(
                                     child: DateInputField(
                                       value: _endDate,
-                                      labelText: 'تاریخ پایان *',
+                                      labelText: AppLocalizations.of(context).fySetEndDate,
                                       firstDate: picker.first,
                                       lastDate: picker.last,
                                       calendarController: _calendarController!,
                                       onChanged: (d) {
                                         setState(() {
                                           _endDate = d;
-                                          const autoPrefix = 'سال مالی منتهی به';
+                                          const autoPrefix = AppLocalizations.of(context).fySetFiscalYearEnding;
                                           if (_titleController.text.trim().isEmpty ||
                                               _titleController.text.trim().startsWith(autoPrefix)) {
                                             _titleController.text = _autoTitle();
@@ -551,13 +552,13 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                               // فیلد عنوان
                               TextFormField(
                                 controller: _titleController,
-                                decoration: const InputDecoration(
-                                  labelText: 'عنوان سال مالی *',
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(context).fySetFiscalYearTitle,
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'لطفاً عنوان سال مالی را وارد کنید';
+                                    return AppLocalizations.of(context).fySetPleaseEnterTheFiscalYearTitle;
                                   }
                                   return null;
                                 },
@@ -569,7 +570,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: Text(
-                            'پرکردن عنوان، تاریخ شروع و پایان الزامی است.',
+                            AppLocalizations.of(context).fiscalYearRequiredHint,
                             style: TextStyle(
                               color: cs.onSurface.withOpacity(0.7),
                               fontSize: 12,
@@ -614,10 +615,10 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                 : const Icon(Icons.save),
                             label: Text(
                               _saving 
-                                  ? 'در حال ذخیره...' 
+                                  ? AppLocalizations.of(context).saving 
                                   : (_currentFiscalYear == null 
-                                      ? 'ایجاد سال مالی' 
-                                      : 'ذخیره تغییرات'),
+                                      ? AppLocalizations.of(context).fySetCreateFiscalYear 
+                                      : AppLocalizations.of(context).saveChanges),
                             ),
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 16),

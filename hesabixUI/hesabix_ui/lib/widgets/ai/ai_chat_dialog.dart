@@ -258,13 +258,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final reason = _availabilityInfo?['reason'] as String?;
     switch (reason) {
       case 'NO_ACTIVE_SUBSCRIPTION':
-        return 'برای استفاده از هوش مصنوعی، ابتدا یک پلن فعال کنید.';
+        return AppLocalizations.of(context).aiChatActivateAPlanBeforeUsingAi;
       case 'QUOTA_EXCEEDED':
-        return 'سهمیه توکن شما تمام شده است.';
+        return AppLocalizations.of(context).aiChatYourTokenQuotaIsUsedUp;
       case 'INSUFFICIENT_FUNDS':
-        return 'موجودی کیف پول برای این درخواست کافی نیست.';
+        return AppLocalizations.of(context).aiChatWalletBalanceIsNotEnoughFor;
       default:
-        return 'در حال حاضر امکان استفاده از دستیار وجود ندارد.';
+        return AppLocalizations.of(context).aiChatTheAssistantIsNotAvailableRight;
     }
   }
 
@@ -325,7 +325,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     if (next == _executionMode) return;
     if (_showWriteApprovalBanner) {
       _showSnackbar(
-        'ابتدا عملیات در انتظار تأیید را تأیید یا لغو کنید، سپس حالت را تغییر دهید.',
+        AppLocalizations.of(context).aiChatConfirmOrCancelPendingOperationsBefore,
       );
       return;
     }
@@ -333,20 +333,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('فعال‌سازی حالت خودکار'),
-          content: const Text(
-            'در این حالت دستیار می‌تواند تغییرات معمولی را بدون پرسیدن از شما '
-            'در سیستم اعمال کند. عملیات پرریسک (حذف، workflow و …) همچنان '
-            'نیاز به تأیید دارند.\n\nادامه می‌دهید؟',
+          title: Text(AppLocalizations.of(context).aiChatEnableAutomaticMode),
+          content: Text(
+            '${AppLocalizations.of(context).aiChatInThisModeTheAssistantCan}${AppLocalizations.of(context).aiChatInTheSystemHighRiskOperations}${AppLocalizations.of(context).aiChatRequireConfirmationContinue}',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('فعال‌سازی'),
+              child: Text(AppLocalizations.of(context).activate),
             ),
           ],
         ),
@@ -683,7 +681,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final pricing = _selectedModelPricingHint();
     final resolved = _lastResolvedModelLabel;
     if (resolved != null && resolved.isNotEmpty) {
-      final tail = 'آخرین پاسخ با $resolved';
+      final tail = AppLocalizations.of(context).aiChatLastReplyWithP0('${resolved}');
       return pricing != null && pricing.isNotEmpty ? '$pricing · $tail' : tail;
     }
     return pricing;
@@ -1334,15 +1332,15 @@ class _AIChatDialogState extends State<AIChatDialog> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'جستجو در گفت‌وگو',
+                    AppLocalizations.of(context).aiChatSearchConversation,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: searchCtrl,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'عبارت جستجو…',
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context).aiChatSearch,
                       prefixIcon: Icon(Icons.search_rounded),
                       border: OutlineInputBorder(),
                     ),
@@ -1355,7 +1353,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                     )
                   else if (hits.isEmpty)
                     Text(
-                      'نتیجه‌ای نیست',
+                      AppLocalizations.of(context).aiChatNoResults,
                       style: Theme.of(context).textTheme.bodyMedium,
                     )
                   else
@@ -1373,7 +1371,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                   ? '${content.substring(0, 120)}…'
                                   : content,
                             ),
-                            subtitle: Text(role == 'user' ? 'شما' : 'دستیار'),
+                            subtitle: Text(role == 'user' ? AppLocalizations.of(context).aiChatYou : AppLocalizations.of(context).aiChatAssistant),
                             onTap: () => Navigator.pop(ctx),
                           );
                         },
@@ -1506,16 +1504,16 @@ class _AIChatDialogState extends State<AIChatDialog> {
         await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('حذف گفت‌وگو'),
-            content: const Text('آیا از حذف این گفت‌وگو مطمئن هستید؟'),
+            title: Text(AppLocalizations.of(context).aiChatDeleteConversation),
+            content: Text(AppLocalizations.of(context).aiChatDeleteThisConversation),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('لغو'),
+                child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('حذف'),
+                child: Text(AppLocalizations.of(context).reportTemplateDelete),
               ),
             ],
           ),
@@ -2268,7 +2266,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                 sessionId: sessionId,
                 role: MessageRole.assistant,
                 content: commit.text.trim().isEmpty
-                    ? 'در انتظار تأیید شما'
+                    ? AppLocalizations.of(context).aiChatWaitingForYourConfirmation
                     : commit.text,
                 tokensUsed: commit.tokensUsed,
                 functionResults: results.isEmpty ? null : results,
@@ -2419,22 +2417,22 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
     switch (reason) {
       case 'NO_ACTIVE_SUBSCRIPTION':
-        title = 'نیاز به اشتراک';
-        message = 'برای استفاده از هوش مصنوعی، ابتدا یک پلن را انتخاب کنید.';
+        title = AppLocalizations.of(context).aiChatSubscriptionRequired;
+        message = AppLocalizations.of(context).aiChatChooseAPlanBeforeUsingAi;
         final suggestions =
             (details?['suggestions'] as List?)?.cast<String>() ?? [];
         if (suggestions.isNotEmpty) message += '\n\n${suggestions.join('\n')}';
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               _navigateToSubscription();
             },
-            child: const Text('مشاهده پلن‌ها'),
+            child: Text(AppLocalizations.of(context).storageFilesViewPlans),
           ),
         ];
         break;
@@ -2448,25 +2446,25 @@ class _AIChatDialogState extends State<AIChatDialog> {
         final tokensLimit = subscription?['tokens_limit'] as int? ??
             extra?['tokens_limit'] as int? ??
             0;
-        title = 'سهمیه تمام شده';
+        title = AppLocalizations.of(context).aiChatQuotaUsedUp;
         message = details?['message'] as String? ??
             errorData['message'] as String? ??
-            'سهمیه توکن شما تمام شده است.';
+            AppLocalizations.of(context).aiChatYourTokenQuotaIsUsedUp;
         if (tokensLimit > 0) {
           message =
-              '$message\n\nشما ${formatWithThousands(tokensUsed)} از ${formatWithThousands(tokensLimit)} توکن خود را استفاده کرده‌اید.';
+              AppLocalizations.of(context).aiChatP0YouHaveUsedP1Of('${message}', '${formatWithThousands(tokensUsed)}', '${formatWithThousands(tokensLimit)}');
         }
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               _navigateToSubscription();
             },
-            child: const Text('ارتقا پلن'),
+            child: Text(AppLocalizations.of(context).aiChatUpgradePlan),
           ),
         ];
         break;
@@ -2474,24 +2472,23 @@ class _AIChatDialogState extends State<AIChatDialog> {
         final wallet = details?['wallet'] as Map<String, dynamic>?;
         final balance = wallet?['balance'] as num? ?? 0;
         final estimatedCost = wallet?['estimated_cost'] as num? ?? 0;
-        title = 'موجودی کیف پول ناکافی';
+        title = AppLocalizations.of(context).aiChatInsufficientWalletBalance;
         message =
-            'موجودی: ${balance.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ریال\n'
-            'هزینه تخمینی: ${estimatedCost.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ریال';
+            '${AppLocalizations.of(context).aiChatBalanceP0Rial('${balance.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}')}${AppLocalizations.of(context).aiChatEstimatedCostP0Rial('${estimatedCost.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}')}';
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ];
         break;
       default:
-        title = 'خطا';
-        message = details?['message'] as String? ?? 'خطای نامشخص';
+        title = AppLocalizations.of(context).error;
+        message = details?['message'] as String? ?? AppLocalizations.of(context).errorUnknown;
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ];
     }
@@ -2804,7 +2801,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 writeApprovalBlockedReason:
                                     (_canConfirmWriteApproval || _sending)
                                     ? null
-                                    : 'برای تأیید، همان گفت‌وگویی را از تاریخچه باز کنید که دستیار در آن درخواست تأیید کرده است.',
+                                    : AppLocalizations.of(context).aiChatToConfirmOpenTheConversationFrom,
                                 onConfirmWriteApproval: _confirmWriteApproval,
                                 onDismissWriteApproval: () =>
                                     setState(_clearWriteApprovalState),
@@ -2998,7 +2995,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                 padding: const EdgeInsets.only(left: 6),
                 child: InputChip(
                   label: Text(
-                    att['filename'] as String? ?? 'فایل',
+                    att['filename'] as String? ?? AppLocalizations.of(context).aiKnowledgeFile,
                     style: theme.textTheme.labelSmall,
                   ),
                   avatar: const Icon(
@@ -3040,7 +3037,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       return null;
     }
     final tokensRemaining = subscription?['tokens_remaining'] as int? ?? 0;
-    return 'اعتبار رو به اتمام — ${tokensRemaining.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} توکن باقی‌مانده';
+    return AppLocalizations.of(context).aiChatQuotaRunningLowP0TokensLeft('${tokensRemaining.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}');
   }
 }
 
@@ -3078,7 +3075,7 @@ class _AiMoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<_AiMenuAction>(
-      tooltip: 'ابزارهای دستیار',
+      tooltip: AppLocalizations.of(context).aiChatAssistantTools,
       icon: const Icon(Icons.more_horiz_rounded),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       position: PopupMenuPosition.under,
@@ -3118,55 +3115,55 @@ class _AiMoreMenu extends StatelessWidget {
               icon: focusMode
                   ? Icons.view_sidebar_rounded
                   : Icons.crop_landscape_rounded,
-              label: focusMode ? 'نمای کامل' : 'حالت تمرکز',
+              label: focusMode ? AppLocalizations.of(context).aiChatFullView : AppLocalizations.of(context).aiChatFocusMode,
             ),
           ),
         if (!isHomeMode && hasSession) ...[
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.search,
             child: _AiMenuItem(
               icon: Icons.search_rounded,
-              label: 'جستجو در پیام‌ها',
+              label: AppLocalizations.of(context).aiChatSearchMessages,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.memory,
             child: _AiMenuItem(
               icon: Icons.psychology_outlined,
-              label: 'حافظه دستیار',
+              label: AppLocalizations.of(context).aiMemoryTitle,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.export,
             child: _AiMenuItem(
               icon: Icons.ios_share_outlined,
-              label: 'خروجی گفت‌وگو',
+              label: AppLocalizations.of(context).aiChatExportConversation,
             ),
           ),
         ],
         if (hasBusiness) ...[
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.connectors,
-            child: _AiMenuItem(icon: Icons.link_rounded, label: 'کانکتورها'),
+            child: _AiMenuItem(icon: Icons.link_rounded, label: AppLocalizations.of(context).aiChatConnectors),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.knowledge,
             child: _AiMenuItem(
               icon: Icons.menu_book_outlined,
-              label: 'دانشنامه',
+              label: AppLocalizations.of(context).aiChatKnowledgeBase,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.skills,
             child: _AiMenuItem(
               icon: Icons.extension_outlined,
-              label: 'مهارت‌های AI',
+              label: AppLocalizations.of(context).settingsAISkills,
             ),
           ),
         ],
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _AiMenuAction.voice,
-          child: _AiMenuItem(icon: Icons.tune_rounded, label: 'تنظیمات صدا'),
+          child: _AiMenuItem(icon: Icons.tune_rounded, label: AppLocalizations.of(context).aiChatVoiceSettings),
         ),
       ],
     );
@@ -3241,7 +3238,7 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
   Widget build(BuildContext context) {
     final compact = AIChatDesign.isCompactWidth(context);
     return AlertDialog(
-      title: const Text('ویرایش پیام'),
+      title: Text(AppLocalizations.of(context).crmWebChatEditMessageTitle),
       content: AIChatEnterToSend(
         focusNode: _focus,
         onSend: _submit,
@@ -3253,8 +3250,8 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
           textInputAction: TextInputAction.newline,
           decoration: InputDecoration(
             hintText: compact
-                ? 'متن جدید…'
-                : 'متن جدید… (Enter ارسال، Shift+Enter خط جدید)',
+                ? AppLocalizations.of(context).crmWebChatEditMessageHint
+                : AppLocalizations.of(context).aiChatNewMessageEnterSendShiftEnter,
             border: const OutlineInputBorder(),
           ),
         ),
@@ -3262,11 +3259,11 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: const Text('ارسال'),
+          child: Text(AppLocalizations.of(context).taxStickySend),
         ),
       ],
     );

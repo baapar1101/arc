@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/ai_models.dart';
@@ -30,45 +31,45 @@ class SlashCommand {
 
 const kSlashCommands = [
   SlashCommand(
-    command: '/گزارش',
-    description: 'گزارش جامع مالی',
-    prompt: 'یک گزارش جامع از وضعیت مالی کسب‌وکار شامل فروش، هزینه‌ها و سود تهیه کن.',
+    command: AppLocalizations.of(context).aiCompReport,
+    description: AppLocalizations.of(context).aiCompFullFinancialReport,
+    prompt: AppLocalizations.of(context).aiCompPrepareAFullFinancialReportIncluding,
     icon: Icons.bar_chart_rounded,
   ),
   SlashCommand(
-    command: '/فاکتور',
-    description: 'جستجوی فاکتورها',
-    prompt: 'فاکتورهای اخیر کسب‌وکار را نشان بده.',
+    command: AppLocalizations.of(context).aiCompInvoice,
+    description: AppLocalizations.of(context).aiCompSearchInvoices,
+    prompt: AppLocalizations.of(context).aiCompShowRecentBusinessInvoices,
     icon: Icons.receipt_long_outlined,
   ),
   SlashCommand(
-    command: '/موجودی',
-    description: 'وضعیت موجودی انبار',
-    prompt: 'وضعیت موجودی انبار و کالاهای کم‌موجود را بررسی کن.',
+    command: AppLocalizations.of(context).aiCompStock,
+    description: AppLocalizations.of(context).aiCompWarehouseStockStatus,
+    prompt: AppLocalizations.of(context).aiCompCheckWarehouseStockAndLowStock,
     icon: Icons.inventory_2_outlined,
   ),
   SlashCommand(
-    command: '/مشتریان',
-    description: 'لیست مشتریان و بدهکاران',
-    prompt: 'لیست مشتریان با بیشترین بدهی را نشان بده.',
+    command: AppLocalizations.of(context).aiCompCustomers,
+    description: AppLocalizations.of(context).aiCompCustomersAndDebtors,
+    prompt: AppLocalizations.of(context).aiCompShowCustomersWithTheHighestDebt,
     icon: Icons.people_outline_rounded,
   ),
   SlashCommand(
-    command: '/داشبورد',
-    description: 'خلاصه داشبورد',
-    prompt: 'خلاصه‌ای از وضعیت کلی کسب‌وکار امروز بده.',
+    command: AppLocalizations.of(context).aiCompDashboard,
+    description: AppLocalizations.of(context).aiCompDashboardSummary,
+    prompt: AppLocalizations.of(context).aiCompSummarizeTheOverallBusinessStatusFor,
     icon: Icons.dashboard_outlined,
   ),
   SlashCommand(
-    command: '/مقایسه',
-    description: 'مقایسه ماهانه',
-    prompt: 'فروش و درآمد این ماه را با ماه گذشته مقایسه کن.',
+    command: AppLocalizations.of(context).aiCompCompare,
+    description: AppLocalizations.of(context).advancedProductionReportMonthly,
+    prompt: AppLocalizations.of(context).aiCompCompareThisMonthSSalesAnd,
     icon: Icons.compare_arrows_rounded,
   ),
   SlashCommand(
-    command: '/هشدار',
-    description: 'هشدارهای مالی',
-    prompt: 'هشدارها و نکات مهم مالی کسب‌وکار را بررسی کن.',
+    command: AppLocalizations.of(context).aiCompAlert,
+    description: AppLocalizations.of(context).aiCompFinancialAlerts,
+    prompt: AppLocalizations.of(context).aiCompReviewImportantFinancialAlertsAndNotes,
     icon: Icons.warning_amber_rounded,
   ),
 ];
@@ -598,7 +599,7 @@ class _SlashCommandOverlay extends StatelessWidget {
                       size: 14, color: scheme.primary),
                   const SizedBox(width: 4),
                   Text(
-                    'دستورات سریع',
+                    AppLocalizations.of(context).aiCompQuickCommands,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,

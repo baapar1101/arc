@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
 /// Converts JSON value to bool safely (handles int 0/1 and string 'true'/'false' from API).
@@ -227,8 +228,28 @@ enum PersonType {
   shareholder('سهامدار', 'Shareholder');
 
   const PersonType(this.persianName, this.englishName);
+  /// API token (legacy Persian). Use [localizedName] for UI.
   final String persianName;
   final String englishName;
+
+  String localizedName(AppLocalizations l10n) {
+    switch (this) {
+      case PersonType.customer:
+        return l10n.personTypeCustomer;
+      case PersonType.marketer:
+        return l10n.personTypeMarketer;
+      case PersonType.employee:
+        return l10n.personTypeEmployee;
+      case PersonType.supplier:
+        return l10n.personTypeSupplier;
+      case PersonType.partner:
+        return l10n.personTypePartner;
+      case PersonType.seller:
+        return l10n.personTypeSeller;
+      case PersonType.shareholder:
+        return l10n.personTypeShareholder;
+    }
+  }
 
   static PersonType fromString(String value) {
     return PersonType.values.firstWhere(

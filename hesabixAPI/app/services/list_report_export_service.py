@@ -12,6 +12,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 from adapters.db.models.business import Business
+from app.core.export_i18n import column_label, export_translator, is_arabic_script
 from app.core.weasyprint_runtime import load_weasyprint
 
 
@@ -43,14 +44,14 @@ def _cell_value(item: Dict[str, Any], col: ListReportColumn) -> Any:
     return val
 
 
-def _format_display(value: Any, is_fa: bool, kind: str) -> str:
+def _format_display(value: Any, locale: str, kind: str) -> str:
     if value is None or value == "":
         return ""
     if kind == "number":
         try:
             f = float(value)
             s = f"{int(f):,}" if f == int(f) else f"{f:,.2f}"
-            return s.replace(",", "٬") if is_fa else s
+            return s.replace(",", "٬") if is_arabic_script(locale) else s
         except (TypeError, ValueError):
             return str(value)
     return str(value)
@@ -63,10 +64,12 @@ def build_list_excel_bytes(
     is_fa: bool,
     title: str,
     summary: Optional[Dict[str, Any]] = None,
+    locale: str | None = None,
 ) -> bytes:
+    locale, tr = export_translator(locale, is_fa)
     wb = Workbook()
     ws = wb.active
-    ws.title = "گزارش" if is_fa else "Report"
+    ws.title = tr.t("UI_REPORT", default="Report")
 
     header_font = Font(bold=True, color="FFFFFF")
     header_fill = PatternFill(start_color="4F81BD", end_color="4F81BD", fill_type="solid")
@@ -79,7 +82,7 @@ def build_list_excel_bytes(
         ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=max(len(columns), 1))
         ws.cell(row=1, column=1).font = Font(bold=True, size=13)
 
-    headers = [c.label_fa if is_fa else c.label_en for c in columns]
+    headers = [column_label(tr, c) for c in columns]
     ws.append(headers)
     header_row = ws.max_row
     for col_idx in range(1, len(headers) + 1):
@@ -100,7 +103,7 @@ def build_list_excel_bytes(
 
     if summary:
         ws.append([])
-        ws.append(["خلاصه" if is_fa else "Summary"])
+        ws.append([tr.t("UI_SUMMARY", default="Summary")])
         for k, v in summary.items():
             ws.append([k, v])
 
@@ -128,16 +131,19 @@ def build_list_pdf_bytes(
     generated_at: str,
     summary: Optional[Dict[str, Any]] = None,
     load_farsi_font_data_uris: Optional[Callable[[], Tuple[Optional[str], Optional[str]]]] = None,
+    locale: str | None = None,
 ) -> bytes:
+    locale, tr = export_translator(locale, is_fa)
+
     def esc(v: Any) -> str:
         return escape("" if v is None else str(v))
 
-    headers = [c.label_fa if is_fa else c.label_en for c in columns]
+    headers = [column_label(tr, c) for c in columns]
     rows_html = []
     for item in items:
         cells = "".join(
             f"<td class='{'num' if c.kind == 'number' else 'txt'}'>"
-            f"{esc(_format_display(_cell_value(item, c), is_fa, c.kind))}</td>"
+            f"{esc(_format_display(_cell_value(item, c), locale, c.kind))}</td>"
             for c in columns
         )
         rows_html.append(f"<tr>{cells}</tr>")
@@ -145,14 +151,14 @@ def build_list_pdf_bytes(
     summary_html = ""
     if summary:
         parts = "".join(
-            f"<div class='sum-item'><span>{esc(k)}</span><strong>{esc(_format_display(v, is_fa, 'number'))}</strong></div>"
+            f"<div class='sum-item'><span>{esc(k)}</span><strong>{esc(_format_display(v, locale, 'number'))}</strong></div>"
             for k, v in summary.items()
         )
         summary_html = f"<div class='summary'>{parts}</div>"
 
-    html_lang = "fa" if is_fa else "en"
-    html_dir = "rtl" if is_fa else "ltr"
-    preferred = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if is_arabic_script(locale) else "ltr"
+    preferred = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_arabic_script(locale) else "Arial, sans-serif"
 
     table_html = f"""
     <html lang="{html_lang}" dir="{html_dir}">
@@ -175,7 +181,7 @@ def build_list_pdf_bytes(
     """
 
     font_face = ""
-    if is_fa and load_farsi_font_data_uris:
+    if is_arabic_script(locale) and load_farsi_font_data_uris:
         try:
             reg, bold = load_farsi_font_data_uris()
             if reg:
@@ -191,7 +197,7 @@ def build_list_pdf_bytes(
       body {{ font-family: {preferred}; font-size: 10px; color: #222; }}
       .header {{ display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:2px solid #444; padding-bottom:6px; }}
       .title {{ font-size:14px; font-weight:700; }}
-      .meta {{ font-size:10px; color:#555; text-align: {'right' if is_fa else 'left'}; }}
+      .meta {{ font-size:10px; color:#555; text-align: {'right' if is_arabic_script(locale) else 'left'}; }}
       .summary {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }}
       .sum-item {{ background:#f8fafc; border:1px solid #e2e8f0; padding:4px 8px; border-radius:6px; }}
       table {{ width:100%; border-collapse:collapse; }}
@@ -215,6 +221,7 @@ def list_excel_response(
     title: str,
     summary: Optional[Dict[str, Any]] = None,
     export_filename_timestamp: Callable[[int], str],
+    locale: str | None = None,
 ) -> Response:
     biz_name = ""
     try:
@@ -223,7 +230,7 @@ def list_excel_response(
             biz_name = b.name or ""
     except Exception:
         pass
-    content = build_list_excel_bytes(items, columns, is_fa=is_fa, title=title, summary=summary)
+    content = build_list_excel_bytes(items, columns, is_fa=is_fa, title=title, summary=summary, locale=locale)
     filename = f"{filename_prefix}_{_slugify(biz_name) or business_id}_{export_filename_timestamp(business_id)}.xlsx"
     return Response(
         content=content,
@@ -249,6 +256,7 @@ def list_pdf_response(
     summary: Optional[Dict[str, Any]] = None,
     export_filename_timestamp: Callable[[int], str],
     load_farsi_font_data_uris: Callable[[], Tuple[Optional[str], Optional[str]]],
+    locale: str | None = None,
 ) -> Response:
     biz_name = ""
     try:
@@ -266,6 +274,7 @@ def list_pdf_response(
         generated_at=generated_at,
         summary=summary,
         load_farsi_font_data_uris=load_farsi_font_data_uris,
+        locale=locale,
     )
     filename = f"{filename_prefix}_{_slugify(biz_name) or business_id}_{export_filename_timestamp(business_id)}.pdf"
     return Response(

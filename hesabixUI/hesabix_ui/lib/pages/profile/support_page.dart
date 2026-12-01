@@ -175,17 +175,17 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
         final goBilling = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('نیاز به اشتراک پشتیبانی'),
+            title: Text(AppLocalizations.of(context).supportPgSupportSubscriptionRequired),
             content: Text(
               ent['reason_code'] == 'quota_exceeded'
-                  ? 'سهمیه رایگان ماهانه شما تمام شده است. برای ادامه، اشتراک پشتیبانی تهیه کنید.'
-                  : 'برای ثبت تیکت جدید نیاز به اشتراک پشتیبانی دارید.',
+                  ? AppLocalizations.of(context).supportPgYourFreeMonthlyQuotaIsUsed
+                  : AppLocalizations.of(context).supportPgASupportSubscriptionIsRequiredTo,
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('بستن')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).close)),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('خرید اشتراک'),
+                child: Text(AppLocalizations.of(context).supportPgBuySubscription),
               ),
             ],
           ),
@@ -441,7 +441,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           (s) => s != null,
           orElse: () => null,
         );
-    return status?.name ?? 'نامشخص';
+    return status?.name ?? AppLocalizations.of(context).taxVatUnknown;
   }
 
   Color? _statusColorFor(SupportTicket ticket) {
@@ -458,7 +458,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           (p) => p != null,
           orElse: () => null,
         );
-    return pr?.name ?? 'نامشخص';
+    return pr?.name ?? AppLocalizations.of(context).taxVatUnknown;
   }
 
   Color? _priorityColorFor(SupportTicket ticket) {
@@ -475,7 +475,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           (c) => c != null,
           orElse: () => null,
         );
-    return cat?.name ?? 'نامشخص';
+    return cat?.name ?? AppLocalizations.of(context).taxVatUnknown;
   }
 
   Color _chipBackground(Color base) {
@@ -521,7 +521,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 8),
             Text(
-              'هنوز تیکتی ثبت نکرده‌اید. برای دریافت کمک از تیم پشتیبانی، اولین تیکت خود را ایجاد کنید.',
+              AppLocalizations.of(context).supportPgYouHaveNotCreatedATicket,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -555,23 +555,23 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('ذخیره فیلتر'),
+        title: Text(AppLocalizations.of(context).oaSaveFilter),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'نام فیلتر',
-            hintText: 'مثلاً: تیکت‌های باز',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).oaFilterName,
+            hintText: AppLocalizations.of(context).supportPgEGOpenTickets,
           ),
           autofocus: true,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('لغو'),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('ذخیره'),
+            child: Text(AppLocalizations.of(context).save),
           ),
         ],
       ),
@@ -592,7 +592,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
         
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('فیلتر با موفقیت ذخیره شد')),
+            SnackBar(content: Text(AppLocalizations.of(context).supportPgFilterSaved)),
           );
         }
       } catch (e) {
@@ -600,7 +600,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'خطا در ذخیره فیلتر: ${ErrorExtractor.forContext(e, context)}',
+                AppLocalizations.of(context).supportPgErrorSavingFilterP0('${ErrorExtractor.forContext(e, context)}'),
               ),
             ),
           );
@@ -613,17 +613,17 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف فیلتر'),
-        content: Text('آیا مطمئن هستید که می‌خواهید فیلتر "$filterName" را حذف کنید؟'),
+        title: Text(AppLocalizations.of(context).supportPgDeleteFilter),
+        content: Text(AppLocalizations.of(context).supportPgDeleteFilterP0('${filterName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('لغو'),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: ElevatedButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -641,7 +641,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('فیلتر حذف شد')),
+          SnackBar(content: Text(AppLocalizations.of(context).supportPgFilterDeleted)),
         );
       }
     }
@@ -690,7 +690,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'فیلتر تیکت‌ها',
+                  AppLocalizations.of(context).supportPgTicketFilter,
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -721,7 +721,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: const Text('همه'),
+                        label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                         selected: _selectedCategoryId == null,
                         onSelected: (_) {
                           setState(() {
@@ -770,7 +770,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: const Text('همه'),
+                        label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                         selected: _selectedStatusId == null,
                         onSelected: (_) {
                           setState(() {
@@ -826,7 +826,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                   child: Row(
                     children: [
                       FilterChip(
-                        label: const Text('همه'),
+                        label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                         selected: _selectedPriorityId == null,
                         onSelected: (_) {
                           setState(() {
@@ -884,7 +884,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                       Navigator.of(context).pop();
                     },
                     icon: const Icon(Icons.clear_all),
-                    label: const Text('پاک کردن همه'),
+                    label: Text(AppLocalizations.of(context).aiMemoryClearAll),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -900,7 +900,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                       _loadTickets(showSpinner: true);
                     },
                     icon: const Icon(Icons.check),
-                    label: const Text('اعمال فیلتر'),
+                    label: Text(AppLocalizations.of(context).applyFilter),
                   ),
                 ),
               ],
@@ -941,10 +941,10 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
             children: [
               Icon(Icons.forum_outlined, size: 52, color: theme.colorScheme.outline),
               const SizedBox(height: 14),
-              Text('گفتگو را شروع کنید', style: theme.textTheme.titleMedium),
+              Text(AppLocalizations.of(context).supportPgStartTheConversation, style: theme.textTheme.titleMedium),
               const SizedBox(height: 6),
               Text(
-                'یک تیکت از لیست انتخاب کنید',
+                AppLocalizations.of(context).supportPgSelectATicketFromTheList,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -1014,7 +1014,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                 ),
               ),
               IconButton(
-                tooltip: 'اشتراک و صورتحساب',
+                tooltip: AppLocalizations.of(context).supportPgSubscriptionAndBilling,
                 onPressed: () => context.go('/user/profile/support/billing'),
                 icon: const Icon(Icons.card_membership_outlined),
               ),
@@ -1033,7 +1033,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: SearchBar(
             controller: _searchController,
-            hintText: 'جست‌وجو در تیکت‌ها…',
+            hintText: AppLocalizations.of(context).supportPgSearchTickets,
             leading: const Icon(Icons.search_rounded, size: 20),
             trailing: [
               ListenableBuilder(
@@ -1061,7 +1061,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: Text(
-              'امکان بارگذاری فیلترها وجود ندارد.',
+              AppLocalizations.of(context).supportPgFiltersCouldNotBeLoaded,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
             ),
           ),

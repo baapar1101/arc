@@ -59,7 +59,7 @@ class FtpConnectionTestRequest(BaseModel):
 
 def _require_saved_ftp(db: Session, business_id: int) -> None:
 	if not load_decrypted_params(db, business_id):
-		raise ApiError("FTP_NOT_CONFIGURED", "تنظیمات FTP ذخیره نشده یا رمز نامعتبر است", http_status=400)
+		raise ApiError("FTP_NOT_CONFIGURED", "FTP_NOT_CONFIGURED", http_status=400)
 
 
 def _ftp_test_background(job_id: str, business_id: int, body_dict: dict[str, Any]) -> None:
@@ -174,7 +174,7 @@ async def save_ftp_settings(
 	elif row and row.password_encrypted:
 		password_encrypted = row.password_encrypted
 	else:
-		raise ApiError("FTP_PASSWORD_REQUIRED", "برای اولین ذخیره، رمز عبور FTP لازم است", http_status=400)
+		raise ApiError("FTP_PASSWORD_REQUIRED", "FTP_PASSWORD_REQUIRED", http_status=400)
 
 	use_sftp = bool(body.use_sftp)
 	use_ftps = False if use_sftp else bool(body.use_ftps)
@@ -297,4 +297,4 @@ def upload_saved_backup_to_ftp(
 
 def assert_can_use_ftp_on_backup(db: Session, ctx: AuthContext, business_id: int) -> None:
 	if not user_can_manage_ftp_backup(db, ctx, business_id):
-		raise ApiError("FORBIDDEN", "دسترسی ارسال بکاپ به FTP را ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)

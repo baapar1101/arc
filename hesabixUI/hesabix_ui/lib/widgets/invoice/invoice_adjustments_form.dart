@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../constants/frequent_description_scope.dart';
@@ -129,7 +130,7 @@ String? validateAdjustmentRows(
 }) {
   if (!invoiceTypeSupportsAdjustments) {
     if (adjustmentRowsHasNonEmpty(rows)) {
-      return 'اضافات و کسورات فقط برای فاکتور فروش یا خرید مجاز است';
+      return AppLocalizations.of(context).invAdjAdditionsAndDeductionsAreOnlyAllowed;
     }
     return null;
   }
@@ -140,13 +141,13 @@ String? validateAdjustmentRows(
     final hasAcct = r.account != null;
     if (!hasAmt && !hasAcct) continue;
     if (!hasAmt) {
-      return 'ردیف ${i + 1} اضافات/کسورات: مبلغ الزامی است';
+      return AppLocalizations.of(context).invAdjAdditionsDeductionsRowP0AmountIs('${i + 1}');
     }
     if (amt <= 0) {
-      return 'ردیف ${i + 1}: مبلغ باید بزرگ‌تر از صفر باشد';
+      return AppLocalizations.of(context).invAdjRowP0AmountMustBeGreater('${i + 1}');
     }
     if (!hasAcct) {
-      return 'ردیف ${i + 1}: انتخاب حساب الزامی است';
+      return AppLocalizations.of(context).invAdjRowP0AnAccountIsRequired('${i + 1}');
     }
     final expectedDocType = adjustmentAccountDocumentType(
       invoiceTypeValue: invoiceTypeValue,
@@ -154,11 +155,11 @@ String? validateAdjustmentRows(
       serverRules: accountFilterRules,
     );
     if (!isAdjustmentAccountAllowedForDocumentType(r.account, expectedDocType)) {
-      return 'ردیف ${i + 1}: حساب انتخابی با نوع ${r.kind == 'addition' ? 'اضافه' : 'کسر'} همخوانی ندارد';
+      return AppLocalizations.of(context).invAdjRowP0TheSelectedAccountDoes('${i + 1}', '${r.kind == 'addition' ? AppLocalizations.of(context).invAdjAddition : AppLocalizations.of(context).invAdjDeduction}');
     }
     final tr = _rowTaxRate(r);
     if (tr < 0 || tr > 100) {
-      return 'ردیف ${i + 1}: نرخ مالیات باید بین ۰ تا ۱۰۰ باشد';
+      return AppLocalizations.of(context).invAdjRowP0TaxRateMustBe('${i + 1}');
     }
   }
   return null;
@@ -223,13 +224,12 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'اضافات و کسورات فاکتور',
+                AppLocalizations.of(context).pubShareInvoiceAdditionsAndDeductions,
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
-                'برای هر ردیف نوع (اضافه/کسر)، مبلغ خالص، در صورت نیاز نرخ مالیات و حساب طرف را مشخص کنید. '
-                'مبلغ نهایی فاکتور پس از کالاها با این مقادیر به‌روز می‌شود.',
+                '${AppLocalizations.of(context).invAdjForEachRowSetTheType}${AppLocalizations.of(context).invAdjTheInvoiceTotalIsUpdatedWith}',
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
               ),
               const SizedBox(height: 16),
@@ -241,7 +241,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                     onChanged();
                   },
                   icon: const Icon(Icons.add),
-                  label: const Text('ردیف جدید'),
+                  label: Text(AppLocalizations.of(context).invAdjNewRow),
                 ),
               ),
               const SizedBox(height: 12),
@@ -250,7 +250,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'ردیفی ثبت نشده است.',
+                      AppLocalizations.of(context).invAdjNoRowsYet,
                       style: theme.textTheme.bodyLarge,
                       textAlign: TextAlign.center,
                     ),
@@ -280,9 +280,9 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                                     visualDensity: VisualDensity.compact,
                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  segments: const [
-                                    ButtonSegment(value: 'addition', label: Text('اضافه')),
-                                    ButtonSegment(value: 'deduction', label: Text('کسر')),
+                                  segments: [
+                                    ButtonSegment(value: 'addition', label: Text(AppLocalizations.of(context).pubShareAddition)),
+                                    ButtonSegment(value: 'deduction', label: Text(AppLocalizations.of(context).pubShareDeduction)),
                                   ],
                                   selected: {r.kind},
                                   onSelectionChanged: (s) {
@@ -309,10 +309,10 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                           final accountField = AccountTreeComboboxWidget(
                             businessId: businessId,
                             selectedAccount: r.account,
-                            label: 'حساب',
+                            label: AppLocalizations.of(context).ledgerAccount,
                             hintText: docTypeFilter == 'expense'
-                                ? 'انتخاب حساب هزینه'
-                                : 'انتخاب حساب درآمد',
+                                ? AppLocalizations.of(context).invAdjSelectExpenseAccount
+                                : AppLocalizations.of(context).invAdjSelectIncomeAccount,
                             isRequired: false,
                             documentTypeFilter: docTypeFilter,
                             dense: true,
@@ -325,8 +325,8 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                           final amountField = TextField(
                             controller: r.amountController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: const InputDecoration(
-                              labelText: 'مبلغ خالص',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).aWalletPayoutsAdminPageNetAmount,
                               border: OutlineInputBorder(),
                             ),
                             inputFormatters: const [
@@ -338,8 +338,8 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                           final taxField = TextField(
                             controller: r.taxRateController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: const InputDecoration(
-                              labelText: 'نرخ مالیات ٪ (اختیاری)',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).invAdjTaxRateOptional,
                               border: OutlineInputBorder(),
                             ),
                             inputFormatters: [
@@ -352,8 +352,8 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                             businessId: businessId,
                             scope: FrequentDescriptionScope.invoiceAdjustment,
                             controller: r.descriptionController,
-                            decoration: const InputDecoration(
-                              labelText: 'شرح (اختیاری)',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).descriptionOptional,
                               border: OutlineInputBorder(),
                             ),
                             onChanged: (_) => onChanged(),
@@ -363,9 +363,9 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Expanded(child: Text('ردیف ${i + 1}', style: theme.textTheme.titleSmall)),
+                                  Expanded(child: Text(AppLocalizations.of(context).bomRowP0('${i + 1}'), style: theme.textTheme.titleSmall)),
                                   IconButton(
-                                    tooltip: 'حذف ردیف',
+                                    tooltip: AppLocalizations.of(context).motamedAsaPaymentRemoveRow,
                                     onPressed: () {
                                       r.dispose();
                                       rows.removeAt(i);
@@ -415,8 +415,8 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 8,
                 children: [
-                  Text('جمع خالص اضافات/کسورات: ${formatWithThousands(net, decimalPlaces: decimalPlaces)}'),
-                  Text('جمع مالیات: ${formatWithThousands(tax, decimalPlaces: decimalPlaces)}'),
+                  Text(AppLocalizations.of(context).invLeftNetAdditionsDeductionsP0('${formatWithThousands(net, decimalPlaces: decimalPlaces)}')),
+                  Text(AppLocalizations.of(context).invAdjTaxTotalP0('${formatWithThousands(tax, decimalPlaces: decimalPlaces)}')),
                 ],
               ),
             ],

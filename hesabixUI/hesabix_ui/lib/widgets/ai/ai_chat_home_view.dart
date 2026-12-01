@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../models/ai_models.dart';
 import '../../models/ai_voice_models.dart';
@@ -115,7 +116,7 @@ class AIChatHomeView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'امروز چه کمکی از دستم برمی‌آید؟',
+                      AppLocalizations.of(context).aiHomeHowCanIHelpYouToday,
                       textAlign: TextAlign.center,
                       style: AIChatDesign.greetingStyle(theme),
                     ),
@@ -241,7 +242,7 @@ class _ProactiveAlertsSummary extends StatelessWidget {
               child: Text(
                 count == 1
                     ? title
-                    : '$count هشدار مالی · $title',
+                    : AppLocalizations.of(context).aiHomeP0FinanceAlertsP1('${count}', '${title}'),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -302,7 +303,7 @@ class _ComposerBlockOverlay extends StatelessWidget {
                   const SizedBox(height: 12),
                   FilledButton.tonal(
                     onPressed: onUpgrade,
-                    child: const Text('مشاهده پلن‌ها'),
+                    child: Text(AppLocalizations.of(context).storageFilesViewPlans),
                   ),
                 ],
               ],

@@ -23,6 +23,6 @@ def list_admin_audit_logs(
 	ctx: AuthContext = Depends(get_current_user),
 ):
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = list_admin_actions(db, action=action, skip=skip, take=take)
 	return success_response(data, request)

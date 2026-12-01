@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -78,7 +79,7 @@ class _AIProviderCredentialsAdminPageState
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(adminTx(context, 'اعتبارنامه $label', '$label credential')),
+          title: Text(AppLocalizations.of(context).aAiProviderCredentialsAdminP0Credential('${label}')),
           content: SizedBox(
             width: 480,
             child: Column(
@@ -88,8 +89,8 @@ class _AIProviderCredentialsAdminPageState
                   controller: baseUrlCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'آدرس پایه API', 'API base URL'),
-                    helperText: adminTx(context, 'اختیاری؛ برای درگاه سفارشی', 'Optional, for a custom gateway'),
+                    labelText: AppLocalizations.of(context).aiVoiceAdminApiBaseUrl,
+                    helperText: AppLocalizations.of(context).aAiProviderCredentialsAdminOptionalForACustomGateway,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -97,9 +98,9 @@ class _AIProviderCredentialsAdminPageState
                   controller: apiKeyCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'کلید API', 'API key'),
+                    labelText: AppLocalizations.of(context).notificationsFieldSmsApiKey,
                     helperText: existing?['api_key'] != null
-                        ? adminTx(context, 'خالی بگذارید تا کلید فعلی بماند', 'Leave empty to keep the current key')
+                        ? AppLocalizations.of(context).aAiProviderCredentialsAdminLeaveEmptyToKeepTheCurrent
                         : null,
                   ),
                   obscureText: true,
@@ -109,20 +110,20 @@ class _AIProviderCredentialsAdminPageState
                   controller: testModelCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'مدل تست (اختیاری)', 'Test model (optional)'),
+                    labelText: AppLocalizations.of(context).aAiProviderCredentialsAdminTestModelOptional,
                   ),
                 ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(adminTx(context, 'فعال', 'Active')),
+                  title: Text(AppLocalizations.of(context).isActive),
                   value: isActive,
                   onChanged: (v) => setDialogState(() => isActive = v),
                 ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(adminTx(context, 'پشتیبانی از ابزارها', 'Tool support')),
+                  title: Text(AppLocalizations.of(context).aAiModelsAdminPageToolSupport),
                   value: fce,
                   onChanged: (v) => setDialogState(() => fce = v),
                 ),
@@ -132,7 +133,7 @@ class _AIProviderCredentialsAdminPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(adminTx(context, 'لغو', 'Cancel')),
+              child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
             ),
             OutlinedButton(
               onPressed: () async {
@@ -142,13 +143,13 @@ class _AIProviderCredentialsAdminPageState
                     model: testModelCtrl.text.trim().isEmpty ? null : testModelCtrl.text.trim(),
                   );
                   if (!context.mounted) return;
-                  SnackBarHelper.show(context, message: adminTx(context, 'اتصال برقرار شد', 'Connected'));
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiProviderCredentialsAdminConnected);
                 } catch (e) {
                   if (!context.mounted) return;
                   SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                 }
               },
-              child: Text(adminTx(context, 'تست اتصال', 'Test connection')),
+              child: Text(AppLocalizations.of(context).testConnection),
             ),
             FilledButton(
               onPressed: () async {
@@ -171,7 +172,7 @@ class _AIProviderCredentialsAdminPageState
                   SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                 }
               },
-              child: Text(adminTx(context, 'ذخیره', 'Save')),
+              child: Text(AppLocalizations.of(context).save),
             ),
           ],
         ),
@@ -187,7 +188,7 @@ class _AIProviderCredentialsAdminPageState
     try {
       await _aiService.syncAIProviderCredentialsFromConfig();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, 'از تنظیمات AI همگام شد', 'Synced from AI settings'));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiProviderCredentialsAdminSyncedFromAiSettings);
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -203,15 +204,15 @@ class _AIProviderCredentialsAdminPageState
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'اعتبارنامه ارائه‌دهنده‌ها', 'Provider credentials')),
+        title: Text(AppLocalizations.of(context).aAiProviderCredentialsAdminProviderCredentials),
         actions: [
           IconButton(
-            tooltip: adminTx(context, 'اگر اعتبارنامه کلید نداشته باشد، از تنظیمات قدیمی پر می‌شود', 'Fills a credential only when it has no key yet'),
+            tooltip: AppLocalizations.of(context).aAiProviderCredentialsAdminFillsACredentialOnlyWhenIt,
             icon: const Icon(Icons.sync, size: 20),
             onPressed: _syncFromConfig,
           ),
           IconButton(
-            tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+            tooltip: AppLocalizations.of(context).workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
@@ -225,11 +226,7 @@ class _AIProviderCredentialsAdminPageState
                   padding: context.settingsHub.pagePadding,
                   children: [
                     Text(
-                      adminTx(
-                        context,
-                        'کلید هر ارائه‌دهنده جدا ذخیره می‌شود. هنگام انتخاب مدل، اعتبارنامهٔ همان ارائه‌دهنده استفاده می‌شود.',
-                        'Each provider keeps its own key. Choosing a model uses that provider’s credential.',
-                      ),
+                      AppLocalizations.of(context).aAiProviderCredentialsAdminEachProviderKeepsItsOwnKey,
                       style: context.settingsHub.cardSubtitleStyle(
                         Theme.of(context).textTheme,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -262,8 +259,8 @@ class _AIProviderCredentialsAdminPageState
                           ),
                           subtitle: Text(
                             configured
-                                ? '${adminTx(context, 'پیکربندی شده', 'Configured')} · ${active ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'غیرفعال', 'Inactive')}'
-                                : adminTx(context, 'تنظیم نشده', 'Not configured'),
+                                ? '${AppLocalizations.of(context).aAiProviderCredentialsAdminConfigured} · ${active ? AppLocalizations.of(context).isActive : AppLocalizations.of(context).authChannelUnavailable}'
+                                : AppLocalizations.of(context).ftpNotConfigured,
                           ),
                           trailing: Icon(
                             Directionality.of(context) == TextDirection.rtl

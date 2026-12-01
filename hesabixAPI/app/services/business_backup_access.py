@@ -26,11 +26,11 @@ def assert_backup_file_belongs_to_business(
 ) -> FileStorage:
 	file = db.query(FileStorage).filter(FileStorage.id == str(UUID(backup_id))).first()
 	if not file or file.deleted_at is not None:
-		raise ApiError("FILE_NOT_FOUND", "Backup not found", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 
 	dev = file.developer_data or {}
 	if file.module_context != "business_backup" or not _same_business_id(
 		dev.get("business_id"), business_id
 	):
-		raise ApiError("FILE_NOT_FOUND", "Backup not found", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	return file

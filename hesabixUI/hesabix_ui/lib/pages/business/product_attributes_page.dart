@@ -186,8 +186,8 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
       columns: [
         TextColumn('title', t.title, width: ColumnWidth.large, formatter: (e) => e.title),
         TextColumn('description', t.description, width: ColumnWidth.extraLarge, formatter: (e) => e.description ?? '-'),
-        TextColumn('data_type', 'نوع', width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
-        TextColumn('options', 'مقادیر نوع', width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
+        TextColumn('data_type', AppLocalizations.of(context).categoryType, width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
+        TextColumn('options', AppLocalizations.of(context).prodAttrTypeValues, width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
         DateColumn('created_at', t.createdAt, formatter: (e) => _formatDateFromItem(e, context, isUpdated: false)),
         DateColumn('updated_at', t.updatedAt, formatter: (e) => _formatDateFromItem(e, context, isUpdated: true)),
         ActionColumn('actions', t.actions, actions: [
@@ -234,15 +234,15 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
   static String _formatDataType(String dataType) {
     switch (dataType) {
       case 'text':
-        return 'متن';
+        return AppLocalizations.of(context).workflowConfigFieldBody;
       case 'number':
-        return 'عدد';
+        return AppLocalizations.of(context).productTaxPiece;
       case 'date':
-        return 'تاریخ';
+        return AppLocalizations.of(context).dateLabel;
       case 'select':
-        return 'انتخابی';
+        return AppLocalizations.of(context).crmNotesVisibilityShortShared;
       case 'boolean':
-        return 'بله/خیر';
+        return AppLocalizations.of(context).prodAttrYesNo;
       default:
         return dataType;
     }
@@ -296,13 +296,13 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                   // نوع داده
                   DropdownButtonFormField<String>(
                     value: selectedDataType,
-                    decoration: const InputDecoration(labelText: 'نوع داده'),
-                    items: const [
-                      DropdownMenuItem(value: 'text', child: Text('متن')),
-                      DropdownMenuItem(value: 'number', child: Text('عدد')),
-                      DropdownMenuItem(value: 'date', child: Text('تاریخ')),
-                      DropdownMenuItem(value: 'select', child: Text('انتخابی')),
-                      DropdownMenuItem(value: 'boolean', child: Text('بله/خیر')),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).prodAttrDataType),
+                    items: [
+                      DropdownMenuItem(value: 'text', child: Text(AppLocalizations.of(context).workflowConfigFieldBody)),
+                      DropdownMenuItem(value: 'number', child: Text(AppLocalizations.of(context).productTaxPiece)),
+                      DropdownMenuItem(value: 'date', child: Text(AppLocalizations.of(context).dateLabel)),
+                      DropdownMenuItem(value: 'select', child: Text(AppLocalizations.of(context).crmNotesVisibilityShortShared)),
+                      DropdownMenuItem(value: 'boolean', child: Text(AppLocalizations.of(context).prodAttrYesNo)),
                     ],
                     onChanged: (value) {
                       setState(() {
@@ -318,7 +318,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                   // گزینه‌های select
                   if (selectedDataType == 'select') ...[
                     const SizedBox(height: 12),
-                    const Text('گزینه‌ها:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(AppLocalizations.of(context).prodAttrOptions, style: TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ...optionControllers.asMap().entries.map((entry) {
                       final index = entry.key;
@@ -331,7 +331,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                               child: TextField(
                                 controller: controller,
                                 decoration: InputDecoration(
-                                  labelText: 'گزینه ${index + 1}',
+                                  labelText: AppLocalizations.of(context).prodAttrOptionP0('${index + 1}'),
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -353,7 +353,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                     }),
                     TextButton.icon(
                       icon: const Icon(Icons.add),
-                      label: const Text('افزودن گزینه'),
+                      label: Text(AppLocalizations.of(context).prodAttrAddOption),
                       onPressed: () {
                         setState(() {
                           optionControllers.add(TextEditingController());
@@ -371,7 +371,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
               onPressed: () {
                 // اعتبارسنجی
                 if (titleCtrl.text.trim().isEmpty) {
-                  SnackBarHelper.show(context, message: 'لطفاً عنوان را وارد کنید');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).prodAttrPleaseEnterATitle);
                   return;
                 }
                 if (selectedDataType == 'select') {
@@ -380,7 +380,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                       .where((text) => text.isNotEmpty)
                       .toList();
                   if (validOptions.isEmpty) {
-                    SnackBarHelper.show(context, message: 'برای نوع انتخابی باید حداقل یک گزینه وارد کنید');
+                    SnackBarHelper.show(context, message: AppLocalizations.of(context).prodAttrEnterAtLeastOneOptionFor);
                     return;
                   }
                 }
@@ -435,13 +435,13 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
           _refreshTable();
           SnackBarHelper.show(
             context,
-            message: editing == null ? 'ویژگی با موفقیت اضافه شد' : 'ویژگی با موفقیت ویرایش شد',
+            message: editing == null ? AppLocalizations.of(context).prodAttrAttributeAdded : AppLocalizations.of(context).prodAttrAttributeUpdated,
             isError: false,
           );
         }
       } on DioException catch (e) {
         if (!mounted) return;
-        String errorMessage = 'خطا در ذخیره ویژگی';
+        String errorMessage = AppLocalizations.of(context).prodAttrErrorSavingAttribute;
         final response = e.response;
         if (response != null && response.data is Map) {
           final data = response.data as Map<String, dynamic>;
@@ -458,7 +458,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در ذخیره ویژگی: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).prodAttrErrorSavingAttributeP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -485,13 +485,13 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                 _refreshTable();
                 SnackBarHelper.show(
                   context,
-                  message: 'ویژگی با موفقیت حذف شد',
+                  message: AppLocalizations.of(context).prodAttrAttributeDeleted,
                   isError: false,
                 );
               }
             } on DioException catch (e) {
               if (!mounted) return;
-              String errorMessage = 'خطا در حذف ویژگی';
+              String errorMessage = AppLocalizations.of(context).prodAttrErrorDeletingAttribute;
               final response = e.response;
               if (response != null && response.data is Map) {
                 final data = response.data as Map<String, dynamic>;
@@ -508,7 +508,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
               SnackBarHelper.showError(
               context,
               message:
-                  'خطا در حذف ویژگی: ${ErrorExtractor.forContext(e, context)}',
+                  AppLocalizations.of(context).prodAttrErrorDeletingAttributeP0('${ErrorExtractor.forContext(e, context)}'),
             );
             }
           }, style: TextButton.styleFrom(foregroundColor: SemanticColorResolver.negative(context)), child: Text(t.delete)),

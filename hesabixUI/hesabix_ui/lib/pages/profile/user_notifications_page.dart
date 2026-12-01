@@ -555,13 +555,13 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
   }
 
   String _formatRemainingTime(int seconds) {
-    if (seconds <= 0) return 'منقضی شده';
+    if (seconds <= 0) return AppLocalizations.of(context).pluginMarketplaceStatusExpired;
     final minutes = seconds ~/ 60;
     final remainingSecs = seconds % 60;
     if (minutes > 0) {
-      return '${minutes} دقیقه و ${remainingSecs} ثانیه باقیمانده';
+      return AppLocalizations.of(context).usrNtfP0MinutesAndP1SecondsRemaining('${minutes}', '${remainingSecs}');
     } else {
-      return '${remainingSecs} ثانیه باقیمانده';
+      return AppLocalizations.of(context).usrNtfP0SecondsRemaining('${remainingSecs}');
     }
   }
 
@@ -616,7 +616,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
         description: t.notificationsChannelEmailDescription,
         onChanged: (v) => setState(() => _email = v),
         canEnable: _emailVerified,
-        disabledReason: _emailVerified ? null : 'برای فعال کردن نوتیفیکیشن ایمیل، ابتدا باید ایمیل خود را تایید کنید',
+        disabledReason: _emailVerified ? null : AppLocalizations.of(context).usrNtfVerifyYourEmailBeforeEnablingEmail,
       ),
       _ChannelOption(
         key: 'sms',
@@ -626,7 +626,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
         description: t.notificationsChannelSmsDescription,
         onChanged: (v) => setState(() => _sms = v),
         canEnable: _mobileVerified,
-        disabledReason: _mobileVerified ? null : 'برای فعال کردن نوتیفیکیشن پیامک، ابتدا باید شماره موبایل خود را تایید کنید',
+        disabledReason: _mobileVerified ? null : AppLocalizations.of(context).usrNtfVerifyYourMobileNumberBeforeEnabling,
       ),
       _ChannelOption(
         key: 'inapp',

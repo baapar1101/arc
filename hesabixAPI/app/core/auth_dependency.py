@@ -455,7 +455,7 @@ def get_current_user(
 	
 	if not auth_header or not auth_header.startswith("ApiKey "):
 		logger.warning("Missing or invalid Authorization header format")
-		raise ApiError("UNAUTHORIZED", "Missing or invalid API key", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 
 	api_key = auth_header[len("ApiKey ") :].strip()
 	key_hash = hash_api_key(api_key)
@@ -476,7 +476,7 @@ def get_current_user(
 		
 		# بررسی revoked
 		if revoked_at_str:
-			raise ApiError("UNAUTHORIZED", "Invalid API key", http_status=401)
+			raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 		
 		# بررسی انقضا
 		if expires_at_str:
@@ -484,14 +484,14 @@ def get_current_user(
 			if expires_at < datetime.utcnow():
 				# حذف از cache اگر منقضی شده
 				cache.delete(cache_key)
-				raise ApiError("UNAUTHORIZED", "API key has expired", http_status=401)
+				raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 		
 		# دریافت user از دیتابیس (user ممکن است تغییر کند، پس cache نمی‌کنیم)
 		user = db.get(User, user_id)
 		if not user or not user.is_active:
 			# حذف از cache اگر user معتبر نیست
 			cache.delete(cache_key)
-			raise ApiError("UNAUTHORIZED", "Invalid API key", http_status=401)
+			raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 		
 		# بررسی IP Whitelist (فقط برای personal keys)
 		if key_type == "personal" and ip_whitelist:
@@ -509,7 +509,7 @@ def get_current_user(
 				allowed_ips = [ip.strip() for ip in ip_whitelist.split(",") if ip.strip()]
 				if allowed_ips and client_ip not in allowed_ips:
 					logger.warning(f"IP {client_ip} not in whitelist for API key {api_key_id}")
-					raise ApiError("FORBIDDEN", "IP address not allowed", http_status=403)
+					raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		
 		# به‌روزرسانی last_used_at (هر 60 ثانیه یکبار) - در background
 		# این کار را به صورت async انجام نمی‌دهیم تا blocking نباشد
@@ -530,11 +530,11 @@ def get_current_user(
 		repo = ApiKeyRepository(db)
 		obj = repo.get_by_hash(key_hash)
 		if not obj or obj.revoked_at is not None:
-			raise ApiError("UNAUTHORIZED", "Invalid API key", http_status=401)
+			raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 		
 		# بررسی انقضا (فقط برای personal API keys - session keys همیشه expires_at=None دارند)
 		if obj.expires_at and obj.expires_at < datetime.utcnow():
-			raise ApiError("UNAUTHORIZED", "API key has expired", http_status=401)
+			raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 		
 		# ذخیره در cache
 		cache.set(cache_key, {
@@ -562,12 +562,12 @@ def get_current_user(
 				allowed_ips = [ip.strip() for ip in obj.ip.split(",") if ip.strip()]
 				if allowed_ips and client_ip not in allowed_ips:
 					logger.warning(f"IP {client_ip} not in whitelist for API key {obj.id}")
-					raise ApiError("FORBIDDEN", "IP address not allowed", http_status=403)
+					raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		
 		# دریافت user از دیتابیس
 		user = db.get(User, obj.user_id)
 		if not user or not user.is_active:
-			raise ApiError("UNAUTHORIZED", "Invalid API key", http_status=401)
+			raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 		
 		# به‌روزرسانی last_used_at (هر 60 ثانیه یکبار)
 		if obj.last_used_at is None or (datetime.utcnow() - obj.last_used_at).total_seconds() > 60:
@@ -580,7 +580,7 @@ def get_current_user(
 	if 'user' not in locals():
 		user = db.get(User, obj.user_id)
 		if not user or not user.is_active:
-			raise ApiError("UNAUTHORIZED", "Invalid API key", http_status=401)
+			raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 
 	# تشخیص زبان از هدر Accept-Language با fallback به تنظیمات سیستم
 	language = _detect_language(request, db)
@@ -657,7 +657,7 @@ def _detect_language(request: Request, db: Session | None = None) -> str:
 	detected = negotiate_locale(accept_language)
 	
 	# اگر زبان تشخیص داده نشد یا db ارائه شده، از تنظیمات سیستم استفاده کن
-	if detected == "en" and db is not None:
+	if detected == "en" and db is not None:  # no Accept-Language match → English default; may override from system setting
 		from app.services.system_settings_service import get_default_language
 		default_lang = get_default_language(db)
 		# اگر default_language تنظیم شده و با detected متفاوت است، از default استفاده کن

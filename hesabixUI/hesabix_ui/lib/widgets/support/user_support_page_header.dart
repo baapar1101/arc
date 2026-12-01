@@ -41,7 +41,7 @@ class UserSupportPageHeader extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'مدیریت، پیگیری و ارتباط با تیم پشتیبانی',
+          AppLocalizations.of(context).usrSupManageTrackAndCommunicateWithThe,
           style: theme.textTheme.bodyMedium?.copyWith(color: subtitleOnHeader),
         ),
         if (totalCount > 0) ...[
@@ -51,7 +51,7 @@ class UserSupportPageHeader extends StatelessWidget {
             runSpacing: 6,
             children: [
               _StatChip(
-                label: '$totalCount تیکت',
+                label: AppLocalizations.of(context).usrSupP0Tickets('${totalCount}'),
                 icon: Icons.inbox_outlined,
                 foreground: onHeader,
                 background: isDark
@@ -60,7 +60,7 @@ class UserSupportPageHeader extends StatelessWidget {
               ),
               if (openCount > 0)
                 _StatChip(
-                  label: '$openCount باز',
+                  label: AppLocalizations.of(context).usrSupP0Open('${openCount}'),
                   icon: Icons.pending_actions_outlined,
                   foreground: onHeader,
                   background: isDark

@@ -210,7 +210,7 @@ async def get_ticket(
     if not ticket:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="تیکت یافت نشد"
+            detail="TICKET_NOT_FOUND"
         )
     
     # Format datetime fields based on calendar type
@@ -300,7 +300,7 @@ async def send_message(
 
     content = (message_request.content or "").strip()
     if not content and not message_request.attachment_ids:
-        raise ApiError("EMPTY_MESSAGE", "متن پیام یا پیوست الزامی است", http_status=400)
+        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
     if not content:
         content = "📎 پیوست فایل"
 
@@ -440,7 +440,7 @@ async def submit_ticket_csat(
     access = TicketAccessService(db)
     ticket = access.get_user_ticket(ticket_id, current_user.get_user_id())
     if not ticket.status or not ticket.status.is_final:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="CSAT فقط برای تیکت‌های بسته مجاز است")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="CSAT_ONLY_FOR_CLOSED_TICKETS")
     try:
         ticket = submit_csat(db, ticket, body.rating, body.comment)
     except ValueError as e:

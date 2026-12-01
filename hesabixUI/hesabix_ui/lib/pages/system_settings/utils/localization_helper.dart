@@ -106,58 +106,27 @@ class LocalizationHelper {
         return t.settingsLegacyDatabaseImport;
       case 'settingsSystemScripts':
         return t.settingsSystemScripts;
+      case 'systemAdminOpsHomeTitle':
+        return t.systemAdminOpsHomeTitle;
+      case 'systemAdminAuditTitle':
+        return t.systemAdminAuditTitle;
+      case 'systemAdminSchedulesTitle':
+        return t.systemAdminSchedulesTitle;
+      case 'systemAdminWalletsTitle':
+        return t.systemAdminWalletsTitle;
+      case 'systemAdminHscriptTitle':
+        return t.systemAdminHscriptTitle;
+      case 'systemAdminLicensesTitle':
+        return t.systemAdminLicensesTitle;
+      case 'systemAdminOutboxTitle':
+        return t.systemAdminOutboxTitle;
+      case 'systemAdminAiHubTitle':
+        return t.systemAdminAiHubTitle;
+      case 'systemAdminNotificationChannelsTitle':
+        return t.systemAdminNotificationChannelsTitle;
       default:
-        return _extra(t, key) ?? key;
+        return key;
     }
-  }
-
-  static String? _extra(AppLocalizations t, String key) {
-    const fa = {
-      'systemAdminOpsHomeTitle': 'خانه عملیاتی',
-      'systemAdminOpsHomeDescription': 'صف اعلان، ورود ناموفق، ذخیره‌سازی و زمان‌بندی',
-      'systemAdminAuditTitle': 'لاگ کارهای مدیر',
-      'systemAdminAuditDescription': 'چه کسی پیکربندی، بکاپ، هدیه یا صف را عوض کرده',
-      'systemAdminSchedulesTitle': 'کارهای زمان‌بندی‌شده',
-      'systemAdminSchedulesDescription': 'کرون ورک‌فلو و ارزیابی AI',
-      'systemAdminWalletsTitle': 'فهرست کیف‌پول',
-      'systemAdminWalletsDescription': 'مانده کسب‌وکارها و استرداد مدیریتی',
-      'systemAdminHscriptTitle': 'اجرای HScript',
-      'systemAdminHscriptDescription': 'ممیزی اجرای گزارش سفارشی در همه کسب‌وکارها',
-      'systemAdminLicensesTitle': 'انقضای لایسنس',
-      'systemAdminLicensesDescription': 'تا ۳۰ روز آینده، تازه‌منقضی، یا هنوز فعال ولی سررسیدشده',
-      'systemAdminOutboxTitle': 'صف اعلان',
-      'systemAdminOutboxDescription': 'رها کردن صف ناموفق؛ فقط مدیر کل',
-      'systemAdminAiHubTitle': 'هوش مصنوعی',
-      'systemAdminAiHubDescription': 'تنظیمات، کلید، مدل، پلن و ارزیابی در یک بخش',
-      'systemAdminNotificationChannelsTitle': 'کانال‌های اعلان سیستم',
-      'systemAdminNotificationChannelsDescription': 'توکن ربات، وب‌هوک و پیامک سراسری',
-      'settingsCategoryOperationsHome': 'عملیات',
-      'settingsCategoryOperationsHomeDescription': 'وضعیت لحظه‌ای، لاگ مدیر و زمان‌بندی',
-    };
-    const en = {
-      'systemAdminOpsHomeTitle': 'Operations home',
-      'systemAdminOpsHomeDescription': 'Notification queue, failed logins, storage, and schedules',
-      'systemAdminAuditTitle': 'Admin audit log',
-      'systemAdminAuditDescription': 'Who changed configuration, backups, gifts, or the queue',
-      'systemAdminSchedulesTitle': 'Scheduled jobs',
-      'systemAdminSchedulesDescription': 'Workflow cron and AI evaluation',
-      'systemAdminWalletsTitle': 'Wallet directory',
-      'systemAdminWalletsDescription': 'Business balances and admin refunds',
-      'systemAdminHscriptTitle': 'HScript runs',
-      'systemAdminHscriptDescription': 'Custom report runs across businesses',
-      'systemAdminLicensesTitle': 'License expiry',
-      'systemAdminLicensesDescription': 'Next 30 days, recently expired, or overdue but still active',
-      'systemAdminOutboxTitle': 'Notification queue',
-      'systemAdminOutboxDescription': 'Abandon failed rows; super admin only',
-      'systemAdminAiHubTitle': 'Artificial intelligence',
-      'systemAdminAiHubDescription': 'Settings, keys, models, plans, and evaluation',
-      'systemAdminNotificationChannelsTitle': 'System notification channels',
-      'systemAdminNotificationChannelsDescription': 'Bot tokens, webhooks, and system SMS',
-      'settingsCategoryOperationsHome': 'Operations',
-      'settingsCategoryOperationsHomeDescription': 'Live status, admin audit, and schedules',
-    };
-    final table = t.localeName.startsWith('fa') ? fa : en;
-    return table[key];
   }
 
   /// Get localized description for a settings item
@@ -261,8 +230,26 @@ class LocalizationHelper {
         return t.settingsLegacyDatabaseImportDescription;
       case 'settingsSystemScriptsDescription':
         return t.settingsSystemScriptsDescription;
+      case 'systemAdminOpsHomeDescription':
+        return t.systemAdminOpsHomeDescription;
+      case 'systemAdminAuditDescription':
+        return t.systemAdminAuditDescription;
+      case 'systemAdminSchedulesDescription':
+        return t.systemAdminSchedulesDescription;
+      case 'systemAdminWalletsDescription':
+        return t.systemAdminWalletsDescription;
+      case 'systemAdminHscriptDescription':
+        return t.systemAdminHscriptDescription;
+      case 'systemAdminLicensesDescription':
+        return t.systemAdminLicensesDescription;
+      case 'systemAdminOutboxDescription':
+        return t.systemAdminOutboxDescription;
+      case 'systemAdminAiHubDescription':
+        return t.systemAdminAiHubDescription;
+      case 'systemAdminNotificationChannelsDescription':
+        return t.systemAdminNotificationChannelsDescription;
       default:
-        return _extra(t, key) ?? key;
+        return key;
     }
   }
 
@@ -287,8 +274,10 @@ class LocalizationHelper {
         return t.settingsCategoryMonitoringLogs;
       case 'settingsCategoryMaintenance':
         return t.settingsCategoryMaintenance;
+      case 'settingsCategoryOperationsHome':
+        return t.settingsCategoryOperationsHome;
       default:
-        return _extra(t, key) ?? key;
+        return key;
     }
   }
 
@@ -314,9 +303,10 @@ class LocalizationHelper {
         return t.settingsCategoryMonitoringLogsDescription;
       case 'settingsCategoryMaintenanceDescription':
         return t.settingsCategoryMaintenanceDescription;
+      case 'settingsCategoryOperationsHomeDescription':
+        return t.settingsCategoryOperationsHomeDescription;
       default:
-        final extra = _extra(t, key);
-        return extra ?? key;
+        return key;
     }
   }
 

@@ -127,16 +127,16 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
   /// خالی = بدون پیشوند (هم‌نام با API)
   static const List<String> _personNamePrefixChoices = [
     '',
-    'آقای',
-    'خانم',
-    'شرکت',
-    'دکتر',
-    'مهندس',
-    'موسسه',
-    'اداره',
-    'سازمان',
-    'بنیاد',
-    'انجمن',
+    AppLocalizations.of(context).pgrpFormMr,
+    AppLocalizations.of(context).pgrpFormMs,
+    AppLocalizations.of(context).company,
+    AppLocalizations.of(context).pgrpFormDr,
+    AppLocalizations.of(context).pgrpFormEng,
+    AppLocalizations.of(context).institute,
+    AppLocalizations.of(context).pgrpFormOffice,
+    AppLocalizations.of(context).crmLdROrganization,
+    AppLocalizations.of(context).pgrpFormFoundation,
+    AppLocalizations.of(context).pgrpFormAssociation,
   ];
   String _namePrefixSelection = '';
   String _legalEntityType = 'natural';
@@ -742,7 +742,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -1446,7 +1446,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
     if (first.isEmpty && last.isNotEmpty) return [last];
     final withSpace = '$first $last';
     final withSpaceReversed = '$last $first';
-    final withComma = '$first، $last';
+    final withComma = AppLocalizations.of(context).stV3P0P1('${first}', '${last}');
     final seen = <String>{};
     final out = <String>[];
     for (final s in [first, last, withSpace, withSpaceReversed, withComma]) {
@@ -1680,7 +1680,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
                 }
                 final parsed = int.tryParse(value.trim());
                 if (parsed == null || parsed <= 0) {
-                  return 'تعداد سهام باید عدد صحیح بزرگتر از صفر باشد';
+                  return AppLocalizations.of(context).perFormShareCountMustBeAnInteger;
                 }
               }
               return null;
@@ -2367,7 +2367,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
                           (k) => DropdownMenuItem(
                             value: k,
                             child: Text(
-                              kPersonSocialPlatformLabelsFa[k] ?? k,
+                              personSocialPlatformLabel(t, k),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),

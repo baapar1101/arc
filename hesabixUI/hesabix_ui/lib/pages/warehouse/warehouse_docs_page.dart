@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/warehouse_service.dart';
 import '../../services/invoice_service.dart';
@@ -93,7 +94,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('فقط حواله‌های پیش‌نویس و قطعی شده قابل ویرایش هستند'),
+          content: Text(AppLocalizations.of(context).whDocOnlyDraftAndPostedTransfersCan),
           backgroundColor: SemanticColorResolver.warning(context),
         ),
       );
@@ -120,7 +121,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'خطا در بارگذاری حواله: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).whDocErrorLoadingTransferP0('${ErrorExtractor.forContext(e, context)}'),
             ),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
@@ -165,13 +166,13 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       );
       if (initialLines.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('هیچ کالایی برای این فاکتور ثبت نشده است')),
+          SnackBar(content: Text(AppLocalizations.of(context).whDocsThisInvoiceHasNoProducts)),
         );
         return;
       }
       if (!quantities.hasAnyRemaining) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('همه اقلام این فاکتور قبلاً حواله شده‌اند')),
+          SnackBar(content: Text(AppLocalizations.of(context).whDocsAllItemsOnThisInvoiceHave)),
         );
         return;
       }
@@ -195,7 +196,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'خطا در دریافت فاکتور: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).whDocsErrorLoadingInvoiceP0('${ErrorExtractor.forContext(e, context)}'),
           ),
         ),
       );
@@ -214,12 +215,12 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       case 'issue':
       case 'production_out':
         final w = d.warehouseNameFrom ?? d.warehouseNameTo;
-        if (w != null && w.isNotEmpty) return 'خروج: $w';
+        if (w != null && w.isNotEmpty) return AppLocalizations.of(context).whDocsOutP0('${w}');
         return '—';
       case 'receipt':
       case 'production_in':
         final w = d.warehouseNameTo ?? d.warehouseNameFrom;
-        if (w != null && w.isNotEmpty) return 'ورود: $w';
+        if (w != null && w.isNotEmpty) return AppLocalizations.of(context).whDocsInP0('${w}');
         return '—';
       default:
         final parts = <String>[];
@@ -245,9 +246,9 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       parts.add(d.sourceDocumentCode!);
     }
     if (d.sourceInvoicePartyName != null && d.sourceInvoicePartyName!.isNotEmpty) {
-      parts.add('طرف: ${d.sourceInvoicePartyName}');
+      parts.add(AppLocalizations.of(context).chkDetPartyP0('${d.sourceInvoicePartyName}'));
     }
-    return parts.isEmpty ? 'فاکتور' : parts.join(' · ');
+    return parts.isEmpty ? AppLocalizations.of(context).invoice : parts.join(' · ');
   }
 
   String _getDocTypeLabel(String docType, AppLocalizations t) {
@@ -301,7 +302,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'خطا در دانلود PDF: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).whDocPageCouldNotDownloadPdfP0('${ErrorExtractor.forContext(e, context)}'),
           ),
         ),
       );
@@ -317,7 +318,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.deleteWarehouseDocument),
-        content: Text('آیا از حذف حواله ${doc.code} مطمئن هستید؟'),
+        content: Text(AppLocalizations.of(context).whDocsDeleteWarehouseNoteP0('${doc.code}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -364,7 +365,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
     final drafts = selectedItems.whereType<WarehouseDocument>().where((doc) => doc.id != null && doc.status == 'draft').toList();
     if (drafts.isEmpty) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هیچ حواله پیش‌نویسی برای حذف انتخاب نشده است')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).whDocsNoDraftWarehouseNotesWereSelected)));
       }
       return;
     }
@@ -373,7 +374,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.deleteWarehouseDocument),
-        content: Text('آیا از حذف ${drafts.length} حواله پیش‌نویس مطمئن هستید؟'),
+        content: Text(AppLocalizations.of(context).whDocsDeleteP0DraftWarehouseNotes('${drafts.length}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),
@@ -389,9 +390,9 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       final deleted = result['deleted_count'] ?? 0;
       final skipped = (result['skipped'] as List<dynamic>? ?? const []).length;
       final errors = (result['errors'] as List<dynamic>? ?? const []).length;
-      final buffer = StringBuffer('$deleted حواله حذف شد');
-      if (skipped > 0) buffer.write(' | $skipped مورد به دلیل وضعیت نامعتبر حذف نشد');
-      if (errors > 0) buffer.write(' | $errors خطا');
+      final buffer = StringBuffer(AppLocalizations.of(context).whDocsP0WarehouseNotesDeleted('${deleted}'));
+      if (skipped > 0) buffer.write(AppLocalizations.of(context).whDocsP0ItemsWereNotDeletedBecause('${skipped}'));
+      if (errors > 0) buffer.write(AppLocalizations.of(context).whDocsP0Errors('${errors}'));
       SnackBarHelper.show(context, message: buffer.toString());
       _refreshTable();
     } catch (e) {
@@ -483,7 +484,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
               ),
               DataTableAction(
                 icon: Icons.edit,
-                label: 'ویرایش',
+                label: AppLocalizations.of(context).reportTemplateEdit,
                 onTap: (item) {
                   if (item is WarehouseDocument && item.id != null) {
                     _editDocument(item);
@@ -520,13 +521,13 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
                     } catch (e) {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+                        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
                       );
                     }
                   } else {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('این عملیات فقط برای حواله‌های پیش‌نویس قابل انجام است')),
+                      SnackBar(content: Text(AppLocalizations.of(context).whDocsThisActionIsOnlyAvailableFor)),
                     );
                   }
                 },
@@ -543,7 +544,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
                   if (item.status != 'draft') {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('فقط حواله‌های پیش‌نویس قابل حذف هستند')),
+                      SnackBar(content: Text(AppLocalizations.of(context).whDocsOnlyDraftWarehouseNotesCanBe)),
                     );
                     return;
                   }
@@ -574,7 +575,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
             ),
             TextColumn(
               'movement_summary',
-              'مسیر انبار',
+              AppLocalizations.of(context).whDocsWarehousePath,
               sortable: false,
               searchable: false,
               formatter: (item) => _warehouseMovementSummary(item as WarehouseDocument),
@@ -582,22 +583,22 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
             ),
             TextColumn(
               'source_type',
-              'منشأ',
+              AppLocalizations.of(context).whDocsOrigin,
               formatter: (item) {
                 final d = item as WarehouseDocument;
                 return d.sourceTypeLabelFa ?? d.sourceType ?? '—';
               },
               width: ColumnWidth.small,
               filterType: ColumnFilterType.multiSelect,
-              filterOptions: const [
-                FilterOption(value: 'manual', label: 'دستی'),
-                FilterOption(value: 'invoice', label: 'فاکتور'),
+              filterOptions: [
+                FilterOption(value: 'manual', label: AppLocalizations.of(context).manual),
+                FilterOption(value: 'invoice', label: AppLocalizations.of(context).invoice),
                 FilterOption(value: 'api', label: 'API'),
               ],
             ),
             TextColumn(
               'invoice_related',
-              'فاکتور / طرف',
+              AppLocalizations.of(context).whDocsInvoiceParty,
               sortable: false,
               searchable: false,
               formatter: (item) => _invoiceRelatedSummary(item as WarehouseDocument),

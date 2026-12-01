@@ -109,7 +109,7 @@ def list_installment_plans(db: Session, business_id: int, only_active: bool | No
 def create_installment_plan(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "name is required", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	# Uniqueness per business
 	exists = db.query(InstallmentPlanTemplate).filter(
 		and_(
@@ -118,13 +118,13 @@ def create_installment_plan(db: Session, business_id: int, payload: Dict[str, An
 		)
 	).first()
 	if exists:
-		raise ApiError("DUPLICATE_NAME", "plan with the same name already exists", http_status=400)
+		raise ApiError("DUPLICATE_NAME", "DUPLICATE_NAME", http_status=400)
 	try:
 		num_installments = int(payload.get("num_installments") or 0)
 	except Exception:
 		num_installments = 0
 	if num_installments <= 0:
-		raise ApiError("VALIDATION_ERROR", "num_installments must be > 0", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	try:
 		period_days = int(payload.get("period_days") or 30)
 	except Exception:
@@ -160,7 +160,7 @@ def get_installment_plan(db: Session, business_id: int, plan_id: int) -> Dict[st
 		)
 	).first()
 	if not p:
-		raise ApiError("NOT_FOUND", "installment plan not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return {
 		"id": int(p.id),
 		"business_id": int(p.business_id),
@@ -187,12 +187,12 @@ def update_installment_plan(db: Session, business_id: int, plan_id: int, payload
 		)
 	).first()
 	if not p:
-		raise ApiError("NOT_FOUND", "installment plan not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	# Update fields
 	if "name" in payload:
 		name = str(payload.get("name") or "").strip()
 		if not name:
-			raise ApiError("VALIDATION_ERROR", "name cannot be empty", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		dup = db.query(InstallmentPlanTemplate).filter(
 			and_(
 				InstallmentPlanTemplate.business_id == int(business_id),
@@ -201,12 +201,12 @@ def update_installment_plan(db: Session, business_id: int, plan_id: int, payload
 			)
 		).first()
 		if dup:
-			raise ApiError("DUPLICATE_NAME", "plan with the same name already exists", http_status=400)
+			raise ApiError("DUPLICATE_NAME", "DUPLICATE_NAME", http_status=400)
 		p.name = name
 	if "method" in payload:
 		method = str(payload.get("method") or "").strip().lower()
 		if method not in ("flat", "amortized", ""):
-			raise ApiError("VALIDATION_ERROR", "invalid method", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		if method:
 			p.method = method
 	if "num_installments" in payload:
@@ -215,7 +215,7 @@ def update_installment_plan(db: Session, business_id: int, plan_id: int, payload
 		except Exception:
 			n = 0
 		if n <= 0:
-			raise ApiError("VALIDATION_ERROR", "num_installments must be > 0", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		p.num_installments = n
 	if "period_days" in payload:
 		try:
@@ -251,7 +251,7 @@ def delete_installment_plan(db: Session, business_id: int, plan_id: int) -> Dict
 		)
 	).first()
 	if not p:
-		raise ApiError("NOT_FOUND", "installment plan not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(p)
 	db.flush()
 	db.commit()
@@ -264,7 +264,7 @@ def get_person_credit(db: Session, business_id: int, person_id: int) -> Dict[str
 		and_(Person.id == int(person_id), Person.business_id == int(business_id))
 	).first()
 	if not person:
-		raise ApiError("PERSON_NOT_FOUND", "person not found", http_status=404)
+		raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 	# Effective values
 	biz = db.query(Business).filter(Business.id == int(business_id)).first()
 	effective_limit = person.credit_limit
@@ -284,7 +284,7 @@ def update_person_credit(db: Session, business_id: int, person_id: int, payload:
 		and_(Person.id == int(person_id), Person.business_id == int(business_id))
 	).first()
 	if not person:
-		raise ApiError("PERSON_NOT_FOUND", "person not found", http_status=404)
+		raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 	# Normalize inputs
 	cl_raw = payload.get("credit_limit", "__MISSING__")
 	if cl_raw != "__MISSING__":

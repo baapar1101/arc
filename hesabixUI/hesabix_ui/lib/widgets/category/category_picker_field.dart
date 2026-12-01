@@ -52,7 +52,7 @@ class CategoryPickerField extends FormField<int?> {
                   border: const OutlineInputBorder(),
                   suffixIcon: const Icon(Icons.expand_more),
                 ),
-                child: _BreadcrumbChips(label: selectedLabel ?? 'انتخاب'),
+                child: _BreadcrumbChips(label: selectedLabel ?? AppLocalizations.of(context).loanFacilityFieldContractDateHint),
               ),
             );
           },
@@ -71,7 +71,7 @@ class _BreadcrumbChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final parts = label.split(' / ').where((e) => e.trim().isNotEmpty).toList();
     if (parts.isEmpty) {
-      return Text('انتخاب');
+      return Text(AppLocalizations.of(context).loanFacilityFieldContractDateHint);
     }
     return Wrap(
       spacing: 6,
@@ -218,7 +218,7 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _selectedId),
-          child: const Text('انتخاب'),
+          child: Text(AppLocalizations.of(context).loanFacilityFieldContractDateHint),
         ),
       ],
     );
@@ -324,7 +324,7 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در به‌روزرسانی لیست: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).catPickErrorUpdatingTheListP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -364,9 +364,9 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: descriptionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'توضیحات',
-                    hintText: 'توضیحات اختیاری',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
+                    hintText: AppLocalizations.of(context).whDocOptionalNotes,
                     prefixIcon: Icon(Icons.description_outlined),
                   ),
                   maxLines: 3,
@@ -411,11 +411,11 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
       );
       await _refreshCategories();
       if (mounted) {
-        SnackBarHelper.show(context, message: '${t.addCategory} با موفقیت انجام شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).catPickP0CompletedSuccessfully('${t.addCategory}'));
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -457,9 +457,9 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: descriptionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'توضیحات',
-                    hintText: 'توضیحات اختیاری',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
+                    hintText: AppLocalizations.of(context).whDocOptionalNotes,
                     prefixIcon: Icon(Icons.description_outlined),
                   ),
                   maxLines: 3,
@@ -504,11 +504,11 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
       );
       await _refreshCategories();
       if (mounted) {
-        SnackBarHelper.show(context, message: '${t.updateCategory} با موفقیت انجام شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).catPickP0CompletedSuccessfully('${t.updateCategory}'));
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -549,7 +549,7 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -627,7 +627,7 @@ class _CategoryList extends StatelessWidget {
                     if (canAdd)
                       IconButton(
                         icon: const Icon(Icons.add_circle_outline, size: 18),
-                        tooltip: 'افزودن زیردسته',
+                        tooltip: AppLocalizations.of(context).catPickAddSubcategory,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => onAdd?.call(id),
@@ -635,7 +635,7 @@ class _CategoryList extends StatelessWidget {
                     if (canEdit)
                       IconButton(
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        tooltip: 'ویرایش',
+                        tooltip: AppLocalizations.of(context).reportTemplateEdit,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => onEdit?.call(id),
@@ -643,7 +643,7 @@ class _CategoryList extends StatelessWidget {
                     if (canDelete)
                       IconButton(
                         icon: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
-                        tooltip: 'حذف',
+                        tooltip: AppLocalizations.of(context).reportTemplateDelete,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => onDelete?.call(id),

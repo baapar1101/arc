@@ -75,12 +75,12 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
           return;
         }
         setState(() => _loadingBusinessInfo = false);
-        SnackBarHelper.showError(context, message: 'خطا در بارگذاری اطلاعات کسب و کار');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).pubWarAErrorLoadingBusinessInformation);
       }
     } catch (e) {
       if (mounted) {
         setState(() => _loadingBusinessInfo = false);
-        SnackBarHelper.showError(context, message: 'خطا در بارگذاری اطلاعات کسب و کار');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).pubWarAErrorLoadingBusinessInformation);
       }
     }
   }
@@ -110,7 +110,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
           _loading = false;
           _trackingLinkCode = result.trackingLinkCode;
         });
-        SnackBarHelper.showSuccess(context, message: 'گارانتی با موفقیت فعال شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrantyActivationSuccess);
       }
     } on DioException catch (e) {
       final message = _extractErrorMessage(e);
@@ -124,7 +124,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در فعال‌سازی گارانتی: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).pubWarAErrorActivatingWarrantyP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -140,7 +140,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
         return data['detail'].toString();
       }
     }
-    return e.message ?? 'خطای نامشخص';
+    return e.message ?? AppLocalizations.of(context).errorUnknown;
   }
 
   @override
@@ -188,7 +188,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
   }
 
   Widget _buildBusinessHeader(BuildContext context, ThemeData theme, ColorScheme colorScheme) {
-    final businessName = _businessInfo?['name'] ?? 'کسب و کار';
+    final businessName = _businessInfo?['name'] ?? AppLocalizations.of(context).business;
     final logoUrl = _businessInfo?['logo_url'];
     final description = _businessInfo?['description'];
 
@@ -256,20 +256,20 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
         ),
         const SizedBox(height: 24),
         Text(
-          'گارانتی با موفقیت فعال شد',
+          AppLocalizations.of(context).warrantyActivationSuccess,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 16),
         Text(
-          'کد گارانتی شما: ${_warrantyCodeController.text}',
+          AppLocalizations.of(context).pubWarAYourWarrantyCodeP0('${_warrantyCodeController.text}'),
           style: theme.textTheme.bodyLarge,
         ),
         if (_trackingLinkCode != null) ...[
           const SizedBox(height: 16),
           Text(
-            'کد رهگیری: $_trackingLinkCode',
+            AppLocalizations.of(context).pubWarATrackingCodeP0('${_trackingLinkCode}'),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -277,7 +277,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
           ),
           const SizedBox(height: 8),
           Text(
-            'می‌توانید با استفاده از این کد، وضعیت گارانتی خود را رهگیری کنید',
+            AppLocalizations.of(context).pubWarAYouCanUseThisCodeTo,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -298,7 +298,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
               _customerEmailController.clear();
             });
           },
-          child: const Text('فعال‌سازی گارانتی دیگر'),
+          child: Text(AppLocalizations.of(context).pubWarAActivateAnotherWarranty),
         ),
       ],
     );
@@ -335,7 +335,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'لطفاً اطلاعات گارانتی خود را وارد کنید',
+                    AppLocalizations.of(context).pubWarAPleaseEnterYourWarrantyInformation,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -350,7 +350,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'کد گارانتی الزامی است';
+                        return AppLocalizations.of(context).pubWarAWarrantyCodeIsRequired;
                       }
                       return null;
                     },
@@ -365,7 +365,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'سریال گارانتی الزامی است';
+                        return AppLocalizations.of(context).pubWarAWarrantySerialIsRequired;
                       }
                       return null;
                     },
@@ -377,14 +377,14 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
                       labelText: t.warrantyProductSerial,
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.inventory),
-                      helperText: 'در صورت وجود سریال کالا، وارد کنید',
+                      helperText: AppLocalizations.of(context).pubWarAEnterTheProductSerialIfAvailable,
                     ),
                   ),
                   const SizedBox(height: 24),
                   Divider(),
                   const SizedBox(height: 16),
                   Text(
-                    'اطلاعات مشتری',
+                    AppLocalizations.of(context).aiToolGetCustomerInfo,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -399,7 +399,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'نام مشتری الزامی است';
+                        return AppLocalizations.of(context).pubWarACustomerNameIsRequired;
                       }
                       return null;
                     },
@@ -415,7 +415,7 @@ class _PublicWarrantyActivationPageState extends State<PublicWarrantyActivationP
                     keyboardType: TextInputType.phone,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'شماره تماس الزامی است';
+                        return AppLocalizations.of(context).pubWarAPhoneNumberIsRequired;
                       }
                       return null;
                     },

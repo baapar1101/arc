@@ -1294,7 +1294,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
                 dense: true,
                 leading: const Icon(Icons.support_agent),
                 title: Text(subject),
-                subtitle: Text('شناسه: $id • وضعیت: $status'),
+                subtitle: Text(AppLocalizations.of(context).prfDashIdP0StatusP1('${id}', '${status}')),
                 trailing: Text(
                   updatedAt.isNotEmpty
                       ? DateFormatters.formatServerDateTime(updatedAt)

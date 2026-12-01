@@ -176,7 +176,7 @@ async def get_project_endpoint(
 	project = repo.get_by_id(project_id, load_relations=True)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	# بررسی دسترسی
 	# TODO: اضافه کردن بررسی دسترسی business
@@ -212,7 +212,7 @@ async def update_project_endpoint(
 	project = repo.get_by_id(project_id)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	# TODO: بررسی دسترسی کاربر به business
 	
@@ -252,7 +252,7 @@ async def delete_project_endpoint(
 	project = repo.get_by_id(project_id)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	# TODO: بررسی دسترسی کاربر به business
 	

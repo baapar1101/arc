@@ -22,7 +22,7 @@ router = APIRouter(prefix="/admin/fx-providers", tags=["admin-fx-providers", "م
 
 def _require_admin(ctx: AuthContext) -> None:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند ارائه‌دهندگان نرخ را مدیریت کند", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("", summary="لیست ارائه‌دهندگان نرخ ارز")

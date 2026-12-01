@@ -139,7 +139,7 @@ class _DebtorsReportPageState extends State<DebtorsReportPage> {
         ),
         TextColumn(
           'display_name',
-          'نام',
+          AppLocalizations.of(context).firstName,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return m['display_name']?.toString() ?? 
@@ -164,7 +164,7 @@ class _DebtorsReportPageState extends State<DebtorsReportPage> {
         ),
         DateColumn(
           'last_transaction_date',
-          'تاریخ آخرین تراکنش',
+          AppLocalizations.of(context).debtRptLastTransactionDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             // استفاده از فیلد فرمت شده یا raw
@@ -302,7 +302,7 @@ class _DebtorsReportPageState extends State<DebtorsReportPage> {
                       items: [
                         const DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                           final id = c['id'] as int?;
@@ -312,7 +312,7 @@ class _DebtorsReportPageState extends State<DebtorsReportPage> {
                           return DropdownMenuItem<int?>(
                             value: id,
                             child: Text(
-                              isDefault ? '$title (پایه)' : title,
+                              isDefault ? AppLocalizations.of(context).debtRptP0Base('${title}') : title,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                             ),
@@ -357,7 +357,7 @@ class _DebtorsReportPageState extends State<DebtorsReportPage> {
                     child: TextFormField(
                       controller: _minBalanceController,
                       decoration: InputDecoration(
-                        labelText: 'حداقل بدهی',
+                        labelText: AppLocalizations.of(context).debtRptMinimumDebit,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),

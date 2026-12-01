@@ -27,7 +27,7 @@ class OtpChannelPicker extends StatelessWidget {
       'sms': t.otpChannelSms,
       'email': t.otpChannelEmail,
       'telegram': t.otpChannelTelegram,
-      'bale': 'بله',
+      'bale': AppLocalizations.of(context).yes,
     };
     final icons = {
       'sms': Icons.sms_outlined,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -15,29 +16,29 @@ import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 const String _kSection = 'goods_expense_income';
 
-String docKindLabel(String? kind) {
+String docKindLabel(BuildContext context, String? kind) {
   switch (kind) {
     case 'goods_expense':
-      return 'کالای هزینه‌شده';
+      return AppLocalizations.of(context).geiFmGoodsIssued;
     case 'goods_income':
-      return 'کالای درآمدشده';
+      return AppLocalizations.of(context).geiFmGoodsReceived;
     default:
       return kind ?? '-';
   }
 }
 
-String geiStatusLabel(String? status) {
+String geiStatusLabel(BuildContext context, String? status) {
   switch (status) {
     case 'draft_ops':
-      return 'پیش‌نویس عملیاتی';
+      return AppLocalizations.of(context).geiListOperationsDraft;
     case 'pending_accounting':
-      return 'در انتظار حسابداری';
+      return AppLocalizations.of(context).geiListPendingAccounting;
     case 'draft_accounting':
-      return 'پیش‌نویس حسابداری';
+      return AppLocalizations.of(context).geiListAccountingDraft;
     case 'posted':
-      return 'قطعی';
+      return AppLocalizations.of(context).finalized;
     case 'cancelled':
-      return 'ابطال شده';
+      return AppLocalizations.of(context).geiListVoided;
     default:
       return status ?? '-';
   }
@@ -148,7 +149,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در بارگذاری لیست: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).geiListErrorLoadingListP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -176,11 +177,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.submit(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سند به حسابداری ارسال شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListDocumentSentToAccounting);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -188,11 +189,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.allocate(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'حساب اثر تخصیص یافت');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListEffectAccountAssigned);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -200,11 +201,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('قطعی‌سازی سند'),
-        content: Text('آیا از قطعی‌سازی سند ${doc['code']} مطمئن هستید؟ این عملیات حواله انبار و سند حسابداری ایجاد می‌کند.'),
+        title: Text(AppLocalizations.of(context).geiListFinalizeDocument),
+        content: Text(AppLocalizations.of(context).geiListFinalizeDocumentP0ThisCreatesA('${doc['code']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لغو')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('قطعی‌سازی')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).payrollFinalizeRun)),
         ],
       ),
     );
@@ -212,11 +213,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.post(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سند با موفقیت قطعی شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListDocumentFinalized);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -224,14 +225,14 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('ابطال سند'),
-        content: Text('آیا از ابطال سند قطعی ${doc['code']} مطمئن هستید؟ حواله انبار و سند حسابداری مرتبط برگشت می‌خورد.'),
+        title: Text(AppLocalizations.of(context).geiListVoidDocument),
+        content: Text(AppLocalizations.of(context).geiListVoidFinalizedDocumentP0RelatedWarehouse('${doc['code']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('ابطال'),
+            child: Text(AppLocalizations.of(context).procRevoke),
           ),
         ],
       ),
@@ -240,11 +241,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.cancel(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سند ابطال شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiFmTheDocumentWasVoided);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -252,14 +253,14 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف سند'),
-        content: Text('آیا از حذف سند ${doc['code']} مطمئن هستید؟'),
+        title: Text(AppLocalizations.of(context).geiListDeleteDocument),
+        content: Text(AppLocalizations.of(context).xferPgAreYouSureYouWantTo('${doc['code']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -268,11 +269,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.delete(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سند حذف شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListDocumentDeleted);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -282,34 +283,34 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final actions = <DataTableAction>[
       DataTableAction(
         icon: Icons.edit,
-        label: 'ویرایش / مشاهده',
+        label: AppLocalizations.of(context).geiListEditView,
         onTap: (item) => _openForm(doc: item as Map<String, dynamic>),
       ),
       if (_isTwoStep && _canSubmit)
         DataTableAction(
           icon: Icons.send,
-          label: 'ارسال به حسابداری',
+          label: AppLocalizations.of(context).geiFmSendToAccounting,
           onTap: (item) => _submitDoc(item as Map<String, dynamic>),
           enabled: (item) => (item as Map<String, dynamic>)['status'] == 'draft_ops',
         ),
       if (_canAllocate)
         DataTableAction(
           icon: Icons.account_tree,
-          label: 'تخصیص حساب',
+          label: AppLocalizations.of(context).geiFmAssignAccount,
           onTap: (item) => _allocateDoc(item as Map<String, dynamic>),
           enabled: (item) => _editableStatuses.contains((item as Map<String, dynamic>)['status']),
         ),
       if (_canPost)
         DataTableAction(
           icon: Icons.check_circle_outline,
-          label: 'قطعی‌سازی',
+          label: AppLocalizations.of(context).payrollFinalizeRun,
           onTap: (item) => _postDoc(item as Map<String, dynamic>),
           enabled: (item) => _editableStatuses.contains((item as Map<String, dynamic>)['status']),
         ),
       if (_canCancel)
         DataTableAction(
           icon: Icons.undo,
-          label: 'ابطال',
+          label: AppLocalizations.of(context).procRevoke,
           isDestructive: true,
           onTap: (item) => _cancelDoc(item as Map<String, dynamic>),
           enabled: (item) => (item as Map<String, dynamic>)['status'] == 'posted',
@@ -317,7 +318,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       if (_canDelete)
         DataTableAction(
           icon: Icons.delete,
-          label: 'حذف',
+          label: AppLocalizations.of(context).reportTemplateDelete,
           isDestructive: true,
           onTap: (item) => _deleteDoc(item as Map<String, dynamic>),
           enabled: (item) => _isEditable(item as Map<String, dynamic>),
@@ -327,7 +328,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: 'local_goods_expense_income',
       tableId: 'goods_expense_income_table',
-      title: 'کالای هزینه‌شده / کالای درآمدشده',
+      title: AppLocalizations.of(context).geiListExpensedIncomeGoods,
       showSearch: false,
       showFilters: false,
       showColumnSearch: false,
@@ -337,24 +338,24 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       enableGlobalSearch: false,
       enableHorizontalScroll: true,
       columns: [
-        ActionColumn('actions', 'عملیات', actions: actions),
+        ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: actions),
         TextColumn(
           'code',
-          'شماره سند',
+          AppLocalizations.of(context).docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['code']?.toString() ?? '-',
           width: ColumnWidth.medium,
         ),
         TextColumn(
           'doc_kind',
-          'نوع سند',
+          AppLocalizations.of(context).documentType,
           sortable: false,
           searchable: false,
-          formatter: (item) => docKindLabel((item as Map<String, dynamic>)['doc_kind'] as String?),
+          formatter: (item) => docKindLabel(context, (item as Map<String, dynamic>)['doc_kind'] as String?),
           width: ColumnWidth.medium,
         ),
         CustomColumn(
           'status',
-          'وضعیت',
+          AppLocalizations.of(context).loanFacilitySummaryStatus,
           sortable: false,
           searchable: false,
           width: ColumnWidth.medium,
@@ -363,7 +364,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
             final status = m['status'] as String?;
             final color = geiStatusColor(context, status);
             return Chip(
-              label: Text(geiStatusLabel(status)),
+              label: Text(geiStatusLabel(context, status)),
               backgroundColor: color?.withValues(alpha: 0.12),
               labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
               visualDensity: VisualDensity.compact,
@@ -372,7 +373,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return HesabixDateUtils.formatApiDateForDisplay(
@@ -387,7 +388,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         TextColumn(
           'person',
-          'شخص',
+          AppLocalizations.of(context).person,
           sortable: false,
           searchable: false,
           formatter: (item) {
@@ -399,7 +400,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         TextColumn(
           'effect_account',
-          'حساب اثر',
+          AppLocalizations.of(context).geiListEffectAccount,
           sortable: false,
           searchable: false,
           formatter: (item) {
@@ -412,7 +413,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         NumberColumn(
           'total_amount',
-          'مبلغ کل',
+          AppLocalizations.of(context).totalAmount,
           sortable: false,
           formatter: (item) => formatWithThousands((item as Map<String, dynamic>)['total_amount'] ?? 0),
           width: ColumnWidth.medium,
@@ -438,8 +439,8 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               width: 220,
               child: TextField(
                 controller: _searchCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'جستجو (شماره سند / توضیحات)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).geiListSearchDocumentNumberDescription,
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                   isDense: true,
@@ -454,15 +455,15 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               width: 200,
               child: DropdownButtonFormField<String?>(
                 initialValue: _docKindFilter,
-                decoration: const InputDecoration(
-                  labelText: 'نوع سند',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).documentType,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('همه')),
-                  DropdownMenuItem(value: 'goods_expense', child: Text('کالای هزینه‌شده')),
-                  DropdownMenuItem(value: 'goods_income', child: Text('کالای درآمدشده')),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                  DropdownMenuItem(value: 'goods_expense', child: Text(AppLocalizations.of(context).geiFmGoodsIssued)),
+                  DropdownMenuItem(value: 'goods_income', child: Text(AppLocalizations.of(context).geiFmGoodsReceived)),
                 ],
                 onChanged: (v) {
                   setState(() => _docKindFilter = v);
@@ -475,18 +476,18 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               width: 200,
               child: DropdownButtonFormField<String?>(
                 initialValue: _statusFilter,
-                decoration: const InputDecoration(
-                  labelText: 'وضعیت',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('همه')),
-                  DropdownMenuItem(value: 'draft_ops', child: Text('پیش‌نویس عملیاتی')),
-                  DropdownMenuItem(value: 'pending_accounting', child: Text('در انتظار حسابداری')),
-                  DropdownMenuItem(value: 'draft_accounting', child: Text('پیش‌نویس حسابداری')),
-                  DropdownMenuItem(value: 'posted', child: Text('قطعی')),
-                  DropdownMenuItem(value: 'cancelled', child: Text('ابطال شده')),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                  DropdownMenuItem(value: 'draft_ops', child: Text(AppLocalizations.of(context).geiListOperationsDraft)),
+                  DropdownMenuItem(value: 'pending_accounting', child: Text(AppLocalizations.of(context).geiListPendingAccounting)),
+                  DropdownMenuItem(value: 'draft_accounting', child: Text(AppLocalizations.of(context).geiListAccountingDraft)),
+                  DropdownMenuItem(value: 'posted', child: Text(AppLocalizations.of(context).finalized)),
+                  DropdownMenuItem(value: 'cancelled', child: Text(AppLocalizations.of(context).geiListVoided)),
                 ],
                 onChanged: (v) {
                   setState(() => _statusFilter = v);
@@ -496,7 +497,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               ),
             ),
             IconButton(
-              tooltip: 'به‌روزرسانی',
+              tooltip: AppLocalizations.of(context).refresh,
               onPressed: _loading ? null : _refresh,
               icon: const Icon(Icons.refresh),
             ),
@@ -504,12 +505,12 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               FilledButton.tonalIcon(
                 onPressed: () => _openForm(initialDocKind: 'goods_expense'),
                 icon: const Icon(Icons.remove_circle_outline),
-                label: const Text('کالای هزینه‌شده'),
+                label: Text(AppLocalizations.of(context).geiFmGoodsIssued),
               ),
               FilledButton.icon(
                 onPressed: () => _openForm(initialDocKind: 'goods_income'),
                 icon: const Icon(Icons.add_circle_outline),
-                label: const Text('کالای درآمدشده'),
+                label: Text(AppLocalizations.of(context).geiFmGoodsReceived),
               ),
             ],
           ],
@@ -524,13 +525,13 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (!_canView) {
-      return const Scaffold(
-        body: Center(child: Text('دسترسی مشاهده این بخش را ندارید')),
+      return Scaffold(
+        body: Center(child: Text(AppLocalizations.of(context).geiListYouDoNotHavePermissionTo)),
       );
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('کالای هزینه‌شده / کالای درآمدشده'),
+        title: Text(AppLocalizations.of(context).geiListExpensedIncomeGoods),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: CustomScrollView(

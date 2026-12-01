@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../../utils/web/web_utils.dart' as web_utils;
 import '../embedded_html_iframe.dart';
@@ -161,7 +162,7 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      compact ? 'پیش‌نمایش · $paperLabel' : 'پیش‌نمایش زنده',
+                      compact ? AppLocalizations.of(context).stPrevPreviewP0('${paperLabel}') : AppLocalizations.of(context).mobileLauncherLivePreview,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -173,8 +174,8 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                     Flexible(
                       child: Text(
                         effectiveMedia['type'] == 'roll'
-                            ? '$paperLabel · ارتفاع خودکار'
-                            : '$paperLabel · ${effectiveMedia['orientation'] == 'landscape' ? 'افقی' : 'عمودی'}',
+                            ? AppLocalizations.of(context).stPrevP0AutomaticHeight('${paperLabel}')
+                            : '$paperLabel · ${effectiveMedia['orientation'] == 'landscape' ? AppLocalizations.of(context).landscape : AppLocalizations.of(context).portrait}',
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
@@ -184,13 +185,13 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                   if (onRefresh != null)
                     button(
                       icon: Icons.refresh,
-                      tooltip: 'بروزرسانی پیش‌نمایش',
+                      tooltip: AppLocalizations.of(context).stPrevRefreshPreview,
                       onPressed: loading ? null : onRefresh,
                     ),
                   if (html != null && html!.isNotEmpty)
                     button(
                       icon: Icons.code_outlined,
-                      tooltip: 'پیش‌نمایش سریع',
+                      tooltip: AppLocalizations.of(context).stPrevQuickPreview,
                       onPressed: onShowHtml,
                       color: !showPdf
                           ? Theme.of(context).colorScheme.primary
@@ -200,8 +201,8 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                     button(
                       icon: Icons.picture_as_pdf,
                       tooltip: pdfBytes == null
-                          ? 'ساخت پیش‌نمایش چاپ'
-                          : 'پیش‌نمایش چاپ',
+                          ? AppLocalizations.of(context).stPrevBuildPrintPreview
+                          : AppLocalizations.of(context).stPrevPrintPreview,
                       onPressed: loading ? null : onGeneratePdf,
                       color: showPdf
                           ? Theme.of(context).colorScheme.primary
@@ -213,7 +214,7 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                       pdfBytes!.isNotEmpty)
                     button(
                       icon: Icons.open_in_new,
-                      tooltip: 'باز کردن در تب جدید',
+                      tooltip: AppLocalizations.of(context).stPrevOpenInANewTab,
                       onPressed: () {
                         final url = web_utils.createObjectUrlFromBytes(
                           pdfBytes!,
@@ -282,7 +283,7 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
               else if (!loading)
                 Center(
                   child: Text(
-                    'پیش‌نمایش آماده می‌شود…',
+                    AppLocalizations.of(context).stPrevPreparingPreview,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

@@ -71,7 +71,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در بارگذاری کالاها: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).detSelErrorLoadingItemsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -80,7 +80,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
   Future<void> _generateCodes() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedProduct == null) {
-      SnackBarHelper.showError(context, message: 'لطفاً کالا را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).warGenPleaseSelectAProduct);
       return;
     }
 
@@ -99,14 +99,14 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
 
       if (mounted) {
         Navigator.of(context).pop(codes);
-        SnackBarHelper.showSuccess(context, message: '${codes.length} کد گارانتی با موفقیت تولید شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrP0WarrantyCodesWereGenerated('${codes.length}'));
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در تولید کدهای گارانتی: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).warGenErrorGeneratingWarrantyCodesP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -192,11 +192,11 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                         onChanged: (value) => _quantity = int.tryParse(value) ?? 1,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'تعداد الزامی است';
+                            return AppLocalizations.of(context).warGenQuantityIsRequired;
                           }
                           final qty = int.tryParse(value);
                           if (qty == null || qty < 1) {
-                            return 'تعداد باید بیشتر از 0 باشد';
+                            return AppLocalizations.of(context).warGenQuantityMustBeGreaterThan0;
                           }
                           return null;
                         },
@@ -213,11 +213,11 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                             _warrantyDurationDays = int.tryParse(value) ?? 365,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'مدت گارانتی الزامی است';
+                            return AppLocalizations.of(context).warGenWarrantyDurationIsRequired;
                           }
                           final days = int.tryParse(value);
                           if (days == null || days < 1) {
-                            return 'مدت گارانتی باید بیشتر از 0 باشد';
+                            return AppLocalizations.of(context).warGenWarrantyDurationMustBeGreaterThan;
                           }
                           return null;
                         },
@@ -246,7 +246,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                           decoration: InputDecoration(
                             labelText: t.warrantyCustomCodes,
                             border: const OutlineInputBorder(),
-                            helperText: 'کدها را با کاما جدا کنید',
+                            helperText: AppLocalizations.of(context).warGenSeparateCodesWithCommas,
                           ),
                           maxLines: 3,
                           onChanged: (value) {
@@ -293,7 +293,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                           decoration: InputDecoration(
                             labelText: t.warrantyCustomSerials,
                             border: const OutlineInputBorder(),
-                            helperText: 'سریال‌ها را با کاما جدا کنید',
+                            helperText: AppLocalizations.of(context).warGenSeparateSerialsWithCommas,
                           ),
                           maxLines: 3,
                           onChanged: (value) {
@@ -319,7 +319,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                   children: [
                     TextButton(
                       onPressed: _loading ? null : () => Navigator.of(context).pop(),
-                      child: const Text('انصراف'),
+                      child: Text(AppLocalizations.of(context).cancel),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
@@ -330,7 +330,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('تولید'),
+                          : Text(AppLocalizations.of(context).invoiceTypeProduction),
                     ),
                   ],
                 ),

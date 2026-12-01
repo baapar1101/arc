@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import 'admin_compact_scaffold.dart';
 import '../../services/monitoring_service.dart';
@@ -161,7 +162,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                '${adminTx(context, 'خطا در بارگذاری داده‌ها', 'Could not load data')}: ${ErrorExtractor.forContext(e, context)}',
+                '${AppLocalizations.of(context).dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
               ),
               backgroundColor: SemanticColorResolver.negative(context),
             ),
@@ -202,16 +203,16 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
     final hub = context.settingsHub;
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'مانیتورینگ سیستم', 'System monitoring'),
+      title: AppLocalizations.of(context).settingsSystemMonitoring,
       bottom: TabBar(
         controller: _tabController,
         labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(fontSize: 12),
         tabs: [
-          Tab(text: adminTx(context, 'نمای کلی', 'Overview')),
-          Tab(text: adminTx(context, 'سخت‌افزار', 'Hardware')),
-          Tab(text: adminTx(context, 'سرویس‌ها', 'Services')),
-          Tab(text: adminTx(context, 'هشدارها', 'Alerts')),
+          Tab(text: AppLocalizations.of(context).aSystemMonitoringPageOverview),
+          Tab(text: AppLocalizations.of(context).aSystemMonitoringPageHardware),
+          Tab(text: AppLocalizations.of(context).aSystemMonitoringPageServices),
+          Tab(text: AppLocalizations.of(context).importWarningsTitle),
         ],
       ),
       actions: [
@@ -229,20 +230,20 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
             }
           },
           tooltip: _useWebSocket
-              ? adminTx(context, 'WebSocket فعال', 'WebSocket on')
-              : adminTx(context, 'WebSocket غیرفعال', 'WebSocket off'),
+              ? AppLocalizations.of(context).aSystemMonitoringPageWebsocketOn
+              : AppLocalizations.of(context).aSystemMonitoringPageWebsocketOff,
         ),
         IconButton(
           icon: Icon(_autoRefresh ? Icons.pause : Icons.play_arrow, size: 20),
           onPressed: _toggleAutoRefresh,
           tooltip: _autoRefresh
-              ? adminTx(context, 'توقف بروزرسانی خودکار', 'Pause auto refresh')
-              : adminTx(context, 'شروع بروزرسانی خودکار', 'Start auto refresh'),
+              ? AppLocalizations.of(context).serviceLogsPauseAutoRefreshTooltip
+              : AppLocalizations.of(context).serviceLogsResumeAutoRefreshTooltip,
         ),
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: () => _loadData(),
-          tooltip: adminTx(context, 'بروزرسانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
         ),
       ],
       body: _isLoading && _hardwareMetrics == null
@@ -253,7 +254,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        adminTx(context, 'خطا در بارگذاری داده‌ها', 'Could not load data'),
+                        AppLocalizations.of(context).dataLoadingError,
                         style: hub.cardSubtitleStyle(
                           theme.textTheme,
                           color: SemanticColorResolver.negative(context),
@@ -262,7 +263,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => _loadData(),
-                        child: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                        child: Text(AppLocalizations.of(context).loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -286,7 +287,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_hardwareMetrics != null) ...[
-            _buildSectionTitle(theme, adminTx(context, 'خلاصه منابع', 'Resource summary')),
+            _buildSectionTitle(theme, AppLocalizations.of(context).aSystemMonitoringPageResourceSummary),
             const SizedBox(height: 8),
             _buildSummaryCards(theme),
             const SizedBox(height: 16),
@@ -295,7 +296,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_cpuHistory.isNotEmpty) ...[
             MetricLineChart(
               data: _cpuHistory,
-              title: adminTx(context, 'استفاده CPU', 'CPU usage'),
+              title: AppLocalizations.of(context).aSystemMonitoringPageCpuUsage,
               color: SemanticColorResolver.info(context),
               unit: '%',
               maxY: 100,
@@ -306,7 +307,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_memoryHistory.isNotEmpty) ...[
             AreaChartWidget(
               data: _memoryHistory,
-              title: adminTx(context, 'استفاده حافظه', 'Memory usage'),
+              title: AppLocalizations.of(context).aSystemMonitoringPageMemoryUsage,
               color: SemanticColorResolver.positive(context),
               unit: '%',
               maxY: 100,
@@ -315,7 +316,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           ],
 
           if (_servicesStatus != null) ...[
-            _buildSectionTitle(theme, adminTx(context, 'وضعیت سرویس‌ها', 'Service status')),
+            _buildSectionTitle(theme, AppLocalizations.of(context).aSystemMonitoringPageServiceStatus),
             const SizedBox(height: 8),
             _buildServicesGrid(theme),
           ],
@@ -326,7 +327,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
 
   Widget _buildHardwareTab(ThemeData theme) {
     if (_hardwareMetrics == null) {
-      return Center(child: Text(adminTx(context, 'داده‌ای موجود نیست', 'No data')));
+      return Center(child: Text(AppLocalizations.of(context).workflowNoData));
     }
 
     final cpu = _hardwareMetrics!['cpu'] as Map? ?? {};
@@ -353,7 +354,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 child: MetricGauge(
                   value: memory['percent'] as double? ?? 0.0,
                   maxValue: 100.0,
-                  title: adminTx(context, 'حافظه', 'Memory'),
+                  title: AppLocalizations.of(context).aAiPromptsAdminPageMemory,
                   unit: '%',
                 ),
               ),
@@ -366,7 +367,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 child: MetricGauge(
                   value: disk['percent'] as double? ?? 0.0,
                   maxValue: 100.0,
-                  title: adminTx(context, 'دیسک', 'Disk'),
+                  title: AppLocalizations.of(context).aSystemMonitoringPageDisk,
                   unit: '%',
                 ),
               ),
@@ -378,7 +379,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_cpuHistory.isNotEmpty)
             MetricLineChart(
               data: _cpuHistory,
-              title: adminTx(context, 'تاریخچه CPU', 'CPU history'),
+              title: AppLocalizations.of(context).aSystemMonitoringPageCpuHistory,
               color: SemanticColorResolver.info(context),
               unit: '%',
             ),
@@ -386,7 +387,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_memoryHistory.isNotEmpty)
             AreaChartWidget(
               data: _memoryHistory,
-              title: adminTx(context, 'تاریخچه حافظه', 'Memory history'),
+              title: AppLocalizations.of(context).aSystemMonitoringPageMemoryHistory,
               color: SemanticColorResolver.positive(context),
               unit: '%',
             ),
@@ -397,7 +398,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
 
   Widget _buildServicesTab(ThemeData theme) {
     if (_servicesStatus == null) {
-      return Center(child: Text(adminTx(context, 'داده‌ای موجود نیست', 'No data')));
+      return Center(child: Text(AppLocalizations.of(context).workflowNoData));
     }
 
     return SingleChildScrollView(
@@ -417,7 +418,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                   Icon(Icons.check_circle, size: 64, color: SemanticColorResolver.positive(context)),
                   const SizedBox(height: 16),
                   Text(
-                    adminTx(context, 'هشدار فعالی وجود ندارد', 'No active alerts'),
+                    AppLocalizations.of(context).aSystemMonitoringPageNoActiveAlerts,
                     style: context.settingsHub.cardTitleStyle(
                       theme.textTheme,
                       color: theme.colorScheme.onSurface,
@@ -456,7 +457,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
         Expanded(
           child: _buildMetricCard(
             theme,
-            adminTx(context, 'حافظه', 'Memory'),
+            AppLocalizations.of(context).aAiPromptsAdminPageMemory,
             '${memory['percent']?.toStringAsFixed(1) ?? '0'}%',
             _getStatusColor(memory['percent'] as double? ?? 0),
             Icons.storage,
@@ -599,7 +600,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                   if (status['version'] != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      '${adminTx(context, 'نسخه', 'Version')}: ${status['version']}',
+                      '${AppLocalizations.of(context).oaVersion}: ${status['version']}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.grey[600],
                       ),
@@ -683,7 +684,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 Expanded(
                   child: _buildStatItem(
                     theme,
-                    adminTx(context, 'در صف', 'Queued'),
+                    AppLocalizations.of(context).taxKpiPending,
                     pending.toString(),
                     Icons.hourglass_empty,
                     pending > 10 ? SemanticColorResolver.warning(context) : SemanticColorResolver.info(context),
@@ -693,7 +694,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 Expanded(
                   child: _buildStatItem(
                     theme,
-                    adminTx(context, 'امروز', 'Today'),
+                    AppLocalizations.of(context).today,
                     reviewedToday.toString(),
                     Icons.check_circle_outline,
                     SemanticColorResolver.positive(context),
@@ -708,7 +709,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                   Icon(Icons.access_time, size: 14, color: Colors.grey[600]),
                   const SizedBox(width: 4),
                   Text(
-                    '${adminTx(context, 'آخرین فعالیت', 'Last activity')}: ${_formatLastActivity(lastActivity)}',
+                    '${AppLocalizations.of(context).lastActive}: ${_formatLastActivity(lastActivity)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: Colors.grey[600],
                     ),
@@ -771,14 +772,14 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       final now = DateTime.now();
       final diff = now.difference(dt);
       
-      if (diff.inMinutes < 1) return adminTx(context, 'همین الان', 'Just now');
+      if (diff.inMinutes < 1) return AppLocalizations.of(context).justNow;
       if (diff.inMinutes < 60) {
-        return adminTx(context, '${diff.inMinutes} دقیقه پیش', '${diff.inMinutes}m ago');
+        return AppLocalizations.of(context).aSystemMonitoringPageP0MAgo('${diff.inMinutes}');
       }
       if (diff.inHours < 24) {
-        return adminTx(context, '${diff.inHours} ساعت پیش', '${diff.inHours}h ago');
+        return AppLocalizations.of(context).aSystemMonitoringPageP0HAgo('${diff.inHours}');
       }
-      return adminTx(context, '${diff.inDays} روز پیش', '${diff.inDays}d ago');
+      return AppLocalizations.of(context).aSystemMonitoringPageP0DAgo('${diff.inDays}');
     } catch (e) {
       return isoTime;
     }
@@ -789,22 +790,18 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(adminTx(context, 'راه‌اندازی مجدد کارگر', 'Restart worker')),
+          title: Text(AppLocalizations.of(context).aSystemMonitoringPageRestartWorker),
           content: Text(
-            adminTx(
-              context,
-              'کارگر بررسی اعلان‌ها دوباره راه‌اندازی شود؟',
-              'Restart the notification moderation worker?',
-            ),
+            AppLocalizations.of(context).aSystemMonitoringPageRestartTheNotificationModerationWorker,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(adminTx(context, 'لغو', 'Cancel')),
+              child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(adminTx(context, 'راه‌اندازی مجدد', 'Restart')),
+              child: Text(AppLocalizations.of(context).serviceLogsRestart),
             ),
           ],
         ),
@@ -815,7 +812,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       // نمایش loading
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'در حال راه‌اندازی مجدد کارگر…', 'Restarting worker…'))),
+          SnackBar(content: Text(AppLocalizations.of(context).aSystemMonitoringPageRestartingWorker)),
         );
       }
       
@@ -828,7 +825,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(adminTx(context, 'کارگر دوباره راه‌اندازی شد', 'Worker restarted')),
+            content: Text(AppLocalizations.of(context).aSystemMonitoringPageWorkerRestarted),
             backgroundColor: SemanticColorResolver.positive(context),
           ),
         );
@@ -843,7 +840,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${adminTx(context, 'خطا در راه‌اندازی مجدد', 'Restart failed')}: ${ErrorExtractor.forContext(e, context)}',
+              '${AppLocalizations.of(context).aSystemMonitoringPageRestartFailed}: ${ErrorExtractor.forContext(e, context)}',
             ),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
@@ -881,7 +878,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 PopupMenuButton(
                   itemBuilder: (context) => [
                     PopupMenuItem(
-                      child: Text(adminTx(context, 'تأیید', 'Acknowledge')),
+                      child: Text(AppLocalizations.of(context).businessConfirmation),
                       onTap: () {
                         Future.delayed(Duration.zero, () {
                           _service.acknowledgeAlert(alert['id'] as int);
@@ -890,7 +887,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                       },
                     ),
                     PopupMenuItem(
-                      child: Text(adminTx(context, 'حل شد', 'Resolved')),
+                      child: Text(AppLocalizations.of(context).telephonyResolved),
                       onTap: () {
                         Future.delayed(Duration.zero, () {
                           _service.resolveAlert(alert['id'] as int);
@@ -972,13 +969,13 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
   String _translateStatus(String status) {
     switch (status.toLowerCase()) {
       case 'online':
-        return adminTx(context, 'آنلاین', 'Online');
+        return AppLocalizations.of(context).distributionPresenceOnline;
       case 'offline':
-        return adminTx(context, 'آفلاین', 'Offline');
+        return AppLocalizations.of(context).distributionPresenceOffline;
       case 'degraded':
-        return adminTx(context, 'کاهش عملکرد', 'Degraded');
+        return AppLocalizations.of(context).aSystemMonitoringPageDegraded;
       case 'disabled':
-        return adminTx(context, 'غیرفعال', 'Disabled');
+        return AppLocalizations.of(context).authChannelUnavailable;
       default:
         return status;
     }

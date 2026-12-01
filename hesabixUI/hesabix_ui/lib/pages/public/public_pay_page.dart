@@ -65,7 +65,8 @@ class _PublicPayPageState extends State<PublicPayPage> {
     super.didChangeDependencies();
     if (!_calendarReady) {
       _calendarReady = true;
-      _useJalali = Localizations.localeOf(context).languageCode == 'fa';
+      // تقویم مستقل از زبان UI است؛ پیش‌فرض برنامه شمسی است.
+      _useJalali = true;
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_notification_event_types_service.dart';
 import '../../utils/error_extractor.dart';
@@ -28,25 +29,25 @@ class _NotificationEventTypesAdminPageState
   String _categoryLabel(String key) {
     switch (key) {
       case 'sales':
-        return adminTx(context, 'فروش', 'Sales');
+        return AppLocalizations.of(context).sales;
       case 'purchases':
-        return adminTx(context, 'خرید', 'Purchases');
+        return AppLocalizations.of(context).buy;
       case 'financial':
-        return adminTx(context, 'مالی', 'Finance');
+        return AppLocalizations.of(context).workflowCategoryFinancial;
       case 'crm':
         return 'CRM';
       case 'documents':
-        return adminTx(context, 'اسناد', 'Documents');
+        return AppLocalizations.of(context).documents;
       case 'people':
-        return adminTx(context, 'اشخاص', 'People');
+        return AppLocalizations.of(context).people;
       case 'warehouse':
-        return adminTx(context, 'انبار', 'Warehouse');
+        return AppLocalizations.of(context).advancedProductionColWarehouse;
       case 'distribution':
-        return adminTx(context, 'پخش', 'Distribution');
+        return AppLocalizations.of(context).aNotificationEventTypesAdminDistribution;
       case 'repair_shop':
-        return adminTx(context, 'تعمیرگاه', 'Repair shop');
+        return AppLocalizations.of(context).repairShopMenu;
       case 'warranty':
-        return adminTx(context, 'گارانتی', 'Warranty');
+        return AppLocalizations.of(context).warranty;
       default:
         return key;
     }
@@ -116,20 +117,20 @@ class _NotificationEventTypesAdminPageState
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${adminTx(context, 'قالب پیش‌فرض', 'Default template')} — ${item['name'] ?? code}'),
+        title: Text('${AppLocalizations.of(context).aNotificationEventTypesAdminDefaultTemplate} — ${item['name'] ?? code}'),
         content: SizedBox(
           width: 560,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('${adminTx(context, 'کد رویداد', 'Event code')}: $code', style: Theme.of(ctx).textTheme.bodySmall),
+                Text('${AppLocalizations.of(context).aNotificationEventTypesAdminEventCode}: $code', style: Theme.of(ctx).textTheme.bodySmall),
                 const SizedBox(height: 8),
                 TextField(
                   controller: smsCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'قالب پیش‌فرض پیامک', 'Default SMS template'),
+                    labelText: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultSmsTemplate,
                     border: const OutlineInputBorder(),
                   ),
                   maxLines: 4,
@@ -139,7 +140,7 @@ class _NotificationEventTypesAdminPageState
                   controller: emailSubjectCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'موضوع پیش‌فرض ایمیل', 'Default email subject'),
+                    labelText: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultEmailSubject,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -148,7 +149,7 @@ class _NotificationEventTypesAdminPageState
                   controller: emailBodyCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'متن پیش‌فرض ایمیل', 'Default email body'),
+                    labelText: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultEmailBody,
                     border: const OutlineInputBorder(),
                   ),
                   maxLines: 8,
@@ -158,10 +159,10 @@ class _NotificationEventTypesAdminPageState
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(adminTx(context, 'ذخیره', 'Save')),
+            child: Text(AppLocalizations.of(context).save),
           ),
         ],
       ),
@@ -185,7 +186,7 @@ class _NotificationEventTypesAdminPageState
       emailBodyCtrl.dispose();
       emailSubjectCtrl.dispose();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, 'قالب‌های پیش‌فرض ذخیره شد', 'Default templates saved'));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultTemplatesSaved);
       await _load();
     } catch (e) {
       smsCtrl.dispose();
@@ -199,12 +200,8 @@ class _NotificationEventTypesAdminPageState
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'قالب‌های پیش‌فرض', 'Default templates'),
-      subtitle: adminTx(
-        context,
-        'اگر کسب‌وکار قالب خودش را نداشته باشد، پیامک و ایمیل از این متن‌ها می‌روند',
-        'SMS and email use these texts when a business has no template of its own',
-      ),
+      title: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultTemplates,
+      subtitle: AppLocalizations.of(context).aNotificationEventTypesAdminSmsAndEmailUseTheseTexts,
       body: Padding(
         padding: context.settingsHub.pagePadding,
         child: Column(
@@ -216,7 +213,7 @@ class _NotificationEventTypesAdminPageState
                   child: TextField(
                     controller: _searchCtrl,
                     decoration: InputDecoration(
-                      hintText: adminTx(context, 'جستجو در نام یا کد رویداد', 'Search by event name or code'),
+                      hintText: AppLocalizations.of(context).aNotificationEventTypesAdminSearchByEventNameOrCode,
                       prefixIcon: const Icon(Icons.search),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -233,9 +230,9 @@ class _NotificationEventTypesAdminPageState
                 const SizedBox(width: 12),
                 DropdownButton<String?>(
                   value: _categoryFilter,
-                  hint: Text(adminTx(context, 'دسته', 'Category')),
+                  hint: Text(AppLocalizations.of(context).procCategory),
                   items: [
-                    DropdownMenuItem(value: null, child: Text(adminTx(context, 'همه دسته‌ها', 'All categories'))),
+                    DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).productCategoryFilterBrowseAll)),
                     ..._categoryKeys.map(
                       (key) => DropdownMenuItem(value: key, child: Text(_categoryLabel(key))),
                     ),
@@ -256,7 +253,7 @@ class _NotificationEventTypesAdminPageState
                   : _error != null
                       ? Center(child: Text(_error!))
                       : _items.isEmpty
-                          ? Center(child: Text(adminTx(context, 'رویدادی یافت نشد', 'No events found')))
+                          ? Center(child: Text(AppLocalizations.of(context).aNotificationEventTypesAdminNoEventsFound))
                           : ListView.separated(
                               itemCount: _items.length,
                               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -274,14 +271,14 @@ class _NotificationEventTypesAdminPageState
                                     children: [
                                       if (hasSms)
                                         Tooltip(
-                                          message: adminTx(context, 'پیامک', 'SMS'),
+                                          message: AppLocalizations.of(context).notificationsChannelSms,
                                           child: Icon(Icons.sms, size: 18, color: SemanticColorResolver.positive(context)),
                                         ),
                                       if (hasEmail)
                                         Padding(
                                           padding: EdgeInsets.only(left: 6),
                                           child: Tooltip(
-                                            message: adminTx(context, 'ایمیل', 'Email'),
+                                            message: AppLocalizations.of(context).email,
                                             child: Icon(Icons.email, size: 18, color: SemanticColorResolver.info(context)),
                                           ),
                                         ),

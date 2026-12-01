@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../utils/number_formatters.dart' show formatWithThousands;
 
 /// اینترفیس پایه برای ویجت‌های نمایش نتیجه سرویس‌های زحل
@@ -57,7 +58,7 @@ abstract class ZohalResultWidget extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          'استعلام موفق',
+          AppLocalizations.of(context).zohResInquirySucceeded,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: theme.colorScheme.onPrimaryContainer,
@@ -83,7 +84,7 @@ abstract class ZohalResultWidget extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                message.isNotEmpty ? message : 'استعلام ناموفق',
+                message.isNotEmpty ? message : AppLocalizations.of(context).zohResInquiryFailed,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onErrorContainer,
                 ),
@@ -103,7 +104,7 @@ abstract class ZohalResultWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('هزینه:', style: theme.textTheme.bodyMedium),
+              Text(AppLocalizations.of(context).zohResCost, style: theme.textTheme.bodyMedium),
               Text(
                 '${formatWithThousands(amountCharged!)} ${walletCurrency ?? ''}',
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -118,7 +119,7 @@ abstract class ZohalResultWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('موجودی باقیمانده:', style: theme.textTheme.bodyMedium),
+              Text(AppLocalizations.of(context).zohResRemainingBalance, style: theme.textTheme.bodyMedium),
               Text(
                 '${formatWithThousands(remainingBalance!)} ${walletCurrency ?? ''}',
                 style: theme.textTheme.bodyMedium?.copyWith(

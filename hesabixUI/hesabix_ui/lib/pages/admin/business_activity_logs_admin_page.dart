@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -146,15 +147,15 @@ class _BusinessActivityLogsAdminPageState
     final selected = await showDialog<Map<String, dynamic>?>(
       context: context,
       builder: (ctx) => _SearchPickerDialog(
-        title: adminTx(context, 'انتخاب کسب‌وکار', 'Choose a business'),
-        searchHint: adminTx(context, 'جستجوی نام کسب‌وکار...', 'Search business name...'),
+        title: AppLocalizations.of(context).aBusinessActivityLogsAdminChooseABusiness,
+        searchHint: AppLocalizations.of(context).aBusinessActivityLogsAdminSearchBusinessName,
         fetcher: (q) => _service.searchBusinesses(query: q),
         itemTitle: (item) => (item['name'] ?? '').toString(),
         itemSubtitle: (item) {
           final type = item['business_type']?.toString();
           return type == null || type.isEmpty
-              ? adminTx(context, 'شناسه: ${item['id']}', 'Id: ${item['id']}')
-              : adminTx(context, '$type • شناسه: ${item['id']}', '$type • Id: ${item['id']}');
+              ? AppLocalizations.of(context).basalamReferenceP0('${item['id']}')
+              : AppLocalizations.of(context).aBusinessActivityLogsAdminP0IdP1('${type}', '${item['id']}');
         },
       ),
     );
@@ -173,9 +174,9 @@ class _BusinessActivityLogsAdminPageState
       context: context,
       builder: (ctx) => _SearchPickerDialog(
         title: businessId == null
-            ? adminTx(context, 'انتخاب کاربر (همه کاربران)', 'Choose a user (all users)')
-            : adminTx(context, 'انتخاب کاربر عضو کسب‌وکار', 'Choose a business member'),
-        searchHint: adminTx(context, 'نام/ایمیل/موبایل...', 'Name, email, or mobile...'),
+            ? AppLocalizations.of(context).aBusinessActivityLogsAdminChooseAUserAllUsers
+            : AppLocalizations.of(context).aBusinessActivityLogsAdminChooseABusinessMember,
+        searchHint: AppLocalizations.of(context).aBusinessActivityLogsAdminNameEmailOrMobile,
         fetcher: (q) =>
             _service.searchUsers(query: q, businessId: businessId),
         itemTitle: (item) => (item['full_name'] ?? '').toString(),
@@ -185,7 +186,7 @@ class _BusinessActivityLogsAdminPageState
           final parts = <String>[];
           if (email != null && email.isNotEmpty) parts.add(email);
           if (mobile != null && mobile.isNotEmpty) parts.add(mobile);
-          return parts.isEmpty ? adminTx(context, 'شناسه: ${item['id']}', 'Id: ${item['id']}') : parts.join(' • ');
+          return parts.isEmpty ? AppLocalizations.of(context).basalamReferenceP0('${item['id']}') : parts.join(' • ');
         },
       ),
     );
@@ -207,7 +208,7 @@ class _BusinessActivityLogsAdminPageState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(adminTx(context, 'خطا در دریافت جزئیات: $e', 'Could not load details: $e'))),
+        SnackBar(content: Text(AppLocalizations.of(context).aBusinessActivityLogsAdminCouldNotLoadDetailsP0('${e}'))),
       );
     }
   }
@@ -217,24 +218,24 @@ class _BusinessActivityLogsAdminPageState
   String _categoryLabel(String? c) {
     if (c == null) return '';
     final m = {
-      'accounting': adminTx(context, 'حسابداری', 'Accounting'),
-      'warehouse': adminTx(context, 'انبار', 'Warehouse'),
-      'product': adminTx(context, 'کالا', 'Product'),
-      'person': adminTx(context, 'شخص', 'Person'),
-      'business': adminTx(context, 'کسب و کار', 'Business'),
-      'user': adminTx(context, 'کاربر', 'User'),
-      'settings': adminTx(context, 'تنظیمات', 'Settings'),
-      'invoice': adminTx(context, 'فاکتور', 'Invoice'),
-      'document': adminTx(context, 'سند', 'Document'),
-      'workflow': adminTx(context, 'گردش کار', 'Workflow'),
-      'marketplace': adminTx(context, 'مارکت‌پلیس', 'Marketplace'),
-      'storage': adminTx(context, 'ذخیره‌سازی', 'Storage'),
-      'payment': adminTx(context, 'پرداخت', 'Payment'),
-      'wallet': adminTx(context, 'کیف پول', 'Wallet'),
-      'warranty': adminTx(context, 'گارانتی', 'Warranty'),
-      'ai': adminTx(context, 'هوش مصنوعی', 'AI'),
-      'support': adminTx(context, 'پشتیبانی', 'Support'),
-      'other': adminTx(context, 'سایر', 'Other'),
+      'accounting': AppLocalizations.of(context).accounting,
+      'warehouse': AppLocalizations.of(context).advancedProductionColWarehouse,
+      'product': AppLocalizations.of(context).product,
+      'person': AppLocalizations.of(context).person,
+      'business': AppLocalizations.of(context).business,
+      'user': AppLocalizations.of(context).user,
+      'settings': AppLocalizations.of(context).settings,
+      'invoice': AppLocalizations.of(context).invoice,
+      'document': AppLocalizations.of(context).document,
+      'workflow': AppLocalizations.of(context).payrollWorkflowSettings,
+      'marketplace': AppLocalizations.of(context).aBusinessActivityLogsAdminMarketplace,
+      'storage': AppLocalizations.of(context).aBusinessActivityLogsAdminStorage,
+      'payment': AppLocalizations.of(context).installmentsTablePaid,
+      'wallet': AppLocalizations.of(context).wallet,
+      'warranty': AppLocalizations.of(context).warranty,
+      'ai': AppLocalizations.of(context).aiMenu,
+      'support': AppLocalizations.of(context).support,
+      'other': AppLocalizations.of(context).other,
     };
     return m[c] ?? c;
   }
@@ -242,23 +243,23 @@ class _BusinessActivityLogsAdminPageState
   String _actionLabel(String? a) {
     if (a == null) return '';
     final m = {
-      'create': adminTx(context, 'ایجاد', 'Create'),
-      'update': adminTx(context, 'ویرایش', 'Edit'),
-      'delete': adminTx(context, 'حذف', 'Delete'),
-      'post': adminTx(context, 'ثبت', 'Post'),
-      'cancel': adminTx(context, 'لغو', 'Cancel'),
-      'approve': adminTx(context, 'تایید', 'Approve'),
-      'reject': adminTx(context, 'رد', 'Reject'),
-      'export': adminTx(context, 'خروجی', 'Export'),
-      'import': adminTx(context, 'ورودی', 'Import'),
-      'login': adminTx(context, 'ورود', 'Sign in'),
-      'logout': adminTx(context, 'خروج', 'Sign out'),
-      'logout_all': adminTx(context, 'خروج از همه', 'Sign out everywhere'),
-      'login_failed': adminTx(context, 'ورود ناموفق', 'Failed sign-in'),
-      'password_change': adminTx(context, 'تغییر رمز', 'Password change'),
-      'execute': adminTx(context, 'اجرا', 'Run'),
-      'execute_failed': adminTx(context, 'اجرا ناموفق', 'Run failed'),
-      'restart_service': adminTx(context, 'راه‌اندازی مجدد', 'Restart'),
+      'create': AppLocalizations.of(context).create,
+      'update': AppLocalizations.of(context).reportTemplateEdit,
+      'delete': AppLocalizations.of(context).reportTemplateDelete,
+      'post': AppLocalizations.of(context).submit,
+      'cancel': AppLocalizations.of(context).aiVoiceAdminCancel,
+      'approve': AppLocalizations.of(context).reportTemplateSetDefaultTitle,
+      'reject': AppLocalizations.of(context).firewallActionDeny,
+      'export': AppLocalizations.of(context).export,
+      'import': AppLocalizations.of(context).movementIn,
+      'login': AppLocalizations.of(context).login,
+      'logout': AppLocalizations.of(context).logout,
+      'logout_all': AppLocalizations.of(context).aBusinessActivityLogsAdminSignOutEverywhere,
+      'login_failed': AppLocalizations.of(context).aBusinessActivityLogsAdminFailedSignIn,
+      'password_change': AppLocalizations.of(context).aBusinessActivityLogsAdminPasswordChange,
+      'execute': AppLocalizations.of(context).execute,
+      'execute_failed': AppLocalizations.of(context).aBusinessActivityLogsAdminRunFailed,
+      'restart_service': AppLocalizations.of(context).serviceLogsRestart,
     };
     return m[a] ?? a;
   }
@@ -301,8 +302,8 @@ class _BusinessActivityLogsAdminPageState
   DataTableConfig<Map<String, dynamic>> _buildTableConfig() {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/admin/activity-logs/table',
-      title: adminTx(context, 'لاگ کسب و کارها', 'Business activity'),
-      subtitle: adminTx(context, 'مشاهده فعالیت کاربران در همه کسب و کارها', 'User activity across businesses'),
+      title: AppLocalizations.of(context).settingsBusinessActivityLogs,
+      subtitle: AppLocalizations.of(context).aBusinessActivityLogsAdminUserActivityAcrossBusinesses,
       httpMethod: 'POST',
       // صفحه‌بندی سمت سرور
       showPagination: true,
@@ -328,7 +329,7 @@ class _BusinessActivityLogsAdminPageState
       columns: [
         DateColumn(
           'created_at',
-          adminTx(context, 'تاریخ و زمان', 'Date and time'),
+          AppLocalizations.of(context).dateTimeLabel,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -337,7 +338,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'business_name',
-          adminTx(context, 'کسب و کار', 'Business'),
+          AppLocalizations.of(context).business,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -348,7 +349,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'user_name',
-          adminTx(context, 'کاربر', 'User'),
+          AppLocalizations.of(context).user,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -358,12 +359,12 @@ class _BusinessActivityLogsAdminPageState
             if (name != null && name.isNotEmpty) return name;
             if (email != null && email.isNotEmpty) return email;
             if (mobile != null && mobile.isNotEmpty) return mobile;
-            return adminTx(context, 'نامشخص', 'Unknown');
+            return AppLocalizations.of(context).taxVatUnknown;
           },
         ),
         CustomColumn(
           'category',
-          adminTx(context, 'دسته فعالیت', 'Category'),
+          AppLocalizations.of(context).aBusinessActivityLogsAdminCategory,
           width: ColumnWidth.small,
           builder: (item, _) {
             final m = item as Map<String, dynamic>;
@@ -390,7 +391,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'action',
-          adminTx(context, 'نوع عمل', 'Action'),
+          AppLocalizations.of(context).aBusinessActivityLogsAdminAction,
           width: ColumnWidth.small,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -399,7 +400,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'description',
-          adminTx(context, 'توضیحات', 'Description'),
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -408,7 +409,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'entity_info',
-          adminTx(context, 'موجودیت', 'Entity'),
+          AppLocalizations.of(context).aBusinessActivityLogsAdminEntity,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -427,7 +428,7 @@ class _BusinessActivityLogsAdminPageState
           actions: [
             DataTableAction(
               icon: Icons.info_outline,
-              label: adminTx(context, 'جزئیات', 'Details'),
+              label: AppLocalizations.of(context).crmNoteTabDetails,
               onTap: (item) {
                 final m = item as Map<String, dynamic>;
                 final id = m['id'];
@@ -448,12 +449,12 @@ class _BusinessActivityLogsAdminPageState
     final calendar = _calendarController;
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'لاگ کسب‌وکارها', 'Business activity logs'),
-      subtitle: adminTx(context, 'رویدادهای ثبت‌شده در کسب‌وکارها', 'Events recorded in businesses'),
+      title: AppLocalizations.of(context).aBusinessActivityLogsAdminBusinessActivityLogs,
+      subtitle: AppLocalizations.of(context).aBusinessActivityLogsAdminEventsRecordedInBusinesses,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
-          tooltip: adminTx(context, 'بروزرسانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
           onPressed: _refreshTable,
         ),
       ],
@@ -495,7 +496,7 @@ class _BusinessActivityLogsAdminPageState
                 Icon(Icons.filter_list, color: cs.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  adminTx(context, 'فیلترها', 'Filters'),
+                  AppLocalizations.of(context).filters,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -504,7 +505,7 @@ class _BusinessActivityLogsAdminPageState
                 TextButton.icon(
                   onPressed: _clearAllFilters,
                   icon: const Icon(Icons.clear_all, size: 18),
-                  label: Text(adminTx(context, 'پاک کردن فیلترها', 'Clear filters')),
+                  label: Text(AppLocalizations.of(context).woocommerceClearOrderFilters),
                 ),
               ],
             ),
@@ -516,7 +517,7 @@ class _BusinessActivityLogsAdminPageState
                 SizedBox(
                   width: 170,
                   child: DateInputField(
-                    labelText: adminTx(context, 'از تاریخ', 'From'),
+                    labelText: AppLocalizations.of(context).dateFrom,
                     value: _startDate,
                     calendarController: calendar,
                     onChanged: (d) => setState(() => _startDate = d),
@@ -525,14 +526,14 @@ class _BusinessActivityLogsAdminPageState
                 SizedBox(
                   width: 170,
                   child: DateInputField(
-                    labelText: adminTx(context, 'تا تاریخ', 'To'),
+                    labelText: AppLocalizations.of(context).dateTo,
                     value: _endDate,
                     calendarController: calendar,
                     onChanged: (d) => setState(() => _endDate = d),
                   ),
                 ),
                 _PickerField(
-                  label: adminTx(context, 'کسب و کار', 'Business'),
+                  label: AppLocalizations.of(context).business,
                   icon: Icons.business_outlined,
                   selectedLabel: _selectedBusiness?['name']?.toString(),
                   onTap: _pickBusiness,
@@ -544,7 +545,7 @@ class _BusinessActivityLogsAdminPageState
                           }),
                 ),
                 _PickerField(
-                  label: adminTx(context, 'کاربر', 'User'),
+                  label: AppLocalizations.of(context).user,
                   icon: Icons.person_outline,
                   selectedLabel: _selectedUser?['full_name']?.toString(),
                   onTap: _pickUser,
@@ -558,7 +559,7 @@ class _BusinessActivityLogsAdminPageState
                     value: _selectedCategory,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'دسته فعالیت', 'Category'),
+                      labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminCategory,
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -566,7 +567,7 @@ class _BusinessActivityLogsAdminPageState
                     items: [
                       DropdownMenuItem<String>(
                         value: null,
-                        child: Text(adminTx(context, 'همه', 'All')),
+                        child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                       ),
                       ..._categoryOptions.map(
                         (c) => DropdownMenuItem<String>(
@@ -584,7 +585,7 @@ class _BusinessActivityLogsAdminPageState
                     value: _selectedAction,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'نوع عمل', 'Action'),
+                      labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminAction,
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -592,7 +593,7 @@ class _BusinessActivityLogsAdminPageState
                     items: [
                       DropdownMenuItem<String>(
                         value: null,
-                        child: Text(adminTx(context, 'همه', 'All')),
+                        child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                       ),
                       ..._actionOptions.map(
                         (a) => DropdownMenuItem<String>(
@@ -610,7 +611,7 @@ class _BusinessActivityLogsAdminPageState
                     value: _selectedEntityType,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'نوع موجودیت', 'Entity type'),
+                      labelText: AppLocalizations.of(context).woocommerceControlColumnEntityType,
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -618,7 +619,7 @@ class _BusinessActivityLogsAdminPageState
                     items: [
                       DropdownMenuItem<String>(
                         value: null,
-                        child: Text(adminTx(context, 'همه', 'All')),
+                        child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                       ),
                       ..._entityTypeOptions.map(
                         (t) => DropdownMenuItem<String>(
@@ -635,7 +636,7 @@ class _BusinessActivityLogsAdminPageState
                   child: TextField(
                     controller: _searchCtrl,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'جستجو در توضیحات', 'Search descriptions'),
+                      labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminSearchDescriptions,
                       prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: _searchCtrl.text.isEmpty
                           ? null
@@ -705,7 +706,7 @@ class _PickerField extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           ),
           child: Text(
-            hasValue ? selectedLabel! : adminTx(context, 'همه', 'All'),
+            hasValue ? selectedLabel! : AppLocalizations.of(context).expiryReportAllStatuses,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: TextStyle(
@@ -850,12 +851,12 @@ class _SearchPickerDialogState extends State<_SearchPickerDialog> {
     if (_error != null) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text(adminTx(context, 'خطا: $_error', '$_error'),
+        child: Text(AppLocalizations.of(context).docDlgErrorP0('${_error}'),
             style: TextStyle(color: SemanticColorResolver.negative(context))),
       );
     }
     if (_items.isEmpty) {
-      return Center(child: Text(adminTx(context, 'نتیجه‌ای یافت نشد', 'No results')));
+      return Center(child: Text(AppLocalizations.of(context).businessesHubNoSearchResults));
     }
     return ListView.separated(
       itemCount: _items.length,
@@ -897,7 +898,7 @@ class _LogDetailDialog extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      adminTx(context, 'جزئیات لاگ #${log['id'] ?? ''}', 'Log #${log['id'] ?? ''}'),
+                      AppLocalizations.of(context).aBusinessActivityLogsAdminLogP0('${log['id'] ?? ''}'),
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -918,24 +919,24 @@ class _LogDetailDialog extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _kv(adminTx(context, 'توضیحات', 'Description'), log['description']?.toString()),
-                    _kv(adminTx(context, 'کسب و کار', 'Business'),
+                    _kv(AppLocalizations.of(context).reportTemplateFieldDescription, log['description']?.toString()),
+                    _kv(AppLocalizations.of(context).business,
                         '${log['business_name'] ?? '-'} (#${log['business_id'] ?? '-'})'),
-                    _kv(adminTx(context, 'کاربر', 'User'),
+                    _kv(AppLocalizations.of(context).user,
                         '${log['user_name'] ?? '-'} (#${log['user_id'] ?? '-'})'),
-                    _kv(adminTx(context, 'دسته', 'Category'), log['category']?.toString()),
-                    _kv(adminTx(context, 'عمل', 'Action'), log['action']?.toString()),
+                    _kv(AppLocalizations.of(context).procCategory, log['category']?.toString()),
+                    _kv(AppLocalizations.of(context).woocommerceControlColumnAction, log['action']?.toString()),
                     _kv(
-                      adminTx(context, 'موجودیت', 'Entity'),
+                      AppLocalizations.of(context).aBusinessActivityLogsAdminEntity,
                       log['entity_type'] == null
                           ? null
                           : '${log['entity_type']} #${log['entity_id'] ?? '-'}',
                     ),
-                    _kv(adminTx(context, 'تاریخ', 'Date'), log['created_at']?.toString()),
+                    _kv(AppLocalizations.of(context).dateLabel, log['created_at']?.toString()),
                     const SizedBox(height: 8),
-                    _jsonBlock(adminTx(context, 'قبل از تغییر', 'Before'), log['before_data']),
-                    _jsonBlock(adminTx(context, 'بعد از تغییر', 'After'), log['after_data']),
-                    _jsonBlock(adminTx(context, 'اطلاعات اضافی', 'Extra'), log['extra_info']),
+                    _jsonBlock(AppLocalizations.of(context).aBusinessActivityLogsAdminBefore, log['before_data']),
+                    _jsonBlock(AppLocalizations.of(context).aBusinessActivityLogsAdminAfter, log['after_data']),
+                    _jsonBlock(AppLocalizations.of(context).workflowConfigFieldExtraInfo, log['extra_info']),
                   ],
                 ),
               ),

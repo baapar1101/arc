@@ -167,7 +167,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ),
         TextColumn(
           'branch',
-          (t.localeName == 'fa') ? 'شعبه' : 'Branch',
+          AppLocalizations.of(context).chkLeftBranch,
           width: ColumnWidth.medium,
           formatter: (account) => account.branch ?? '-',
         ),
@@ -197,7 +197,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ),
         TextColumn(
           'pos_number',
-          (t.localeName == 'fa') ? 'شماره پوز' : 'POS Number',
+          AppLocalizations.of(context).bank_accountPosNumber,
           width: ColumnWidth.medium,
           formatter: (account) => account.posNumber ?? '-',
         ),
@@ -205,7 +205,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
           'currency_id',
           t.currency,
           width: ColumnWidth.medium,
-          formatter: (account) => _currencyNames[account.currencyId] ?? ((t.localeName == 'fa') ? 'نامشخص' : 'Unknown'),
+          formatter: (account) => _currencyNames[account.currencyId] ?? (AppLocalizations.of(context).taxVatUnknown),
         ),
         TextColumn(
           'is_active',
@@ -221,7 +221,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ),
         CustomColumn(
           'balance',
-          (t.localeName == 'fa') ? 'موجودی' : 'Balance',
+          AppLocalizations.of(context).inventory,
           width: ColumnWidth.medium,
           formatter: (account) {
             if (account.balance == null) return '-';

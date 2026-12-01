@@ -171,42 +171,42 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد کالا',
+          AppLocalizations.of(context).barcodeBindingProductCode,
           formatter: (item) => (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          AppLocalizations.of(context).productName,
           formatter: (item) => (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'unit',
-          'واحد',
+          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
           formatter: (item) => (item as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         TextColumn(
           'category_name',
-          'دسته‌بندی',
+          AppLocalizations.of(context).category,
           formatter: (item) => (item as Map<String, dynamic>)['category_name']?.toString() ?? '',
         ),
         NumberColumn(
           'opening_balance',
-          'مانده ابتدای دوره',
+          AppLocalizations.of(context).glRepOpeningBalance,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['opening_balance']),
         ),
         NumberColumn(
           'total_in',
-          'ورود',
+          AppLocalizations.of(context).login,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['total_in']),
         ),
         NumberColumn(
           'total_out',
-          'خروج',
+          AppLocalizations.of(context).logout,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['total_out']),
         ),
         NumberColumn(
           'closing_balance',
-          'مانده انتهای دوره',
+          AppLocalizations.of(context).glRepClosingBalance,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['closing_balance']),
         ),
       ],
@@ -218,10 +218,10 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
       pdfEndpoint: '/api/v1/products/businesses/${widget.businessId}/reports/item-movements/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'opening_balance': 'جمع مانده ابتدای دوره',
-        'total_in': 'جمع ورود',
-        'total_out': 'جمع خروج',
-        'closing_balance': 'جمع مانده انتهای دوره',
+        'opening_balance': AppLocalizations.of(context).itemMovOpeningBalanceTotal,
+        'total_in': AppLocalizations.of(context).itemMovTotalIn,
+        'total_out': AppLocalizations.of(context).itemMovTotalOut,
+        'closing_balance': AppLocalizations.of(context).itemMovClosingBalanceTotal,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -262,7 +262,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -321,7 +321,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedWarehouseId,
                       decoration: InputDecoration(
-                        labelText: 'انبار',
+                        labelText: AppLocalizations.of(context).advancedProductionColWarehouse,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -329,7 +329,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه انبارها'),
+                          child: Text(AppLocalizations.of(context).invStockAllWarehouses),
                         ),
                         ..._warehouses.map((wh) {
                           return DropdownMenuItem<int>(
@@ -358,7 +358,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                       businessId: widget.businessId,
                       categoriesTree: _categories,
                       initialValue: _selectedCategoryId,
-                      label: 'دسته‌بندی',
+                      label: AppLocalizations.of(context).category,
                       onChanged: (value) {
                         setState(() {
                           _selectedCategoryId = value;
@@ -380,8 +380,8 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'کالا',
-                      hintText: 'همه کالاها',
+                      label: AppLocalizations.of(context).product,
+                      hintText: AppLocalizations.of(context).warrAllItems,
                     ),
                   ),
                   
@@ -389,7 +389,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                   SizedBox(
                     width: 200,
                     child: CheckboxListTile(
-                      title: const Text('نمایش کالاهای با مانده صفر'),
+                      title: Text(AppLocalizations.of(context).itemMovShowProductsWithZeroBalance),
                       value: _includeZeroBalance,
                       onChanged: (value) {
                         setState(() {

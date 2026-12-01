@@ -96,10 +96,10 @@ def _validate_invoice_line_custom_attributes(db: Session, business_id: int, line
     if not attrs:
         return
     if not isinstance(attrs, dict):
-        raise ApiError("INVALID_LINE_ATTRIBUTES", "ساختار ویژگی‌های سطر فاکتور نامعتبر است", http_status=400)
+        raise ApiError("INVALID_LINE_ATTRIBUTES", "INVALID_LINE_ATTRIBUTES", http_status=400)
     ok, err = validate_custom_attributes(db, business_id, int(product_id), attrs)
     if not ok:
-        raise ApiError("INVALID_LINE_ATTRIBUTES", err or "ویژگی‌های سطر فاکتور معتبر نیستند", http_status=400)
+        raise ApiError("INVALID_LINE_ATTRIBUTES", "INVALID_LINE_ATTRIBUTES", http_status=400)
 
 
 def invalidate_invoices_cache(business_id: int, fiscal_year_id: Optional[int] = None, invoice_id: Optional[int] = None, document_type: Optional[str] = None, project_id: Optional[int] = None):
@@ -722,9 +722,7 @@ def _apply_invoice_missing_line_warehouse_policy(
 
     if policy == "use_default_warehouse":
         if default_wh is None:
-            raise ApiError(
-                "INVOICE_DEFAULT_WAREHOUSE_NOT_SET",
-                "سیاست «استفاده از انبار پیش‌فرض» انتخاب شده اما انبار پیش‌فرض در تنظیمات کسب‌وکار (اطلاعات کسب‌وکار، بخش انبار فاکتور) تعریف نشده است. یک انبار انتخاب کنید یا سیاست را روی «جلوگیری از ثبت» بگذارید.",
+            raise ApiError("INVOICE_DEFAULT_WAREHOUSE_NOT_SET", "INVOICE_DEFAULT_WAREHOUSE_NOT_SET",
                 http_status=400,
             )
         wh_row = (
@@ -736,9 +734,7 @@ def _apply_invoice_missing_line_warehouse_policy(
             .first()
         )
         if not wh_row:
-            raise ApiError(
-                "INVOICE_DEFAULT_WAREHOUSE_INVALID",
-                "انبار پیش‌فرض انتخاب‌شده معتبر نیست یا متعلق به این کسب‌وکار نیست.",
+            raise ApiError("INVOICE_DEFAULT_WAREHOUSE_INVALID", "INVOICE_DEFAULT_WAREHOUSE_INVALID",
                 http_status=400,
             )
         for ln in lines_input:
@@ -1013,9 +1009,7 @@ def _remove_old_invoice_warehouse_documents(
                     "shortage_quantity": float(-final_available),
                 })
             if shortages:
-                raise ApiError(
-                    "INSUFFICIENT_STOCK",
-                    "موجودی کافی برای کاهش اقلام رسیدشدهٔ فاکتور وجود ندارد",
+                raise ApiError("INSUFFICIENT_STOCK", "INSUFFICIENT_STOCK",
                     http_status=409,
                     details={"shortages": shortages},
                 )
@@ -2077,15 +2071,13 @@ def _validate_outgoing_stock_before_invoice_commit(
         if wh_raw is None:
             wh_raw = inv_wh_int
         if wh_raw is None:
-            raise ApiError(
-                "WAREHOUSE_REQUIRED",
-                "برای اقلام با کنترل موجودی، انبار (در خط یا سربرگ فاکتور) الزامی است",
+            raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED",
                 http_status=400,
             )
         try:
             wh_id = int(wh_raw)
         except (TypeError, ValueError):
-            raise ApiError("WAREHOUSE_REQUIRED", "شناسه انبار نامعتبر است", http_status=400)
+            raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
         from app.services.variant_allocation_service import parse_payload_allocations
         from app.services.inventory_lot_allocation_service import parse_payload_lot_allocations
 
@@ -2153,9 +2145,7 @@ def _validate_outgoing_stock_before_invoice_commit(
     if isinstance(override, dict) and override.get("authorized") is True:
         unique = [s for s in shortages if _product_inventory_mode_is_unique(s.get("inventory_mode"))]
         if unique:
-            raise ApiError(
-                "UNIQUE_STOCK_OVERRIDE_FORBIDDEN",
-                "ثبت موجودی منفی برای کالای یونیک/سریالی مجاز نیست",
+            raise ApiError("UNIQUE_STOCK_OVERRIDE_FORBIDDEN", "UNIQUE_STOCK_OVERRIDE_FORBIDDEN",
                 http_status=409,
                 details={"shortages": unique},
             )
@@ -2168,9 +2158,7 @@ def _validate_outgoing_stock_before_invoice_commit(
         db.flush()
         return
 
-    raise ApiError(
-        "INSUFFICIENT_STOCK",
-        "موجودی کافی برای یک یا چند کالای فاکتور وجود ندارد",
+    raise ApiError("INSUFFICIENT_STOCK", "INSUFFICIENT_STOCK",
         http_status=409,
         details={"shortages": shortages},
     )
@@ -2550,38 +2538,28 @@ def _canonicalize_quick_sale_line_amounts(lines: List[Dict[str, Any]]) -> None:
                 str(info.get("tax_rate", line.get("tax_rate", 0)) or 0)
             )
         except Exception as exc:
-            raise ApiError(
-                "INVALID_QUICK_SALE_LINE_AMOUNT",
-                "مقادیر مالی یکی از ردیف‌های فروش سریع نامعتبر است",
+            raise ApiError("INVALID_QUICK_SALE_LINE_AMOUNT", "INVALID_QUICK_SALE_LINE_AMOUNT",
                 http_status=400,
             ) from exc
         if qty <= 0 or unit_price < 0 or discount_value < 0 or tax_rate < 0:
-            raise ApiError(
-                "INVALID_QUICK_SALE_LINE_AMOUNT",
-                "تعداد، قیمت، تخفیف یا مالیات ردیف نامعتبر است",
+            raise ApiError("INVALID_QUICK_SALE_LINE_AMOUNT", "INVALID_QUICK_SALE_LINE_AMOUNT",
                 http_status=400,
             )
         gross = qty * unit_price
         if discount_type == "percent":
             if discount_value > 100:
-                raise ApiError(
-                    "INVALID_QUICK_SALE_LINE_DISCOUNT",
-                    "درصد تخفیف ردیف باید بین صفر تا صد باشد",
+                raise ApiError("INVALID_QUICK_SALE_LINE_DISCOUNT", "INVALID_QUICK_SALE_LINE_DISCOUNT",
                     http_status=400,
                 )
             line_discount = gross * discount_value / Decimal(100)
         elif discount_type == "amount":
             line_discount = discount_value
         else:
-            raise ApiError(
-                "INVALID_QUICK_SALE_LINE_DISCOUNT",
-                "نوع تخفیف ردیف نامعتبر است",
+            raise ApiError("INVALID_QUICK_SALE_LINE_DISCOUNT", "INVALID_QUICK_SALE_LINE_DISCOUNT",
                 http_status=400,
             )
         if line_discount > gross:
-            raise ApiError(
-                "INVALID_QUICK_SALE_LINE_DISCOUNT",
-                "تخفیف ردیف نمی‌تواند از مبلغ ردیف بیشتر باشد",
+            raise ApiError("INVALID_QUICK_SALE_LINE_DISCOUNT", "INVALID_QUICK_SALE_LINE_DISCOUNT",
                 http_status=400,
             )
         taxable = gross - line_discount
@@ -2929,9 +2907,7 @@ def _resolve_and_validate_person_id(db: Session, business_id: int, person_id: Op
         and_(Person.id == person_id, Person.business_id == business_id)
     ).first()
     if not person:
-        raise ApiError(
-            "PERSON_NOT_FOUND_OR_WRONG_BUSINESS",
-            "شخص انتخاب‌شده وجود ندارد یا به این کسب‌وکار تعلق ندارد؛ امکان ذخیره فاکتور با این شخص وجود ندارد.",
+        raise ApiError("PERSON_NOT_FOUND_OR_WRONG_BUSINESS", "PERSON_NOT_FOUND_OR_WRONG_BUSINESS",
             http_status=400,
         )
     return int(person_id)
@@ -3133,9 +3109,7 @@ def _validate_production_invoice_lines(
         movement = extra_info.get("movement")
 
         if movement is None or (movement != "in" and movement != "out"):
-            raise ApiError(
-                "INVALID_PRODUCTION_LINE",
-                f"ردیف {i} باید movement مشخص داشته باشد ('in' یا 'out'). برای فاکتور تولید، باید از فرمول تولید استفاده کنید.",
+            raise ApiError("INVALID_PRODUCTION_LINE", "INVALID_PRODUCTION_LINE",
                 http_status=400,
             )
 
@@ -3152,31 +3126,23 @@ def _validate_production_invoice_lines(
             from app.services.product_variant_service import is_variant_inventory_product
 
             if is_variant_inventory_product(product):
-                raise ApiError(
-                    "VARIANT_NOT_SUPPORTED_HERE",
-                    "کالای با تفکیک موجودی ویژگی در فاکتور تولید این نسخه پشتیبانی نمی‌شود",
+                raise ApiError("VARIANT_NOT_SUPPORTED_HERE", "VARIANT_NOT_SUPPORTED_HERE",
                     http_status=422,
                 )
 
     if not has_out:
-        raise ApiError(
-            "INVALID_PRODUCTION_INVOICE",
-            "فاکتور تولید باید حداقل یک ردیف با movement: 'out' داشته باشد (مواد اولیه). برای فاکتور تولید، باید از فرمول تولید استفاده کنید.",
+        raise ApiError("INVALID_PRODUCTION_INVOICE", "INVALID_PRODUCTION_INVOICE",
             http_status=400,
         )
 
     if not has_in:
-        raise ApiError(
-            "INVALID_PRODUCTION_INVOICE",
-            "فاکتور تولید باید حداقل یک ردیف با movement: 'in' داشته باشد (محصول نهایی). برای فاکتور تولید، باید از فرمول تولید استفاده کنید.",
+        raise ApiError("INVALID_PRODUCTION_INVOICE", "INVALID_PRODUCTION_INVOICE",
             http_status=400,
         )
 
     bom_ids = header_extra.get("bom_ids")
     if not bom_ids or not isinstance(bom_ids, list) or len(bom_ids) == 0:
-        raise ApiError(
-            "BOM_REQUIRED",
-            "برای فاکتور تولید، باید حداقل یک فرمول تولید را منفجر کنید. فاکتور تولید بدون فرمول تولید قابل ثبت نیست.",
+        raise ApiError("BOM_REQUIRED", "BOM_REQUIRED",
             http_status=400,
         )
 
@@ -3227,9 +3193,7 @@ def _validate_production_invoice_lines(
 
         if missing_outputs:
             missing_names = "، ".join(missing_outputs)
-            raise ApiError(
-                "MISSING_BOM_OUTPUTS",
-                f"خروجی‌های فرمول تولید '{bom.name}' (نسخه: {bom.version}) که در فاکتور وجود ندارند: {missing_names}. "
+            raise ApiError("MISSING_BOM_OUTPUTS", "MISSING_BOM_OUTPUTS"
                 f"لطفاً همه خروجی‌های فرمول تولید را در فاکتور شامل کنید.",
                 http_status=400,
             )
@@ -3240,7 +3204,7 @@ def _validate_production_invoice_lines(
     try:
         production_order_id = int(production_order_id)
     except (TypeError, ValueError) as exc:
-        raise ApiError("INVALID_PRODUCTION_ORDER", "شناسهٔ سفارش تولید نامعتبر است", http_status=400) from exc
+        raise ApiError("INVALID_PRODUCTION_ORDER", "INVALID_PRODUCTION_ORDER", http_status=400) from exc
 
     from adapters.db.models.production_order import ProductionOrder, ProductionOrderMaterial, ProductionOrderOutput
 
@@ -3250,11 +3214,11 @@ def _validate_production_invoice_lines(
         ProductionOrder.business_id == int(business_id),
     ).with_for_update().first()
     if not order:
-        raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "سفارش تولید مرتبط یافت نشد", http_status=404)
+        raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "PRODUCTION_ORDER_NOT_FOUND", http_status=404)
     if order.status != "in_progress":
-        raise ApiError("PRODUCTION_ORDER_NOT_IN_PROGRESS", "ثبت فاکتور تولید فقط برای سفارش در حال اجرا مجاز است", http_status=409)
+        raise ApiError("PRODUCTION_ORDER_NOT_IN_PROGRESS", "PRODUCTION_ORDER_NOT_IN_PROGRESS", http_status=409)
     if int(order.bom_id) not in {int(value) for value in bom_ids if str(value).isdigit()}:
-        raise ApiError("PRODUCTION_ORDER_BOM_MISMATCH", "فرمول فاکتور با فرمول سفارش تولید یکسان نیست", http_status=409)
+        raise ApiError("PRODUCTION_ORDER_BOM_MISMATCH", "PRODUCTION_ORDER_BOM_MISMATCH", http_status=409)
 
     planned_inputs: Dict[int, Decimal] = defaultdict(Decimal)
     planned_input_warehouses: Dict[int, set[int]] = defaultdict(set)
@@ -3311,13 +3275,13 @@ def _validate_production_invoice_lines(
             except (TypeError, ValueError):
                 order_row = None
             if order_row is None or int(order_row.product_id) != int(product_id or 0):
-                raise ApiError("PRODUCTION_ORDER_LINE_MISMATCH", "ردیف فاکتور به ردیف معتبری از سفارش تولید متصل نیست", http_status=409)
+                raise ApiError("PRODUCTION_ORDER_LINE_MISMATCH", "PRODUCTION_ORDER_LINE_MISMATCH", http_status=409)
             if movement == "out" and line_extra.get("warehouse_id") is not None:
                 try:
                     if int(line_extra["warehouse_id"]) != int(order_row.warehouse_id):
-                        raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", "انبار ردیف مواد با ردیف سفارش تولید مطابقت ندارد", http_status=409)
+                        raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", "PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", http_status=409)
                 except (TypeError, ValueError) as exc:
-                    raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "انبار مصرف ماده نامعتبر است", http_status=400) from exc
+                    raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "INVALID_PRODUCTION_WAREHOUSE", http_status=400) from exc
             requested_by_row[(movement, int(order_row.id))] += Decimal(str(line.get("quantity", 0) or 0))
         if movement in ("in", "out") and product_id:
             requested[(movement, int(product_id))] += Decimal(str(line.get("quantity", 0) or 0))
@@ -3326,24 +3290,20 @@ def _validate_production_invoice_lines(
         if movement == "out":
             planned = planned_inputs.get(product_id, Decimal("0"))
             if planned <= 0:
-                raise ApiError("PRODUCTION_MATERIAL_NOT_PLANNED", f"کالای #{product_id} در مواد این سفارش برنامه‌ریزی نشده است", http_status=409)
+                raise ApiError("PRODUCTION_MATERIAL_NOT_PLANNED", "PRODUCTION_MATERIAL_NOT_PLANNED", http_status=409)
             previous = already_used[("out", product_id)]
             if previous + quantity > planned:
-                raise ApiError(
-                    "PRODUCTION_MATERIAL_OVER_ISSUE",
-                    f"مصرف ثبت‌شده از مقدار برنامه‌ریزی‌شدهٔ کالای #{product_id} بیشتر می‌شود",
+                raise ApiError("PRODUCTION_MATERIAL_OVER_ISSUE", "PRODUCTION_MATERIAL_OVER_ISSUE",
                     http_status=409,
                     details={"product_id": product_id, "planned_quantity": float(planned), "previous_quantity": float(previous), "requested_quantity": float(quantity)},
                 )
         else:
             planned = planned_outputs.get(product_id, Decimal("0"))
             if planned <= 0:
-                raise ApiError("PRODUCTION_OUTPUT_NOT_PLANNED", f"کالای خروجی #{product_id} در سفارش برنامه‌ریزی نشده است", http_status=409)
+                raise ApiError("PRODUCTION_OUTPUT_NOT_PLANNED", "PRODUCTION_OUTPUT_NOT_PLANNED", http_status=409)
             previous = already_used[("in", product_id)]
             if previous + quantity > planned:
-                raise ApiError(
-                    "PRODUCTION_OUTPUT_OVER_REPORT",
-                    f"مقدار محصول ثبت‌شده از برنامهٔ سفارش بیشتر می‌شود (کالا #{product_id})",
+                raise ApiError("PRODUCTION_OUTPUT_OVER_REPORT", "PRODUCTION_OUTPUT_OVER_REPORT",
                     http_status=409,
                     details={"product_id": product_id, "planned_quantity": float(planned), "previous_quantity": float(previous), "requested_quantity": float(quantity)},
                 )
@@ -3353,9 +3313,7 @@ def _validate_production_invoice_lines(
         planned = Decimal(str(row.planned_quantity or 0))
         previous = already_used_by_row[(movement, row_id)]
         if previous + quantity > planned:
-            raise ApiError(
-                "PRODUCTION_ORDER_LINE_OVER_REPORT",
-                f"مقدار ثبت‌شده از برنامهٔ ردیف #{row_id} سفارش تولید بیشتر می‌شود",
+            raise ApiError("PRODUCTION_ORDER_LINE_OVER_REPORT", "PRODUCTION_ORDER_LINE_OVER_REPORT",
                 http_status=409,
                 details={"production_order_line_id": row_id, "planned_quantity": float(planned), "previous_quantity": float(previous), "requested_quantity": float(quantity)},
             )
@@ -3370,14 +3328,14 @@ def _validate_production_invoice_lines(
                 try:
                     material_row = materials_by_id[int(material_row_id)]
                 except (TypeError, ValueError, KeyError) as exc:
-                    raise ApiError("PRODUCTION_ORDER_LINE_MISMATCH", "ردیف مادهٔ سفارش تولید معتبر نیست", http_status=409) from exc
+                    raise ApiError("PRODUCTION_ORDER_LINE_MISMATCH", "PRODUCTION_ORDER_LINE_MISMATCH", http_status=409) from exc
                 raw_line_warehouse = extra.get("warehouse_id")
                 if raw_line_warehouse is not None:
                     try:
                         if int(raw_line_warehouse) != int(material_row.warehouse_id):
-                            raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", "انبار ردیف مواد با سفارش تولید مطابقت ندارد", http_status=409)
+                            raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", "PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", http_status=409)
                     except (TypeError, ValueError) as exc:
-                        raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "انبار مصرف ماده نامعتبر است", http_status=400) from exc
+                        raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "INVALID_PRODUCTION_WAREHOUSE", http_status=400) from exc
                 warehouse_id = int(material_row.warehouse_id)
             else:
                 raw_warehouse = extra.get("warehouse_id", header_extra.get("warehouse_id"))
@@ -3386,14 +3344,14 @@ def _validate_production_invoice_lines(
                     if len(allowed) == 1:
                         raw_warehouse = next(iter(allowed))
                     else:
-                        raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_REQUIRED", "برای ردیف مادهٔ سفارش، انبار مشخص و بدون ابهام الزامی است", http_status=409)
+                        raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_REQUIRED", "PRODUCTION_MATERIAL_WAREHOUSE_REQUIRED", http_status=409)
                 try:
                     warehouse_id = int(raw_warehouse)
                 except (TypeError, ValueError) as exc:
-                    raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "انبار مصرف ماده نامعتبر است", http_status=400) from exc
+                    raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "INVALID_PRODUCTION_WAREHOUSE", http_status=400) from exc
                 allowed = planned_input_warehouses.get(product_id, set())
                 if not allowed or warehouse_id not in allowed:
-                    raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", f"انبار مصرف کالای #{product_id} با سفارش تولید مطابقت ندارد", http_status=409)
+                    raise ApiError("PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", "PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH", http_status=409)
             extra["warehouse_id"] = warehouse_id
         elif movement == "in":
             expected_warehouse_id = int(order.output_warehouse_id)
@@ -3401,9 +3359,9 @@ def _validate_production_invoice_lines(
             if raw_warehouse is not None:
                 try:
                     if int(raw_warehouse) != expected_warehouse_id:
-                        raise ApiError("PRODUCTION_OUTPUT_WAREHOUSE_MISMATCH", "انبار دریافت محصول با انبار خروجی سفارش تولید مطابقت ندارد", http_status=409)
+                        raise ApiError("PRODUCTION_OUTPUT_WAREHOUSE_MISMATCH", "PRODUCTION_OUTPUT_WAREHOUSE_MISMATCH", http_status=409)
                 except (TypeError, ValueError) as exc:
-                    raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "انبار دریافت محصول نامعتبر است", http_status=400) from exc
+                    raise ApiError("INVALID_PRODUCTION_WAREHOUSE", "INVALID_PRODUCTION_WAREHOUSE", http_status=400) from exc
             extra["warehouse_id"] = expected_warehouse_id
         extra["production_order_id"] = production_order_id
         line["extra_info"] = extra
@@ -3446,9 +3404,9 @@ def _parse_production_operations_total(value: Any) -> Optional[Decimal]:
 	try:
 		amount = Decimal(str(value))
 	except Exception as exc:
-		raise ApiError("INVALID_PRODUCTION_OPERATIONS_COST", "هزینهٔ عملیات تولید باید عدد معتبر باشد", http_status=400) from exc
+		raise ApiError("INVALID_PRODUCTION_OPERATIONS_COST", "INVALID_PRODUCTION_OPERATIONS_COST", http_status=400) from exc
 	if not amount.is_finite() or amount < 0 or amount > Decimal("9999999999999999.99"):
-		raise ApiError("INVALID_PRODUCTION_OPERATIONS_COST", "هزینهٔ عملیات تولید باید نامنفی و در محدودهٔ مجاز باشد", http_status=400)
+		raise ApiError("INVALID_PRODUCTION_OPERATIONS_COST", "INVALID_PRODUCTION_OPERATIONS_COST", http_status=400)
 	return amount
 
 
@@ -3636,9 +3594,7 @@ def _validate_invoice_payment_item_currency(
             )
         target_person = db.query(Person).filter(Person.id == int(ref_id)).first()
         if not target_person:
-            raise ApiError(
-                "PAYMENT_ACCOUNT_NOT_FOUND",
-                "Payment person not found",
+            raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "PAYMENT_ACCOUNT_NOT_FOUND",
                 http_status=404,
             )
         if business_id is not None and int(target_person.business_id) != int(business_id):
@@ -3651,9 +3607,7 @@ def _validate_invoice_payment_item_currency(
             {"extra_info": invoice.extra_info or {}}
         ) if invoice is not None else None
         if invoice_person_id and int(invoice_person_id) == int(ref_id):
-            raise ApiError(
-                "PAYMENT_PERSON_SAME_AS_CUSTOMER",
-                "شخص مقصد پرداخت نمی‌تواند همان مشتری فاکتور باشد",
+            raise ApiError("PAYMENT_PERSON_SAME_AS_CUSTOMER", "PAYMENT_PERSON_SAME_AS_CUSTOMER",
                 http_status=400,
             )
         return None
@@ -3689,9 +3643,7 @@ def _validate_invoice_payment_item_currency(
                         check_type_name = "دریافتی" if chk.type == CheckType.RECEIVED else "پرداختی"
                         expected_type_name = "دریافتی" if expected_check_type == CheckType.RECEIVED else "پرداختی"
                         invoice_type_name = "فروش/برگشت از فروش" if is_receipt_invoice else "خرید/برگشت از خرید"
-                        raise ApiError(
-                            "CHECK_TYPE_MISMATCH_WITH_INVOICE",
-                            f"نوع چک با نوع فاکتور هم‌خوانی ندارد. چک {check_type_name} نمی‌تواند در فاکتور {invoice_type_name} استفاده شود. باید چک {expected_type_name} استفاده شود.",
+                        raise ApiError("CHECK_TYPE_MISMATCH_WITH_INVOICE", "CHECK_TYPE_MISMATCH_WITH_INVOICE",
                             http_status=400,
                         )
         return plan
@@ -3701,7 +3653,7 @@ def _validate_invoice_payment_item_currency(
         if ref_id:
             acct = db.query(BankAccount).filter(BankAccount.id == int(ref_id)).first()
             if not acct:
-                raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "Bank account not found", http_status=404)
+                raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "PAYMENT_ACCOUNT_NOT_FOUND", http_status=404)
             if business_id is not None and int(acct.business_id) != int(business_id):
                 raise ApiError(
                     "PAYMENT_ACCOUNT_BUSINESS_MISMATCH",
@@ -3709,9 +3661,7 @@ def _validate_invoice_payment_item_currency(
                     http_status=400,
                 )
             if int(acct.currency_id) != invoice_currency_id:
-                raise ApiError(
-                    "PAYMENT_CURRENCY_MISMATCH",
-                    "Currency of bank account does not match invoice currency",
+                raise ApiError("PAYMENT_CURRENCY_MISMATCH", "PAYMENT_CURRENCY_MISMATCH",
                     http_status=400,
                 )
     elif ttype == "cash_register":
@@ -3719,7 +3669,7 @@ def _validate_invoice_payment_item_currency(
         if ref_id:
             acct = db.query(CashRegister).filter(CashRegister.id == int(ref_id)).first()
             if not acct:
-                raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "Cash register not found", http_status=404)
+                raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "PAYMENT_ACCOUNT_NOT_FOUND", http_status=404)
             if business_id is not None and int(acct.business_id) != int(business_id):
                 raise ApiError(
                     "PAYMENT_ACCOUNT_BUSINESS_MISMATCH",
@@ -3727,9 +3677,7 @@ def _validate_invoice_payment_item_currency(
                     http_status=400,
                 )
             if int(acct.currency_id) != invoice_currency_id:
-                raise ApiError(
-                    "PAYMENT_CURRENCY_MISMATCH",
-                    "Currency of cash register does not match invoice currency",
+                raise ApiError("PAYMENT_CURRENCY_MISMATCH", "PAYMENT_CURRENCY_MISMATCH",
                     http_status=400,
                 )
     elif ttype == "petty_cash":
@@ -3737,7 +3685,7 @@ def _validate_invoice_payment_item_currency(
         if ref_id:
             acct = db.query(PettyCash).filter(PettyCash.id == int(ref_id)).first()
             if not acct:
-                raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "Petty cash not found", http_status=404)
+                raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "PAYMENT_ACCOUNT_NOT_FOUND", http_status=404)
             if business_id is not None and int(acct.business_id) != int(business_id):
                 raise ApiError(
                     "PAYMENT_ACCOUNT_BUSINESS_MISMATCH",
@@ -3745,9 +3693,7 @@ def _validate_invoice_payment_item_currency(
                     http_status=400,
                 )
             if int(acct.currency_id) != invoice_currency_id:
-                raise ApiError(
-                    "PAYMENT_CURRENCY_MISMATCH",
-                    "Currency of petty cash does not match invoice currency",
+                raise ApiError("PAYMENT_CURRENCY_MISMATCH", "PAYMENT_CURRENCY_MISMATCH",
                     http_status=400,
                 )
     elif ttype == "check":
@@ -3756,7 +3702,7 @@ def _validate_invoice_payment_item_currency(
             return None
         chk = db.query(Check).filter(Check.id == int(ref_id)).first()
         if not chk:
-            raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "Check not found", http_status=404)
+            raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "PAYMENT_ACCOUNT_NOT_FOUND", http_status=404)
         if business_id is not None and int(chk.business_id) != int(business_id):
             raise ApiError(
                 "PAYMENT_ACCOUNT_BUSINESS_MISMATCH",
@@ -3764,9 +3710,7 @@ def _validate_invoice_payment_item_currency(
                 http_status=400,
             )
         if int(chk.currency_id) != invoice_currency_id:
-            raise ApiError(
-                "PAYMENT_CURRENCY_MISMATCH",
-                "Currency of check does not match invoice currency",
+            raise ApiError("PAYMENT_CURRENCY_MISMATCH", "PAYMENT_CURRENCY_MISMATCH",
                 http_status=400,
             )
 
@@ -3776,9 +3720,7 @@ def _validate_invoice_payment_item_currency(
             check_type_name = "دریافتی" if chk.type == CheckType.RECEIVED else "پرداختی"
             expected_type_name = "دریافتی" if expected_check_type == CheckType.RECEIVED else "پرداختی"
             invoice_type_name = "فروش/برگشت از فروش" if is_receipt_invoice else "خرید/برگشت از خرید"
-            raise ApiError(
-                "CHECK_TYPE_MISMATCH_WITH_INVOICE",
-                f"نوع چک با نوع فاکتور هم‌خوانی ندارد. چک {check_type_name} نمی‌تواند در فاکتور {invoice_type_name} استفاده شود. باید چک {expected_type_name} استفاده شود.",
+            raise ApiError("CHECK_TYPE_MISMATCH_WITH_INVOICE", "CHECK_TYPE_MISMATCH_WITH_INVOICE",
                 http_status=400,
             )
     return None
@@ -3947,9 +3889,7 @@ def _create_receipt_payment_documents_for_invoice_payments(
         if isinstance(rp_doc, dict) and rp_doc.get("id"):
             payment_docs.append(int(rp_doc["id"]))
         else:
-            raise ApiError(
-                "RECEIPT_PAYMENT_CREATE_FAILED",
-                "ایجاد سند دریافت/پرداخت مرتبط با فاکتور ناموفق بود.",
+            raise ApiError("RECEIPT_PAYMENT_CREATE_FAILED", "RECEIPT_PAYMENT_CREATE_FAILED",
                 http_status=500,
             )
 
@@ -4026,15 +3966,11 @@ def _normalize_quick_sale_customer_balance_application(
         requested_currency_id = int(request.get("currency_id"))
         expected_balance = Decimal(str(request.get("balance_before")))
     except Exception as exc:
-        raise ApiError(
-            "QUICK_SALE_CUSTOMER_BALANCE_INVALID",
-            "اطلاعات مانده مشتری نامعتبر است؛ مانده را دوباره دریافت کنید",
+        raise ApiError("QUICK_SALE_CUSTOMER_BALANCE_INVALID", "QUICK_SALE_CUSTOMER_BALANCE_INVALID",
             http_status=400,
         ) from exc
     if requested_person_id != int(person_id) or requested_currency_id != int(currency_id):
-        raise ApiError(
-            "QUICK_SALE_CUSTOMER_BALANCE_MISMATCH",
-            "مشتری یا ارز مانده با فاکتور هم‌خوانی ندارد",
+        raise ApiError("QUICK_SALE_CUSTOMER_BALANCE_MISMATCH", "QUICK_SALE_CUSTOMER_BALANCE_MISMATCH",
             http_status=400,
         )
 
@@ -4050,9 +3986,7 @@ def _normalize_quick_sale_customer_balance_application(
         and quick_sales_settings.default_anonymous_customer_id is not None
         and int(quick_sales_settings.default_anonymous_customer_id) == int(person_id)
     ):
-        raise ApiError(
-            "QUICK_SALE_ANONYMOUS_BALANCE_NOT_ALLOWED",
-            "اعمال مانده برای مشتری ناشناس مجاز نیست",
+        raise ApiError("QUICK_SALE_ANONYMOUS_BALANCE_NOT_ALLOWED", "QUICK_SALE_ANONYMOUS_BALANCE_NOT_ALLOWED",
             http_status=400,
         )
 
@@ -4079,9 +4013,7 @@ def _normalize_quick_sale_customer_balance_application(
     decimal_places = max(0, int(current.get("decimal_places", 2) or 2))
     epsilon = Decimal(1).scaleb(-decimal_places) / Decimal(2)
     if abs(current_balance - expected_balance) > epsilon:
-        raise ApiError(
-            "QUICK_SALE_CUSTOMER_BALANCE_CHANGED",
-            "مانده حساب مشتری تغییر کرده است؛ مانده را به‌روزرسانی و دوباره ثبت کنید",
+        raise ApiError("QUICK_SALE_CUSTOMER_BALANCE_CHANGED", "QUICK_SALE_CUSTOMER_BALANCE_CHANGED",
             http_status=409,
             details={
                 "balance": float(current_balance),
@@ -4160,16 +4092,12 @@ def _create_quick_sale_change_payment(
             "allocations": [],
         }
     if request.get("confirmed") is not True and request.get("confirmed_returned") is not True:
-        raise ApiError(
-            "QUICK_SALE_CHANGE_CONFIRMATION_REQUIRED",
-            "باید تعیین تکلیف مبلغ اضافه‌دریافت تأیید شود",
+        raise ApiError("QUICK_SALE_CHANGE_CONFIRMATION_REQUIRED", "QUICK_SALE_CHANGE_CONFIRMATION_REQUIRED",
             http_status=400,
         )
     requested_amount = Decimal(str(request.get("amount", 0) or 0))
     if abs(requested_amount - change_amount) > Decimal("0.01"):
-        raise ApiError(
-            "QUICK_SALE_CHANGE_AMOUNT_MISMATCH",
-            "مبلغ قابل برگشت با اضافه‌پرداخت فاکتور هم‌خوانی ندارد",
+        raise ApiError("QUICK_SALE_CHANGE_AMOUNT_MISMATCH", "QUICK_SALE_CHANGE_AMOUNT_MISMATCH",
             http_status=400,
         )
 
@@ -4184,24 +4112,18 @@ def _create_quick_sale_change_payment(
                 "amount": requested_amount,
             })
     if len(allocations) > 50:
-        raise ApiError(
-            "QUICK_SALE_CHANGE_TOO_MANY_ALLOCATIONS",
-            "حداکثر ۵۰ ردیف برای برگشت وجه مجاز است",
+        raise ApiError("QUICK_SALE_CHANGE_TOO_MANY_ALLOCATIONS", "QUICK_SALE_CHANGE_TOO_MANY_ALLOCATIONS",
             http_status=400,
         )
 
     try:
         credited_amount = Decimal(str(request.get("credit_amount", 0) or 0))
     except Exception as exc:
-        raise ApiError(
-            "QUICK_SALE_CHANGE_CREDIT_INVALID",
-            "مبلغ بستانکاری مشتری نامعتبر است",
+        raise ApiError("QUICK_SALE_CHANGE_CREDIT_INVALID", "QUICK_SALE_CHANGE_CREDIT_INVALID",
             http_status=400,
         ) from exc
     if credited_amount < 0:
-        raise ApiError(
-            "QUICK_SALE_CHANGE_CREDIT_INVALID",
-            "مبلغ بستانکاری مشتری نمی‌تواند منفی باشد",
+        raise ApiError("QUICK_SALE_CHANGE_CREDIT_INVALID", "QUICK_SALE_CHANGE_CREDIT_INVALID",
             http_status=400,
         )
 
@@ -4210,16 +4132,12 @@ def _create_quick_sale_change_payment(
     total_bank_commission = Decimal(0)
     for index, raw in enumerate(allocations):
         if not isinstance(raw, dict):
-            raise ApiError(
-                "QUICK_SALE_CHANGE_ALLOCATION_INVALID",
-                f"ردیف برگشت {index + 1} نامعتبر است",
+            raise ApiError("QUICK_SALE_CHANGE_ALLOCATION_INVALID", "QUICK_SALE_CHANGE_ALLOCATION_INVALID",
                 http_status=400,
             )
         source_type = str(raw.get("source_type") or "").strip().lower()
         if source_type not in {"cash_register", "bank", "person"}:
-            raise ApiError(
-                "QUICK_SALE_CHANGE_SOURCE_INVALID",
-                "منبع برگشت وجه باید صندوق، بانک یا شخص باشد",
+            raise ApiError("QUICK_SALE_CHANGE_SOURCE_INVALID", "QUICK_SALE_CHANGE_SOURCE_INVALID",
                 http_status=400,
             )
         try:
@@ -4227,21 +4145,15 @@ def _create_quick_sale_change_payment(
             amount = Decimal(str(raw.get("amount", 0) or 0))
             commission = Decimal(str(raw.get("commission", 0) or 0))
         except Exception as exc:
-            raise ApiError(
-                "QUICK_SALE_CHANGE_ALLOCATION_INVALID",
-                f"مبلغ یا منبع ردیف برگشت {index + 1} نامعتبر است",
+            raise ApiError("QUICK_SALE_CHANGE_ALLOCATION_INVALID", "QUICK_SALE_CHANGE_ALLOCATION_INVALID",
                 http_status=400,
             ) from exc
         if source_id <= 0 or amount <= 0 or commission < 0:
-            raise ApiError(
-                "QUICK_SALE_CHANGE_ALLOCATION_INVALID",
-                f"اطلاعات ردیف برگشت {index + 1} کامل نیست",
+            raise ApiError("QUICK_SALE_CHANGE_ALLOCATION_INVALID", "QUICK_SALE_CHANGE_ALLOCATION_INVALID",
                 http_status=400,
             )
         if source_type != "bank" and commission > 0:
-            raise ApiError(
-                "QUICK_SALE_CHANGE_COMMISSION_NOT_ALLOWED",
-                "کارمزد فقط برای برگشت وجه بانکی مجاز است",
+            raise ApiError("QUICK_SALE_CHANGE_COMMISSION_NOT_ALLOWED", "QUICK_SALE_CHANGE_COMMISSION_NOT_ALLOWED",
                 http_status=400,
             )
         normalized_allocations.append({
@@ -4254,9 +4166,7 @@ def _create_quick_sale_change_payment(
         total_bank_commission += commission
 
     if abs((returned_amount + credited_amount) - change_amount) > Decimal("0.01"):
-        raise ApiError(
-            "QUICK_SALE_CHANGE_RESOLUTION_MISMATCH",
-            "جمع وجه برگشتی و بستانکاری مشتری با اضافه‌دریافت فاکتور هم‌خوانی ندارد",
+        raise ApiError("QUICK_SALE_CHANGE_RESOLUTION_MISMATCH", "QUICK_SALE_CHANGE_RESOLUTION_MISMATCH",
             http_status=400,
         )
 
@@ -4270,9 +4180,7 @@ def _create_quick_sale_change_payment(
         )
         anonymous_id = getattr(settings, "default_anonymous_customer_id", None)
         if anonymous_id is not None and int(anonymous_id) == int(person_id):
-            raise ApiError(
-                "QUICK_SALE_CHANGE_ANONYMOUS_CREDIT_NOT_ALLOWED",
-                "بستانکار کردن مشتری ناشناس مجاز نیست؛ وجه باید کامل برگردانده شود",
+            raise ApiError("QUICK_SALE_CHANGE_ANONYMOUS_CREDIT_NOT_ALLOWED", "QUICK_SALE_CHANGE_ANONYMOUS_CREDIT_NOT_ALLOWED",
                 http_status=400,
             )
 
@@ -4295,15 +4203,11 @@ def _create_quick_sale_change_payment(
                 .first()
             )
             if not register:
-                raise ApiError(
-                    "QUICK_SALE_CHANGE_CASH_REGISTER_NOT_FOUND",
-                    "صندوق برگشت وجه یافت نشد یا غیرفعال است",
+                raise ApiError("QUICK_SALE_CHANGE_CASH_REGISTER_NOT_FOUND", "QUICK_SALE_CHANGE_CASH_REGISTER_NOT_FOUND",
                     http_status=404,
                 )
             if int(register.currency_id) != int(document.currency_id):
-                raise ApiError(
-                    "QUICK_SALE_CHANGE_CURRENCY_MISMATCH",
-                    "ارز صندوق برگشت وجه با ارز فاکتور یکسان نیست",
+                raise ApiError("QUICK_SALE_CHANGE_CURRENCY_MISMATCH", "QUICK_SALE_CHANGE_CURRENCY_MISMATCH",
                     http_status=400,
                 )
             account_lines.append({
@@ -4326,15 +4230,11 @@ def _create_quick_sale_change_payment(
                 .first()
             )
             if not bank:
-                raise ApiError(
-                    "QUICK_SALE_CHANGE_BANK_NOT_FOUND",
-                    "حساب بانکی برگشت وجه یافت نشد یا غیرفعال است",
+                raise ApiError("QUICK_SALE_CHANGE_BANK_NOT_FOUND", "QUICK_SALE_CHANGE_BANK_NOT_FOUND",
                     http_status=404,
                 )
             if int(bank.currency_id) != int(document.currency_id):
-                raise ApiError(
-                    "QUICK_SALE_CHANGE_CURRENCY_MISMATCH",
-                    "ارز حساب بانکی برگشت وجه با ارز فاکتور یکسان نیست",
+                raise ApiError("QUICK_SALE_CHANGE_CURRENCY_MISMATCH", "QUICK_SALE_CHANGE_CURRENCY_MISMATCH",
                     http_status=400,
                 )
             account_lines.append({
@@ -4356,15 +4256,11 @@ def _create_quick_sale_change_payment(
                 .first()
             )
             if not source_person:
-                raise ApiError(
-                    "QUICK_SALE_CHANGE_PERSON_NOT_FOUND",
-                    "شخص پرداخت‌کننده برگشت وجه یافت نشد یا غیرفعال است",
+                raise ApiError("QUICK_SALE_CHANGE_PERSON_NOT_FOUND", "QUICK_SALE_CHANGE_PERSON_NOT_FOUND",
                     http_status=404,
                 )
             if source_id == int(person_id):
-                raise ApiError(
-                    "QUICK_SALE_CHANGE_SOURCE_IS_CUSTOMER",
-                    "مشتری فاکتور نمی‌تواند منبع برگشت وجه همان فاکتور باشد",
+                raise ApiError("QUICK_SALE_CHANGE_SOURCE_IS_CUSTOMER", "QUICK_SALE_CHANGE_SOURCE_IS_CUSTOMER",
                     http_status=400,
                 )
             if receivable_account is None:
@@ -4374,9 +4270,7 @@ def _create_quick_sale_change_payment(
                     .first()
                 )
                 if not receivable_account:
-                    raise ApiError(
-                        "ACCOUNT_NOT_FOUND",
-                        "حساب دریافتنی اشخاص (10401) یافت نشد",
+                    raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND",
                         http_status=500,
                     )
             account_lines.append({
@@ -4458,9 +4352,7 @@ def _create_quick_sale_change_payment(
         },
     )
     if not isinstance(rp, dict) or not rp.get("id"):
-        raise ApiError(
-            "QUICK_SALE_CHANGE_CREATE_FAILED",
-            "ثبت سند برگشت وجه ناموفق بود",
+        raise ApiError("QUICK_SALE_CHANGE_CREATE_FAILED", "QUICK_SALE_CHANGE_CREATE_FAILED",
             http_status=500,
         )
     return int(rp["id"])
@@ -4596,9 +4488,7 @@ def _validate_and_apply_sales_credit_checks(
 
     if new_debt > limit_dec:
         if not ignore_flag:
-            raise ApiError(
-                "CREDIT_LIMIT_EXCEEDED",
-                f"اعتبار مشتری کافی نیست. مانده فعلی: {float(adjusted_current):.2f}، "
+            raise ApiError("CREDIT_LIMIT_EXCEEDED", "CREDIT_LIMIT_EXCEEDED"
                 f"اثر فاکتور: {float(invoice_effect):.2f}، سقف: {float(limit_dec):.2f}",
                 http_status=400,
             )
@@ -4630,9 +4520,7 @@ def _validate_and_apply_sales_credit_checks(
                 max_overdue = od
         if max_overdue > auto_block_days:
             if not ignore_flag:
-                raise ApiError(
-                    "CREDIT_AUTO_BLOCKED",
-                    f"به دلیل اقساط معوق بیش از {auto_block_days} روز، ثبت فاکتور جدید مجاز نیست.",
+                raise ApiError("CREDIT_AUTO_BLOCKED", "CREDIT_AUTO_BLOCKED",
                     http_status=400,
                 )
             warns = list(ex_out.get("warnings") or [])
@@ -4743,9 +4631,7 @@ def _compute_installment_plan(
                 total = Decimal(str(it.get("total", 0) or (principal + interest)))
                 paid_dec = Decimal(str(it.get("paid_amount", 0) or 0))
                 if paid_dec - total > Decimal("0.05"):
-                    raise ApiError(
-                        "INVALID_INSTALLMENT_PLAN",
-                        "مبلغ قسط نمی‌تواند کمتر از مبلغ پرداخت‌شده ثبت‌شده برای آن قسط باشد",
+                    raise ApiError("INVALID_INSTALLMENT_PLAN", "INVALID_INSTALLMENT_PLAN",
                         http_status=422,
                     )
                 principal_total += principal
@@ -4927,18 +4813,14 @@ def _validate_selected_instances(
     
     # بررسی اینکه کالا یونیک است
     if product.inventory_mode != "unique":
-        raise ApiError(
-            "NOT_UNIQUE_PRODUCT",
-            f"کالای {product.name} در حالت یونیک نیست. انتخاب instance فقط برای کالاهای یونیک امکان‌پذیر است.",
+        raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT",
             http_status=400
         )
     
     # بررسی تعداد - باید دقیقاً برابر quantity باشد
     instance_count = len(selected_instance_ids)
     if instance_count != quantity:
-        raise ApiError(
-            "INSTANCE_COUNT_MISMATCH",
-            f"تعداد instance های انتخاب شده ({instance_count}) باید دقیقاً برابر با تعداد کالا ({quantity}) باشد",
+        raise ApiError("INSTANCE_COUNT_MISMATCH", "INSTANCE_COUNT_MISMATCH",
             http_status=400
         )
     
@@ -4948,16 +4830,12 @@ def _validate_selected_instances(
         try:
             inst_id_int = int(inst_id)
             if inst_id_int in unique_ids:
-                raise ApiError(
-                    "DUPLICATE_INSTANCE",
-                    f"instance با ID {inst_id_int} به صورت تکراری انتخاب شده است",
+                raise ApiError("DUPLICATE_INSTANCE", "DUPLICATE_INSTANCE",
                     http_status=400
                 )
             unique_ids.add(inst_id_int)
         except (ValueError, TypeError):
-            raise ApiError(
-                "INVALID_INSTANCE_ID",
-                f"شناسه instance معتبر نیست: {inst_id}",
+            raise ApiError("INVALID_INSTANCE_ID", "INVALID_INSTANCE_ID",
                 http_status=400
             )
     
@@ -4973,9 +4851,7 @@ def _validate_selected_instances(
         ).first()
         
         if not instance:
-            raise ApiError(
-                "INSTANCE_NOT_AVAILABLE",
-                f"کالای یونیک با ID {inst_id_int} یافت نشد یا در دسترس نیست (status != available)",
+            raise ApiError("INSTANCE_NOT_AVAILABLE", "INSTANCE_NOT_AVAILABLE",
                 http_status=404
             )
         from app.core.business_calendar import business_today
@@ -4990,9 +4866,7 @@ def _validate_selected_instances(
             if not is_instance_sellable(instance, product, as_of):
                 policy = str(getattr(product, "expired_sale_policy", None) or "block")
                 if policy != EXPIRED_SALE_CONFIRM or not allow_expired_confirm:
-                    raise ApiError(
-                        "EXPIRED_INSTANCE_BLOCKED",
-                        "فروش واحد یونیک منقضی برای این کالا مجاز نیست",
+                    raise ApiError("EXPIRED_INSTANCE_BLOCKED", "EXPIRED_INSTANCE_BLOCKED",
                         http_status=409,
                         details={"instance_id": inst_id_int},
                     )
@@ -5027,9 +4901,9 @@ def _ensure_unique_sales_return_instances(
             try:
                 parsed = int(raw)
             except (TypeError, ValueError) as exc:
-                raise ApiError("INVALID_INSTANCE_ID", f"شناسه instance معتبر نیست: {raw}", http_status=400) from exc
+                raise ApiError("INVALID_INSTANCE_ID", "INVALID_INSTANCE_ID", http_status=400) from exc
             if parsed in ids:
-                raise ApiError("DUPLICATE_INSTANCE", f"instance با ID {parsed} به صورت تکراری انتخاب شده است", http_status=400)
+                raise ApiError("DUPLICATE_INSTANCE", "DUPLICATE_INSTANCE", http_status=400)
             ids.append(parsed)
 
     qty = int(quantity)
@@ -5059,9 +4933,7 @@ def _ensure_unique_sales_return_instances(
             ids = [int(row.id) for row in fallback]
 
     if len(ids) != qty:
-        raise ApiError(
-            "UNIQUE_RETURN_INSTANCES_REQUIRED",
-            f"برای برگشت کالای یونیک باید دقیقاً {qty} واحد فروخته‌شده انتخاب شود",
+        raise ApiError("UNIQUE_RETURN_INSTANCES_REQUIRED", "UNIQUE_RETURN_INSTANCES_REQUIRED",
             http_status=422,
             details={"product_id": int(product_id), "required": qty, "selected": len(ids)},
         )
@@ -6456,9 +6328,7 @@ def _calculate_invoice_profit(
 
     business = db.get(Business, int(business_id))
     if not business or business.default_currency_id is None:
-        raise ApiError(
-            "BASE_CURRENCY_REQUIRED",
-            "برای محاسبه سود، ارز پایه کسب‌وکار باید تعیین شده باشد",
+        raise ApiError("BASE_CURRENCY_REQUIRED", "BASE_CURRENCY_REQUIRED",
             http_status=409,
         )
     from app.services.document_line_fx_service import resolve_document_fx_rate
@@ -6471,9 +6341,7 @@ def _calculate_invoice_profit(
         fallback_one_on_missing=False,
     )
     if profit_fx_rate is None or profit_fx_rate <= 0:
-        raise ApiError(
-            "INVOICE_FX_RATE_REQUIRED_FOR_PROFIT",
-            "نرخ تبدیل ارز سند به ارز پایه برای محاسبه سود موجود نیست",
+        raise ApiError("INVOICE_FX_RATE_REQUIRED_FOR_PROFIT", "INVOICE_FX_RATE_REQUIRED_FOR_PROFIT",
             http_status=409,
         )
     missing_purchase_price_policy = getattr(
@@ -6918,8 +6786,7 @@ def _woo_invoice_create_operation(
         or order_id < 1
         or extra.get("quick_sale")
     ):
-        raise ApiError(
-            "INVALID_WOO_CREATE_KEY", "کلید عملیات صدور ووکامرس یا اطلاعات سفارش نامعتبر است.", http_status=422
+        raise ApiError("INVALID_WOO_CREATE_KEY", "INVALID_WOO_CREATE_KEY", http_status=422
         )
     fingerprint = hashlib.sha256(
         json.dumps(data, sort_keys=True, separators=(",", ":"), default=str).encode()
@@ -6933,8 +6800,7 @@ def _woo_invoice_create_operation(
     if not matches:
         return operation, None
     if len(matches) != 1 or matches[0].developer_settings["woo_invoice_create"] != operation:
-        raise ApiError(
-            "WOO_CREATE_KEY_REUSED", "این کلید قبلاً برای درخواست صدور دیگری استفاده شده است.", http_status=409
+        raise ApiError("WOO_CREATE_KEY_REUSED", "WOO_CREATE_KEY_REUSED", http_status=409
         )
     invoice = matches[0]
     return operation, {
@@ -6963,7 +6829,7 @@ def create_invoice(
 
     invoice_type = str(data.get("invoice_type", "")).strip()
     if invoice_type not in SUPPORTED_INVOICE_TYPES:
-        raise ApiError("INVALID_INVOICE_TYPE", "Unsupported invoice_type", http_status=400)
+        raise ApiError("INVALID_INVOICE_TYPE", "INVALID_INVOICE_TYPE", http_status=400)
 
     woo_operation, replay = _woo_invoice_create_operation(db, business_id, data)
     if replay is not None:
@@ -6974,17 +6840,17 @@ def create_invoice(
     document_date = _parse_iso_date(data.get("document_date", datetime.now()))
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     fiscal_year = _get_current_fiscal_year(db, business_id)
     _apply_business_defaults_invoice_warehouse(db, business_id, data)
 
     lines_input: List[Dict[str, Any]] = list(data.get("lines") or [])
     if not isinstance(lines_input, list) or len(lines_input) == 0:
-        raise ApiError("LINES_REQUIRED", "At least one line is required", http_status=400)
+        raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
     from app.services.woo_return_source_service import STOCK_KEY, prepare_woo_return_stock
 
     woo_return_stock = prepare_woo_return_stock(db, business_id, data, lines_input, invoice_type)
@@ -7042,7 +6908,7 @@ def create_invoice(
     # Basic person requirement for AR/AP invoices
     person_id = _person_id_from_header(data)
     if invoice_type in {INVOICE_SALES, INVOICE_SALES_RETURN, INVOICE_PURCHASE, INVOICE_PURCHASE_RETURN} and not person_id:
-        raise ApiError("PERSON_REQUIRED", "person_id is required for this invoice type", http_status=400)
+        raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 
     # جمع‌ها: تخفیف کلی (در صورت وجود) سپس totals از extra_info یا خطوط
     raw_extra = data.get("extra_info")
@@ -7074,9 +6940,7 @@ def create_invoice(
         raise
     except Exception:
         logger.exception("invoice_global_discount_failed")
-        raise ApiError(
-            "GLOBAL_DISCOUNT_ERROR",
-            "خطا در محاسبه تخفیف کلی فاکتور",
+        raise ApiError("GLOBAL_DISCOUNT_ERROR", "GLOBAL_DISCOUNT_ERROR",
             http_status=400,
         )
     header_extra = dict(data.get("extra_info") or {})
@@ -7251,7 +7115,7 @@ def create_invoice(
             raise
         except Exception:
             logger.exception("invoice_fx_revaluation apply failed (create)")
-            raise ApiError("FX_REVALUATION_ERROR", "خطا در محاسبه تسعیر ارز", http_status=400)
+            raise ApiError("FX_REVALUATION_ERROR", "FX_REVALUATION_ERROR", http_status=400)
         new_extra_info = _normalize_document_extra_info_for_storage(new_extra_info) or new_extra_info
 
     if invoice_type in (INVOICE_PURCHASE, INVOICE_PURCHASE_RETURN):
@@ -7274,16 +7138,14 @@ def create_invoice(
             and_(Project.id == project_id, Project.business_id == business_id, Project.is_active == True)
         ).first()
         if not project:
-            raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد یا غیرفعال است", http_status=404)
+            raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 
     requested_code = str(data.get("code") or "").strip()
     code_reservation_id = str(data.get("code_reservation_id") or "").strip() or None
 
     if requested_code:
         if not re.match(r"^[A-Za-z0-9_-]+$", requested_code):
-            raise ApiError(
-                "INVALID_DOCUMENT_CODE",
-                "شماره فاکتور فقط می‌تواند شامل حروف انگلیسی، اعداد، خط تیره و زیرخط باشد",
+            raise ApiError("INVALID_DOCUMENT_CODE", "INVALID_DOCUMENT_CODE",
                 http_status=400,
             )
         candidate_manual = Document(
@@ -7307,9 +7169,7 @@ def create_invoice(
         except IntegrityError as exc:
             msg = str(getattr(exc.orig, "args", exc))
             if "uq_documents_business_code" in msg or "Duplicate entry" in msg:
-                raise ApiError(
-                    "DUPLICATE_DOCUMENT_CODE",
-                    "این شماره فاکتور برای این کسب‌وکار قبلاً ثبت شده است",
+                raise ApiError("DUPLICATE_DOCUMENT_CODE", "DUPLICATE_DOCUMENT_CODE",
                     http_status=400,
                 )
             raise
@@ -7351,9 +7211,7 @@ def create_invoice(
         except IntegrityError as exc:
             msg = str(getattr(exc.orig, "args", exc))
             if "uq_documents_business_code" in msg or "Duplicate entry" in msg:
-                raise ApiError(
-                    "DUPLICATE_DOCUMENT_CODE",
-                    "شماره رزروشده دیگر در دسترس نیست. لطفاً شماره جدید دریافت کنید.",
+                raise ApiError("DUPLICATE_DOCUMENT_CODE", "DUPLICATE_DOCUMENT_CODE",
                     http_status=409,
                 )
             raise
@@ -7391,9 +7249,7 @@ def create_invoice(
                 break
 
         if not document:
-            raise ApiError(
-                "DOCUMENT_CODE_RACE",
-                "تولید شماره سند پس از چند تلاش ناموفق بود. لطفاً دوباره تلاش کنید.",
+            raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE",
                 http_status=409,
             )
 
@@ -7417,7 +7273,7 @@ def create_invoice(
         product_id = line.get("product_id")
         qty = Decimal(str(line.get("quantity", 0) or 0))
         if not product_id or qty <= 0:
-            raise ApiError("INVALID_LINE", "line.product_id and positive quantity are required", http_status=400)
+            raise ApiError("INVALID_LINE", "INVALID_LINE", http_status=400)
         extra_info = dict(line.get("extra_info") or {})
         from app.services.fixed_asset_capital_purchase import is_capital_invoice_line
 
@@ -7810,9 +7666,7 @@ def create_invoice(
                 
                 if balance_diff > tolerance:
                     # اگر هنوز توازن برقرار نیست، خطا می‌دهیم
-                    raise ApiError(
-                        "PRODUCTION_COST_MISMATCH",
-                        f"عدم توازن در حساب WIP. بدهکار: {total_wip_debit:,.0f}, بستانکار: {total_wip_credit:,.0f}, اختلاف: {balance_diff:,.0f}",
+                    raise ApiError("PRODUCTION_COST_MISMATCH", "PRODUCTION_COST_MISMATCH",
                         http_status=400
                     )
                 
@@ -8052,9 +7906,7 @@ def create_invoice(
         raise
     except Exception as ex:
         logger.exception(f"Failed to create warehouse document for invoice {document.id}: {ex}")
-        raise ApiError(
-            "WAREHOUSE_SYNC_FAILED",
-            "همگام‌سازی حواله انبار با فاکتور ناموفق بود.",
+        raise ApiError("WAREHOUSE_SYNC_FAILED", "WAREHOUSE_SYNC_FAILED",
             http_status=409,
         ) from ex
 
@@ -8103,7 +7955,7 @@ def create_invoice(
         db.flush()
     except Exception:
         logger.exception("stamp_document_lines_fx_base failed (create) doc_id=%s", getattr(document, "id", None))
-        raise ApiError("FX_BASE_STAMP_ERROR", "خطا در ثبت مبالغ پایه خطوط سند", http_status=400)
+        raise ApiError("FX_BASE_STAMP_ERROR", "FX_BASE_STAMP_ERROR", http_status=400)
 
     if (
         not document.is_proforma
@@ -8126,9 +7978,7 @@ def create_invoice(
                 document.id,
                 cost_ex,
             )
-            raise ApiError(
-                "PRODUCTION_COSTING_REFRESH_FAILED",
-                "به‌روزرسانی بهای واقعی سفارش تولید ناموفق بود؛ فاکتور ذخیره نشد",
+            raise ApiError("PRODUCTION_COSTING_REFRESH_FAILED", "PRODUCTION_COSTING_REFRESH_FAILED",
                 http_status=409,
             ) from cost_ex
 
@@ -8498,9 +8348,7 @@ def _woo_posted_issue_update(
         return None
 
     def ambiguous() -> ApiError:
-        return ApiError(
-            "WOO_POSTED_ISSUE_SOURCE_AMBIGUOUS",
-            "تخصیص قطعی حوالهٔ فروش ووکامرس قابل تطبیق نیست. سند و حواله را بررسی کنید.",
+        return ApiError("WOO_POSTED_ISSUE_SOURCE_AMBIGUOUS", "WOO_POSTED_ISSUE_SOURCE_AMBIGUOUS",
             http_status=409,
         )
 
@@ -8618,7 +8466,7 @@ def _woo_posted_issue_update(
                 for field in ("unit_price", "line_discount", "tax_amount")
             )
         except InvalidOperation as exc:
-            raise ApiError("INVALID_LINE", "مبلغ ردیف فاکتور نامعتبر است.", http_status=422) from exc
+            raise ApiError("INVALID_LINE", "INVALID_LINE", http_status=422) from exc
         ordered_old.append(previous)
         ordered_new.append(incoming)
 
@@ -8646,9 +8494,7 @@ def _woo_posted_issue_update(
         or money_changed
         or not _invoice_lines_economically_equal(ordered_old, ordered_new)
     ):
-        raise ApiError(
-            "WOO_POSTED_ISSUE_REWRITE_REQUIRED",
-            "این تغییر نیازمند بازسازی حواله و بهای قطعی فروش ووکامرس است. فاکتور تغییر نکرد.",
+        raise ApiError("WOO_POSTED_ISSUE_REWRITE_REQUIRED", "WOO_POSTED_ISSUE_REWRITE_REQUIRED",
             http_status=409,
         )
 
@@ -8704,9 +8550,7 @@ def _sync_invoice_linked_payments(
         if payments and has_positive_payment:
             person_id_pm = _resolve_and_validate_person_id(db, document.business_id, person_id_pm)
             if not person_id_pm:
-                raise ApiError(
-                    "PERSON_REQUIRED",
-                    "برای ثبت تراکنش‌های پرداخت، انتخاب طرف حساب الزامی است.",
+                raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED",
                     http_status=400,
                 )
 
@@ -8897,7 +8741,7 @@ def update_invoice(
 ) -> Dict[str, Any]:
     document = db.query(Document).filter(Document.id == document_id).first()
     if not document or document.document_type not in SUPPORTED_INVOICE_TYPES:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
 
     is_purchase = document.document_type == INVOICE_PURCHASE
     if is_purchase or (
@@ -8908,7 +8752,7 @@ def update_invoice(
             key_share=is_purchase,
         ).populate_existing().first()
         if document is None or document.document_type not in SUPPORTED_INVOICE_TYPES:
-            raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
+            raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
 
     from app.services.woo_return_source_service import STOCK_KEY
 
@@ -8917,9 +8761,7 @@ def update_invoice(
         and (document.developer_settings or {}).get(STOCK_KEY)
         and any(key not in {"payments", "tag_ids"} for key in data)
     ):
-        raise ApiError(
-            "WOO_RETURN_STOCK_REWRITE_REQUIRED",
-            "بازنویسی برگشت ووکامرس با حوالهٔ مبدأ ثبت‌شده مجاز نیست.",
+        raise ApiError("WOO_RETURN_STOCK_REWRITE_REQUIRED", "WOO_RETURN_STOCK_REWRITE_REQUIRED",
             http_status=409,
         )
 
@@ -8936,7 +8778,7 @@ def update_invoice(
     )
     try:
         if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-            raise ApiError("FISCAL_YEAR_LOCKED", "سند متعلق به سال مالی جاری نیست و قابل ویرایش نمی‌باشد", http_status=409)
+            raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED", http_status=409)
     except ApiError:
         raise
     except Exception:
@@ -8949,10 +8791,10 @@ def update_invoice(
             raw_old_order_id = (document.extra_info or {}).get("production_order_id")
             _old_production_order_id = int(raw_old_order_id) if raw_old_order_id is not None else None
         except (TypeError, ValueError):
-            raise ApiError("INVALID_PRODUCTION_ORDER", "شناسهٔ سفارش تولید قبلی نامعتبر است", http_status=409)
+            raise ApiError("INVALID_PRODUCTION_ORDER", "INVALID_PRODUCTION_ORDER", http_status=409)
     inv_type = _resolve_invoice_type_from_payload(data, fallback=_old_document_type)
     if inv_type not in SUPPORTED_INVOICE_TYPES:
-        raise ApiError("INVALID_INVOICE_TYPE", "Unsupported invoice_type", http_status=400)
+        raise ApiError("INVALID_INVOICE_TYPE", "INVALID_INVOICE_TYPE", http_status=400)
     _new_production_order_id: Optional[int] = None
     if inv_type == INVOICE_PRODUCTION:
         proposed_extra = data.get("extra_info")
@@ -8963,7 +8805,7 @@ def update_invoice(
             try:
                 _new_production_order_id = int(raw_new_order_id)
             except (TypeError, ValueError) as exc:
-                raise ApiError("INVALID_PRODUCTION_ORDER", "شناسهٔ سفارش تولید نامعتبر است", http_status=400) from exc
+                raise ApiError("INVALID_PRODUCTION_ORDER", "INVALID_PRODUCTION_ORDER", http_status=400) from exc
     # Serialize order-link changes in stable order so concurrent edits/invoices
     # cannot race their usage limits or deadlock while switching orders.
     for linked_order_id in sorted({
@@ -9017,10 +8859,10 @@ def update_invoice(
     document_date = _parse_iso_date(data.get("document_date", document.document_date))
     currency_id = data.get("currency_id", document.currency_id)
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     discount_input = data
     if not isinstance(data.get("extra_info"), dict):
@@ -9059,7 +8901,7 @@ def update_invoice(
                 and_(Project.id == project_id, Project.business_id == document.business_id, Project.is_active == True)
             ).first()
             if not project:
-                raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد یا غیرفعال است", http_status=404)
+                raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
         document.project_id = project_id
     if isinstance(data.get("extra_info"), dict) or data.get("extra_info") is None:
         # merge extra_info: ابتدا old_extra را کپی کن، سپس new_extra را merge کن
@@ -9105,11 +8947,9 @@ def update_invoice(
     if "code" in data:
         new_code = str(data.get("code") or "").strip()
         if not new_code:
-            raise ApiError("CODE_REQUIRED", "شماره فاکتور الزامی است", http_status=400)
+            raise ApiError("CODE_REQUIRED", "CODE_REQUIRED", http_status=400)
         if not re.match(r"^[A-Za-z0-9_-]+$", new_code):
-            raise ApiError(
-                "INVALID_DOCUMENT_CODE",
-                "شماره فاکتور فقط می‌تواند شامل حروف انگلیسی، اعداد، خط تیره و زیرخط باشد",
+            raise ApiError("INVALID_DOCUMENT_CODE", "INVALID_DOCUMENT_CODE",
                 http_status=400,
             )
         if new_code != (document.code or ""):
@@ -9123,9 +8963,7 @@ def update_invoice(
                 .first()
             )
             if dup:
-                raise ApiError(
-                    "DUPLICATE_DOCUMENT_CODE",
-                    "این شماره فاکتور برای این کسب‌وکار قبلاً ثبت شده است",
+                raise ApiError("DUPLICATE_DOCUMENT_CODE", "DUPLICATE_DOCUMENT_CODE",
                     http_status=400,
                 )
             document.code = new_code
@@ -9207,7 +9045,7 @@ def update_invoice(
 
     lines_input: List[Dict[str, Any]] = list(data.get("lines") or [])
     if not lines_input:
-        raise ApiError("LINES_REQUIRED", "At least one line is required", http_status=400)
+        raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
     _apply_expired_sale_confirm_permission(
         inv_type,
         lines_input,
@@ -9353,9 +9191,7 @@ def update_invoice(
         raise
     except Exception:
         logger.exception("invoice_global_discount_failed_update")
-        raise ApiError(
-            "GLOBAL_DISCOUNT_ERROR",
-            "خطا در محاسبه تخفیف کلی فاکتور",
+        raise ApiError("GLOBAL_DISCOUNT_ERROR", "GLOBAL_DISCOUNT_ERROR",
             http_status=400,
         )
 
@@ -9380,9 +9216,7 @@ def update_invoice(
             {"extra_info": document.extra_info or {}, **(data or {})}
         )
         if not person_id_required:
-            raise ApiError(
-                "PERSON_REQUIRED",
-                "person_id is required for this invoice type",
+            raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED",
                 http_status=400,
             )
 
@@ -9394,7 +9228,7 @@ def update_invoice(
         product_id = line.get("product_id")
         qty = Decimal(str(line.get("quantity", 0) or 0))
         if not product_id or qty <= 0:
-            raise ApiError("INVALID_LINE", "line.product_id and positive quantity are required", http_status=400)
+            raise ApiError("INVALID_LINE", "INVALID_LINE", http_status=400)
         extra_info = dict(line.get("extra_info") or {})
         extra_info = _ensure_unique_sales_return_instances(
             db,
@@ -9854,9 +9688,7 @@ def update_invoice(
             
             if balance_diff > tolerance:
                 # اگر هنوز توازن برقرار نیست، خطا می‌دهیم
-                raise ApiError(
-                    "PRODUCTION_COST_MISMATCH",
-                    f"عدم توازن در حساب WIP. بدهکار: {total_wip_debit:,.0f}, بستانکار: {total_wip_credit:,.0f}, اختلاف: {balance_diff:,.0f}",
+                raise ApiError("PRODUCTION_COST_MISMATCH", "PRODUCTION_COST_MISMATCH",
                     http_status=400
                 )
             
@@ -10020,9 +9852,7 @@ def update_invoice(
         raise
     except Exception as ex:
         logger.exception("invoice update warehouse sync failed for document %s: %s", document.id, ex)
-        raise ApiError(
-            "WAREHOUSE_SYNC_FAILED",
-            "همگام‌سازی حواله انبار با فاکتور ناموفق بود. در صورت حواله قطعی، وضعیت انبار یا وابستگی‌ها را بررسی کنید.",
+        raise ApiError("WAREHOUSE_SYNC_FAILED", "WAREHOUSE_SYNC_FAILED",
             http_status=409,
         )
 
@@ -10048,9 +9878,7 @@ def update_invoice(
                 document.id,
                 cost_ex,
             )
-            raise ApiError(
-                "PRODUCTION_COSTING_REFRESH_FAILED",
-                "به‌روزرسانی بهای واقعی سفارش تولید ناموفق بود؛ فاکتور ذخیره نشد",
+            raise ApiError("PRODUCTION_COSTING_REFRESH_FAILED", "PRODUCTION_COSTING_REFRESH_FAILED",
                 http_status=409,
             ) from cost_ex
 
@@ -10146,7 +9974,7 @@ def update_invoice(
             raise
         except Exception:
             logger.exception("invoice_fx_revaluation apply failed (update)")
-            raise ApiError("FX_REVALUATION_ERROR", "خطا در محاسبه تسعیر ارز", http_status=400)
+            raise ApiError("FX_REVALUATION_ERROR", "FX_REVALUATION_ERROR", http_status=400)
         document.extra_info = _normalize_document_extra_info_for_storage(ex_fx) or ex_fx
         flag_modified(document, "extra_info")
 
@@ -10174,7 +10002,7 @@ def update_invoice(
         )
     except Exception:
         logger.exception("stamp_document_lines_fx_base failed (update) doc_id=%s", getattr(document, "id", None))
-        raise ApiError("FX_BASE_STAMP_ERROR", "خطا در ثبت مبالغ پایه خطوط سند", http_status=400)
+        raise ApiError("FX_BASE_STAMP_ERROR", "FX_BASE_STAMP_ERROR", http_status=400)
 
     db.commit()
     db.refresh(document)
@@ -10257,7 +10085,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
             document = document_query.with_for_update(key_share=True).populate_existing().first()
         if not document:
             logger.error(f"[DELETE_INVOICE] Invoice {document_id} not found")
-            raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
+            raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
         
         logger.info(f"[DELETE_INVOICE] Invoice {document_id}: Found document - code={document.code}, type={document.document_type}, business_id={document.business_id}")
 
@@ -10268,7 +10096,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
         # بررسی نوع سند
         if document.document_type not in SUPPORTED_INVOICE_TYPES:
             logger.error(f"[DELETE_INVOICE] Invoice {document_id}: Invalid document type {document.document_type}")
-            raise ApiError("INVALID_DOCUMENT_TYPE", "Document is not an invoice", http_status=400)
+            raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE", http_status=400)
 
         _deleted_invoice_product_ids = _distinct_product_ids_for_invoice(
             db, int(document.id)
@@ -10281,7 +10109,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
                 try:
                     _deleted_production_order_id = int(raw_order_id)
                 except (TypeError, ValueError) as exc:
-                    raise ApiError("INVALID_PRODUCTION_ORDER", "شناسهٔ سفارش تولید متصل به فاکتور نامعتبر است", http_status=409) from exc
+                    raise ApiError("INVALID_PRODUCTION_ORDER", "INVALID_PRODUCTION_ORDER", http_status=409) from exc
                 acquire_transaction_lock(
                     db,
                     f"production_order:{int(document.business_id)}:{_deleted_production_order_id}",
@@ -10291,9 +10119,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
         try:
             fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == document.fiscal_year_id).first()
             if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-                raise ApiError(
-                    "FISCAL_YEAR_LOCKED",
-                    "سند متعلق به سال مالی جاری نیست و قابل حذف نمی‌باشد",
+                raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
                     http_status=409,
                 )
         except ApiError:
@@ -10311,9 +10137,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
                 locked_flags.append(bool(document.developer_settings.get("locked")))
                 locked_flags.append(bool(document.developer_settings.get("is_locked")))
             if any(locked_flags):
-                raise ApiError(
-                    "DOCUMENT_LOCKED",
-                    "این سند قفل است و قابل حذف نمی‌باشد",
+                raise ApiError("DOCUMENT_LOCKED", "DOCUMENT_LOCKED",
                     http_status=409,
                 )
         except ApiError:
@@ -10330,9 +10154,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
             
             if tax_workspace:
                 logger.error(f"[DELETE_INVOICE] Invoice {document_id}: Cannot delete - invoice is in tax workspace")
-                raise ApiError(
-                    "TAX_WORKSPACE_INVOICE",
-                    "این فاکتور در کارپوشه سامانه مودیان قرار دارد و قابل حذف نمی‌باشد",
+                raise ApiError("TAX_WORKSPACE_INVOICE", "TAX_WORKSPACE_INVOICE",
                     http_status=409,
                 )
         except ApiError:
@@ -10422,9 +10244,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
                 try:
                     fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == rp_doc.fiscal_year_id).first()
                     if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-                        raise ApiError(
-                            "FISCAL_YEAR_LOCKED",
-                            f"سند دریافت/پرداخت {rp_doc.code} متعلق به سال مالی غیر جاری است",
+                        raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
                             http_status=409,
                         )
                     
@@ -10437,9 +10257,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
                         locked_flags.append(bool(rp_doc.developer_settings.get("locked")))
                         locked_flags.append(bool(rp_doc.developer_settings.get("is_locked")))
                     if any(locked_flags):
-                        raise ApiError(
-                            "DOCUMENT_LOCKED",
-                            f"سند دریافت/پرداخت {rp_doc.code} قفل است",
+                        raise ApiError("DOCUMENT_LOCKED", "DOCUMENT_LOCKED",
                             http_status=409,
                         )
                     
@@ -10451,9 +10269,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
                         )
                     ).first() is not None
                     if has_related_checks:
-                        raise ApiError(
-                            "DOCUMENT_REFERENCED",
-                            f"سند دریافت/پرداخت {rp_doc.code} دارای اقلام مرتبط با چک است",
+                        raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
                             http_status=409,
                         )
                 except ApiError:
@@ -10545,9 +10361,7 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
                     document_id,
                     cost_ex,
                 )
-                raise ApiError(
-                    "PRODUCTION_COSTING_REFRESH_FAILED",
-                    "بازمحاسبهٔ بهای واقعی سفارش تولید پس از حذف فاکتور ناموفق بود؛ حذف انجام نشد",
+                raise ApiError("PRODUCTION_COSTING_REFRESH_FAILED", "PRODUCTION_COSTING_REFRESH_FAILED",
                     http_status=409,
                 ) from cost_ex
         
@@ -10625,9 +10439,7 @@ def bulk_delete_invoices(
     """
     invoice_ids = list(dict.fromkeys(invoice_ids))  # unique, preserve order
     if len(invoice_ids) > BULK_DELETE_INVOICES_MAX:
-        raise ApiError(
-            "TOO_MANY_ITEMS",
-            f"حداکثر {BULK_DELETE_INVOICES_MAX} فاکتور در هر درخواست قابل حذف است",
+        raise ApiError("TOO_MANY_ITEMS", "TOO_MANY_ITEMS",
             http_status=400,
         )
     deleted: List[int] = []
@@ -11200,14 +11012,14 @@ def get_invoice_installment_plan(
         )
     ).first()
     if not document:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     if document.document_type not in {INVOICE_SALES, INVOICE_SALES_RETURN, INVOICE_PURCHASE, INVOICE_PURCHASE_RETURN}:
         # فقط برای فاکتورهای طرف شخص معنی‌دار است؛ ولی اگر طرح موجود باشد، برمی‌گردانیم
         pass
     extra = document.extra_info or {}
     plan = extra.get("installment_plan")
     if not isinstance(plan, dict):
-        raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "Installment plan not found on document", http_status=404)
+        raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "INSTALLMENT_PLAN_NOT_FOUND", http_status=404)
     schedule = plan.get("schedule") or []
     backfill_by_seq = _backfill_installment_payments_from_receipts(
         db, int(business_id), int(invoice_id), extra
@@ -14024,7 +13836,7 @@ def calculate_invoice_remaining(
         
         if not invoice:
             logger.warning("Invoice not found invoice_id=%s business_id=%s", invoice_id, business_id)
-            raise ApiError("INVOICE_NOT_FOUND", "فاکتور یافت نشد", http_status=404)
+            raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
         
         # پاک‌سازی لینک‌های مرده قبل از محاسبه مانده
         try:

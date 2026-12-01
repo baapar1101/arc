@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -68,18 +69,18 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text('داشبورد پشتیبانی'),
+        title: Text(AppLocalizations.of(context).opDashSupportDashboard),
         actions: [
           IconButton(onPressed: _load, icon: Icon(Icons.refresh)),
           TextButton.icon(
             onPressed: () => context.go('/user/profile/operator'),
             icon: const Icon(Icons.inbox_outlined),
-            label: const Text('صندوق ورودی'),
+            label: Text(AppLocalizations.of(context).opDashInbox),
           ),
           TextButton.icon(
             onPressed: () => context.push('/user/profile/operator/mcp-connections'),
             icon: const Icon(Icons.smart_toy_outlined),
-            label: const Text('MCP پشتیبانی'),
+            label: Text(AppLocalizations.of(context).aSupportMcpConnectionsPageSupportMcp),
           ),
           const SizedBox(width: 8),
         ],
@@ -93,7 +94,7 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                     children: [
                       Text(_error!),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: const Text('تلاش مجدد')),
+                      FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -104,13 +105,13 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                     children: [
                       _buildStats(theme),
                       const SizedBox(height: 20),
-                      Text('فعالیت ۷ روز اخیر', style: theme.textTheme.titleMedium),
+                      Text(AppLocalizations.of(context).opDashActivityInTheLast7Days, style: theme.textTheme.titleMedium),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          _legendDot(theme.colorScheme.primary, 'ایجاد شده'),
+                          _legendDot(theme.colorScheme.primary, AppLocalizations.of(context).inserted),
                           const SizedBox(width: 16),
-                          _legendDot(SemanticColorResolver.positive(context), 'حل شده'),
+                          _legendDot(SemanticColorResolver.positive(context), AppLocalizations.of(context).resolved),
                         ],
                       ),
                       SizedBox(height: 8),
@@ -124,9 +125,9 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                       const SizedBox(height: 24),
                       Row(
                         children: [
-                          Text('تیکت‌های معوق SLA', style: theme.textTheme.titleMedium),
+                          Text(AppLocalizations.of(context).opDashSlaOverdueTickets, style: theme.textTheme.titleMedium),
                           const Spacer(),
-                          TextButton(onPressed: () => _openInbox(OperatorInboxView.overdue), child: Text('مشاهده همه')),
+                          TextButton(onPressed: () => _openInbox(OperatorInboxView.overdue), child: Text(AppLocalizations.of(context).profileDashboardViewAllAnnouncements)),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -138,7 +139,7 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                               children: [
                                 Icon(Icons.check_circle_outline, color: SemanticColorResolver.positive(context)),
                                 const SizedBox(width: 12),
-                                const Expanded(child: Text('تیکت معوقی وجود ندارد — عالی است!')),
+                                Expanded(child: Text(AppLocalizations.of(context).opDashNoOverdueTicketsGreat)),
                               ],
                             ),
                           ),
@@ -171,11 +172,11 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
           spacing: 12,
           runSpacing: 12,
           children: [
-            _statCard('باز', '${s['open_count'] ?? 0}', Icons.inbox_outlined, theme.colorScheme.primary, () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
-            _statCard('من', '${s['my_open_count'] ?? 0}', Icons.person_outline, theme.colorScheme.secondary, () => _openInbox(OperatorInboxView.mine), width: w.clamp(120, 200)),
-            _statCard('خوانده‌نشده', '${s['unread_count'] ?? 0}', Icons.mark_email_unread_outlined, theme.colorScheme.tertiary, () => _openInbox(OperatorInboxView.unread), width: w.clamp(120, 200)),
-            _statCard('معوق SLA', '${s['overdue_count'] ?? 0}', Icons.warning_amber_outlined, theme.colorScheme.error, () => _openInbox(OperatorInboxView.overdue), width: w.clamp(120, 200)),
-            _statCard('حل‌شده امروز', '${s['resolved_today_count'] ?? 0}', Icons.check_circle_outline, SemanticColorResolver.positive(context), () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
+            _statCard(AppLocalizations.of(context).open, '${s['open_count'] ?? 0}', Icons.inbox_outlined, theme.colorScheme.primary, () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
+            _statCard(AppLocalizations.of(context).opDashMe, '${s['my_open_count'] ?? 0}', Icons.person_outline, theme.colorScheme.secondary, () => _openInbox(OperatorInboxView.mine), width: w.clamp(120, 200)),
+            _statCard(AppLocalizations.of(context).opDashUnread, '${s['unread_count'] ?? 0}', Icons.mark_email_unread_outlined, theme.colorScheme.tertiary, () => _openInbox(OperatorInboxView.unread), width: w.clamp(120, 200)),
+            _statCard(AppLocalizations.of(context).opDashSlaOverdue, '${s['overdue_count'] ?? 0}', Icons.warning_amber_outlined, theme.colorScheme.error, () => _openInbox(OperatorInboxView.overdue), width: w.clamp(120, 200)),
+            _statCard(AppLocalizations.of(context).opDashResolvedToday, '${s['resolved_today_count'] ?? 0}', Icons.check_circle_outline, SemanticColorResolver.positive(context), () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
           ],
         );
       },

@@ -23,7 +23,7 @@ def create_attribute(db: Session, business_id: int, payload: ProductAttributeCre
         and_(ProductAttribute.business_id == business_id, func.lower(ProductAttribute.title) == func.lower(payload.title.strip()))
     ).first()
     if dup:
-        raise ApiError("DUPLICATE_ATTRIBUTE_TITLE", "عنوان ویژگی تکراری است", http_status=400)
+        raise ApiError("DUPLICATE_ATTRIBUTE_TITLE", "DUPLICATE_ATTRIBUTE_TITLE", http_status=400)
 
     # اعتبارسنجی: اگر data_type='select' باشد، options باید وجود داشته باشد
     data_type = payload.data_type or 'text'
@@ -31,7 +31,7 @@ def create_attribute(db: Session, business_id: int, payload: ProductAttributeCre
     
     if data_type == 'select':
         if not options or len(options) == 0:
-            raise ApiError("INVALID_OPTIONS", "برای نوع select باید حداقل یک گزینه مشخص شود", http_status=400)
+            raise ApiError("INVALID_OPTIONS", "INVALID_OPTIONS", http_status=400)
         # تبدیل لیست به dict برای ذخیره در JSON
         options_dict = {"items": options}
     else:
@@ -108,7 +108,7 @@ def update_attribute(db: Session, attribute_id: int, business_id: int, payload: 
             )
         ).first()
         if dup:
-            raise ApiError("DUPLICATE_ATTRIBUTE_TITLE", "عنوان ویژگی تکراری است", http_status=400)
+            raise ApiError("DUPLICATE_ATTRIBUTE_TITLE", "DUPLICATE_ATTRIBUTE_TITLE", http_status=400)
     
     # تعیین data_type جدید (یا استفاده از موجود)
     new_data_type = payload.data_type if payload.data_type is not None else obj.data_type
@@ -117,7 +117,7 @@ def update_attribute(db: Session, attribute_id: int, business_id: int, payload: 
     # اعتبارسنجی: اگر data_type='select' باشد، options باید وجود داشته باشد
     if new_data_type == 'select':
         if not new_options or (isinstance(new_options, list) and len(new_options) == 0):
-            raise ApiError("INVALID_OPTIONS", "برای نوع select باید حداقل یک گزینه مشخص شود", http_status=400)
+            raise ApiError("INVALID_OPTIONS", "INVALID_OPTIONS", http_status=400)
         # اگر options به صورت لیست است، به dict تبدیل کن
         if isinstance(new_options, list):
             new_options = {"items": new_options}

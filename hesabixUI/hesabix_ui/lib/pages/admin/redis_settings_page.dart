@@ -74,7 +74,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
         final t = AppLocalizations.of(context);
         setState(() {
           _error =
-              '${adminTx(context, 'خطا در بارگذاری تنظیمات', 'Could not load settings')}: ${ErrorExtractor.forContext(e, context)}';
+              '${AppLocalizations.of(context).errorLoadingSettings}: ${ErrorExtractor.forContext(e, context)}';
         });
         SnackBarHelper.showError(
         context,
@@ -127,11 +127,11 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
         final connectionStatus = result['connection_status']?.toString() ?? 'unknown';
         
         if (connectionStatus == 'connected') {
-          SnackBarHelper.showSuccess(context, message: adminTx(context, 'تنظیمات ذخیره شد و اتصال برقرار است', 'Settings saved and the connection works'));
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aRedisSettingsPageSettingsSavedAndTheConnectionWorks);
         } else if (connectionStatus == 'connection_failed') {
-          SnackBarHelper.showWarning(context, message: adminTx(context, 'تنظیمات ذخیره شد، ولی اتصال برقرار نشد', 'Settings were saved, but the connection failed'));
+          SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).aRedisSettingsPageSettingsWereSavedButTheConnection);
         } else {
-          SnackBarHelper.showSuccess(context, message: adminTx(context, 'تنظیمات ذخیره شد', 'Settings saved'));
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).advancedProductionSaved);
         }
 
         // به‌روزرسانی _hasPassword
@@ -148,12 +148,12 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
       if (mounted) {
         setState(() {
           _error =
-              '${adminTx(context, 'خطا در ذخیره تنظیمات', 'Could not save settings')}: ${ErrorExtractor.forContext(e, context)}';
+              '${AppLocalizations.of(context).errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}';
         });
         SnackBarHelper.showError(
         context,
         message:
-            '${adminTx(context, 'خطا در ذخیره تنظیمات', 'Could not save settings')}: ${ErrorExtractor.forContext(e, context)}',
+            '${AppLocalizations.of(context).errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -183,14 +183,14 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
         if (connected) {
           SnackBarHelper.showSuccess(
             context,
-            message: adminTx(context, 'اتصال برقرار شد', 'Connected') + '\n'
-            '${adminTx(context, 'نسخه', 'Version')}: ${result['redis_version'] ?? adminTx(context, 'نامشخص', 'Unknown')}\n'
-            '${adminTx(context, 'حافظه', 'Memory')}: ${result['used_memory'] ?? adminTx(context, 'نامشخص', 'Unknown')}',
+            message: AppLocalizations.of(context).aAiProviderCredentialsAdminConnected + '\n'
+            '${AppLocalizations.of(context).oaVersion}: ${result['redis_version'] ?? AppLocalizations.of(context).taxVatUnknown}\n'
+            '${AppLocalizations.of(context).aAiPromptsAdminPageMemory}: ${result['used_memory'] ?? AppLocalizations.of(context).taxVatUnknown}',
           );
         } else {
           SnackBarHelper.showError(
             context,
-            message: '${adminTx(context, 'اتصال ناموفق بود', 'Connection failed')}: ${result['message'] ?? adminTx(context, 'خطای نامشخص', 'Unknown error')}',
+            message: '${AppLocalizations.of(context).aRedisSettingsPageConnectionFailed}: ${result['message'] ?? AppLocalizations.of(context).errorUnknown}',
           );
         }
       }
@@ -198,11 +198,11 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
       if (mounted) {
         setState(() {
           _error =
-              '${adminTx(context, 'خطا در تست اتصال', 'Connection test failed')}: ${ErrorExtractor.forContext(e, context)}';
+              '${AppLocalizations.of(context).aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}';
         });
         SnackBarHelper.showError(
         context,
-        message: '${adminTx(context, 'خطا در تست اتصال', 'Connection test failed')}: ${ErrorExtractor.forContext(e, context)}',
+        message: '${AppLocalizations.of(context).aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -221,19 +221,19 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
 
     if (_isLoadingData) {
       return AdminCompactScaffold(
-        title: adminTx(context, 'ردیس', 'Redis'),
+        title: AppLocalizations.of(context).aRedisSettingsPageRedis,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'ردیس', 'Redis'),
-      subtitle: adminTx(context, 'کش و صف پس‌زمینه', 'Cache and background queue'),
+      title: AppLocalizations.of(context).aRedisSettingsPageRedis,
+      subtitle: AppLocalizations.of(context).aRedisSettingsPageCacheAndBackgroundQueue,
       actions: [
         if (!_isLoading)
           IconButton(
             icon: const Icon(Icons.refresh, size: 20),
-            tooltip: adminTx(context, 'بارگذاری مجدد', 'Reload'),
+            tooltip: AppLocalizations.of(context).reload,
             onPressed: _loadConfiguration,
           ),
       ],
@@ -251,30 +251,30 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                 // Card برای تنظیمات اصلی
                 _buildSectionCard(
                   theme,
-                  adminTx(context, 'تنظیمات اتصال', 'Connection'),
+                  AppLocalizations.of(context).basalamHubSettingsPromoTitle,
                   Icons.settings_outlined,
                   [
                     _buildSwitchField(
-                      label: adminTx(context, 'فعال', 'Enabled'),
+                      label: AppLocalizations.of(context).isActive,
                       value: _enabled,
                       onChanged: (value) => setState(() => _enabled = value),
-                      description: adminTx(context, 'ردیس برای کش استفاده شود', 'Use Redis for cache'),
+                      description: AppLocalizations.of(context).aRedisSettingsPageUseRedisForCache,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: adminTx(context, 'آدرس سرور', 'Host'),
+                      label: AppLocalizations.of(context).aRedisSettingsPageHost,
                       controller: _hostController,
                       enabled: _enabled,
                       validator: (value) {
                         if (_enabled && (value == null || value.trim().isEmpty)) {
-                          return adminTx(context, 'آدرس سرور الزامی است', 'Host is required');
+                          return AppLocalizations.of(context).aRedisSettingsPageHostIsRequired;
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: adminTx(context, 'پورت', 'Port'),
+                      label: AppLocalizations.of(context).ftpPort,
                       controller: _portController,
                       enabled: _enabled,
                       keyboardType: TextInputType.number,
@@ -283,7 +283,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                         if (_enabled) {
                           final port = int.tryParse(value ?? '');
                           if (port == null || port < 1 || port > 65535) {
-                            return adminTx(context, 'پورت باید بین ۱ و ۶۵۵۳۵ باشد', 'Port must be between 1 and 65535');
+                            return AppLocalizations.of(context).aRedisSettingsPagePortMustBeBetween1And;
                           }
                         }
                         return null;
@@ -291,7 +291,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: adminTx(context, 'شماره دیتابیس', 'Database number'),
+                      label: AppLocalizations.of(context).aRedisSettingsPageDatabaseNumber,
                       controller: _dbController,
                       enabled: _enabled,
                       keyboardType: TextInputType.number,
@@ -300,7 +300,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                         if (_enabled) {
                           final db = int.tryParse(value ?? '');
                           if (db == null || db < 0 || db > 15) {
-                            return adminTx(context, 'شماره دیتابیس باید بین ۰ و ۱۵ باشد', 'Database number must be between 0 and 15');
+                            return AppLocalizations.of(context).aRedisSettingsPageDatabaseNumberMustBeBetween0;
                           }
                         }
                         return null;
@@ -308,15 +308,15 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                     ),
                     const SizedBox(height: 16),
                     _buildPasswordField(
-                      label: adminTx(context, 'رمز عبور', 'Password'),
+                      label: AppLocalizations.of(context).password,
                       controller: _passwordController,
                       enabled: _enabled,
                       visible: _passwordVisible,
                       hasPassword: _hasPassword,
                       onToggleVisibility: () => setState(() => _passwordVisible = !_passwordVisible),
                       description: _hasPassword 
-                        ? adminTx(context, 'رمز فعلی ذخیره شده است. برای تغییر، رمز جدید را وارد کنید.', 'A password is saved. Enter a new one to replace it.')
-                        : adminTx(context, 'رمز ردیس، اختیاری', 'Redis password, optional'),
+                        ? AppLocalizations.of(context).aRedisSettingsPageAPasswordIsSavedEnterA
+                        : AppLocalizations.of(context).aRedisSettingsPageRedisPasswordOptional,
                     ),
                   ],
                 ),
@@ -351,16 +351,12 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    adminTx(context, 'کش ردیس', 'Redis cache'),
+                    AppLocalizations.of(context).aRedisSettingsPageRedisCache,
                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    adminTx(
-                      context,
-                      'کش را نگه می‌دارد تا بار دیتابیس کمتر شود.',
-                      'Holds cache so the database does less work.',
-                    ),
+                    AppLocalizations.of(context).aRedisSettingsPageHoldsCacheSoTheDatabaseDoes,
                     style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -504,7 +500,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
               icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
               onPressed: enabled ? onToggleVisibility : null,
             ),
-            hintText: hasPassword ? adminTx(context, 'رمز فعلی ذخیره شده است', 'A password is already saved') : adminTx(context, 'رمز عبور، اختیاری', 'Password, optional'),
+            hintText: hasPassword ? AppLocalizations.of(context).aRedisSettingsPageAPasswordIsAlreadySaved : AppLocalizations.of(context).aRedisSettingsPagePasswordOptional,
           ),
         ),
         if (description != null) ...[
@@ -551,7 +547,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  connected ? adminTx(context, 'اتصال موفق', 'Connected') : adminTx(context, 'اتصال ناموفق', 'Not connected'),
+                  connected ? AppLocalizations.of(context).woocommerceConnectionTestSuccess : AppLocalizations.of(context).connectionFailed,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: connected 
@@ -569,14 +565,14 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
             if (connected && version != null) ...[
               const SizedBox(height: 8),
               Text(
-                '${adminTx(context, 'نسخه ردیس', 'Redis version')}: $version',
+                '${AppLocalizations.of(context).aRedisSettingsPageRedisVersion}: $version',
                 style: theme.textTheme.bodySmall,
               ),
             ],
             if (connected && memory != null) ...[
               const SizedBox(height: 4),
               Text(
-                '${adminTx(context, 'حافظه استفاده‌شده', 'Memory used')}: $memory',
+                '${AppLocalizations.of(context).aRedisSettingsPageMemoryUsed}: $memory',
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -593,7 +589,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    testPassed ? adminTx(context, 'تست خواندن و نوشتن موفق بود', 'Read and write test passed') : adminTx(context, 'تست خواندن و نوشتن ناموفق بود', 'Read and write test failed'),
+                    testPassed ? AppLocalizations.of(context).aRedisSettingsPageReadAndWriteTestPassed : AppLocalizations.of(context).aRedisSettingsPageReadAndWriteTestFailed,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: testPassed 
                         ? theme.colorScheme.primary 
@@ -622,7 +618,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.network_check),
-            label: Text(adminTx(context, 'تست اتصال', 'Test connection')),
+            label: Text(AppLocalizations.of(context).testConnection),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -646,7 +642,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                   ),
                 )
               : const Icon(Icons.save),
-            label: Text(adminTx(context, 'ذخیره تنظیمات', 'Save settings')),
+            label: Text(AppLocalizations.of(context).repairShopSaveSettings),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(

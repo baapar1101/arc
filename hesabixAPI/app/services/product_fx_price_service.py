@@ -245,7 +245,7 @@ def sync_product_base_from_fx(
 		.first()
 	)
 	if not obj:
-		raise ApiError("PRODUCT_NOT_FOUND", "کالا یافت نشد", http_status=404)
+		raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 	result = apply_fx_prices_to_base_for_product(db, obj, force=force)
 	price_list_result: Optional[Dict[str, Any]] = None
 	# همگام PriceList حتی اگر base قبلاً هم‌نرخ بوده (کاربر صریحاً خواسته)

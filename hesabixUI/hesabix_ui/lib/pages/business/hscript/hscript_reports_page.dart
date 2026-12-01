@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api_client.dart';
@@ -92,14 +93,14 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
     final id = (item['id'] as num?)?.toInt();
     if (id == null) return;
     if (item['status']?.toString() != 'published') {
-      SnackBarHelper.showError(context, message: 'فقط گزارش منتشرشده قابل زمان‌بندی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftOnlyAPublishedReportCanBe);
       return;
     }
     await showHScriptSchedulesSheet(
       context: context,
       businessId: widget.businessId,
       reportId: id,
-      reportTitle: item['title']?.toString() ?? 'گزارش',
+      reportTitle: item['title']?.toString() ?? AppLocalizations.of(context).firewallTabReports,
       service: _service,
     );
   }
@@ -110,11 +111,11 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('بایگانی گزارش'),
-        content: Text('گزارش «${item['title'] ?? ''}» بایگانی شود؟'),
+        title: Text(AppLocalizations.of(context).hsLeftArchiveReport),
+        content: Text(AppLocalizations.of(context).hsRptArchiveReportP0('${item['title'] ?? ''}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بایگانی')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).oaArchive)),
         ],
       ),
     );
@@ -122,7 +123,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
     try {
       await _service.archiveReport(businessId: widget.businessId, reportId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'گزارش بایگانی شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportArchived);
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -136,11 +137,11 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف گزارش'),
-        content: Text('گزارش «${item['title'] ?? ''}» حذف شود؟'),
+        title: Text(AppLocalizations.of(context).hsRptDeleteReport),
+        content: Text(AppLocalizations.of(context).hsRptDeleteReportP0('${item['title'] ?? ''}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
         ],
       ),
     );
@@ -148,7 +149,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
     try {
       await _service.deleteReport(businessId: widget.businessId, reportId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'گزارش حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).hsRptReportDeleted);
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -166,7 +167,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
     return Scaffold(
       appBar: AppBar(
         leading: businessSubpageBackLeading(context, widget.businessId),
-        title: Text(_canWrite ? 'گزارش‌ساز اسکریپتی (HScript)' : 'گزارش‌های اسکریپتی'),
+        title: Text(_canWrite ? AppLocalizations.of(context).hsRptScriptedReportBuilderHscript : AppLocalizations.of(context).hsRptScriptedReports),
         actions: [
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
           const SizedBox(width: 8),
@@ -176,7 +177,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
           ? FloatingActionButton.extended(
               onPressed: () => _openStudio(),
               icon: const Icon(Icons.add),
-              label: const Text('گزارش جدید'),
+              label: Text(AppLocalizations.of(context).hsLeftNewReport),
             )
           : null,
       body: Column(
@@ -193,7 +194,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'حالت اجرا: فقط گزارش‌های منتشرشده را با پارامتر اجرا می‌کنید.',
+                        AppLocalizations.of(context).hsRptRunModeYouOnlyRunPublished,
                         style: TextStyle(color: cs.onSecondaryContainer),
                       ),
                     ),
@@ -208,7 +209,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
                 spacing: 8,
                 children: [
                   FilterChip(
-                    label: const Text('همه'),
+                    label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                     selected: _statusFilter == null,
                     onSelected: (_) {
                       setState(() => _statusFilter = null);
@@ -240,13 +241,13 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
                               Icon(Icons.dashboard_customize_outlined, size: 48, color: cs.primary),
                               const SizedBox(height: 12),
                               Text(
-                                _canWrite ? 'هنوز گزارشی ساخته نشده است' : 'گزارش منتشرشده‌ای نیست',
+                                _canWrite ? AppLocalizations.of(context).hsRptNoReportsHaveBeenCreatedYet : AppLocalizations.of(context).hsRptThereAreNoPublishedReports,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                               if (_canWrite) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  'با یک دستورپخت آماده شروع کنید یا گزارش جدید بسازید.',
+                                  AppLocalizations.of(context).hsRptStartFromARecipeOrCreate,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(color: cs.onSurfaceVariant),
                                 ),
@@ -254,7 +255,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
                                 FilledButton.icon(
                                   onPressed: () => _openStudio(),
                                   icon: const Icon(Icons.add),
-                                  label: const Text('شروع در استودیو'),
+                                  label: Text(AppLocalizations.of(context).hsRptStartInStudio),
                                 ),
                               ],
                             ],
@@ -277,7 +278,7 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
                                   color: cs.onPrimaryContainer,
                                 ),
                               ),
-                              title: Text(item['title']?.toString() ?? 'بدون عنوان'),
+                              title: Text(item['title']?.toString() ?? AppLocalizations.of(context).aiKnowledgeUntitled),
                               subtitle: Text('${item['slug'] ?? ''} · ${_statusLabel(status)}'),
                               trailing: PopupMenuButton<String>(
                                 onSelected: (v) {
@@ -291,15 +292,15 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
                                 },
                                 itemBuilder: (_) => [
                                   if (_canWrite)
-                                    const PopupMenuItem(value: 'edit', child: Text('ویرایش در استودیو')),
+                                    PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).hsRptEditInStudio)),
                                   if (status == 'published')
-                                    const PopupMenuItem(value: 'run', child: Text('اجرا')),
+                                    PopupMenuItem(value: 'run', child: Text(AppLocalizations.of(context).execute)),
                                   if (_canSchedule && status == 'published')
-                                    const PopupMenuItem(value: 'schedule', child: Text('زمان‌بندی')),
+                                    PopupMenuItem(value: 'schedule', child: Text(AppLocalizations.of(context).workflowConfigGroupScheduling)),
                                   if (_canPublish && status != 'archived')
-                                    const PopupMenuItem(value: 'archive', child: Text('بایگانی')),
+                                    PopupMenuItem(value: 'archive', child: Text(AppLocalizations.of(context).oaArchive)),
                                   if (_canWrite)
-                                    const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                    PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                 ],
                               ),
                               onTap: () => _openItem(item),
@@ -316,12 +317,12 @@ class _HScriptReportsPageState extends State<HScriptReportsPage> {
   String _statusLabel(String s) {
     switch (s) {
       case 'published':
-        return 'منتشرشده';
+        return AppLocalizations.of(context).barcodeLabelFilterPublished;
       case 'archived':
-        return 'بایگانی';
+        return AppLocalizations.of(context).oaArchive;
       case 'draft':
       default:
-        return 'پیش‌نویس';
+        return AppLocalizations.of(context).reportTemplateStatusDraft;
     }
   }
 }

@@ -23,7 +23,7 @@ def capture_invoice_allocation(
         person_id = int(person_line.get("person_id"))
         amount = Decimal(str(person_line.get("amount")))
     except (TypeError, ValueError, InvalidOperation):
-        raise ApiError("INVALID_INVOICE_ALLOCATION", "تخصیص فاکتور نامعتبر است", http_status=400) from None
+        raise ApiError("INVALID_INVOICE_ALLOCATION", "INVALID_INVOICE_ALLOCATION", http_status=400) from None
     invoice = db.get(Document, invoice_id)
     if invoice is not None and invoice.business_id == business_id and invoice.document_type != "invoice_sales":
         return None
@@ -33,9 +33,7 @@ def capture_invoice_allocation(
         or str((invoice.extra_info or {}).get("person_id")) != str(person_id)
         or not amount.is_finite() or amount <= 0
     ):
-        raise ApiError(
-            "INVALID_INVOICE_ALLOCATION",
-            "شخص، ارز یا فاکتور تخصیص با دریافت سازگار نیست", http_status=400,
+        raise ApiError("INVALID_INVOICE_ALLOCATION", "INVALID_INVOICE_ALLOCATION", http_status=400,
         )
     return {"invoice_id": invoice_id, "person_id": person_id,
             "currency_id": currency_id, "amount": str(amount)}
@@ -63,7 +61,7 @@ def preserve_readback_allocations(
         try:
             invoice = db.get(Document, int(invoice_id))
         except (TypeError, ValueError):
-            raise ApiError("INVALID_INVOICE_ALLOCATION", "شناسه فاکتور نامعتبر است", http_status=400) from None
+            raise ApiError("INVALID_INVOICE_ALLOCATION", "INVALID_INVOICE_ALLOCATION", http_status=400) from None
         if invoice is not None and invoice.currency_id == document.currency_id:
             allocation = capture_invoice_allocation(
                 db, document.business_id, document.currency_id, incoming,
@@ -76,8 +74,7 @@ def preserve_readback_allocations(
         try:
             base_amount = Decimal(str(incoming.get("amount")))
         except InvalidOperation:
-            raise ApiError(
-                "INVOICE_ALLOCATION_CURRENCY_REQUIRED", "مبلغ تخصیص نامعتبر است", http_status=400,
+            raise ApiError("INVOICE_ALLOCATION_CURRENCY_REQUIRED", "INVOICE_ALLOCATION_CURRENCY_REQUIRED", http_status=400,
             ) from None
         if (
             not isinstance(allocation, dict)
@@ -86,9 +83,7 @@ def preserve_readback_allocations(
             or base_amount != line.credit
             or line.id in seen
         ):
-            raise ApiError(
-                "INVOICE_ALLOCATION_CURRENCY_REQUIRED",
-                "ویرایش سهم تخصیص باید با مبلغ دقیق در ارز فاکتور ارسال شود", http_status=400,
+            raise ApiError("INVOICE_ALLOCATION_CURRENCY_REQUIRED", "INVOICE_ALLOCATION_CURRENCY_REQUIRED", http_status=400,
             )
         allocations[index] = dict(allocation)
         seen.add(line.id)

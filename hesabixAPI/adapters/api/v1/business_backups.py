@@ -729,7 +729,7 @@ async def create_backup(
     if upload_to_ftp:
         assert_can_use_ftp_on_backup(db, ctx, business_id)
         if not load_decrypted_params(db, business_id):
-            raise ApiError("FTP_NOT_CONFIGURED", "ابتدا تنظیمات FTP را در بخش تنظیمات ذخیره کنید", http_status=400)
+            raise ApiError("FTP_NOT_CONFIGURED", "FTP_NOT_CONFIGURED", http_status=400)
 
     if async_mode:
         jm = JobManager.instance()
@@ -782,7 +782,7 @@ async def create_backup(
                                 except OSError:
                                     pass
                         if not ftp_info:
-                            raise ApiError("FTP_NOT_CONFIGURED", "تنظیمات FTP در دسترس نبود", http_status=400)
+                            raise ApiError("FTP_NOT_CONFIGURED", "FTP_NOT_CONFIGURED", http_status=400)
                         result_payload["ftp"] = ftp_info
                         fid = (saved or {}).get("file_id")
                         if fid:
@@ -859,7 +859,7 @@ async def create_backup(
                     except OSError:
                         pass
             if not ftp_info:
-                raise ApiError("FTP_NOT_CONFIGURED", "تنظیمات FTP در دسترس نبود", http_status=400)
+                raise ApiError("FTP_NOT_CONFIGURED", "FTP_NOT_CONFIGURED", http_status=400)
             out["ftp"] = ftp_info
             fid = (saved or {}).get("file_id")
             if fid:
@@ -920,7 +920,7 @@ async def delete_backup(
     # ابتدا فایل را بدون فیلتر deleted پیدا می‌کنیم تا ایدمپوتنت باشد
     file = db.query(FileStorage).filter(FileStorage.id == str(UUID(backup_id))).first()
     if not file:
-        raise ApiError("FILE_NOT_FOUND", "Backup not found", http_status=404)
+        raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
     # اعتبارسنجی اینکه این فایل بکاپ همین کسب‌وکار است
     dev = file.developer_data or {}
     bid_val = dev.get("business_id")
@@ -934,7 +934,7 @@ async def delete_backup(
             same_business = False
     if file.module_context != "business_backup" or not same_business:
         # برای جلوگیری از حذف فایل‌های سایر کسب‌وکارها
-        raise ApiError("FILE_NOT_FOUND", "Backup not found", http_status=404)
+        raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
     # لاگ برای بررسی وضعیت فایل روی دیسک قبل از حذف
     try:
         logger = logging.getLogger(__name__)
@@ -1035,9 +1035,9 @@ async def restore_backup(
                 pass
     
     if not (backup_id or file):
-        raise ApiError("INVALID_INPUT", "backup_id or file is required")
+        raise ApiError("INVALID_INPUT", "INVALID_INPUT")
     if mode not in ("replace", "new_business"):
-        raise ApiError("INVALID_INPUT", "mode must be one of: replace, new_business")
+        raise ApiError("INVALID_INPUT", "INVALID_INPUT")
 
     if backup_id:
         assert_backup_file_belongs_to_business(db, backup_id, business_id)
@@ -1096,7 +1096,7 @@ async def restore_backup(
                         try:
                             metadata = json.loads(zf.read("metadata.json").decode("utf-8"))
                         except KeyError:
-                            raise ApiError("INVALID_BACKUP", "metadata.json not found in backup")
+                            raise ApiError("INVALID_BACKUP", "INVALID_BACKUP")
 
                         snapshot_business_id = metadata.get("business_id")
                         backup_business_row = _read_first_business_row_from_zip(zf)
@@ -1114,7 +1114,7 @@ async def restore_backup(
                             import_mode=mode,
                         )
                         if mode == "replace" and int(business_id) != int(snapshot_business_id):
-                            raise ApiError("BUSINESS_MISMATCH", "Backup belongs to a different business")
+                            raise ApiError("BUSINESS_MISMATCH", "BUSINESS_MISMATCH")
                         
                         # برای mode new_business، باید یک کسب‌وکار جدید ایجاد کنیم
                         new_business_id = business_id
@@ -1130,7 +1130,7 @@ async def restore_backup(
                                         business_rows.append(json.loads(raw.decode("utf-8")))
                                 
                                 if not business_rows:
-                                    raise ApiError("INVALID_BACKUP", "No business data found in backup")
+                                    raise ApiError("INVALID_BACKUP", "INVALID_BACKUP")
                                 
                                 # استفاده از اولین ردیف کسب‌وکار (معمولاً فقط یکی وجود دارد)
                                 original_business = business_rows[0]
@@ -1167,7 +1167,7 @@ async def restore_backup(
                                 new_business_id = new_business['id']
                                 jm.update(job_id, 30, f"New business created (ID: {new_business_id})")
                             except KeyError:
-                                raise ApiError("INVALID_BACKUP", "businesses.jsonl not found in backup")
+                                raise ApiError("INVALID_BACKUP", "INVALID_BACKUP")
                             except Exception as e:
                                 raise ApiError("BUSINESS_CREATION_FAILED", f"Failed to create new business: {str(e)}")
 
@@ -1351,4 +1351,4 @@ async def restore_backup(
     else:
         # مسیر هم‌زمان قبلی (همان منطق، بدون job)
         # برای اختصار، از مسیر async استفاده کنید؛ این شاخه برای سازگاری باقی می‌ماند
-        raise ApiError("SYNC_DISABLED", "Use async_mode=true for restore")
+        raise ApiError("SYNC_DISABLED", "SYNC_DISABLED")

@@ -22,9 +22,9 @@ def _to_utc_aware(dt: datetime) -> datetime:
 def _get_business_default_currency_id(db: Session, business_id: int) -> int:
 	b = db.get(Business, int(business_id))
 	if not b:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	if b.default_currency_id is None:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی کسب‌وکار تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	return int(b.default_currency_id)
 
 
@@ -46,9 +46,9 @@ def _is_currency_secondary_for_business(
 def assert_currency_allows_rate(db: Session, business_id: int, currency_id: int) -> None:
 	dcid = _get_business_default_currency_id(db, business_id)
 	if int(currency_id) == int(dcid):
-		raise ApiError("CURRENCY_IS_BASE", "برای ارز اصلی کسب‌وکار نرخ تسعیر ثبت نمی‌شود (همیشه ۱)", http_status=400)
+		raise ApiError("CURRENCY_IS_BASE", "CURRENCY_IS_BASE", http_status=400)
 	if not _is_currency_secondary_for_business(db, business_id, int(currency_id), dcid):
-		raise ApiError("CURRENCY_NOT_ALLOWED", "این ارز برای این کسب‌وکار فعال نیست", http_status=400)
+		raise ApiError("CURRENCY_NOT_ALLOWED", "CURRENCY_NOT_ALLOWED", http_status=400)
 
 
 def _row_to_dict(db: Session, row: BusinessCurrencyRate) -> Dict[str, Any]:
@@ -103,7 +103,7 @@ def list_business_currency_rates(
 def get_by_id_for_business(db: Session, business_id: int, rate_id: int) -> BusinessCurrencyRate:
 	row = db.get(BusinessCurrencyRate, int(rate_id))
 	if not row or int(row.business_id) != int(business_id):
-		raise ApiError("NOT_FOUND", "نرخ یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return row
 
 
@@ -112,11 +112,11 @@ def create_business_currency_rate(
 ) -> Dict[str, Any]:
 	currency_id = data.get("currency_id")
 	if currency_id is None:
-		raise ApiError("CURRENCY_ID_REQUIRED", "currency_id الزامی است", http_status=400)
+		raise ApiError("CURRENCY_ID_REQUIRED", "CURRENCY_ID_REQUIRED", http_status=400)
 	assert_currency_allows_rate(db, business_id, int(currency_id))
 	raw_effective = data.get("effective_at")
 	if raw_effective is None:
-		raise ApiError("EFFECTIVE_AT_REQUIRED", "زمان مؤثر الزامی است", http_status=400)
+		raise ApiError("EFFECTIVE_AT_REQUIRED", "EFFECTIVE_AT_REQUIRED", http_status=400)
 	if isinstance(raw_effective, str):
 		# fromisoformat handles Z
 		s = raw_effective.replace("Z", "+00:00")
@@ -124,14 +124,14 @@ def create_business_currency_rate(
 	else:
 		effective_at = raw_effective
 	if not isinstance(effective_at, datetime):
-		raise ApiError("EFFECTIVE_AT_INVALID", "زمان مؤثر نامعتبر است", http_status=400)
+		raise ApiError("EFFECTIVE_AT_INVALID", "EFFECTIVE_AT_INVALID", http_status=400)
 	effective_at = _to_utc_aware(effective_at)
 	rate = data.get("rate")
 	if rate is None:
-		raise ApiError("RATE_REQUIRED", "نرخ الزامی است", http_status=400)
+		raise ApiError("RATE_REQUIRED", "RATE_REQUIRED", http_status=400)
 	rate_dec = Decimal(str(rate))
 	if rate_dec <= 0:
-		raise ApiError("RATE_INVALID", "نرخ باید بزرگ‌تر از صفر باشد", http_status=400)
+		raise ApiError("RATE_INVALID", "RATE_INVALID", http_status=400)
 	now = datetime.now(timezone.utc)
 	note = data.get("note")
 	row = BusinessCurrencyRate(
@@ -166,12 +166,12 @@ def update_business_currency_rate(
 		else:
 			eff = raw
 		if not isinstance(eff, datetime):
-			raise ApiError("EFFECTIVE_AT_INVALID", "زمان مؤثر نامعتبر است", http_status=400)
+			raise ApiError("EFFECTIVE_AT_INVALID", "EFFECTIVE_AT_INVALID", http_status=400)
 		row.effective_at = _to_utc_aware(eff)
 	if "rate" in data and data["rate"] is not None:
 		r = Decimal(str(data["rate"]))
 		if r <= 0:
-			raise ApiError("RATE_INVALID", "نرخ باید بزرگ‌تر از صفر باشد", http_status=400)
+			raise ApiError("RATE_INVALID", "RATE_INVALID", http_status=400)
 		row.rate = r
 	if "note" in data:
 		n = data.get("note")
@@ -193,9 +193,9 @@ def resolve_rate_to_base(
 	"""نرخ تبدیل ۱ واحد `currency_id` به واحد ارز پایه، در لحظه as_of (آخرین نرخ با effective_at <= as_of)."""
 	b = db.get(Business, int(business_id))
 	if not b:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	if b.default_currency_id is None:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی کسب‌وکار تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	dcid = int(b.default_currency_id)
 	as_of_utc = _to_utc_aware(as_of)
 	if int(currency_id) == dcid:
@@ -221,7 +221,7 @@ def resolve_rate_to_base(
 	)
 	row = db.execute(q).scalar_one_or_none()
 	if not row:
-		raise ApiError("RATE_NOT_FOUND", "نرخی برای این ارز و زمان یافت نشد", http_status=404)
+		raise ApiError("RATE_NOT_FOUND", "RATE_NOT_FOUND", http_status=404)
 	return {
 		"base_currency_id": dcid,
 		"currency_id": int(currency_id),
@@ -253,7 +253,7 @@ def list_latest_rates_for_business(db: Session, business_id: int) -> Dict[str, A
 	assert_multi_currency(db, business_id)
 	b = db.get(Business, int(business_id))
 	if not b or b.default_currency_id is None:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی کسب‌وکار تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	default_id = int(b.default_currency_id)
 	base = db.get(Currency, default_id)
 	secondary = db.execute(
@@ -325,7 +325,7 @@ def bulk_create_business_currency_rates(
 	assert_multi_currency(db, business_id)
 	items = payload.get("items") or []
 	if not isinstance(items, list) or not items:
-		raise ApiError("FX_BULK_ITEMS_REQUIRED", "لیست items الزامی است", http_status=400)
+		raise ApiError("FX_BULK_ITEMS_REQUIRED", "FX_BULK_ITEMS_REQUIRED", http_status=400)
 	note_default = payload.get("note")
 	raw_eff = payload.get("effective_at")
 	if raw_eff is None:
@@ -335,7 +335,7 @@ def bulk_create_business_currency_rates(
 	elif isinstance(raw_eff, datetime):
 		effective_at = _to_utc_aware(raw_eff)
 	else:
-		raise ApiError("EFFECTIVE_AT_INVALID", "زمان مؤثر نامعتبر است", http_status=400)
+		raise ApiError("EFFECTIVE_AT_INVALID", "EFFECTIVE_AT_INVALID", http_status=400)
 
 	created: List[Dict[str, Any]] = []
 	for raw in items:

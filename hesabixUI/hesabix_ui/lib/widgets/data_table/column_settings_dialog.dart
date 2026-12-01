@@ -184,7 +184,7 @@ class _ColumnSettingsDialogState extends State<ColumnSettingsDialog> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'پین',
+                  AppLocalizations.of(context).colSetPin,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -291,7 +291,7 @@ class _ColumnSettingsDialogState extends State<ColumnSettingsDialog> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Tooltip(
-                              message: 'پین چپ',
+                              message: AppLocalizations.of(context).colSetPinLeft,
                               child: IconButton(
                                 icon: Icon(Icons.push_pin,
                                     size: 16,
@@ -311,7 +311,7 @@ class _ColumnSettingsDialogState extends State<ColumnSettingsDialog> {
                               ),
                             ),
                             Tooltip(
-                              message: 'پین راست',
+                              message: AppLocalizations.of(context).colSetPinRight,
                               child: IconButton(
                                 icon: Icon(Icons.push_pin_outlined,
                                     size: 16,

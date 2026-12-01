@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/tax_provider_admin_service.dart';
@@ -147,7 +148,7 @@ class _MotamedAsaProviderAdminPageState extends State<MotamedAsaProviderAdminPag
     final cs = Theme.of(context).colorScheme;
     return AdminCompactScaffold(
       title: t.motamedAsaAdminTitle,
-      subtitle: adminTx(context, 'اتصال معتمد آسا', 'Motamed Asa connection'),
+      subtitle: AppLocalizations.of(context).motamedAsaAdminTitle,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null

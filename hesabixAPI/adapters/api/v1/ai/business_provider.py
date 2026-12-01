@@ -66,7 +66,7 @@ async def put_business_ai_provider(
     )
     data = serialize_config(cfg, plan=plan)
     data["has_byok_subscription"] = True
-    return success_response(data, request, "تنظیمات ارائه‌دهنده ذخیره شد")
+    return success_response(data, request, "PROVIDER_SETTINGS_SAVED")
 
 
 @router.post("/test", summary="تست اتصال ارائه‌دهنده اختصاصی", description="مسیر کلید ارائه‌دهنده است و در MCP ثبت نشده.")
@@ -83,7 +83,7 @@ async def test_business_ai_provider(
         user_id=ctx.get_user_id(),
         model=model,
     )
-    return success_response(result, request, "اتصال برقرار شد")
+    return success_response(result, request, "CONNECTION_OK")
 
 
 @router.delete("", summary="حذف تنظیمات ارائه‌دهنده اختصاصی", description="مسیر کلید ارائه‌دهنده است و در MCP ثبت نشده.")
@@ -94,6 +94,6 @@ async def delete_business_ai_provider(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     delete_config(db, business_id)
-    return success_response({"deleted": True}, request, "تنظیمات حذف شد")
+    return success_response({"deleted": True}, request, "SETTINGS_DELETED")

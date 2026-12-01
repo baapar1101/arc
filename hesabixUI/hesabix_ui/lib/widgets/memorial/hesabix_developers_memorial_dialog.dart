@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/tokens/theme_catalog.dart';
@@ -26,7 +27,7 @@ class HesabixDevelopersMemorialDialog extends StatefulWidget {
           context,
           MaterialLocalizations,
         )?.modalBarrierDismissLabel ??
-        'بستن';
+        AppLocalizations.of(context).close;
 
     return showGeneralDialog<void>(
       context: context,
@@ -185,7 +186,7 @@ class _HesabixDevelopersMemorialDialogState
         data: dark,
         child: Semantics(
           namesRoute: true,
-          label: 'یاد و گرامیداشت',
+          label: AppLocalizations.of(context).memDlgInRemembrance,
           child: Scaffold(
             backgroundColor: bg,
             body: Stack(
@@ -248,7 +249,7 @@ class _HesabixDevelopersMemorialDialogState
                                     start: 0.24,
                                     end: 0.5,
                                     child: Text(
-                                      'یاد',
+                                      AppLocalizations.of(context).memDlgMemory,
                                       textAlign: TextAlign.center,
                                       style: titleStyle,
                                     ),
@@ -260,10 +261,10 @@ class _HesabixDevelopersMemorialDialogState
                                     end: 0.64,
                                     dy: 12,
                                     child: Text(
-                                      'برای آنان که در این پروژه بودند،\n'
-                                      'مشارکت داشتند،\n'
-                                      'برای تغییر تلاش کردند\n'
-                                      'و اکنون در میان ما نیستند.',
+                                      AppLocalizations.of(context).memDlgForThoseWhoWerePartOf
+                                      AppLocalizations.of(context).memDlgWhoContributed
+                                      AppLocalizations.of(context).memDlgWhoWorkedForChange
+                                      AppLocalizations.of(context).memDlgAndAreNoLongerWithUs,
                                       textAlign: TextAlign.center,
                                       style: bodyStyle,
                                     ),
@@ -304,7 +305,7 @@ class _HesabixDevelopersMemorialDialogState
                                     end: 1,
                                     dy: 8,
                                     child: Text(
-                                      'آنچه ساختند، در این مسیر مانده است.',
+                                      AppLocalizations.of(context).memDlgWhatTheyBuiltRemainsOnThis,
                                       textAlign: TextAlign.center,
                                       style: closingStyle,
                                     ),
@@ -325,7 +326,7 @@ class _HesabixDevelopersMemorialDialogState
                                           vertical: 12,
                                         ),
                                       ),
-                                      child: const Text('بستن'),
+                                      child: Text(AppLocalizations.of(context).close),
                                     ),
                                   ),
                                 ],
@@ -353,7 +354,7 @@ class _HesabixDevelopersMemorialDialogState
                         dy: 0,
                         child: IconButton(
                           onPressed: _close,
-                          tooltip: 'بستن',
+                          tooltip: AppLocalizations.of(context).close,
                           icon: Icon(
                             Icons.close_rounded,
                             color: onSurface.withValues(alpha: 0.72),

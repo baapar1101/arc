@@ -275,9 +275,7 @@ def create_share_link(
 ) -> PersonShareLink:
     person = db.query(Person).filter(Person.id == person_id).first()
     if not person or person.business_id != business_id:
-        raise ApiError(
-            "PERSON_NOT_FOUND",
-            "شخص یافت نشد یا به این کسب‌وکار تعلق ندارد",
+        raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND",
             http_status=404,
         )
 
@@ -328,9 +326,7 @@ def create_share_link(
     except Exception as exc:
         logger.exception("Failed to create share link", exc_info=exc)
         db.rollback()
-        raise ApiError(
-            "CREATE_SHARE_LINK_FAILED",
-            "ایجاد لینک اشتراک ممکن نشد",
+        raise ApiError("CREATE_SHARE_LINK_FAILED", "CREATE_SHARE_LINK_FAILED",
             http_status=500,
         )
 
@@ -508,18 +504,14 @@ def build_public_payload(
     db: Session, link: PersonShareLink, *, allow_inactive: bool = False
 ) -> Dict[str, Any]:
     if not allow_inactive and not link.is_active:
-        raise ApiError(
-            "LINK_INACTIVE",
-            "این لینک منقضی یا غیرفعال شده است",
+        raise ApiError("LINK_INACTIVE", "LINK_INACTIVE",
             http_status=404,
         )
 
     person = db.query(Person).filter(Person.id == link.person_id).first()
     business = db.query(Business).filter(Business.id == link.business_id).first()
     if not person or not business:
-        raise ApiError(
-            "LINK_TARGET_NOT_FOUND",
-            "اطلاعات شخص یا کسب‌وکار یافت نشد",
+        raise ApiError("LINK_TARGET_NOT_FOUND", "LINK_TARGET_NOT_FOUND",
             http_status=404,
         )
 
@@ -592,9 +584,7 @@ def build_public_payload(
 def resolve_public_payload_by_code(db: Session, code: str) -> Dict[str, Any]:
     link = get_share_link_by_code(db, code)
     if not link or not link.is_active:
-        raise ApiError(
-            "LINK_NOT_FOUND",
-            "لینک اشتراک معتبر نیست یا منقضی شده",
+        raise ApiError("LINK_NOT_FOUND", "LINK_NOT_FOUND",
             http_status=404,
         )
     refreshed = record_share_link_view(db, link)
@@ -608,9 +598,7 @@ def get_public_invoice_details(db: Session, code: str, document_id: int) -> Dict
     """
     link = get_share_link_by_code(db, code)
     if not link or not link.is_active:
-        raise ApiError(
-            "LINK_NOT_FOUND",
-            "لینک اشتراک معتبر نیست یا منقضی شده",
+        raise ApiError("LINK_NOT_FOUND", "LINK_NOT_FOUND",
             http_status=404,
         )
 
@@ -624,9 +612,7 @@ def get_public_invoice_details(db: Session, code: str, document_id: int) -> Dict
     ).first()
 
     if not document:
-        raise ApiError(
-            "INVOICE_NOT_FOUND",
-            "فاکتور یافت نشد",
+        raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND",
             http_status=404,
         )
 
@@ -639,9 +625,7 @@ def get_public_invoice_details(db: Session, code: str, document_id: int) -> Dict
     ).first()
 
     if not person_line:
-        raise ApiError(
-            "INVOICE_ACCESS_DENIED",
-            "این فاکتور متعلق به این شخص نیست",
+        raise ApiError("INVOICE_ACCESS_DENIED", "INVOICE_ACCESS_DENIED",
             http_status=403,
         )
 

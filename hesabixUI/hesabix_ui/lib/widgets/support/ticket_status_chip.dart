@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -68,19 +69,19 @@ class TicketStatusChip extends StatelessWidget {
 
     final semantics = SemanticColorResolver.of(context);
     switch (status.name.toLowerCase()) {
-      case 'باز':
+      case AppLocalizations.of(context).open:
       case 'open':
         return semantics.info;
-      case 'در حال پیگیری':
+      case AppLocalizations.of(context).inProgress:
       case 'in progress':
         return theme.colorScheme.tertiary;
-      case 'در انتظار کاربر':
+      case AppLocalizations.of(context).waitingForUser:
       case 'waiting':
         return semantics.warning;
-      case 'بسته':
+      case AppLocalizations.of(context).closed:
       case 'closed':
         return theme.colorScheme.outline;
-      case 'حل شده':
+      case AppLocalizations.of(context).resolved:
       case 'resolved':
         return semantics.positive;
       default:

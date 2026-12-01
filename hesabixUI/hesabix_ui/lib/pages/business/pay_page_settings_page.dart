@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/core/locale_support.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/business_panel_ui_store.dart';
@@ -284,7 +285,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
         footer: t.payPagePosterFooter,
         introText: _introCtrl.text.trim().isEmpty ? null : _introCtrl.text.trim(),
         logoBytes: await _loadLogoBytes(),
-        isPersian: Localizations.localeOf(context).languageCode == 'fa',
+        isPersian: AppLocale.usesArabicScript(Localizations.localeOf(context)),
       );
       if (!mounted) return;
       await PdfOutputService.deliverPdf(
@@ -621,7 +622,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
                 }
                 return HesabixDateUtils.formatApiDateForDisplay(
                   it is Map ? it['created_at'] : it,
-                  Localizations.localeOf(context).languageCode == 'fa',
+                  ApiClient.getCalendarController()?.isJalali ?? true,
                 );
               },
             ),

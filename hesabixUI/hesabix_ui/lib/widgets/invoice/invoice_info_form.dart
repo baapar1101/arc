@@ -179,8 +179,8 @@ class InvoiceInfoForm extends StatelessWidget {
         businessId: businessId,
         authStore: authStore,
         isRequired: false,
-        label: 'طرف حساب',
-        hintText: 'انتخاب طرف حساب',
+        label: AppLocalizations.of(context).fixedAssetsCounterparty,
+        hintText: AppLocalizations.of(context).invInfoSelectCounterparty,
         showFinancialBalance: true,
         dense: true,
       );
@@ -192,10 +192,10 @@ class InvoiceInfoForm extends StatelessWidget {
         selectedPerson: selectedSupplier,
         onChanged: onSupplierChanged,
         isRequired: false,
-        label: 'تامین‌کننده',
-        hintText: 'انتخاب تامین‌کننده',
-        personTypes: const ['تامین‌کننده', 'فروشنده'],
-        searchHint: 'جست‌وجو در تامین‌کنندگان...',
+        label: AppLocalizations.of(context).personTypeSupplier,
+        hintText: AppLocalizations.of(context).invInfoSelectSupplier,
+        personTypes: [AppLocalizations.of(context).personTypeSupplier, AppLocalizations.of(context).personTypeSeller],
+        searchHint: AppLocalizations.of(context).invInfoSearchSuppliers,
         dense: true,
       );
     }
@@ -218,8 +218,8 @@ class InvoiceInfoForm extends StatelessWidget {
         enableTypeChange: enableTypeChange,
         allowedTypes: allowedInvoiceTypes,
         isRequired: true,
-        label: 'نوع فاکتور',
-        hintText: 'انتخاب نوع فاکتور',
+        label: AppLocalizations.of(context).workflowConfigFieldInvoiceType,
+        hintText: AppLocalizations.of(context).invInfoSelectInvoiceType,
         compact: true,
       ),
       Column(
@@ -230,10 +230,10 @@ class InvoiceInfoForm extends StatelessWidget {
             onChanged: onInvoiceNumberChanged,
             onAutoGenerateChanged: onAutoGenerateInvoiceNumberChanged,
             isRequired: true,
-            label: 'شماره فاکتور',
+            label: AppLocalizations.of(context).workflowFieldInvoiceNumber,
             hintText: autoGenerateInvoiceNumber && invoiceNumberLoading
-                ? 'در حال دریافت شماره...'
-                : 'مثال: INV-2024-001',
+                ? AppLocalizations.of(context).invInfoFetchingNumber
+                : AppLocalizations.of(context).invInfoExampleInv2024001,
             autoGenerateCode: autoGenerateInvoiceNumber,
             invoiceDocumentCode: true,
             showAutoManualToggle: showAutoGenerateToggle,
@@ -263,7 +263,7 @@ class InvoiceInfoForm extends StatelessWidget {
                   if (onRetryReserveInvoiceNumber != null)
                     TextButton(
                       onPressed: onRetryReserveInvoiceNumber,
-                      child: const Text('تلاش مجدد'),
+                      child: Text(AppLocalizations.of(context).loanFacilityRetry),
                     ),
                 ],
               ),
@@ -272,16 +272,16 @@ class InvoiceInfoForm extends StatelessWidget {
       ),
       DateInputField(
         value: invoiceDate,
-        labelText: 'تاریخ فاکتور *',
-        hintText: 'انتخاب تاریخ',
+        labelText: AppLocalizations.of(context).invInfoInvoiceDate,
+        hintText: AppLocalizations.of(context).selectDate,
         calendarController: calendarController,
         onChanged: onInvoiceDateChanged,
         isDense: true,
       ),
       DateInputField(
         value: dueDate,
-        labelText: 'تاریخ سررسید',
-        hintText: 'انتخاب تاریخ',
+        labelText: AppLocalizations.of(context).installmentsTableDueDate,
+        hintText: AppLocalizations.of(context).selectDate,
         calendarController: calendarController,
         onChanged: onDueDateChanged,
         isDense: true,
@@ -291,20 +291,20 @@ class InvoiceInfoForm extends StatelessWidget {
         TextField(
           controller: loyaltyPointsController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'مصرف امتیاز باشگاه', hintText: 'اختیاری'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).invInfoUseClubPoints, hintText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint),
         ),
       if (_isSalesFamily && voucherCodeController != null)
         TextField(
           controller: voucherCodeController,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(labelText: 'کد پاداش باشگاه', hintText: 'اختیاری'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).invInfoClubRewardCode, hintText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint),
         ),
       CurrencyPickerWidget(
         businessId: businessId,
         selectedCurrencyId: selectedCurrencyId,
         onChanged: onCurrencyChanged,
-        label: 'ارز فاکتور',
-        hintText: 'انتخاب ارز',
+        label: AppLocalizations.of(context).invTxInvoiceCurrency,
+        hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
         isDense: true,
       ),
       if (showFxRateField)
@@ -321,7 +321,7 @@ class InvoiceInfoForm extends StatelessWidget {
         selectedProjectId: selectedProjectId,
         onChanged: onProjectChanged,
         allowNull: true,
-        labelText: 'پروژه',
+        labelText: AppLocalizations.of(context).documentProject,
         isDense: true,
       ),
       TextFormField(
@@ -331,9 +331,9 @@ class InvoiceInfoForm extends StatelessWidget {
         },
         decoration: InvoiceFormFieldMetrics.mergeDecoration(
           context,
-          const InputDecoration(
-            labelText: 'ارجاع',
-            hintText: 'مثال: PO-2024-001',
+          InputDecoration(
+            labelText: AppLocalizations.of(context).oaRefer,
+            hintText: AppLocalizations.of(context).invInfoExamplePo2024001,
           ),
         ),
         textInputAction: TextInputAction.next,
@@ -345,8 +345,8 @@ class InvoiceInfoForm extends StatelessWidget {
           businessId: businessId,
           authStore: authStore,
           isRequired: false,
-          label: 'فروشنده/بازاریاب',
-          hintText: 'انتخاب فروشنده',
+          label: AppLocalizations.of(context).invInfoSellerMarketer,
+          hintText: AppLocalizations.of(context).invInfoSelectSeller,
           showFinancialBalance: false,
         ),
       if (showSellerCommissionSection && _isSalesFamily && selectedSeller != null)
@@ -354,8 +354,8 @@ class InvoiceInfoForm extends StatelessWidget {
           selectedType: commissionType,
           onTypeChanged: onCommissionTypeChanged,
           isRequired: false,
-          label: 'نوع کارمزد',
-          hintText: 'انتخاب نوع',
+          label: AppLocalizations.of(context).invInfoCommissionType,
+          hintText: AppLocalizations.of(context).invInfoSelectType,
           compact: true,
         ),
       if (showSellerCommissionSection &&
@@ -366,8 +366,8 @@ class InvoiceInfoForm extends StatelessWidget {
           initialValue: commissionPercentage,
           onChanged: onCommissionPercentageChanged,
           isRequired: false,
-          label: 'درصد کارمزد',
-          hintText: 'مثال: 5.5',
+          label: AppLocalizations.of(context).digipayCommissionPercentLabel,
+          hintText: AppLocalizations.of(context).invInfoExample55,
         ),
       if (showSellerCommissionSection &&
           _isSalesFamily &&
@@ -377,8 +377,8 @@ class InvoiceInfoForm extends StatelessWidget {
           initialValue: commissionAmount,
           onChanged: onCommissionAmountChanged,
           isRequired: false,
-          label: 'مبلغ کارمزد',
-          hintText: 'مثال: 100000',
+          label: AppLocalizations.of(context).invInfoCommissionAmount,
+          hintText: AppLocalizations.of(context).invInfoExample100000,
           currencyUnit: currencyUnitLabel,
         ),
     ];
@@ -401,13 +401,13 @@ class InvoiceInfoForm extends StatelessWidget {
               children: [
                 if (enableDraftToggle)
                   InvoiceFormCompactToggle(
-                    label: 'پیش‌نویس',
+                    label: AppLocalizations.of(context).reportTemplateStatusDraft,
                     value: isDraft,
                     onChanged: onDraftChanged,
                   ),
                 if (showAutoGenerateToggle)
                   InvoiceFormCompactToggle(
-                    label: 'شماره خودکار',
+                    label: AppLocalizations.of(context).invInfoAutomaticNumber,
                     value: autoGenerateInvoiceNumber,
                     onChanged: onAutoGenerateInvoiceNumberChanged,
                   ),

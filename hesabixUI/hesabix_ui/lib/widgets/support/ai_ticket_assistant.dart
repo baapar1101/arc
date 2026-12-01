@@ -113,11 +113,11 @@ class _AITicketAssistantState extends State<AITicketAssistant>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('لغو'),
+                child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('تأیید'),
+                child: Text(AppLocalizations.of(context).businessConfirmation),
               ),
             ],
           ),
@@ -138,7 +138,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
         final replyText = data?['content'] as String? ??
             data?['suggested_reply'] as String? ??
             result['message'] as String? ??
-            'پاسخی ارسال نشد';
+            AppLocalizations.of(context).aiTktNoReplyWasSent;
 
         setState(() {
           _autoReplying = false;
@@ -149,7 +149,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
         }
 
         if (mounted) {
-          SnackBarHelper.show(context, message: 'پاسخ با موفقیت ارسال شد');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).aiTktReplySentSuccessfully);
         }
       } catch (e) {
         setState(() {
@@ -159,7 +159,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: 'خطا در ارسال پاسخ: ${ErrorExtractor.forContext(e, context)}',
+            message: AppLocalizations.of(context).aiTktErrorSendingReplyP0('${ErrorExtractor.forContext(e, context)}'),
           );
         }
       }

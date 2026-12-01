@@ -58,11 +58,11 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
     return _items.where((e) => e['is_task'] == true && (e['status'] == null || e['status'] == 'open')).toList();
   }
 
-  static const Map<String, String> _activityTypes = {
-    'call': 'تماس',
-    'email': 'ایمیل',
-    'meeting': 'جلسه',
-    'note': 'یادداشت',
+  Map<String, String> _activityTypes(BuildContext context) => {
+    'call': AppLocalizations.of(context).authStepContact,
+    'email': AppLocalizations.of(context).email,
+    'meeting': AppLocalizations.of(context).crmActivityTypeMeeting,
+    'note': AppLocalizations.of(context).loanFacilityFieldNotes,
   };
 
   @override
@@ -128,7 +128,7 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
       });
       SnackBarHelper.show(
         context,
-        message: 'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -149,18 +149,18 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
     }
   }
 
-  String _activityLabel(String type) => _activityTypes[type] ?? type;
+  String _activityLabel(String type) => _activityTypes(context)[type] ?? type;
 
   String _priorityLabel(String? priority) {
     switch (priority) {
       case 'urgent':
-        return 'فوری';
+        return AppLocalizations.of(context).urgent;
       case 'high':
-        return 'زیاد';
+        return AppLocalizations.of(context).crmActHigh;
       case 'low':
-        return 'کم';
+        return AppLocalizations.of(context).low;
       default:
-        return 'معمولی';
+        return AppLocalizations.of(context).crmActNormal;
     }
   }
 
@@ -173,30 +173,30 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
         completedAt: DateTime.now(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'تسک تکمیل شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmActTaskCompleted);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('فعالیت‌ها'),
+        title: Text(AppLocalizations.of(context).crmMenuActivities),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.authStore.hasBusinessPermission('crm', 'write'))
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _onAdd,
-              tooltip: 'فعالیت جدید',
+              tooltip: AppLocalizations.of(context).crmActNewActivity,
             ),
         ],
       ),
@@ -213,9 +213,9 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                   width: 200,
                   child: DropdownButtonFormField<int?>(
                     value: _filterPersonId,
-                    decoration: const InputDecoration(labelText: 'مشتری', isDense: true),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).personTypeCustomer, isDense: true),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('همه')),
+                      DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
                       ..._filterPersons.map((p) => DropdownMenuItem<int?>(
                             value: p['id'] as int?,
                             child: Text(
@@ -234,10 +234,10 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                   width: 150,
                   child: DropdownButtonFormField<String?>(
                     value: _filterActivityType,
-                    decoration: const InputDecoration(labelText: 'نوع', isDense: true),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).categoryType, isDense: true),
                     items: [
-                      const DropdownMenuItem<String?>(value: null, child: Text('همه')),
-                      ..._activityTypes.entries.map((e) => DropdownMenuItem<String?>(
+                      DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                      ..._activityTypes(context).entries.map((e) => DropdownMenuItem<String?>(
                             value: e.key,
                             child: Text(e.value),
                           )),
@@ -249,7 +249,7 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                   ),
                 ),
                 FilterChip(
-                  label: const Text('فقط تسک‌های باز'),
+                  label: Text(AppLocalizations.of(context).crmActOpenTasksOnly),
                   selected: _openTasksOnly,
                   onSelected: (v) => setState(() => _openTasksOnly = v),
                 ),
@@ -269,7 +269,7 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                             TextButton.icon(
                               onPressed: _load,
                               icon: const Icon(Icons.refresh),
-                              label: const Text('تلاش مجدد'),
+                              label: Text(AppLocalizations.of(context).loanFacilityRetry),
                             ),
                           ],
                         ),
@@ -281,10 +281,10 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                               children: [
                                 Icon(Icons.history, size: 64, color: Theme.of(context).colorScheme.outline),
                                 const SizedBox(height: 16),
-                                Text(_openTasksOnly ? 'تسک باز یافت نشد.' : 'هنوز فعالیتی ثبت نشده است.'),
+                                Text(_openTasksOnly ? AppLocalizations.of(context).crmActNoOpenTaskWasFound : AppLocalizations.of(context).personDlgNoActivityHasBeenRecordedYet),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'با دکمه افزودن می‌توانید فعالیت جدید (تماس، جلسه، یادداشت و ...) ثبت کنید.',
+                                  AppLocalizations.of(context).crmActUseTheAddButtonToRecord,
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
@@ -327,8 +327,8 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                                   if (code.isNotEmpty) code,
                                   if (desc.isNotEmpty) desc,
                                   if (dateStr.isNotEmpty) dateStr,
-                                  if (isTask && dueDt != null) 'سررسید: ${_formatDate(dueRaw!)}',
-                                  if (isTask && status == 'done') 'تکمیل‌شده',
+                                  if (isTask && dueDt != null) AppLocalizations.of(context).crmActDueP0('${_formatDate(dueRaw!)}'),
+                                  if (isTask && status == 'done') AppLocalizations.of(context).oaProviderCompleted,
                                 ];
                                 return Card(
                                   margin: const EdgeInsets.only(bottom: 8),
@@ -363,7 +363,7 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                                               if (isOpenTask)
                                                 IconButton(
                                                   icon: const Icon(Icons.done),
-                                                  tooltip: 'تکمیل تسک',
+                                                  tooltip: AppLocalizations.of(context).crmActCompleteTask,
                                                   onPressed: id == null ? null : () => _completeTask(id),
                                                 ),
                                               PopupMenuButton<String>(
@@ -372,8 +372,8 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
                                                   if (v == 'delete' && id != null) _onDelete(id, subject);
                                                 },
                                                 itemBuilder: (_) => [
-                                                  const PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                                  const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                                  PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
+                                                  PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                                 ],
                                               ),
                                             ],
@@ -452,20 +452,20 @@ class _CrmActivitiesPageState extends State<CrmActivitiesPage> {
     try {
       await _crmService.deleteActivity(businessId: widget.businessId, activityId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فعالیت حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).personDlgActivityDeleted);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }
 
-Person _minimalPersonForActivityDisplay(int businessId, int? id, String? name) {
+Person _minimalPersonForActivityDisplay(BuildContext context, int businessId, int? id, String? name) {
   return Person(
     id: id,
     businessId: businessId,
-    aliasName: name?.trim().isNotEmpty == true ? name! : 'مشتری',
+    aliasName: name?.trim().isNotEmpty == true ? name! : AppLocalizations.of(context).personTypeCustomer,
     personTypes: [PersonType.customer],
     createdAt: DateTime(2020, 1, 1),
     updatedAt: DateTime(2020, 1, 1),
@@ -544,13 +544,13 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
     final pid = (i['person_id'] as num?)?.toInt();
     _personId = pid;
     final pName = i['person_name']?.toString();
-    if (pid != null) _selectedPerson = _minimalPersonForActivityDisplay(widget.businessId, pid, pName);
+    if (pid != null) _selectedPerson = _minimalPersonForActivityDisplay(context, widget.businessId, pid, pName);
     _dealId = (i['deal_id'] as num?)?.toInt();
     _dealPersonId = (i['deal_person_id'] as num?)?.toInt();
     final dealCode = i['deal_code']?.toString() ?? '';
     final dealTitle = i['deal_title']?.toString() ?? '';
     _dealLabel = [dealCode, dealTitle].where((part) => part.isNotEmpty).join(' — ');
-    if (_dealId != null && _dealLabel.isEmpty) _dealLabel = 'فرصت';
+    if (_dealId != null && _dealLabel.isEmpty) _dealLabel = AppLocalizations.of(context).crmEntLeftOpportunity;
     final date = i['activity_date'];
     _activityDate = date != null ? DateTime.tryParse(date.toString()) ?? DateTime.now() : DateTime.now();
   }
@@ -644,13 +644,13 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
     final isEdit = (widget.initial?['id']) != null;
     final cal = widget.calendarController;
     return CrmResponsiveDialog(
-      title: isEdit ? 'ویرایش فعالیت' : 'ثبت فعالیت',
+      title: isEdit ? AppLocalizations.of(context).personDlgEditActivity : AppLocalizations.of(context).personDlgLogActivity,
       subtitle: t.crmActivityFormSubtitle,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('انصراف')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('ذخیره'),
+          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
         ),
       ],
       child: Column(
@@ -660,14 +660,14 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
           if (isEdit)
             TextFormField(
               controller: _codeController,
-              decoration: const InputDecoration(labelText: 'کد', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).code, border: OutlineInputBorder()),
               textCapitalization: TextCapitalization.characters,
             ),
           if (isEdit) const SizedBox(height: 12),
           if (!isEdit) ...[
             SwitchListTile(
-              title: const Text('کد خودکار'),
-              subtitle: Text(_codeAuto ? 'کد به صورت خودکار تولید می‌شود' : 'کد دستی وارد کنید'),
+              title: Text(AppLocalizations.of(context).crmActAutomaticCode),
+              subtitle: Text(_codeAuto ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).crmActEnterAManualCode),
               value: _codeAuto,
               onChanged: (v) => setState(() => _codeAuto = v),
               contentPadding: EdgeInsets.zero,
@@ -675,7 +675,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
             if (!_codeAuto) ...[
               TextFormField(
                 controller: _codeController,
-                decoration: const InputDecoration(labelText: 'کد دستی', hintText: 'مثال: A-001', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).crmActManualCode, hintText: AppLocalizations.of(context).crmActExampleA001, border: OutlineInputBorder()),
                 textCapitalization: TextCapitalization.characters,
               ),
               const SizedBox(height: 12),
@@ -688,8 +688,8 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
               children: [
                 PersonComboboxWidget(
                   businessId: widget.businessId,
-                  label: 'مشتری (برای سرنخ می‌توان خالی بماند)',
-                  hintText: 'جست‌وجو و انتخاب مشتری',
+                  label: AppLocalizations.of(context).crmActCustomerCanStayEmptyForA,
+                  hintText: AppLocalizations.of(context).repairShopCustomerHint,
                   isRequired: false,
                   personTypes: [PersonType.customer.persianName],
                   selectedPerson: _selectedPerson,
@@ -783,25 +783,25 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _subjectController,
-                  decoration: const InputDecoration(labelText: 'موضوع', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowConfigFieldSubject, border: OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('توضیحات', style: Theme.of(context).textTheme.labelLarge),
+                    Text(AppLocalizations.of(context).reportTemplateFieldDescription, style: Theme.of(context).textTheme.labelLarge),
                     if (_personId != null)
                       TextButton.icon(
                         onPressed: _loadingSuggest ? null : _suggestActivityText,
                         icon: _loadingSuggest ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome, size: 16),
-                        label: Text(_loadingSuggest ? '...' : 'پیشنهاد AI'),
+                        label: Text(_loadingSuggest ? '...' : AppLocalizations.of(context).aiTicketSuggestionLabel),
                       ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 TextField(
                   controller: _descController,
-                  decoration: const InputDecoration(labelText: 'توضیحات', alignLabelWithHint: true, border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription, alignLabelWithHint: true, border: OutlineInputBorder()),
                   maxLines: 3,
                 ),
               ],
@@ -824,7 +824,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                 if (cal != null) ...[
                   DateInputField(
                     calendarController: cal,
-                    labelText: 'تاریخ فعالیت',
+                    labelText: AppLocalizations.of(context).crmActActivityDate,
                     value: DateTime(_activityDate.year, _activityDate.month, _activityDate.day),
                     onChanged: (d) {
                       if (d != null) setState(() => _activityDate = DateTime(d.year, d.month, d.day, _activityDate.hour, _activityDate.minute));
@@ -858,14 +858,14 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: 'وظیفه / پیگیری',
+            title: AppLocalizations.of(context).crmActTaskFollowUp,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('ثبت به‌عنوان تسک'),
-                  subtitle: const Text('برای پیگیری با سررسید و مسئول'),
+                  title: Text(AppLocalizations.of(context).crmActSaveAsATask),
+                  subtitle: Text(AppLocalizations.of(context).crmActForFollowUpWithADue),
                   value: _isTask,
                   onChanged: (v) => setState(() => _isTask = v),
                 ),
@@ -874,18 +874,18 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-                    title: Text(_dueAt == null ? 'سررسید: تعیین نشده' : 'سررسید: ${DateFormat('y/MM/dd HH:mm').format(_dueAt!)}'),
+                    title: Text(_dueAt == null ? AppLocalizations.of(context).crmActDueNotSet : AppLocalizations.of(context).crmActDueP0('${DateFormat('y/MM/dd HH:mm').format(_dueAt!)}')),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         TextButton(
                           onPressed: _pickDueAt,
-                          child: const Text('انتخاب'),
+                          child: Text(AppLocalizations.of(context).loanFacilityFieldContractDateHint),
                         ),
                         if (_dueAt != null)
                           TextButton(
                             onPressed: () => setState(() => _dueAt = null),
-                            child: const Text('پاک کردن'),
+                            child: Text(AppLocalizations.of(context).clear),
                           ),
                       ],
                     ),
@@ -893,12 +893,12 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: _priority,
-                    decoration: const InputDecoration(labelText: 'اولویت', isDense: true, border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 'low', child: Text('کم')),
-                      DropdownMenuItem(value: 'normal', child: Text('معمولی')),
-                      DropdownMenuItem(value: 'high', child: Text('زیاد')),
-                      DropdownMenuItem(value: 'urgent', child: Text('فوری')),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).priority, isDense: true, border: OutlineInputBorder()),
+                    items: [
+                      DropdownMenuItem(value: 'low', child: Text(AppLocalizations.of(context).low)),
+                      DropdownMenuItem(value: 'normal', child: Text(AppLocalizations.of(context).crmActNormal)),
+                      DropdownMenuItem(value: 'high', child: Text(AppLocalizations.of(context).crmActHigh)),
+                      DropdownMenuItem(value: 'urgent', child: Text(AppLocalizations.of(context).urgent)),
                     ],
                     onChanged: (v) => setState(() => _priority = v ?? 'normal'),
                   ),
@@ -906,9 +906,9 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                   if (_businessUsers.isNotEmpty)
                     DropdownButtonFormField<int?>(
                       value: _assignedToUserId,
-                      decoration: const InputDecoration(labelText: 'مسئول', isDense: true, border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmActOwner, isDense: true, border: OutlineInputBorder()),
                       items: [
-                        const DropdownMenuItem<int?>(value: null, child: Text('انتخاب نشده')),
+                        DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
                         ..._businessUsers.map((u) => DropdownMenuItem<int?>(
                               value: (u['id'] as num?)?.toInt(),
                               child: Text(u['name']?.toString() ?? ''),
@@ -919,11 +919,11 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
                   if (_businessUsers.isNotEmpty) const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: _status,
-                    decoration: const InputDecoration(labelText: 'وضعیت', isDense: true, border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 'open', child: Text('باز')),
-                      DropdownMenuItem(value: 'done', child: Text('تکمیل‌شده')),
-                      DropdownMenuItem(value: 'cancelled', child: Text('لغوشده')),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilitySummaryStatus, isDense: true, border: OutlineInputBorder()),
+                    items: [
+                      DropdownMenuItem(value: 'open', child: Text(AppLocalizations.of(context).open)),
+                      DropdownMenuItem(value: 'done', child: Text(AppLocalizations.of(context).oaProviderCompleted)),
+                      DropdownMenuItem(value: 'cancelled', child: Text(AppLocalizations.of(context).distributionStatusCancelled)),
                     ],
                     onChanged: (v) => setState(() => _status = v ?? 'open'),
                   ),
@@ -972,7 +972,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingSuggest = false);
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -981,7 +981,7 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
     final personId = _selectedPerson?.id ?? _personId;
     final leadId = _leadId;
     if (!isEdit && personId == null && leadId == null) {
-      SnackBarHelper.show(context, message: 'یکی از مشتری یا سرنخ را انتخاب کنید', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmActSelectEitherACustomerOrA, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -1027,10 +1027,10 @@ class _ActivityFormDialogState extends State<_ActivityFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

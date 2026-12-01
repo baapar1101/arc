@@ -108,7 +108,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
       persistTableFiltersPageId: ListFilterPageIds.slowMovingItemsReportTable,
       reportModuleKey: 'slow_moving_items',
       reportSubtype: 'list',
-      title: 'گزارش کالاهای کم‌گردش',
+      title: AppLocalizations.of(context).reportsSlowMovingItemsTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -120,30 +120,30 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد محصول',
+          AppLocalizations.of(context).workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          AppLocalizations.of(context).workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         NumberColumn(
           'current_stock',
-          'موجودی فعلی',
+          AppLocalizations.of(context).workflowFieldCurrentQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['current_stock']),
         ),
         TextColumn(
           'unit',
-          'واحد',
+          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         NumberColumn(
           'days_without_movement',
-          'روز بدون حرکت',
+          AppLocalizations.of(context).advancedProductionIdleDays,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['days_without_movement']),
         ),
       ],
@@ -162,7 +162,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش کالاهای کم‌گردش'),
+        title: Text(AppLocalizations.of(context).reportsSlowMovingItemsTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -191,7 +191,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
                     width: 180,
                     child: TextField(
                       decoration: InputDecoration(
-                        labelText: 'روز بدون حرکت',
+                        labelText: AppLocalizations.of(context).advancedProductionIdleDays,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -223,8 +223,8 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -239,7 +239,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'دسته‌بندی',
+                      label: AppLocalizations.of(context).category,
                     ),
                   ),
                 ],

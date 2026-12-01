@@ -152,7 +152,7 @@ class _RailDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isUser = message.role == MessageRole.user;
-    final hasError = message.content.contains('خطا در دریافت');
+    final hasError = message.content.contains(AppLocalizations.of(context).aiConvErrorPrefix);
 
     final color = hasError
         ? scheme.error

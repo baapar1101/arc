@@ -130,9 +130,7 @@ def put_settings(
 	if payload.email_enabled is not None:
 		# اگر کاربر می‌خواهد Email را فعال کند اما ایمیل تایید نشده
 		if payload.email_enabled and not email_verified:
-			raise ApiError(
-				"VERIFICATION_REQUIRED",
-				"برای فعال کردن نوتیفیکیشن ایمیل، ابتدا باید ایمیل خود را تایید کنید",
+			raise ApiError("VERIFICATION_REQUIRED", "VERIFICATION_REQUIRED",
 				http_status=400
 			)
 		repo.upsert(user_id=user_id, channel="email", event_key=None, enabled=payload.email_enabled)
@@ -140,9 +138,7 @@ def put_settings(
 	if payload.sms_enabled is not None:
 		# اگر کاربر می‌خواهد SMS را فعال کند اما موبایل تایید نشده
 		if payload.sms_enabled and not mobile_verified:
-			raise ApiError(
-				"VERIFICATION_REQUIRED",
-				"برای فعال کردن نوتیفیکیشن پیامک، ابتدا باید شماره موبایل خود را تایید کنید",
+			raise ApiError("VERIFICATION_REQUIRED", "VERIFICATION_REQUIRED",
 				http_status=400
 			)
 		repo.upsert(user_id=user_id, channel="sms", event_key=None, enabled=payload.sms_enabled)
@@ -164,15 +160,11 @@ def put_settings(
 		next_sound_on = payload.inapp_sound_enabled if payload.inapp_sound_enabled is not None else cur_sound_on
 		next_sound_id = payload.inapp_sound_asset_id if payload.inapp_sound_asset_id is not None else cur_sound_id
 		if next_mode not in ("normal", "silent", "do_not_disturb"):
-			raise ApiError(
-				"INVALID_INAPP_ALERT_MODE",
-				"حالت هشدار درون‌برنامه‌ای نامعتبر است",
+			raise ApiError("INVALID_INAPP_ALERT_MODE", "INVALID_INAPP_ALERT_MODE",
 				http_status=400,
 			)
 		if not _valid_inapp_sound_id(next_sound_id):
-			raise ApiError(
-				"INVALID_INAPP_SOUND_ID",
-				"شناسه صدای هشدار نامعتبر است",
+			raise ApiError("INVALID_INAPP_SOUND_ID", "INVALID_INAPP_SOUND_ID",
 				http_status=400,
 			)
 		inapp_prefs_repo.upsert(
@@ -253,7 +245,7 @@ def get_notification_history(
 	# امنیت: اطمینان از اینکه user_id معتبر است
 	if not user_id or user_id <= 0:
 		from app.core.responses import ApiError
-		raise ApiError("UNAUTHORIZED", "Invalid user context", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	
 	repo = NotificationOutboxRepository(db)
 	

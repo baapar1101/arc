@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/business_nav.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -15,7 +16,7 @@ Future<void> showAIChatSkillsSheet({
   void Function(String relativePath)? onOpenPanelPage,
 }) async {
   if (businessId == null) {
-    SnackBarHelper.show(context, message: 'ابتدا یک کسب‌وکار انتخاب کنید', isError: true);
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillSelectABusinessFirst, isError: true);
     return;
   }
   await showModalBottomSheet<void>(
@@ -74,7 +75,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -127,7 +128,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
         bytes: bytes,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مهارت وارد شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillSkillImported);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -147,7 +148,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('وارد کردن از گیت‌هاب'),
+        title: Text(AppLocalizations.of(context).aiSkillImportFromGithub),
         content: TextField(
           controller: ctrl,
           decoration: const InputDecoration(
@@ -156,8 +157,8 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
           maxLines: 2,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('وارد کردن')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).aiSkillImport)),
         ],
       ),
     );
@@ -169,7 +170,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
         gitUrl: ctrl.text.trim(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مهارت از گیت‌هاب وارد شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillSkillImportedFromGithub);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -187,15 +188,15 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
   String _visibilityLabel(String? v) {
     switch (v) {
       case 'draft':
-        return 'پیش‌نویس';
+        return AppLocalizations.of(context).reportTemplateStatusDraft;
       case 'pending_review':
-        return 'در انتظار بررسی';
+        return AppLocalizations.of(context).rptTplPendingReview;
       case 'published':
-        return 'منتشر شده';
+        return AppLocalizations.of(context).reportTemplateStatusPublished;
       case 'hidden':
-        return 'رد شده';
+        return AppLocalizations.of(context).skipped;
       case 'business_only':
-        return 'محلی';
+        return AppLocalizations.of(context).aiSkillLocal;
       default:
         return v ?? '';
     }
@@ -226,7 +227,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
         anthropicSkillId: skillId,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مهارت Anthropic نصب شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillAnthropicSkillInstalled);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -268,7 +269,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('مهارت‌های AI', style: theme.textTheme.titleLarge),
+              Text(AppLocalizations.of(context).settingsAISkills, style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -277,26 +278,26 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                   FilledButton.tonalIcon(
                     onPressed: _busy ? null : _importZip,
                     icon: const Icon(Icons.upload_file_outlined, size: 18),
-                    label: const Text('وارد کردن ZIP'),
+                    label: Text(AppLocalizations.of(context).aiSkillImportZip),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : _importGit,
                     icon: const Icon(Icons.code_rounded, size: 18),
-                    label: const Text('گیت‌هاب'),
+                    label: Text(AppLocalizations.of(context).aiSkillGithub),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy
                         ? null
                         : () => _openPanelPage('ai/skills/marketplace'),
                     icon: const Icon(Icons.storefront_outlined, size: 18),
-                    label: const Text('مارکت‌پلیس'),
+                    label: Text(AppLocalizations.of(context).aBusinessActivityLogsAdminMarketplace),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy
                         ? null
                         : () => _openPanelPage('ai/skills/publisher'),
                     icon: const Icon(Icons.payments_outlined, size: 18),
-                    label: const Text('درآمد'),
+                    label: Text(AppLocalizations.of(context).documentTypeIncome),
                   ),
                 ],
               ),
@@ -308,11 +309,11 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                   child: ListView(
                     controller: scrollController,
                     children: [
-                      Text('نصب‌شده', style: theme.textTheme.titleSmall),
+                      Text(AppLocalizations.of(context).aiSkillInstalled, style: theme.textTheme.titleSmall),
                       if (_installs.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Text('مهارتی نصب نشده است.'),
+                          child: Text(AppLocalizations.of(context).aiSkillNoSkillIsInstalled),
                         )
                       else
                         ..._installs.map((inst) {
@@ -328,11 +329,11 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                           );
                         }),
                       const Divider(height: 24),
-                      Text('مهارت‌های من', style: theme.textTheme.titleSmall),
+                      Text(AppLocalizations.of(context).aiSkillMySkills, style: theme.textTheme.titleSmall),
                       if (_owned.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Text('مهارتی وارد نشده. ZIP یا گیت‌هاب را امتحان کنید.'),
+                          child: Text(AppLocalizations.of(context).aiSkillNoSkillImportedTryZipOr),
                         )
                       else
                         ..._owned.map((pkg) {
@@ -345,13 +346,13 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                             trailing: _canPublish(vis)
                                 ? TextButton(
                                     onPressed: _busy ? null : () => _publish(pkg),
-                                    child: const Text('انتشار'),
+                                    child: Text(AppLocalizations.of(context).reportTemplatePublish),
                                   )
                                 : null,
                           );
                         }),
                       const Divider(height: 24),
-                      Text('کتابخانه Anthropic', style: theme.textTheme.titleSmall),
+                      Text(AppLocalizations.of(context).aiSkillAnthropicLibrary, style: theme.textTheme.titleSmall),
                       ..._anthropicCatalog.map((item) {
                         final sid = item['anthropic_skill_id']?.toString() ?? '';
                         return ListTile(

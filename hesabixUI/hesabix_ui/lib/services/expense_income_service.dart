@@ -1,9 +1,18 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/models/expense_income_document.dart';
 
 import 'document_policy_guard.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// سرویس CRUD اسناد هزینه/درآمد
 class ExpenseIncomeService {
@@ -264,7 +273,7 @@ class ExpenseIncomeService {
           return Exception(message);
         }
       }
-      return Exception(error.message ?? 'خطا در ارتباط با سرور');
+      return Exception(error.message ?? _svcL10n().expIncSvcErrorConnectingToTheServer);
     }
     return Exception(error.toString());
   }
@@ -351,7 +360,7 @@ class ExpenseIncomeService {
       id: id,
       code: code,
       documentType: documentType,
-      documentTypeName: documentType == 'income' ? 'درآمد' : 'هزینه',
+      documentTypeName: documentType == 'income' ? _svcL10n().expIncSvcIncome : _svcL10n().expIncSvcExpense,
       documentDate: documentDate,
       currencyId: currencyId,
       currencyCode: null,
@@ -370,19 +379,19 @@ class ExpenseIncomeService {
   String _txTypeName(String type) {
     switch (type) {
       case 'bank':
-        return 'بانک';
+        return _svcL10n().expIncSvcBank;
       case 'cash_register':
-        return 'صندوق';
+        return _svcL10n().expIncSvcCashRegister;
       case 'petty_cash':
-        return 'تنخواهگردان';
+        return _svcL10n().expIncSvcPettyCash;
       case 'check':
-        return 'چک';
+        return _svcL10n().expIncSvcCheck;
       case 'check_expense':
-        return 'خرج چک';
+        return _svcL10n().expIncSvcCheckExpenditure;
       case 'person':
-        return 'شخص';
+        return _svcL10n().expIncSvcPerson;
       case 'account':
-        return 'حساب';
+        return _svcL10n().expIncSvcAccount;
       default:
         return type;
     }

@@ -935,9 +935,7 @@ class AIFunctionRegistry:
             if not has_business_permission_for_business(
                 user_context, db, int(business_id), "opening_balance", "edit"
             ):
-                raise ApiError(
-                    "OPENING_BALANCE_PERMISSION_REQUIRED",
-                    "برای ثبت مانده افتتاحیه به دسترسی ویرایش تراز افتتاحیه نیاز است",
+                raise ApiError("OPENING_BALANCE_PERMISSION_REQUIRED", "OPENING_BALANCE_PERMISSION_REQUIRED",
                     http_status=403,
                 )
 

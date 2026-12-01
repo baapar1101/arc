@@ -372,7 +372,7 @@ def get_settlements(
 def _handle_public_callback(request: Request, business_id: int, db: Session, payload: Dict[str, Any]) -> Any:
 	want_json = "application/json" in (request.headers.get("accept") or "").lower()
 	locale = _locale(request)
-	is_fa = locale.startswith("fa")
+	tr = get_request_translator(request)
 	try:
 		purchase = svc.handle_callback(db, business_id, payload, locale=locale)
 	except ApiError as exc:
@@ -386,12 +386,11 @@ def _handle_public_callback(request: Request, business_id: int, db: Session, pay
 	if want_json:
 		return JSONResponse({"success": ok, "status": purchase.status, "provider_id": purchase.provider_id})
 	status_label = "success" if ok else "failed"
-	title = ("پرداخت موفق" if ok else "پرداخت ناموفق") if is_fa else ("Payment successful" if ok else "Payment failed")
-	tracking = ("کد پیگیری" if is_fa else "Tracking code")
-	hint = (
-		"می‌توانید این پنجره را ببندید و به نرم‌افزار حسابیکس برگردید."
-		if is_fa
-		else "You can close this window and return to Hesabix."
+	title = tr.t("DIGIPAY_PAY_SUCCESS" if ok else "DIGIPAY_PAY_FAILED", default="Payment successful" if ok else "Payment failed")
+	tracking = tr.t("DIGIPAY_TRACKING_CODE", default="Tracking code")
+	hint = tr.t(
+		"DIGIPAY_CLOSE_WINDOW",
+		default="You can close this window and return to Hesabix.",
 	)
 	safe_tracking = html.escape(str(purchase.tracking_code or "-"), quote=True)
 	provider_js = json.dumps(str(purchase.provider_id or ""))

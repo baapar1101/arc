@@ -1,9 +1,17 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import '../core/api_client.dart';
 // duplicate removed
 import '../core/fiscal_year_controller.dart';
 import '../models/business_dashboard_models.dart';
 import '../models/quick_link_tile_models.dart';
+
+AppLocalizations _dashL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class BusinessDashboardService {
   final ApiClient _apiClient;
@@ -29,14 +37,14 @@ class BusinessDashboardService {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 403) {
-        throw Exception('دسترسی غیرمجاز به این کسب و کار');
+        throw Exception(_dashL10n().dashSvcUnauthorizedAccessToThisBusiness);
       } else if (e.response?.statusCode == 404) {
-        throw Exception('کسب و کار یافت نشد');
+        throw Exception(_dashL10n().dashSvcBusinessNotFound);
       } else {
-        throw Exception('خطا در بارگذاری داشبورد: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorLoadingDashboardP0('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در بارگذاری داشبورد: $e');
+      throw Exception(_dashL10n().dashSvcErrorLoadingDashboardP0('${e}'));
     }
   }
 
@@ -54,14 +62,14 @@ class BusinessDashboardService {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 403) {
-        throw Exception('دسترسی غیرمجاز به این کسب و کار');
+        throw Exception(_dashL10n().dashSvcUnauthorizedAccessToThisBusiness);
       } else if (e.response?.statusCode == 404) {
-        throw Exception('کسب و کار یافت نشد');
+        throw Exception(_dashL10n().dashSvcBusinessNotFound);
       } else {
-        throw Exception('خطا در بارگذاری اعضا: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorLoadingMembersP0('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در بارگذاری اعضا: $e');
+      throw Exception(_dashL10n().dashSvcErrorLoadingMembersP0('${e}'));
     }
   }
 
@@ -83,14 +91,14 @@ class BusinessDashboardService {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 403) {
-        throw Exception('دسترسی غیرمجاز به این کسب و کار');
+        throw Exception(_dashL10n().dashSvcUnauthorizedAccessToThisBusiness);
       } else if (e.response?.statusCode == 404) {
-        throw Exception('کسب و کار یافت نشد');
+        throw Exception(_dashL10n().dashSvcBusinessNotFound);
       } else {
-        throw Exception('خطا در بارگذاری آمار: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorLoadingStatisticsP0('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در بارگذاری آمار: $e');
+      throw Exception(_dashL10n().dashSvcErrorLoadingStatisticsP0('${e}'));
     }
   }
 
@@ -164,18 +172,18 @@ class BusinessDashboardService {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 403) {
-        throw Exception('دسترسی غیرمجاز به این عملیات');
+        throw Exception(_dashL10n().dashSvcUnauthorizedAccessToThisOperation);
       } else if (e.response?.statusCode == 404) {
-        throw Exception('سال مالی جاری یافت نشد');
+        throw Exception(_dashL10n().dashSvcCurrentFiscalYearNotFound);
       } else if (e.response?.statusCode == 400) {
         final errorData = e.response?.data;
-        final message = errorData?['message'] ?? 'خطا در به‌روزرسانی سال مالی جاری';
+        final message = errorData?['message'] ?? _dashL10n().dashSvcErrorUpdatingTheCurrentFiscalYear;
         throw Exception(message);
       } else {
-        throw Exception('خطا در به‌روزرسانی سال مالی جاری: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorUpdatingTheCurrentFiscalYear2('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در به‌روزرسانی سال مالی جاری: $e');
+      throw Exception(_dashL10n().dashSvcErrorUpdatingTheCurrentFiscalYear2('${e}'));
     }
   }
 
@@ -206,12 +214,12 @@ class BusinessDashboardService {
       return businesses;
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
-        throw Exception('لطفاً ابتدا وارد شوید');
+        throw Exception(_dashL10n().dashSvcPleaseSignInFirst);
       } else {
-        throw Exception('خطا در بارگذاری کسب و کارها: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorLoadingBusinessesP0('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در بارگذاری کسب و کارها: $e');
+      throw Exception(_dashL10n().dashSvcErrorLoadingBusinessesP0('${e}'));
     }
   }
 
@@ -258,12 +266,12 @@ class BusinessDashboardService {
       };
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
-        throw Exception('لطفاً ابتدا وارد شوید');
+        throw Exception(_dashL10n().dashSvcPleaseSignInFirst);
       } else {
-        throw Exception('خطا در بارگذاری کسب و کارها: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorLoadingBusinessesP0('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در بارگذاری کسب و کارها: $e');
+      throw Exception(_dashL10n().dashSvcErrorLoadingBusinessesP0('${e}'));
     }
   }
 
@@ -300,11 +308,11 @@ class BusinessDashboardService {
           }
         }
         final isOwner = data['is_owner'] as bool? ?? false;
-        final role = data['role'] as String? ?? 'عضو';
+        final role = data['role'] as String? ?? _dashL10n().dashSvcMember;
         final hasAccess = data['has_access'] as bool? ?? false;
         
         if (!hasAccess) {
-          throw Exception('دسترسی غیرمجاز به این کسب و کار');
+          throw Exception(_dashL10n().dashSvcUnauthorizedAccessToThisBusiness);
         }
         
         // ساخت یک Map ترکیبی از اطلاعات کسب و کار + متادیتاهای دسترسی کاربر
@@ -334,14 +342,14 @@ class BusinessDashboardService {
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 403) {
-        throw Exception('دسترسی غیرمجاز به این کسب و کار');
+        throw Exception(_dashL10n().dashSvcUnauthorizedAccessToThisBusiness);
       } else if (e.response?.statusCode == 404) {
-        throw Exception('کسب و کار یافت نشد');
+        throw Exception(_dashL10n().dashSvcBusinessNotFound);
       } else {
-        throw Exception('خطا در بارگذاری اطلاعات کسب و کار: ${e.message}');
+        throw Exception(_dashL10n().dashSvcErrorLoadingBusinessInformationP0('${e.message}'));
       }
     } catch (e) {
-      throw Exception('خطا در بارگذاری اطلاعات کسب و کار: $e');
+      throw Exception(_dashL10n().dashSvcErrorLoadingBusinessInformationP0('${e}'));
     }
   }
 

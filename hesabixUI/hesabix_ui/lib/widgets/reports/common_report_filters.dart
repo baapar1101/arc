@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
@@ -98,8 +99,8 @@ class CommonReportFilters extends StatelessWidget {
                 value: fromDate,
                 calendarController: calendarController,
                 onChanged: onFromDateChanged,
-                labelText: fromDateLabel ?? 'از تاریخ',
-                hintText: 'انتخاب تاریخ',
+                labelText: fromDateLabel ?? AppLocalizations.of(context).dateFrom,
+                hintText: AppLocalizations.of(context).selectDate,
               ),
             ),
             SizedBox(
@@ -108,8 +109,8 @@ class CommonReportFilters extends StatelessWidget {
                 value: toDate,
                 calendarController: calendarController,
                 onChanged: onToDateChanged,
-                labelText: toDateLabel ?? 'تا تاریخ',
-                hintText: 'انتخاب تاریخ',
+                labelText: toDateLabel ?? AppLocalizations.of(context).dateTo,
+                hintText: AppLocalizations.of(context).selectDate,
               ),
             ),
             if (onClearDates != null && (fromDate != null || toDate != null))
@@ -118,7 +119,7 @@ class CommonReportFilters extends StatelessWidget {
                 child: IconButton(
                   onPressed: onClearDates,
                   icon: const Icon(Icons.clear),
-                  tooltip: 'پاک کردن فیلتر تاریخ',
+                  tooltip: AppLocalizations.of(context).clearDateFilter,
                   style: IconButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -136,7 +137,7 @@ class CommonReportFilters extends StatelessWidget {
               child: DropdownButtonFormField<int>(
                 value: selectedFiscalYearId,
                 decoration: InputDecoration(
-                  labelText: fiscalYearLabel ?? 'سال مالی',
+                  labelText: fiscalYearLabel ?? AppLocalizations.of(context).installmentsFiltersFiscalYear,
                   border: const OutlineInputBorder(),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -164,7 +165,7 @@ class CommonReportFilters extends StatelessWidget {
                               borderRadius: BorderRadius.circular(3),
                             ),
                             child: Text(
-                              'جاری',
+                              AppLocalizations.of(context).distributionStopCurrent,
                               style: TextStyle(fontSize: 10, color: SemanticColorResolver.positive(context)),
                             ),
                           ),
@@ -186,7 +187,7 @@ class CommonReportFilters extends StatelessWidget {
                 selectedProjectId: selectedProjectId,
                 onChanged: onProjectChanged,
                 allowNull: true,
-                labelText: projectLabel ?? 'پروژه (همه)',
+                labelText: projectLabel ?? AppLocalizations.of(context).glRepProjectAll,
               ),
             ),
         ],
@@ -221,7 +222,7 @@ class ProjectFilterBadge extends StatelessWidget {
           Icon(Icons.folder_special, size: 16, color: SemanticColorResolver.info(context)),
           SizedBox(width: 6),
           Text(
-            'پروژه: $projectName',
+            AppLocalizations.of(context).rpProjectP02('${projectName}'),
             style: TextStyle(
               color: SemanticColorResolver.info(context),
               fontSize: 13,

@@ -25,7 +25,7 @@ Person crmMinimalPersonForDisplay(int businessId, int? id, String? name) {
   return Person(
     id: id,
     businessId: businessId,
-    aliasName: name?.trim().isNotEmpty == true ? name! : 'مشتری',
+    aliasName: name?.trim().isNotEmpty == true ? name! : '#${id ?? 0}',
     personTypes: [PersonType.customer],
     createdAt: DateTime(2020, 1, 1),
     updatedAt: DateTime(2020, 1, 1),
@@ -159,7 +159,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
               if (pid != null) {
                 product = {
                   'id': pid,
-                  'name': desc.isNotEmpty ? desc : 'کالا #$pid',
+                  'name': desc.isNotEmpty ? desc : AppLocalizations.of(context).invLeftProductP0('${pid}'),
                 };
               }
               return CrmDealLineDraft(
@@ -216,18 +216,18 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
         String? localCode = selectedCode;
         return StatefulBuilder(
           builder: (ctx, setLocal) => AlertDialog(
-            title: Text(isWon ? 'دلیل برد' : 'دلیل باخت'),
+            title: Text(isWon ? AppLocalizations.of(context).crmSeqWinReason : AppLocalizations.of(context).crmSeqLossReason),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (reasons.isEmpty)
-                  const Text('دلیلی تعریف نشده است. می‌توانید از تنظیمات CRM اضافه کنید.')
+                  Text(AppLocalizations.of(context).crmSetNoReasonIsDefined)
                 else
                   DropdownButtonFormField<String?>(
                     value: localCode,
-                    decoration: const InputDecoration(labelText: 'دلیل', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).reportsBasalamColumnReason, border: OutlineInputBorder()),
                     items: [
-                      const DropdownMenuItem<String?>(value: null, child: Text('انتخاب نشده')),
+                      DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
                       ...reasons.map((r) => DropdownMenuItem<String?>(
                             value: r['code']?.toString(),
                             child: Text(r['name']?.toString() ?? r['code']?.toString() ?? ''),
@@ -239,16 +239,16 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: competitorController,
-                    decoration: const InputDecoration(labelText: 'نام رقیب (اختیاری)', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).crmClCompetitorNameOptional, border: OutlineInputBorder()),
                   ),
                 ],
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('انصراف')),
+              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(context).cancel)),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop({'code': localCode, 'competitor': competitorController.text.trim()}),
-                child: const Text('تأیید'),
+                child: Text(AppLocalizations.of(context).businessConfirmation),
               ),
             ],
           ),
@@ -281,15 +281,15 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
       if (!mounted) return;
       final invoice = result['invoice'];
       final invCode = invoice is Map ? (invoice['code']?.toString() ?? invoice['id']?.toString()) : null;
-      SnackBarHelper.show(context, message: 'پیش‌فاکتور صادر شد${invCode != null ? ' ($invCode)' : ''}');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDealProformaIssuedP0('${invCode != null ? ' ($invCode)' : ''}'));
       Navigator.of(context).pop();
       widget.onSaved();
     } catch (e) {
       if (!mounted) return;
       final msg = ErrorExtractor.forContext(e, context);
-      final display = msg.contains('CRM_DEAL_NO_INVOICEABLE_LINES') || msg.contains('خط دارای کالا')
-          ? 'برای صدور پیش‌فاکتور، حداقل یک خط دارای کالا لازم است. ابتدا خطوط فرصت فروش را با کالا کامل کنید.'
-          : 'خطا: $msg';
+      final display = msg.contains('CRM_DEAL_NO_INVOICEABLE_LINES') || msg.contains(AppLocalizations.of(context).crmDealLineWithAProduct)
+          ? AppLocalizations.of(context).crmDealAProformaNeedsAtLeastOne
+          : AppLocalizations.of(context).docDlgErrorP0('${msg}');
       SnackBarHelper.show(context, message: display, isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -358,7 +358,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingProbability = false);
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -378,13 +378,13 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
     final cal = widget.calendarController;
     final t = AppLocalizations.of(context);
     return CrmResponsiveDialog(
-      title: isEdit ? 'ویرایش فرصت فروش' : 'فرصت فروش جدید',
+      title: isEdit ? AppLocalizations.of(context).crmDealEditSalesOpportunity : AppLocalizations.of(context).crmDlNewSalesOpportunity,
       subtitle: t.crmDealFormSubtitle,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('انصراف')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('ذخیره'),
+          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
         ),
       ],
       child: Column(
@@ -402,8 +402,8 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
             title: t.crmSectionDealCustomer,
             child: PersonComboboxWidget(
               businessId: widget.businessId,
-              label: 'مشتری (شخص)',
-              hintText: 'جست‌وجو و انتخاب مشتری',
+              label: AppLocalizations.of(context).crmDealCustomerPerson,
+              hintText: AppLocalizations.of(context).repairShopCustomerHint,
               isRequired: true,
               personTypes: [PersonType.customer.persianName],
               selectedPerson: _selectedPerson,
@@ -425,14 +425,14 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 if (isEdit)
                   TextFormField(
                     controller: _codeController,
-                    decoration: const InputDecoration(labelText: 'کد', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).code, border: OutlineInputBorder()),
                     textCapitalization: TextCapitalization.characters,
                   ),
                 if (isEdit) const SizedBox(height: 12),
                 if (!isEdit) ...[
                   SwitchListTile(
-                    title: const Text('کد خودکار'),
-                    subtitle: Text(_codeAuto ? 'کد به صورت خودکار تولید می‌شود' : 'کد دستی وارد کنید'),
+                    title: Text(AppLocalizations.of(context).crmActAutomaticCode),
+                    subtitle: Text(_codeAuto ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).crmActEnterAManualCode),
                     value: _codeAuto,
                     onChanged: (v) => setState(() => _codeAuto = v),
                     contentPadding: EdgeInsets.zero,
@@ -440,7 +440,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                   if (!_codeAuto) ...[
                     TextFormField(
                       controller: _codeController,
-                      decoration: const InputDecoration(labelText: 'کد دستی', hintText: 'مثال: D-001', border: OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmActManualCode, hintText: AppLocalizations.of(context).crmDealExampleD001, border: OutlineInputBorder()),
                       textCapitalization: TextCapitalization.characters,
                     ),
                     const SizedBox(height: 12),
@@ -448,7 +448,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 ],
                 DropdownButtonFormField<int?>(
                   value: _selectedProcessId,
-                  decoration: const InputDecoration(labelText: 'پایپلاین فروش', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmConvertPipelineLabel, border: OutlineInputBorder()),
                   items: widget.processDefs.map((p) => DropdownMenuItem<int?>(value: p['id'] as int?, child: Text(p['name']?.toString() ?? ''))).toList(),
                   onChanged: isEdit
                       ? null
@@ -469,7 +469,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int?>(
                   value: _selectedStageId,
-                  decoration: const InputDecoration(labelText: 'مرحله', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).step, border: OutlineInputBorder()),
                   items: _stages.map((s) => DropdownMenuItem<int?>(value: s['id'] as int?, child: Text(s['name']?.toString() ?? ''))).toList(),
                   onChanged: (v) => _onStageChanged(v),
                 ),
@@ -479,7 +479,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                     alignment: Alignment.centerRight,
                     child: Chip(
                       avatar: const Icon(Icons.emoji_events_outlined, size: 16),
-                      label: Text('دلیل برد: $_wonReasonCode'),
+                      label: Text(AppLocalizations.of(context).crmDealWinReasonP0('${_wonReasonCode}')),
                       onDeleted: () => setState(() => _wonReasonCode = null),
                     ),
                   ),
@@ -490,7 +490,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                     alignment: Alignment.centerRight,
                     child: Chip(
                       avatar: const Icon(Icons.sentiment_dissatisfied_outlined, size: 16),
-                      label: Text('دلیل باخت: $_lostReasonCode${_competitorName != null ? ' · رقیب: $_competitorName' : ''}'),
+                      label: Text(AppLocalizations.of(context).crmDealLossReasonP0P1('${_lostReasonCode}', '${_competitorName != null ? AppLocalizations.of(context).crmDealCompetitorSuffixP0(_competitorName!) : ''}')),
                       onDeleted: () => setState(() {
                         _lostReasonCode = null;
                         _competitorName = null;
@@ -501,8 +501,8 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _titleController,
-                  decoration: const InputDecoration(labelText: 'عنوان *', border: OutlineInputBorder()),
-                  validator: (v) => v == null || v.trim().isEmpty ? 'الزامی' : null,
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilityFieldTitle, border: OutlineInputBorder()),
+                  validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                 ),
               ],
             ),
@@ -515,16 +515,16 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
               children: [
                 TextFormField(
                   controller: _amountController,
-                  decoration: const InputDecoration(labelText: 'مبلغ', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilityAmount, border: OutlineInputBorder()),
                   keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 12),
                 if (_currencies.isNotEmpty)
                   DropdownButtonFormField<int?>(
                     value: _selectedCurrencyId,
-                    decoration: const InputDecoration(labelText: 'ارز', isDense: true, border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency, isDense: true, border: OutlineInputBorder()),
                     items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('پیش‌فرض')),
+                      DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).reportTemplateDefaultBadge)),
                       ..._currencies.map((c) => DropdownMenuItem<int?>(
                             value: (c['id'] as num?)?.toInt(),
                             child: Text(c['code']?.toString() ?? c['title']?.toString() ?? ''),
@@ -543,12 +543,12 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('احتمال موفقیت: ${_probabilityPercent ?? 0}%', style: Theme.of(context).textTheme.bodySmall),
+                          Text(AppLocalizations.of(context).crmDlRWinProbabilityP0('${_probabilityPercent ?? 0}'), style: Theme.of(context).textTheme.bodySmall),
                           if (isEdit && (widget.initial!['id'] as int?) != null)
                             TextButton.icon(
                               onPressed: _loadingProbability ? null : _suggestDealProbability,
                               icon: _loadingProbability ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome, size: 16),
-                              label: Text(_loadingProbability ? '...' : 'پیشنهاد AI'),
+                              label: Text(_loadingProbability ? '...' : AppLocalizations.of(context).aiTicketSuggestionLabel),
                               style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
                             ),
                         ],
@@ -568,8 +568,8 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 if (cal != null)
                   DateInputField(
                     calendarController: cal,
-                    labelText: 'تاریخ پیش‌بینی بسته شدن',
-                    hintText: 'انتخاب تاریخ',
+                    labelText: AppLocalizations.of(context).crmDealExpectedCloseDate,
+                    hintText: AppLocalizations.of(context).selectDate,
                     value: _expectedCloseDate,
                     onChanged: (v) => setState(() => _expectedCloseDate = v),
                   )
@@ -577,7 +577,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-                    title: Text('تاریخ پیش‌بینی بسته شدن'),
+                    title: Text(AppLocalizations.of(context).crmDealExpectedCloseDate),
                     subtitle: Text(
                       _expectedCloseDate != null
                           ? HesabixDateUtils.formatForDisplay(
@@ -586,7 +586,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                                   ApiClient.getCalendarController()?.isJalali ??
                                   true,
                             )
-                          : 'انتخاب نشده',
+                          : AppLocalizations.of(context).workflowConfigNotSelected,
                     ),
                     trailing: TextButton.icon(
                       onPressed: () async {
@@ -600,7 +600,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                         if (picked != null) setState(() => _expectedCloseDate = picked);
                       },
                       icon: const Icon(Icons.calendar_today, size: 18),
-                      label: Text(_expectedCloseDate != null ? 'تغییر' : 'انتخاب'),
+                      label: Text(_expectedCloseDate != null ? AppLocalizations.of(context).personDlgChange : AppLocalizations.of(context).loanFacilityFieldContractDateHint),
                     ),
                   ),
                 if (cal == null && _expectedCloseDate != null)
@@ -608,7 +608,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton(
                       onPressed: () => setState(() => _expectedCloseDate = null),
-                      child: const Text('پاک کردن تاریخ پیش‌بینی'),
+                      child: Text(AppLocalizations.of(context).crmDealClearExpectedDate),
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -617,13 +617,13 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
                   title: Text(
                     _nextFollowUpAt == null
-                        ? 'یادآور پیگیری: تعیین نشده'
-                        : 'یادآور پیگیری: ${HesabixDateUtils.formatDateTime(
+                        ? AppLocalizations.of(context).crmLdFollowUpReminderNotSet
+                        : AppLocalizations.of(context).crmLdFollowUpReminderP0('${HesabixDateUtils.formatDateTime(
                             _nextFollowUpAt,
                             widget.calendarController?.isJalali ??
                                 ApiClient.getCalendarController()?.isJalali ??
                                 true,
-                          )}',
+                          )}'),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   trailing: Row(
@@ -647,12 +647,12 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                             setState(() => _nextFollowUpAt = DateTime(date.year, date.month, date.day, time.hour, time.minute));
                           }
                         },
-                        child: const Text('انتخاب'),
+                        child: Text(AppLocalizations.of(context).loanFacilityFieldContractDateHint),
                       ),
                       if (_nextFollowUpAt != null)
                         TextButton(
                           onPressed: () => setState(() => _nextFollowUpAt = null),
-                          child: const Text('پاک کردن'),
+                          child: Text(AppLocalizations.of(context).clear),
                         ),
                     ],
                   ),
@@ -660,7 +660,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _descController,
-                  decoration: const InputDecoration(labelText: 'توضیحات', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription, border: OutlineInputBorder()),
                   maxLines: 2,
                 ),
               ],
@@ -668,7 +668,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: 'برچسب‌ها',
+            title: AppLocalizations.of(context).pubShareTags,
             child: CrmTagSelector(
               businessId: widget.businessId,
               crmService: widget.crmService,
@@ -687,15 +687,15 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
           if (isEdit) ...[
             const SizedBox(height: 16),
             CrmSectionCard(
-              title: 'خطوط فرصت فروش',
-              subtitle: 'برای صدور پیش‌فاکتور، حداقل یک خط دارای کالا لازم است.',
+              title: AppLocalizations.of(context).crmDealOpportunityLines,
+              subtitle: AppLocalizations.of(context).crmDealAProformaNeedsAtLeastOne2,
               child: _loadingLines
                   ? const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))))
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (_lines.isEmpty)
-                          const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('خطی اضافه نشده است.'))
+                          Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text(AppLocalizations.of(context).crmDealNoLinesHaveBeenAdded))
                         else
                           ...List.generate(_lines.length, (index) {
                             final line = _lines[index];
@@ -711,7 +711,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                                           businessId: widget.businessId,
                                           authStore: widget.authStore,
                                           selectedProduct: line.product,
-                                          label: 'کالا/خدمت',
+                                          label: AppLocalizations.of(context).productsAndServices,
                                           onChanged: (p) {
                                             setState(() {
                                               line.product = p;
@@ -735,7 +735,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                                   const SizedBox(height: 8),
                                   TextFormField(
                                     initialValue: line.description,
-                                    decoration: const InputDecoration(labelText: 'شرح', isDense: true, border: OutlineInputBorder()),
+                                    decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowFieldDocDescription, isDense: true, border: OutlineInputBorder()),
                                     onChanged: (v) => line.description = v,
                                   ),
                                   const SizedBox(height: 8),
@@ -744,7 +744,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                                       Expanded(
                                         child: TextFormField(
                                           initialValue: line.quantity == line.quantity.roundToDouble() ? line.quantity.toInt().toString() : line.quantity.toString(),
-                                          decoration: const InputDecoration(labelText: 'تعداد', isDense: true, border: OutlineInputBorder()),
+                                          decoration: InputDecoration(labelText: AppLocalizations.of(context).quantity, isDense: true, border: OutlineInputBorder()),
                                           keyboardType: TextInputType.number,
                                           onChanged: (v) => line.quantity = double.tryParse(v.trim()) ?? line.quantity,
                                         ),
@@ -753,7 +753,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                                       Expanded(
                                         child: TextFormField(
                                           initialValue: line.unitPrice == 0 ? '' : line.unitPrice.toInt().toString(),
-                                          decoration: const InputDecoration(labelText: 'قیمت واحد', isDense: true, border: OutlineInputBorder()),
+                                          decoration: InputDecoration(labelText: AppLocalizations.of(context).unitPrice, isDense: true, border: OutlineInputBorder()),
                                           keyboardType: TextInputType.number,
                                           onChanged: (v) => line.unitPrice = double.tryParse(v.trim()) ?? 0,
                                         ),
@@ -770,13 +770,13 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                             OutlinedButton.icon(
                               onPressed: () => setState(() => _lines.add(CrmDealLineDraft(quantity: 1, unitPrice: 0))),
                               icon: const Icon(Icons.add),
-                              label: const Text('افزودن خط'),
+                              label: Text(AppLocalizations.of(context).whDocAddLine),
                             ),
                             const Spacer(),
                             FilledButton.tonalIcon(
                               onPressed: _saving ? null : _issueProforma,
                               icon: const Icon(Icons.request_quote_outlined, size: 18),
-                              label: const Text('صدور پیش‌فاکتور'),
+                              label: Text(AppLocalizations.of(context).crmDlRIssueProforma),
                             ),
                           ],
                         ),
@@ -787,7 +787,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
               if (isEdit && widget.initial!['closed_at'] == null) ...[
                 const SizedBox(height: 16),
                 const Divider(),
-                Text('بستن معامله و اتصال به فاکتور', style: Theme.of(context).textTheme.titleSmall),
+                Text(AppLocalizations.of(context).crmDealCloseTheDealAndLinkTo, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 if (_loadingDocuments)
                   const Padding(
@@ -797,9 +797,9 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 else if (_personDocuments.isNotEmpty)
                   DropdownButtonFormField<int?>(
                     value: _selectedDocumentId,
-                    decoration: const InputDecoration(labelText: 'انتخاب سند/فاکتور (اختیاری)', isDense: true),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).crmDealSelectDocumentInvoiceOptional, isDense: true),
                     items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('بدون اتصال به سند')),
+                      const DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).crmDealDoNotLinkADocument)),
                       ..._personDocuments.map((d) {
                         final id = d['id'] as int?;
                         final code = d['document_code']?.toString() ?? '';
@@ -808,7 +808,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                         final label = [code, date, type].where((x) => x.isNotEmpty).join(' · ');
                         return DropdownMenuItem<int?>(
                           value: id,
-                          child: Text(label.isEmpty ? 'سند #$id' : label, overflow: TextOverflow.ellipsis),
+                          child: Text(label.isEmpty ? AppLocalizations.of(context).crmDealDocumentP0('${id}') : label, overflow: TextOverflow.ellipsis),
                         );
                       }),
                     ],
@@ -822,9 +822,9 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 else
                   TextFormField(
                     controller: _documentIdController,
-                    decoration: const InputDecoration(
-                      labelText: 'شناسه سند/فاکتور (اختیاری)',
-                      hintText: 'در صورت اتصال به فاکتور، شناسه سند را وارد کنید',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).crmDealDocumentInvoiceIdOptional,
+                      hintText: AppLocalizations.of(context).crmDealIfLinkingToAnInvoiceEnter,
                     ),
                     keyboardType: TextInputType.number,
                   ),
@@ -832,7 +832,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                 FilledButton.tonalIcon(
                   onPressed: _saving ? null : _closeDeal,
                   icon: const Icon(Icons.check_circle_outline, size: 18),
-                  label: const Text('بستن معامله'),
+                  label: Text(AppLocalizations.of(context).crmDlRCloseDeal),
                 ),
               ],
               if (isEdit && widget.initial!['closed_at'] != null)
@@ -852,7 +852,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                           Icon(Icons.check_circle_outline, color: cs.onTertiaryContainer),
                           const SizedBox(width: 8),
                           Text(
-                            'معامله بسته شده',
+                            AppLocalizations.of(context).crmDealClosedDeal,
                             style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
                                   color: cs.onTertiaryContainer,
                                   fontWeight: FontWeight.w600,
@@ -866,7 +866,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
               if (isEdit && (widget.initial!['id'] as int?) != null) ...[
                 const SizedBox(height: 16),
                 ExpansionTile(
-                  title: const Text('تاریخچه تغییرات'),
+                  title: Text(AppLocalizations.of(context).crmNotesAudit),
                   initiallyExpanded: false,
                   onExpansionChanged: (exp) {
                     if (exp && _changeHistory.isEmpty && !_historyLoading) _loadDealHistory();
@@ -878,9 +878,9 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
                         child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
                       )
                     else if (_changeHistory.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(16),
-                        child: Text('تغییری ثبت نشده است.', style: TextStyle(fontSize: 13)),
+                        child: Text(AppLocalizations.of(context).crmLdNoChangeWasSaved, style: TextStyle(fontSize: 13)),
                       )
                     else
                       Padding(
@@ -937,15 +937,15 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
 
   Future<void> _save() async {
     if (_titleController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'عنوان الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).monTitleIsRequired, isError: true);
       return;
     }
     if (_selectedPersonId == null) {
-      SnackBarHelper.show(context, message: 'انتخاب مشتری الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDealCustomerIsRequired, isError: true);
       return;
     }
     if (_selectedProcessId == null || _selectedStageId == null) {
-      SnackBarHelper.show(context, message: 'پایپلاین و مرحله الزامی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDealPipelineAndStageAreRequired, isError: true);
       return;
     }
     final amount = double.tryParse(_amountController.text.trim()) ?? 0;
@@ -953,7 +953,7 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
     try {
       if (widget.initial != null) {
         final id = widget.initial!['id'] as int?;
-        if (id == null) throw Exception('شناسه نامعتبر');
+        if (id == null) throw Exception(AppLocalizations.of(context).crmLdInvalidId);
         await widget.crmService.updateDeal(
           businessId: widget.businessId,
           dealId: id,
@@ -1005,10 +1005,10 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1037,10 +1037,10 @@ class _CrmDealFormDialogState extends State<CrmDealFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'معامله بسته شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDealDealClosed);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -161,12 +161,9 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
         final issues = warehouseSync?['issues_created'] ?? 0;
         final lines = warehouseSync?['lines_created'] ?? 0;
         if (mounted && (receipts != 0 || issues != 0 || lines != 0)) {
-          final isFa = Localizations.localeOf(context).languageCode == 'fa';
           SnackBarHelper.show(
             context,
-            message: isFa
-                ? 'ایمپورت انجام شد؛ $receipts رسید و $issues حواله خروج با $lines خط انبار قطعی شد.'
-                : 'Import completed; $receipts receipt(s) and $issues issue(s) with $lines warehouse line(s) were posted.',
+            message: t.importDlgImportCompletedP0ReceiptSAndP1IssueSWithP2WarehouseLineSWerePosted('${receipts}', '${issues}', '${lines}'),
           );
         }
         if (mounted) Navigator.of(context).pop(true);
@@ -187,7 +184,6 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
 
     return ExcelImportDialogShell(
       title: t.importFromExcel,
@@ -265,11 +261,11 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
                 items: [
                   DropdownMenuItem(
                     value: 'error',
-                    child: Text(isFa ? 'خطا (ایمپورت ردیف متوقف شود)' : 'Error (skip the row)'),
+                    child: Text(t.importDlgErrorSkipTheRow),
                   ),
                   DropdownMenuItem(
                     value: 'create',
-                    child: Text(isFa ? 'ایجاد خودکار دسته' : 'Auto-create category'),
+                    child: Text(t.importDlgAutoCreateCategory),
                   ),
                 ],
                 onChanged: _loading ? null : (v) => setState(() => _onMissingCategory = v ?? 'error'),
@@ -280,11 +276,11 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
                 items: [
                   DropdownMenuItem(
                     value: 'error',
-                    child: Text(isFa ? 'خطا (ایمپورت ردیف متوقف شود)' : 'Error (skip the row)'),
+                    child: Text(t.importDlgErrorSkipTheRow),
                   ),
                   DropdownMenuItem(
                     value: 'create',
-                    child: Text(isFa ? 'ایجاد خودکار ویژگی' : 'Auto-create attribute'),
+                    child: Text(t.importDlgAutoCreateAttribute),
                   ),
                 ],
                 onChanged: _loading ? null : (v) => setState(() => _onMissingAttributes = v ?? 'error'),
@@ -399,7 +395,6 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
     final data = widget.result['data'] as Map<String, dynamic>?;
     final summary = (data?['summary'] as Map<String, dynamic>?) ?? {};
     final errors = (data?['errors'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
@@ -443,15 +438,15 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              _chip(isFa ? 'Resolve دسته‌بندی' : 'Resolved category', (refSummary['resolved'] as Map?)?['category']),
-              _chip(isFa ? 'Resolve انبار' : 'Resolved warehouse', (refSummary['resolved'] as Map?)?['warehouse']),
-              _chip(isFa ? 'Resolve نوع مالیات' : 'Resolved tax type', (refSummary['resolved'] as Map?)?['tax_type']),
-              _chip(isFa ? 'Resolve واحد مالیاتی' : 'Resolved tax unit', (refSummary['resolved'] as Map?)?['tax_unit']),
-              _chip(isFa ? 'Resolve ویژگی‌ها' : 'Resolved attributes', (refSummary['resolved'] as Map?)?['attributes']),
-              _chip(isFa ? 'Resolve ارز' : 'Resolved currency', (refSummary['resolved'] as Map?)?['currency']),
-              _chip(isFa ? 'ایجادشدنی دسته‌بندی' : 'Would create categories', (refSummary['would_create'] as Map?)?['categories']),
-              _chip(isFa ? 'ایجادشدنی ویژگی' : 'Would create attributes', (refSummary['would_create'] as Map?)?['attributes']),
-              _chip(isFa ? 'ردیف با تعداد اولیه' : 'Rows with opening balance', (refSummary['opening_balance'] as Map?)?['rows_with_opening_balance']),
+              _chip(t.importDlgResolvedCategory, (refSummary['resolved'] as Map?)?['category']),
+              _chip(t.importDlgResolvedWarehouse, (refSummary['resolved'] as Map?)?['warehouse']),
+              _chip(t.importDlgResolvedTaxType, (refSummary['resolved'] as Map?)?['tax_type']),
+              _chip(t.importDlgResolvedTaxUnit, (refSummary['resolved'] as Map?)?['tax_unit']),
+              _chip(t.importDlgResolvedAttributes, (refSummary['resolved'] as Map?)?['attributes']),
+              _chip(t.importDlgResolvedCurrency, (refSummary['resolved'] as Map?)?['currency']),
+              _chip(t.importDlgWouldCreateCategories, (refSummary['would_create'] as Map?)?['categories']),
+              _chip(t.importDlgWouldCreateAttributes, (refSummary['would_create'] as Map?)?['attributes']),
+              _chip(t.importDlgRowsWithOpeningBalance, (refSummary['opening_balance'] as Map?)?['rows_with_opening_balance']),
             ],
           ),
         ],
@@ -462,13 +457,13 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
             runSpacing: 6,
             children: [
               if (summary['dry_run'] == true) ...[
-                _chip(isFa ? 'انبار کاندید' : 'Candidate warehouses', warehouseSync['candidate_warehouses']),
-                _chip(isFa ? 'خط انبار کاندید' : 'Candidate warehouse lines', warehouseSync['candidate_lines']),
+                _chip(t.importDlgCandidateWarehouses, warehouseSync['candidate_warehouses']),
+                _chip(t.importDlgCandidateWarehouseLines, warehouseSync['candidate_lines']),
               ] else ...[
-                _chip(isFa ? 'رسید انبار' : 'Warehouse receipts', warehouseSync['receipts_created']),
-                _chip(isFa ? 'حواله خروج' : 'Warehouse issues', warehouseSync['issues_created']),
-                _chip(isFa ? 'خط انبار ایجادشده' : 'Warehouse lines created', warehouseSync['lines_created']),
-                _chip(isFa ? 'خط بدون تغییر' : 'Unchanged warehouse lines', warehouseSync['unchanged_lines']),
+                _chip(t.importDlgWarehouseReceipts, warehouseSync['receipts_created']),
+                _chip(t.importDlgWarehouseIssues, warehouseSync['issues_created']),
+                _chip(t.importDlgWarehouseLinesCreated, warehouseSync['lines_created']),
+                _chip(t.importDlgUnchangedWarehouseLines, warehouseSync['unchanged_lines']),
               ],
             ],
           ),
@@ -479,13 +474,11 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
             tilePadding: EdgeInsets.zero,
             childrenPadding: EdgeInsets.zero,
             title: Text(
-              isFa ? 'جزئیات بررسی (Dry-run)' : 'Dry-run details',
+              t.importDlgDryRunDetails,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             subtitle: Text(
-              isFa
-                  ? 'نمایش $shownCount ردیف (از ${filteredPreview.length})'
-                  : 'Showing $shownCount rows (of ${filteredPreview.length})',
+              t.importDlgShowingP0RowsOfP1('${shownCount}', '${filteredPreview.length}'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             children: [
@@ -495,22 +488,22 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: Text(isFa ? 'همه' : 'All'),
+                    label: Text(t.all),
                     selected: _previewFilter == 'all',
                     onSelected: (_) => setState(() => _previewFilter = 'all'),
                   ),
                   ChoiceChip(
-                    label: Text(isFa ? 'هشدارها' : 'Warnings'),
+                    label: Text(t.importDlgWarnings2),
                     selected: _previewFilter == 'warnings',
                     onSelected: (_) => setState(() => _previewFilter = 'warnings'),
                   ),
                   ChoiceChip(
-                    label: Text(isFa ? 'ایجادشدنی‌ها' : 'Would create'),
+                    label: Text(t.importDlgWouldCreate2),
                     selected: _previewFilter == 'would_create',
                     onSelected: (_) => setState(() => _previewFilter = 'would_create'),
                   ),
                   ChoiceChip(
-                    label: Text(isFa ? 'Resolve شده‌ها' : 'Resolved'),
+                    label: Text(t.importDlgResolved2),
                     selected: _previewFilter == 'resolved',
                     onSelected: (_) => setState(() => _previewFilter = 'resolved'),
                   ),
@@ -535,16 +528,16 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
 
                   final lines = <String>[];
                   if (resolvedText.isNotEmpty) {
-                    lines.add((isFa ? 'Resolve: ' : 'Resolved: ') + resolvedText);
+                    lines.add((t.importDlgResolved) + resolvedText);
                   }
                   if (wouldCreateText.isNotEmpty) {
-                    lines.add((isFa ? 'ایجادشدنی: ' : 'Would create: ') + wouldCreateText);
+                    lines.add((t.importDlgWouldCreate) + wouldCreateText);
                   }
                   if (openingBalanceText.isNotEmpty) {
-                    lines.add((isFa ? 'تعداد اولیه: ' : 'Opening balance: ') + openingBalanceText);
+                    lines.add((t.importDlgOpeningBalance) + openingBalanceText);
                   }
                   if (warningsText.isNotEmpty) {
-                    lines.add((isFa ? 'هشدار: ' : 'Warnings: ') + warningsText);
+                    lines.add((t.importDlgWarnings) + warningsText);
                   }
 
                   return ListTile(
@@ -563,12 +556,12 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
                   if (_previewLimit < filteredPreview.length)
                     TextButton(
                       onPressed: () => setState(() => _previewLimit = _previewLimit + 50),
-                      child: Text(isFa ? 'نمایش بیشتر' : 'Show more'),
+                      child: Text(t.importDlgShowMore),
                     ),
                   if (_previewLimit > 50)
                     TextButton(
                       onPressed: () => setState(() => _previewLimit = 50),
-                      child: Text(isFa ? 'نمایش کمتر' : 'Show less'),
+                      child: Text(t.importDlgShowLess),
                     ),
                 ],
               ),

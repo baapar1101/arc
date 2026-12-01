@@ -889,9 +889,7 @@ class SendBusinessSmsAction(ActionHandler):
         user_id = context.get("user_id")
 
         if db is None or business_id is None:
-            raise ApiError(
-                "WORKFLOW_CONTEXT_INVALID",
-                "زمینه اجرای workflow ناقص است",
+            raise ApiError("WORKFLOW_CONTEXT_INVALID", "WORKFLOW_CONTEXT_INVALID",
                 http_status=500,
             )
 
@@ -902,18 +900,14 @@ class SendBusinessSmsAction(ActionHandler):
             config.get("person_id"), context, node_results
         )
         if raw_tid is None or raw_pid is None:
-            raise ApiError(
-                "WORKFLOW_SMS_CONFIG",
-                "template_id و person_id الزامی هستند",
+            raise ApiError("WORKFLOW_SMS_CONFIG", "WORKFLOW_SMS_CONFIG",
                 http_status=400,
             )
         try:
             template_id = int(raw_tid)
             person_id = int(raw_pid)
         except (TypeError, ValueError):
-            raise ApiError(
-                "WORKFLOW_SMS_CONFIG",
-                "template_id و person_id باید عدد صحیح باشند",
+            raise ApiError("WORKFLOW_SMS_CONFIG", "WORKFLOW_SMS_CONFIG",
                 http_status=400,
             )
 

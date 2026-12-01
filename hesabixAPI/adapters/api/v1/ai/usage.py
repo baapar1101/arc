@@ -27,11 +27,11 @@ async def get_usage_stats(
     business_id = business_id or ctx.business_id
     
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     
     # بررسی دسترسی
     if not ctx.is_business_owner(business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این اطلاعات ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # پارس کردن تاریخ‌ها
     start = None
@@ -136,11 +136,11 @@ async def get_usage_logs(
     business_id = business_id or ctx.business_id
     
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     
     # بررسی دسترسی
     if not ctx.is_business_owner(business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این اطلاعات ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # پارس کردن تاریخ‌ها
     start = None
@@ -189,10 +189,10 @@ async def get_usage_logs_table(
     business_id = payload.get("business_id") or ctx.business_id
 
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
 
     if not ctx.is_business_owner(business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این اطلاعات ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     # استخراج پارامترهای QueryInfo از payload
     query_payload: Dict[str, Any] = {}
@@ -296,10 +296,10 @@ async def get_daily_usage_table(
     business_id = payload.get("business_id") or ctx.business_id
 
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
 
     if not ctx.is_business_owner(business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این اطلاعات ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     start_date_str = payload.get("start_date")
     end_date_str = payload.get("end_date")
@@ -464,11 +464,11 @@ async def get_ai_invoices(
     business_id = business_id or ctx.business_id
     
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     
     # بررسی دسترسی
     if not ctx.is_business_owner(business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این اطلاعات ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = AIInvoiceRepository(db)
     invoices = repo.get_business_invoices(
@@ -513,11 +513,11 @@ async def get_ai_invoice_details(
     invoice = repo.get_by_id(invoice_id)
     
     if not invoice:
-        raise ApiError("INVOICE_NOT_FOUND", "فاکتور یافت نشد", http_status=404)
+        raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
     
     # بررسی دسترسی
     if not ctx.is_business_owner(invoice.business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این فاکتور ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     return success_response({
         "id": invoice.id,
@@ -549,14 +549,14 @@ async def post_pay_ai_invoice(
 ) -> Dict[str, Any]:
     business_id = business_id or ctx.business_id
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.is_business_owner(business_id) and not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "دسترسی به این عملیات ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     data = pay_ai_invoice_from_wallet(
         db=db,
         business_id=int(business_id),
         invoice_id=invoice_id,
         user_id=ctx.get_user_id(),
     )
-    return success_response(data, request, "صورتحساب با موفقیت پرداخت شد")
+    return success_response(data, request, "INVOICE_PAID")
 

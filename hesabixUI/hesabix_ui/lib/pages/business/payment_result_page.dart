@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه نمایش نتیجه پرداخت
@@ -96,7 +97,7 @@ class _PaymentResultPageState extends State<PaymentResultPage>
 
                   // عنوان
                   Text(
-                    isSuccess ? 'پرداخت موفق!' : 'پرداخت ناموفق',
+                    isSuccess ? AppLocalizations.of(context).payResPaymentSuccessful : AppLocalizations.of(context).aSupportBillingStatsAdminFailedPayments,
                     style: const TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
@@ -108,8 +109,8 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                   // پیام
                   Text(
                     isSuccess
-                        ? 'تراکنش شما با موفقیت انجام شد و کیف پول شما شارژ گردید.'
-                        : 'متأسفانه تراکنش شما با موفقیت انجام نشد.',
+                        ? AppLocalizations.of(context).payResYourTransactionCompletedAndTheWallet
+                        : AppLocalizations.of(context).payResYourTransactionDidNotComplete,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 16,
@@ -136,17 +137,17 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                       children: [
                         if (widget.amount != null)
                           _buildDetailRow(
-                            'مبلغ',
-                            '${widget.amount!.toStringAsFixed(0)} ریال',
+                            AppLocalizations.of(context).loanFacilityAmount,
+                            AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${widget.amount!.toStringAsFixed(0)}'),
                           ),
                         if (widget.txId != null)
                           _buildDetailRow(
-                            'شماره تراکنش',
+                            AppLocalizations.of(context).transactionId,
                             widget.txId.toString(),
                           ),
                         if (widget.ref != null)
                           _buildDetailRow(
-                            'شماره پیگیری',
+                            AppLocalizations.of(context).warehousePostalLabelShowTracking,
                             widget.ref!,
                           ),
                       ],
@@ -172,8 +173,8 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            child: const Text(
-                              'تلاش مجدد',
+                            child: Text(
+                              AppLocalizations.of(context).loanFacilityRetry,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -197,8 +198,8 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
-                            'بازگشت به داشبورد',
+                          child: Text(
+                            AppLocalizations.of(context).payResBackToDashboard,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

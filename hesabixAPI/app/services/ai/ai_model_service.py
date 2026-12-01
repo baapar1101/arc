@@ -217,7 +217,7 @@ def resolve_auto_model(
     routing = get_routing_config(plan)
     models = _allowed_active_models(db, plan)
     if not models:
-        raise ApiError("NO_AI_MODEL", "مدل هوش مصنوعی در دسترس نیست", http_status=400)
+        raise ApiError("NO_AI_MODEL", "NO_AI_MODEL", http_status=400)
 
     light_code = routing.get("light_model")
     standard_code = routing.get("standard_model")
@@ -300,9 +300,7 @@ def resolve_requested_model_code(
         models = list_byok_models_for_user(db, int(business_id), plan)
         if models:
             return models[0]["code"]
-        raise ApiError(
-            "BYOK_NO_MODELS",
-            "مدلی برای ارائه‌دهنده اختصاصی تعریف نشده است",
+        raise ApiError("BYOK_NO_MODELS", "BYOK_NO_MODELS",
             http_status=400,
         )
 
@@ -345,7 +343,7 @@ def resolve_requested_model_code(
 
     if config and config.model_name:
         return config.model_name
-    raise ApiError("NO_AI_MODEL", "مدل هوش مصنوعی در دسترس نیست", http_status=400)
+    raise ApiError("NO_AI_MODEL", "NO_AI_MODEL", http_status=400)
 
 
 def resolve_effective_model_code(
@@ -646,41 +644,31 @@ def validate_model_selection(
 
     if is_byok_plan(plan):
         if not business_id:
-            raise ApiError(
-                "BUSINESS_REQUIRED",
-                "برای پلن ارائه‌دهنده اختصاصی، شناسه کسب‌وکار الزامی است",
+            raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED",
                 http_status=400,
             )
         if is_auto_model_code(model_code):
-            raise ApiError(
-                "MODEL_NOT_ALLOWED",
-                "مدل خودکار در پلن ارائه‌دهنده اختصاصی مجاز نیست",
+            raise ApiError("MODEL_NOT_ALLOWED", "MODEL_NOT_ALLOWED",
                 http_status=403,
             )
         if not is_byok_model_allowed(db, int(business_id), model_code):
-            raise ApiError(
-                "MODEL_NOT_ALLOWED",
-                "مدل انتخاب‌شده در تنظیمات ارائه‌دهنده شما تعریف نشده است",
+            raise ApiError("MODEL_NOT_ALLOWED", "MODEL_NOT_ALLOWED",
                 http_status=403,
             )
         return None
 
     if is_auto_model_code(model_code):
         if not is_auto_routing_available(db, plan):
-            raise ApiError(
-                "MODEL_NOT_ALLOWED",
-                "مدل خودکار در پلن فعلی شما مجاز نیست",
+            raise ApiError("MODEL_NOT_ALLOWED", "MODEL_NOT_ALLOWED",
                 http_status=403,
             )
         return None
     repo = AIModelRepository(db)
     model = repo.get_by_code(model_code)
     if not model or not model.is_active:
-        raise ApiError("MODEL_NOT_FOUND", "مدل انتخاب‌شده یافت نشد یا غیرفعال است", http_status=400)
+        raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=400)
     if not is_model_allowed_for_plan(db, plan, model_code):
-        raise ApiError(
-            "MODEL_NOT_ALLOWED",
-            "مدل انتخاب‌شده در پلن فعلی شما مجاز نیست",
+        raise ApiError("MODEL_NOT_ALLOWED", "MODEL_NOT_ALLOWED",
             http_status=403,
         )
     return model

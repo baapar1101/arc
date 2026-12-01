@@ -148,6 +148,13 @@ def render_template(template_path: str, context: Dict[str, Any]) -> str:
 	Example: render_template("pdf/invoices/detail.html", ctx)
 	"""
 	enriched = dict(context or {})
+	if "tr" not in enriched:
+		from app.core.i18n import DEFAULT_LOCALE, get_translator
+
+		loc = enriched.get("locale")
+		if not loc:
+			loc = "fa" if enriched.get("is_fa") else DEFAULT_LOCALE
+		enriched["tr"] = get_translator(str(loc))
 	if "brand_primary" not in enriched:
 		try:
 			from app.services.theme_brand_colors import resolve_theme_brand_context

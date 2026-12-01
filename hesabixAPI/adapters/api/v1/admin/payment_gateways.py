@@ -40,7 +40,7 @@ def list_payment_gateways(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	items = db.query(PaymentGateway).order_by(PaymentGateway.id.desc()).all()
 	data = []
 	for it in items:
@@ -71,16 +71,16 @@ def create_payment_gateway(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	provider = str(payload.get("provider") or "").strip().lower()
 	display_name = str(payload.get("display_name") or "").strip()
 	is_active = bool(payload.get("is_active", True))
 	is_sandbox = bool(payload.get("is_sandbox", True))
 	config = payload.get("config") or {}
 	if provider not in ("zarinpal", "parsian", "bitpay"):
-		raise ApiError("UNSUPPORTED_PROVIDER", "provider باید یکی از zarinpal، parsian یا bitpay باشد", http_status=400)
+		raise ApiError("UNSUPPORTED_PROVIDER", "UNSUPPORTED_PROVIDER", http_status=400)
 	if not display_name:
-		raise ApiError("INVALID_NAME", "display_name الزامی است", http_status=400)
+		raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
 	gw = PaymentGateway(
 		provider=provider,
 		display_name=display_name,
@@ -105,10 +105,10 @@ def get_payment_gateway(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first()
 	if not gw:
-		raise ApiError("NOT_FOUND", "درگاه یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	cfg = {}
 	try:
 		cfg = json.loads(gw.config_json or "{}")
@@ -137,10 +137,10 @@ def update_payment_gateway(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first()
 	if not gw:
-		raise ApiError("NOT_FOUND", "درگاه یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if "provider" in payload:
 		gw.provider = str(payload.get("provider") or gw.provider).strip().lower()
 	if "display_name" in payload:
@@ -168,10 +168,10 @@ def delete_payment_gateway(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first()
 	if not gw:
-		raise ApiError("NOT_FOUND", "درگاه یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(gw)
 	db.commit()
 	return success_response({"id": gateway_id}, request, message="GATEWAY_DELETED")

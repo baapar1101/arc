@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/utils/amount_to_words.dart';
 
 /// در دسکتاپ با hover و در موبایل با long-press، معادل نوشتاری مبلغ را نشان می‌دهد.
@@ -12,13 +12,13 @@ import 'package:hesabix_ui/utils/amount_to_words.dart';
 class AmountFieldWordsTooltip extends StatefulWidget {
   final Widget child;
   final TextEditingController controller;
-  final String currencyUnit;
+  final String? currencyUnit;
 
-  const AmountFieldWordsTooltip({
+  AmountFieldWordsTooltip({
     super.key,
     required this.child,
     required this.controller,
-    this.currencyUnit = 'ریال',
+    this.currencyUnit,
   });
 
   @override
@@ -64,12 +64,11 @@ class _AmountFieldWordsTooltipState extends State<AmountFieldWordsTooltip> {
 
   String? _currentMessage() {
     if (!mounted) return null;
-    final locale = Localizations.localeOf(context);
-    final persian = locale.languageCode.toLowerCase().startsWith('fa');
     return amountFormattedInputToWords(
       widget.controller.text,
-      usePersian: persian,
-      currencyUnit: widget.currencyUnit,
+      l10n: AppLocalizations.of(context),
+      locale: Localizations.localeOf(context),
+      currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
     );
   }
 

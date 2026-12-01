@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -63,9 +64,9 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ps == 'success') {
-        SnackBarHelper.showSuccess(context, message: 'پرداخت با موفقیت ثبت شد.');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).pubSharePaymentWasRecorded);
       } else {
-        SnackBarHelper.showError(context, message: 'پرداخت ناموفق بود یا توسط بانک تأیید نشد.');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).pubSharePaymentFailedOrWasNotConfirmed);
       }
       if (!mounted) return;
       final clean = '/public/invoice-link/${Uri.encodeComponent(widget.code)}';
@@ -175,7 +176,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('کپی شد')),
+      SnackBar(content: Text(AppLocalizations.of(context).pubShareCopied)),
     );
   }
 
@@ -197,7 +198,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: 'فایل PDF آماده شد',
+        successOverride: AppLocalizations.of(context).pubSharePdfIsReady,
       );
     } on DioException catch (e) {
       if (!mounted) return;
@@ -218,12 +219,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('نمایش فاکتور'),
+        title: Text(AppLocalizations.of(context).pubShareViewInvoice),
         actions: [
           IconButton(
             onPressed: _fetch,
             icon: const Icon(Icons.refresh),
-            tooltip: 'بارگذاری مجدد',
+            tooltip: AppLocalizations.of(context).pubShareReload,
           ),
         ],
       ),
@@ -243,12 +244,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
 
   Widget _buildBody(ThemeData theme) {
     if (_loading) {
-      return const Column(
+      return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(),
           SizedBox(height: 16),
-          Text('در حال بارگذاری اطلاعات...'),
+          Text(AppLocalizations.of(context).pubShareLoading),
         ],
       );
     }
@@ -267,14 +268,14 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           FilledButton.icon(
             onPressed: _fetch,
             icon: const Icon(Icons.refresh),
-            label: const Text('تلاش مجدد'),
+            label: Text(AppLocalizations.of(context).pubShareTryAgain),
           ),
         ],
       );
     }
     final data = _payload;
     if (data == null) {
-      return const Center(child: Text('داده‌ای وجود ندارد'));
+      return Center(child: Text(AppLocalizations.of(context).pubShareNoData));
     }
     final business = data['business'] as Map<String, dynamic>?;
     final invoice = data['invoice'] as Map<String, dynamic>?;
@@ -282,7 +283,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     final auth = data['authenticity'] as Map<String, dynamic>?;
     final shareLink = data['share_link'] as Map<String, dynamic>?;
     if (invoice == null) {
-      return const Center(child: Text('فاکتور یافت نشد'));
+      return Center(child: Text(AppLocalizations.of(context).pubShareInvoiceNotFound));
     }
 
     final lines = (invoice['product_lines'] as List<dynamic>?) ?? const [];
@@ -343,7 +344,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               Align(
                 alignment: Alignment.center,
                 child: Text(
-                  'این صفحه فقط برای مشاهدهٔ فاکتور صادرشده توسط کسب‌وکار است. برای اطمینان از صحت، اطلاعات بالا را با نسخهٔ رسیده از فروشنده تطابق دهید.',
+                  AppLocalizations.of(context).pubShareThisPageOnlyShowsTheInvoice,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                   textAlign: TextAlign.center,
                 ),
@@ -360,15 +361,15 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < 520;
         final calendar = SegmentedButton<bool>(
-          segments: const [
+          segments: [
             ButtonSegment<bool>(
               value: true,
-              label: Text('شمسی'),
+              label: Text(AppLocalizations.of(context).pubShareJalali),
               icon: Icon(Icons.calendar_month, size: 18),
             ),
             ButtonSegment<bool>(
               value: false,
-              label: Text('میلادی'),
+              label: Text(AppLocalizations.of(context).pubShareGregorian),
               icon: Icon(Icons.event, size: 18),
             ),
           ],
@@ -380,7 +381,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         final invoiceBtn = FilledButton.icon(
           onPressed: _loading ? null : _exportPdf,
           icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
-          label: const Text('دریافت فاکتور'),
+          label: Text(AppLocalizations.of(context).pubShareGetInvoice),
         );
         if (narrow) {
           return Column(
@@ -418,7 +419,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               child: Text(
                 BrandConfig.rebrand(
                   auth['message_fa']?.toString() ??
-                      'این فاکتور در سامانه حسابیکس (Hesabix) ثبت شده است.',
+                      AppLocalizations.of(context).pubShareThisInvoiceIsRecordedInHesabix,
                 ),
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -447,13 +448,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         final label = HesabixDateUtils.formatDateTime(dt.toLocal(), _useJalaliCalendar);
         if (remaining is num) {
           final h = _formatInt(remaining.round());
-          expLine = 'انقضای لینک: $label (حدود $h ساعت باقی‌مانده)';
+          expLine = AppLocalizations.of(context).pubShareLinkExpiresP0AboutP1Hours('${label}', '${h}');
         } else {
-          expLine = 'انقضای لینک: $label';
+          expLine = AppLocalizations.of(context).pubShareLinkExpiresP0('${label}');
         }
       }
     } else {
-      expLine = 'انقضای لینک: بدون محدودیت';
+      expLine = AppLocalizations.of(context).pubShareLinkExpiryUnlimited;
     }
 
     return Card(
@@ -464,12 +465,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'لینک اشتراک',
+              AppLocalizations.of(context).pubShareShareLink,
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (status != null && status.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('وضعیت: $status', style: theme.textTheme.bodySmall),
+              Text(AppLocalizations.of(context).pubShareStatusP0('${status}'), style: theme.textTheme.bodySmall),
             ],
             if (expLine != null) ...[
               const SizedBox(height: 4),
@@ -479,15 +480,15 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               const SizedBox(height: 4),
               Text(
                 maxViews != null
-                    ? 'تعداد بازدید: ${_formatInt(_asNum(views) ?? 0)} از ${_formatInt(_asNum(maxViews) ?? 0)}'
-                    : 'تعداد بازدید: ${_formatInt(_asNum(views) ?? 0)}',
+                    ? AppLocalizations.of(context).pubShareViewsP0OfP1('${_formatInt(_asNum(views) ?? 0)}', '${_formatInt(_asNum(maxViews) ?? 0)}')
+                    : AppLocalizations.of(context).pubShareViewsP0('${_formatInt(_asNum(views) ?? 0)}'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
             if (lastView != null && lastView.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                'آخرین بازدید: ${_formatDateTimeField(lastView)}',
+                AppLocalizations.of(context).pubShareLastViewP0('${_formatDateTimeField(lastView)}'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -553,7 +554,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               const SizedBox(height: 14),
             ],
             Text(
-              'کسب‌وکار',
+              AppLocalizations.of(context).pubShareBusiness,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -615,7 +616,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           if (onCopy != null)
             IconButton(
               icon: const Icon(Icons.copy, size: 18),
-              tooltip: 'کپی',
+              tooltip: AppLocalizations.of(context).pubShareCopy,
               onPressed: onCopy,
             ),
         ],
@@ -638,7 +639,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'فاکتور $code',
+              AppLocalizations.of(context).pubShareInvoiceP0('${code}'),
               style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
@@ -648,12 +649,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
             ),
             if (curSuffix != null) ...[
               const SizedBox(height: 4),
-              Text('ارز: $curSuffix', style: theme.textTheme.bodySmall),
+              Text(AppLocalizations.of(context).pubShareCurrencyP0('${curSuffix}'), style: theme.textTheme.bodySmall),
             ],
             if (inv['is_proforma'] == true) ...[
               const SizedBox(height: 6),
               Chip(
-                label: const Text('پیش‌فاکتور'),
+                label: Text(AppLocalizations.of(context).pubShareProforma),
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -670,33 +671,33 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     Map<String, dynamic> extra,
   ) {
     final rows = <_MetaPair>[
-      _MetaPair('تاریخ سند', _formatDateField(inv['document_date'])),
-      _MetaPair('زمان ثبت', _formatDateTimeField(inv['registered_at'], map: inv, key: 'registered_at')),
+      _MetaPair(AppLocalizations.of(context).pubShareDocumentDate, _formatDateField(inv['document_date'])),
+      _MetaPair(AppLocalizations.of(context).pubShareRecordedAt, _formatDateTimeField(inv['registered_at'], map: inv, key: 'registered_at')),
     ];
 
     final due = extra['due_date'];
     if (due != null && due.toString().isNotEmpty) {
-      rows.add(_MetaPair('سررسید', _formatDateField(due)));
+      rows.add(_MetaPair(AppLocalizations.of(context).pubShareDueDate, _formatDateField(due)));
     }
 
     final desc = inv['description']?.toString();
     if (desc != null && desc.isNotEmpty) {
-      rows.add(_MetaPair('شرح', desc));
+      rows.add(_MetaPair(AppLocalizations.of(context).pubShareDescription, desc));
     }
 
     final project = inv['project_name']?.toString();
     if (project != null && project.isNotEmpty) {
-      rows.add(_MetaPair('پروژه', project));
+      rows.add(_MetaPair(AppLocalizations.of(context).pubShareProject, project));
     }
 
     final createdBy = inv['created_by_name']?.toString();
     if (createdBy != null && createdBy.isNotEmpty) {
-      rows.add(_MetaPair('ایجادکننده', createdBy));
+      rows.add(_MetaPair(AppLocalizations.of(context).pubShareCreatedBy, createdBy));
     }
 
     final tags = inv['tags'] as List<dynamic>?;
     if (tags != null && tags.isNotEmpty) {
-      rows.add(_MetaPair('برچسب‌ها', tags.map((e) => e.toString()).join('، ')));
+      rows.add(_MetaPair(AppLocalizations.of(context).pubShareTags, tags.map((e) => e.toString()).join('، ')));
     }
 
     return Card(
@@ -734,13 +735,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('اقلام فاکتور', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        Text(AppLocalizations.of(context).pubShareInvoiceItems, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         if (lines.isEmpty)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text('اقلامی ثبت نشده است.', style: theme.textTheme.bodyMedium),
+              child: Text(AppLocalizations.of(context).pubShareNoItemsRecorded, style: theme.textTheme.bodyMedium),
             ),
           )
         else
@@ -762,26 +763,26 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           child: DataTable(
             headingRowColor: WidgetStatePropertyAll(theme.colorScheme.surfaceContainerHighest),
             columns: [
-              DataColumn(label: Text('ردیف', style: theme.textTheme.labelLarge)),
-              DataColumn(label: Text('کد', style: theme.textTheme.labelLarge)),
-              DataColumn(label: Text('شرح / کالا', style: theme.textTheme.labelLarge)),
+              DataColumn(label: Text(AppLocalizations.of(context).pubShareRow, style: theme.textTheme.labelLarge)),
+              DataColumn(label: Text(AppLocalizations.of(context).pubShareCode, style: theme.textTheme.labelLarge)),
+              DataColumn(label: Text(AppLocalizations.of(context).pubShareDescriptionProduct, style: theme.textTheme.labelLarge)),
               DataColumn(
-                label: Text('تعداد / واحد', style: theme.textTheme.labelLarge),
+                label: Text(AppLocalizations.of(context).pubShareQtyUnit, style: theme.textTheme.labelLarge),
               ),
-              const DataColumn(
-                label: Text('قیمت واحد', textAlign: TextAlign.end),
+              DataColumn(
+                label: Text(AppLocalizations.of(context).pubShareUnitPrice, textAlign: TextAlign.end),
                 numeric: true,
               ),
-              const DataColumn(
-                label: Text('تخفیف', textAlign: TextAlign.end),
+              DataColumn(
+                label: Text(AppLocalizations.of(context).pubShareDiscount, textAlign: TextAlign.end),
                 numeric: true,
               ),
-              const DataColumn(
-                label: Text('مالیات', textAlign: TextAlign.end),
+              DataColumn(
+                label: Text(AppLocalizations.of(context).pubShareTax, textAlign: TextAlign.end),
                 numeric: true,
               ),
-              const DataColumn(
-                label: Text('مبلغ ردیف', textAlign: TextAlign.end),
+              DataColumn(
+                label: Text(AppLocalizations.of(context).pubShareLineAmount, textAlign: TextAlign.end),
                 numeric: true,
               ),
             ],
@@ -866,7 +867,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'اضافات و کسورات فاکتور',
+          AppLocalizations.of(context).pubShareInvoiceAdditionsAndDeductions,
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -910,7 +911,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     final isAdd = kind != 'deduction';
     final bg = isAdd ? addBg : dedBg;
     final accent = isAdd ? addAccent : dedAccent;
-    final label = isAdd ? 'اضافه' : 'کسر';
+    final label = isAdd ? AppLocalizations.of(context).pubShareAddition : AppLocalizations.of(context).pubShareDeduction;
     final sign = isAdd ? '+' : '−';
 
     final amount = _asNum(row['amount']) ?? 0;
@@ -974,18 +975,18 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
             spacing: 16,
             runSpacing: 4,
             children: [
-              _adjustmentKv(theme, 'حساب', accountText),
-              _adjustmentKv(theme, 'مبلغ خالص', _formatAmount(amount)),
+              _adjustmentKv(theme, AppLocalizations.of(context).pubShareAccount, accountText),
+              _adjustmentKv(theme, AppLocalizations.of(context).pubShareNetAmount, _formatAmount(amount)),
               if (taxRate > 0)
-                _adjustmentKv(theme, 'نرخ مالیات', '${_formatAmount(taxRate)}%'),
+                _adjustmentKv(theme, AppLocalizations.of(context).pubShareTaxRate, '${_formatAmount(taxRate)}%'),
               if (taxAmount > 0)
-                _adjustmentKv(theme, 'مالیات', _formatAmount(taxAmount)),
+                _adjustmentKv(theme, AppLocalizations.of(context).pubShareTax, _formatAmount(taxAmount)),
             ],
           ),
           if (description.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'شرح: $description',
+              AppLocalizations.of(context).pubShareDescriptionP0('${description}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1080,15 +1081,15 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('خلاصه مبالغ', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(AppLocalizations.of(context).pubShareAmountSummary, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             if (curSuffix != null) ...[
               SizedBox(height: 4),
-              Text('واحد پول: $curSuffix', style: theme.textTheme.bodySmall),
+              Text(AppLocalizations.of(context).pubShareCurrencyP02('${curSuffix}'), style: theme.textTheme.bodySmall),
             ],
             const SizedBox(height: 8),
-            if (totals['gross'] != null) _totRow('جمع${s != '' ? s : ''}', totals['gross'], theme, negate: false),
-            if (totals['discount'] != null) _totRow('تخفیف${s != '' ? s : ''}', totals['discount'], theme, negate: true),
-            if (totals['tax'] != null) _totRow('مالیات${s != '' ? s : ''}', totals['tax'], theme),
+            if (totals['gross'] != null) _totRow(AppLocalizations.of(context).pubShareSubtotalP0('${s != '' ? s : ''}'), totals['gross'], theme, negate: false),
+            if (totals['discount'] != null) _totRow(AppLocalizations.of(context).pubShareDiscountP0('${s != '' ? s : ''}'), totals['discount'], theme, negate: true),
+            if (totals['tax'] != null) _totRow(AppLocalizations.of(context).pubShareTaxP0('${s != '' ? s : ''}'), totals['tax'], theme),
             if (hasAdjustments) ...[
               if (totals.isNotEmpty)
                 Divider(
@@ -1098,7 +1099,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                 ),
               if (additionsTotal > 0)
                 _totRow(
-                  'اضافات (با مالیات)${s != '' ? s : ''}',
+                  AppLocalizations.of(context).pubShareAdditionsInclTaxP0('${s != '' ? s : ''}'),
                   additionsTotal,
                   theme,
                   color: SemanticColorResolver.positive(context),
@@ -1106,7 +1107,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                 ),
               if (deductionsTotal > 0)
                 _totRow(
-                  'کسورات (با مالیات)${s != '' ? s : ''}',
+                  AppLocalizations.of(context).pubShareDeductionsInclTaxP0('${s != '' ? s : ''}'),
                   deductionsTotal,
                   theme,
                   color: SemanticColorResolver.negative(context),
@@ -1120,20 +1121,20 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
             ],
             if (finalPayable != null)
               _totRow(
-                'مبلغ قابل پرداخت${s != '' ? s : ''}',
+                AppLocalizations.of(context).pubShareAmountDueP0('${s != '' ? s : ''}'),
                 finalPayable,
                 theme,
                 strong: true,
               )
             else if (totals['net'] != null)
               _totRow(
-                'مبلغ قابل پرداخت${s != '' ? s : ''}',
+                AppLocalizations.of(context).pubShareAmountDueP0('${s != '' ? s : ''}'),
                 invoicePayableTotalFromTotals(Map<String, dynamic>.from(totals)) ?? totals['net'],
                 theme,
                 strong: true,
               ),
             if (totals.isEmpty && !hasAdjustments)
-              const Text('جمعی ثبت نشده است.'),
+              Text(AppLocalizations.of(context).pubShareNoTotalsRecorded),
           ],
         ),
       ),
@@ -1191,14 +1192,14 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
   String _statusLabel(String? status) {
     switch ((status ?? '').toLowerCase()) {
       case 'paid':
-        return 'پرداخت‌شده';
+        return AppLocalizations.of(context).pubSharePaid;
       case 'partial':
-        return 'پرداخت ناقص';
+        return AppLocalizations.of(context).pubSharePartial;
       case 'overdue':
-        return 'سررسید گذشته';
+        return AppLocalizations.of(context).pubShareOverdue;
       case 'pending':
       default:
-        return 'در انتظار';
+        return AppLocalizations.of(context).pubSharePending;
     }
   }
 
@@ -1223,16 +1224,16 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'پرداخت آنلاین',
+              AppLocalizations.of(context).pubSharePayOnline,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text('مانده قابل پرداخت: ${_formatInt(rem)} $s', style: theme.textTheme.bodyLarge),
+            Text(AppLocalizations.of(context).pubShareAmountDueP0P1('${_formatInt(rem)}', '${s}'), style: theme.textTheme.bodyLarge),
             if (feePct > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'کارمزد درگاه (ثبت در سند دریافت): ${feePct.toStringAsFixed(feePct.truncateToDouble() == feePct ? 0 : 2)}٪',
+                  AppLocalizations.of(context).pubShareGatewayFeePostedOnTheReceipt('${feePct.toStringAsFixed(feePct.truncateToDouble() == feePct ? 0 : 2)}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                 ),
               ),
@@ -1246,7 +1247,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.payment),
-              label: Text(_payBusy ? 'در حال اتصال...' : 'پرداخت آنلاین'),
+              label: Text(_payBusy ? AppLocalizations.of(context).pubShareConnecting : AppLocalizations.of(context).pubSharePayOnline),
             ),
           ],
         ),
@@ -1266,13 +1267,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       amount = await showDialog<double>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('مبلغ پرداخت$currencyLabel'),
+          title: Text(AppLocalizations.of(context).pubSharePaymentAmountP0('${currencyLabel}')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'مانده قابل پرداخت: $maxHint',
+                AppLocalizations.of(context).pubShareAmountDueP02('${maxHint}'),
                 style: Theme.of(ctx).textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -1285,33 +1286,33 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                   ThousandsSeparatorInputFormatter(allowDecimal: false),
                 ],
                 decoration: InputDecoration(
-                  labelText: 'مبلغ',
-                  hintText: 'حداکثر $maxHint',
+                  labelText: AppLocalizations.of(context).pubShareAmount,
+                  hintText: AppLocalizations.of(context).pubShareMaximumP0('${maxHint}'),
                   suffixText: currency,
                 ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).pubShareCancel)),
             FilledButton(
               onPressed: () {
                 final v = parseFormattedDouble(ctrl.text);
                 if (v == null || v <= 0) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('مبلغ معتبر وارد کنید')),
+                    SnackBar(content: Text(AppLocalizations.of(context).pubShareEnterAValidAmount)),
                   );
                   return;
                 }
                 if (v - maxRemaining > 0.01) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text('مبلغ نمی‌تواند از مانده ($maxHint) بیشتر باشد')),
+                    SnackBar(content: Text(AppLocalizations.of(context).pubShareAmountCannotExceedTheBalanceP0('${maxHint}'))),
                   );
                   return;
                 }
                 Navigator.pop(ctx, v);
               },
-              child: const Text('ادامه به درگاه'),
+              child: Text(AppLocalizations.of(context).pubShareContinueToGateway),
             ),
           ],
         ),
@@ -1325,13 +1326,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       final res = await _service.startOnlinePayment(widget.code, amount);
       final url = res['payment_url']?.toString();
       if (url == null || url.isEmpty) {
-        throw Exception('لینک درگاه دریافت نشد');
+        throw Exception(AppLocalizations.of(context).pubShareGatewayLinkWasNotReceived);
       }
       final uri = Uri.parse(url);
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        throw Exception('امکان باز کردن لینک درگاه وجود ندارد');
+        throw Exception(AppLocalizations.of(context).pubShareTheGatewayLinkCouldNotBe);
       }
     } catch (e) {
       if (mounted) {
@@ -1362,37 +1363,37 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'اطلاعات اقساط',
+              AppLocalizations.of(context).pubShareInstallmentDetails,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             if (summary != null) ...[
-              _totRow('تعداد اقساط', summary['installment_count'], theme),
-              _totRow('تعداد پرداخت‌شده', summary['paid_count'], theme),
-              _totRow('تعداد سررسید گذشته', summary['overdue_count'], theme),
-              _totRow('پیش‌پرداخت${s != '' ? s : ''}', summary['down_payment'], theme),
-              _totRow('جمع اصل${s != '' ? s : ''}', summary['principal_total'], theme),
-              _totRow('جمع سود${s != '' ? s : ''}', summary['interest_total'], theme),
-              _totRow('جمع کل${s != '' ? s : ''}', summary['grand_total'], theme),
-              _totRow('پرداخت‌شده${s != '' ? s : ''}', summary['paid_total'], theme),
-              _totRow('مانده${s != '' ? s : ''}', summary['remaining_total'], theme, strong: true),
+              _totRow(AppLocalizations.of(context).pubShareInstallments, summary['installment_count'], theme),
+              _totRow(AppLocalizations.of(context).pubSharePaidCount, summary['paid_count'], theme),
+              _totRow(AppLocalizations.of(context).pubShareOverdueCount, summary['overdue_count'], theme),
+              _totRow(AppLocalizations.of(context).pubShareDownPaymentP0('${s != '' ? s : ''}'), summary['down_payment'], theme),
+              _totRow(AppLocalizations.of(context).pubSharePrincipalTotalP0('${s != '' ? s : ''}'), summary['principal_total'], theme),
+              _totRow(AppLocalizations.of(context).pubShareInterestTotalP0('${s != '' ? s : ''}'), summary['interest_total'], theme),
+              _totRow(AppLocalizations.of(context).pubShareGrandTotalP0('${s != '' ? s : ''}'), summary['grand_total'], theme),
+              _totRow(AppLocalizations.of(context).pubSharePaidP0('${s != '' ? s : ''}'), summary['paid_total'], theme),
+              _totRow(AppLocalizations.of(context).pubShareBalanceP0('${s != '' ? s : ''}'), summary['remaining_total'], theme, strong: true),
               const Divider(height: 24),
             ],
             if (schedule.isEmpty)
-              const Text('برنامه زمانی اقساط ثبت نشده است.')
+              Text(AppLocalizations.of(context).pubShareNoInstallmentScheduleIsRecorded)
             else
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
-                  columns: const [
-                    DataColumn(label: Text('قسط')),
-                    DataColumn(label: Text('سررسید')),
-                    DataColumn(label: Text('اصل'), numeric: true),
-                    DataColumn(label: Text('سود'), numeric: true),
-                    DataColumn(label: Text('مبلغ'), numeric: true),
-                    DataColumn(label: Text('پرداخت'), numeric: true),
-                    DataColumn(label: Text('مانده'), numeric: true),
-                    DataColumn(label: Text('وضعیت')),
+                  columns: [
+                    DataColumn(label: Text(AppLocalizations.of(context).pubShareInstallment)),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubShareDueDate)),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubSharePrincipal), numeric: true),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubShareInterest), numeric: true),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubShareAmount), numeric: true),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubSharePayment), numeric: true),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubShareBalance), numeric: true),
+                    DataColumn(label: Text(AppLocalizations.of(context).pubShareStatus)),
                   ],
                   rows: [
                     for (final raw in schedule)

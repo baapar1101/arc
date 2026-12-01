@@ -244,7 +244,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
   final List<_PersonLine> _personLines = <_PersonLine>[];
   final List<InvoiceTransaction> _centerTransactions = <InvoiceTransaction>[];
   List<Map<String, dynamic>>? _businessCurrenciesCache;
-  String _documentCurrencyUnitLabel = 'ریال';
+  String _documentCurrencyUnitLabel = AppLocalizations.of(context).taxCurrencyRial;
 
   @override
   void initState() {
@@ -285,7 +285,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
       _selectedCurrencyId,
       _businessCurrenciesCache,
     );
-    _documentCurrencyUnitLabel = label ?? 'ریال';
+    _documentCurrencyUnitLabel = label ?? AppLocalizations.of(context).taxCurrencyRial;
   }
 
   @override
@@ -308,7 +308,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (_centerTransactions.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق اشخاص، حداقل یک ردیف حساب لازم است',
+        message: AppLocalizations.of(context).rpAtLeastOneAccountLineIs,
       );
       return;
     }
@@ -321,7 +321,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر حساب پس از تعدیل منفی می‌شود. اختلاف را در چند ردیف تقسیم کنید.',
+        message: AppLocalizations.of(context).rpTheLastAccountLineWouldBecome,
       );
       return;
     }
@@ -335,7 +335,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (_personLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق حساب‌ها، حداقل یک ردیف شخص لازم است',
+        message: AppLocalizations.of(context).rpAtLeastOnePersonLineIs,
       );
       return;
     }
@@ -348,7 +348,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر اشخاص پس از تعدیل منفی می‌شود. اختلاف را در چند ردیف تقسیم کنید.',
+        message: AppLocalizations.of(context).recPayTheLastPersonRowAmountWould,
       );
       return;
     }
@@ -382,12 +382,12 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
         OutlinedButton.icon(
           onPressed: canMatchPeople ? _onBalanceToMatchPeople : null,
           icon: const Icon(Icons.people, size: 18),
-          label: const Text('مطابق اشخاص'),
+          label: Text(AppLocalizations.of(context).rpMatchPersons),
         ),
         OutlinedButton.icon(
           onPressed: canMatchAccounts ? _onBalanceToMatchAccounts : null,
           icon: const Icon(Icons.account_balance, size: 18),
-          label: const Text('مطابق حساب‌ها'),
+          label: Text(AppLocalizations.of(context).rpMatchAccounts),
         ),
       ],
     );
@@ -529,7 +529,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                               Text(t.receiptsAndPayments, style: theme.textTheme.titleLarge),
                               const SizedBox(height: 4),
                               Text(
-                                isEdit ? 'ویرایش سند دریافت/پرداخت' : 'ثبت سند دریافت/پرداخت جدید',
+                                isEdit ? AppLocalizations.of(context).recPayEditReceiptPaymentDocument : AppLocalizations.of(context).recPayCreateReceiptPaymentDocument,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -557,8 +557,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                             value: _docDate,
                             calendarController: widget.calendarController,
                             onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                            labelText: 'تاریخ سند',
-                            hintText: 'انتخاب تاریخ',
+                            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+                            hintText: AppLocalizations.of(context).selectDate,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -571,8 +571,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                               _selectedCurrencyId = currencyId;
                               _syncDocumentCurrencyUnitLabel();
                             }),
-                            label: 'ارز',
-                            hintText: 'انتخاب ارز',
+                            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -583,7 +583,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                             selectedProjectId: _selectedProjectId,
                             onChanged: (projectId) => setState(() => _selectedProjectId = projectId),
                             allowNull: true,
-                            labelText: 'پروژه',
+                            labelText: AppLocalizations.of(context).documentProject,
                           ),
                         ),
                       ],
@@ -596,7 +596,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                     Text(t.receiptsAndPayments, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 8),
                     Text(
-                      isEdit ? 'ویرایش سند دریافت/پرداخت' : 'ثبت سند دریافت/پرداخت جدید',
+                      isEdit ? AppLocalizations.of(context).recPayEditReceiptPaymentDocument : AppLocalizations.of(context).recPayCreateReceiptPaymentDocument,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -618,8 +618,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                       value: _docDate,
                       calendarController: widget.calendarController,
                       onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                      labelText: 'تاریخ سند',
-                      hintText: 'انتخاب تاریخ',
+                      labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+                      hintText: AppLocalizations.of(context).selectDate,
                     ),
                     const SizedBox(height: 8),
                     CurrencyPickerWidget(
@@ -629,8 +629,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                         _selectedCurrencyId = currencyId;
                         _syncDocumentCurrencyUnitLabel();
                       }),
-                      label: 'ارز',
-                      hintText: 'انتخاب ارز',
+                      label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                      hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                     ),
                     const SizedBox(height: 8),
                     ProjectSelectorWidget(
@@ -639,7 +639,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                       selectedProjectId: _selectedProjectId,
                       onChanged: (projectId) => setState(() => _selectedProjectId = projectId),
                       allowNull: true,
-                      labelText: 'پروژه',
+                      labelText: AppLocalizations.of(context).documentProject,
                     ),
                   ],
                 ),
@@ -654,9 +654,9 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
           businessId: widget.businessId,
           scope: FrequentDescriptionScope.receiptPayment,
           controller: _descriptionController,
-          decoration: const InputDecoration(
-            labelText: 'توضیحات کلی سند',
-            hintText: 'توضیحات اختیاری...',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).rpDocumentDescription,
+            hintText: AppLocalizations.of(context).rpOptionalDescription,
             border: OutlineInputBorder(),
           ),
           maxLines: 2,
@@ -679,7 +679,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                 children: [
                   _TotalChip(label: t.people, value: sumPersons),
                   _TotalChip(label: t.accounts, value: sumCenters),
-                  _TotalChip(label: 'اختلاف', value: diff, isError: diff != 0),
+                  _TotalChip(label: AppLocalizations.of(context).rpDifference, value: diff, isError: diff != 0),
                 ],
               ),
               Padding(
@@ -721,7 +721,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                     children: [
                       _TotalChip(label: t.people, value: sumPersons),
                       _TotalChip(label: t.accounts, value: sumCenters),
-                      _TotalChip(label: 'اختلاف', value: diff, isError: diff != 0),
+                      _TotalChip(label: AppLocalizations.of(context).rpDifference, value: diff, isError: diff != 0),
                     ],
                   ),
                   Padding(
@@ -767,7 +767,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                       ),
                       Expanded(
                         child: Text(
-                          isEdit ? 'ویرایش سند دریافت/پرداخت' : t.receiptsAndPayments,
+                          isEdit ? AppLocalizations.of(context).recPayEditReceiptPaymentDocument : t.receiptsAndPayments,
                           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -947,8 +947,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
       
       // نمایش پیام موفقیت
       SnackBarHelper.showSuccess(context, message: _isReceipt 
-              ? 'سند دریافت با موفقیت ثبت شد'
-              : 'سند پرداخت با موفقیت ثبت شد',);
+              ? AppLocalizations.of(context).rpReceiptDocumentSavedSuccessfully
+              : AppLocalizations.of(context).rpPaymentDocumentSavedSuccessfully,);
     } catch (e) {
       if (!mounted) return;
       
@@ -958,7 +958,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
       // نمایش خطا
       SnackBarHelper.showError(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -971,15 +971,15 @@ class _PersonsPanel extends StatefulWidget {
   final List<_PersonLine> lines;
   final ValueChanged<List<_PersonLine>> onChanged;
   final int? selectedCurrencyId;
-  final String currencyUnitLabel;
-  const _PersonsPanel({
+  final String? currencyUnitLabel;
+  _PersonsPanel({
     required this.businessId,
     required this.calendarController,
     required this.isReceipt,
     required this.lines,
     required this.onChanged,
     this.selectedCurrencyId,
-    this.currencyUnitLabel = 'ریال',
+    this.currencyUnitLabel,
   });
 
   @override
@@ -1011,7 +1011,7 @@ class _PersonsPanelState extends State<_PersonsPanel> {
                       isReceipt: widget.isReceipt,
                       line: line,
                       selectedCurrencyId: widget.selectedCurrencyId,
-                      currencyUnit: widget.currencyUnitLabel,
+                      currencyUnit: ((widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial)Label ?? AppLocalizations.of(context).taxCurrencyRial),
                       onChanged: (l) {
                         final newLines = List<_PersonLine>.from(widget.lines);
                         newLines[i] = l;
@@ -1078,8 +1078,8 @@ class _PersonLineTile extends StatefulWidget {
   final ValueChanged<_PersonLine> onChanged;
   final VoidCallback onDelete;
   final int? selectedCurrencyId;
-  final String currencyUnit;
-  const _PersonLineTile({
+  final String? currencyUnit;
+  _PersonLineTile({
     required this.businessId,
     required this.calendarController,
     required this.isReceipt,
@@ -1087,7 +1087,7 @@ class _PersonLineTile extends StatefulWidget {
     required this.onChanged,
     required this.onDelete,
     this.selectedCurrencyId,
-    this.currencyUnit = 'ریال',
+    this.currencyUnit,
   });
 
   @override
@@ -1370,7 +1370,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                   width: 180,
                   child: AmountFieldWordsTooltip(
                     controller: _amountController,
-                    currencyUnit: widget.currencyUnit,
+                    currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
                     child: TextFormField(
                       controller: _amountController,
                       decoration: InputDecoration(
@@ -1414,10 +1414,10 @@ class _PersonLineTileState extends State<_PersonLineTile> {
             const SizedBox(height: 8),
             // سوئیچ لینک به فاکتور
             SwitchListTile(
-              title: const Text('لینک به فاکتور'),
+              title: Text(AppLocalizations.of(context).rpLinkToInvoice),
               subtitle: Text(widget.isReceipt 
-                  ? 'این دریافت را به فاکتور فروش مرتبط کن'
-                  : 'این پرداخت را به فاکتور خرید مرتبط کن'),
+                  ? AppLocalizations.of(context).recPayLinkThisReceiptToASales
+                  : AppLocalizations.of(context).rpLinkThisPaymentToAPurchase),
               value: widget.line.linkToInvoice,
               onChanged: widget.line.personId != null
                   ? (value) {
@@ -1439,8 +1439,8 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                 value: widget.line.invoiceId,
                 isExpanded: true,
                 decoration: InputDecoration(
-                  labelText: 'فاکتور',
-                  hintText: _loadingInvoices ? 'در حال بارگذاری...' : 'انتخاب فاکتور',
+                  labelText: AppLocalizations.of(context).invoice,
+                  hintText: _loadingInvoices ? AppLocalizations.of(context).loading : AppLocalizations.of(context).installmentsFiltersInvoiceButton,
                   border: const OutlineInputBorder(),
                 ),
                 items: _loadingInvoices
@@ -1475,18 +1475,18 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                               ),
                               Text(
                                 dateDisplay.isNotEmpty 
-                                    ? 'تاریخ: $dateDisplay'
+                                    ? AppLocalizations.of(context).rpDateP0('${dateDisplay}')
                                     : '',
                                 style: Theme.of(context).textTheme.bodySmall,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                'مبلغ کل: ${formatWithThousands(total)}',
+                                AppLocalizations.of(context).rpTotalAmountP0('${formatWithThousands(total)}'),
                                 style: Theme.of(context).textTheme.bodySmall,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                'مانده: ${formatWithThousands(remaining)}',
+                                AppLocalizations.of(context).docDlgRemainingP0('${formatWithThousands(remaining)}'),
                                 style: TextStyle(
                                   color: remaining > 0 
                                       ? Theme.of(context).colorScheme.primary
@@ -1518,7 +1518,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                   return _invoices.map((inv) {
                     final code = inv['code']?.toString() ?? '';
                     return Text(
-                      code.isNotEmpty ? code : 'فاکتور',
+                      code.isNotEmpty ? code : AppLocalizations.of(context).invoice,
                       overflow: TextOverflow.ellipsis,
                     );
                   }).toList();

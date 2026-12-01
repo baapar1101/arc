@@ -42,17 +42,17 @@ def submit_pay_page_abuse_report(
 ) -> Dict[str, Any]:
 	handle = normalize_username(username)
 	if not handle:
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 	page, _redirect = find_pay_page_by_username(db, handle)
 	if not page:
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 
 	code = (reason or "").strip().lower()
 	if code not in ABUSE_REASONS:
-		raise ApiError("INVALID_REASON", "نوع گزارش نامعتبر است", http_status=400)
+		raise ApiError("INVALID_REASON", "INVALID_REASON", http_status=400)
 	note = (details or "").strip()
 	if len(note) < DETAILS_MIN:
-		raise ApiError("DETAILS_TOO_SHORT", "توضیح گزارش باید حداقل ۲۰ نویسه باشد", http_status=400)
+		raise ApiError("DETAILS_TOO_SHORT", "DETAILS_TOO_SHORT", http_status=400)
 	if len(note) > DETAILS_MAX:
 		note = note[:DETAILS_MAX]
 	name = validate_payer_name(reporter_name)
@@ -66,7 +66,7 @@ def submit_pay_page_abuse_report(
 	if ip_address:
 		q = q.filter(PublicPayPageAbuseReport.ip_address == ip_address)
 	if q.count() >= RATE_LIMIT_PER_HOUR:
-		raise ApiError("REPORT_RATE_LIMIT", "تعداد گزارش‌های شما برای این صفحه زیاد است. کمی بعد دوباره تلاش کنید", http_status=429)
+		raise ApiError("REPORT_RATE_LIMIT", "REPORT_RATE_LIMIT", http_status=429)
 
 	row = PublicPayPageAbuseReport(
 		business_id=int(page.business_id),
@@ -124,10 +124,10 @@ def update_pay_page_abuse_report(
 ) -> Dict[str, Any]:
 	row = db.query(PublicPayPageAbuseReport).filter(PublicPayPageAbuseReport.id == int(report_id)).first()
 	if not row:
-		raise ApiError("REPORT_NOT_FOUND", "گزارش یافت نشد", http_status=404)
+		raise ApiError("REPORT_NOT_FOUND", "REPORT_NOT_FOUND", http_status=404)
 	if status:
 		if status not in ABUSE_STATUSES:
-			raise ApiError("INVALID_STATUS", "وضعیت نامعتبر است", http_status=400)
+			raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 		row.status = status
 		if status in ("reviewed", "dismissed"):
 			row.reviewed_at = datetime.utcnow()

@@ -25,7 +25,7 @@ Person _notePerson(int businessId, int id, String? name) {
   return Person(
     id: id,
     businessId: businessId,
-    aliasName: (label != null && label.isNotEmpty) ? label : 'شخص',
+    aliasName: (label != null && label.isNotEmpty) ? label : AppLocalizations.of(context).person,
     personTypes: const [PersonType.customer],
     createdAt: DateTime(2020, 1, 1),
     updatedAt: DateTime(2020, 1, 1),
@@ -155,7 +155,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
       final dealCode = (e['deal_code'] ?? '').toString();
       final dealTitle = (e['deal_title'] ?? '').toString();
       _dealLabel = [dealCode, dealTitle].where((part) => part.isNotEmpty).join(' — ');
-      if (_dealId != null && _dealLabel.isEmpty) _dealLabel = 'فرصت';
+      if (_dealId != null && _dealLabel.isEmpty) _dealLabel = AppLocalizations.of(context).crmEntLeftOpportunity;
       final sh = e['shared_user_ids'];
       if (sh is List) {
         for (final x in sh) {
@@ -1295,7 +1295,7 @@ class _CrmNoteTypeCreateDialogState extends State<_CrmNoteTypeCreateDialog> {
 
   String _preview() {
     final loc = Localizations.localeOf(context).languageCode;
-    if (loc.startsWith('fa')) {
+    if (loc == 'fa' || loc == 'ar' || loc == 'ps' || loc == 'ckb') {
       return _fa.text.trim().isEmpty ? '—' : _fa.text.trim();
     }
     return _en.text.trim().isEmpty ? '—' : _en.text.trim();

@@ -903,7 +903,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     } catch (e) {
       if (mounted) {
         _showErrorSnackBar(
-        'خطا در بارگذاری دسترسی‌ها: ${ErrorExtractor.forContext(e, context)}',
+        AppLocalizations.of(context).usrPermErrorLoadingPermissionsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -952,7 +952,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
               Icons.exit_to_app,
               color: colorScheme.error,
             ),
-      tooltip: 'خروج از کسب و کار',
+      tooltip: AppLocalizations.of(context).businessSettingsLeaveBusiness,
       onPressed: _isLeaving ? null : () => _handleLeave(context),
     );
   }
@@ -964,10 +964,9 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('خروج از کسب و کار'),
-        content: const Text(
-          'آیا مطمئن هستید که می‌خواهید از این کسب و کار خارج شوید؟\n\n'
-          'پس از خروج، دسترسی شما به این کسب و کار حذف خواهد شد.',
+        title: Text(AppLocalizations.of(context).businessSettingsLeaveBusiness),
+        content: Text(
+          '${AppLocalizations.of(context).usrPermAreYouSureYouWantTo}${AppLocalizations.of(context).usrPermAfterLeavingYourAccessToThis}',
         ),
         actions: [
           TextButton(
@@ -979,7 +978,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('خروج'),
+            child: Text(AppLocalizations.of(context).logout),
           ),
         ],
       ),
@@ -1013,7 +1012,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     } catch (e) {
       if (mounted) {
         _showErrorSnackBar(
-        'خطا در خروج از کسب و کار: ${ErrorExtractor.forContext(e, context)}',
+        AppLocalizations.of(context).usrPermErrorLeavingTheBusinessP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -1215,11 +1214,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'confirm_expired_sale': t.permissionInvoiceConfirmExpiredSale,
       },
       'quick_sales': {
-        'create_customer': 'ثبت سریع مشتری در فروش سریع',
-        'view_customer_contact': 'مشاهده اطلاعات تماس مشتری در فروش سریع',
-        'view_customer_balance': 'مشاهده مانده حساب مشتری در فروش سریع',
+        'create_customer': AppLocalizations.of(context).usrPermQuickCustomerCreateInQuickSales,
+        'view_customer_contact': AppLocalizations.of(context).usrPermViewCustomerContactDetailsInQuick,
+        'view_customer_balance': AppLocalizations.of(context).usrPermViewCustomerBalanceInQuickSales,
         'manage_default_payment_shortcuts':
-            'مدیریت میانبرهای پیش‌فرض پرداخت در فروش سریع',
+            AppLocalizations.of(context).usrPermManageDefaultPaymentShortcutsInQuick,
       },
       'invoice_types': {
         'sales': t.invoiceTypeSales,
@@ -1242,15 +1241,15 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'draft': '${t.draft} ${t.expensesIncome}',
       },
       'goods_expense_income': {
-        'view': 'مشاهده کالای هزینه/درآمد شده',
-        'add': 'ایجاد کالای هزینه/درآمد شده',
-        'edit': 'ویرایش کالای هزینه/درآمد شده',
-        'delete': 'حذف کالای هزینه/درآمد شده',
-        'submit': 'ارسال به حسابداری',
-        'allocate': 'تخصیص حساب معین',
-        'post': 'قطعی‌سازی (انبار + دفتر)',
-        'cancel': 'ابطال سند قطعی',
-        'change_unit_cost': 'تغییر دستی بهای واحد',
+        'view': AppLocalizations.of(context).usrPermViewExpensedIncomeGoods,
+        'add': AppLocalizations.of(context).usrPermCreateExpensedIncomeGoods,
+        'edit': AppLocalizations.of(context).usrPermEditExpensedIncomeGoods,
+        'delete': AppLocalizations.of(context).usrPermDeleteExpensedIncomeGoods,
+        'submit': AppLocalizations.of(context).geiFmSendToAccounting,
+        'allocate': AppLocalizations.of(context).usrPermAssignSubsidiaryAccount,
+        'post': AppLocalizations.of(context).usrPermFinalizeWarehouseLedger,
+        'cancel': AppLocalizations.of(context).usrPermVoidFinalizedDocument,
+        'change_unit_cost': AppLocalizations.of(context).usrPermManualUnitCostChange,
       },
       'accounting_documents': {
         'add': '${t.add} ${t.accountingDocuments}',
@@ -1282,8 +1281,8 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'delete': '${t.delete} ${t.warehouses}',
       },
       'inventory': {
-        'view': 'مشاهده موجودی و مغایرت‌ها',
-        'negative_stock_override': 'ثبت یک‌باره فروش سریع با موجودی منفی',
+        'view': AppLocalizations.of(context).usrPermViewStockAndDiscrepancies,
+        'negative_stock_override': AppLocalizations.of(context).usrPermOneTimeQuickSaleWithNegative,
       },
       'warehouse_transfers': {
         'add': '${t.add} ${t.warehouseTransfers}',
@@ -1298,7 +1297,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'history': t.eventHistory,
         'users': t.usersAndPermissions,
         'manage_ftp': t.settingsPermissionManageFtp,
-        'manage_ai_provider': 'مدیریت ارائه‌دهنده هوش مصنوعی',
+        'manage_ai_provider': AppLocalizations.of(context).usrPermManageAiProvider,
       },
       'storage': {
         'view': '${t.view} ${t.storageSpace}',
@@ -1318,11 +1317,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'export': '${t.export} ${t.reports}',
       },
       'hscript': {
-        'view': t.localeName.startsWith('fa') ? 'مشاهده گزارش‌ساز اسکریپتی' : 'View script report builder',
-        'write': t.localeName.startsWith('fa') ? 'ویرایش و ساخت اسکریپت' : 'Edit & create scripts',
-        'publish': t.localeName.startsWith('fa') ? 'انتشار گزارش اسکریپتی' : 'Publish script reports',
-        'export': t.localeName.startsWith('fa') ? 'خروجی PDF/Excel اسکریپت' : 'Export script PDF/Excel',
-        'schedule': t.localeName.startsWith('fa') ? 'زمان‌بندی گزارش اسکریپتی' : 'Schedule script reports',
+        'view': t.permissionScriptReportView,
+        'write': t.permissionScriptReportWrite,
+        'publish': t.permissionScriptReportPublish,
+        'export': t.permissionScriptReportExport,
+        'schedule': t.permissionScriptReportSchedule,
       },
       'fiscal_years': {
         'view': '${t.view} ${t.fiscalYears}',
@@ -1376,11 +1375,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'approve': t.payrollPermissionApprove,
       },
       'procurement': {
-        'view': t.localeName.startsWith('fa') ? 'مشاهده تدارکات' : 'View procurement',
-        'operate': t.localeName.startsWith('fa') ? 'ثبت عملیات خرید' : 'Operate procurement',
-        'approve': t.localeName.startsWith('fa') ? 'تأیید خرید' : 'Approve procurement',
-        'manage': t.localeName.startsWith('fa') ? 'تنظیم تدارکات' : 'Manage procurement',
-        'admin': t.localeName.startsWith('fa') ? 'مدیریت کامل تدارکات' : 'Administer procurement',
+        'view': t.permissionProcurementView,
+        'operate': t.permissionProcurementOperate,
+        'approve': t.permissionProcurementApprove,
+        'manage': t.permissionProcurementManage,
+        'admin': t.permissionProcurementAdmin,
       },
       'advanced_production': {
         'view': '${t.view} ${t.advancedProductionMenu}',
@@ -1418,9 +1417,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'control_calls': t.telephonyPermControl,
       },
       'basalam': {
-        'view': t.localeName.startsWith('fa') ? 'مشاهدهٔ اتصال باسلام' : 'View Basalam integration',
-        'manage': t.localeName.startsWith('fa') ? 'مدیریت تنظیمات باسلام' : 'Manage Basalam settings',
-        'sync': t.localeName.startsWith('fa') ? 'همگام‌سازی و انتشار باسلام' : 'Basalam sync & publish',
+        'view': t.permissionBasalamView,
+        'manage': t.permissionBasalamManage,
+        'sync': t.permissionBasalamSync,
       },
       'woocommerce': {
         'view': t.permissionWooCommerceView,
@@ -2012,7 +2011,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'sections': ['payroll'],
       },
       {
-        'title': t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement',
+        'title': t.permissionSectionProcurement,
         'icon': Icons.shopping_cart_outlined,
         'sections': ['procurement'],
       },
@@ -2037,7 +2036,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'sections': ['telephony'],
       },
       {
-        'title': t.localeName.startsWith('fa') ? 'اتصال فروشگاه' : 'Store integrations',
+        'title': t.permissionSectionStoreIntegrations,
         'icon': Icons.store_mall_directory_outlined,
         'sections': ['basalam', 'woocommerce', 'digipay'],
       },
@@ -2157,7 +2156,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'invoices':
         return t.invoices;
       case 'quick_sales':
-        return 'فروش سریع';
+        return AppLocalizations.of(context).quickSalesMenu;
       case 'invoice_types':
         return t.permissionSectionInvoiceTypes;
       case 'pricing':
@@ -2175,11 +2174,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'warehouses':
         return t.warehouses;
       case 'inventory':
-        return 'موجودی و مغایرت‌ها';
+        return AppLocalizations.of(context).usrPermStockAndDiscrepancies;
       case 'warehouse_transfers':
         return t.warehouseTransfers;
       case 'goods_expense_income':
-        return 'کالای هزینه/درآمد شده';
+        return t.permissionSectionGoodsExpenseIncome;
       case 'settings':
         return t.settings;
       case 'storage':
@@ -2191,7 +2190,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'reports':
         return t.reports;
       case 'hscript':
-        return t.localeName.startsWith('fa') ? 'گزارش‌ساز اسکریپتی' : 'Script report builder';
+        return t.permissionSectionScriptReportBuilder;
       case 'fiscal_years':
         return t.fiscalYears;
       case 'warranty':
@@ -2205,7 +2204,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'payroll':
         return t.payrollMenu;
       case 'procurement':
-        return t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement';
+        return t.permissionSectionProcurement;
       case 'advanced_production':
         return t.advancedProductionMenu;
       case 'office_automation':
@@ -2215,7 +2214,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'telephony':
         return t.telephonyMenu;
       case 'basalam':
-        return t.localeName.startsWith('fa') ? 'اتصال باسلام' : 'Basalam';
+        return t.permissionSectionBasalam;
       case 'woocommerce':
         return t.permissionSectionWooCommerce;
       case 'digipay':
@@ -2262,9 +2261,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'draft':
         return t.draft;
       case 'submit':
-        return 'ارسال به حسابداری';
+        return AppLocalizations.of(context).geiFmSendToAccounting;
       case 'allocate':
-        return 'تخصیص حساب';
+        return AppLocalizations.of(context).geiFmAssignAccount;
       case 'post':
         if (sectionKey == 'advanced_production') {
           return t.advancedProductionPermissionPost;
@@ -2275,11 +2274,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         if (sectionKey == 'payroll') {
           return t.payrollPermissionPost;
         }
-        return 'قطعی‌سازی';
+        return AppLocalizations.of(context).payrollFinalizeRun;
       case 'cancel':
-        return 'ابطال';
+        return AppLocalizations.of(context).procRevoke;
       case 'change_unit_cost':
-        return 'تغییر بهای واحد';
+        return AppLocalizations.of(context).permInfoUnitCostChange;
       case 'read':
         return t.view;
       case 'write':
@@ -2304,9 +2303,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'manage_ftp':
         return t.settingsPermissionManageFtp;
       case 'manage_ai_provider':
-        return 'مدیریت ارائه‌دهنده هوش مصنوعی';
+        return AppLocalizations.of(context).usrPermManageAiProvider;
       case 'manage_default_payment_shortcuts':
-        return 'مدیریت میانبرهای پیش‌فرض پرداخت در فروش سریع';
+        return AppLocalizations.of(context).usrPermManageDefaultPaymentShortcutsInQuick;
       case 'collect':
         return t.collect;
       case 'transfer':
@@ -2379,7 +2378,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         return t.payrollPermissionApprove;
       case 'sync':
         if (sectionKey == 'basalam') {
-          return t.localeName.startsWith('fa') ? 'همگام‌سازی باسلام' : 'Basalam sync';
+          return t.permissionActionBasalamSync;
         }
         return action;
       case 'reports_team':
@@ -2394,9 +2393,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'reports':
         return sectionKey == 'crm' ? t.permissionCrmViewReports : t.reports;
       case 'schedule':
-        return t.localeName.startsWith('fa') ? 'زمان‌بندی' : 'Schedule';
+        return t.permissionActionSchedule;
       case 'publish':
-        return t.localeName.startsWith('fa') ? 'انتشار' : 'Publish';
+        return t.permissionActionPublish;
       default:
         return action;
     }

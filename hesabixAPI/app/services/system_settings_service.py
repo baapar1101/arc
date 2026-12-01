@@ -297,10 +297,10 @@ def set_wallet_base_currency_code(db: Session, code: str) -> Dict[str, Any]:
 	"""
 	code = str(code or "").strip().upper()
 	if not code:
-		raise ApiError("CURRENCY_CODE_REQUIRED", "کد ارز الزامی است", http_status=400)
+		raise ApiError("CURRENCY_CODE_REQUIRED", "CURRENCY_CODE_REQUIRED", http_status=400)
 	currency = db.query(Currency).filter(Currency.code == code).first()
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", f"ارز با کد {code} یافت نشد", http_status=404)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 	_upsert_setting_string(db, WALLET_BASE_CURRENCY_KEY, code)
 	db.commit()
 	return {
@@ -438,9 +438,9 @@ def set_notifications_settings(
 	if inapp_read_retention_days is not None:
 		d = int(inapp_read_retention_days)
 		if d < 0:
-			raise ApiError("INVALID_RETENTION_DAYS", "تعداد روز باید غیرمنفی باشد", http_status=400)
+			raise ApiError("INVALID_RETENTION_DAYS", "INVALID_RETENTION_DAYS", http_status=400)
 		if d > 3650:
-			raise ApiError("INVALID_RETENTION_DAYS", "تعداد روز بیش از حد مجاز است", http_status=400)
+			raise ApiError("INVALID_RETENTION_DAYS", "INVALID_RETENTION_DAYS", http_status=400)
 		_upsert_setting_int(db, NOTIFY_INAPP_READ_RETENTION_DAYS, d)
 	db.commit()
 	return get_notifications_settings(db)
@@ -489,9 +489,9 @@ def set_share_link_invoice_gateway_fee_percent(db: Session, percent: float) -> N
 	try:
 		p = float(percent)
 	except Exception:
-		raise ApiError("INVALID_FEE_PERCENT", "درصد کارمزد نامعتبر است", http_status=400)
+		raise ApiError("INVALID_FEE_PERCENT", "INVALID_FEE_PERCENT", http_status=400)
 	if p < 0 or p > 100:
-		raise ApiError("INVALID_FEE_PERCENT", "درصد کارمزد باید بین ۰ و ۱۰۰ باشد", http_status=400)
+		raise ApiError("INVALID_FEE_PERCENT", "INVALID_FEE_PERCENT", http_status=400)
 	_upsert_setting_string(db, SHARE_LINK_INVOICE_GATEWAY_FEE_PERCENT_KEY, str(p))
 
 
@@ -515,9 +515,9 @@ def set_marketplace_publisher_share_percent(db: Session, percent: float) -> None
 	try:
 		p = float(percent)
 	except Exception:
-		raise ApiError("INVALID_SHARE_PERCENT", "درصد سهم ناشر نامعتبر است", http_status=400)
+		raise ApiError("INVALID_SHARE_PERCENT", "INVALID_SHARE_PERCENT", http_status=400)
 	if p < 0 or p > 100:
-		raise ApiError("INVALID_SHARE_PERCENT", "درصد سهم ناشر باید بین ۰ و ۱۰۰ باشد", http_status=400)
+		raise ApiError("INVALID_SHARE_PERCENT", "INVALID_SHARE_PERCENT", http_status=400)
 	_upsert_setting_string(db, MARKETPLACE_PUBLISHER_SHARE_PERCENT_KEY, str(p))
 
 
@@ -556,10 +556,10 @@ def set_share_link_settings(
 ) -> Dict[str, Any]:
 	url = (public_app_url or "").strip()
 	if not url:
-		raise ApiError("PUBLIC_APP_URL_REQUIRED", "آدرس مقصد لینک اشتراک الزامی است", http_status=400)
+		raise ApiError("PUBLIC_APP_URL_REQUIRED", "PUBLIC_APP_URL_REQUIRED", http_status=400)
 	parsed = urlparse(url)
 	if parsed.scheme not in ("http", "https"):
-		raise ApiError("INVALID_PUBLIC_APP_URL", "آدرس باید با http یا https شروع شود", http_status=400)
+		raise ApiError("INVALID_PUBLIC_APP_URL", "INVALID_PUBLIC_APP_URL", http_status=400)
 	normalized = url.rstrip("/")
 	if normalized.lower().endswith("/public"):
 		normalized = normalized[:-len("/public")].rstrip("/")
@@ -577,14 +577,12 @@ def _normalize_pay_page_public_origin(url: str | None) -> str:
 		return ""
 	parsed = urlparse(s)
 	if parsed.scheme not in ("http", "https") or not parsed.netloc:
-		raise ApiError(
-			"INVALID_PAY_PAGE_PUBLIC_BASE_URL",
-			"آدرس باید با http یا https شروع شود و دامنه داشته باشد",
+		raise ApiError("INVALID_PAY_PAGE_PUBLIC_BASE_URL", "INVALID_PAY_PAGE_PUBLIC_BASE_URL",
 			http_status=400,
 		)
 	origin = f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
 	if len(origin) > 255:
-		raise ApiError("INVALID_PAY_PAGE_PUBLIC_BASE_URL", "آدرس دامنه بیش از حد طولانی است", http_status=400)
+		raise ApiError("INVALID_PAY_PAGE_PUBLIC_BASE_URL", "INVALID_PAY_PAGE_PUBLIC_BASE_URL", http_status=400)
 	return origin
 
 
@@ -743,20 +741,20 @@ def set_default_document_policies(db: Session, policies: List[Dict[str, Any]]) -
 	تنظیم سیاست‌های پیش‌فرض درآمدزایی اسناد برای کسب‌وکارهای جدید
 	"""
 	if not isinstance(policies, list):
-		raise ApiError("INVALID_POLICIES", "سیاست‌ها باید به صورت لیست باشند", http_status=400)
+		raise ApiError("INVALID_POLICIES", "INVALID_POLICIES", http_status=400)
 	
 	# اعتبارسنجی ساختار
 	valid_types = {"free", "subscription", "per_document", "volume", "hybrid"}
 	for idx, policy in enumerate(policies):
 		if not isinstance(policy, dict):
-			raise ApiError("INVALID_POLICY", f"سیاست در ایندکس {idx} نامعتبر است", http_status=400)
+			raise ApiError("INVALID_POLICY", "INVALID_POLICY", http_status=400)
 		policy_type = policy.get("policy_type")
 		if policy_type not in valid_types:
-			raise ApiError("INVALID_POLICY_TYPE", f"نوع سیاست '{policy_type}' نامعتبر است", http_status=400)
+			raise ApiError("INVALID_POLICY_TYPE", "INVALID_POLICY_TYPE", http_status=400)
 		if "priority" not in policy:
-			raise ApiError("MISSING_PRIORITY", f"اولویت برای سیاست در ایندکس {idx} الزامی است", http_status=400)
+			raise ApiError("MISSING_PRIORITY", "MISSING_PRIORITY", http_status=400)
 		if "title" not in policy:
-			raise ApiError("MISSING_TITLE", f"عنوان برای سیاست در ایندکس {idx} الزامی است", http_status=400)
+			raise ApiError("MISSING_TITLE", "MISSING_TITLE", http_status=400)
 	
 	# ذخیره
 	data = {"default_policies": policies}
@@ -835,7 +833,7 @@ def set_business_creation_verification_requirement(db: Session, requirement: str
 	"""
 	valid_values = ["none", "email_only", "mobile_only", "both", "either"]
 	if requirement not in valid_values:
-		raise ApiError("INVALID_REQUIREMENT", f"مقدار نامعتبر. باید یکی از این موارد باشد: {', '.join(valid_values)}", http_status=400)
+		raise ApiError("INVALID_REQUIREMENT", "INVALID_REQUIREMENT", http_status=400)
 	
 	_upsert_setting_string(db, SYSTEM_CONFIG_BUSINESS_CREATION_VERIFICATION_REQUIREMENT, requirement)
 	cache = get_cache()
@@ -1189,36 +1187,40 @@ def set_system_configuration(
 	if app_name is not None:
 		app_name = str(app_name).strip()
 		if not app_name:
-			raise ApiError("APP_NAME_REQUIRED", "نام اپلیکیشن الزامی است", http_status=400)
+			raise ApiError("APP_NAME_REQUIRED", "APP_NAME_REQUIRED", http_status=400)
 		_upsert_setting_string(db, SYSTEM_CONFIG_APP_NAME, app_name)
 		cache.delete("system:app_name")  # Invalidate cache
 	
 	if app_version is not None:
 		app_version = str(app_version).strip()
 		if not app_version:
-			raise ApiError("APP_VERSION_REQUIRED", "نسخه اپلیکیشن الزامی است", http_status=400)
+			raise ApiError("APP_VERSION_REQUIRED", "APP_VERSION_REQUIRED", http_status=400)
 		_upsert_setting_string(db, SYSTEM_CONFIG_APP_VERSION, app_version)
 		cache.delete("system:app_version")  # Invalidate cache
 	
 	if default_language is not None:
 		default_language = str(default_language).strip().lower()
-		if default_language not in {"fa", "en"}:
-			raise ApiError("INVALID_LANGUAGE", "زبان باید fa یا en باشد", http_status=400)
+		from app.core.i18n import SUPPORTED_LOCALES, canonical_locale
+
+		canonical = canonical_locale(default_language)
+		if canonical not in SUPPORTED_LOCALES:
+			raise ApiError("INVALID_LANGUAGE", "INVALID_LANGUAGE",
+				http_status=400,
+			)
+		default_language = canonical
 		_upsert_setting_string(db, SYSTEM_CONFIG_DEFAULT_LANGUAGE, default_language)
 		cache.delete("system:default_language")  # Invalidate cache
 	
 	if default_theme is not None:
 		default_theme = str(default_theme).strip().lower()
 		if default_theme not in {"system", "light", "dark"}:
-			raise ApiError("INVALID_THEME", "تم باید system، light یا dark باشد", http_status=400)
+			raise ApiError("INVALID_THEME", "INVALID_THEME", http_status=400)
 		_upsert_setting_string(db, SYSTEM_CONFIG_DEFAULT_THEME, default_theme)
 
 	if default_theme_id is not None:
 		theme_id = str(default_theme_id).strip().lower()
 		if theme_id not in _ALLOWED_COLOR_THEME_IDS:
-			raise ApiError(
-				"INVALID_THEME_ID",
-				"شناسه تم رنگی معتبر نیست",
+			raise ApiError("INVALID_THEME_ID", "INVALID_THEME_ID",
 				http_status=400,
 			)
 		_upsert_setting_string(db, SYSTEM_CONFIG_DEFAULT_THEME_ID, theme_id)
@@ -1228,13 +1230,11 @@ def set_system_configuration(
 
 		raw_tz = str(default_timezone).strip()
 		if not raw_tz:
-			raise ApiError("INVALID_TIMEZONE", "نام منطقهٔ زمانی (IANA) نمی‌تواند خالی باشد", http_status=400)
+			raise ApiError("INVALID_TIMEZONE", "INVALID_TIMEZONE", http_status=400)
 		try:
 			ZoneInfo(raw_tz)
 		except ZoneInfoNotFoundError:
-			raise ApiError(
-				"INVALID_TIMEZONE",
-				f"نام منطقهٔ زمانی معتبر نیست (مثال: Asia/Tehran): {raw_tz}",
+			raise ApiError("INVALID_TIMEZONE", "INVALID_TIMEZONE",
 				http_status=400,
 			)
 		_upsert_setting_string(db, SYSTEM_CONFIG_DEFAULT_TIMEZONE, raw_tz)
@@ -1256,9 +1256,7 @@ def set_system_configuration(
 	if support_tickets_disabled_message is not None:
 		text = str(support_tickets_disabled_message).strip()
 		if len(text) > MAX_SUPPORT_TICKETS_DISABLED_MESSAGE_LEN:
-			raise ApiError(
-				"SUPPORT_MESSAGE_TOO_LONG",
-				f"پیام غیرفعال‌سازی تیکت‌ها حداکثر {MAX_SUPPORT_TICKETS_DISABLED_MESSAGE_LEN} کاراکتر است",
+			raise ApiError("SUPPORT_MESSAGE_TOO_LONG", "SUPPORT_MESSAGE_TOO_LONG",
 				http_status=400,
 			)
 		_upsert_setting_string(db, SYSTEM_CONFIG_SUPPORT_TICKETS_DISABLED_MESSAGE, text)
@@ -1269,9 +1267,7 @@ def set_system_configuration(
 	if legacy_api_import_disabled_message is not None:
 		text = str(legacy_api_import_disabled_message).strip()
 		if len(text) > MAX_LEGACY_API_IMPORT_DISABLED_MESSAGE_LEN:
-			raise ApiError(
-				"LEGACY_IMPORT_MESSAGE_TOO_LONG",
-				f"پیام غیرفعال‌سازی انتقال از حسابیکس قبلی حداکثر {MAX_LEGACY_API_IMPORT_DISABLED_MESSAGE_LEN} کاراکتر است",
+			raise ApiError("LEGACY_IMPORT_MESSAGE_TOO_LONG", "LEGACY_IMPORT_MESSAGE_TOO_LONG",
 				http_status=400,
 			)
 		_upsert_setting_string(db, SYSTEM_CONFIG_LEGACY_API_IMPORT_DISABLED_MESSAGE, text)
@@ -1294,23 +1290,23 @@ def set_system_configuration(
 	if session_timeout is not None:
 		# 0 به معنی نامحدود است
 		if session_timeout < 0 or (session_timeout > 0 and (session_timeout < 5 or session_timeout > 1440)):
-			raise ApiError("INVALID_SESSION_TIMEOUT", "زمان انقضای نشست باید 0 (نامحدود) یا بین 5 تا 1440 دقیقه باشد", http_status=400)
+			raise ApiError("INVALID_SESSION_TIMEOUT", "INVALID_SESSION_TIMEOUT", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_SESSION_TIMEOUT, session_timeout)
 
 	if mcp_oauth_session_days is not None:
 		if mcp_oauth_session_days < 1 or mcp_oauth_session_days > 365:
-			raise ApiError("INVALID_MCP_OAUTH_SESSION_DAYS", "مدت اعتبار نشست اتصال هوش مصنوعی باید بین 1 تا 365 روز باشد", http_status=400)
+			raise ApiError("INVALID_MCP_OAUTH_SESSION_DAYS", "INVALID_MCP_OAUTH_SESSION_DAYS", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_MCP_OAUTH_SESSION_DAYS, mcp_oauth_session_days)
 	
 	if max_file_size is not None:
 		if max_file_size < 1 or max_file_size > 1000:
-			raise ApiError("INVALID_MAX_FILE_SIZE", "حداکثر حجم فایل باید بین 1 تا 1000 مگابایت باشد", http_status=400)
+			raise ApiError("INVALID_MAX_FILE_SIZE", "INVALID_MAX_FILE_SIZE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_MAX_FILE_SIZE, max_file_size)
 	
 	if max_users is not None:
 		# 0 به معنی نامحدود است
 		if max_users < 0 or (max_users > 0 and max_users > 10000):
-			raise ApiError("INVALID_MAX_USERS", "حداکثر تعداد کاربران باید 0 (نامحدود) یا بین 1 تا 10000 باشد", http_status=400)
+			raise ApiError("INVALID_MAX_USERS", "INVALID_MAX_USERS", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_MAX_USERS, max_users)
 	
 	if business_creation_verification_requirement is not None:
@@ -1324,29 +1320,29 @@ def set_system_configuration(
 		_upsert_setting_bool(db, SMS_DESTINATION_RATE_ENABLED_KEY, sms_destination_rate_enabled)
 	if sms_destination_rate_max_sends is not None:
 		if sms_destination_rate_max_sends < 0 or sms_destination_rate_max_sends > 1_000_000:
-			raise ApiError("INVALID_SMS_DEST_RATE", "سقف ارسال به مقصد باید بین 0 تا 1000000 باشد", http_status=400)
+			raise ApiError("INVALID_SMS_DEST_RATE", "INVALID_SMS_DEST_RATE", http_status=400)
 		_upsert_setting_int(db, SMS_DESTINATION_RATE_MAX_SENDS_KEY, sms_destination_rate_max_sends)
 	if sms_destination_rate_window_minutes is not None:
 		if sms_destination_rate_window_minutes < 1 or sms_destination_rate_window_minutes > 10080:
-			raise ApiError("INVALID_SMS_DEST_WINDOW", "پنجره زمانی باید بین 1 تا 10080 دقیقه باشد", http_status=400)
+			raise ApiError("INVALID_SMS_DEST_WINDOW", "INVALID_SMS_DEST_WINDOW", http_status=400)
 		_upsert_setting_int(db, SMS_DESTINATION_RATE_WINDOW_MINUTES_KEY, sms_destination_rate_window_minutes)
 
 	if captcha_max_attempts is not None:
 		if captcha_max_attempts < 1 or captcha_max_attempts > 30:
-			raise ApiError("INVALID_CAPTCHA_MAX_ATTEMPTS", "حداکثر تلاش کپچا باید بین 1 تا 30 باشد", http_status=400)
+			raise ApiError("INVALID_CAPTCHA_MAX_ATTEMPTS", "INVALID_CAPTCHA_MAX_ATTEMPTS", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_CAPTCHA_MAX_ATTEMPTS, captcha_max_attempts)
 	if captcha_length is not None:
 		if captcha_length < 4 or captcha_length > 8:
-			raise ApiError("INVALID_CAPTCHA_LENGTH", "طول کپچا باید بین 4 تا 8 باشد", http_status=400)
+			raise ApiError("INVALID_CAPTCHA_LENGTH", "INVALID_CAPTCHA_LENGTH", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_CAPTCHA_LENGTH, captcha_length)
 	if captcha_ttl_seconds is not None:
 		if captcha_ttl_seconds < 60 or captcha_ttl_seconds > 600:
-			raise ApiError("INVALID_CAPTCHA_TTL", "زمان انقضای کپچا باید بین 60 تا 600 ثانیه باشد", http_status=400)
+			raise ApiError("INVALID_CAPTCHA_TTL", "INVALID_CAPTCHA_TTL", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_CAPTCHA_TTL_SECONDS, captcha_ttl_seconds)
 	if captcha_mode is not None:
 		cm = str(captcha_mode).strip().lower()
 		if cm not in ("numeric", "alphanumeric"):
-			raise ApiError("INVALID_CAPTCHA_MODE", "حالت کپچا باید numeric یا alphanumeric باشد", http_status=400)
+			raise ApiError("INVALID_CAPTCHA_MODE", "INVALID_CAPTCHA_MODE", http_status=400)
 		_upsert_setting_string(db, SYSTEM_CONFIG_CAPTCHA_MODE, cm)
 	if captcha_bind_ip is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_CAPTCHA_BIND_IP, captcha_bind_ip)
@@ -1354,79 +1350,77 @@ def set_system_configuration(
 		_upsert_setting_bool(db, SYSTEM_CONFIG_CAPTCHA_STRONG_IMAGE, captcha_strong_image)
 	if captcha_rate_max is not None:
 		if captcha_rate_max < 1 or captcha_rate_max > 200:
-			raise ApiError("INVALID_CAPTCHA_RATE", "سقف درخواست کپچا باید بین 1 تا 200 باشد", http_status=400)
+			raise ApiError("INVALID_CAPTCHA_RATE", "INVALID_CAPTCHA_RATE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_CAPTCHA_RATE_MAX, captcha_rate_max)
 	if captcha_rate_window_sec is not None:
 		if captcha_rate_window_sec < 10 or captcha_rate_window_sec > 3600:
-			raise ApiError("INVALID_CAPTCHA_RATE_WINDOW", "پنجره نرخ کپچا باید بین 10 تا 3600 ثانیه باشد", http_status=400)
+			raise ApiError("INVALID_CAPTCHA_RATE_WINDOW", "INVALID_CAPTCHA_RATE_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_CAPTCHA_RATE_WINDOW_SEC, captcha_rate_window_sec)
 	if login_rate_max_short is not None:
 		if login_rate_max_short < 1 or login_rate_max_short > 100:
-			raise ApiError("INVALID_LOGIN_RATE", "محدودیت کوتاه ورود نامعتبر است", http_status=400)
+			raise ApiError("INVALID_LOGIN_RATE", "INVALID_LOGIN_RATE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_RATE_MAX_SHORT, login_rate_max_short)
 	if login_rate_window_short_sec is not None:
 		if login_rate_window_short_sec < 10 or login_rate_window_short_sec > 3600:
-			raise ApiError("INVALID_LOGIN_RATE_WINDOW", "پنجره کوتاه ورود نامعتبر است", http_status=400)
+			raise ApiError("INVALID_LOGIN_RATE_WINDOW", "INVALID_LOGIN_RATE_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_RATE_WINDOW_SHORT_SEC, login_rate_window_short_sec)
 	if login_rate_max_long is not None:
 		if login_rate_max_long < 1 or login_rate_max_long > 500:
-			raise ApiError("INVALID_LOGIN_RATE_LONG", "محدودیت بلند ورود نامعتبر است", http_status=400)
+			raise ApiError("INVALID_LOGIN_RATE_LONG", "INVALID_LOGIN_RATE_LONG", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_RATE_MAX_LONG, login_rate_max_long)
 	if login_rate_window_long_sec is not None:
 		if login_rate_window_long_sec < 60 or login_rate_window_long_sec > 86400:
-			raise ApiError("INVALID_LOGIN_RATE_WINDOW_LONG", "پنجره بلند ورود نامعتبر است", http_status=400)
+			raise ApiError("INVALID_LOGIN_RATE_WINDOW_LONG", "INVALID_LOGIN_RATE_WINDOW_LONG", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_RATE_WINDOW_LONG_SEC, login_rate_window_long_sec)
 	if register_rate_max is not None:
 		if register_rate_max < 1 or register_rate_max > 100:
-			raise ApiError("INVALID_REGISTER_RATE", "محدودیت ثبت‌نام نامعتبر است", http_status=400)
+			raise ApiError("INVALID_REGISTER_RATE", "INVALID_REGISTER_RATE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_REGISTER_RATE_MAX, register_rate_max)
 	if register_rate_window_sec is not None:
 		if register_rate_window_sec < 60 or register_rate_window_sec > 86400:
-			raise ApiError("INVALID_REGISTER_WINDOW", "پنجره ثبت‌نام نامعتبر است", http_status=400)
+			raise ApiError("INVALID_REGISTER_WINDOW", "INVALID_REGISTER_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_REGISTER_RATE_WINDOW_SEC, register_rate_window_sec)
 	if forgot_password_rate_max is not None:
 		if forgot_password_rate_max < 1 or forgot_password_rate_max > 100:
-			raise ApiError("INVALID_FORGOT_RATE", "محدودیت فراموشی رمز نامعتبر است", http_status=400)
+			raise ApiError("INVALID_FORGOT_RATE", "INVALID_FORGOT_RATE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_FORGOT_RATE_MAX, forgot_password_rate_max)
 	if forgot_password_rate_window_sec is not None:
 		if forgot_password_rate_window_sec < 60 or forgot_password_rate_window_sec > 86400:
-			raise ApiError("INVALID_FORGOT_WINDOW", "پنجره فراموشی رمز نامعتبر است", http_status=400)
+			raise ApiError("INVALID_FORGOT_WINDOW", "INVALID_FORGOT_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_FORGOT_RATE_WINDOW_SEC, forgot_password_rate_window_sec)
 	if reset_password_rate_max is not None:
 		if reset_password_rate_max < 1 or reset_password_rate_max > 200:
-			raise ApiError("INVALID_RESET_RATE", "محدودیت بازنشانی رمز نامعتبر است", http_status=400)
+			raise ApiError("INVALID_RESET_RATE", "INVALID_RESET_RATE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_RESET_RATE_MAX, reset_password_rate_max)
 	if reset_password_rate_window_sec is not None:
 		if reset_password_rate_window_sec < 60 or reset_password_rate_window_sec > 86400:
-			raise ApiError("INVALID_RESET_WINDOW", "پنجره بازنشانی رمز نامعتبر است", http_status=400)
+			raise ApiError("INVALID_RESET_WINDOW", "INVALID_RESET_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_RESET_RATE_WINDOW_SEC, reset_password_rate_window_sec)
 	if password_reset_otp_rate_max is not None:
 		if password_reset_otp_rate_max < 1 or password_reset_otp_rate_max > 100:
-			raise ApiError("INVALID_PR_OTP_RATE", "محدودیت OTP بازیابی نامعتبر است", http_status=400)
+			raise ApiError("INVALID_PR_OTP_RATE", "INVALID_PR_OTP_RATE", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_PR_OTP_RATE_MAX, password_reset_otp_rate_max)
 	if password_reset_otp_rate_window_sec is not None:
 		if password_reset_otp_rate_window_sec < 60 or password_reset_otp_rate_window_sec > 86400:
-			raise ApiError("INVALID_PR_OTP_WINDOW", "پنجره OTP بازیابی نامعتبر است", http_status=400)
+			raise ApiError("INVALID_PR_OTP_WINDOW", "INVALID_PR_OTP_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_PR_OTP_RATE_WINDOW_SEC, password_reset_otp_rate_window_sec)
 	if login_backoff_max_fails is not None:
 		if login_backoff_max_fails < 0 or login_backoff_max_fails > 50:
-			raise ApiError("INVALID_LOGIN_BACKOFF_FAILS", "تعداد تلاش برای backoff باید بین 0 تا 50 باشد (0=غیرفعال)", http_status=400)
+			raise ApiError("INVALID_LOGIN_BACKOFF_FAILS", "INVALID_LOGIN_BACKOFF_FAILS", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_BACKOFF_MAX_FAILS, login_backoff_max_fails)
 	if login_backoff_window_minutes is not None:
 		if login_backoff_window_minutes < 1 or login_backoff_window_minutes > 1440:
-			raise ApiError("INVALID_LOGIN_BACKOFF_WINDOW", "پنجره backoff باید بین 1 تا 1440 دقیقه باشد", http_status=400)
+			raise ApiError("INVALID_LOGIN_BACKOFF_WINDOW", "INVALID_LOGIN_BACKOFF_WINDOW", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_BACKOFF_WINDOW_MINUTES, login_backoff_window_minutes)
 	if login_backoff_seconds is not None:
 		if login_backoff_seconds < 0 or login_backoff_seconds > 3600:
-			raise ApiError("INVALID_LOGIN_BACKOFF_SEC", "مدت انتظار backoff باید بین 0 تا 3600 ثانیه باشد", http_status=400)
+			raise ApiError("INVALID_LOGIN_BACKOFF_SEC", "INVALID_LOGIN_BACKOFF_SEC", http_status=400)
 		_upsert_setting_int(db, SYSTEM_CONFIG_LOGIN_BACKOFF_SECONDS, login_backoff_seconds)
 	if firewall_auto_ban_on_login_fail is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_FIREWALL_AUTO_BAN_ON_LOGIN_FAIL, firewall_auto_ban_on_login_fail)
 	if firewall_auto_ban_duration_sec is not None:
 		if firewall_auto_ban_duration_sec < 60 or firewall_auto_ban_duration_sec > 86400:
-			raise ApiError(
-				"INVALID_FIREWALL_AUTO_BAN_DURATION",
-				"مدت بن خودکار پس از ورود ناموفق باید بین 60 تا 86400 ثانیه باشد",
+			raise ApiError("INVALID_FIREWALL_AUTO_BAN_DURATION", "INVALID_FIREWALL_AUTO_BAN_DURATION",
 				http_status=400,
 			)
 		_upsert_setting_int(db, SYSTEM_CONFIG_FIREWALL_AUTO_BAN_DURATION_SEC, firewall_auto_ban_duration_sec)
@@ -1494,17 +1488,17 @@ def set_redis_configuration(
 	if host is not None:
 		host = str(host).strip()
 		if not host:
-			raise ApiError("REDIS_HOST_REQUIRED", "آدرس سرور Redis الزامی است", http_status=400)
+			raise ApiError("REDIS_HOST_REQUIRED", "REDIS_HOST_REQUIRED", http_status=400)
 		_upsert_setting_string(db, REDIS_CONFIG_HOST, host)
 	
 	if port is not None:
 		if port < 1 or port > 65535:
-			raise ApiError("INVALID_REDIS_PORT", "پورت Redis باید بین 1 تا 65535 باشد", http_status=400)
+			raise ApiError("INVALID_REDIS_PORT", "INVALID_REDIS_PORT", http_status=400)
 		_upsert_setting_int(db, REDIS_CONFIG_PORT, port)
 	
 	if db_num is not None:
 		if db_num < 0 or db_num > 15:
-			raise ApiError("INVALID_REDIS_DB", "شماره دیتابیس Redis باید بین 0 تا 15 باشد", http_status=400)
+			raise ApiError("INVALID_REDIS_DB", "INVALID_REDIS_DB", http_status=400)
 		_upsert_setting_int(db, REDIS_CONFIG_DB, db_num)
 	
 	if password is not None:
@@ -1565,18 +1559,18 @@ def set_zohal_settings(
 	if api_key is not None:
 		api_key = str(api_key).strip()
 		if not api_key:
-			raise ApiError("ZOHAL_API_KEY_REQUIRED", "کلید API زحل الزامی است", http_status=400)
+			raise ApiError("ZOHAL_API_KEY_REQUIRED", "ZOHAL_API_KEY_REQUIRED", http_status=400)
 		_upsert_setting_string(db, ZOHAL_API_KEY, api_key)
 	
 	if base_url is not None:
 		base_url = str(base_url).strip().rstrip("/")
 		if not base_url:
-			raise ApiError("ZOHAL_BASE_URL_REQUIRED", "آدرس پایه API زحل الزامی است", http_status=400)
+			raise ApiError("ZOHAL_BASE_URL_REQUIRED", "ZOHAL_BASE_URL_REQUIRED", http_status=400)
 		_upsert_setting_string(db, ZOHAL_BASE_URL, base_url)
 	
 	if low_balance_threshold is not None:
 		if low_balance_threshold < 0:
-			raise ApiError("INVALID_THRESHOLD", "آستانه موجودی نمی‌تواند منفی باشد", http_status=400)
+			raise ApiError("INVALID_THRESHOLD", "INVALID_THRESHOLD", http_status=400)
 		_upsert_setting_string(db, ZOHAL_LOW_BALANCE_THRESHOLD, str(low_balance_threshold))
 	
 	db.commit()
@@ -1657,14 +1651,14 @@ def set_notification_sms_pricing(
 	
 	if price_per_sms is not None:
 		if price_per_sms <= 0:
-			raise ApiError("INVALID_PRICE", "قیمت هر پیامک باید بزرگتر از صفر باشد", http_status=400)
+			raise ApiError("INVALID_PRICE", "INVALID_PRICE", http_status=400)
 		current["price_per_sms"] = float(price_per_sms)
 	
 	if event_type_prices is not None:
 		# اعتبارسنجی قیمت‌ها
 		for event_type, price in event_type_prices.items():
 			if price <= 0:
-				raise ApiError("INVALID_PRICE", f"قیمت برای {event_type} باید بزرگتر از صفر باشد", http_status=400)
+				raise ApiError("INVALID_PRICE", "INVALID_PRICE", http_status=400)
 		current["event_type_prices"] = event_type_prices
 	
 	_upsert_setting_json(db, NOTIFICATION_SMS_PRICING_KEY, current)

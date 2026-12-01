@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/date_formatters.dart' as date_formatters;
@@ -86,15 +87,11 @@ class _UserManagementPageState extends State<UserManagementPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'کاربران', 'Users'),
-      subtitle: adminTx(context, 'نمایش، فیلتر و کنترل کاربران سیستم', 'View, filter, and manage system users'),
+      title: AppLocalizations.of(context).users,
+      subtitle: AppLocalizations.of(context).aUserManagementPageViewFilterAndManageSystemUsers,
       actions: [
         Tooltip(
-          message: adminTx(
-            context,
-            'کاربرانی که در ۵ دقیقهٔ اخیر در اپ فعال بوده‌اند. این عدد برآورد است.',
-            'Users active in the app during the last 5 minutes. This is an estimate.',
-          ),
+          message: AppLocalizations.of(context).aUserManagementPageUsersActiveInTheAppDuring,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: 4),
             child: Chip(
@@ -102,15 +99,15 @@ class _UserManagementPageState extends State<UserManagementPage> {
               avatar: Icon(Icons.sensors_rounded, size: 16, color: theme.colorScheme.primary),
               label: Text(
                 _recentApproxCount == null
-                    ? adminTx(context, 'فعالیت اخیر: …', 'Recent activity: …')
-                    : adminTx(context, '۵ دقیقه: ${_recentApproxCount!}', '5 min: ${_recentApproxCount!}'),
+                    ? AppLocalizations.of(context).aUserManagementPageRecentActivity
+                    : AppLocalizations.of(context).aUserManagementPage5MinP0('${_recentApproxCount!}'),
                 style: const TextStyle(fontSize: 11),
               ),
             ),
           ),
         ),
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی فعالیت اخیر', 'Refresh recent activity'),
+          tooltip: AppLocalizations.of(context).aUserManagementPageRefreshRecentActivity,
           icon: const Icon(Icons.sync, size: 20),
           onPressed: _fetchRecentApproxCount,
         ),
@@ -128,7 +125,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/users/search',
       showTableIcon: false,
-      emptyStateMessage: adminTx(context, 'کاربری یافت نشد', 'No users found'),
+      emptyStateMessage: AppLocalizations.of(context).aUserManagementPageNoUsersFound,
       tableId: 'admin_users',
       showSearch: true,
       showFilters: true,
@@ -157,18 +154,18 @@ class _UserManagementPageState extends State<UserManagementPage> {
       },
       customHeaderActions: [
         Tooltip(
-          message: adminTx(context, 'فعال‌سازی کاربران انتخاب‌شده', 'Activate selected users'),
+          message: AppLocalizations.of(context).aUserManagementPageActivateSelectedUsers,
           child: FilledButton.icon(
             onPressed: _selectedCount > 0
                 ? () => _handleBulkAction(_BulkUserAction.activate)
                 : null,
             icon: const Icon(Icons.verified_user_outlined, size: 18),
-            label: Text('${adminTx(context, 'فعال‌سازی', 'Activate')} ($_selectedCount)'),
+            label: Text('${AppLocalizations.of(context).activate} ($_selectedCount)'),
           ),
         ),
         const SizedBox(width: 8),
         Tooltip(
-          message: adminTx(context, 'تعلیق کاربران انتخاب‌شده', 'Suspend selected users'),
+          message: AppLocalizations.of(context).aUserManagementPageSuspendSelectedUsers,
           child: FilledButton.icon(
             onPressed: _selectedCount > 0
                 ? () => _handleBulkAction(_BulkUserAction.deactivate)
@@ -178,18 +175,18 @@ class _UserManagementPageState extends State<UserManagementPage> {
               foregroundColor: theme.colorScheme.onErrorContainer,
             ),
             icon: const Icon(Icons.pause_circle_outline, size: 18),
-            label: Text('${adminTx(context, 'تعلیق', 'Suspend')} ($_selectedCount)'),
+            label: Text('${AppLocalizations.of(context).aUserManagementPageSuspend} ($_selectedCount)'),
           ),
         ),
         const SizedBox(width: 8),
         Tooltip(
-          message: adminTx(context, 'بازنشانی رمز کاربران انتخاب‌شده', 'Reset passwords for selected users'),
+          message: AppLocalizations.of(context).aUserManagementPageResetPasswordsForSelectedUsers,
           child: OutlinedButton.icon(
             onPressed: _selectedCount > 0
                 ? () => _handleBulkAction(_BulkUserAction.resetPassword)
                 : null,
             icon: const Icon(Icons.key_outlined, size: 18),
-            label: Text(adminTx(context, 'بازنشانی رمز', 'Reset password')),
+            label: Text(AppLocalizations.of(context).aUserManagementPageResetPassword),
           ),
         ),
       ],
@@ -204,7 +201,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         TextColumn(
           'full_name',
-          adminTx(context, 'نام کاربر', 'Name'),
+          AppLocalizations.of(context).userName,
           width: ColumnWidth.medium,
           sortable: true,
           searchable: true,
@@ -212,12 +209,12 @@ class _UserManagementPageState extends State<UserManagementPage> {
             final map = item as Map<String, dynamic>;
             final fullName = (map['full_name'] as String?) ??
                 '${map['first_name'] ?? ''} ${map['last_name'] ?? ''}'.trim();
-            return fullName.isNotEmpty ? fullName : adminTx(context, 'نام ثبت نشده', 'No name');
+            return fullName.isNotEmpty ? fullName : AppLocalizations.of(context).aUserManagementPageNoName;
           },
         ),
         TextColumn(
           'email',
-          adminTx(context, 'ایمیل', 'Email'),
+          AppLocalizations.of(context).email,
           width: ColumnWidth.medium,
           sortable: true,
           searchable: true,
@@ -228,7 +225,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         TextColumn(
           'mobile',
-          adminTx(context, 'موبایل', 'Mobile'),
+          AppLocalizations.of(context).mobile,
           width: ColumnWidth.medium,
           sortable: true,
           searchable: true,
@@ -239,14 +236,14 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         CustomColumn(
           'status',
-          adminTx(context, 'وضعیت', 'Status'),
+          AppLocalizations.of(context).loanFacilitySummaryStatus,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: 'active', label: adminTx(context, 'فعال', 'Active')),
-            FilterOption(value: 'inactive', label: adminTx(context, 'غیرفعال', 'Inactive')),
-            FilterOption(value: 'pending', label: adminTx(context, 'در انتظار', 'Pending')),
-            FilterOption(value: 'suspended', label: adminTx(context, 'معلق', 'Suspended')),
+            FilterOption(value: 'active', label: AppLocalizations.of(context).isActive),
+            FilterOption(value: 'inactive', label: AppLocalizations.of(context).authChannelUnavailable),
+            FilterOption(value: 'pending', label: AppLocalizations.of(context).pending),
+            FilterOption(value: 'suspended', label: AppLocalizations.of(context).woocommerceOrderStatusOnHold),
           ],
           builder: (item, index) {
             final map = item as Map<String, dynamic>;
@@ -260,14 +257,14 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         CustomColumn(
           'role',
-          adminTx(context, 'نقش', 'Role'),
+          AppLocalizations.of(context).userRole,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: 'admin', label: adminTx(context, 'مدیر سیستم', 'System admin')),
-            FilterOption(value: 'operator', label: adminTx(context, 'اپراتور', 'Operator')),
-            FilterOption(value: 'supervisor', label: adminTx(context, 'ناظر', 'Supervisor')),
-            FilterOption(value: 'user', label: adminTx(context, 'کاربر', 'User')),
+            FilterOption(value: 'admin', label: AppLocalizations.of(context).aUserManagementPageSystemAdmin),
+            FilterOption(value: 'operator', label: AppLocalizations.of(context).operator),
+            FilterOption(value: 'supervisor', label: AppLocalizations.of(context).aUserManagementPageSupervisor),
+            FilterOption(value: 'user', label: AppLocalizations.of(context).user),
           ],
           builder: (item, index) {
             final map = item as Map<String, dynamic>;
@@ -281,7 +278,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         CustomColumn(
           'businesses_count',
-          adminTx(context, 'کسب‌وکارها', 'Businesses'),
+          AppLocalizations.of(context).businesses,
           width: ColumnWidth.small,
           builder: (item, index) {
             final count = (item as Map<String, dynamic>)['businesses_count'] ?? 0;
@@ -306,7 +303,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         DateColumn(
           'last_login_at',
-          adminTx(context, 'آخرین ورود', 'Last login'),
+          AppLocalizations.of(context).aUserManagementPageLastLogin,
           width: ColumnWidth.medium,
           sortable: true,
           showTime: false,
@@ -317,7 +314,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         DateColumn(
           'created_at',
-          adminTx(context, 'تاریخ ثبت‌نام', 'Signed up'),
+          AppLocalizations.of(context).aUserManagementPageSignedUp,
           width: ColumnWidth.medium,
           sortable: true,
           showTime: false,
@@ -327,22 +324,22 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ),
         ActionColumn(
           'actions',
-          adminTx(context, 'عملیات', 'Actions'),
+          AppLocalizations.of(context).reportTemplateRowActions,
           actions: [
             DataTableAction(
               icon: Icons.info_outline,
-              label: adminTx(context, 'جزئیات', 'Details'),
+              label: AppLocalizations.of(context).crmNoteTabDetails,
               onTap: (item) =>
                   _openUserDetailsDialog(item as Map<String, dynamic>),
             ),
             DataTableAction(
               icon: Icons.key,
-              label: adminTx(context, 'مدیریت رمز', 'Password'),
+              label: AppLocalizations.of(context).aAdminUserPasswordDialogPassword,
               onTap: (item) => _openUserPasswordManager(item as Map<String, dynamic>),
             ),
             DataTableAction(
               icon: Icons.pause_circle_outline,
-              label: adminTx(context, 'تعلیق', 'Suspend'),
+              label: AppLocalizations.of(context).aUserManagementPageSuspend,
               isDestructive: true,
               onTap: (item) => _suspendUser(item as Map<String, dynamic>),
             ),
@@ -380,7 +377,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(adminTx(context, 'شناسهٔ معتبری در انتخاب نیست. صفحه را تازه کنید.', 'The selection has no valid id. Refresh the page.')),
+            content: Text(AppLocalizations.of(context).aUserManagementPageTheSelectionHasNoValidId),
             backgroundColor: SemanticColorResolver.warning(context),
           ),
         );
@@ -398,28 +395,24 @@ class _UserManagementPageState extends State<UserManagementPage> {
         builder: (c) => StatefulBuilder(
           builder: (ctx, setSt) {
             return AlertDialog(
-              title: Text(adminTx(context, 'بازنشانی رمز برای ${ids.length} کاربر', 'Reset password for ${ids.length} users')),
+              title: Text(AppLocalizations.of(context).aUserManagementPageResetPasswordForP0Users('${ids.length}')),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(adminTx(
-                    context,
-                    'برای هر کاربر که ایمیل یا موبایل داشته باشد، توکن بازنشانی ساخته می‌شود.',
-                    'A reset token is created for each user who has an email or mobile number.',
-                  )),
+                  Text(AppLocalizations.of(context).aUserManagementPageAResetTokenIsCreatedFor),
                   SwitchListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     value: sendNotif,
                     onChanged: (v) => setSt(() => sendNotif = v),
-                    title: Text(adminTx(context, 'ارسال اعلان بازنشانی', 'Send the reset notification')),
+                    title: Text(AppLocalizations.of(context).aUserManagementPageSendTheResetNotification),
                   ),
                 ],
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
-                FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(adminTx(context, 'ادامه', 'Continue'))),
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.of(context).cancel)),
+                FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.of(context).authContinue)),
               ],
             );
           },
@@ -438,7 +431,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
           final data = res.data?['data'] as Map<String, dynamic>?;
           final created = data?['tokens_created'] ?? 0;
           messenger.showSnackBar(
-            SnackBar(content: Text('${adminTx(context, 'توکن ساخته‌شده', 'Tokens created')}: $created / ${ids.length}')),
+            SnackBar(content: Text('${AppLocalizations.of(context).aUserManagementPageTokensCreated}: $created / ${ids.length}')),
           );
           setState(() => _selectedRowIndexes = const {});
           _refreshTable();
@@ -448,7 +441,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         final err = Theme.of(context).colorScheme.error;
         messenger.showSnackBar(
           SnackBar(
-            content: Text('${adminTx(context, 'خطا', 'Error')}: ${ErrorExtractor.forContext(e, context)}'),
+            content: Text('${AppLocalizations.of(context).error}: ${ErrorExtractor.forContext(e, context)}'),
             backgroundColor: err,
           ),
         );
@@ -457,18 +450,18 @@ class _UserManagementPageState extends State<UserManagementPage> {
     }
 
     final title = action == _BulkUserAction.activate
-        ? adminTx(context, 'فعال‌سازی ${ids.length} کاربر؟', 'Activate ${ids.length} users?')
-        : adminTx(context, 'تعلیق ${ids.length} کاربر؟', 'Suspend ${ids.length} users?');
+        ? AppLocalizations.of(context).aUserManagementPageActivateP0Users('${ids.length}')
+        : AppLocalizations.of(context).aUserManagementPageSuspendP0Users('${ids.length}');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(title),
-        content: Text(adminTx(context, 'این کار روی همهٔ کاربران انتخاب‌شده در همین صفحه اعمال می‌شود.', 'This applies to every user selected on this page.')),
+        content: Text(AppLocalizations.of(context).aUserManagementPageThisAppliesToEveryUserSelected),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: Text(adminTx(context, 'تأیید', 'Confirm')),
+            child: Text(AppLocalizations.of(context).businessConfirmation),
           ),
         ],
       ),
@@ -487,7 +480,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         final data = res.data?['data'] as Map<String, dynamic>?;
         final updated = data?['updated_count'] ?? 0;
         messenger.showSnackBar(
-          SnackBar(content: Text('${adminTx(context, 'به‌روزشده', 'Updated')}: $updated')),
+          SnackBar(content: Text('${AppLocalizations.of(context).aUserManagementPageUpdated}: $updated')),
         );
         setState(() => _selectedRowIndexes = const {});
         _refreshTable();
@@ -497,7 +490,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
       final err = Theme.of(context).colorScheme.error;
       messenger.showSnackBar(
         SnackBar(
-          content: Text('${adminTx(context, 'خطا', 'Error')}: ${ErrorExtractor.forContext(e, context)}'),
+          content: Text('${AppLocalizations.of(context).error}: ${ErrorExtractor.forContext(e, context)}'),
           backgroundColor: err,
         ),
       );
@@ -541,23 +534,19 @@ class _UserManagementPageState extends State<UserManagementPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(adminTx(context, 'تعلیق کاربر', 'Suspend user')),
-        content: Text(adminTx(
-          context,
-          '${user['full_name'] ?? adminTx(context, 'این کاربر', 'This user')} تعلیق شود؟',
-          'Suspend ${user['full_name'] ?? 'this user'}?',
-        )),
+        title: Text(AppLocalizations.of(context).aUserManagementPageSuspendUser),
+        content: Text(AppLocalizations.of(context).aUserManagementPageSuspendP0('${user['full_name'] ?? AppLocalizations.of(context).aUserManagementPageThisUser}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(adminTx(context, 'انصراف', 'Cancel')),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: SemanticColorResolver.negative(dialogContext),
             ),
-            child: Text(adminTx(context, 'تعلیق', 'Suspend')),
+            child: Text(AppLocalizations.of(context).aUserManagementPageSuspend),
           ),
         ],
       ),
@@ -571,7 +560,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
       if (response.statusCode == 200) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(adminTx(context, 'کاربر تعلیق شد', 'User suspended'))),
+            SnackBar(content: Text(AppLocalizations.of(context).aUserManagementPageUserSuspended)),
           );
         }
       }
@@ -580,7 +569,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${adminTx(context, 'خطا در تعلیق کاربر', 'Could not suspend the user')}: ${ErrorExtractor.forContext(e, context)}',
+              '${AppLocalizations.of(context).aUserManagementPageCouldNotSuspendTheUser}: ${ErrorExtractor.forContext(e, context)}',
             ),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
@@ -619,30 +608,30 @@ class _UserManagementPageState extends State<UserManagementPage> {
 String _userStatusLabel(BuildContext context, dynamic status) {
   switch (status) {
     case 'active':
-      return adminTx(context, 'فعال', 'Active');
+      return AppLocalizations.of(context).isActive;
     case 'inactive':
-      return adminTx(context, 'غیرفعال', 'Inactive');
+      return AppLocalizations.of(context).authChannelUnavailable;
     case 'pending':
-      return adminTx(context, 'در انتظار', 'Pending');
+      return AppLocalizations.of(context).pending;
     case 'suspended':
-      return adminTx(context, 'معلق', 'Suspended');
+      return AppLocalizations.of(context).woocommerceOrderStatusOnHold;
     default:
-      return adminTx(context, 'نامشخص', 'Unknown');
+      return AppLocalizations.of(context).taxVatUnknown;
   }
 }
 
 String _userRoleLabel(BuildContext context, dynamic role) {
   switch (role) {
     case 'admin':
-      return adminTx(context, 'مدیر سیستم', 'System admin');
+      return AppLocalizations.of(context).aUserManagementPageSystemAdmin;
     case 'operator':
-      return adminTx(context, 'اپراتور', 'Operator');
+      return AppLocalizations.of(context).operator;
     case 'supervisor':
-      return adminTx(context, 'ناظر', 'Supervisor');
+      return AppLocalizations.of(context).aUserManagementPageSupervisor;
     case 'user':
-      return adminTx(context, 'کاربر', 'User');
+      return AppLocalizations.of(context).user;
     default:
-      return adminTx(context, 'نامشخص', 'Unknown');
+      return AppLocalizations.of(context).taxVatUnknown;
   }
 }
 
@@ -780,7 +769,7 @@ class _UserDetailsDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          displayName.isNotEmpty ? displayName : adminTx(context, 'کاربر بدون نام', 'Unnamed user'),
+                          displayName.isNotEmpty ? displayName : AppLocalizations.of(context).aUserManagementPageUnnamedUser,
                           style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                         ),
                         Text(
@@ -809,9 +798,9 @@ class _UserDetailsDialog extends StatelessWidget {
                       labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                       unselectedLabelStyle: const TextStyle(fontSize: 12),
                       tabs: [
-                        Tab(text: adminTx(context, 'اطلاعات کاربر', 'Profile')),
-                        Tab(text: adminTx(context, 'کسب‌وکارها', 'Businesses')),
-                        Tab(text: adminTx(context, 'نشست‌ها و فعالیت', 'Sessions')),
+                        Tab(text: AppLocalizations.of(context).aUserManagementPageProfile),
+                        Tab(text: AppLocalizations.of(context).businesses),
+                        Tab(text: AppLocalizations.of(context).aUserManagementPageSessions),
                       ],
                     ),
                     Expanded(
@@ -847,32 +836,32 @@ class _OverviewTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionTitle(title: adminTx(context, 'اطلاعات هویتی', 'Identity'), theme: theme),
+          _SectionTitle(title: AppLocalizations.of(context).aUserManagementPageIdentity, theme: theme),
           _InfoCard(
             children: [
-              _InfoRow(label: adminTx(context, 'نام کامل', 'Full name'), value: user['full_name'] ?? '-'),
-              _InfoRow(label: adminTx(context, 'ایمیل', 'Email'), value: user['email'] ?? '-'),
-              _InfoRow(label: adminTx(context, 'موبایل', 'Mobile'), value: user['mobile'] ?? '-'),
+              _InfoRow(label: AppLocalizations.of(context).aBusinessesListPageFullName, value: user['full_name'] ?? '-'),
+              _InfoRow(label: AppLocalizations.of(context).email, value: user['email'] ?? '-'),
+              _InfoRow(label: AppLocalizations.of(context).mobile, value: user['mobile'] ?? '-'),
             ],
           ),
           const SizedBox(height: 12),
-          _SectionTitle(title: adminTx(context, 'دسترسی', 'Access'), theme: theme),
+          _SectionTitle(title: AppLocalizations.of(context).permission, theme: theme),
           _InfoCard(
             children: [
               _InfoRow(
-                label: adminTx(context, 'نقش جاری', 'Current role'),
+                label: AppLocalizations.of(context).aUserManagementPageCurrentRole,
                 value: _userRoleLabel(context, user['role']),
               ),
               _InfoRow(
-                label: adminTx(context, 'وضعیت', 'Status'),
+                label: AppLocalizations.of(context).loanFacilitySummaryStatus,
                 value: _userStatusLabel(context, user['status']),
               ),
               _InfoRow(
-                label: adminTx(context, 'تاریخ ایجاد', 'Created'),
+                label: AppLocalizations.of(context).ticketCreatedAt,
                 value: _UserManagementPageState._formatDate(user['created_at']),
               ),
               _InfoRow(
-                label: adminTx(context, 'آخرین ورود', 'Last login'),
+                label: AppLocalizations.of(context).aUserManagementPageLastLogin,
                 value: _UserManagementPageState._formatDate(
                   user['last_login_at'],
                   showTime: true,
@@ -905,7 +894,7 @@ class _BusinessesTab extends StatelessWidget {
                 size: 64, color: theme.colorScheme.outline),
             const SizedBox(height: 12),
             Text(
-              adminTx(context, 'کسب‌وکاری برای این کاربر ثبت نشده است.', 'This user has no businesses.'),
+              AppLocalizations.of(context).aUserManagementPageThisUserHasNoBusinesses,
               style: theme.textTheme.bodyMedium,
             ),
           ],
@@ -930,7 +919,7 @@ class _BusinessesTab extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        business['name']?.toString() ?? adminTx(context, 'بدون نام', 'Unnamed'),
+                        business['name']?.toString() ?? AppLocalizations.of(context).apiKeyWithoutName,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -948,25 +937,25 @@ class _BusinessesTab extends StatelessWidget {
                   children: [
                     _BusinessMetaChip(
                       icon: Icons.numbers,
-                      label: '${adminTx(context, 'شناسه', 'Id')}: ${business['id'] ?? '-'}',
+                      label: '${AppLocalizations.of(context).workflowFieldPersonId}: ${business['id'] ?? '-'}',
                     ),
                     if (business['status'] != null)
                       _BusinessMetaChip(
                         icon: Icons.verified_user_outlined,
                         label:
-                            '${adminTx(context, 'وضعیت', 'Status')}: ${_userStatusLabel(context, business['status'])}',
+                            '${AppLocalizations.of(context).loanFacilitySummaryStatus}: ${_userStatusLabel(context, business['status'])}',
                       ),
                     if (business['field'] != null)
                       _BusinessMetaChip(
                         icon: Icons.work_outline,
-                        label: '${adminTx(context, 'حوزه', 'Field')}: ${business['field']}',
+                        label: '${AppLocalizations.of(context).aUserManagementPageField}: ${business['field']}',
                       ),
                   ],
                 ),
                 if (business['created_at'] != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    '${adminTx(context, 'عضویت', 'Joined')}: ${_UserManagementPageState._formatDate(business['created_at'])}',
+                    '${AppLocalizations.of(context).register}: ${_UserManagementPageState._formatDate(business['created_at'])}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -995,20 +984,20 @@ class _ActivityTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SectionTitle(title: adminTx(context, 'نشست‌های فعال', 'Active sessions'), theme: theme),
+          _SectionTitle(title: AppLocalizations.of(context).aUserManagementPageActiveSessions, theme: theme),
           if (sessions.isEmpty)
             _EmptyInlineState(
               icon: Icons.laptop_chromebook_outlined,
-              message: adminTx(context, 'نشستی ثبت نشده است.', 'No sessions recorded.'),
+              message: AppLocalizations.of(context).aUserManagementPageNoSessionsRecorded,
             )
           else
             ...sessions.map((session) => _SessionTile(session: session)),
           const SizedBox(height: 24),
-          _SectionTitle(title: adminTx(context, 'آخرین فعالیت‌ها', 'Recent activity'), theme: theme),
+          _SectionTitle(title: AppLocalizations.of(context).aUserManagementPageRecentActivity2, theme: theme),
           if (audits.isEmpty)
             _EmptyInlineState(
               icon: Icons.timeline_outlined,
-              message: adminTx(context, 'رخدادی برای نمایش وجود ندارد.', 'No events to show.'),
+              message: AppLocalizations.of(context).aUserManagementPageNoEventsToShow,
             )
           else
             ...audits.map((log) => _AuditTile(log: log)),
@@ -1146,16 +1135,16 @@ class _SessionTile extends StatelessWidget {
     final map = session as Map<String, dynamic>? ?? const {};
     return ListTile(
       leading: const Icon(Icons.devices_other),
-      title: Text(map['device']?.toString() ?? adminTx(context, 'دستگاه نامشخص', 'Unknown device')),
+      title: Text(map['device']?.toString() ?? AppLocalizations.of(context).aUserManagementPageUnknownDevice),
       subtitle: Text(
-        'IP: ${map['ip'] ?? '-'} · ${adminTx(context, 'آخرین فعالیت', 'Last activity')}: ${_UserManagementPageState._formatDate(map['last_active_at'], showTime: true)}',
+        'IP: ${map['ip'] ?? '-'} · ${AppLocalizations.of(context).lastActive}: ${_UserManagementPageState._formatDate(map['last_active_at'], showTime: true)}',
       ),
       trailing: IconButton(
         icon: const Icon(Icons.logout, size: 18),
-        tooltip: adminTx(context, 'خروج از نشست', 'Sign out session'),
+        tooltip: AppLocalizations.of(context).aUserManagementPageSignOutSession,
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(adminTx(context, 'درخواست خروج از نشست ثبت شد', 'Session sign-out was requested'))),
+            SnackBar(content: Text(AppLocalizations.of(context).aUserManagementPageSessionSignOutWasRequested)),
           );
         },
       ),
@@ -1173,7 +1162,7 @@ class _AuditTile extends StatelessWidget {
     final map = log as Map<String, dynamic>? ?? const {};
     return ListTile(
       leading: const Icon(Icons.timeline),
-      title: Text(map['action']?.toString() ?? adminTx(context, 'اقدام نامشخص', 'Unknown action')),
+      title: Text(map['action']?.toString() ?? AppLocalizations.of(context).aUserManagementPageUnknownAction),
       subtitle: Text(map['description']?.toString() ?? '-'),
       trailing: Text(
         _UserManagementPageState._formatDate(map['created_at'], showTime: true),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -258,11 +259,11 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('خروج بدون ذخیره؟'),
-        content: const Text('تغییرات ذخیره نشده از بین می‌رود.'),
+        title: Text(AppLocalizations.of(context).stPageLeaveWithoutSaving),
+        content: Text(AppLocalizations.of(context).stPageUnsavedChangesWillBeLost),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ماندن')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خروج')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).unsavedChangesStay)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).logout)),
         ],
       ),
     );
@@ -286,7 +287,7 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
     final t = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.showError(context, message: 'نام قالب الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).stPageTemplateNameIsRequired);
       return;
     }
 
@@ -437,7 +438,7 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.hasBusinessPermission('report_templates', 'write')) {
-      return const AccessDeniedPage(message: 'شما دسترسی لازم برای ویرایش قالب‌ها را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).stPageYouDoNotHavePermissionTo);
     }
 
     final t = AppLocalizations.of(context);
@@ -451,17 +452,17 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
           actions: [
             if (_convertFromStudio)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Chip(
-                  label: Text('تبدیل از استودیو'),
+                  label: Text(AppLocalizations.of(context).rptHtmlConvertFromStudio),
                   visualDensity: VisualDensity.compact,
                 ),
               ),
             if (_hasUnsavedChanges)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Chip(label: Text('ذخیره نشده'), visualDensity: VisualDensity.compact),
+                child: Chip(label: Text(AppLocalizations.of(context).stPageNotSaved), visualDensity: VisualDensity.compact),
               ),
             TextButton.icon(
               onPressed: _previewLoading ? null : _preview,

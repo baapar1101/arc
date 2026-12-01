@@ -1,7 +1,16 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
 import '../models/tax_settings_model.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class TaxSettingsService {
   final ApiClient _apiClient;
@@ -19,7 +28,7 @@ class TaxSettingsService {
       }
       return TaxSettingsModel(businessId: businessId);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در دریافت تنظیمات سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorLoadingTaxAuthoritySettings);
     }
   }
 
@@ -38,7 +47,7 @@ class TaxSettingsService {
       }
       return settings;
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در ذخیره تنظیمات سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorSavingTaxAuthoritySettings);
     }
   }
 
@@ -65,9 +74,9 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return TaxGeneratedKeys.fromJson(data);
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در تولید کلید سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorGeneratingTheTaxAuthorityKey);
     }
   }
 
@@ -80,9 +89,9 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return TaxDataQualityReport.fromJson(data);
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در دریافت گزارش کیفیت داده');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorLoadingTheDataQualityReport);
     }
   }
 
@@ -99,9 +108,9 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return data;
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'خطا در تست اتصال به سامانه مودیان');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcErrorTestingTheTaxAuthorityConnection);
     }
   }
 
@@ -126,9 +135,9 @@ class TaxSettingsService {
       if (data is Map<String, dynamic>) {
         return TaxSettingsModel.fromJson(data);
       }
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'تغییر روش ارسال مالیاتی ناموفق بود');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcChangingTheTaxSubmissionMethodFailed);
     }
   }
 
@@ -139,9 +148,9 @@ class TaxSettingsService {
       );
       final data = response.data?['data'];
       if (data is Map<String, dynamic>) return data;
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'بررسی اتصال فن‌آوا ناموفق بود');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcFanavaConnectionCheckFailed);
     }
   }
 
@@ -152,9 +161,9 @@ class TaxSettingsService {
       );
       final data = response.data?['data'];
       if (data is Map<String, dynamic>) return data;
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'بررسی اتصال معتمد آسا ناموفق بود');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcMotamedAsaConnectionCheckFailed);
     }
   }
 
@@ -166,9 +175,9 @@ class TaxSettingsService {
       );
       final data = response.data?['data'];
       if (data is Map<String, dynamic>) return data;
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'دریافت لینک ثبت‌نام معتمد آسا ناموفق بود');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcCouldNotLoadTheMotamedAsa);
     }
   }
 
@@ -190,9 +199,9 @@ class TaxSettingsService {
       );
       final data = response.data?['data'];
       if (data is Map<String, dynamic>) return data;
-      throw Exception('پاسخ نامعتبر از سرور');
+      throw Exception(_svcL10n().taxSvcInvalidResponseFromTheServer);
     } on DioException catch (e) {
-      throw _extractMessage(e, defaultMessage: 'ثبت کلید API معتمد آسا ناموفق بود');
+      throw _extractMessage(e, defaultMessage: _svcL10n().taxSvcSavingTheMotamedAsaApiKey);
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 /// فهرست بلوک‌های خروجی Spec برای ناوبری سریع در پیش‌نمایش.
 class HScriptOutlinePanel extends StatelessWidget {
@@ -24,19 +25,19 @@ class HScriptOutlinePanel extends StatelessWidget {
       case 'kpi':
         return 'KPI · $short';
       case 'chart':
-        return 'نمودار · $short';
+        return AppLocalizations.of(context).hsOutChartP0('${short}');
       case 'table':
-        return 'جدول · $short';
+        return AppLocalizations.of(context).hsOutTableP0('${short}');
       case 'title':
-        return 'عنوان · $short';
+        return AppLocalizations.of(context).hsOutTitleP0('${short}');
       case 'card':
-        return 'کارت · $short';
+        return AppLocalizations.of(context).hsOutCardP0('${short}');
       case 'section':
-        return 'بخش · $short';
+        return AppLocalizations.of(context).hsOutSectionP0('${short}');
       case 'row_break':
-        return 'شکست ردیف';
+        return AppLocalizations.of(context).hsOutRowBreak;
       case 'page_break':
-        return 'صفحه جدید';
+        return AppLocalizations.of(context).hsOutNewPage;
       default:
         return '$type · $short';
     }
@@ -70,7 +71,7 @@ class HScriptOutlinePanel extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(12),
         child: Text(
-          'پس از اجرا، ساختار گزارش اینجا دیده می‌شود.',
+          AppLocalizations.of(context).hsOutAfterARunTheReportStructure,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       );

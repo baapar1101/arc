@@ -101,12 +101,12 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           if (_selectedRowIndices.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete),
-              tooltip: 'حذف موارد انتخاب شده',
+              tooltip: AppLocalizations.of(context).warrDeleteSelectedItems,
               onPressed: () => _confirmBulkDelete(context),
             ),
           IconButton(
             icon: const Icon(Icons.link),
-            tooltip: 'لینک فعال‌سازی گارانتی',
+            tooltip: AppLocalizations.of(context).warrWarrantyActivationLink,
             onPressed: () => _showActivationLinkDialog(context),
           ),
           IconButton(
@@ -135,13 +135,13 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   Icon(Icons.info_outline, size: 20, color: colorScheme.onPrimaryContainer),
                   const SizedBox(width: 8),
                   Text(
-                    '${_selectedRowIndices.length} مورد انتخاب شده',
+                    AppLocalizations.of(context).warrP0ItemsSelected('${_selectedRowIndices.length}'),
                     style: TextStyle(color: colorScheme.onPrimaryContainer),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => setState(() => _selectedRowIndices.clear()),
-                    child: Text('لغو انتخاب', style: TextStyle(color: colorScheme.onPrimaryContainer)),
+                    child: Text(AppLocalizations.of(context).documentCancelSelection, style: TextStyle(color: colorScheme.onPrimaryContainer)),
                   ),
                 ],
               ),
@@ -190,7 +190,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
-                DropdownMenuItem(value: null, child: Text('همه')),
+                DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
                 DropdownMenuItem(value: 'generated', child: Text(t.warrantyGenerated)),
                 DropdownMenuItem(value: 'activated', child: Text(t.warrantyActivated)),
                 DropdownMenuItem(value: 'expired', child: Text(t.warrantyExpired)),
@@ -215,14 +215,14 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                     )
                   : null,
               decoration: InputDecoration(
-                labelText: 'فیلتر بر اساس کالا',
+                labelText: AppLocalizations.of(context).warrantyFilterByProduct,
                 border: const OutlineInputBorder(),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
                 DropdownMenuItem<Product>(
                   value: null,
-                  child: Text('همه کالاها'),
+                  child: Text(AppLocalizations.of(context).warrAllItems),
                 ),
                 ..._products.map((product) {
                   return DropdownMenuItem<Product>(
@@ -244,7 +244,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           const SizedBox(width: 16),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'بارگذاری مجدد',
+            tooltip: AppLocalizations.of(context).reload,
             onPressed: _refreshTable,
           ),
         ],
@@ -287,16 +287,16 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       columns: [
         ActionColumn(
           'actions',
-          'عملیات',
+          AppLocalizations.of(context).reportTemplateRowActions,
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: 'مشاهده',
+              label: AppLocalizations.of(context).view,
               onTap: (item) => _showCodeDetails(context, item as WarrantyCode),
             ),
             DataTableAction(
               icon: Icons.delete_outline,
-              label: 'حذف',
+              label: AppLocalizations.of(context).reportTemplateDelete,
               color: theme.colorScheme.error,
               onTap: (item) => _confirmSingleDelete(context, item as WarrantyCode),
             ),
@@ -398,7 +398,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       // بارگذاری مجدد لیست
       _refreshTable();
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: '${result.length} کد گارانتی با موفقیت تولید شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrP0WarrantyCodesWereGenerated('${result.length}'));
       }
     }
   }
@@ -418,15 +418,15 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.link, color: colorScheme.primary),
             const SizedBox(width: 8),
-            const Text('لینک فعال‌سازی گارانتی'),
+            Text(AppLocalizations.of(context).warrWarrantyActivationLink),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'این لینک را برای مشتریان خود ارسال کنید تا بتوانند گارانتی محصولات خود را فعال کنند:',
+            Text(
+              AppLocalizations.of(context).warrSendThisLinkToCustomersSo,
               style: TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 16),
@@ -447,8 +447,8 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'نکته: مشتریان باید کد و سریال گارانتی خود را داشته باشند.',
+            Text(
+              AppLocalizations.of(context).warrNoteCustomersNeedTheirWarrantyCode,
               style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
             ),
           ],
@@ -456,16 +456,16 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
           ElevatedButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: activationLink));
               Navigator.of(context).pop();
-              SnackBarHelper.showSuccess(context, message: 'لینک کپی شد');
+              SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCopied);
             },
             icon: const Icon(Icons.copy),
-            label: const Text('کپی لینک'),
+            label: Text(AppLocalizations.of(context).copyLink),
           ),
         ],
       ),
@@ -486,14 +486,14 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.warning, color: colorScheme.error),
             const SizedBox(width: 8),
-            const Text('تأیید حذف'),
+            Text(AppLocalizations.of(context).deleteConfirmTitle),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('آیا از حذف کد گارانتی "${code.code}" اطمینان دارید؟'),
+            Text(AppLocalizations.of(context).warrAreYouSureYouWantTo('${code.code}')),
             if (isActivated) ...[
               const SizedBox(height: 16),
               Container(
@@ -508,7 +508,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'این کد فعال شده است. حذف آن ممکن است داده‌های مشتری را تحت تأثیر قرار دهد.',
+                        AppLocalizations.of(context).warrThisCodeIsAlreadyActivatedDeleting,
                         style: TextStyle(
                           fontSize: 12,
                           color: colorScheme.onErrorContainer,
@@ -524,7 +524,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -532,7 +532,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,
             ),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -546,7 +546,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
   Future<void> _deleteSingleCode(WarrantyCode code, bool force) async {
     if (code.id == null) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'شناسه کد گارانتی معتبر نیست');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).warrTheWarrantyCodeIdIsInvalid);
       }
       return;
     }
@@ -559,7 +559,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       );
       
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: 'کد گارانتی با موفقیت حذف شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrTheWarrantyCodeWasDeleted);
         _refreshTable();
       }
     } catch (e) {
@@ -567,7 +567,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در حذف کد گارانتی: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).warrErrorDeletingTheWarrantyCodeP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -584,14 +584,14 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.warning, color: colorScheme.error),
             const SizedBox(width: 8),
-            const Text('تأیید حذف گروهی'),
+            Text(AppLocalizations.of(context).documentConfirmBulkDeleteTitle),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('آیا از حذف ${_selectedRowIndices.length} کد گارانتی اطمینان دارید؟'),
+            Text(AppLocalizations.of(context).warrAreYouSureYouWantTo2('${_selectedRowIndices.length}')),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -605,7 +605,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'کدهای فعال شده به صورت خودکار حذف می‌شوند. این عملیات قابل بازگشت نیست.',
+                      AppLocalizations.of(context).warrActivatedCodesAreDeletedAutomaticallyThis,
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onErrorContainer,
@@ -620,7 +620,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -628,7 +628,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,
             ),
-            child: const Text('حذف همه'),
+            child: Text(AppLocalizations.of(context).sessionsDeleteAll),
           ),
         ],
       ),
@@ -649,7 +649,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
     
     if (selectedCodes.isEmpty) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'هیچ کد معتبری برای حذف انتخاب نشده است');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).warrNoValidCodeIsSelectedFor);
       }
       return;
     }
@@ -674,7 +674,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         } else {
           SnackBarHelper.showSuccess(
             context,
-            message: '$deleted کد گارانتی با موفقیت حذف شد',
+            message: AppLocalizations.of(context).warrP0WarrantyCodesWereDeleted('${deleted}'),
           );
         }
         
@@ -688,7 +688,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: 'خطا در حذف گروهی: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).warrBulkDeleteErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -705,7 +705,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.info, color: colorScheme.primary),
             const SizedBox(width: 8),
-            const Text('نتیجه حذف گروهی'),
+            Text(AppLocalizations.of(context).bulkDeleteResultTitle),
           ],
         ),
         content: SingleChildScrollView(
@@ -713,13 +713,13 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSummaryRow('موفق:', result.summary['deleted'] ?? 0, colorScheme.primary),
-              _buildSummaryRow('رد شده:', result.summary['skipped'] ?? 0, colorScheme.tertiary),
-              _buildSummaryRow('خطا:', result.summary['failed'] ?? 0, colorScheme.error),
+              _buildSummaryRow(AppLocalizations.of(context).warrSucceeded, result.summary['deleted'] ?? 0, colorScheme.primary),
+              _buildSummaryRow(AppLocalizations.of(context).warrRejected, result.summary['skipped'] ?? 0, colorScheme.tertiary),
+              _buildSummaryRow(AppLocalizations.of(context).warrError, result.summary['failed'] ?? 0, colorScheme.error),
               const SizedBox(height: 16),
               if (result.skippedCodes.isNotEmpty) ...[
                 Text(
-                  'کدهای رد شده:',
+                  AppLocalizations.of(context).warrRejectedCodes,
                   style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.tertiary),
                 ),
                 const SizedBox(height: 8),
@@ -731,12 +731,12 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   ),
                 )),
                 if (result.skippedCodes.length > 5)
-                  Text('... و ${result.skippedCodes.length - 5} مورد دیگر', style: const TextStyle(fontSize: 12)),
+                  Text(AppLocalizations.of(context).warrAndP0More('${result.skippedCodes.length - 5}'), style: const TextStyle(fontSize: 12)),
               ],
               if (result.failedCodes.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
-                  'کدهای خطا:',
+                  AppLocalizations.of(context).warrErrorCodes,
                   style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.error),
                 ),
                 const SizedBox(height: 8),
@@ -748,7 +748,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   ),
                 )),
                 if (result.failedCodes.length > 5)
-                  Text('... و ${result.failedCodes.length - 5} مورد دیگر', style: const TextStyle(fontSize: 12)),
+                  Text(AppLocalizations.of(context).warrAndP0More('${result.failedCodes.length - 5}'), style: const TextStyle(fontSize: 12)),
               ],
             ],
           ),
@@ -756,7 +756,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('بستن'),
+            child: Text(AppLocalizations.of(context).close),
           ),
         ],
       ),

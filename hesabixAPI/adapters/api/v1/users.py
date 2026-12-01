@@ -39,7 +39,7 @@ def verify_user_management_page_access(ctx: AuthContext = Depends(get_current_us
 	"""همان بازهٔ دسترسی UI: سوپرادمین یا system_settings یا user_management."""
 	if ctx.is_superadmin() or ctx.has_app_permission("system_settings") or ctx.has_app_permission("user_management"):
 		return ctx
-	raise ApiError("FORBIDDEN", "مجوز دسترسی به مدیریت کاربران یا تنظیمات سیستم لازم است", http_status=403)
+	raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.post("/search", 
@@ -529,7 +529,7 @@ async def upload_my_signature(
 	user = repo.get_by_id(ctx.get_user_id())
 	if not user:
 		from app.core.responses import ApiError
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 
 	storage = FileStorageService(db)
 	saved = await storage.upload_file(
@@ -634,7 +634,7 @@ async def get_my_signature(
 	user = repo.get_by_id(ctx.get_user_id())
 	if not user or not getattr(user, "signature_file_id", None):
 		from app.core.responses import ApiError
-		raise ApiError("SIGNATURE_NOT_SET", "امضایی برای این کاربر ثبت نشده است", http_status=404)
+		raise ApiError("SIGNATURE_NOT_SET", "SIGNATURE_NOT_SET", http_status=404)
 
 	storage = FileStorageService(db)
 	file_data = await storage.download_file(UUID(str(user.signature_file_id)))
@@ -814,7 +814,7 @@ def get_user(
 	
 	if not user:
 		from fastapi import HTTPException
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	# دریافت اطلاعات پایه کاربر
 	user_dict = repo.to_dict(user, include_extended=True)
@@ -1064,18 +1064,18 @@ def get_users_signups_timeline(
 	db: Session = Depends(get_db),
 ):
 	if end_date < start_date:
-		raise ApiError("VALIDATION_ERROR", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	start_utc = datetime.combine(start_date, time.min)
 	end_exclusive = datetime.combine(end_date + timedelta(days=1), time.min)
 	span_days = (end_exclusive - start_utc).days
 	if span_days <= 0:
-		raise ApiError("VALIDATION_ERROR", "بازهٔ تاریخ نامعتبر است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if granularity == "day" and span_days > 400:
-		raise ApiError("VALIDATION_ERROR", "برای تجمیع روزانه حداکثر ۴۰۰ روز مجاز است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if granularity == "week" and span_days > 800:
-		raise ApiError("VALIDATION_ERROR", "برای تجمیع هفتگی حداکثر ۸۰۰ روز مجاز است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if granularity == "month" and span_days > 3660:
-		raise ApiError("VALIDATION_ERROR", "برای تجمیع ماهانه حداکثر ۱۰ سال مجاز است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	repo = UserRepository(db)
 	rows = repo.get_signups_timeline_buckets(start_utc, end_exclusive, granularity)
@@ -1511,17 +1511,17 @@ def suspend_user(
 	
 	if not user:
 		from fastapi import HTTPException
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	# جلوگیری از تعلیق خود کاربر
 	if user.id == ctx.get_user_id():
 		from app.core.responses import ApiError
-		raise ApiError("CANNOT_SUSPEND_SELF", "نمی‌توانید خود را تعلیق کنید", http_status=400)
+		raise ApiError("CANNOT_SUSPEND_SELF", "CANNOT_SUSPEND_SELF", http_status=400)
 	
 	user.is_active = False
 	db.commit()
 	
-	return success_response({"message": "کاربر با موفقیت تعلیق شد"}, request)
+	return success_response({"message": "USER_SUSPENDED"}, request)
 
 
 @router.post("/{user_id}/activate",
@@ -1606,12 +1606,12 @@ def activate_user(
 	
 	if not user:
 		from fastapi import HTTPException
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	user.is_active = True
 	db.commit()
 	
-	return success_response({"message": "کاربر با موفقیت فعال شد"}, request)
+	return success_response({"message": "USER_ACTIVATED"}, request)
 
 
 @router.post("/{user_id}/reset-password",
@@ -1721,12 +1721,12 @@ def reset_user_password(
 
 	if not user:
 		from fastapi import HTTPException
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 
 	identifier = user.email or user.mobile
 	if not identifier:
 		from app.core.responses import ApiError
-		raise ApiError("NO_IDENTIFIER", "کاربر ایمیل یا موبایل ندارد", http_status=400)
+		raise ApiError("NO_IDENTIFIER", "NO_IDENTIFIER", http_status=400)
 
 	settings = get_settings()
 	pr_repo = PasswordResetRepository(db)

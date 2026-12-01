@@ -154,9 +154,9 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
     if (value == null) return '';
     final type = value.toString();
     if (type == 'cash_register') {
-      return 'صندوق';
+      return AppLocalizations.of(context).cashBox;
     } else if (type == 'petty_cash') {
-      return 'تنخواه';
+      return AppLocalizations.of(context).fixedAssetsCounterpartyPetty;
     }
     return type;
   }
@@ -173,52 +173,52 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           formatter: (item) => _formatDate((item as Map<String, dynamic>)['document_date']),
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          AppLocalizations.of(context).documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          AppLocalizations.of(context).docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'source_type',
-          'نوع',
+          AppLocalizations.of(context).categoryType,
           formatter: (item) => _formatSourceType((item as Map<String, dynamic>)['source_type']),
         ),
         TextColumn(
           'source_code',
-          'کد',
+          AppLocalizations.of(context).code,
           formatter: (item) => (item as Map<String, dynamic>)['source_code']?.toString() ?? '',
         ),
         TextColumn(
           'source_name',
-          'نام',
+          AppLocalizations.of(context).firstName,
           formatter: (item) => (item as Map<String, dynamic>)['source_name']?.toString() ?? '',
         ),
         NumberColumn(
           'deposit',
-          'واریز',
+          AppLocalizations.of(context).smsBankDeposit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['deposit']),
         ),
         NumberColumn(
           'withdrawal',
-          'برداشت',
+          AppLocalizations.of(context).smsBankWithdrawal,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['withdrawal']),
         ),
         NumberColumn(
           'balance',
-          'مانده',
+          AppLocalizations.of(context).installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -230,9 +230,9 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
       pdfEndpoint: '/api/v1/cash-registers/businesses/${widget.businessId}/reports/cash-petty-turnover/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'deposit': 'جمع واریز',
-        'withdrawal': 'جمع برداشت',
-        'balance': 'موجودی فعلی',
+        'deposit': AppLocalizations.of(context).cashPtTotalDeposit,
+        'withdrawal': AppLocalizations.of(context).cashPtTotalWithdrawal,
+        'balance': AppLocalizations.of(context).workflowFieldCurrentQuantity,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -311,7 +311,7 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
                       items: [
                         const DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                         final id = c['id'] as int?;
@@ -359,16 +359,16 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
                         return DropdownButtonFormField<List<int>>(
                           value: currentValue,
                           decoration: InputDecoration(
-                            labelText: 'صندوق‌ها',
+                            labelText: AppLocalizations.of(context).cashPtCashRegisters,
                             border: const OutlineInputBorder(),
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
-                          hint: const Text('همه صندوق‌ها'),
+                          hint: Text(AppLocalizations.of(context).xferPgAllCashBoxes),
                           items: [
                             const DropdownMenuItem<List<int>>(
                               value: null,
-                              child: Text('همه صندوق‌ها'),
+                              child: Text(AppLocalizations.of(context).xferPgAllCashBoxes),
                             ),
                             ..._cashRegisters.map<DropdownMenuItem<List<int>>>((cr) {
                               final id = cr['id'] as int?;
@@ -421,16 +421,16 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
                         return DropdownButtonFormField<List<int>>(
                           value: currentValue,
                           decoration: InputDecoration(
-                            labelText: 'تنخواه‌ها',
+                            labelText: AppLocalizations.of(context).cashPtPettyCash,
                             border: const OutlineInputBorder(),
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
-                          hint: const Text('همه تنخواه‌ها'),
+                          hint: Text(AppLocalizations.of(context).xferPgAllPettyCashAccounts),
                           items: [
                             const DropdownMenuItem<List<int>>(
                               value: null,
-                              child: Text('همه تنخواه‌ها'),
+                              child: Text(AppLocalizations.of(context).xferPgAllPettyCashAccounts),
                             ),
                             ..._pettyCashList.map<DropdownMenuItem<List<int>>>((pc) {
                               final id = pc['id'] as int?;

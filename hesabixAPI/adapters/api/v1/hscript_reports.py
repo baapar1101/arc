@@ -36,9 +36,7 @@ def _guard_concurrency(db: Session, business_id: int) -> None:
 
 	ent = resolve_hscript_entitlement(db, business_id)
 	if svc.count_recent_runs(db, business_id, seconds=60) >= ent.runs_per_minute:
-		raise ApiError(
-			"HSCRIPT_RATE_LIMIT",
-			"تعداد اجرای گزارش در این دقیقه بیش از حد مجاز است. کمی بعد تلاش کنید.",
+		raise ApiError("HSCRIPT_RATE_LIMIT", "HSCRIPT_RATE_LIMIT",
 			http_status=429,
 			details=ent.to_public_dict(),
 		)
@@ -70,9 +68,7 @@ def _run_or_enqueue(
 
 		ent = resolve_hscript_entitlement(db, business_id)
 		if not ent.async_allowed:
-			raise ApiError(
-				"HSCRIPT_ASYNC_NOT_ALLOWED",
-				"اجرای پس‌زمینه در پلن فعلی مجاز نیست.",
+			raise ApiError("HSCRIPT_ASYNC_NOT_ALLOWED", "HSCRIPT_ASYNC_NOT_ALLOWED",
 				http_status=403,
 				details=ent.to_public_dict(),
 			)

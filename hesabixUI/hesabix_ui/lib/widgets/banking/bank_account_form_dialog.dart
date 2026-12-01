@@ -97,7 +97,7 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
     
     if (_currencyId == null) {
       final t = AppLocalizations.of(context);
-      SnackBarHelper.showError(context, message: '${t.currency} الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).detSelP0IsRequired('${t.currency}'));
       return;
     }
 
@@ -142,13 +142,13 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
         SnackBarHelper.showSuccess(
           context,
           message: widget.account == null 
-            ? 'حساب بانکی با موفقیت ایجاد شد'
-            : 'حساب بانکی با موفقیت به‌روزرسانی شد',
+            ? AppLocalizations.of(context).bankFrmBankAccountCreated
+            : AppLocalizations.of(context).bankFrmBankAccountUpdated,
         );
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -365,7 +365,7 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'نام حساب الزامی است';
+              return AppLocalizations.of(context).bankFrmAccountNameIsRequired;
             }
             return null;
           },
@@ -394,8 +394,8 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
               child: TextFormField(
                 controller: _branchController,
                 decoration: InputDecoration(
-                  labelText: (t.localeName == 'fa') ? 'شعبه' : 'Branch',
-                  hintText: (t.localeName == 'fa') ? 'شعبه' : 'Branch',
+                  labelText: AppLocalizations.of(context).chkLeftBranch,
+                  hintText: AppLocalizations.of(context).chkLeftBranch,
                 ),
               ),
             ),
@@ -466,8 +466,8 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
               child: TextFormField(
                 controller: _posNumberController,
                 decoration: InputDecoration(
-                  labelText: (t.localeName == 'fa') ? 'شماره پوز' : 'POS Number',
-                  hintText: (t.localeName == 'fa') ? 'شماره پوز' : 'POS Number',
+                  labelText: AppLocalizations.of(context).bank_accountPosNumber,
+                  hintText: AppLocalizations.of(context).bank_accountPosNumber,
                 ),
                 keyboardType: TextInputType.number,
                 inputFormatters: [

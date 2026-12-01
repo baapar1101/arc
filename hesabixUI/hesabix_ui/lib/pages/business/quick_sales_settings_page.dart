@@ -120,8 +120,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
       setState(() {
         _settings = settings;
         _selectedAnonymousCustomer = anonymousCustomer ?? (anonymousId == null ? null
-            : Customer(id: anonymousId, name: 'مشتری #$anonymousId'));
-        _anonymousCustomerNameController.text = settings['anonymous_customer_name'] ?? 'مشتری ناشناس';
+            : Customer(id: anonymousId, name: AppLocalizations.of(context).qsSetCustomerP0('${anonymousId}')));
+        _anonymousCustomerNameController.text = settings['anonymous_customer_name'] ?? AppLocalizations.of(context).quickSalesParkedAnonymousCustomer;
         _autoCreateAnonymousCustomer = settings['auto_create_anonymous_customer'] ?? true;
         _selectedWarehouseId = settings['default_warehouse_id'];
         _selectedCashRegisterId = settings['default_cash_register_id']?.toString();
@@ -198,7 +198,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
         if (_selectedQuickCustomerGroupId != null &&
             !availableIds.contains(_selectedQuickCustomerGroupId)) {
           _selectedQuickCustomerGroupId = null;
-          _quickCustomerGroupsError = 'گروه ذخیره‌شده غیرفعال یا حذف شده است؛ گزینه «بدون گروه» انتخاب شد.';
+          _quickCustomerGroupsError = AppLocalizations.of(context).qsSetTheSavedGroupIsInactiveOr;
         }
       });
     } catch (_) {
@@ -207,7 +207,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
         _quickCustomerGroups = const [];
         _loadingQuickCustomerGroups = false;
         _quickCustomerGroupsLoadFailed = true;
-        _quickCustomerGroupsError = 'بارگذاری گروه‌های اشخاص انجام نشد.';
+        _quickCustomerGroupsError = AppLocalizations.of(context).qsSetPersonGroupsCouldNotBeLoaded;
       });
     }
   }
@@ -359,7 +359,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تنظیمات فروش سریع'),
+        title: Text(AppLocalizations.of(context).aiToolGetQuickSalesSettings),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -427,7 +427,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           ],
                           // بخش مشتری ناشناس
                           _buildSection(
-                            title: 'مشتری ناشناس',
+                            title: AppLocalizations.of(context).quickSalesParkedAnonymousCustomer,
                             icon: Icons.person_outline,
                             children: [
                               CustomerComboboxWidget(
@@ -440,22 +440,22 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 businessId: widget.businessId,
                                 authStore: widget.authStore,
                                 isRequired: false,
-                                label: 'مشتری پیش‌فرض',
-                                hintText: 'انتخاب مشتری برای فروش ناشناس',
+                                label: AppLocalizations.of(context).qsSetDefaultCustomer,
+                                hintText: AppLocalizations.of(context).qsSetSelectTheCustomerForAnonymousSales,
                               ),
                               const SizedBox(height: 16),
                               TextFormField(
                                 controller: _anonymousCustomerNameController,
-                                decoration: const InputDecoration(
-                                  labelText: 'نام مشتری ناشناس',
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(context).qsSetAnonymousCustomerName,
                                   border: OutlineInputBorder(),
-                                  helperText: 'نامی که برای مشتری ناشناس استفاده می‌شود',
+                                  helperText: AppLocalizations.of(context).qsSetTheNameUsedForTheAnonymous,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               SwitchListTile(
-                                title: const Text('ایجاد خودکار مشتری ناشناس'),
-                                subtitle: const Text('در صورت عدم وجود مشتری ناشناس، به صورت خودکار ایجاد شود'),
+                                title: Text(AppLocalizations.of(context).qsSetCreateTheAnonymousCustomerAutomatically),
+                                subtitle: Text(AppLocalizations.of(context).qsSetIfTheAnonymousCustomerIsMissing),
                                 value: _autoCreateAnonymousCustomer,
                                 onChanged: (v) {
                                   setState(() {
@@ -468,7 +468,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           const SizedBox(height: 24),
 
                           _buildSection(
-                            title: 'ثبت سریع مشتری',
+                            title: AppLocalizations.of(context).qsSetQuickCustomerSave,
                             icon: Icons.person_add_alt_1_outlined,
                             children: [
                               if (_loadingQuickCustomerGroups)
@@ -477,20 +477,20 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 OutlinedButton.icon(
                                   onPressed: _loadQuickCustomerGroups,
                                   icon: const Icon(Icons.refresh),
-                                  label: const Text('تلاش مجدد برای بارگذاری گروه‌ها'),
+                                  label: Text(AppLocalizations.of(context).qsSetRetryLoadingGroups),
                                 )
                               else
                                 DropdownButtonFormField<int?>(
                                   initialValue: _selectedQuickCustomerGroupId,
-                                  decoration: const InputDecoration(
-                                    labelText: 'گروه مشتریان ثبت‌شده سریع',
-                                    helperText: 'فقط مشتریان جدیدی که از فیلد مشتری فروش سریع ثبت می‌شوند در این گروه قرار می‌گیرند.',
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context).qsSetQuickSavedCustomersGroup,
+                                    helperText: AppLocalizations.of(context).qsSetOnlyNewCustomersSavedFromThe,
                                     border: OutlineInputBorder(),
                                   ),
                                   items: [
-                                    const DropdownMenuItem<int?>(
+                                    DropdownMenuItem<int?>(
                                       value: null,
-                                      child: Text('بدون گروه'),
+                                      child: Text(AppLocalizations.of(context).personGroupNone),
                                     ),
                                     ..._quickCustomerGroups.map(
                                       (group) => DropdownMenuItem<int?>(
@@ -515,7 +515,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                               ],
                               const SizedBox(height: 8),
                               Text(
-                                'مشتریان موجود و مشتری ناشناس تغییر نمی‌کنند.',
+                                AppLocalizations.of(context).qsSetExistingCustomersAndTheAnonymousCustomer,
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                               ),
                             ],
@@ -524,7 +524,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش انبار و صندوق
                           _buildSection(
-                            title: 'انبار و صندوق',
+                            title: AppLocalizations.of(context).qsSetWarehouseAndCashBox,
                             icon: Icons.inventory_2_outlined,
                             children: [
                               WarehouseComboboxWidget(
@@ -535,8 +535,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedWarehouseId = id;
                                   });
                                 },
-                                label: 'انبار پیش‌فرض',
-                                hintText: 'انتخاب انبار برای فروش سریع',
+                                label: AppLocalizations.of(context).prInvDefaultWarehouse,
+                                hintText: AppLocalizations.of(context).qsSetSelectTheWarehouseForQuickSales,
                                 selectDefaultWhenUnset: true,
                               ),
                               const SizedBox(height: 16),
@@ -548,8 +548,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedCashRegisterId = option?.id;
                                   });
                                 },
-                                label: 'صندوق پیش‌فرض',
-                                hintText: 'انتخاب صندوق برای پرداخت نقدی',
+                                label: AppLocalizations.of(context).qsSetDefaultCashBox,
+                                hintText: AppLocalizations.of(context).qsSetSelectTheCashBoxForCash,
                               ),
                               const SizedBox(height: 16),
                               CurrencyPickerWidget(
@@ -560,8 +560,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedCurrencyId = currencyId;
                                   });
                                 },
-                                label: 'ارز پیش‌فرض',
-                                hintText: 'انتخاب ارز برای فاکتورهای فروش سریع',
+                                label: AppLocalizations.of(context).defaultCurrency,
+                                hintText: AppLocalizations.of(context).qsSetSelectTheCurrencyForQuickSales,
                               ),
                               const SizedBox(height: 16),
                               PriceListComboboxWidget(
@@ -572,8 +572,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedPriceListId = priceList?['id'] as int?;
                                   });
                                 },
-                                label: 'لیست قیمت پیش‌فرض',
-                                hintText: 'انتخاب لیست قیمت برای فروش سریع',
+                                label: AppLocalizations.of(context).qsSetDefaultPriceList,
+                                hintText: AppLocalizations.of(context).qsSetSelectThePriceListForQuick,
                               ),
                             ],
                           ),
@@ -581,12 +581,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات چاپ
                           _buildSection(
-                            title: 'تنظیمات چاپ',
+                            title: AppLocalizations.of(context).barcodeLabelPrintSettings,
                             icon: Icons.print_outlined,
                             children: [
                               SwitchListTile(
-                                title: const Text('چاپ خودکار پس از ثبت'),
-                                subtitle: const Text('فاکتور به صورت خودکار چاپ شود'),
+                                title: Text(AppLocalizations.of(context).qsSetPrintAutomaticallyAfterSave),
+                                subtitle: Text(AppLocalizations.of(context).qsSetPrintTheInvoiceAutomatically),
                                 value: _autoPrint,
                                 onChanged: (v) {
                                   setState(() {
@@ -599,10 +599,10 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 value: kInvoicePrintPaperOptions.any((o) => o.value == _printPaperSize)
                                     ? _printPaperSize
                                     : '80mm',
-                                decoration: const InputDecoration(
-                                  labelText: 'سایز کاغذ',
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(context).labelPdfPaperSize,
                                   border: OutlineInputBorder(),
-                                  helperText: 'برای فیش‌پرینتر ۶ / ۸ / ۱۰ سانتی‌متر را انتخاب کنید',
+                                  helperText: AppLocalizations.of(context).qsSetForAReceiptPrinterChoose6,
                                 ),
                                 items: [
                                   ...kInvoicePrintPaperOptions.map(
@@ -623,14 +623,14 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 DropdownButtonFormField<int?>(
                                   value: _printTemplateId,
                                   isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: 'قالب چاپ',
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context).printTemplate,
                                     border: OutlineInputBorder(),
                                   ),
                                   items: [
-                                    const DropdownMenuItem<int?>(
+                                    DropdownMenuItem<int?>(
                                       value: null,
-                                      child: Text('— بدون قالب سفارشی —'),
+                                      child: Text(AppLocalizations.of(context).noCustomTemplate),
                                     ),
                                     ..._printTemplatesForPaper.map((tpl) {
                                       final id = (tpl['id'] as num?)?.toInt();
@@ -648,12 +648,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات موجودی
                           _buildSection(
-                            title: 'تنظیمات موجودی',
+                            title: AppLocalizations.of(context).qsSetStockSettings,
                             icon: Icons.warehouse_outlined,
                             children: [
                               SwitchListTile(
-                                title: const Text('صدور حواله انبار'),
-                                subtitle: const Text('صدور سند حواله انبار هنگام فروش'),
+                                title: Text(AppLocalizations.of(context).qsSetIssueWarehouseTransfer),
+                                subtitle: Text(AppLocalizations.of(context).qsSetIssueAWarehouseTransferWhenSelling),
                                 value: _enableWarehouseDocument,
                                 onChanged: (v) {
                                   setState(() {
@@ -679,7 +679,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'نوع سند حواله انبار:',
+                                          AppLocalizations.of(context).qsSetWarehouseTransferDocumentType,
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
@@ -688,8 +688,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                         ),
                                         const SizedBox(height: 8),
                                         RadioListTile<String>(
-                                          title: const Text('پیش‌نویس'),
-                                          subtitle: const Text('حواله ایجاد می‌شود اما تاثیری در موجودی ندارد'),
+                                          title: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
+                                          subtitle: Text(AppLocalizations.of(context).qsSetTheTransferIsCreatedButDoes),
                                           value: 'draft',
                                           groupValue: _warehouseDocumentType,
                                           onChanged: (value) {
@@ -701,8 +701,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                           contentPadding: EdgeInsets.zero,
                                         ),
                                         RadioListTile<String>(
-                                          title: const Text('قطعی'),
-                                          subtitle: const Text('حواله ایجاد و بلافاصله قطعی می‌شود (موجودی کم می‌شود)'),
+                                          title: Text(AppLocalizations.of(context).finalized),
+                                          subtitle: Text(AppLocalizations.of(context).qsSetTheTransferIsCreatedAndPosted),
                                           value: 'posted',
                                           groupValue: _warehouseDocumentType,
                                           onChanged: (value) {
@@ -720,8 +720,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                               ],
                               const SizedBox(height: 8),
                               SwitchListTile(
-                                title: const Text('نمایش موجودی'),
-                                subtitle: const Text('موجودی کالاها در صفحه فروش سریع نمایش داده شود'),
+                                title: Text(AppLocalizations.of(context).qsSetShowStock),
+                                subtitle: Text(AppLocalizations.of(context).qsSetShowItemStockOnTheQuick),
                                 value: _showInventory,
                                 onChanged: (v) {
                                   setState(() {
@@ -731,8 +731,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                               ),
                               const SizedBox(height: 8),
                               SwitchListTile(
-                                title: const Text('گردش‌کار کسری موجودی در فروش سریع'),
-                                subtitle: const Text('هنگام کسری، امکان اصلاح موجودی یا ثبت یک‌باره فروش با موجودی منفی را به کاربران مجاز نشان می‌دهد'),
+                                title: Text(AppLocalizations.of(context).qsSetNegativeStockWorkflowInQuickSales),
+                                subtitle: Text(AppLocalizations.of(context).qsSetOnShortageAuthorizedUsersCanAdjust),
                                 value: _enableStockShortageOverride,
                                 onChanged: _enableWarehouseDocument && _warehouseDocumentType == 'posted'
                                     ? (v) => setState(() => _enableStockShortageOverride = v)
@@ -744,12 +744,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات حسابداری
                           _buildSection(
-                            title: 'تنظیمات حسابداری',
+                            title: AppLocalizations.of(context).qsSetAccountingSettings,
                             icon: Icons.account_balance_outlined,
                             children: [
                               SwitchListTile(
-                                title: const Text('ثبت خودکار سند پرداخت'),
-                                subtitle: const Text('سند دریافت به صورت جداگانه و خودکار ایجاد شود'),
+                                title: Text(AppLocalizations.of(context).qsSetCreateThePaymentDocumentAutomatically),
+                                subtitle: Text(AppLocalizations.of(context).qsSetCreateASeparateReceiptDocumentAutomatically),
                                 value: _autoCreatePaymentDocument,
                                 onChanged: (v) {
                                   setState(() {
@@ -767,12 +767,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات نمایش
                           _buildSection(
-                            title: 'تنظیمات نمایش',
+                            title: AppLocalizations.of(context).qsSetDisplaySettings,
                             icon: Icons.visibility_outlined,
                             children: [
                               SwitchListTile(
-                                title: const Text('نمایش قیمت خرید'),
-                                subtitle: const Text('قیمت خرید کالاها نمایش داده شود'),
+                                title: Text(AppLocalizations.of(context).qsSetShowPurchasePrice),
+                                subtitle: Text(AppLocalizations.of(context).qsSetShowItemPurchasePrices),
                                 value: _showPurchasePrice,
                                 onChanged: (v) {
                                   setState(() {
@@ -824,11 +824,11 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
 
   Widget _buildDefaultShortcutsSection() {
     return _buildSection(
-      title: 'میانبرهای پیش‌فرض پرداخت',
+      title: AppLocalizations.of(context).qsSetDefaultPaymentShortcuts,
       icon: Icons.keyboard_outlined,
       children: [
-        const Text(
-          'میانبرهای دکمه‌های پرداخت مشترک را برای ویندوز و وب یکجا تعیین کنید. هر کاربر می‌تواند میانبر شخصی خودش را روی همان دکمه تنظیم کند.',
+        Text(
+          AppLocalizations.of(context).qsSetSetSharedPaymentButtonShortcutsFor,
         ),
         const SizedBox(height: 12),
         Align(
@@ -838,7 +838,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                 ? _openDefaultShortcuts
                 : null,
             icon: const Icon(Icons.tune_outlined),
-            label: const Text('مدیریت میانبرهای پیش‌فرض'),
+            label: Text(AppLocalizations.of(context).qsSetManageDefaultShortcuts),
           ),
         ),
       ],

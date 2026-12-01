@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
@@ -109,14 +110,14 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
       bool isInsufficientFunds = false;
       if (e is ApiErrorDetails) {
         errorMessage = e.message ?? t.paymentError;
-        if (e.code == 'INSUFFICIENT_FUNDS' || errorMessage.contains('موجودی کافی') || errorMessage.contains('insufficient')) {
+        if (e.code == 'INSUFFICIENT_FUNDS' || errorMessage.contains(AppLocalizations.of(context).docMonSufficientBalance) || errorMessage.contains('insufficient')) {
           isInsufficientFunds = true;
         }
       } else {
         final errorStr = e.toString();
-        if (errorStr.contains('INSUFFICIENT_FUNDS') || errorStr.contains('موجودی کافی') || errorStr.contains('insufficient')) {
+        if (errorStr.contains('INSUFFICIENT_FUNDS') || errorStr.contains(AppLocalizations.of(context).docMonSufficientBalance) || errorStr.contains('insufficient')) {
           isInsufficientFunds = true;
-          errorMessage = 'موجودی کیف‌پول کافی نیست';
+          errorMessage = AppLocalizations.of(context).docMonWalletBalanceIsNotEnough;
         } else {
           final friendly = ErrorExtractor.userMessage(e);
           errorMessage = friendly.isNotEmpty && friendly != 'Exception' ? friendly : t.paymentError;
@@ -127,14 +128,14 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
         final shouldCharge = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('موجودی کافی نیست'),
+            title: Text(AppLocalizations.of(context).pluginMarketplaceInsufficientFundsTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(errorMessage),
                 const SizedBox(height: 16),
-                const Text('آیا می‌خواهید کیف‌پول را شارژ کنید؟'),
+                Text(AppLocalizations.of(context).docMonDoYouWantToTopUp),
               ],
             ),
             actions: [
@@ -144,7 +145,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('شارژ کیف‌پول'),
+                child: Text(AppLocalizations.of(context).pluginMarketplaceWalletTopUp),
               ),
             ],
           ),
@@ -206,7 +207,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
       
       String message = t.volumeFinalized;
       if (finalizedCount > 0) {
-        message = 'نتیجه: $finalizedCount دوره نهایی شد';
+        message = AppLocalizations.of(context).docMonResultP0PeriodsFinalized('${finalizedCount}');
       }
       
       SnackBarHelper.show(context, message: message);
@@ -321,7 +322,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                   ),
                   if (isLow)
                     Text(
-                      'موجودی کم است. لطفاً کیف‌پول را شارژ کنید.',
+                      AppLocalizations.of(context).docMonBalanceIsLowPleaseTopUp,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.error,
                       ),
@@ -434,7 +435,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
               ),
               if (isExpiringSoon || isExpired)
                 Chip(
-                  label: Text(isExpired ? 'منقضی شده' : 'به زودی منقضی می‌شود'),
+                  label: Text(isExpired ? AppLocalizations.of(context).pluginMarketplaceStatusExpired : AppLocalizations.of(context).docMonExpiresSoon),
                   backgroundColor: isExpired 
                       ? theme.colorScheme.error
                       : theme.colorScheme.tertiary,
@@ -478,7 +479,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  '$daysUntilExpiry روز تا انقضا',
+                  AppLocalizations.of(context).docMonP0DaysUntilExpiry('${daysUntilExpiry}'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: isExpiringSoon 
                         ? theme.colorScheme.onTertiaryContainer
@@ -673,7 +674,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
     if (error is ApiErrorDetails) {
       message = error.message ?? fallback;
       if (error.code != null && error.code!.isNotEmpty) {
-        message = '$message (کد: ${error.code})';
+        message = AppLocalizations.of(context).docMonP0CodeP1('${message}', '${error.code}');
       }
     } else {
       final errorStr = error.toString();
@@ -713,21 +714,21 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                         if (policyType == 'per_document') {
                           final fee = config['fee_amount'] as num? ?? 0;
                           final autoCharge = config['auto_charge_wallet'] == true;
-                          configText = 'هزینه هر سند: ${formatWithThousands(fee.toDouble())} | کسر خودکار: ${autoCharge ? "بله" : "خیر"}';
+                          configText = AppLocalizations.of(context).docMonCostPerDocumentP0AutoDebit('${formatWithThousands(fee.toDouble())}', '${autoCharge ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no}');
                         } else if (policyType == 'volume') {
                           final cycle = config['cycle'] as String? ?? '';
                           final tierAmount = config['tier_amount'] as num? ?? 0;
                           final pricePerTier = config['price_per_tier'] as num? ?? 0;
                           final freeThreshold = config['free_threshold_amount'] as num? ?? 0;
-                          final cycleText = cycle == 'monthly' ? 'ماهانه' : cycle == 'weekly' ? 'هفتگی' : cycle == 'yearly' ? 'سالانه' : cycle;
-                          configText = 'دوره: $cycleText | هر ${formatWithThousands(tierAmount.toDouble())}: ${formatWithThousands(pricePerTier.toDouble())}';
+                          final cycleText = cycle == 'monthly' ? AppLocalizations.of(context).systemReportGranularityMonth : cycle == 'weekly' ? AppLocalizations.of(context).systemReportGranularityWeek : cycle == 'yearly' ? AppLocalizations.of(context).pluginMarketplacePlanYearly : cycle;
+                          configText = AppLocalizations.of(context).docMonPeriodP0EveryP1P2('${cycleText}', '${formatWithThousands(tierAmount.toDouble())}', '${formatWithThousands(pricePerTier.toDouble())}');
                           if (freeThreshold > 0) {
-                            configText += ' | رایگان تا: ${formatWithThousands(freeThreshold.toDouble())}';
+                            configText += AppLocalizations.of(context).docMonFreeUntilP0('${formatWithThousands(freeThreshold.toDouble())}');
                           }
                         } else if (policyType == 'subscription') {
-                          configText = 'پکیج نامحدود';
+                          configText = AppLocalizations.of(context).policyTypeSubscription;
                         } else if (policyType == 'free') {
-                          configText = 'رایگان';
+                          configText = AppLocalizations.of(context).free;
                         }
                         
                         return ExpansionTile(
@@ -861,7 +862,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                         return HesabixDateUtils.formatForDisplay(paidAt, isJalali);
                       },
                     ),
-                    TextColumn('document_id', 'سند حسابداری',
+                    TextColumn('document_id', AppLocalizations.of(context).accountTypeAccountingDocument,
                       formatter: (it) {
                         final docId = it['document_id'];
                         if (docId == null) return '-';
@@ -869,7 +870,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                       },
                       searchable: false,
                     ),
-                    TextColumn('period_key', 'دوره/متعلق',
+                    TextColumn('period_key', AppLocalizations.of(context).docMonPeriodBelongs,
                       formatter: (it) {
                         final chargeType = it['charge_type'] as String? ?? '';
                         final periodKey = it['period_key'] as String?;
@@ -879,7 +880,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                           final periodText = periodKey.replaceAll('monthly-', '').replaceAll('weekly-', '').replaceAll('yearly-', '');
                           final docsCount = metrics['documents_count'] as int?;
                           if (docsCount != null) {
-                            return '$periodText ($docsCount سند)';
+                            return AppLocalizations.of(context).docMonP0P1Documents('${periodText}', '${docsCount}');
                           }
                           return periodText;
                         } else if (chargeType == 'per_document') {
@@ -909,7 +910,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                     ActionColumn('actions', t.actions, actions: [
                       DataTableAction(
                         icon: Icons.receipt_long,
-                        label: 'مشاهده سند حسابداری',
+                        label: AppLocalizations.of(context).docMonViewAccountingDocument,
                         onTap: (charge) {
                           final docId = charge['document_id'] as int?;
                           if (docId != null) {

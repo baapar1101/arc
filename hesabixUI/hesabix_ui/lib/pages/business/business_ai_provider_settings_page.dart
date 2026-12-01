@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/business_route_paths.dart';
@@ -137,7 +138,7 @@ class _BusinessAIProviderSettingsPageState
       });
     }
     if (models.isEmpty) {
-      SnackBarHelper.showError(context, message: 'حداقل یک مدل لازم است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aiProvAtLeastOneModelIsRequired);
       return;
     }
     final defaultCode = _defaultModel ?? models.first['code'] as String;
@@ -158,7 +159,7 @@ class _BusinessAIProviderSettingsPageState
       }
       await _aiService.saveBusinessAIProvider(widget.businessId, payload);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'تنظیمات ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).advancedProductionSaved);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -180,7 +181,7 @@ class _BusinessAIProviderSettingsPageState
         model: _defaultModel,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'اتصال برقرار شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiProviderCredentialsAdminConnected);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -200,12 +201,12 @@ class _BusinessAIProviderSettingsPageState
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ارائه‌دهنده هوش مصنوعی'),
+        title: Text(AppLocalizations.of(context).aiProvAiProvider),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           if (_hasByok)
             IconButton(
-              tooltip: 'بروزرسانی',
+              tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
               onPressed: _loading ? null : _load,
               icon: const Icon(Icons.refresh),
             ),
@@ -222,7 +223,7 @@ class _BusinessAIProviderSettingsPageState
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        FilledButton(onPressed: _load, child: const Text('تلاش مجدد')),
+                        FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                       ],
                     ),
                   ),
@@ -243,7 +244,7 @@ class _BusinessAIProviderSettingsPageState
             Icon(Icons.key_off_outlined, size: 56, color: theme.colorScheme.outline),
             const SizedBox(height: 16),
             Text(
-              'برای تنظیم ارائه‌دهنده اختصاصی، ابتدا پلن «ارائه‌دهنده اختصاصی» را از بخش اشتراک AI فعال کنید.',
+              AppLocalizations.of(context).aiProvToConfigureADedicatedProviderFirst,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),
@@ -255,7 +256,7 @@ class _BusinessAIProviderSettingsPageState
                 );
               },
               icon: const Icon(Icons.workspace_premium_outlined),
-              label: const Text('رفتن به اشتراک AI'),
+              label: Text(AppLocalizations.of(context).aiProvGoToAiSubscription),
             ),
           ],
         ),
@@ -268,13 +269,13 @@ class _BusinessAIProviderSettingsPageState
       padding: const EdgeInsets.all(16),
       children: [
         if (_planName != null)
-          Text('پلن فعال: $_planName', style: theme.textTheme.titleSmall),
+          Text(AppLocalizations.of(context).aiProvActivePlanP0('${_planName}'), style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         _statusBanner(theme),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           value: _allowedProviders.contains(_provider) ? _provider : _allowedProviders.first,
-          decoration: const InputDecoration(labelText: 'نوع ارائه‌دهنده'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).aiProvProviderType),
           items: _allowedProviders
               .map((p) => DropdownMenuItem(value: p, child: Text(_providerLabel(p))))
               .toList(),
@@ -285,8 +286,8 @@ class _BusinessAIProviderSettingsPageState
         const SizedBox(height: 12),
         TextFormField(
           controller: _displayNameController,
-          decoration: const InputDecoration(
-            labelText: 'نام نمایشی (اختیاری)',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).aiProvDisplayNameOptional,
           ),
         ),
         const SizedBox(height: 12),
@@ -294,10 +295,10 @@ class _BusinessAIProviderSettingsPageState
           controller: _baseUrlController,
           decoration: InputDecoration(
             labelText: _provider == 'local'
-                ? 'آدرس پایه (مثلاً http://localhost:11434)'
-                : 'آدرس پایه (اختیاری — برای gateway سازگار با OpenAI)',
+                ? AppLocalizations.of(context).aiProvLocalBaseUrlExample
+                : AppLocalizations.of(context).aiProvBaseUrlOptionalForAnOpenai,
             hintText: _provider == 'openai'
-                ? 'خالی = api.openai.com'
+                ? AppLocalizations.of(context).aiProvEmptyApiOpenaiCom
                 : null,
           ),
         ),
@@ -306,8 +307,8 @@ class _BusinessAIProviderSettingsPageState
           controller: _apiKeyController,
           obscureText: true,
           decoration: InputDecoration(
-            labelText: _hasApiKey ? 'API Key (خالی = حفظ کلید قبلی)' : 'API Key',
-            helperText: _hasApiKey ? 'کلید قبلاً ذخیره شده است' : null,
+            labelText: _hasApiKey ? AppLocalizations.of(context).aiProvApiKeyEmptyKeepPreviousKey : 'API Key',
+            helperText: _hasApiKey ? AppLocalizations.of(context).aiProvAKeyIsAlreadySaved : null,
           ),
         ),
         const SizedBox(height: 8),
@@ -319,14 +320,14 @@ class _BusinessAIProviderSettingsPageState
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('فعال'),
+          title: Text(AppLocalizations.of(context).isActive),
           value: _isActive,
           onChanged: (v) => setState(() => _isActive = v),
         ),
         const SizedBox(height: 12),
         Row(
           children: [
-            Text('مدل‌ها', style: theme.textTheme.titleMedium),
+            Text(AppLocalizations.of(context).aAiAdminHubPageModels, style: theme.textTheme.titleMedium),
             const Spacer(),
             TextButton.icon(
               onPressed: () {
@@ -335,7 +336,7 @@ class _BusinessAIProviderSettingsPageState
                 });
               },
               icon: const Icon(Icons.add),
-              label: const Text('افزودن مدل'),
+              label: Text(AppLocalizations.of(context).aiProvAddModel),
             ),
           ],
         ),
@@ -354,12 +355,12 @@ class _BusinessAIProviderSettingsPageState
                       Expanded(
                         child: TextFormField(
                           controller: m.codeController,
-                          decoration: const InputDecoration(labelText: 'کد مدل'),
+                          decoration: InputDecoration(labelText: AppLocalizations.of(context).aAiModelsAdminPageModelCode),
                           onChanged: (_) => setState(() {}),
                         ),
                       ),
                       IconButton(
-                        tooltip: 'حذف',
+                        tooltip: AppLocalizations.of(context).reportTemplateDelete,
                         onPressed: _models.length <= 1
                             ? null
                             : () {
@@ -380,19 +381,19 @@ class _BusinessAIProviderSettingsPageState
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: m.displayNameController,
-                    decoration: const InputDecoration(labelText: 'نام نمایشی'),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).displayName),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: m.modelIdController,
-                    decoration: const InputDecoration(
-                      labelText: 'شناسه مدل در API',
-                      helperText: 'معمولاً همان کد مدل است',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).aiProvModelIdInTheApi,
+                      helperText: AppLocalizations.of(context).aiProvUsuallyTheSameAsTheModel,
                     ),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('پشتیبانی از Tools'),
+                    title: Text(AppLocalizations.of(context).aiProvToolsSupport),
                     value: m.supportsTools,
                     onChanged: (v) => setState(() => m.supportsTools = v),
                   ),
@@ -413,7 +414,7 @@ class _BusinessAIProviderSettingsPageState
             }
             return codes.first;
           }(),
-          decoration: const InputDecoration(labelText: 'مدل پیش‌فرض'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).aiProvDefaultModel),
           items: _models
               .map((m) => m.codeController.text.trim())
               .where((c) => c.isNotEmpty)
@@ -434,7 +435,7 @@ class _BusinessAIProviderSettingsPageState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.wifi_tethering),
-                label: const Text('تست اتصال'),
+                label: Text(AppLocalizations.of(context).testConnection),
               ),
             ),
             const SizedBox(width: 12),
@@ -448,7 +449,7 @@ class _BusinessAIProviderSettingsPageState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save),
-                label: const Text('ذخیره'),
+                label: Text(AppLocalizations.of(context).save),
               ),
             ),
           ],
@@ -456,7 +457,7 @@ class _BusinessAIProviderSettingsPageState
         if (_requireTest) ...[
           const SizedBox(height: 12),
           Text(
-            'برای استفاده از چت، پس از ذخیره باید تست اتصال موفق باشد.',
+            AppLocalizations.of(context).aiProvAfterSavingASuccessfulConnectionTest,
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -469,16 +470,16 @@ class _BusinessAIProviderSettingsPageState
     String text;
     if (_lastTestOk == true) {
       bg = SemanticColorResolver.positive(context).withValues(alpha: 0.12);
-      text = 'آماده استفاده — آخرین تست موفق${_lastTestedAt != null ? ' ($_lastTestedAt)' : ''}';
+      text = AppLocalizations.of(context).aiProvReadyLastTestSucceededP0('${_lastTestedAt != null ? ' ($_lastTestedAt)' : ''}');
     } else if (_lastTestOk == false) {
       bg = theme.colorScheme.errorContainer;
-      text = 'آخرین تست ناموفق${_lastTestError != null ? ': $_lastTestError' : ''}';
+      text = AppLocalizations.of(context).aiProvLastTestFailedP0('${_lastTestError != null ? ': $_lastTestError' : ''}');
     } else if (_hasApiKey) {
       bg = SemanticColorResolver.warning(context).withValues(alpha: 0.15);
-      text = 'ذخیره شده — هنوز تست اتصال انجام نشده';
+      text = AppLocalizations.of(context).aiProvSavedConnectionHasNotBeenTested;
     } else {
       bg = theme.colorScheme.surfaceContainerHighest;
-      text = 'هنوز پیکربندی نشده است';
+      text = AppLocalizations.of(context).aiProvNotConfiguredYet;
     }
     return Container(
       width: double.infinity,
@@ -494,7 +495,7 @@ class _BusinessAIProviderSettingsPageState
   String _providerLabel(String p) {
     switch (p) {
       case 'openai':
-        return 'OpenAI / سازگار با OpenAI';
+        return AppLocalizations.of(context).aiProvOpenaiOpenaiCompatible;
       case 'anthropic':
         return 'Anthropic';
       case 'local':

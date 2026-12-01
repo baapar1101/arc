@@ -38,16 +38,16 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
 
   static const List<String> _prefixChoices = [
     '',
-    'آقای',
-    'خانم',
-    'شرکت',
-    'دکتر',
-    'مهندس',
-    'موسسه',
-    'اداره',
-    'سازمان',
-    'بنیاد',
-    'انجمن',
+    AppLocalizations.of(context).pgrpFormMr,
+    AppLocalizations.of(context).pgrpFormMs,
+    AppLocalizations.of(context).company,
+    AppLocalizations.of(context).pgrpFormDr,
+    AppLocalizations.of(context).pgrpFormEng,
+    AppLocalizations.of(context).institute,
+    AppLocalizations.of(context).pgrpFormOffice,
+    AppLocalizations.of(context).crmLdROrganization,
+    AppLocalizations.of(context).pgrpFormFoundation,
+    AppLocalizations.of(context).pgrpFormAssociation,
   ];
 
   final Map<String, TextEditingController> _textDefaults = {
@@ -214,7 +214,7 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('خطا: ${ErrorExtractor.forContext(e, context)}'),
+            content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}')),
           ),
         );
       }
@@ -240,44 +240,44 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(labelText: '${t.personGroup} *'),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'الزامی' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _codeController,
-                  decoration: const InputDecoration(labelText: 'کد گروه (اختیاری)'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).pgrpFormGroupCodeOptional),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _descriptionController,
-                  decoration: const InputDecoration(labelText: 'توضیحات'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _sortOrderController,
-                  decoration: const InputDecoration(labelText: 'ترتیب نمایش'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).categorySortOrderLabel),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
                 SwitchListTile(
-                  title: const Text('فعال'),
+                  title: Text(AppLocalizations.of(context).isActive),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
                 const Divider(),
-                Text('مقادیر پیش‌فرض (برای اشخاص جدید)', style: Theme.of(context).textTheme.titleSmall),
+                Text(AppLocalizations.of(context).pgrpFormDefaultValuesForNewPeople, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
-                Text('انواع شخص', style: Theme.of(context).textTheme.bodySmall),
+                Text(AppLocalizations.of(context).workflowFieldPersonTypesList, style: Theme.of(context).textTheme.bodySmall),
                 Wrap(
                   spacing: 4,
                   runSpacing: 4,
                   children: PersonType.values.map((pt) {
                     final sel = _personTypes.contains(pt);
                     return FilterChip(
-                      label: Text(pt.persianName),
+                      label: Text(pt.localizedName(AppLocalizations.of(context))),
                       selected: sel,
                       onSelected: (v) {
                         setState(() {
@@ -366,7 +366,7 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
                   onChanged: (v) => setState(() => _commissionPostInInvoiceDocument = v ?? false),
                 ),
                 SwitchListTile(
-                  title: const Text('اعتبار: بررسی فعال (پیش‌فرض)'),
+                  title: Text(AppLocalizations.of(context).pgrpFormCreditCheckEnabledDefault),
                   value: _creditCheckEnabled ?? false,
                   onChanged: (v) => setState(() => _creditCheckEnabled = v),
                 ),

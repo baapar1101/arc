@@ -1033,9 +1033,7 @@ async def _upload_crm_file_to_basalam(
 
     limit_info = check_storage_limit(db, int(business_id), None)
     if float(limit_info.get("total_limit_gb") or 0) <= 0:
-        raise ApiError(
-            "NO_ACTIVE_STORAGE_PLAN",
-            "برای ارسال پیوست از CRM به باسلام، ابتدا یک پلن ذخیره‌سازی فعال برای کسب‌وکار انتخاب کنید.",
+        raise ApiError("NO_ACTIVE_STORAGE_PLAN", "NO_ACTIVE_STORAGE_PLAN",
             http_status=403,
             details={
                 "total_limit_gb": limit_info.get("total_limit_gb"),
@@ -1061,25 +1059,19 @@ async def _upload_crm_file_to_basalam(
             details={"file_id": str(fs.id)},
         )
     except NotImplementedError as exc:
-        raise ApiError(
-            "STORAGE_BACKEND_NOT_SUPPORTED",
-            "خواندن این نوع فضای ذخیره‌سازی در سرور هنوز پیاده‌سازی نشده؛ با مدیر سیستم هماهنگ کنید.",
+        raise ApiError("STORAGE_BACKEND_NOT_SUPPORTED", "STORAGE_BACKEND_NOT_SUPPORTED",
             http_status=422,
             details={"storage_type": getattr(fs, "storage_type", None), "reason": str(exc)},
         )
     except FileNotFoundError as exc:
-        raise ApiError(
-            "CRM_CHAT_FILE_MISSING_ON_STORAGE",
-            "فایل در فضای ذخیره‌سازی یافت نشد.",
+        raise ApiError("CRM_CHAT_FILE_MISSING_ON_STORAGE", "CRM_CHAT_FILE_MISSING_ON_STORAGE",
             http_status=404,
             details={"file_id": str(fs.id), "reason": str(exc)},
         )
 
     file_content = dl.get("content")
     if not isinstance(file_content, (bytes, bytearray)) or len(file_content) == 0:
-        raise ApiError(
-            "FILE_STORAGE_EMPTY_CONTENT",
-            "محتوای فایل خالی یا نامعتبر است.",
+        raise ApiError("FILE_STORAGE_EMPTY_CONTENT", "FILE_STORAGE_EMPTY_CONTENT",
             http_status=422,
             details={"file_id": str(fs.id)},
         )

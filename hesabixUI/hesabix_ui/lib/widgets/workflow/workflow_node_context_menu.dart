@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../models/workflow_editor_models.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -41,7 +42,7 @@ class WorkflowNodeContextMenu extends StatelessWidget {
           value: 'edit',
           child: ListTile(
             leading: Icon(Icons.edit),
-            title: Text('ویرایش'),
+            title: Text(AppLocalizations.of(context).reportTemplateEdit),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),
@@ -56,8 +57,8 @@ class WorkflowNodeContextMenu extends StatelessWidget {
             ),
             title: Text(
               node.comment != null && node.comment!.isNotEmpty 
-                  ? 'ویرایش یادداشت' 
-                  : 'افزودن یادداشت',
+                  ? AppLocalizations.of(context).wfCtxEditNote 
+                  : AppLocalizations.of(context).wfCtxAddNote,
             ),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
@@ -67,7 +68,7 @@ class WorkflowNodeContextMenu extends StatelessWidget {
           value: 'duplicate',
           child: ListTile(
             leading: const Icon(Icons.copy),
-            title: const Text('کپی'),
+            title: Text(AppLocalizations.of(context).workflowCopy),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),
@@ -77,7 +78,7 @@ class WorkflowNodeContextMenu extends StatelessWidget {
           value: 'delete',
           child: ListTile(
             leading: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
-            title: Text('حذف', style: TextStyle(color: SemanticColorResolver.negative(context))),
+            title: Text(AppLocalizations.of(context).reportTemplateDelete, style: TextStyle(color: SemanticColorResolver.negative(context))),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),
@@ -117,7 +118,7 @@ class WorkflowNodeContextMenu extends StatelessWidget {
           value: 'edit',
           child: ListTile(
             leading: Icon(Icons.edit),
-            title: Text('ویرایش'),
+            title: Text(AppLocalizations.of(context).reportTemplateEdit),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),
@@ -127,7 +128,7 @@ class WorkflowNodeContextMenu extends StatelessWidget {
           value: 'duplicate',
           child: ListTile(
             leading: const Icon(Icons.copy),
-            title: const Text('کپی'),
+            title: Text(AppLocalizations.of(context).workflowCopy),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),
@@ -137,7 +138,7 @@ class WorkflowNodeContextMenu extends StatelessWidget {
           value: 'delete',
           child: ListTile(
             leading: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
-            title: Text('حذف', style: TextStyle(color: SemanticColorResolver.negative(context))),
+            title: Text(AppLocalizations.of(context).reportTemplateDelete, style: TextStyle(color: SemanticColorResolver.negative(context))),
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
           ),

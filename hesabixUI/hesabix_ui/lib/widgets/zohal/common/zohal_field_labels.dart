@@ -1,70 +1,71 @@
-/// برچسب‌ها و راهنماهای فارسی برای فیلدهای استعلام زحل
+import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
+/// Localized labels and hints for Zohal inquiry fields.
 class ZohalFieldLabels {
-  // ==================== Labels ====================
-  
-  static const String cardNumber = 'شماره کارت بانکی';
-  static const String iban = 'شماره شبا';
-  static const String bankAccount = 'شماره حساب بانکی';
-  static const String bankCode = 'کد بانک';
-  static const String name = 'نام';
-  static const String nationalCode = 'کد ملی';
-  static const String mobile = 'شماره موبایل';
-  static const String phone = 'شماره تلفن';
-  static const String postalCode = 'کد پستی';
-  static const String website = 'آدرس وب‌سایت';
-  static const String sayadId = 'شناسه صیادی';
-  static const String nationalityType = 'نوع ملیت';
-  static const String companyNationalId = 'شناسه ملی شرکت';
-  static const String plateNumber = 'شماره پلاک خودرو';
-  static const String regionCode = 'کد منطقه';
-  static const String otp = 'کد تایید';
-  static const String referenceId = 'شماره پیگیری';
-  static const String persianText = 'متن فارسی';
+  ZohalFieldLabels(this.t);
 
-  // ==================== Hints ====================
-  
-  static const String cardNumberHint = '6362141234567890';
-  static const String ibanHint = 'IR120620000000001234567890';
-  static const String bankAccountHint = '1234567890123';
-  static const String nameHint = 'محمد صادقی';
-  static const String nationalCodeHint = '0012345678';
-  static const String mobileHint = '09123456789';
-  static const String phoneHint = '02112345678';
-  static const String postalCodeHint = '1234567890';
-  static const String websiteHint = 'example.com یا www.example.com';
-  static const String sayadIdHint = '1234567890123456';
-  static const String companyNationalIdHint = '14001234567';
-  static const String plateNumberHint = '12 ب 345';
-  static const String regionCodeHint = '11';
-  static const String otpHint = '123456';
+  final AppLocalizations t;
 
-  // ==================== Helper Texts ====================
-  
-  static const String cardNumberHelper = 'شماره 16 رقمی کارت بانکی';
-  static const String ibanHelper = 'شماره شبا (IR + 24 رقم)';
-  static const String bankAccountHelper = 'شماره حساب بانکی (5 تا 19 رقم)';
-  static const String bankCodeHelper = 'کد 2 یا 3 رقمی بانک (مثال: 062)';
-  static const String nameHelper = 'نام و نام خانوادگی به فارسی';
-  static const String nationalCodeHelper = 'کد ملی 10 رقمی';
-  static const String mobileHelper = 'شماره موبایل 11 رقمی (مثال: 09123456789)';
-  static const String phoneHelper = 'شماره تلفن ثابت';
-  static const String postalCodeHelper = 'کد پستی 10 رقمی';
-  static const String websiteHelper = 'آدرس وب‌سایت (با یا بدون www)';
-  static const String sayadIdHelper = 'شناسه صیادی چک (16 رقم)';
-  static const String nationalityTypeHelper = '1 برای ایرانی، 2 برای غیرایرانی';
-  static const String companyNationalIdHelper = 'شناسه ملی شرکت (11 رقم)';
-  static const String plateNumberHelper = 'شماره پلاک خودرو';
-  static const String regionCodeHelper = 'کد منطقه پلاک';
-  static const String otpHelper = 'کد تایید ارسال شده به موبایل';
-  static const String referenceIdHelper = 'شماره پیگیری دریافت شده';
-  static const String persianTextHelper = 'متن فارسی برای تبدیل به فینگلیش';
+  factory ZohalFieldLabels.of(BuildContext context) =>
+      ZohalFieldLabels(AppLocalizations.of(context));
 
-  // ==================== Methods ====================
-  
-  /// دریافت برچسب بر اساس نام فیلد
-  static String getLabel(String fieldName) {
+  String get cardNumber => t.zohalFldBankCardNumber;
+  String get iban => t.shebaNumber;
+  String get bankAccount => t.zohalFldBankAccountNumber;
+  String get bankCode => t.zohalFldBankCode;
+  String get name => t.firstName;
+  String get nationalCode => t.nationalId;
+  String get mobile => t.workflowFieldDescMobile;
+  String get phone => t.workflowFieldDescPhone;
+  String get postalCode => t.postalCode;
+  String get website => t.zohalFldWebsiteUrl;
+  String get sayadId => t.zohalFldSayadId;
+  String get nationalityType => t.zohalFldNationalityType;
+  String get companyNationalId => t.zohalFldCompanyNationalId;
+  String get plateNumber => t.zohalFldVehiclePlateNumber;
+  String get regionCode => t.zohalFldRegionCode;
+  String get otp => t.zohalFldVerificationCode;
+  String get referenceId => t.warehousePostalLabelShowTracking;
+  String get persianText => t.zohalFldPersianText;
+
+  String get cardNumberHint => '6362141234567890';
+  String get ibanHint => 'IR120620000000001234567890';
+  String get bankAccountHint => '1234567890123';
+  String get nameHint => t.zohalFldMohammadSadeghi;
+  String get nationalCodeHint => '0012345678';
+  String get mobileHint => '09123456789';
+  String get phoneHint => '02112345678';
+  String get postalCodeHint => '1234567890';
+  String get websiteHint => t.zohalFldExampleComOrWwwExampleCom;
+  String get sayadIdHint => '1234567890123456';
+  String get companyNationalIdHint => '14001234567';
+  String get plateNumberHint => t.zohalFld12B345;
+  String get regionCodeHint => '11';
+  String get otpHint => '123456';
+
+  String get cardNumberHelper => t.zohalFld16DigitBankCardNumber;
+  String get ibanHelper => t.zohalFldIbanIr24Digits;
+  String get bankAccountHelper => t.zohalFldBankAccountNumber5To19;
+  String get bankCodeHelper => t.zohalFld2Or3DigitBankCode;
+  String get nameHelper => t.zohalFldFirstAndLastNameInPersian;
+  String get nationalCodeHelper => t.nationalIdHint;
+  String get mobileHelper => t.zohalFld11DigitMobileNumberEG;
+  String get phoneHelper => t.zohalFldLandlineNumber;
+  String get postalCodeHelper => t.zohalFld10DigitPostalCode;
+  String get websiteHelper => t.zohalFldWebsiteUrlWithOrWithoutWww;
+  String get sayadIdHelper => t.zohalFldChequeSayadId16Digits;
+  String get nationalityTypeHelper => t.zohalFld1ForIranian2ForNon;
+  String get companyNationalIdHelper => t.zohalFldCompanyNationalId11Digits;
+  String get plateNumberHelper => t.zohalFldVehiclePlateNumber;
+  String get regionCodeHelper => t.zohalFldPlateRegionCode;
+  String get otpHelper => t.zohalFldVerificationCodeSentToTheMobile;
+  String get referenceIdHelper => t.zohalFldReceivedTrackingNumber;
+  String get persianTextHelper => t.zohalFldPersianTextToConvertToFinglish;
+
+  String getLabel(String fieldName) {
     final lowerName = fieldName.toLowerCase();
-    
+
     if (lowerName.contains('card') && lowerName.contains('number')) {
       return cardNumber;
     } else if (lowerName.contains('iban')) {
@@ -100,15 +101,13 @@ class ZohalFieldLabels {
     } else if (lowerName.contains('reference_id')) {
       return referenceId;
     }
-    
-    // اگر پیدا نشد، نام فیلد را با تبدیل _ به فاصله برمی‌گردانیم
+
     return fieldName.replaceAll('_', ' ');
   }
 
-  /// دریافت راهنما بر اساس نام فیلد
-  static String? getHelper(String fieldName) {
+  String? getHelper(String fieldName) {
     final lowerName = fieldName.toLowerCase();
-    
+
     if (lowerName.contains('card') && lowerName.contains('number')) {
       return cardNumberHelper;
     } else if (lowerName.contains('iban')) {
@@ -144,14 +143,13 @@ class ZohalFieldLabels {
     } else if (lowerName.contains('reference_id')) {
       return referenceIdHelper;
     }
-    
+
     return null;
   }
 
-  /// دریافت placeholder بر اساس نام فیلد
-  static String? getHint(String fieldName) {
+  String? getHint(String fieldName) {
     final lowerName = fieldName.toLowerCase();
-    
+
     if (lowerName.contains('card') && lowerName.contains('number')) {
       return cardNumberHint;
     } else if (lowerName.contains('iban')) {
@@ -181,7 +179,7 @@ class ZohalFieldLabels {
     } else if (lowerName.contains('otp')) {
       return otpHint;
     }
-    
+
     return null;
   }
 }

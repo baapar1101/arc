@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/auth_store.dart';
@@ -97,7 +98,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         _basalamMarketplaceActive = _readBasalamMarketplaceActiveFromRaw(plugins);
       });
     } catch (e, stackTrace) {
-      debugPrint('خطا در به‌روزرسانی وضعیت افزونهٔ باسلام: $e');
+      debugPrint(AppLocalizations.of(context).wfVisErrorUpdatingBasalamPluginStatusP0('${e}'));
       debugPrint('$stackTrace');
       if (mounted) {
         final t = AppLocalizations.of(context);
@@ -180,7 +181,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                 : null,
           ));
         } catch (e) {
-          debugPrint('خطا در پردازش trigger: $e');
+          debugPrint(AppLocalizations.of(context).wfVisErrorProcessingTriggerP0('${e}'));
         }
       }
 
@@ -201,7 +202,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                 : null,
           ));
         } catch (e) {
-          debugPrint('خطا در پردازش action: $e');
+          debugPrint(AppLocalizations.of(context).wfVisErrorProcessingActionP0('${e}'));
         }
       }
 
@@ -221,7 +222,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
               _editorState.loadWorkflow({'nodes': [], 'connections': []});
             }
           } catch (e) {
-            debugPrint('خطا در decode کردن workflow_data: $e');
+            debugPrint(AppLocalizations.of(context).wfVisErrorDecodingWorkflowDataP0('${e}'));
             _editorState.loadWorkflow({'nodes': [], 'connections': []});
           }
         } else if (workflowData is Map) {
@@ -234,7 +235,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         _editorState.clear();
       }
     } catch (e, stackTrace) {
-      debugPrint('خطا در بارگذاری داده‌های workflow: $e');
+      debugPrint(AppLocalizations.of(context).wfVisErrorLoadingWorkflowDataP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (mounted) {
         final t = AppLocalizations.of(context);
@@ -289,7 +290,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                   child: MaterialBanner(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     content: Text(
-                      'این پیش‌نمایش AI است؛ پس از تأیید در چت، اتوماسیون واقعی در لیست ظاهر می‌شود.',
+                      AppLocalizations.of(context).wfVisThisIsAnAiPreviewAfter,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     leading: const Icon(Icons.science_outlined, size: 22),
@@ -357,7 +358,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                 // بستن drawer بدون pop کردن صفحه
                 Scaffold.of(context).closeDrawer();
               } catch (e, stackTrace) {
-                debugPrint('خطا در افزودن نود: $e');
+                debugPrint(AppLocalizations.of(context).wfVisErrorAddingNodeP0('${e}'));
                 debugPrint('StackTrace: $stackTrace');
                 if (mounted) {
                   SnackBarHelper.showError(
@@ -520,7 +521,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   bool get _canLiveTestRun {
     if (_workflow == null || _workflow!['id'] == null) return false;
     final s = _workflow!['status']?.toString();
-    return s == 'فعال';
+    return s == AppLocalizations.of(context).isActive;
   }
 
   void _applyLiveRunLogEntry(Map<String, dynamic> log) {
@@ -638,7 +639,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         );
       }
     } catch (e, stackTrace) {
-      debugPrint('خطا در اجرای آزمایشی workflow: $e');
+      debugPrint(AppLocalizations.of(context).wfVisErrorRunningWorkflowTestP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (mounted) {
         SnackBarHelper.showError(context, message: t.workflowErrorExecuting);
@@ -878,7 +879,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
     setState(() => _saving = true);
     try {
       // استفاده از enum value به جای localization string
-      final statusValue = _workflow?['status'] ?? 'پیش‌نویس'; // استفاده از enum value
+      final statusValue = _workflow?['status'] ?? AppLocalizations.of(context).reportTemplateStatusDraft; // استفاده از enum value
       
       final payload = {
         'name': workflowName,
@@ -929,7 +930,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         },
       );
     } catch (e, stackTrace) {
-      debugPrint('خطا در ذخیره‌سازی workflow: $e');
+      debugPrint(AppLocalizations.of(context).wfVisErrorSavingWorkflowP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
       final t = AppLocalizations.of(context);
@@ -1002,7 +1003,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       if (isCtrlPressed && event.logicalKey == LogicalKeyboardKey.keyC) {
         _editorState.copySelectedNodes();
         if (_editorState.selectedNodeIds.isNotEmpty) {
-          SnackBarHelper.show(context, message: '${_editorState.selectedNodeIds.length} نود کپی شد');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).wfVisP0NodesCopied('${_editorState.selectedNodeIds.length}'));
         }
         return;
       }
@@ -1011,7 +1012,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       if (isCtrlPressed && event.logicalKey == LogicalKeyboardKey.keyX) {
         _editorState.cutSelectedNodes();
         if (_editorState.hasClipboardContent) {
-          SnackBarHelper.show(context, message: '${_editorState.selectedNodeIds.length} نود برش خورد');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).wfVisP0NodesCut('${_editorState.selectedNodeIds.length}'));
         }
         return;
       }
@@ -1020,7 +1021,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       if (isCtrlPressed && event.logicalKey == LogicalKeyboardKey.keyV) {
         if (_editorState.hasClipboardContent) {
           _editorState.pasteNodes();
-          SnackBarHelper.show(context, message: 'نودها چسبانده شدند');
+          SnackBarHelper.show(context, message: AppLocalizations.of(context).wfVisNodesPasted);
         }
         return;
       }
@@ -1270,7 +1271,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         SnackBarHelper.show(context, message: t.workflowTemplateSaved(templateName));
       }
     } catch (e) {
-      debugPrint('خطا در ذخیره template: $e');
+      debugPrint(AppLocalizations.of(context).wfVisErrorSavingTemplateP0('${e}'));
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop(); // بستن loading indicator
         SnackBarHelper.showError(
@@ -1342,7 +1343,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         }
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری template: $e');
+      debugPrint(AppLocalizations.of(context).wfVisErrorLoadingTemplateP0('${e}'));
       if (mounted) {
         if (loadingOpen) {
           rootNav.pop();

@@ -251,10 +251,10 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
   /// خطای فارسی یا null در صورت اعتبار.
   String? validate() {
     if (_installmentRows.isEmpty) {
-      return 'برنامه اقساط خالی است. حداقل یک قسط تعریف کنید یا از «تولید خودکار اقساط» استفاده کنید.';
+      return AppLocalizations.of(context).invInstTheInstallmentPlanIsEmptyAdd;
     }
     if ((_numInstallments ?? 0) <= 0) {
-      return 'تعداد اقساط باید بیشتر از صفر باشد.';
+      return AppLocalizations.of(context).invInstInstallmentCountMustBeGreaterThan;
     }
     final totalNet = widget.sumTotal.toDouble();
     final principalTarget = (totalNet - (_downPayment ?? 0)).clamp(0, double.infinity);
@@ -263,13 +263,13 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
       sumPrincipal += (r['principal'] as num?)?.toDouble() ?? 0.0;
     }
     if ((sumPrincipal - principalTarget).abs() > 1) {
-      return 'جمع اصل اقساط (${sumPrincipal.toStringAsFixed(0)}) با مبلغ قابل دریافت (${principalTarget.toStringAsFixed(0)}) برابر نیست.';
+      return AppLocalizations.of(context).invInstInstallmentPrincipalTotalP0DoesNot('${sumPrincipal.toStringAsFixed(0)}', '${principalTarget.toStringAsFixed(0)}');
     }
     for (final r in _installmentRows) {
       final total = (r['total'] as num?)?.toDouble() ?? 0.0;
       final paid = (r['paid_amount'] as num?)?.toDouble() ?? 0.0;
       if (paid - total > 0.02) {
-        return 'مبلغ قسط نمی‌تواند کمتر از مبلغ پرداخت‌شده (${paid.toStringAsFixed(0)}) باشد.';
+        return AppLocalizations.of(context).invInstInstallmentAmountCannotBeLessThan('${paid.toStringAsFixed(0)}');
       }
     }
     return null;
@@ -325,7 +325,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
 
   void _autoDistribute() {
     if (_anyPaid) {
-      SnackBarHelper.show(context, message: 'به‌دلیل وجود پرداخت روی اقساط، تولید خودکار غیرفعال است. فقط ردیف‌های بدون پرداخت را دستی ویرایش کنید.');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).invInstAutoGenerateIsDisabledBecauseSome);
       return;
     }
     final n = _numInstallments ?? 0;
@@ -443,7 +443,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
       );
     }
     setState(() {});
-    SnackBarHelper.show(context, message: 'اختلاف اصل اقساط (ردیف‌های بدون پرداخت) تراز شد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).invInstUnpaidInstallmentPrincipalDifferenceWasBalanced);
   }
 
   @override
@@ -468,7 +468,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'برخی اقساط پرداخت شده‌اند. مبالغ آن ردیف‌ها قفل است؛ فقط می‌توانید ردیف‌های بدون پرداخت را ویرایش یا تاریخ سررسید را تغییر دهید.',
+                          AppLocalizations.of(context).invInstSomeInstallmentsArePaidThoseAmounts,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
@@ -673,7 +673,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
               ElevatedButton.icon(
                 onPressed: _autoDistribute,
                 icon: const Icon(Icons.auto_fix_high),
-                label: const Text('تولید خودکار اقساط'),
+                label: Text(AppLocalizations.of(context).invLeftAutoGenerateInstallments),
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
@@ -697,13 +697,13 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                         });
                       },
                 icon: const Icon(Icons.add),
-                label: const Text('افزودن قسط'),
+                label: Text(AppLocalizations.of(context).invLeftAddInstallment),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: _balancePrincipal,
                 icon: const Icon(Icons.tune),
-                label: const Text('تراز اختلاف اصل'),
+                label: Text(AppLocalizations.of(context).invLeftBalancePrincipalDifference),
               ),
             ],
           ),
@@ -715,12 +715,12 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                 children: [
                   Row(
                     children: [
-                      const SizedBox(width: 50, child: Text('ردیف', textAlign: TextAlign.center)),
-                      const Expanded(child: Text('تاریخ سررسید')),
-                      const Expanded(child: Text('اصل')),
-                      const Expanded(child: Text('سود')),
-                      const Expanded(child: Text('جمع')),
-                      const SizedBox(width: 72, child: Text('پرداخت', textAlign: TextAlign.center)),
+                      SizedBox(width: 50, child: Text(AppLocalizations.of(context).rowNumber, textAlign: TextAlign.center)),
+                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableDueDate)),
+                      Expanded(child: Text(AppLocalizations.of(context).installmentsTablePrincipal)),
+                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableInterest)),
+                      Expanded(child: Text(AppLocalizations.of(context).woocommerceStatsTotalLabel)),
+                      SizedBox(width: 72, child: Text(AppLocalizations.of(context).installmentsTablePaid, textAlign: TextAlign.center)),
                       const SizedBox(width: 40),
                     ],
                   ),
@@ -748,7 +748,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                             child: DateInputField(
                               value: due,
                               calendarController: widget.calendarController,
-                              labelText: 'تاریخ',
+                              labelText: AppLocalizations.of(context).dateLabel,
                               isDense: true,
                               onChanged: (d) {
                                 setState(() => _installmentRows[i]['due_date'] = d ?? due);
@@ -871,7 +871,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                                     });
                                   },
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: 'حذف',
+                            tooltip: AppLocalizations.of(context).reportTemplateDelete,
                           ),
                         ],
                       ),
@@ -893,11 +893,11 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                           spacing: 12,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Chip(label: Text('جمع اصل: ${formatWithThousands(sumPrincipal, decimalPlaces: 0)}')),
-                            Chip(label: Text('جمع سود: ${formatWithThousands(sumInterest, decimalPlaces: 0)}')),
-                            Chip(label: Text('جمع اقساط: ${formatWithThousands(sumTotal, decimalPlaces: 0)}')),
+                            Chip(label: Text(AppLocalizations.of(context).invLeftPrincipalTotalP0('${formatWithThousands(sumPrincipal, decimalPlaces: 0)}'))),
+                            Chip(label: Text(AppLocalizations.of(context).invLeftInterestTotalP0('${formatWithThousands(sumInterest, decimalPlaces: 0)}'))),
+                            Chip(label: Text(AppLocalizations.of(context).invLeftInstallmentsTotalP0('${formatWithThousands(sumTotal, decimalPlaces: 0)}'))),
                             Chip(
-                              label: Text('اختلاف اصل: ${formatWithThousands(diff, decimalPlaces: 0)}'),
+                              label: Text(AppLocalizations.of(context).invLeftPrincipalDifferenceP0('${formatWithThousands(diff, decimalPlaces: 0)}')),
                               backgroundColor: diffColor.withValues(alpha: 0.12),
                               labelStyle: TextStyle(color: diffColor),
                             ),

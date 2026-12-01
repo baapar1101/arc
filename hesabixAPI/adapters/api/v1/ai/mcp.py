@@ -45,7 +45,7 @@ def _scopes(row: ApiKey) -> set[str]:
 
 def _require_business_access(ctx: AuthContext, business_id: int) -> None:
     if not ctx.db or not _has_explicit_business_access(ctx.db, ctx.get_user_id(), business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.post(
@@ -63,14 +63,14 @@ def create_mcp_connection(
     try:
         business_id = int(body.get("business_id"))
     except (TypeError, ValueError):
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب‌وکار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     _require_business_access(ctx, business_id)
     from app.core.ai_mcp_plugin_dependency import require_ai_mcp_plugin_active
 
     require_ai_mcp_plugin_active(db, business_id)
     enable_writes = body.get("enable_writes") is True
     if enable_writes and not ctx.is_business_owner(business_id):
-        raise ApiError("FORBIDDEN", "فعال‌سازی ابزارهای نوشتنی فقط برای مالک کسب‌وکار مجاز است", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     name = str(body.get("name") or "اتصال MCP").strip()[:100]
     scopes = [MCP_READ_SCOPE] + ([MCP_WRITE_SCOPE] if enable_writes else [])
@@ -85,7 +85,7 @@ def create_mcp_connection(
         .count()
     )
     if active_connections >= 20:
-        raise ApiError("MCP_CONNECTION_LIMIT", "حداکثر ۲۰ اتصال فعال MCP برای این کسب‌وکار مجاز است", http_status=409)
+        raise ApiError("MCP_CONNECTION_LIMIT", "MCP_CONNECTION_LIMIT", http_status=409)
     secret, key_hash = generate_api_key(prefix=MCP_BEARER_PREFIX)
     row = ApiKey(
         user_id=ctx.get_user_id(),
@@ -151,7 +151,7 @@ def revoke_all_mcp_connections(
     try:
         business_id = int(body.get("business_id"))
     except (TypeError, ValueError):
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب‌وکار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     _require_business_access(ctx, business_id)
     return success_response(revoke_all_connections(db, ctx, business_id), request)
 
@@ -246,7 +246,7 @@ def get_mcp_context(request: Request, db: Session = Depends(get_db)) -> AuthCont
         )
     if MCP_READ_SCOPE not in scopes:
         logger.warning("mcp_auth_rejected diagnostic_id=%s connection_id=%s reason=missing_read_scope", diagnostic_id, row.id)
-        raise ApiError("FORBIDDEN", "مجوز خواندن ابزارهای MCP وجود ندارد", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     user = db.get(User, row.user_id)
     if not user or not user.is_active:
         logger.warning("mcp_auth_rejected diagnostic_id=%s connection_id=%s reason=inactive_user", diagnostic_id, row.id)

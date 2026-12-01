@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
 /// ویجت نمایش نتیجه برای سرویس شاهکار
@@ -44,7 +45,7 @@ class ShahkarResultWidget extends ZohalResultWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              matched ? 'تطابق تأیید شد' : 'تطابق تأیید نشد',
+              matched ? AppLocalizations.of(context).zohShahMatchConfirmed : AppLocalizations.of(context).zohShahMatchNotConfirmed,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: matched
@@ -55,8 +56,8 @@ class ShahkarResultWidget extends ZohalResultWidget {
             const SizedBox(height: 8),
             Text(
               matched
-                  ? 'شماره موبایل با کد ملی مطابقت دارد'
-                  : 'شماره موبایل با کد ملی مطابقت ندارد',
+                  ? AppLocalizations.of(context).zohShahTheMobileNumberMatchesTheNational
+                  : AppLocalizations.of(context).zohShahTheMobileNumberDoesNotMatch,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: matched
                     ? theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.9)

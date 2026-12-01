@@ -24,7 +24,7 @@ class CrmAIAssistantWidget extends StatefulWidget {
     required this.crmService,
     this.leadId,
     this.dealId,
-  }) : assert(leadId != null || dealId != null, 'حداقل leadId یا dealId الزامی است');
+  }) : assert(leadId != null || dealId != null, AppLocalizations.of(context).crmAiAtLeastLeadidOrDealidIs);
 
   @override
   State<CrmAIAssistantWidget> createState() => _CrmAIAssistantWidgetState();
@@ -109,7 +109,7 @@ class _CrmAIAssistantWidgetState extends State<CrmAIAssistantWidget> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }

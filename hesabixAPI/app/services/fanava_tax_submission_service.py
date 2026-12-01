@@ -244,7 +244,7 @@ def send_document_via_fanava(
                     raise
                 extra["tax_status"] = "pending"
                 extra["tax_provider_state"] = "save_result_unknown"
-                extra["tax_error_message"] = "نتیجهٔ به‌روزرسانی صورتحساب در فن‌آوا نامشخص است؛ پیش از ارسال، وضعیت را استعلام کنید."
+                extra["tax_error_message"] = "FANAVA_SAVE_RESULT_UNKNOWN"
                 document.extra_info = extra
                 db.add(document)
                 db.flush()
@@ -277,7 +277,7 @@ def send_document_via_fanava(
                     extra["tax_status"] = "pending"
                     extra["tax_provider_state"] = "save_result_unknown"
                     extra["tax_moadian_taxid"] = tax_id
-                    extra["tax_error_message"] = "وضعیت ثبت صورتحساب در فن‌آوا نامشخص است؛ استعلام را اجرا کنید و از ثبت مجدد خودداری کنید."
+                    extra["tax_error_message"] = "FANAVA_SAVE_STATUS_UNKNOWN"
                     document.extra_info = extra
                     db.add(document)
                     db.flush()
@@ -292,7 +292,7 @@ def send_document_via_fanava(
                     }
 
         if not remote_id:
-            raise FanavaApiError("شناسه صورتحساب فن‌آوا دریافت نشد.", code="INVOICE_ID_MISSING")
+            raise FanavaApiError("FANAVA_INVOICE_ID_MISSING", code="INVOICE_ID_MISSING")
         if submission_mode == "normal":
             extra["fanava_invoice_id"] = int(remote_id)
         invoice_ids_by_mode[submission_mode] = int(remote_id)
@@ -325,7 +325,7 @@ def send_document_via_fanava(
                 return result
             extra["tax_status"] = "pending"
             extra["tax_provider_state"] = "send_result_unknown"
-            extra["tax_error_message"] = "فن‌آوا هنوز نتیجهٔ ارسال را روشن نکرده؛ پیش از تلاش دوباره وضعیت را استعلام کنید."
+            extra["tax_error_message"] = "FANAVA_SEND_RESULT_UNKNOWN"
             document.extra_info = extra
             db.add(document)
             db.flush()
@@ -353,9 +353,7 @@ def send_document_via_fanava(
         return result
     except FanavaApiError as exc:
         if exc.code in {"TIMEOUT", "NETWORK_ERROR"} or (exc.status_code or 0) >= 500:
-            raise ApiError(
-                "FANAVA_RESULT_UNKNOWN",
-                "نتیجهٔ عملیات فن‌آوا نامشخص است؛ وضعیت آن باید استعلام شود و ارسال خودکار تکرار نخواهد شد.",
+            raise ApiError("FANAVA_RESULT_UNKNOWN", "FANAVA_RESULT_UNKNOWN",
                 http_status=502,
                 details={"provider": FANAVA_PROVIDER, "operation": submission_mode},
             ) from exc
@@ -388,7 +386,7 @@ def fanava_status_for_document(db: Session, business_id: int, document: Document
                 db.add(document)
                 db.flush()
         if not invoice_id:
-            raise ApiError("FANAVA_INVOICE_ID_MISSING", "شناسهٔ صورتحساب فن‌آوا برای این سند ثبت نشده است.", http_status=404)
+            raise ApiError("FANAVA_INVOICE_ID_MISSING", "FANAVA_INVOICE_ID_MISSING", http_status=404)
         return call_as_business(
             db, client, account, credential,
             lambda token: _status_and_inquiry(client, token, account, int(invoice_id)),

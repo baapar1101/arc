@@ -120,18 +120,18 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
           // Persian month names
           final monthNames = [
             '',
-            'فروردین',
-            'اردیبهشت',
-            'خرداد',
-            'تیر',
-            'مرداد',
-            'شهریور',
-            'مهر',
-            'آبان',
-            'آذر',
-            'دی',
-            'بهمن',
-            'اسفند',
+            AppLocalizations.of(context).dashLeftFarvardin,
+            AppLocalizations.of(context).dashLeftOrdibehesht,
+            AppLocalizations.of(context).dashLeftKhordad,
+            AppLocalizations.of(context).dashLeftTir,
+            AppLocalizations.of(context).dashLeftMordad,
+            AppLocalizations.of(context).dashLeftShahrivar,
+            AppLocalizations.of(context).dashLeftMehr,
+            AppLocalizations.of(context).dashLeftAban,
+            AppLocalizations.of(context).dashLeftAzar,
+            AppLocalizations.of(context).dashLeftDey,
+            AppLocalizations.of(context).dashLeftBahman,
+            AppLocalizations.of(context).dashLeftEsfand,
           ];
           try {
             final monthNum = int.parse(month);
@@ -191,7 +191,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
       columns: [
         TextColumn(
           'month_key',
-          'ماه',
+          AppLocalizations.of(context).productCommercialInsightsBucketMonth,
           width: ColumnWidth.medium,
           formatter: (row) {
             // اول سعی می‌کنیم از month_key استفاده کنیم
@@ -219,18 +219,18 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                       final jalali = Jalali.fromDateTime(local);
                       final monthNames = [
                         '',
-                        'فروردین',
-                        'اردیبهشت',
-                        'خرداد',
-                        'تیر',
-                        'مرداد',
-                        'شهریور',
-                        'مهر',
-                        'آبان',
-                        'آذر',
-                        'دی',
-                        'بهمن',
-                        'اسفند',
+                        AppLocalizations.of(context).dashLeftFarvardin,
+                        AppLocalizations.of(context).dashLeftOrdibehesht,
+                        AppLocalizations.of(context).dashLeftKhordad,
+                        AppLocalizations.of(context).dashLeftTir,
+                        AppLocalizations.of(context).dashLeftMordad,
+                        AppLocalizations.of(context).dashLeftShahrivar,
+                        AppLocalizations.of(context).dashLeftMehr,
+                        AppLocalizations.of(context).dashLeftAban,
+                        AppLocalizations.of(context).dashLeftAzar,
+                        AppLocalizations.of(context).dashLeftDey,
+                        AppLocalizations.of(context).dashLeftBahman,
+                        AppLocalizations.of(context).dashLeftEsfand,
                       ];
                       if (jalali.month >= 1 && jalali.month <= 12) {
                         return '${monthNames[jalali.month]} ${jalali.year}';
@@ -277,41 +277,41 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
         ),
         NumberColumn(
           'invoice_count',
-          'تعداد فاکتور',
+          AppLocalizations.of(context).monthSalesInvoiceCount,
           width: ColumnWidth.small,
           formatter: (row) => _formatNumber(row['invoice_count']),
         ),
         NumberColumn(
           'total_gross',
-          'جمع کل',
+          AppLocalizations.of(context).installmentsSummaryTotal,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_gross']),
         ),
         NumberColumn(
           'total_discount',
-          'جمع تخفیف',
+          AppLocalizations.of(context).invoiceSummaryDiscount,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_discount']),
         ),
         NumberColumn(
           'total_tax',
-          'جمع مالیات',
+          AppLocalizations.of(context).payrollTaxTotal,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_tax']),
         ),
         NumberColumn(
           'total_net',
-          'جمع خالص',
+          AppLocalizations.of(context).monthSalesNetTotal,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_net']),
         ),
       ],
       footerTotals: {
-        'invoice_count': 'جمع تعداد',
-        'total_gross': 'جمع کل',
-        'total_discount': 'جمع تخفیف',
-        'total_tax': 'جمع مالیات',
-        'total_net': 'جمع خالص',
+        'invoice_count': AppLocalizations.of(context).totalsQuantity,
+        'total_gross': AppLocalizations.of(context).installmentsSummaryTotal,
+        'total_discount': AppLocalizations.of(context).invoiceSummaryDiscount,
+        'total_tax': AppLocalizations.of(context).payrollTaxTotal,
+        'total_net': AppLocalizations.of(context).monthSalesNetTotal,
       },
       defaultPageSize: 50,
       defaultSortBy: 'month_key',
@@ -358,7 +358,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 16,
@@ -370,7 +370,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه سال‌های مالی'),
+                          child: Text(AppLocalizations.of(context).monthSalesAllFiscalYears),
                         ),
                         ..._fiscalYears.map((fy) {
                           final id = fy['id'] as int?;
@@ -400,7 +400,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'واحد پول',
+                        labelText: AppLocalizations.of(context).currency,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 16,
@@ -412,7 +412,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                           final id = curr['id'] as int?;
@@ -444,7 +444,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -460,7 +460,7 @@ class _MonthlySalesReportPageState extends State<MonthlySalesReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {

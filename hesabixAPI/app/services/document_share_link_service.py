@@ -351,9 +351,7 @@ def build_public_payload(
     db: Session, link: DocumentShareLink, *, allow_inactive: bool = False
 ) -> Dict[str, Any]:
     if not allow_inactive and not link.is_active:
-        raise ApiError(
-            "LINK_INACTIVE",
-            "این لینک منقضی یا غیرفعال شده است",
+        raise ApiError("LINK_INACTIVE", "LINK_INACTIVE",
             http_status=404,
         )
     document = (
@@ -365,20 +363,16 @@ def build_public_payload(
         .first()
     )
     if not document:
-        raise ApiError(
-            "LINK_TARGET_NOT_FOUND",
-            "سند یافت نشد",
+        raise ApiError("LINK_TARGET_NOT_FOUND", "LINK_TARGET_NOT_FOUND",
             http_status=404,
         )
     if document.document_type not in SUPPORTED_INVOICE_TYPES:
-        raise ApiError(
-            "LINK_TARGET_NOT_FOUND",
-            "سند فاکتور معتبر نیست",
+        raise ApiError("LINK_TARGET_NOT_FOUND", "LINK_TARGET_NOT_FOUND",
             http_status=404,
         )
     business = db.query(Business).filter(Business.id == link.business_id).first()
     if not business:
-        raise ApiError("LINK_TARGET_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("LINK_TARGET_NOT_FOUND", "LINK_TARGET_NOT_FOUND", http_status=404)
 
     inv = invoice_document_to_dict(db, document, persist_link_cleanup=False)
     public_invoice = _strip_invoice_for_public(inv or {})
@@ -460,9 +454,7 @@ def record_share_link_view(db: Session, link: DocumentShareLink) -> DocumentShar
 def resolve_public_payload_by_code(db: Session, code: str) -> Dict[str, Any]:
     link = get_share_link_by_code(db, code)
     if not link or not link.is_active:
-        raise ApiError(
-            "LINK_NOT_FOUND",
-            "لینک معتبر نیست یا منقضی شده",
+        raise ApiError("LINK_NOT_FOUND", "LINK_NOT_FOUND",
             http_status=404,
         )
     refreshed = record_share_link_view(db, link)
@@ -488,11 +480,9 @@ def create_share_link(
         .first()
     )
     if not document:
-        raise ApiError("DOCUMENT_NOT_FOUND", "سند یافت نشد", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     if document.document_type not in SUPPORTED_INVOICE_TYPES:
-        raise ApiError(
-            "INVALID_DOCUMENT_TYPE",
-            "فقط برای اسناد فاکتور می‌توان لینک ایجاد کرد",
+        raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE",
             http_status=400,
         )
 
@@ -520,9 +510,7 @@ def create_share_link(
 
     if eff_enabled:
         if not eff_gateway:
-            raise ApiError(
-                "GATEWAY_NOT_CONFIGURED",
-                "برای فعال‌سازی پرداخت آنلاین، انتخاب درگاه الزامی است",
+            raise ApiError("GATEWAY_NOT_CONFIGURED", "GATEWAY_NOT_CONFIGURED",
                 http_status=400,
             )
         _assert_gateway_allowed_for_business(db, business_id, int(eff_gateway))
@@ -581,9 +569,7 @@ def create_share_link(
     except Exception as exc:
         logger.exception("Failed to create document share link", exc_info=exc)
         db.rollback()
-        raise ApiError(
-            "CREATE_SHARE_LINK_FAILED",
-            "ایجاد لینک اشتراک ممکن نشد",
+        raise ApiError("CREATE_SHARE_LINK_FAILED", "CREATE_SHARE_LINK_FAILED",
             http_status=500,
         )
 
@@ -595,7 +581,7 @@ def _assert_gateway_allowed_for_business(db: Session, business_id: int, gateway_
         .first()
     )
     if not gw:
-        raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد یا غیرفعال است", http_status=404)
+        raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
     links = (
         db.query(BusinessPaymentGateway)
         .filter(
@@ -607,9 +593,7 @@ def _assert_gateway_allowed_for_business(db: Session, business_id: int, gateway_
     if links:
         allowed = {int(lg.gateway_id) for lg in links}
         if int(gateway_id) not in allowed:
-            raise ApiError(
-                "GATEWAY_NOT_LINKED",
-                "این درگاه برای این کسب‌وکار فعال نیست",
+            raise ApiError("GATEWAY_NOT_LINKED", "GATEWAY_NOT_LINKED",
                 http_status=400,
             )
 
@@ -626,7 +610,7 @@ def update_document_share_link_payment_options(
     _ = user_id
     link = get_active_share_link_for_document(db, business_id, document_id)
     if not link:
-        raise ApiError("SHARE_LINK_NOT_FOUND", "لینک فعالی برای این فاکتور وجود ندارد", http_status=404)
+        raise ApiError("SHARE_LINK_NOT_FOUND", "SHARE_LINK_NOT_FOUND", http_status=404)
     opts: Dict[str, Any] = dict(_link_options(link))
     if "online_payment_enabled" in patch:
         opts["online_payment_enabled"] = bool(patch.get("online_payment_enabled"))

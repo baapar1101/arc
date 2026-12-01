@@ -131,7 +131,7 @@ def _owned_file_ids(db: Session, business_id: int, raw: Any) -> List[str]:
 		.all()
 	}
 	if any(file_id not in found for file_id in ids):
-		raise ApiError("FILE_NOT_FOUND", "پیوست باید فایل فعال همین کسب‌وکار باشد.", http_status=400)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=400)
 	return ids
 
 
@@ -171,14 +171,14 @@ def _load_person(db: Session, business_id: int, person_id: int) -> Person:
 		.first()
 	)
 	if not person:
-		raise ApiError("SUPPLIER_NOT_FOUND", "تأمین‌کننده در اشخاص این کسب‌وکار پیدا نشد.", http_status=404)
+		raise ApiError("SUPPLIER_NOT_FOUND", "SUPPLIER_NOT_FOUND", http_status=404)
 	raw = person.person_types or "[]"
 	try:
 		types = json.loads(raw) if isinstance(raw, str) else list(raw)
 	except (TypeError, ValueError):
 		types = []
 	if "تامین‌کننده" not in types and "تأمین‌کننده" not in types:
-		raise ApiError("NOT_A_SUPPLIER", "این شخص به‌عنوان تأمین‌کننده ثبت نشده است.", http_status=400)
+		raise ApiError("NOT_A_SUPPLIER", "NOT_A_SUPPLIER", http_status=400)
 	return person
 
 
@@ -207,9 +207,9 @@ def _assert_can_order(db: Session, business_id: int, person_id: int) -> ProcSett
 	needs_approval = settings.mode != "small" or bool(settings.require_approved_supplier)
 	if needs_approval:
 		if not profile or profile.status != "approved":
-			raise ApiError("SUPPLIER_NOT_APPROVED", "سفارش فقط برای تأمین‌کننده مجاز ممکن است.", http_status=400)
+			raise ApiError("SUPPLIER_NOT_APPROVED", "SUPPLIER_NOT_APPROVED", http_status=400)
 	elif profile and profile.status in {"suspended", "ended"}:
-		raise ApiError("SUPPLIER_BLOCKED", "همکاری با این تأمین‌کننده متوقف شده است.", http_status=400)
+		raise ApiError("SUPPLIER_BLOCKED", "SUPPLIER_BLOCKED", http_status=400)
 	if profile:
 		expired = (
 			db.query(ProcSupplierDocument)
@@ -222,7 +222,7 @@ def _assert_can_order(db: Session, business_id: int, person_id: int) -> ProcSett
 			.first()
 		)
 		if expired:
-			raise ApiError("SUPPLIER_DOCUMENT_EXPIRED", f"مدرک «{expired.title}» منقضی شده است.", http_status=400)
+			raise ApiError("SUPPLIER_DOCUMENT_EXPIRED", "SUPPLIER_DOCUMENT_EXPIRED", http_status=400)
 	return settings
 
 
@@ -283,17 +283,17 @@ def _require_money_refs(db: Session, business_id: int, payload: Dict[str, Any]) 
 	if payload.get("budget_id"):
 		budget = db.query(ProcBudget).filter(ProcBudget.id == int(payload["budget_id"]), ProcBudget.business_id == int(business_id)).first()
 		if not budget:
-			raise ApiError("BUDGET_NOT_FOUND", "ردیف بودجه در این کسب‌وکار پیدا نشد.", http_status=404)
+			raise ApiError("BUDGET_NOT_FOUND", "BUDGET_NOT_FOUND", http_status=404)
 	if payload.get("cost_center_id"):
 		center = db.query(ProcCostCenter).filter(ProcCostCenter.id == int(payload["cost_center_id"]), ProcCostCenter.business_id == int(business_id)).first()
 		if not center:
-			raise ApiError("COST_CENTER_NOT_FOUND", "مرکز هزینه در این کسب‌وکار پیدا نشد.", http_status=404)
+			raise ApiError("COST_CENTER_NOT_FOUND", "COST_CENTER_NOT_FOUND", http_status=404)
 	if payload.get("project_id"):
 		from adapters.db.models.project import Project
 
 		project = db.query(Project).filter(Project.id == int(payload["project_id"]), Project.business_id == int(business_id)).first()
 		if not project:
-			raise ApiError("PROJECT_NOT_FOUND", "پروژه در این کسب‌وکار پیدا نشد.", http_status=404)
+			raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 
 
 def _kind_from_product(db: Session, business_id: int, product_id: Any) -> str:
@@ -322,26 +322,26 @@ def _require_warehouse(db: Session, business_id: int, warehouse_id: int) -> None
 
 	row = db.query(Warehouse).filter(Warehouse.id == int(warehouse_id), Warehouse.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("WAREHOUSE_NOT_FOUND", "انبار در این کسب‌وکار پیدا نشد.", http_status=404)
+		raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 
 
 def _parse_item_rows(db: Session, business_id: int, rows: Any) -> List[Dict[str, Any]]:
 	if not isinstance(rows, list) or not rows:
-		raise ApiError("LINES_REQUIRED", "حداقل یک قلم لازم است.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	out: List[Dict[str, Any]] = []
 	for index, row in enumerate(rows):
 		if not isinstance(row, dict):
-			raise ApiError("INVALID_LINE", "قلم نامعتبر است.", http_status=400)
+			raise ApiError("INVALID_LINE", "INVALID_LINE", http_status=400)
 		quantity = D(row.get("qty"))
 		if quantity <= 0:
-			raise ApiError("INVALID_QTY", "مقدار باید بزرگ‌تر از صفر باشد.", http_status=400)
+			raise ApiError("INVALID_QTY", "INVALID_QTY", http_status=400)
 		description = str(row.get("description") or "").strip()
 		product_id = row.get("product_id")
 		if not description and not product_id:
-			raise ApiError("LINE_DESCRIPTION_REQUIRED", "شرح یا کالا لازم است.", http_status=400)
+			raise ApiError("LINE_DESCRIPTION_REQUIRED", "LINE_DESCRIPTION_REQUIRED", http_status=400)
 		kind = str(row.get("item_kind") or "goods")
 		if kind not in {"goods", "service"}:
-			raise ApiError("INVALID_ITEM_KIND", "نوع قلم باید کالا یا خدمت باشد.", http_status=400)
+			raise ApiError("INVALID_ITEM_KIND", "INVALID_ITEM_KIND", http_status=400)
 		out.append(
 			{
 				"product_id": int(product_id) if product_id else None,
@@ -361,11 +361,11 @@ def _parse_item_rows(db: Session, business_id: int, rows: Any) -> List[Dict[str,
 		if item["product_id"]:
 			product = db.query(Product).filter(Product.id == int(item["product_id"]), Product.business_id == int(business_id)).first()
 			if not product:
-				raise ApiError("PRODUCT_NOT_FOUND", "کالا در این کسب‌وکار پیدا نشد.", http_status=404)
+				raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 		if item["warehouse_id"]:
 			_require_warehouse(db, business_id, int(item["warehouse_id"]))
 		if item["discount"] - (item["qty"] * item["unit_price"]) > MONEY_EPS():
-			raise ApiError("DISCOUNT_EXCEEDS_LINE", "تخفیف قلم از مبلغ آن بیشتر است.", http_status=400)
+			raise ApiError("DISCOUNT_EXCEEDS_LINE", "DISCOUNT_EXCEEDS_LINE", http_status=400)
 	return out
 
 
@@ -444,7 +444,7 @@ def upsert_supplier(db: Session, business_id: int, payload: Dict[str, Any], user
 	row = _profile(db, business_id, person_id)
 	status = str(payload.get("status") or (row.status if row else "prospective"))
 	if status not in {"prospective", "review", "approved", "suspended", "ended"}:
-		raise ApiError("INVALID_SUPPLIER_STATUS", "وضعیت تأمین‌کننده نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_SUPPLIER_STATUS", "INVALID_SUPPLIER_STATUS", http_status=400)
 	if not row:
 		row = ProcSupplierProfile(business_id=int(business_id), person_id=person_id, status=status)
 		db.add(row)
@@ -466,10 +466,10 @@ def upsert_supplier(db: Session, business_id: int, payload: Dict[str, Any], user
 def add_supplier_document(db: Session, business_id: int, profile_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	profile = db.query(ProcSupplierProfile).filter(ProcSupplierProfile.id == int(profile_id), ProcSupplierProfile.business_id == int(business_id)).first()
 	if not profile:
-		raise ApiError("SUPPLIER_NOT_FOUND", "پرونده تأمین‌کننده پیدا نشد.", http_status=404)
+		raise ApiError("SUPPLIER_NOT_FOUND", "SUPPLIER_NOT_FOUND", http_status=404)
 	title = str(payload.get("title") or "").strip()
 	if not title:
-		raise ApiError("TITLE_REQUIRED", "عنوان مدرک لازم است.", http_status=400)
+		raise ApiError("TITLE_REQUIRED", "TITLE_REQUIRED", http_status=400)
 	row = ProcSupplierDocument(
 		business_id=int(business_id),
 		profile_id=profile.id,
@@ -509,10 +509,10 @@ def create_cost_center(db: Session, business_id: int, payload: Dict[str, Any], u
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
-		raise ApiError("COST_CENTER_REQUIRED", "کد و نام مرکز هزینه لازم است.", http_status=400)
+		raise ApiError("COST_CENTER_REQUIRED", "COST_CENTER_REQUIRED", http_status=400)
 	taken = db.query(ProcCostCenter).filter(ProcCostCenter.business_id == int(business_id), ProcCostCenter.code == code).first()
 	if taken:
-		raise ApiError("COST_CENTER_EXISTS", "این کد مرکز هزینه قبلاً ثبت شده است.", http_status=400)
+		raise ApiError("COST_CENTER_EXISTS", "COST_CENTER_EXISTS", http_status=400)
 	row = ProcCostCenter(business_id=int(business_id), code=code, name=name)
 	db.add(row)
 	db.flush()
@@ -524,10 +524,10 @@ def create_delegation(db: Session, business_id: int, payload: Dict[str, Any], us
 	approver_id = int(payload["user_id"])
 	delegate_id = int(payload["delegate_user_id"])
 	if approver_id == delegate_id:
-		raise ApiError("DELEGATION_SELF", "تأییدکننده نمی‌تواند جانشین خودش باشد.", http_status=400)
+		raise ApiError("DELEGATION_SELF", "DELEGATION_SELF", http_status=400)
 	ends_at = _parse_dt(payload.get("ends_at"))
 	if ends_at and ends_at < datetime.utcnow():
-		raise ApiError("DELEGATION_EXPIRED", "پایان جانشینی نمی‌تواند در گذشته باشد.", http_status=400)
+		raise ApiError("DELEGATION_EXPIRED", "DELEGATION_EXPIRED", http_status=400)
 	row = ProcDelegation(
 		business_id=int(business_id),
 		user_id=approver_id,
@@ -629,7 +629,7 @@ def get_requisition(db: Session, business_id: int, requisition_id: int) -> Dict[
 def _require_req(db: Session, business_id: int, requisition_id: int) -> ProcRequisition:
 	row = db.query(ProcRequisition).filter(ProcRequisition.id == int(requisition_id), ProcRequisition.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("REQUISITION_NOT_FOUND", "درخواست خرید پیدا نشد.", http_status=404)
+		raise ApiError("REQUISITION_NOT_FOUND", "REQUISITION_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -649,7 +649,7 @@ def _demand_snapshots(db: Session, business_id: int, items: Sequence[Dict[str, A
 
 def _require_duplicate_ack(payload: Dict[str, Any], risk: bool) -> None:
 	if risk and not payload.get("acknowledge_duplicate"):
-		raise ApiError("DUPLICATE_BUY_RISK", "موجودی و سفارش باز این نیاز را می‌پوشاند. برای ادامه، خرید را صریحاً تأیید کنید.", http_status=400)
+		raise ApiError("DUPLICATE_BUY_RISK", "DUPLICATE_BUY_RISK", http_status=400)
 
 
 def create_requisition(db: Session, business_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
@@ -702,7 +702,7 @@ def create_requisition(db: Session, business_id: int, payload: Dict[str, Any], u
 def update_requisition(db: Session, business_id: int, requisition_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	row = _require_req(db, business_id, requisition_id)
 	if row.status not in {"draft", "returned"}:
-		raise ApiError("REQUISITION_LOCKED", "فقط پیش‌نویس یا درخواست برگشتی قابل ویرایش است.", http_status=400)
+		raise ApiError("REQUISITION_LOCKED", "REQUISITION_LOCKED", http_status=400)
 	for key in ("org_unit_name", "reason", "description", "priority"):
 		if key in payload:
 			setattr(row, key, payload[key])
@@ -847,9 +847,9 @@ def _actor_allowed(db: Session, business_id: int, user_id: int, step: ProcApprov
 def submit_requisition(db: Session, business_id: int, requisition_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	row = _require_req(db, business_id, requisition_id)
 	if row.status not in {"draft", "returned"}:
-		raise ApiError("REQUISITION_NOT_SUBMITTABLE", "این درخواست قابل ارسال برای تأیید نیست.", http_status=400)
+		raise ApiError("REQUISITION_NOT_SUBMITTABLE", "REQUISITION_NOT_SUBMITTABLE", http_status=400)
 	if not _req_lines(db, row.id):
-		raise ApiError("LINES_REQUIRED", "درخواست بدون قلم قابل ارسال نیست.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	settings = _settings(db, business_id)
 	approvers = list(payload.get("approver_user_ids") or [])
 	if not approvers and settings.default_approver_user_id:
@@ -864,9 +864,9 @@ def submit_requisition(db: Session, business_id: int, requisition_id: int, paylo
 
 def decide(db: Session, business_id: int, entity_type: str, entity_id: int, action: str, note: Optional[str], user_id: int) -> Dict[str, Any]:
 	if action not in {"approve", "reject", "return"}:
-		raise ApiError("INVALID_DECISION", "تصمیم نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_DECISION", "INVALID_DECISION", http_status=400)
 	if action in {"reject", "return"} and not str(note or "").strip():
-		raise ApiError("NOTE_REQUIRED", "دلیل رد یا برگشت لازم است.", http_status=400)
+		raise ApiError("NOTE_REQUIRED", "NOTE_REQUIRED", http_status=400)
 	step = (
 		db.query(ProcApproval)
 		.filter(
@@ -879,9 +879,9 @@ def decide(db: Session, business_id: int, entity_type: str, entity_id: int, acti
 		.first()
 	)
 	if not step:
-		raise ApiError("NO_PENDING_APPROVAL", "گام تأیید بازی وجود ندارد.", http_status=400)
+		raise ApiError("NO_PENDING_APPROVAL", "NO_PENDING_APPROVAL", http_status=400)
 	if not _actor_allowed(db, business_id, user_id, step):
-		raise ApiError("NOT_THE_APPROVER", "این گام برای شما نیست.", http_status=403)
+		raise ApiError("NOT_THE_APPROVER", "NOT_THE_APPROVER", http_status=403)
 	previous = step.status
 	step.note = note
 	step.acted_by_user_id = int(user_id)
@@ -944,9 +944,9 @@ def _apply_approved(db: Session, business_id: int, entity_type: str, entity_id: 
 		if movement.kind == "transfer_out":
 			source = db.query(ProcBudget).filter(ProcBudget.id == int(movement.budget_id), ProcBudget.business_id == int(business_id)).first()
 			if not source:
-				raise ApiError("BUDGET_NOT_FOUND", "ردیف بودجه مبدأ پیدا نشد.", http_status=404)
+				raise ApiError("BUDGET_NOT_FOUND", "BUDGET_NOT_FOUND", http_status=404)
 			if D(_budget_figures(db, source)["available"]) < -MONEY_EPS():
-				raise ApiError("BUDGET_EXCEEDED", "مانده مبدأ برای تأیید انتقال کافی نیست.", http_status=400)
+				raise ApiError("BUDGET_EXCEEDED", "BUDGET_EXCEEDED", http_status=400)
 		movement.status = "approved"
 		movement.acted_by_user_id = int(user_id)
 		pair = _movement_pair(db, business_id, movement, "pending")
@@ -1017,14 +1017,14 @@ def _movement_pair(db: Session, business_id: int, movement: ProcBudgetMovement, 
 def _require_order(db: Session, business_id: int, order_id: int) -> ProcOrder:
 	row = db.query(ProcOrder).filter(ProcOrder.id == int(order_id), ProcOrder.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("ORDER_NOT_FOUND", "سفارش خرید پیدا نشد.", http_status=404)
+		raise ApiError("ORDER_NOT_FOUND", "ORDER_NOT_FOUND", http_status=404)
 	return row
 
 
 def _require_movement(db: Session, business_id: int, movement_id: int) -> ProcBudgetMovement:
 	row = db.query(ProcBudgetMovement).filter(ProcBudgetMovement.id == int(movement_id), ProcBudgetMovement.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("MOVEMENT_NOT_FOUND", "حرکت بودجه پیدا نشد.", http_status=404)
+		raise ApiError("MOVEMENT_NOT_FOUND", "MOVEMENT_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -1071,19 +1071,19 @@ def _commit_order_budget(db: Session, business_id: int, order: ProcOrder, user_i
 	settings = _settings(db, business_id)
 	total = _order_total(order, _lines_of(db, order.id))
 	if total < 0:
-		raise ApiError("NEGATIVE_ORDER_TOTAL", "مبلغ سفارش منفی است.", http_status=400)
+		raise ApiError("NEGATIVE_ORDER_TOTAL", "NEGATIVE_ORDER_TOTAL", http_status=400)
 	if not order.budget_id:
 		if settings.budget_required:
-			raise ApiError("BUDGET_REQUIRED", "برای تأیید سفارش باید ردیف بودجه انتخاب شود.", http_status=400)
+			raise ApiError("BUDGET_REQUIRED", "BUDGET_REQUIRED", http_status=400)
 		return
 	budget = db.query(ProcBudget).filter(ProcBudget.id == int(order.budget_id), ProcBudget.business_id == int(business_id)).first()
 	if not budget:
-		raise ApiError("BUDGET_NOT_FOUND", "ردیف بودجه پیدا نشد.", http_status=404)
+		raise ApiError("BUDGET_NOT_FOUND", "BUDGET_NOT_FOUND", http_status=404)
 	figures_available = D(_budget_figures(db, budget)["available"])
 	existing = db.query(ProcCommitment).filter(ProcCommitment.order_id == order.id).first()
 	already = D(existing.amount) - D(existing.released_amount) if existing else D(0)
 	if figures_available + already + QTY < total:
-		raise ApiError("BUDGET_EXCEEDED", "مانده بودجه برای این تعهد کافی نیست.", http_status=400)
+		raise ApiError("BUDGET_EXCEEDED", "BUDGET_EXCEEDED", http_status=400)
 	if existing:
 		existing.amount = total
 	else:
@@ -1102,7 +1102,7 @@ def _requisition_line_for_order(db: Session, order: ProcOrder, raw: Any) -> Opti
 		.first()
 	)
 	if not row or not order.requisition_id or int(row.requisition_id) != int(order.requisition_id):
-		raise ApiError("REQUISITION_LINE_MISMATCH", "قلم درخواست به این سفارش وصل نیست.", http_status=400)
+		raise ApiError("REQUISITION_LINE_MISMATCH", "REQUISITION_LINE_MISMATCH", http_status=400)
 	return int(row.id)
 
 
@@ -1185,9 +1185,9 @@ def _reopen_requisition(db: Session, order: ProcOrder) -> None:
 def create_order(db: Session, business_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	settings = _settings(db, business_id)
 	if payload.get("requisition_id") or payload.get("contract_id") or payload.get("sourcing_event_id"):
-		raise ApiError("ORDER_SOURCE_PATH", "سفارش درخواست از تبدیل، سفارش قرارداد از آزادسازی و سفارش استعلام از اعطا ساخته می‌شود.", http_status=400)
+		raise ApiError("ORDER_SOURCE_PATH", "ORDER_SOURCE_PATH", http_status=400)
 	if not settings.allow_direct_po:
-		raise ApiError("DIRECT_PO_DISABLED", "سفارش مستقیم در این حالت کسب‌وکار بسته است.", http_status=400)
+		raise ApiError("DIRECT_PO_DISABLED", "DIRECT_PO_DISABLED", http_status=400)
 	items = _parse_item_rows(db, business_id, payload.get("lines"))
 	order = _new_order(db, business_id, user_id, int(payload["person_id"]), payload)
 	_add_order_lines(db, order, items)
@@ -1198,7 +1198,7 @@ def create_order(db: Session, business_id: int, payload: Dict[str, Any], user_id
 def create_order_from_requisition(db: Session, business_id: int, requisition_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	req = _require_req(db, business_id, requisition_id)
 	if req.status != "approved":
-		raise ApiError("REQUISITION_NOT_APPROVED", "فقط درخواست تأییدشده به سفارش تبدیل می‌شود.", http_status=400)
+		raise ApiError("REQUISITION_NOT_APPROVED", "REQUISITION_NOT_APPROVED", http_status=400)
 	if (
 		db.query(ProcSourcingEvent)
 		.filter(
@@ -1208,7 +1208,7 @@ def create_order_from_requisition(db: Session, business_id: int, requisition_id:
 		)
 		.first()
 	):
-		raise ApiError("REQUISITION_IN_SOURCING", "برای این درخواست استعلام باز وجود دارد.", http_status=400)
+		raise ApiError("REQUISITION_IN_SOURCING", "REQUISITION_IN_SOURCING", http_status=400)
 	person_id = int(payload["person_id"])
 	lines = _req_lines(db, req.id)
 	items = [
@@ -1349,7 +1349,7 @@ def get_order(db: Session, business_id: int, order_id: int) -> Dict[str, Any]:
 def update_order(db: Session, business_id: int, order_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status != "draft":
-		raise ApiError("ORDER_LOCKED", "فقط پیش‌نویس سفارش قابل ویرایش است.", http_status=400)
+		raise ApiError("ORDER_LOCKED", "ORDER_LOCKED", http_status=400)
 	_require_money_refs(db, business_id, payload)
 	for key in ("payment_terms", "delivery_place", "warranty", "notes", "budget_id", "currency_id", "cost_center_id"):
 		if key in payload:
@@ -1364,7 +1364,7 @@ def update_order(db: Session, business_id: int, order_id: int, payload: Dict[str
 		order.header_discount = D(payload.get("header_discount") or 0)
 	if payload.get("lines") is not None:
 		if any(D(line.received_qty) > 0 for line in _lines_of(db, order.id)):
-			raise ApiError("ORDER_HAS_RECEIPTS", "سفارش دریافت‌شده قابل جایگزینی قلم نیست.", http_status=400)
+			raise ApiError("ORDER_HAS_RECEIPTS", "ORDER_HAS_RECEIPTS", http_status=400)
 		db.query(ProcOrderLine).filter(ProcOrderLine.order_id == order.id).delete()
 		_add_order_lines(db, order, _parse_item_rows(db, business_id, payload.get("lines")))
 	order.updated_at = datetime.utcnow()
@@ -1377,9 +1377,9 @@ def update_order(db: Session, business_id: int, order_id: int, payload: Dict[str
 def submit_order(db: Session, business_id: int, order_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status != "draft":
-		raise ApiError("ORDER_NOT_SUBMITTABLE", "این سفارش قابل ارسال برای تأیید نیست.", http_status=400)
+		raise ApiError("ORDER_NOT_SUBMITTABLE", "ORDER_NOT_SUBMITTABLE", http_status=400)
 	if not _lines_of(db, order.id):
-		raise ApiError("LINES_REQUIRED", "سفارش بدون قلم قابل ارسال نیست.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	settings = _settings(db, business_id)
 	approvers = list(payload.get("approver_user_ids") or [])
 	if not approvers and settings.default_approver_user_id:
@@ -1394,7 +1394,7 @@ def submit_order(db: Session, business_id: int, order_id: int, payload: Dict[str
 def mark_order_sent(db: Session, business_id: int, order_id: int, user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status != "approved":
-		raise ApiError("ORDER_NOT_APPROVED", "فقط سفارش تأییدشده ارسال می‌شود.", http_status=400)
+		raise ApiError("ORDER_NOT_APPROVED", "ORDER_NOT_APPROVED", http_status=400)
 	order.status = "sent"
 	db.flush()
 	_audit(db, user_id, business_id, "send", "proc_order", order.id, f"سفارش {order.code} برای فروشنده ارسال شد")
@@ -1415,7 +1415,7 @@ def _restore_contract_release(db: Session, line: ProcOrderLine, quantity: Any) -
 def cancel_order(db: Session, business_id: int, order_id: int, user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status in {"closed", "cancelled"}:
-		raise ApiError("ORDER_NOT_CANCELLABLE", "این سفارش قابل لغو نیست.", http_status=400)
+		raise ApiError("ORDER_NOT_CANCELLABLE", "ORDER_NOT_CANCELLABLE", http_status=400)
 	for line in _lines_of(db, order.id):
 		open_qty = D(line.qty) - D(line.cancelled_qty) - D(line.received_qty)
 		if open_qty > 0:
@@ -1475,11 +1475,11 @@ def _refresh_fulfillment(order: ProcOrder, lines: Sequence[ProcOrderLine]) -> No
 def receive_order(db: Session, business_id: int, order_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status not in _RECEIPT_ORDER:
-		raise ApiError("ORDER_NOT_RECEIVABLE", "سفارش در وضعیت دریافت نیست.", http_status=400)
+		raise ApiError("ORDER_NOT_RECEIVABLE", "ORDER_NOT_RECEIVABLE", http_status=400)
 	received_on = _parse_date(payload.get("received_on")) or _today()
 	rows = payload.get("lines") or []
 	if not rows:
-		raise ApiError("LINES_REQUIRED", "اقلام رسید لازم است.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	by_id = {line.id: line for line in _lines_of(db, order.id)}
 	receipt = ProcReceipt(
 		business_id=int(business_id),
@@ -1494,29 +1494,29 @@ def receive_order(db: Session, business_id: int, order_id: int, payload: Dict[st
 	for raw in rows:
 		line = by_id.get(int(raw["order_line_id"]))
 		if not line:
-			raise ApiError("ORDER_LINE_NOT_FOUND", "قلم سفارش پیدا نشد.", http_status=404)
+			raise ApiError("ORDER_LINE_NOT_FOUND", "ORDER_LINE_NOT_FOUND", http_status=404)
 		quantity = D(raw.get("qty") or 0)
 		rejected = D(raw.get("rejected_qty") or 0)
 		qc = str(raw.get("qc_status") or "accept")
 		if qc not in {"accept", "conditional", "reject"}:
-			raise ApiError("INVALID_QC", "وضعیت کیفیت نامعتبر است.", http_status=400)
+			raise ApiError("INVALID_QC", "INVALID_QC", http_status=400)
 		if quantity + rejected <= 0:
-			raise ApiError("INVALID_QTY", "مقدار رسید باید مثبت باشد.", http_status=400)
+			raise ApiError("INVALID_QTY", "INVALID_QTY", http_status=400)
 		if line.item_kind == "service":
 			arrived = quantity + rejected
 			open_qty = D(line.qty) - D(line.cancelled_qty) - D(line.received_qty)
 			if arrived - open_qty > QTY:
-				raise ApiError("OVER_RECEIPT", "مقدار بیش از مانده سفارش است.", http_status=400)
+				raise ApiError("OVER_RECEIPT", "OVER_RECEIPT", http_status=400)
 			if qc == "reject":
 				if arrived <= 0:
-					raise ApiError("INVALID_QTY", "مقدار خدمت مردود باید مثبت باشد.", http_status=400)
+					raise ApiError("INVALID_QTY", "INVALID_QTY", http_status=400)
 				line.rejected_qty = D(line.rejected_qty) + arrived
 				line.received_qty = D(line.received_qty) + arrived
 				quantity = D(0)
 				rejected = arrived
 			else:
 				if quantity <= 0:
-					raise ApiError("INVALID_QTY", "مقدار خدمت باید مثبت باشد.", http_status=400)
+					raise ApiError("INVALID_QTY", "INVALID_QTY", http_status=400)
 				line.service_confirmed = True
 				line.accepted_qty = D(line.accepted_qty) + quantity
 				line.rejected_qty = D(line.rejected_qty) + rejected
@@ -1525,7 +1525,7 @@ def receive_order(db: Session, business_id: int, order_id: int, payload: Dict[st
 			arrived = quantity + rejected
 			open_qty = D(line.qty) - D(line.cancelled_qty) - D(line.received_qty)
 			if arrived - open_qty > QTY:
-				raise ApiError("OVER_RECEIPT", "مقدار رسید بیش از مانده سفارش است.", http_status=400)
+				raise ApiError("OVER_RECEIPT", "OVER_RECEIPT", http_status=400)
 			if qc == "reject":
 				line.rejected_qty = D(line.rejected_qty) + arrived
 				line.received_qty = D(line.received_qty) + arrived
@@ -1538,7 +1538,7 @@ def receive_order(db: Session, business_id: int, order_id: int, payload: Dict[st
 			if quantity > 0 and _tracks_stock(db, business_id, line.product_id):
 				warehouse_id = raw.get("warehouse_id") or line.warehouse_id
 				if not warehouse_id:
-					raise ApiError("WAREHOUSE_REQUIRED", "برای کالای قابل انبار، انبار مقصد لازم است.", http_status=400)
+					raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 				_require_warehouse(db, business_id, int(warehouse_id))
 				stock_lines.append((line, quantity, int(warehouse_id)))
 		if rejected > 0:
@@ -1609,18 +1609,18 @@ def _post_receipt_warehouse(db: Session, business_id: int, order: ProcOrder, rec
 def return_to_supplier(db: Session, business_id: int, order_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status in {"draft", "pending_approval", "cancelled", "closed"}:
-		raise ApiError("ORDER_NOT_RETURNABLE", "پیش‌نویس، سفارشِ در انتظار تأیید، سفارش لغوشده و سفارش بسته برگشت نمی‌گیرند.", http_status=400)
+		raise ApiError("ORDER_NOT_RETURNABLE", "ORDER_NOT_RETURNABLE", http_status=400)
 	by_id = {line.id: line for line in _lines_of(db, order.id)}
 	stock_lines = []
 	returned = []
 	for raw in payload.get("lines") or []:
 		line = by_id.get(int(raw["order_line_id"]))
 		if not line:
-			raise ApiError("ORDER_LINE_NOT_FOUND", "قلم سفارش پیدا نشد.", http_status=404)
+			raise ApiError("ORDER_LINE_NOT_FOUND", "ORDER_LINE_NOT_FOUND", http_status=404)
 		quantity = D(raw.get("qty") or 0)
 		returnable = D(line.accepted_qty) - D(line.invoiced_qty)
 		if quantity <= 0 or quantity - returnable > QTY:
-			raise ApiError("INVALID_RETURN_QTY", "برگشت فقط از مقدار پذیرفتهٔ فاکتورنشده ممکن است.", http_status=400)
+			raise ApiError("INVALID_RETURN_QTY", "INVALID_RETURN_QTY", http_status=400)
 		line.accepted_qty = D(line.accepted_qty) - quantity
 		line.rejected_qty = D(line.rejected_qty) + quantity
 		returned.append((line, quantity))
@@ -1628,7 +1628,7 @@ def return_to_supplier(db: Session, business_id: int, order_id: int, payload: Di
 		if line.item_kind != "service" and _tracks_stock(db, business_id, line.product_id):
 			wh_id = int(raw.get("warehouse_id") or line.warehouse_id or 0)
 			if not wh_id:
-				raise ApiError("WAREHOUSE_REQUIRED", "انبار برگشت لازم است.", http_status=400)
+				raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 			_require_warehouse(db, business_id, wh_id)
 			stock_lines.append((line, quantity, wh_id))
 	if stock_lines:
@@ -1728,33 +1728,33 @@ def _assert_discounts(order: ProcOrder, lines: Sequence[ProcOrderLine]) -> None:
 		if part > 0:
 			base += part
 	if D(order.header_discount) - base > MONEY_EPS():
-		raise ApiError("DISCOUNT_EXCEEDS_ORDER", "تخفیف سربرگ از مبلغ اقلام بیشتر است.", http_status=400)
+		raise ApiError("DISCOUNT_EXCEEDS_ORDER", "DISCOUNT_EXCEEDS_ORDER", http_status=400)
 
 
 def create_invoice_for_order(db: Session, business_id: int, order_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	order = _require_order(db, business_id, order_id)
 	if order.status in {"draft", "pending_approval", "closed"}:
-		raise ApiError("ORDER_NOT_BILLABLE", "پیش‌نویس، سفارشِ در انتظار تأیید و سفارش بسته فاکتور نمی‌گیرند.", http_status=400)
+		raise ApiError("ORDER_NOT_BILLABLE", "ORDER_NOT_BILLABLE", http_status=400)
 	if not order.currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز سفارش برای فاکتور لازم است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 	settings = _settings(db, business_id)
 	order_lines = _lines_of(db, order.id)
 	by_id = {line.id: line for line in order_lines}
 	selected = payload.get("lines") or []
 	if not selected:
-		raise ApiError("LINES_REQUIRED", "اقلام فاکتور لازم است.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	matches = []
 	invoice_lines = []
 	accept_price = bool(payload.get("accept_price_variance"))
 	for raw in selected:
 		line = by_id.get(int(raw["order_line_id"]))
 		if not line or not line.product_id:
-			raise ApiError("PRODUCT_REQUIRED_FOR_INVOICE", "فاکتور خرید هسته برای هر قلم به کالا نیاز دارد.", http_status=400)
+			raise ApiError("PRODUCT_REQUIRED_FOR_INVOICE", "PRODUCT_REQUIRED_FOR_INVOICE", http_status=400)
 		invoice_qty = D(raw.get("qty") or 0)
 		payable = _payable_unit(order, line, order_lines)
 		invoice_price = D(raw.get("unit_price") if raw.get("unit_price") is not None else payable)
 		if invoice_qty <= 0:
-			raise ApiError("INVALID_QTY", "مقدار فاکتور باید مثبت باشد.", http_status=400)
+			raise ApiError("INVALID_QTY", "INVALID_QTY", http_status=400)
 		result = match_line(
 			ordered=D(line.qty) - D(line.cancelled_qty) - D(line.invoiced_qty),
 			accepted=D(line.accepted_qty) - D(line.invoiced_qty),
@@ -1767,9 +1767,9 @@ def create_invoice_for_order(db: Session, business_id: int, order_id: int, paylo
 			service_confirmed=bool(line.service_confirmed),
 		)
 		if "qty" in result["reasons"] and result["status"] == "exception":
-			raise ApiError("MATCH_QTY_BLOCKED", "مقدار فاکتور از مقدار پذیرفته‌شده بیشتر است.", http_status=400)
+			raise ApiError("MATCH_QTY_BLOCKED", "MATCH_QTY_BLOCKED", http_status=400)
 		if "price" in result["reasons"] and result["status"] == "exception" and not accept_price:
-			raise ApiError("MATCH_PRICE_BLOCKED", "قیمت فاکتور با سفارش اختلاف دارد و تأیید نشده است.", http_status=400)
+			raise ApiError("MATCH_PRICE_BLOCKED", "MATCH_PRICE_BLOCKED", http_status=400)
 		tax_share = _line_tax_share(line, invoice_qty)
 		matches.append((line, invoice_qty, invoice_price, result, tax_share))
 		invoice_lines.append(
@@ -1902,10 +1902,10 @@ def close_order(db: Session, business_id: int, order_id: int, user_id: int) -> D
 		if ordered <= QTY:
 			continue
 		if D(line.received_qty) + QTY < ordered or D(line.invoiced_qty) + QTY < D(line.accepted_qty):
-			raise ApiError("ORDER_NOT_CLOSABLE", "سفارش هنوز مانده دریافت یا فاکتور دارد.", http_status=400)
+			raise ApiError("ORDER_NOT_CLOSABLE", "ORDER_NOT_CLOSABLE", http_status=400)
 	bad = db.query(ProcInvoiceLink).filter(ProcInvoiceLink.order_id == order.id, ProcInvoiceLink.match_status == "exception").first()
 	if bad:
-		raise ApiError("OPEN_MATCH_EXCEPTION", "مغایرت فاکتور باز است.", http_status=400)
+		raise ApiError("OPEN_MATCH_EXCEPTION", "OPEN_MATCH_EXCEPTION", http_status=400)
 	commitment = db.query(ProcCommitment).filter(ProcCommitment.order_id == order.id).first()
 	if commitment:
 		commitment.released_amount = commitment.amount
@@ -1921,35 +1921,35 @@ def link_prepayment(db: Session, business_id: int, order_id: int, payload: Dict[
 
 	order = _require_order(db, business_id, order_id)
 	if order.status in {"cancelled", "closed"}:
-		raise ApiError("ORDER_NOT_PREPAYABLE", "سفارش بسته یا لغوشده پیش‌پرداخت نمی‌گیرد.", http_status=400)
+		raise ApiError("ORDER_NOT_PREPAYABLE", "ORDER_NOT_PREPAYABLE", http_status=400)
 	document = db.query(Document).filter(Document.id == int(payload["document_id"]), Document.business_id == int(business_id)).first()
 	if not document or document.document_type != "payment":
-		raise ApiError("PAYMENT_DOCUMENT_REQUIRED", "پیش‌پرداخت باید سند پرداخت هسته باشد.", http_status=400)
+		raise ApiError("PAYMENT_DOCUMENT_REQUIRED", "PAYMENT_DOCUMENT_REQUIRED", http_status=400)
 	if order.currency_id and int(document.currency_id) != int(order.currency_id):
-		raise ApiError("PAYMENT_CURRENCY_MISMATCH", "ارز سند پرداخت با سفارش یکی نیست.", http_status=400)
+		raise ApiError("PAYMENT_CURRENCY_MISMATCH", "PAYMENT_CURRENCY_MISMATCH", http_status=400)
 	amount = D(payload.get("amount") or 0)
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ پیش‌پرداخت باید مثبت باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	lines = db.query(DocumentLine).filter(DocumentLine.document_id == document.id).all()
 	if not lines:
-		raise ApiError("PAYMENT_LINES_REQUIRED", "سند پرداخت بدون ردیف مبلغ قابل اتکا نیست.", http_status=400)
+		raise ApiError("PAYMENT_LINES_REQUIRED", "PAYMENT_LINES_REQUIRED", http_status=400)
 	person_lines = [line for line in lines if line.person_id]
 	if person_lines and not any(int(line.person_id) == int(order.person_id) for line in person_lines):
-		raise ApiError("PAYMENT_SUPPLIER_MISMATCH", "این پرداخت برای تأمین‌کننده سفارش نیست.", http_status=400)
+		raise ApiError("PAYMENT_SUPPLIER_MISMATCH", "PAYMENT_SUPPLIER_MISMATCH", http_status=400)
 	relevant = [line for line in person_lines if int(line.person_id) == int(order.person_id)] if person_lines else lines
 	cap = sum((D(line.debit) for line in relevant), D(0))
 	if cap <= 0:
-		raise ApiError("PAYMENT_AMOUNT_UNKNOWN", "مبلغ قابل اتکای سند پرداخت پیدا نشد.", http_status=400)
+		raise ApiError("PAYMENT_AMOUNT_UNKNOWN", "PAYMENT_AMOUNT_UNKNOWN", http_status=400)
 	already = sum(
 		(D(row.amount) for row in db.query(ProcPrepayment).filter(ProcPrepayment.business_id == int(business_id), ProcPrepayment.document_id == document.id).all()),
 		D(0),
 	)
 	if already + amount - cap > MONEY_EPS():
-		raise ApiError("PREPAYMENT_EXCEEDS_PAYMENT", "جمع پیش‌پرداخت از مبلغ سند پرداخت بیشتر است.", http_status=400)
+		raise ApiError("PREPAYMENT_EXCEEDS_PAYMENT", "PREPAYMENT_EXCEEDS_PAYMENT", http_status=400)
 	order_total = _order_total(order, _lines_of(db, order.id))
 	on_order = sum((D(row.amount) for row in db.query(ProcPrepayment).filter(ProcPrepayment.order_id == order.id).all()), D(0))
 	if on_order + amount - order_total > MONEY_EPS():
-		raise ApiError("PREPAYMENT_EXCEEDS_ORDER", "جمع پیش‌پرداخت از مبلغ سفارش بیشتر است.", http_status=400)
+		raise ApiError("PREPAYMENT_EXCEEDS_ORDER", "PREPAYMENT_EXCEEDS_ORDER", http_status=400)
 	row = ProcPrepayment(
 		business_id=int(business_id),
 		order_id=order.id,
@@ -1983,12 +1983,12 @@ def _insert_sourcing_lines(db: Session, event_id: int, items: Sequence[Dict[str,
 def create_sourcing(db: Session, business_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	event_type = str(payload.get("event_type") or "rfq")
 	if event_type not in {"rfq", "tender"}:
-		raise ApiError("INVALID_EVENT_TYPE", "نوع رویداد باید استعلام یا مناقصه باشد.", http_status=400)
+		raise ApiError("INVALID_EVENT_TYPE", "INVALID_EVENT_TYPE", http_status=400)
 	requisition_id = payload.get("requisition_id")
 	if requisition_id:
 		requisition = _require_req(db, business_id, int(requisition_id))
 		if requisition.status != "approved":
-			raise ApiError("REQUISITION_NOT_APPROVED", "استعلام فقط روی درخواست تأییدشده ساخته می‌شود.", http_status=400)
+			raise ApiError("REQUISITION_NOT_APPROVED", "REQUISITION_NOT_APPROVED", http_status=400)
 		if (
 			db.query(ProcSourcingEvent)
 			.filter(
@@ -1998,13 +1998,13 @@ def create_sourcing(db: Session, business_id: int, payload: Dict[str, Any], user
 			)
 			.first()
 		):
-			raise ApiError("REQUISITION_IN_SOURCING", "برای این درخواست استعلام باز وجود دارد.", http_status=400)
+			raise ApiError("REQUISITION_IN_SOURCING", "REQUISITION_IN_SOURCING", http_status=400)
 		if (
 			db.query(ProcOrder)
 			.filter(ProcOrder.business_id == int(business_id), ProcOrder.requisition_id == requisition.id, ProcOrder.status != "cancelled")
 			.first()
 		):
-			raise ApiError("REQUISITION_ALREADY_ORDERED", "برای این درخواست سفارش باز وجود دارد.", http_status=400)
+			raise ApiError("REQUISITION_ALREADY_ORDERED", "REQUISITION_ALREADY_ORDERED", http_status=400)
 		requisition_id = requisition.id
 		source_lines = _req_lines(db, requisition.id)
 		items = _parse_item_rows(
@@ -2047,14 +2047,14 @@ def create_sourcing(db: Session, business_id: int, payload: Dict[str, Any], user
 def _event(db: Session, business_id: int, event_id: int) -> ProcSourcingEvent:
 	row = db.query(ProcSourcingEvent).filter(ProcSourcingEvent.id == int(event_id), ProcSourcingEvent.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("EVENT_NOT_FOUND", "رویداد منبع‌یابی پیدا نشد.", http_status=404)
+		raise ApiError("EVENT_NOT_FOUND", "EVENT_NOT_FOUND", http_status=404)
 	return row
 
 
 def invite_suppliers(db: Session, business_id: int, event_id: int, person_ids: Sequence[int], user_id: int) -> Dict[str, Any]:
 	event = _event(db, business_id, event_id)
 	if event.status in {"awarded", "cancelled"}:
-		raise ApiError("EVENT_CLOSED", "رویداد بسته است.", http_status=400)
+		raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 	for person_id in person_ids:
 		_load_person(db, business_id, int(person_id))
 		exists = db.query(ProcSourcingInvite).filter(ProcSourcingInvite.event_id == event.id, ProcSourcingInvite.person_id == int(person_id)).first()
@@ -2070,19 +2070,19 @@ def invite_suppliers(db: Session, business_id: int, event_id: int, person_ids: S
 def submit_bid(db: Session, business_id: int, invite_id: int, payload: Dict[str, Any], user_id: Optional[int] = None) -> Dict[str, Any]:
 	invite = db.query(ProcSourcingInvite).filter(ProcSourcingInvite.id == int(invite_id), ProcSourcingInvite.business_id == int(business_id)).first()
 	if not invite:
-		raise ApiError("INVITE_NOT_FOUND", "دعوت پیدا نشد.", http_status=404)
+		raise ApiError("INVITE_NOT_FOUND", "INVITE_NOT_FOUND", http_status=404)
 	event = _event(db, business_id, invite.event_id)
 	if event.status not in {"draft", "open"}:
-		raise ApiError("EVENT_CLOSED", "مهلت پیشنهاد بسته است.", http_status=400)
+		raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 	if event.event_type == "tender" and event.technical_opened_at:
-		raise ApiError("BID_LOCKED", "پس از بازگشایی پاکت فنی پیشنهاد عوض نمی‌شود.", http_status=400)
+		raise ApiError("BID_LOCKED", "BID_LOCKED", http_status=400)
 	if event.deadline_at and event.deadline_at < datetime.utcnow():
-		raise ApiError("DEADLINE_PASSED", "مهلت پاسخ گذشته است.", http_status=400)
+		raise ApiError("DEADLINE_PASSED", "DEADLINE_PASSED", http_status=400)
 	lines = db.query(ProcSourcingLine).filter(ProcSourcingLine.event_id == event.id).all()
 	raw_lines = payload.get("lines") or []
 	prices = {int(row["sourcing_line_id"]): D(row["unit_price"]) for row in raw_lines}
 	if set(prices) != {line.id for line in lines}:
-		raise ApiError("BID_LINES_MISMATCH", "پیشنهاد باید برای همه اقلام قیمت داشته باشد.", http_status=400)
+		raise ApiError("BID_LINES_MISMATCH", "BID_LINES_MISMATCH", http_status=400)
 	_assert_bid_money(payload, prices, lines)
 	bid = db.query(ProcSourcingBid).filter(ProcSourcingBid.invite_id == invite.id).first()
 	if not bid:
@@ -2228,7 +2228,7 @@ def compare_sourcing(db: Session, business_id: int, event_id: int) -> Dict[str, 
 	event = _event(db, business_id, event_id)
 	data = get_sourcing(db, business_id, event_id)
 	if not data["financial_visible"]:
-		raise ApiError("FINANCIAL_SEALED", "پاکت مالی هنوز باز نشده است.", http_status=400)
+		raise ApiError("FINANCIAL_SEALED", "FINANCIAL_SEALED", http_status=400)
 	settings = _settings(db, business_id)
 	period_key = _event_score_period(event)
 	rows = []
@@ -2255,12 +2255,12 @@ def add_sourcing_lines(db: Session, business_id: int, event_id: int, payload: Di
 	event = _event(db, business_id, event_id)
 	_reject_closed_event(event)
 	if event.status not in {"draft", "open"}:
-		raise ApiError("EVENT_CLOSED", "این رویداد بسته است.", http_status=400)
+		raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 	if event.requisition_id:
-		raise ApiError("REQUISITION_LINES_LOCKED", "اقلام استعلامِ درخواست را نمی‌توان عوض کرد.", http_status=400)
+		raise ApiError("REQUISITION_LINES_LOCKED", "REQUISITION_LINES_LOCKED", http_status=400)
 	invite_ids = [row.id for row in db.query(ProcSourcingInvite).filter(ProcSourcingInvite.event_id == event.id).all()]
 	if invite_ids and db.query(ProcSourcingBid).filter(ProcSourcingBid.invite_id.in_(invite_ids)).first():
-		raise ApiError("BIDS_LOCKED", "بعد از ثبت پیشنهاد، قلم تازه به استعلام اضافه نمی‌شود.", http_status=400)
+		raise ApiError("BIDS_LOCKED", "BIDS_LOCKED", http_status=400)
 	items = _parse_item_rows(db, business_id, payload.get("lines"))
 	_insert_sourcing_lines(db, event.id, items)
 	db.flush()
@@ -2270,15 +2270,15 @@ def add_sourcing_lines(db: Session, business_id: int, event_id: int, payload: Di
 
 def _reject_closed_event(event: ProcSourcingEvent) -> None:
 	if event.status == "cancelled":
-		raise ApiError("EVENT_CLOSED", "این رویداد لغو شده است.", http_status=400)
+		raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 	if event.status == "awarded" or event.awarded_invite_id:
-		raise ApiError("ALREADY_AWARDED", "این رویداد قبلاً برنده دارد.", http_status=400)
+		raise ApiError("ALREADY_AWARDED", "ALREADY_AWARDED", http_status=400)
 
 
 def cancel_sourcing(db: Session, business_id: int, event_id: int, user_id: int, reason: Optional[str] = None) -> Dict[str, Any]:
 	event = _event(db, business_id, event_id)
 	if event.status == "awarded" or event.awarded_invite_id:
-		raise ApiError("EVENT_AWARDED", "رویداد برنده‌دار لغو نمی‌شود.", http_status=400)
+		raise ApiError("EVENT_AWARDED", "EVENT_AWARDED", http_status=400)
 	if event.status != "cancelled":
 		event.status = "cancelled"
 		db.flush()
@@ -2289,22 +2289,22 @@ def cancel_sourcing(db: Session, business_id: int, event_id: int, user_id: int, 
 
 def _assert_bid_money(payload: Dict[str, Any], prices: Dict[int, Any], lines: Sequence[Any]) -> None:
 	if any(D(price) < 0 for price in prices.values()):
-		raise ApiError("INVALID_PRICE", "قیمت قلم پیشنهاد نمی‌تواند منفی باشد.", http_status=400)
+		raise ApiError("INVALID_PRICE", "INVALID_PRICE", http_status=400)
 	freight = D(payload.get("freight") or 0)
 	tax = D(payload.get("tax") or 0)
 	discount = D(payload.get("discount") or 0)
 	if freight < 0 or tax < 0 or discount < 0:
-		raise ApiError("INVALID_AMOUNT", "کرایه، مالیات و تخفیف پیشنهاد نمی‌تواند منفی باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	if int(payload.get("delivery_days") or 0) < 0 or int(payload.get("payment_days") or 0) < 0:
-		raise ApiError("INVALID_DAYS", "روز تحویل و روز پرداخت نمی‌تواند منفی باشد.", http_status=400)
+		raise ApiError("INVALID_DAYS", "INVALID_DAYS", http_status=400)
 	merchandise = sum((D(line.qty) * D(prices[line.id]) for line in lines), D(0))
 	if discount - merchandise > MONEY_EPS():
-		raise ApiError("DISCOUNT_EXCEEDS_BID", "تخفیف از مبلغ اقلام پیشنهاد بیشتر است.", http_status=400)
+		raise ApiError("DISCOUNT_EXCEEDS_BID", "DISCOUNT_EXCEEDS_BID", http_status=400)
 
 
 def _reject_early_envelope(event: ProcSourcingEvent) -> None:
 	if event.deadline_at and event.deadline_at > datetime.utcnow():
-		raise ApiError("ENVELOPE_BEFORE_DEADLINE", "پاکت پیش از پایان مهلت باز نمی‌شود.", http_status=400)
+		raise ApiError("ENVELOPE_BEFORE_DEADLINE", "ENVELOPE_BEFORE_DEADLINE", http_status=400)
 
 
 def open_technical(db: Session, business_id: int, event_id: int, user_id: int) -> Dict[str, Any]:
@@ -2312,7 +2312,7 @@ def open_technical(db: Session, business_id: int, event_id: int, user_id: int) -
 	_reject_closed_event(event)
 	_reject_early_envelope(event)
 	if event.event_type != "tender":
-		raise ApiError("NOT_A_TENDER", "بازگشایی فنی فقط برای مناقصه است.", http_status=400)
+		raise ApiError("NOT_A_TENDER", "NOT_A_TENDER", http_status=400)
 	event.technical_opened_at = datetime.utcnow()
 	db.flush()
 	_audit(db, user_id, business_id, "open_technical", "proc_sourcing", event.id, f"پاکت فنی {event.code} باز شد")
@@ -2323,15 +2323,15 @@ def score_technical(db: Session, business_id: int, event_id: int, payload: Dict[
 	event = _event(db, business_id, event_id)
 	_reject_closed_event(event)
 	if event.event_type == "tender" and not event.technical_opened_at:
-		raise ApiError("TECHNICAL_SEALED", "اول پاکت فنی را باز کنید.", http_status=400)
+		raise ApiError("TECHNICAL_SEALED", "TECHNICAL_SEALED", http_status=400)
 	for raw in payload.get("scores") or []:
 		invite = db.query(ProcSourcingInvite).filter(ProcSourcingInvite.id == int(raw["invite_id"]), ProcSourcingInvite.event_id == event.id).first()
 		bid = db.query(ProcSourcingBid).filter(ProcSourcingBid.invite_id == invite.id).first() if invite else None
 		if not bid:
-			raise ApiError("BID_NOT_FOUND", "پیشنهاد برای امتیاز فنی پیدا نشد.", http_status=404)
+			raise ApiError("BID_NOT_FOUND", "BID_NOT_FOUND", http_status=404)
 		score = D(raw.get("technical_score") or 0)
 		if score < 0 or score > 100:
-			raise ApiError("TECHNICAL_SCORE_INVALID", "امتیاز فنی باید بین ۰ و ۱۰۰ باشد.", http_status=400)
+			raise ApiError("TECHNICAL_SCORE_INVALID", "TECHNICAL_SCORE_INVALID", http_status=400)
 		bid.technical_score = score
 	db.flush()
 	_audit(db, user_id, business_id, "score", "proc_sourcing", event.id, "امتیاز فنی ثبت شد")
@@ -2343,15 +2343,15 @@ def open_financial(db: Session, business_id: int, event_id: int, user_id: int) -
 	_reject_closed_event(event)
 	_reject_early_envelope(event)
 	if event.event_type == "tender" and not event.technical_opened_at:
-		raise ApiError("TECHNICAL_FIRST", "پاکت مالی بعد از پاکت فنی باز می‌شود.", http_status=400)
+		raise ApiError("TECHNICAL_FIRST", "TECHNICAL_FIRST", http_status=400)
 	if event.event_type == "tender":
 		responded = db.query(ProcSourcingInvite).filter(ProcSourcingInvite.event_id == event.id, ProcSourcingInvite.status == "responded").all()
 		if not responded:
-			raise ApiError("TECHNICAL_SCORE_REQUIRED", "مناقصه بدون پیشنهاد امتیازداده‌شده پاکت مالی ندارد.", http_status=400)
+			raise ApiError("TECHNICAL_SCORE_REQUIRED", "TECHNICAL_SCORE_REQUIRED", http_status=400)
 		for invite in responded:
 			bid = db.query(ProcSourcingBid).filter(ProcSourcingBid.invite_id == invite.id).first()
 			if not bid or bid.technical_score is None:
-				raise ApiError("TECHNICAL_SCORE_REQUIRED", "پاکت مالی بعد از امتیاز فنی همه پیشنهادها باز می‌شود.", http_status=400)
+				raise ApiError("TECHNICAL_SCORE_REQUIRED", "TECHNICAL_SCORE_REQUIRED", http_status=400)
 	event.financial_opened_at = datetime.utcnow()
 	db.flush()
 	_audit(db, user_id, business_id, "open_financial", "proc_sourcing", event.id, f"پاکت مالی {event.code} باز شد")
@@ -2363,7 +2363,7 @@ def record_minutes(db: Session, business_id: int, event_id: int, minutes: str, u
 	_reject_closed_event(event)
 	text = str(minutes or "").strip()
 	if not text:
-		raise ApiError("MINUTES_REQUIRED", "صورت‌جلسه خالی است.", http_status=400)
+		raise ApiError("MINUTES_REQUIRED", "MINUTES_REQUIRED", http_status=400)
 	event.minutes = text
 	db.flush()
 	_audit(db, user_id, business_id, "minutes", "proc_sourcing", event.id, "صورت‌جلسه ثبت شد")
@@ -2373,27 +2373,27 @@ def record_minutes(db: Session, business_id: int, event_id: int, minutes: str, u
 def award_sourcing(db: Session, business_id: int, event_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	event = _event(db, business_id, event_id)
 	if event.status == "cancelled":
-		raise ApiError("EVENT_CLOSED", "رویداد لغوشده برنده ندارد.", http_status=400)
+		raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 	if event.status == "awarded" or event.awarded_invite_id:
-		raise ApiError("ALREADY_AWARDED", "این رویداد قبلاً برنده دارد.", http_status=400)
+		raise ApiError("ALREADY_AWARDED", "ALREADY_AWARDED", http_status=400)
 	reason = str(payload.get("reason") or "").strip()
 	if not reason:
-		raise ApiError("AWARD_REASON_REQUIRED", "دلیل انتخاب برنده لازم است.", http_status=400)
+		raise ApiError("AWARD_REASON_REQUIRED", "AWARD_REASON_REQUIRED", http_status=400)
 	if event.event_type == "tender":
 		if not event.financial_opened_at:
-			raise ApiError("FINANCIAL_SEALED", "قبل از انتخاب برنده پاکت مالی را باز کنید.", http_status=400)
+			raise ApiError("FINANCIAL_SEALED", "FINANCIAL_SEALED", http_status=400)
 		if not str(event.minutes or "").strip() and not str(payload.get("minutes") or "").strip():
-			raise ApiError("MINUTES_REQUIRED", "مناقصه بدون صورت‌جلسه برنده ندارد.", http_status=400)
+			raise ApiError("MINUTES_REQUIRED", "MINUTES_REQUIRED", http_status=400)
 		if payload.get("minutes"):
 			event.minutes = str(payload["minutes"])
 	invite = db.query(ProcSourcingInvite).filter(ProcSourcingInvite.id == int(payload["invite_id"]), ProcSourcingInvite.event_id == event.id).first()
 	if not invite or invite.status != "responded":
-		raise ApiError("WINNER_NOT_RESPONDED", "برنده باید پیشنهاد ثبت‌شده داشته باشد.", http_status=400)
+		raise ApiError("WINNER_NOT_RESPONDED", "WINNER_NOT_RESPONDED", http_status=400)
 	bid = db.query(ProcSourcingBid).filter(ProcSourcingBid.invite_id == invite.id).first()
 	lines = db.query(ProcSourcingLine).filter(ProcSourcingLine.event_id == event.id).all()
 	prices = {row.sourcing_line_id: row.unit_price for row in db.query(ProcSourcingBidLine).filter(ProcSourcingBidLine.bid_id == bid.id).all()}
 	if any(line.id not in prices for line in lines):
-		raise ApiError("BID_INCOMPLETE", "پیشنهاد برنده همه اقلام را قیمت ندارد.", http_status=400)
+		raise ApiError("BID_INCOMPLETE", "BID_INCOMPLETE", http_status=400)
 	extended = [D(line.qty) * D(prices[line.id]) for line in lines]
 	base = sum(extended, D(0))
 	tax_total = D(bid.tax)
@@ -2467,19 +2467,19 @@ def award_sourcing(db: Session, business_id: int, event_id: int, payload: Dict[s
 def create_budget(db: Session, business_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	amount = D(payload.get("amount") or 0)
 	if amount < 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ بودجه نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	period_key = str(payload.get("period_key") or _today().strftime("%Y-%m"))
 	_period_bounds(period_key)
 	raw_warn = payload.get("warn_percent")
 	warn_percent = 80 if raw_warn is None or raw_warn == "" else int(raw_warn)
 	if warn_percent < 1 or warn_percent > 100:
-		raise ApiError("INVALID_WARN_PERCENT", "درصد هشدار بودجه باید بین ۱ و ۱۰۰ باشد.", http_status=400)
+		raise ApiError("INVALID_WARN_PERCENT", "INVALID_WARN_PERCENT", http_status=400)
 	if payload.get("fiscal_year_id"):
 		from adapters.db.models.fiscal_year import FiscalYear
 
 		year = db.query(FiscalYear).filter(FiscalYear.id == int(payload["fiscal_year_id"]), FiscalYear.business_id == int(business_id)).first()
 		if not year:
-			raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی در این کسب‌وکار پیدا نشد.", http_status=404)
+			raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 	_require_money_refs(db, business_id, payload)
 	row = ProcBudget(
 		business_id=int(business_id),
@@ -2536,10 +2536,10 @@ def list_pending_budget_movements(db: Session, business_id: int) -> Dict[str, An
 def request_budget_increase(db: Session, business_id: int, budget_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	budget = db.query(ProcBudget).filter(ProcBudget.id == int(budget_id), ProcBudget.business_id == int(business_id)).first()
 	if not budget:
-		raise ApiError("BUDGET_NOT_FOUND", "ردیف بودجه پیدا نشد.", http_status=404)
+		raise ApiError("BUDGET_NOT_FOUND", "BUDGET_NOT_FOUND", http_status=404)
 	amount = D(payload.get("amount") or 0)
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ افزایش باید مثبت باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	movement = ProcBudgetMovement(
 		business_id=int(business_id),
 		budget_id=budget.id,
@@ -2558,15 +2558,15 @@ def request_budget_increase(db: Session, business_id: int, budget_id: int, paylo
 def request_budget_transfer(db: Session, business_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	amount = D(payload.get("amount") or 0)
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ انتقال باید مثبت باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	source = db.query(ProcBudget).filter(ProcBudget.id == int(payload["from_budget_id"]), ProcBudget.business_id == int(business_id)).first()
 	target = db.query(ProcBudget).filter(ProcBudget.id == int(payload["to_budget_id"]), ProcBudget.business_id == int(business_id)).first()
 	if not source or not target:
-		raise ApiError("BUDGET_NOT_FOUND", "ردیف بودجه مبدأ یا مقصد پیدا نشد.", http_status=404)
+		raise ApiError("BUDGET_NOT_FOUND", "BUDGET_NOT_FOUND", http_status=404)
 	if int(source.id) == int(target.id):
-		raise ApiError("TRANSFER_SAME_BUDGET", "مبدأ و مقصد انتقال نمی‌تواند یکی باشد.", http_status=400)
+		raise ApiError("TRANSFER_SAME_BUDGET", "TRANSFER_SAME_BUDGET", http_status=400)
 	if D(_budget_figures(db, source)["available"]) + QTY < amount:
-		raise ApiError("BUDGET_EXCEEDED", "مانده مبدأ برای انتقال کافی نیست.", http_status=400)
+		raise ApiError("BUDGET_EXCEEDED", "BUDGET_EXCEEDED", http_status=400)
 	outgoing = ProcBudgetMovement(business_id=int(business_id), budget_id=source.id, counter_budget_id=target.id, kind="transfer_out", amount=amount, reason=payload.get("reason"), created_by_user_id=int(user_id))
 	incoming = ProcBudgetMovement(business_id=int(business_id), budget_id=target.id, counter_budget_id=source.id, kind="transfer_in", amount=amount, reason=payload.get("reason"), created_by_user_id=int(user_id))
 	db.add(outgoing)
@@ -2579,19 +2579,19 @@ def request_budget_transfer(db: Session, business_id: int, payload: Dict[str, An
 def resubmit_budget_movement(db: Session, business_id: int, movement_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	movement = _require_movement(db, business_id, movement_id)
 	if movement.status != "returned" or movement.kind not in {"increase", "transfer_out"}:
-		raise ApiError("MOVEMENT_NOT_RESUBMITTABLE", "فقط افزایش یا انتقال برگشتی دوباره ارسال می‌شود.", http_status=400)
+		raise ApiError("MOVEMENT_NOT_RESUBMITTABLE", "MOVEMENT_NOT_RESUBMITTABLE", http_status=400)
 	amount = D(payload.get("amount") if payload.get("amount") is not None else movement.amount)
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید مثبت باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	if movement.kind == "transfer_out":
 		source = db.query(ProcBudget).filter(ProcBudget.id == int(movement.budget_id), ProcBudget.business_id == int(business_id)).first()
 		if not source:
-			raise ApiError("BUDGET_NOT_FOUND", "ردیف بودجه مبدأ پیدا نشد.", http_status=404)
+			raise ApiError("BUDGET_NOT_FOUND", "BUDGET_NOT_FOUND", http_status=404)
 		if D(_budget_figures(db, source)["available"]) + QTY < amount:
-			raise ApiError("BUDGET_EXCEEDED", "مانده مبدأ برای انتقال کافی نیست.", http_status=400)
+			raise ApiError("BUDGET_EXCEEDED", "BUDGET_EXCEEDED", http_status=400)
 		pair = _movement_pair(db, business_id, movement, "returned")
 		if not pair:
-			raise ApiError("MOVEMENT_NOT_RESUBMITTABLE", "نیمهٔ ورودی انتقال برگشتی پیدا نشد.", http_status=400)
+			raise ApiError("MOVEMENT_NOT_RESUBMITTABLE", "MOVEMENT_NOT_RESUBMITTABLE", http_status=400)
 		pair.amount = money(amount)
 		pair.status = "pending"
 		pair.acted_by_user_id = None
@@ -2612,7 +2612,7 @@ def _contract_discount_percent(raw: Any, fallback: Any) -> Decimal:
 	source = raw.get("discount_percent") if isinstance(raw, dict) and raw.get("discount_percent") is not None else fallback
 	percent = D(source or 0)
 	if percent < 0 or percent - D(100) > MONEY_EPS():
-		raise ApiError("DISCOUNT_EXCEEDS_LINE", "درصد تخفیف قلم باید بین صفر و ۱۰۰ باشد.", http_status=400)
+		raise ApiError("DISCOUNT_EXCEEDS_LINE", "DISCOUNT_EXCEEDS_LINE", http_status=400)
 	return percent
 
 
@@ -2632,9 +2632,9 @@ def create_contract(db: Session, business_id: int, payload: Dict[str, Any], user
 	start_date = _parse_date(payload.get("start_date"))
 	end_date = _parse_date(payload.get("end_date"))
 	if start_date and end_date and end_date < start_date:
-		raise ApiError("CONTRACT_DATES_INVALID", "پایان قرارداد نمی‌تواند پیش از شروع باشد.", http_status=400)
+		raise ApiError("CONTRACT_DATES_INVALID", "CONTRACT_DATES_INVALID", http_status=400)
 	if payload.get("ceiling_amount") not in (None, "") and D(payload.get("ceiling_amount")) < 0:
-		raise ApiError("INVALID_AMOUNT", "سقف ریالی قرارداد نمی‌تواند منفی باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	row = ProcContract(
 		business_id=int(business_id),
 		code=_code(db, business_id, "proc_contract"),
@@ -2673,7 +2673,7 @@ def create_contract(db: Session, business_id: int, payload: Dict[str, Any], user
 def _contract(db: Session, business_id: int, contract_id: int) -> ProcContract:
 	row = db.query(ProcContract).filter(ProcContract.id == int(contract_id), ProcContract.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("CONTRACT_NOT_FOUND", "قرارداد پیدا نشد.", http_status=404)
+		raise ApiError("CONTRACT_NOT_FOUND", "CONTRACT_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -2723,9 +2723,9 @@ def list_contracts(db: Session, business_id: int) -> Dict[str, Any]:
 def activate_contract(db: Session, business_id: int, contract_id: int, user_id: int) -> Dict[str, Any]:
 	row = _contract(db, business_id, contract_id)
 	if row.status != "draft":
-		raise ApiError("CONTRACT_NOT_DRAFT", "فقط پیش‌نویس فعال می‌شود.", http_status=400)
+		raise ApiError("CONTRACT_NOT_DRAFT", "CONTRACT_NOT_DRAFT", http_status=400)
 	if row.end_date and row.end_date < _today():
-		raise ApiError("CONTRACT_EXPIRED", "قرارداد منقضی شده است.", http_status=400)
+		raise ApiError("CONTRACT_EXPIRED", "CONTRACT_EXPIRED", http_status=400)
 	row.status = "active"
 	db.flush()
 	_audit(db, user_id, business_id, "activate", "proc_contract", row.id, f"قرارداد {row.code} فعال شد")
@@ -2736,12 +2736,12 @@ def add_guarantee(db: Session, business_id: int, payload: Dict[str, Any], user_i
 	contract_id = payload.get("contract_id")
 	order_id = payload.get("order_id")
 	if not contract_id and not order_id:
-		raise ApiError("GUARANTEE_TARGET_REQUIRED", "ضمانت‌نامه به قرارداد یا سفارش وصل می‌شود.", http_status=400)
+		raise ApiError("GUARANTEE_TARGET_REQUIRED", "GUARANTEE_TARGET_REQUIRED", http_status=400)
 	if contract_id:
 		_contract(db, business_id, int(contract_id))
 	order = _require_order(db, business_id, int(order_id)) if order_id else None
 	if order and contract_id and (not order.contract_id or int(order.contract_id) != int(contract_id)):
-		raise ApiError("GUARANTEE_TARGET_MISMATCH", "سفارش به این قرارداد وصل نیست.", http_status=400)
+		raise ApiError("GUARANTEE_TARGET_MISMATCH", "GUARANTEE_TARGET_MISMATCH", http_status=400)
 	row = ProcGuarantee(
 		business_id=int(business_id),
 		contract_id=int(contract_id) if contract_id else None,
@@ -2753,7 +2753,7 @@ def add_guarantee(db: Session, business_id: int, payload: Dict[str, Any], user_i
 		note=payload.get("note"),
 	)
 	if D(row.amount) <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ ضمانت باید مثبت باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	db.add(row)
 	db.flush()
 	_audit(db, user_id, business_id, "create", "proc_guarantee", row.id, "ضمانت‌نامه ثبت شد")
@@ -2763,13 +2763,13 @@ def add_guarantee(db: Session, business_id: int, payload: Dict[str, Any], user_i
 def release_contract_order(db: Session, business_id: int, contract_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	contract = _contract(db, business_id, contract_id)
 	if contract.status != "active":
-		raise ApiError("CONTRACT_INACTIVE", "سفارش فقط از قرارداد فعال آزاد می‌شود.", http_status=400)
+		raise ApiError("CONTRACT_INACTIVE", "CONTRACT_INACTIVE", http_status=400)
 	if contract.start_date and contract.start_date > _today():
-		raise ApiError("CONTRACT_NOT_STARTED", "آزادسازی پیش از شروع قرارداد ممکن نیست.", http_status=400)
+		raise ApiError("CONTRACT_NOT_STARTED", "CONTRACT_NOT_STARTED", http_status=400)
 	if contract.end_date and contract.end_date < _today():
 		contract.status = "expired"
 		db.flush()
-		raise ApiError("CONTRACT_EXPIRED", "قرارداد منقضی شده است.", http_status=400)
+		raise ApiError("CONTRACT_EXPIRED", "CONTRACT_EXPIRED", http_status=400)
 	lines = {line.id: line for line in db.query(ProcContractLine).filter(ProcContractLine.contract_id == contract.id).all()}
 	items = []
 	contract_ids = []
@@ -2778,23 +2778,23 @@ def release_contract_order(db: Session, business_id: int, contract_id: int, payl
 	for index, raw in enumerate(payload.get("lines") or []):
 		line = lines.get(int(raw["contract_line_id"]))
 		if not line:
-			raise ApiError("CONTRACT_LINE_NOT_FOUND", "قلم قرارداد پیدا نشد.", http_status=404)
+			raise ApiError("CONTRACT_LINE_NOT_FOUND", "CONTRACT_LINE_NOT_FOUND", http_status=404)
 		quantity = D(raw.get("qty") or 0)
 		if quantity <= 0:
-			raise ApiError("INVALID_QTY", "مقدار آزادسازی باید مثبت باشد.", http_status=400)
+			raise ApiError("INVALID_QTY", "INVALID_QTY", http_status=400)
 		if line.qty_commitment is not None and D(line.released_qty) + quantity - D(line.qty_commitment) > QTY:
-			raise ApiError("CONTRACT_QTY_EXCEEDED", "مقدار از سقف قرارداد بیشتر است.", http_status=400)
+			raise ApiError("CONTRACT_QTY_EXCEEDED", "CONTRACT_QTY_EXCEEDED", http_status=400)
 		chosen = raw.get("warehouse_id") or line.warehouse_id
 		if chosen:
 			_require_warehouse(db, business_id, int(chosen))
 		planned.append((line, quantity, index, int(chosen) if chosen else None))
 		release_value += _contract_net(line.unit_price, quantity, line.discount_percent)
 	if not planned:
-		raise ApiError("LINES_REQUIRED", "قلم آزادسازی لازم است.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	if contract.ceiling_amount is not None:
 		already = _released_contract_amount(lines.values())
 		if already + release_value - D(contract.ceiling_amount) > MONEY_EPS():
-			raise ApiError("CONTRACT_CEILING_EXCEEDED", "مبلغ از سقف ریالی قرارداد بیشتر است.", http_status=400)
+			raise ApiError("CONTRACT_CEILING_EXCEEDED", "CONTRACT_CEILING_EXCEEDED", http_status=400)
 	for line, quantity, index, warehouse_id in planned:
 		line.released_qty = D(line.released_qty) + quantity
 		items.append(
@@ -2836,7 +2836,7 @@ def _period_bounds(period_key: str) -> tuple:
 		year, month = int(year_text), int(month_text)
 		start = date(year, month, 1)
 	except Exception as exc:
-		raise ApiError("INVALID_PERIOD", "دوره باید به شکل سال-ماه باشد.", http_status=400) from exc
+		raise ApiError("INVALID_PERIOD", "INVALID_PERIOD", http_status=400) from exc
 	if month == 12:
 		end = date(year + 1, 1, 1)
 	else:
@@ -3011,7 +3011,7 @@ def list_reorder(db: Session, business_id: int) -> Dict[str, Any]:
 def convert_reorder(db: Session, business_id: int, suggestion_id: int, user_id: int) -> Dict[str, Any]:
 	row = db.query(ProcReorderSuggestion).filter(ProcReorderSuggestion.id == int(suggestion_id), ProcReorderSuggestion.business_id == int(business_id), ProcReorderSuggestion.status == "open").first()
 	if not row:
-		raise ApiError("SUGGESTION_NOT_FOUND", "پیشنهاد خرید باز پیدا نشد.", http_status=404)
+		raise ApiError("SUGGESTION_NOT_FOUND", "SUGGESTION_NOT_FOUND", http_status=404)
 	product = db.query(Product).filter(Product.id == row.product_id, Product.business_id == int(business_id)).first()
 	source = _catalog_for_products(db, business_id, [row.product_id]).get(row.product_id, {})
 	reason = "رسیدن به نقطه سفارش"
@@ -3060,7 +3060,7 @@ def _token_hash(raw: str) -> str:
 def create_share_link(db: Session, business_id: int, payload: Dict[str, Any], user_id: int) -> Dict[str, Any]:
 	kind = str(payload.get("kind") or "")
 	if kind not in {"rfq", "order", "invoice"}:
-		raise ApiError("INVALID_SHARE_KIND", "نوع لینک نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_SHARE_KIND", "INVALID_SHARE_KIND", http_status=400)
 	person_id = int(payload["person_id"])
 	entity_id = int(payload["entity_id"])
 	if kind == "rfq":
@@ -3074,24 +3074,24 @@ def create_share_link(db: Session, business_id: int, payload: Dict[str, Any], us
 			.first()
 		)
 		if not invite:
-			raise ApiError("INVITE_NOT_FOUND", "دعوت این تأمین‌کننده پیدا نشد.", http_status=404)
+			raise ApiError("INVITE_NOT_FOUND", "INVITE_NOT_FOUND", http_status=404)
 		event = _event(db, business_id, invite.event_id)
 		if event.status not in {"draft", "open"}:
-			raise ApiError("EVENT_CLOSED", "مهلت پیشنهاد بسته است.", http_status=400)
+			raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 		if event.deadline_at and event.deadline_at < datetime.utcnow():
-			raise ApiError("DEADLINE_PASSED", "مهلت پاسخ گذشته است.", http_status=400)
+			raise ApiError("DEADLINE_PASSED", "DEADLINE_PASSED", http_status=400)
 	else:
 		order = _require_order(db, business_id, entity_id)
 		if order.person_id != person_id:
-			raise ApiError("SHARE_LINK_INVALID", "لینک با تأمین‌کننده سفارش هم‌خوان نیست.", http_status=400)
+			raise ApiError("SHARE_LINK_INVALID", "SHARE_LINK_INVALID", http_status=400)
 		if kind == "order" and order.status not in {"sent", "partial", "received", "invoiced"}:
-			raise ApiError("ORDER_NOT_SENT", "سفارش هنوز برای تأیید تأمین‌کننده ارسال نشده است.", http_status=400)
+			raise ApiError("ORDER_NOT_SENT", "ORDER_NOT_SENT", http_status=400)
 		if kind == "invoice" and order.status in {"draft", "pending_approval", "cancelled"}:
-			raise ApiError("ORDER_NOT_OPEN", "این سفارش برای اعلام فاکتور باز نیست.", http_status=400)
+			raise ApiError("ORDER_NOT_OPEN", "ORDER_NOT_OPEN", http_status=400)
 	limit = datetime.utcnow() + timedelta(days=14)
 	requested = _parse_dt(payload.get("expires_at"))
 	if requested is not None and requested <= datetime.utcnow():
-		raise ApiError("SHARE_EXPIRY_INVALID", "تاریخ انقضای لینک باید در آینده باشد.", http_status=400)
+		raise ApiError("SHARE_EXPIRY_INVALID", "SHARE_EXPIRY_INVALID", http_status=400)
 	expires_at = limit if requested is None or requested > limit else requested
 	raw = secrets.token_urlsafe(32)
 	row = ProcShareLink(
@@ -3112,7 +3112,7 @@ def create_share_link(db: Session, business_id: int, payload: Dict[str, Any], us
 def revoke_share_link(db: Session, business_id: int, link_id: int, user_id: int) -> Dict[str, Any]:
 	row = db.query(ProcShareLink).filter(ProcShareLink.id == int(link_id), ProcShareLink.business_id == int(business_id)).first()
 	if not row:
-		raise ApiError("SHARE_LINK_NOT_FOUND", "لینک تأمین‌کننده پیدا نشد.", http_status=404)
+		raise ApiError("SHARE_LINK_NOT_FOUND", "SHARE_LINK_NOT_FOUND", http_status=404)
 	if row.revoked_at is None:
 		row.revoked_at = datetime.utcnow()
 		db.flush()
@@ -3123,7 +3123,7 @@ def revoke_share_link(db: Session, business_id: int, link_id: int, user_id: int)
 def _share(db: Session, token: str) -> ProcShareLink:
 	row = db.query(ProcShareLink).filter(ProcShareLink.token_hash == _token_hash(token)).first()
 	if not row or row.revoked_at is not None or (row.expires_at and row.expires_at < datetime.utcnow()):
-		raise ApiError("SHARE_LINK_INVALID", "لینک منقضی یا نامعتبر است.", http_status=404)
+		raise ApiError("SHARE_LINK_INVALID", "SHARE_LINK_INVALID", http_status=404)
 	return row
 
 
@@ -3132,16 +3132,16 @@ def portal_view(db: Session, token: str) -> Dict[str, Any]:
 	if link.kind == "rfq":
 		invite = db.query(ProcSourcingInvite).filter(ProcSourcingInvite.id == link.entity_id, ProcSourcingInvite.person_id == link.person_id).first()
 		if not invite:
-			raise ApiError("INVITE_NOT_FOUND", "دعوت پیدا نشد.", http_status=404)
+			raise ApiError("INVITE_NOT_FOUND", "INVITE_NOT_FOUND", http_status=404)
 		event = _event(db, link.business_id, invite.event_id)
 		if event.status not in {"draft", "open"}:
-			raise ApiError("EVENT_CLOSED", "مهلت پیشنهاد بسته است.", http_status=400)
+			raise ApiError("EVENT_CLOSED", "EVENT_CLOSED", http_status=400)
 		lines = db.query(ProcSourcingLine).filter(ProcSourcingLine.event_id == event.id).all()
 		return {"kind": "rfq", "event_code": event.code, "title": event.title, "deadline_at": _iso(event.deadline_at), "lines": [{"id": line.id, "description": line.description, "qty": _num(line.qty)} for line in lines]}
 	if link.kind == "order":
 		order = _require_order(db, link.business_id, link.entity_id)
 		if order.person_id != link.person_id:
-			raise ApiError("SHARE_LINK_INVALID", "لینک با سفارش هم‌خوان نیست.", http_status=404)
+			raise ApiError("SHARE_LINK_INVALID", "SHARE_LINK_INVALID", http_status=404)
 		data = get_order(db, link.business_id, order.id)
 		return {
 			"kind": "order",
@@ -3153,7 +3153,7 @@ def portal_view(db: Session, token: str) -> Dict[str, Any]:
 		}
 	order = _require_order(db, link.business_id, link.entity_id)
 	if order.person_id != link.person_id:
-		raise ApiError("SHARE_LINK_INVALID", "لینک با سفارش هم‌خوان نیست.", http_status=404)
+		raise ApiError("SHARE_LINK_INVALID", "SHARE_LINK_INVALID", http_status=404)
 	data = get_order(db, link.business_id, order.id)
 	return {
 		"kind": "invoice",
@@ -3166,7 +3166,7 @@ def portal_view(db: Session, token: str) -> Dict[str, Any]:
 def portal_bid(db: Session, token: str, payload: Dict[str, Any]) -> Dict[str, Any]:
 	link = _share(db, token)
 	if link.kind != "rfq":
-		raise ApiError("WRONG_LINK", "این لینک برای پیشنهاد قیمت نیست.", http_status=400)
+		raise ApiError("WRONG_LINK", "WRONG_LINK", http_status=400)
 	public_payload = dict(payload)
 	public_payload.pop("file_id", None)
 	return submit_bid(db, link.business_id, link.entity_id, public_payload, None)
@@ -3175,12 +3175,12 @@ def portal_bid(db: Session, token: str, payload: Dict[str, Any]) -> Dict[str, An
 def portal_ack(db: Session, token: str) -> Dict[str, Any]:
 	link = _share(db, token)
 	if link.kind != "order":
-		raise ApiError("WRONG_LINK", "این لینک برای تأیید سفارش نیست.", http_status=400)
+		raise ApiError("WRONG_LINK", "WRONG_LINK", http_status=400)
 	order = _require_order(db, link.business_id, link.entity_id)
 	if order.person_id != link.person_id:
-		raise ApiError("SHARE_LINK_INVALID", "لینک با سفارش هم‌خوان نیست.", http_status=404)
+		raise ApiError("SHARE_LINK_INVALID", "SHARE_LINK_INVALID", http_status=404)
 	if order.status not in {"sent", "partial", "received", "invoiced"}:
-		raise ApiError("ORDER_NOT_SENT", "سفارش هنوز برای تأیید تأمین‌کننده ارسال نشده است.", http_status=400)
+		raise ApiError("ORDER_NOT_SENT", "ORDER_NOT_SENT", http_status=400)
 	order.supplier_acknowledged_at = datetime.utcnow()
 	db.flush()
 	return {"acknowledged_at": _iso(order.supplier_acknowledged_at), "code": order.code}
@@ -3189,16 +3189,16 @@ def portal_ack(db: Session, token: str) -> Dict[str, Any]:
 def portal_invoice_notice(db: Session, token: str, payload: Dict[str, Any]) -> Dict[str, Any]:
 	link = _share(db, token)
 	if link.kind != "invoice":
-		raise ApiError("WRONG_LINK", "این لینک برای اعلام فاکتور نیست.", http_status=400)
+		raise ApiError("WRONG_LINK", "WRONG_LINK", http_status=400)
 	order = _require_order(db, link.business_id, link.entity_id)
 	if order.person_id != link.person_id:
-		raise ApiError("SHARE_LINK_INVALID", "لینک با سفارش هم‌خوان نیست.", http_status=404)
+		raise ApiError("SHARE_LINK_INVALID", "SHARE_LINK_INVALID", http_status=404)
 	if order.status in {"draft", "pending_approval", "cancelled"}:
-		raise ApiError("ORDER_NOT_OPEN", "این سفارش برای اعلام فاکتور باز نیست.", http_status=400)
+		raise ApiError("ORDER_NOT_OPEN", "ORDER_NOT_OPEN", http_status=400)
 	reference = str(payload.get("reference") or "").strip()
 	amount = D(payload.get("amount") or 0)
 	if not reference or amount <= 0:
-		raise ApiError("INVOICE_NOTICE_INVALID", "شماره و مبلغ فاکتور لازم است.", http_status=400)
+		raise ApiError("INVOICE_NOTICE_INVALID", "INVOICE_NOTICE_INVALID", http_status=400)
 	row = ProcPortalInvoice(
 		business_id=link.business_id,
 		order_id=order.id,

@@ -34,7 +34,7 @@ def _parse_iso_datetime(value) -> datetime | None:
 	try:
 		return datetime.fromisoformat(str(value))
 	except Exception as exc:
-		raise ApiError("INVALID_DATE", f"تاریخ نامعتبر است: {value}") from exc
+		raise ApiError("INVALID_DATE", "INVALID_DATE") from exc
 
 
 @router.get(
@@ -49,7 +49,7 @@ def list_wallets_admin(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from adapters.db.models.business import Business
 	q = db.query(WalletAccount).order_by(WalletAccount.id.desc())
 	items = q.offset(skip).limit(limit).all()
@@ -84,17 +84,17 @@ def create_refund_admin(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.is_superadmin():
-		raise ApiError("FORBIDDEN", "فقط superadmin می‌تواند استرداد مدیریتی ثبت کند.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	confirmation = str(payload.get("confirmation") or "").strip()
 	if confirmation not in ("استرداد", "REFUND"):
-		raise ApiError("CONFIRMATION_REQUIRED", "برای استرداد عبارت 'استرداد' یا 'REFUND' را وارد کنید.", http_status=400)
+		raise ApiError("CONFIRMATION_REQUIRED", "CONFIRMATION_REQUIRED", http_status=400)
 	tx_id = int(payload.get("transaction_id") or 0)
 	if tx_id <= 0:
-		raise ApiError("TX_NOT_REFUNDABLE", "شناسه تراکنش نامعتبر است", http_status=400)
+		raise ApiError("TX_NOT_REFUNDABLE", "TX_NOT_REFUNDABLE", http_status=400)
 	from adapters.db.models.wallet import WalletTransaction
 	source = db.query(WalletTransaction).filter(WalletTransaction.id == tx_id).first()
 	if source is None or int(source.business_id) != int(business_id):
-		raise ApiError("TX_NOT_REFUNDABLE", "تراکنش متعلق به این کسب‌وکار نیست", http_status=400)
+		raise ApiError("TX_NOT_REFUNDABLE", "TX_NOT_REFUNDABLE", http_status=400)
 	amount = payload.get("amount")
 	reason = payload.get("reason")
 	from decimal import Decimal
@@ -124,7 +124,7 @@ def get_wallet_payouts_stats_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_wallet_payouts_stats_admin(db)
 	return success_response(data, request)
 
@@ -140,7 +140,7 @@ def list_wallet_payouts_admin_table_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# Extract pagination params
 	take = int(payload.get("take") or 20)
@@ -205,7 +205,7 @@ def get_wallet_payout_admin_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_wallet_payout_admin(db, payout_id)
 	return success_response(data, request)
 
@@ -221,7 +221,7 @@ def approve_payout_admin(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = approve_payout_request(db, payout_id, ctx.get_user_id())
 	return success_response(data, request, message="PAYOUT_APPROVED")
 
@@ -238,15 +238,15 @@ def settle_payout_admin(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	track_code = str(payload.get("bank_tracking_code") or "").strip()
 	if not track_code:
-		raise ApiError("TRACKING_REQUIRED", "کد پیگیری بانک الزامی است", http_status=400)
+		raise ApiError("TRACKING_REQUIRED", "TRACKING_REQUIRED", http_status=400)
 	fee_amount = payload.get("fee_amount")
 	note = payload.get("note")
 	settlement_date_value = payload.get("settlement_date")
 	if not settlement_date_value:
-		raise ApiError("SETTLEMENT_DATE_REQUIRED", "تاریخ واریز الزامی است", http_status=400)
+		raise ApiError("SETTLEMENT_DATE_REQUIRED", "SETTLEMENT_DATE_REQUIRED", http_status=400)
 	settlement_dt = _parse_iso_datetime(settlement_date_value)
 	data = settle_payout(
 		db,

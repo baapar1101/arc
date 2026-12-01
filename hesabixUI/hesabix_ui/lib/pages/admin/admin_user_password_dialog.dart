@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/config/app_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -73,7 +74,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
     final name = (map['full_name'] as String?) ??
         '${map['first_name'] ?? ''} ${map['last_name'] ?? ''}'.trim();
     if (name.isNotEmpty) return name;
-    return adminTx(context, 'کاربر', 'User');
+    return AppLocalizations.of(context).user;
   }
 
   void _msg(String m, {bool err = false}) {
@@ -105,20 +106,16 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
           if (!context.mounted) return;
           await _showResultDialog(
             context,
-            title: adminTx(context, 'لینک بازیابی رمز', 'Password reset link'),
+            title: AppLocalizations.of(context).aAdminUserPasswordDialogPasswordResetLink,
             body: displayUrl,
-            hint: adminTx(
-              context,
-              'این لینک را کپی کنید و برای کاربر بفرستید. با باز کردن آن، صفحهٔ تعیین رمز جدید باز می‌شود.',
-              'Copy this link and send it to the user. Opening it shows the page for choosing a new password.',
-            ),
+            hint: AppLocalizations.of(context).aAdminUserPasswordDialogCopyThisLinkAndSendIt,
           );
         } else {
           if (!mounted) return;
           _msg(
             _sendNotification
-                ? adminTx(context, 'توکن ثبت شد و در صورت فعال بودن اعلان برای کاربر ارسال می‌شود. لینک در پاسخ ساخته نشد.', 'The token was saved. If notifications are on, it is sent to the user. A link could not be built from this response.')
-                : adminTx(context, 'توکن بازیابی ثبت شد. برای نمایش لینک، آدرس عمومی برنامه را پیکربندی کنید.', 'The reset token was saved. Configure the public app address to show a link.'),
+                ? AppLocalizations.of(context).aAdminUserPasswordDialogTheTokenWasSavedIfNotifications
+                : AppLocalizations.of(context).aAdminUserPasswordDialogTheResetTokenWasSavedConfigure,
           );
         }
         if (!mounted) return;
@@ -128,7 +125,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         return;
       }
     } catch (e) {
-      _msg('${adminTx(context, 'خطا', 'Error')}: ${_err(e)}', err: true);
+      _msg('${AppLocalizations.of(context).error}: ${_err(e)}', err: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -152,7 +149,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         if (!mounted) return;
         widget.onSuccess?.call();
         if (!mounted) return;
-        _msg(adminTx(context, 'رمز عبور ثبت شد.', 'Password saved.'));
+        _msg(AppLocalizations.of(context).aAdminUserPasswordDialogPasswordSaved);
         _pass1.clear();
         _pass2.clear();
         if (!context.mounted) return;
@@ -160,7 +157,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         return;
       }
     } catch (e) {
-      _msg('${adminTx(context, 'خطا', 'Error')}: ${_err(e)}', err: true);
+      _msg('${AppLocalizations.of(context).error}: ${_err(e)}', err: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -172,15 +169,11 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(adminTx(context, 'تولید رمز تصادفی', 'Generate a random password')),
-        content: Text(adminTx(
-          context,
-          'یک رمز قوی ساخته و روی حساب کاربر ثبت می‌شود. رمز فقط یک‌بار نمایش داده می‌شود.',
-          'A strong password is created and saved on the account. It is shown only once.',
-        )),
+        title: Text(AppLocalizations.of(context).aAdminUserPasswordDialogGenerateARandomPassword),
+        content: Text(AppLocalizations.of(context).aAdminUserPasswordDialogAStrongPasswordIsCreatedAnd),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(adminTx(context, 'تأیید', 'Confirm'))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.of(context).businessConfirmation)),
         ],
       ),
     );
@@ -199,12 +192,12 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
           if (!context.mounted) return;
           await _showResultDialog(
             context,
-            title: adminTx(context, 'رمز یک‌بار مصرف', 'One-time password'),
+            title: AppLocalizations.of(context).aAdminUserPasswordDialogOneTimePassword,
             body: plain,
           );
         } else {
           if (!mounted) return;
-          _msg(adminTx(context, 'رمز تولید شد، ولی در پاسخ نمایش داده نشد.', 'A password was generated, but it was not included in the response.'));
+          _msg(AppLocalizations.of(context).aAdminUserPasswordDialogAPasswordWasGeneratedButIt);
         }
         if (!mounted) return;
         widget.onSuccess?.call();
@@ -213,7 +206,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         return;
       }
     } catch (e) {
-      _msg('${adminTx(context, 'خطا', 'Error')}: ${_err(e)}', err: true);
+      _msg('${AppLocalizations.of(context).error}: ${_err(e)}', err: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -223,7 +216,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text('${adminTx(context, 'مدیریت رمز', 'Password')}: $_displayName'),
+      title: Text('${AppLocalizations.of(context).aAdminUserPasswordDialogPassword}: $_displayName'),
       content: SizedBox(
         width: 400,
         child: Form(
@@ -235,9 +228,9 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
                 controller: _tabController,
                 labelStyle: const TextStyle(fontSize: 12),
                 tabs: [
-                  Tab(text: adminTx(context, 'بازیابی', 'Reset link')),
-                  Tab(text: adminTx(context, 'انتخابی', 'Chosen')),
-                  Tab(text: adminTx(context, 'تصادفی', 'Random')),
+                  Tab(text: AppLocalizations.of(context).businessesHubRestore),
+                  Tab(text: AppLocalizations.of(context).crmNotesVisibilityShortShared),
+                  Tab(text: AppLocalizations.of(context).repairShopRandom),
                 ],
               ),
               const SizedBox(height: 12),
@@ -269,7 +262,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
       actions: [
         TextButton(
           onPressed: _loading ? null : () => Navigator.of(context).pop(),
-          child: Text(adminTx(context, 'بستن', 'Close')),
+          child: Text(AppLocalizations.of(context).close),
         ),
       ],
     );
@@ -293,11 +286,7 @@ class _TokenTab extends StatelessWidget {
     return ListView(
       children: [
         Text(
-          adminTx(
-            context,
-            'توکن در سرور ثبت می‌شود. لینک برای کپی در پاسخ می‌آید و اگر اعلان روشن باشد برای کاربر هم فرستاده می‌شود.',
-            'The token is saved on the server. The copyable link is shown in the response, and a notification is sent if that option is on.',
-          ),
+          AppLocalizations.of(context).aAdminUserPasswordDialogTheTokenIsSavedOnThe,
           style: const TextStyle(fontSize: 12),
         ),
         SwitchListTile(
@@ -305,14 +294,14 @@ class _TokenTab extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           value: sendNotification,
           onChanged: loading ? null : onChanged,
-          title: Text(adminTx(context, 'ارسال اعلان به کاربر', 'Notify the user'), style: const TextStyle(fontSize: 13)),
+          title: Text(AppLocalizations.of(context).aAdminUserPasswordDialogNotifyTheUser, style: const TextStyle(fontSize: 13)),
         ),
         const SizedBox(height: 8),
         FilledButton(
           onPressed: loading ? null : onSubmit,
           child: loading
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(adminTx(context, 'ایجاد توکن بازنشانی', 'Create reset token')),
+              : Text(AppLocalizations.of(context).aAdminUserPasswordDialogCreateResetToken),
         ),
       ],
     );
@@ -340,12 +329,12 @@ class _DirectTab extends StatelessWidget {
           obscureText: true,
           decoration: InputDecoration(
             isDense: true,
-            labelText: adminTx(context, 'رمز جدید', 'New password'),
+            labelText: AppLocalizations.of(context).aAdminUserPasswordDialogNewPassword,
             border: const OutlineInputBorder(),
           ),
           validator: (v) {
             if (v == null || v.length < 8) {
-              return adminTx(context, 'حداقل ۸ نویسه', 'At least 8 characters');
+              return AppLocalizations.of(context).aAdminUserPasswordDialogAtLeast8Characters;
             }
             return null;
           },
@@ -356,12 +345,12 @@ class _DirectTab extends StatelessWidget {
           obscureText: true,
           decoration: InputDecoration(
             isDense: true,
-            labelText: adminTx(context, 'تکرار رمز', 'Repeat password'),
+            labelText: AppLocalizations.of(context).aAdminUserPasswordDialogRepeatPassword,
             border: const OutlineInputBorder(),
           ),
           validator: (v) {
             if (v != pass1.text) {
-              return adminTx(context, 'تکرار رمز مطابقت ندارد', 'The passwords do not match');
+              return AppLocalizations.of(context).aAdminUserPasswordDialogThePasswordsDoNotMatch;
             }
             return null;
           },
@@ -375,7 +364,7 @@ class _DirectTab extends StatelessWidget {
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(adminTx(context, 'ثبت رمز', 'Save password')),
+              : Text(AppLocalizations.of(context).aAdminUserPasswordDialogSavePassword),
         ),
       ],
     );
@@ -397,11 +386,7 @@ class _RandomTab extends StatelessWidget {
     return ListView(
       children: [
         Text(
-          adminTx(
-            context,
-            'یک رمز امن ساخته و همان لحظه روی حساب ثبت می‌شود. فقط یک‌بار نشان داده می‌شود؛ آن را برای کاربر بفرستید.',
-            'A secure password is created and saved immediately. It is shown only once; send it to the user.',
-          ),
+          AppLocalizations.of(context).aAdminUserPasswordDialogASecurePasswordIsCreatedAnd,
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -413,7 +398,7 @@ class _RandomTab extends StatelessWidget {
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(adminTx(context, 'تولید و ثبت رمز تصادفی', 'Generate and save a random password')),
+              : Text(AppLocalizations.of(context).aAdminUserPasswordDialogGenerateAndSaveARandomPassword),
         ),
       ],
     );
@@ -457,12 +442,12 @@ Future<void> _showResultDialog(
             Clipboard.setData(ClipboardData(text: body));
             Navigator.pop(c);
             messenger?.showSnackBar(
-              SnackBar(content: Text(adminTx(context, 'در حافظه کپی شد', 'Copied'))),
+              SnackBar(content: Text(AppLocalizations.of(context).aAdminUserPasswordDialogCopied)),
             );
           },
-          child: Text(adminTx(context, 'کپی', 'Copy')),
+          child: Text(AppLocalizations.of(context).workflowCopy),
         ),
-        TextButton(onPressed: () => Navigator.pop(c), child: Text(adminTx(context, 'بستن', 'Close'))),
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(AppLocalizations.of(context).close)),
       ],
     ),
   );

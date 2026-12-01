@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/widgets/project/project_selector_widget.dart';
 
@@ -27,7 +28,7 @@ class ProjectFilterWidget extends StatelessWidget {
       selectedProjectId: selectedProjectId,
       onChanged: onChanged,
       allowNull: true,
-      labelText: 'پروژه',
+      labelText: AppLocalizations.of(context).documentProject,
       enabled: enabled,
     );
   }

@@ -1,30 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import 'invoice_form_layout.dart';
 
 enum CommissionType {
-  percentage('درصدی'),
-  amount('مبلغی');
+  percentage(AppLocalizations.of(context).percentage),
+  amount(AppLocalizations.of(context).qsAmount);
 
   const CommissionType(this.label);
-  final String label;
+  final String? label;
 }
 
 class CommissionTypeSelector extends StatefulWidget {
   final CommissionType? selectedType;
   final ValueChanged<CommissionType?> onTypeChanged;
   final bool isRequired;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool compact;
 
-  const CommissionTypeSelector({
+  CommissionTypeSelector({
     super.key,
     this.selectedType,
     required this.onTypeChanged,
     this.isRequired = false,
-    this.label = 'نوع کارمزد',
-    this.hintText = 'انتخاب نوع کارمزد',
+    this.label,
+    this.hintText,
     this.compact = false,
   });
 
@@ -83,8 +84,8 @@ class _CommissionTypeSelectorState extends State<CommissionTypeSelector> {
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).invInfoCommissionType),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).commTypSelectCommissionType),
           prefixIcon: widget.compact
               ? null
               : (_selectedType != null
@@ -125,7 +126,7 @@ class _CommissionTypeSelectorState extends State<CommissionTypeSelector> {
       }).toList(),
       validator: (value) {
         if (widget.isRequired && value == null) {
-          return 'لطفا نوع کارمزد را انتخاب کنید';
+          return AppLocalizations.of(context).commTypPleaseSelectACommissionType;
         }
         return null;
       },

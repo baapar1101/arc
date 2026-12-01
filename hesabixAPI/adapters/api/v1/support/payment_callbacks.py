@@ -103,7 +103,7 @@ def _handle_callback(
 		request,
 		transaction_id=int(session_id),
 		external_ref=str(data.get("external_ref") or "") or None,
-		error_message="پرداخت اشتراک پشتیبانی ناموفق بود",
+		error_message="SUPPORT_PAYMENT_FAILED",
 		source=detected,
 		retry_url=urls["retry_url"],
 		dashboard_url=urls["dashboard_url"],

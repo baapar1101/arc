@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../utils/number_normalizer.dart';
@@ -87,7 +88,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  widget.label ?? 'شماره فاکتور',
+                  widget.label ?? AppLocalizations.of(context).workflowFieldInvoiceNumber,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
@@ -113,7 +114,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                 child: _buildModeButton(
                   context: context,
                   icon: Icons.auto_awesome,
-                  label: 'اتوماتیک',
+                  label: AppLocalizations.of(context).automatic,
                   isSelected: _isAutoGenerate,
                   onTap: () {
                     setState(() {
@@ -130,7 +131,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                 child: _buildModeButton(
                   context: context,
                   icon: Icons.edit,
-                  label: 'دستی',
+                  label: AppLocalizations.of(context).manual,
                   isSelected: _isManualEntry,
                   onTap: () {
                     setState(() {
@@ -154,7 +155,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                     controller: _controller,
                     decoration: InputDecoration(
                       hintText:
-                          widget.hintText ?? 'شماره فاکتور را وارد کنید',
+                          widget.hintText ?? AppLocalizations.of(context).invNumEnterTheInvoiceNumber,
                       prefixIcon: const Icon(Icons.numbers),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -173,7 +174,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                     validator: widget.isRequired && _isManualEntry
                         ? (value) {
                             if (value == null || value.isEmpty) {
-                              return 'شماره فاکتور الزامی است';
+                              return AppLocalizations.of(context).invLeftInvoiceNumberIsRequired;
                             }
                             return null;
                           }
@@ -222,7 +223,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'شماره فاکتور به صورت خودکار تولید خواهد شد',
+                      AppLocalizations.of(context).invNumTheInvoiceNumberWillBeGenerated,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onPrimaryContainer,
                       ),
@@ -252,8 +253,8 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                 Expanded(
                   child: Text(
                     _isAutoGenerate
-                        ? 'شماره فاکتور بر اساس الگوی تعریف شده تولید می‌شود'
-                        : 'شماره فاکتور را به صورت دستی وارد کنید (فقط حروف انگلیسی، اعداد، خط تیره و زیرخط مجاز است)',
+                        ? AppLocalizations.of(context).invNumTheInvoiceNumberIsGeneratedFrom
+                        : AppLocalizations.of(context).invNumEnterTheInvoiceNumberManuallyEnglish,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

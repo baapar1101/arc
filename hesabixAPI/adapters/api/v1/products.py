@@ -110,7 +110,7 @@ from adapters.db.models.product import Product
 from adapters.db.models.product_attribute_link import ProductAttributeLink
 from adapters.db.models.price_list import PriceList, PriceItem
 from adapters.db.models.currency import Currency
-from app.core.i18n import negotiate_locale
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator
 from fastapi import UploadFile, File, Form, HTTPException
 from fastapi.responses import Response
 from adapters.api.v1.helpers.product_request_helper import (
@@ -436,15 +436,13 @@ async def create_product_endpoint(
         payload = processed_payload
     
     if not payload:
-        raise ApiError("INVALID_PAYLOAD", "داده‌های محصول ارسال نشده است", http_status=400)
+        raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
     if payload.opening_balance is not None:
         if not has_business_permission_for_business(
             ctx, db, business_id, "opening_balance", "edit"
         ):
-            raise ApiError(
-                "OPENING_BALANCE_PERMISSION_REQUIRED",
-                "برای ثبت تعداد اولیه به دسترسی ویرایش تراز افتتاحیه نیاز است",
+            raise ApiError("OPENING_BALANCE_PERMISSION_REQUIRED", "OPENING_BALANCE_PERMISSION_REQUIRED",
                 http_status=403,
             )
         result = create_product_with_opening_balance(
@@ -714,9 +712,7 @@ def search_products_endpoint(
 			db.rollback()
 		except Exception:
 			pass
-		raise ApiError(
-			"DATABASE_TIMEOUT",
-			"زمان اجرای درخواست به پایان رسید. لطفاً فیلترهای جستجو را محدودتر کنید یا بعداً تلاش کنید.",
+		raise ApiError("DATABASE_TIMEOUT", "DATABASE_TIMEOUT",
 			http_status=504
 		)
 	except SQLAlchemyError as e:
@@ -738,9 +734,7 @@ def search_products_endpoint(
 			db.rollback()
 		except Exception:
 			pass
-		raise ApiError(
-			"DATABASE_ERROR",
-			"خطا در ارتباط با پایگاه داده. لطفاً بعداً تلاش کنید.",
+		raise ApiError("DATABASE_ERROR", "DATABASE_ERROR",
 			http_status=500
 		)
 	except Exception as e:
@@ -757,9 +751,7 @@ def search_products_endpoint(
 			db.rollback()
 		except Exception:
 			pass
-		raise ApiError(
-			"INTERNAL_SERVER_ERROR",
-			"خطای داخلی سرور رخ داد. لطفاً با پشتیبانی تماس بگیرید.",
+		raise ApiError("INTERNAL_SERVER_ERROR", "INTERNAL_SERVER_ERROR",
 			http_status=500
 		)
 
@@ -826,16 +818,16 @@ def get_products_metadata_endpoint(
 ) -> Dict[str, Any]:
     raw_ids = payload.get("product_ids") or []
     if not isinstance(raw_ids, list):
-        raise ApiError("INVALID_PRODUCT_IDS", "product_ids باید آرایه باشد", http_status=400)
+        raise ApiError("INVALID_PRODUCT_IDS", "INVALID_PRODUCT_IDS", http_status=400)
     product_ids: List[int] = []
     for raw_id in raw_ids:
         try:
             product_ids.append(int(raw_id))
         except (TypeError, ValueError):
-            raise ApiError("INVALID_PRODUCT_IDS", "شناسهٔ کالا نامعتبر است", http_status=400)
+            raise ApiError("INVALID_PRODUCT_IDS", "INVALID_PRODUCT_IDS", http_status=400)
     product_ids = list(dict.fromkeys(product_ids))
     if len(product_ids) > 2000:
-        raise ApiError("TOO_MANY_PRODUCT_IDS", "حداکثر ۲۰۰۰ کالا در هر درخواست مجاز است", http_status=400)
+        raise ApiError("TOO_MANY_PRODUCT_IDS", "TOO_MANY_PRODUCT_IDS", http_status=400)
     if not product_ids:
         return success_response(data={"items": []}, request=request)
 
@@ -1001,7 +993,7 @@ def get_product_endpoint(
 ) -> Dict[str, Any]:
     item = get_product(db, product_id, business_id)
     if not item:
-        raise ApiError("NOT_FOUND", "Product not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     masked = _apply_pricing_visibility_for_user(ctx, db, business_id, item)
     return success_response(data=format_datetime_fields({"item": masked}, request), request=request)
 
@@ -1167,7 +1159,7 @@ async def update_product_endpoint(
     from adapters.db.models.product import Product
     product = db.get(Product, product_id)
     if not product or product.business_id != business_id:
-        raise ApiError("NOT_FOUND", "Product not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     old_image_file_id = product.image_file_id
     
@@ -1200,7 +1192,7 @@ async def update_product_endpoint(
                 payload.__fields_set__.add("image_file_id")
     
     if not payload:
-        raise ApiError("INVALID_PAYLOAD", "داده‌های محصول ارسال نشده است", http_status=400)
+        raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
     previous_warehouse_id = product.default_warehouse_id
 
@@ -1208,9 +1200,7 @@ async def update_product_endpoint(
         if not has_business_permission_for_business(
             ctx, db, business_id, "opening_balance", "edit"
         ):
-            raise ApiError(
-                "OPENING_BALANCE_PERMISSION_REQUIRED",
-                "برای ثبت تعداد اولیه به دسترسی ویرایش تراز افتتاحیه نیاز است",
+            raise ApiError("OPENING_BALANCE_PERMISSION_REQUIRED", "OPENING_BALANCE_PERMISSION_REQUIRED",
                 http_status=403,
             )
         result = update_product_with_opening_balance(
@@ -1225,7 +1215,7 @@ async def update_product_endpoint(
     else:
         result = update_product(db, product_id, business_id, payload, user_id=ctx.get_user_id())
     if not result:
-        raise ApiError("NOT_FOUND", "Product not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     # حذف عکس قبلی اگر عکس جدید آپلود شده
     if image_file_id and old_image_file_id and old_image_file_id != image_file_id:
@@ -1315,9 +1305,9 @@ def delete_product_endpoint(
     if not success:
         if error_message:
             raise HTTPException(status_code=400, detail=error_message)
-        raise HTTPException(status_code=404, detail="کالا یافت نشد")
+        raise HTTPException(status_code=404, detail="PRODUCT_NOT_FOUND")
     
-    return success_response({"deleted": True}, request, message="کالا با موفقیت حذف شد")
+    return success_response({"deleted": True}, request, message="PRODUCT_DELETED")
 
 
 @router.get(
@@ -1344,7 +1334,7 @@ def check_product_usage_endpoint(
 ) -> Dict[str, Any]:
     obj = db.get(Product, product_id)
     if not obj or int(obj.business_id) != int(business_id):
-        raise HTTPException(status_code=404, detail="کالا یافت نشد")
+        raise HTTPException(status_code=404, detail="PRODUCT_NOT_FOUND")
 
     has_documents, document_types = check_product_has_related_documents(db, product_id)
 
@@ -1359,7 +1349,7 @@ def check_product_usage_endpoint(
             "code": getattr(obj, "code", None),
         },
         request,
-        message="بررسی استفاده کالا انجام شد",
+        message="PRODUCT_USAGE_CHECKED",
     )
 
 
@@ -1842,19 +1832,19 @@ def import_products_excel(
         }
 
         if not file.filename or not file.filename.lower().endswith('.xlsx'):
-            raise ApiError("INVALID_FILE", "فرمت فایل معتبر نیست. تنها xlsx پشتیبانی می‌شود", http_status=400)
+            raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 
         content = file.file.read()
         logger.info(f"[IMPORT] File received - filename={file.filename}, size={len(content)} bytes")
         if len(content) > MAX_PRODUCT_IMPORT_FILE_BYTES:
-            raise ApiError("FILE_TOO_LARGE", "حجم فایل بیش از حد مجاز است (حداکثر ۱۵ مگابایت)", http_status=413)
+            raise ApiError("FILE_TOO_LARGE", "FILE_TOO_LARGE", http_status=413)
         if len(content) < 100 or not _validate_excel_signature(content):
-            raise ApiError("INVALID_FILE", "فایل Excel معتبر نیست یا خالی است", http_status=400)
+            raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 
         try:
             wb = load_workbook(filename=io.BytesIO(content), data_only=True)
         except zipfile.BadZipFile:
-            raise ApiError("INVALID_FILE", "فایل Excel خراب است یا فرمت آن معتبر نیست", http_status=400)
+            raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 
         ws = select_products_import_worksheet(wb)
         rows = list(ws.iter_rows(values_only=True))
@@ -1867,9 +1857,7 @@ def import_products_excel(
         headers = map_headers(raw_headers)
         data_rows = rows[1:]
         if len(data_rows) > MAX_PRODUCT_IMPORT_DATA_ROWS:
-            raise ApiError(
-                "TOO_MANY_ROWS",
-                f"تعداد ردیف‌ها بیشتر از حد مجاز است (حداکثر {MAX_PRODUCT_IMPORT_DATA_ROWS})",
+            raise ApiError("TOO_MANY_ROWS", "TOO_MANY_ROWS",
                 http_status=400,
             )
         mapped_keys = {h for h in headers if h in ALL_COLUMN_KEYS}
@@ -1881,9 +1869,7 @@ def import_products_excel(
         warehouse_index = WarehouseImportIndex(warehouse_rows)
         if "name" not in mapped_keys:
             unmapped = [raw_headers[i] for i, h in enumerate(headers) if h not in ALL_COLUMN_KEYS]
-            raise ApiError(
-                "MISSING_COLUMNS",
-                "ستون الزامی «نام» در شیت کالاها یافت نشد. از تمپلیت رسمی استفاده کنید."
+            raise ApiError("MISSING_COLUMNS", "MISSING_COLUMNS"
                 + (f" (ستون‌های ناشناخته: {', '.join(unmapped[:5])})" if unmapped else ""),
                 http_status=400,
             )
@@ -2800,9 +2786,7 @@ def import_products_excel(
                 db.commit()
             except IntegrityError as exc:
                 db.rollback()
-                raise ApiError(
-                    "IMPORT_WRITE_CONFLICT",
-                    "داده‌های کالا هم‌زمان تغییر کرده‌اند یا مقدار یکتای تکراری ثبت شده است؛ فایل را دوباره بررسی کنید",
+                raise ApiError("IMPORT_WRITE_CONFLICT", "IMPORT_WRITE_CONFLICT",
                     http_status=409,
                 ) from exc
             except Exception:
@@ -2858,7 +2842,7 @@ def import_products_excel(
         raise
     except Exception as e:
         logger.error(f"Import error: {e}", exc_info=True)
-        raise ApiError("IMPORT_ERROR", f"خطا در پردازش فایل: {e}", http_status=500)
+        raise ApiError("IMPORT_ERROR", "IMPORT_ERROR", http_status=500)
 @router.post(
     "/business/{business_id}/export/pdf",
     summary="خروجی PDF لیست محصولات",
@@ -3119,9 +3103,10 @@ async def export_products_pdf(
     # Locale and direction
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
-    html_lang = 'fa' if is_fa else 'en'
-    html_dir = 'rtl' if is_fa else 'ltr'
-    _enrich_product_export_items(items, is_fa=is_fa)
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
+    _enrich_product_export_items(items, locale=locale)
 
     # Load business info for header
     business_name = ""
@@ -3164,12 +3149,12 @@ async def export_products_pdf(
     except Exception:
         now_str = datetime.datetime.now().strftime('%Y/%m/%d %H:%M')
 
-    title_text = "گزارش فهرست محصولات" if is_fa else "Products List Report"
-    label_biz = "نام کسب‌وکار" if is_fa else "Business Name"
-    label_date = "تاریخ گزارش" if is_fa else "Report Date"
-    footer_text = "تولید شده توسط Hesabix" if is_fa else "Generated by Hesabix"
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
+    title_text = tr.t("UI_PRODUCTS_LIST_REPORT", default="Products List Report")
+    label_biz = tr.t("UI_BUSINESS_NAME", default="Business Name")
+    label_date = tr.t("UI_REPORT_DATE", default="Report Date")
+    footer_text = tr.t("UI_GENERATED_BY_HESABIX", default="Generated by Hesabix")
+    page_label_left = tr.t("UI_PAGE", default="Page ")
+    page_label_of = tr.t("UI_OF", default=" of ")
 
     # تلاش برای رندر با قالب سفارشی (products/list)
     resolved_html = None
@@ -3186,6 +3171,7 @@ async def export_products_pdf(
             "business_name": business_name,
             "generated_at": now_str,
             "is_fa": is_fa,
+            "tr": tr,
             "headers": headers,
             "keys": keys,
             "items": items,
@@ -3226,7 +3212,7 @@ async def export_products_pdf(
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
     
-    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if locale in ARABIC_SCRIPT_LOCALES else "Arial, sans-serif"
     
     table_html = f"""
     <html lang=\"{html_lang}\" dir=\"{html_dir}\">
@@ -3237,7 +3223,7 @@ async def export_products_pdf(
           @page {{
             size: A4 landscape;
             margin: 12mm;
-            @bottom-{ 'left' if is_fa else 'right' } {{
+            @bottom-{ 'left' if locale in ARABIC_SCRIPT_LOCALES else 'right' } {{
               content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
               font-size: 10px;
               color: #666;
@@ -3294,7 +3280,7 @@ async def export_products_pdf(
             font-size: 10px;
             color: #666;
             margin-top: 8px;
-            text-align: {'left' if is_fa else 'right'};
+            text-align: {'left' if locale in ARABIC_SCRIPT_LOCALES else 'right'};
           }}
         </style>
       </head>
@@ -3602,9 +3588,7 @@ async def import_bulk_product_prices_sheet_excel_endpoint(
     _: None = Depends(require_business_permission_dep("products", "edit")),
 ) -> Dict[str, Any]:
     if not file.filename or not str(file.filename).lower().endswith(".xlsx"):
-        raise ApiError(
-            "INVALID_FILE",
-            "فقط فایل‌های .xlsx پشتیبانی می‌شوند",
+        raise ApiError("INVALID_FILE", "INVALID_FILE",
             http_status=400,
         )
     content = await file.read()
@@ -3907,7 +3891,7 @@ async def item_movements_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Item movements report retrieved successfully" if locale != 'fa' else "گزارش گردش کالا با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_ITEM_MOVEMENTS_REPORT_RETRIEVED_SUCCESSFULLY_E06EFD", default="Item movements report retrieved successfully"),
         request=request
     )
 
@@ -4066,15 +4050,16 @@ async def export_item_movements_report_excel(
         # ستون‌های پیش‌فرض
         locale = negotiate_locale(request.headers.get("Accept-Language"))
         is_fa = (locale == 'fa')
+        tr = get_translator(locale)
         default_columns = [
-            ('product_code', 'کد کالا' if is_fa else 'Product Code'),
-            ('product_name', 'نام کالا' if is_fa else 'Product Name'),
-            ('unit', 'واحد' if is_fa else 'Unit'),
-            ('category_name', 'دسته‌بندی' if is_fa else 'Category'),
-            ('opening_balance', 'مانده ابتدای دوره' if is_fa else 'Opening Balance'),
-            ('total_in', 'ورود' if is_fa else 'Total In'),
-            ('total_out', 'خروج' if is_fa else 'Total Out'),
-            ('closing_balance', 'مانده انتهای دوره' if is_fa else 'Closing Balance'),
+            ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+            ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+            ('unit', tr.t("UI_UNIT", default="Unit")),
+            ('category_name', tr.t("UI_CATEGORY", default="Category")),
+            ('opening_balance', tr.t("UI_OPENING_BALANCE", default="Opening Balance")),
+            ('total_in', tr.t("UI_TOTAL_IN", default="Total In")),
+            ('total_out', tr.t("UI_TOTAL_OUT", default="Total Out")),
+            ('closing_balance', tr.t("UI_CLOSING_BALANCE", default="Closing Balance")),
         ]
         keys = [k for k, _ in default_columns]
         headers = [h for _, h in default_columns]
@@ -4277,6 +4262,7 @@ async def export_item_movements_report_pdf(
     calendar_type = getattr(request.state, "calendar_type", "jalali")
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     try:
         _now = datetime.datetime.now()
         _gen = CalendarConverter.format_datetime(_now, calendar_type).get("formatted") or ""
@@ -4288,11 +4274,11 @@ async def export_item_movements_report_pdf(
 
     filters_summary = []
     if date_from:
-        filters_summary.append({"label": "از" if is_fa else "From", "value": str(date_from)})
+        filters_summary.append({"label": tr.t("UI_FROM", default="From"), "value": str(date_from)})
     if date_to:
-        filters_summary.append({"label": "تا" if is_fa else "To", "value": str(date_to)})
+        filters_summary.append({"label": tr.t("UI_TO", default="To"), "value": str(date_to)})
     if search:
-        filters_summary.append({"label": "جستجو" if is_fa else "Search", "value": str(search)})
+        filters_summary.append({"label": tr.t("UI_SEARCH", default="Search"), "value": str(search)})
 
     try:
         from app.services.print_footer_settings import build_report_title_and_time_footer
@@ -4300,13 +4286,13 @@ async def export_item_movements_report_pdf(
         footer_text = build_report_title_and_time_footer(
             db,
             business_id,
-            title="گزارش گردش کالا" if is_fa else "Item movements",
+            title=tr.t("UI_ITEM_MOVEMENTS", default="Item movements"),
             time_part=generated_at,
             preparer_name=ctx.get_user_name() or None,
             is_fa=is_fa,
         )
     except Exception:
-        footer_text = f"{'گزارش گردش کالا' if is_fa else 'Item movements'} • {generated_at}"
+        footer_text = f"{tr.t("UI_ITEM_MOVEMENTS", default="Item movements")} • {generated_at}"
 
     business_name = ""
     try:
@@ -4348,10 +4334,11 @@ async def export_item_movements_report_pdf(
         from app.services.report_template_service import ReportTemplateService
 
         tmpl_ctx = {
-            "title_text": "گزارش گردش کالا" if is_fa else "Item movements",
+            "title_text": tr.t("UI_ITEM_MOVEMENTS", default="Item movements"),
             "business_name": business_name,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "locale": locale,
             "paper_size": paper_size,
             "orientation": orientation,
@@ -4376,10 +4363,11 @@ async def export_item_movements_report_pdf(
         final_html = render_template(
             "pdf/item_movements/list.html",
             {
-                "title_text": "گزارش گردش کالا" if is_fa else "Item movements",
+                "title_text": tr.t("UI_ITEM_MOVEMENTS", default="Item movements"),
                 "business_name": business_name,
                 "generated_at": generated_at,
                 "is_fa": is_fa,
+                "tr": tr,
                 "locale": locale,
                 "paper_size": paper_size or "A4",
                 "orientation": orientation or "landscape",
@@ -4572,7 +4560,7 @@ async def sales_by_product_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Sales by product report retrieved successfully" if locale != 'fa' else "گزارش فروش به تفکیک کالا با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_SALES_BY_PRODUCT_REPORT_RETRIEVED_SUCCESSFULLY_BC22A8", default="Sales by product report retrieved successfully"),
         request=request
     )
 
@@ -4729,7 +4717,7 @@ async def inventory_kardex_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Inventory kardex report retrieved successfully" if locale != 'fa' else "گزارش کاردکس موجودی با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_INVENTORY_KARDEX_REPORT_RETRIEVED_SUCCESSFULLY_892DEE", default="Inventory kardex report retrieved successfully"),
         request=request
     )
 
@@ -4813,7 +4801,7 @@ async def inventory_stock_report_endpoint(
     """گزارش موجودی انبار"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -4897,7 +4885,7 @@ async def inventory_stock_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Inventory stock report retrieved successfully" if locale != 'fa' else "گزارش موجودی انبار با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_INVENTORY_STOCK_REPORT_RETRIEVED_SUCCESSFULLY_D87688", default="Inventory stock report retrieved successfully"),
         request=request
     )
 
@@ -4935,7 +4923,7 @@ async def export_inventory_stock_report_excel(
     import re
 
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = None
     fy_header = request.headers.get("X-Fiscal-Year-ID")
@@ -5041,15 +5029,16 @@ async def export_inventory_stock_report_excel(
     else:
         locale = negotiate_locale(request.headers.get("Accept-Language"))
         is_fa = locale == "fa"
+        tr = get_translator(locale)
         default_columns = [
-            ("product_code", "کد محصول" if is_fa else "Product Code"),
-            ("product_name", "نام محصول" if is_fa else "Product Name"),
-            ("category_name", "دسته‌بندی" if is_fa else "Category"),
-            ("warehouse_code", "کد انبار" if is_fa else "Warehouse Code"),
-            ("warehouse_name", "نام انبار" if is_fa else "Warehouse Name"),
-            ("quantity", "موجودی" if is_fa else "Quantity"),
-            ("unit", "واحد" if is_fa else "Unit"),
-            ("track_inventory", "کنترل موجودی" if is_fa else "Track inventory"),
+            ("product_code", tr.t("UI_PRODUCT_CODE_2", default="Product Code")),
+            ("product_name", tr.t("UI_PRODUCT_NAME_2", default="Product Name")),
+            ("category_name", tr.t("UI_CATEGORY", default="Category")),
+            ("warehouse_code", tr.t("UI_WAREHOUSE_CODE", default="Warehouse Code")),
+            ("warehouse_name", tr.t("UI_WAREHOUSE_NAME", default="Warehouse Name")),
+            ("quantity", tr.t("UI_QUANTITY", default="Quantity")),
+            ("unit", tr.t("UI_UNIT", default="Unit")),
+            ("track_inventory", tr.t("UI_TRACK_INVENTORY", default="Track inventory")),
         ]
         keys = [k for k, _ in default_columns]
         headers = [h for _, h in default_columns]
@@ -5175,7 +5164,7 @@ async def export_inventory_stock_report_pdf(
     from app.services.pdf.template_renderer import render_template, load_farsi_font_data_uris
 
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = None
     fy_header = request.headers.get("X-Fiscal-Year-ID")
@@ -5277,6 +5266,7 @@ async def export_inventory_stock_report_pdf(
     calendar_type = getattr(request.state, "calendar_type", "jalali")
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     try:
         _now = datetime.datetime.now()
         _gen = CalendarConverter.format_datetime(_now, calendar_type).get("formatted") or ""
@@ -5289,34 +5279,34 @@ async def export_inventory_stock_report_pdf(
     filters_summary = []
     if as_of_date:
         filters_summary.append(
-            {"label": "تاریخ گزارش" if is_fa else "As of date", "value": str(as_of_date)}
+            {"label": tr.t("UI_AS_OF_DATE", default="As of date"), "value": str(as_of_date)}
         )
     if search:
-        filters_summary.append({"label": "جستجو" if is_fa else "Search", "value": str(search)})
+        filters_summary.append({"label": tr.t("UI_SEARCH", default="Search"), "value": str(search)})
     if track_inventory is True:
-        filters_summary.append({"label": "کنترل موجودی" if is_fa else "Tracking", "value": "فعال" if is_fa else "On"})
+        filters_summary.append({"label": tr.t("UI_TRACKING", default="Tracking"), "value": tr.t("UI_ON", default="On")})
     elif track_inventory is False:
-        filters_summary.append({"label": "کنترل موجودی" if is_fa else "Tracking", "value": "غیرفعال" if is_fa else "Off"})
+        filters_summary.append({"label": tr.t("UI_TRACKING", default="Tracking"), "value": tr.t("UI_OFF", default="Off")})
     if only_negative_stock:
         filters_summary.append(
-            {"label": "فیلتر" if is_fa else "Filter", "value": "فقط منفی" if is_fa else "Negative only"}
+            {"label": tr.t("UI_FILTER", default="Filter"), "value": tr.t("UI_NEGATIVE_ONLY", default="Negative only")}
         )
     if only_without_movements:
         filters_summary.append(
             {
-                "label": "فیلتر" if is_fa else "Filter",
-                "value": "بدون حرکت" if is_fa else "No movements",
+                "label": tr.t("UI_FILTER", default="Filter"),
+                "value": tr.t("UI_NO_MOVEMENTS", default="No movements"),
             }
         )
     if include_zero:
         filters_summary.append(
-            {"label": "شامل صفر" if is_fa else "Include zero", "value": "بله" if is_fa else "Yes"}
+            {"label": tr.t("UI_INCLUDE_ZERO", default="Include zero"), "value": tr.t("UI_YES", default="Yes")}
         )
 
     try:
         from app.services.print_footer_settings import build_report_title_and_time_footer
 
-        _t = "گزارش موجودی انبار" if is_fa else "Inventory Stock Report"
+        _t = tr.t("UI_INVENTORY_STOCK_REPORT", default="Inventory Stock Report")
         footer_text = build_report_title_and_time_footer(
             db,
             business_id,
@@ -5326,7 +5316,7 @@ async def export_inventory_stock_report_pdf(
             is_fa=is_fa,
         )
     except Exception:
-        footer_text = f"{'گزارش موجودی انبار' if is_fa else 'Inventory Stock Report'} • {generated_at}"
+        footer_text = f"{tr.t("UI_INVENTORY_STOCK_REPORT", default="Inventory Stock Report")} • {generated_at}"
 
     business_name = ""
     try:
@@ -5368,10 +5358,11 @@ async def export_inventory_stock_report_pdf(
         from app.services.report_template_service import ReportTemplateService
 
         template_context = {
-            "title_text": "گزارش موجودی انبار" if is_fa else "Inventory Stock Report",
+            "title_text": tr.t("UI_INVENTORY_STOCK_REPORT", default="Inventory Stock Report"),
             "business_name": business_name,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "locale": locale,
             "paper_size": paper_size,
             "orientation": orientation,
@@ -5396,10 +5387,11 @@ async def export_inventory_stock_report_pdf(
         final_html = render_template(
             "pdf/inventory_stock/list.html",
             {
-                "title_text": "گزارش موجودی انبار" if is_fa else "Inventory Stock Report",
+                "title_text": tr.t("UI_INVENTORY_STOCK_REPORT", default="Inventory Stock Report"),
                 "business_name": business_name,
                 "generated_at": generated_at,
                 "is_fa": is_fa,
+                "tr": tr,
                 "locale": locale,
                 "paper_size": paper_size or "A4",
                 "orientation": orientation or "landscape",
@@ -5723,19 +5715,20 @@ async def export_inventory_kardex_report_excel(
         # ستون‌های پیش‌فرض
         locale = negotiate_locale(request.headers.get("Accept-Language"))
         is_fa = (locale == 'fa')
+        tr = get_translator(locale)
         default_columns = [
-            ('document_date', 'تاریخ' if is_fa else 'Document Date'),
-            ('document_type_name', 'نوع سند' if is_fa else 'Document Type'),
-            ('document_code', 'شماره سند' if is_fa else 'Document Code'),
-            ('product_code', 'کد کالا' if is_fa else 'Product Code'),
-            ('product_name', 'نام کالا' if is_fa else 'Product Name'),
-            ('quantity_in', 'ورود' if is_fa else 'Quantity In'),
-            ('quantity_out', 'خروج' if is_fa else 'Quantity Out'),
-            ('balance', 'مانده' if is_fa else 'Balance'),
-            ('unit_price', 'قیمت واحد' if is_fa else 'Unit Price'),
-            ('total_amount', 'مبلغ کل' if is_fa else 'Total Amount'),
-            ('warehouse_name', 'انبار' if is_fa else 'Warehouse'),
-            ('description', 'توضیحات' if is_fa else 'Description'),
+            ('document_date', tr.t("UI_DOCUMENT_DATE", default="Document Date")),
+            ('document_type_name', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+            ('document_code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+            ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+            ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+            ('quantity_in', tr.t("UI_QUANTITY_IN", default="Quantity In")),
+            ('quantity_out', tr.t("UI_QUANTITY_OUT", default="Quantity Out")),
+            ('balance', tr.t("UI_BALANCE", default="Balance")),
+            ('unit_price', tr.t("UI_UNIT_PRICE", default="Unit Price")),
+            ('total_amount', tr.t("UI_TOTAL_AMOUNT", default="Total Amount")),
+            ('warehouse_name', tr.t("UI_WAREHOUSE", default="Warehouse")),
+            ('description', tr.t("UI_DESCRIPTION", default="Description")),
         ]
         keys = [k for k, _ in default_columns]
         headers = [h for _, h in default_columns]
@@ -6023,6 +6016,7 @@ async def export_inventory_kardex_report_pdf(
     calendar_type = getattr(request.state, "calendar_type", "jalali")
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == "fa")
+    tr = get_translator(locale)
     # زمان تولید گزارش بر اساس تقویم انتخابی
     try:
         _now = datetime.datetime.now()
@@ -6036,7 +6030,7 @@ async def export_inventory_kardex_report_pdf(
     try:
         from app.services.print_footer_settings import build_report_title_and_time_footer
 
-        _t = "گزارش کاردکس موجودی" if is_fa else "Inventory Kardex Report"
+        _t = tr.t("UI_INVENTORY_KARDEX_REPORT", default="Inventory Kardex Report")
         _pn = ""
         try:
             _pn = ctx.get_user_name() or ""
@@ -6051,7 +6045,7 @@ async def export_inventory_kardex_report_pdf(
             is_fa=is_fa,
         )
     except Exception:
-        inventory_kardex_footer_text = f"{'گزارش کاردکس موجودی' if is_fa else 'Inventory Kardex Report'} • {generated_at}"
+        inventory_kardex_footer_text = f"{tr.t("UI_INVENTORY_KARDEX_REPORT", default="Inventory Kardex Report")} • {generated_at}"
 
     # Apply selected rows filtering (prefer stable keys)
     if selected_only and selected_row_keys is not None and isinstance(selected_row_keys, list):
@@ -6153,10 +6147,11 @@ async def export_inventory_kardex_report_pdf(
     try:
         from app.services.report_template_service import ReportTemplateService
         template_context = {
-            "title_text": "گزارش کاردکس موجودی" if is_fa else "Inventory Kardex Report",
+            "title_text": tr.t("UI_INVENTORY_KARDEX_REPORT", default="Inventory Kardex Report"),
             "business_name": business_name,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "locale": locale,
             "paper_size": paper_size,
             "orientation": orientation,
@@ -6179,10 +6174,11 @@ async def export_inventory_kardex_report_pdf(
 
     if not resolved_html:
         final_html = render_template("pdf/inventory_kardex/list.html", {
-            "title_text": "گزارش کاردکس موجودی" if is_fa else "Inventory Kardex Report",
+            "title_text": tr.t("UI_INVENTORY_KARDEX_REPORT", default="Inventory Kardex Report"),
             "business_name": business_name,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "locale": locale,
             "paper_size": paper_size or "A4",
             "orientation": orientation or "landscape",
@@ -6469,15 +6465,16 @@ async def export_sales_by_product_report_excel(
         # ستون‌های پیش‌فرض
         locale = negotiate_locale(request.headers.get("Accept-Language"))
         is_fa = (locale == 'fa')
+        tr = get_translator(locale)
         default_columns = [
-            ('product_code', 'کد کالا' if is_fa else 'Product Code'),
-            ('product_name', 'نام کالا' if is_fa else 'Product Name'),
-            ('unit', 'واحد' if is_fa else 'Unit'),
-            ('category_name', 'دسته‌بندی' if is_fa else 'Category'),
-            ('total_quantity', 'تعداد فروش' if is_fa else 'Total Quantity'),
-            ('total_amount', 'مبلغ کل فروش' if is_fa else 'Total Amount'),
-            ('average_price', 'میانگین قیمت' if is_fa else 'Average Price'),
-            ('last_sale_date', 'آخرین تاریخ فروش' if is_fa else 'Last Sale Date'),
+            ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+            ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+            ('unit', tr.t("UI_UNIT", default="Unit")),
+            ('category_name', tr.t("UI_CATEGORY", default="Category")),
+            ('total_quantity', tr.t("UI_TOTAL_QUANTITY", default="Total Quantity")),
+            ('total_amount', tr.t("UI_TOTAL_AMOUNT_2", default="Total Amount")),
+            ('average_price', tr.t("UI_AVERAGE_PRICE", default="Average Price")),
+            ('last_sale_date', tr.t("UI_LAST_SALE_DATE", default="Last Sale Date")),
         ]
         keys = [k for k, _ in default_columns]
         headers = [h for _, h in default_columns]

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
 
@@ -6,16 +7,16 @@ class PriceListComboboxWidget extends StatefulWidget {
   final int businessId;
   final int? selectedPriceListId;
   final ValueChanged<Map<String, dynamic>?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
 
-  const PriceListComboboxWidget({
+  PriceListComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedPriceListId,
-    this.label = 'لیست قیمت',
-    this.hintText = 'انتخاب لیست قیمت',
+    this.label,
+    this.hintText,
   });
 
   @override
@@ -65,7 +66,7 @@ class _PriceListComboboxWidgetState extends State<PriceListComboboxWidget> {
     return SizedBox(
       width: 220,
       child: Tooltip(
-        message: _selected != null ? (_selected!['name']?.toString() ?? '') : widget.hintText,
+        message: _selected != null ? (_selected!['name']?.toString() ?? '') : (widget.hintText ?? AppLocalizations.of(context).prcCmbSelectPriceList),
         child: DropdownButtonFormField<int>(
         initialValue: _selected != null ? (_selected!['id'] as int) : null,
         isExpanded: true,
@@ -84,8 +85,8 @@ class _PriceListComboboxWidgetState extends State<PriceListComboboxWidget> {
               },
         decoration: InputDecoration(
           isDense: true,
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).bulkPriceUpdatePreviewListChanges),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).prcCmbSelectPriceList),
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         ),

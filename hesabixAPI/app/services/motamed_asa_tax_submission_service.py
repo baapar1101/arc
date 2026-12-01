@@ -120,15 +120,9 @@ def _business_sandbox(db: Session, business_id: int) -> bool:
 
 def _environment_mismatch(invoice_sandbox: bool) -> ApiError:
     if invoice_sandbox:
-        message = (
-            "این صورتحساب در محیط آزمایشی (Sandbox) به معتمد آسا ارسال شده است و ارسال، اصلاح، ابطال "
-            "و ثبت پرداخت آن فقط در همان محیط انجام می‌شود؛ برای ادامه، حالت سندباکس را روشن کنید."
-        )
+        message = "MOTAMED_ASA_ENVIRONMENT_MISMATCH_SANDBOX"
     else:
-        message = (
-            "این صورتحساب در محیط اصلی سامانهٔ مؤدیان ثبت شده است و ارسال، اصلاح، ابطال و ثبت پرداخت آن "
-            "در حالت سندباکس انجام نمی‌شود؛ برای ادامه، حالت سندباکس را خاموش کنید."
-        )
+        message = "MOTAMED_ASA_ENVIRONMENT_MISMATCH_LIVE"
     return ApiError(
         "MOTAMED_ASA_ENVIRONMENT_MISMATCH",
         message,
@@ -277,7 +271,7 @@ def _hesabix_status(info: dict[str, Any]) -> tuple[str | None, str | None]:
         # Registered by the tax system; the buyer's reaction is the separate «وضعیت کارپوشه».
         return "finalized", None
     if phase == _PHASE_ERROR:
-        return "failed", "؛ ".join(_errors(info)) or "سامانهٔ مؤدیان صورتحساب را نپذیرفت."
+        return "failed", "؛ ".join(_errors(info)) or "MOTAMED_ASA_TAX_SYSTEM_REJECTED"
     return None, None
 
 
@@ -353,9 +347,7 @@ def _rejected(
                 messages.append(text)
     if not messages and response.get("message"):
         messages.append(str(response["message"]))
-    return ApiError(
-        code,
-        "؛ ".join(messages) or "معتمد آسا درخواست را نپذیرفت.",
+    return ApiError(code, code.join(messages) or "MOTAMED_ASA_INVOICE_REJECTED",
         http_status=400,
         details={
             "provider": MOTAMED_ASA_PROVIDER,
@@ -419,9 +411,7 @@ def _send_or_update(
         if mode == "return":
             # editInvoice takes a return's Body as the rows left after it, not as returned goods, so a
             # rejected return is not rewritten from here.
-            raise ApiError(
-                "MOTAMED_ASA_RETURN_REJECTED",
-                "برگشت از فروش این سند پیش‌تر به معتمد آسا رسیده و پذیرفته نشده است"
+            raise ApiError("MOTAMED_ASA_RETURN_REJECTED", "MOTAMED_ASA_RETURN_REJECTED"
                 + (f" ({error})" if error else "")
                 + "؛ آن را در پنل معتمد آسا اصلاح و ارسال کنید.",
                 http_status=409,
@@ -517,9 +507,7 @@ def _correct(
     edit = response.get("edit") or {}
     outcome = str(edit.get("outcome") or "")
     if outcome == "unchanged":
-        raise ApiError(
-            "MOTAMED_ASA_NOTHING_TO_CORRECT",
-            "این صورتحساب با نسخهٔ ثبت‌شده در سامانهٔ مؤدیان فرقی ندارد؛ صورتحساب اصلاحی صادر نشد.",
+        raise ApiError("MOTAMED_ASA_NOTHING_TO_CORRECT", "MOTAMED_ASA_NOTHING_TO_CORRECT",
             http_status=409,
         )
     if response.get("result") == 1 and outcome in ("correctionIssued", "draftUpdated", "paymentUpdated"):
@@ -579,16 +567,12 @@ def motamed_asa_return_reference_tax_id(db: Session, document: Document, *, sand
     """
     reference = resolve_reference_document(db, int(document.business_id), document)
     if reference is None:
-        raise ApiError(
-            "TAX_REFERENCE_INVOICE_MISSING",
-            "برای برگشت از فروش، فاکتور مرجع (فروش اصلی) باید مشخص شود.",
+        raise ApiError("TAX_REFERENCE_INVOICE_MISSING", "TAX_REFERENCE_INVOICE_MISSING",
             http_status=400,
         )
     reference_extra = reference.extra_info or {}
     if reference_extra.get("tax_submission_provider") != MOTAMED_ASA_PROVIDER:
-        raise ApiError(
-            "MOTAMED_ASA_REFERENCE_OTHER_PROVIDER",
-            "فاکتور مرجع از طریق معتمد آسا ارسال نشده است؛ برگشت آن را از همان روشی بفرستید که فاکتور مرجع با آن ارسال شده است.",
+        raise ApiError("MOTAMED_ASA_REFERENCE_OTHER_PROVIDER", "MOTAMED_ASA_REFERENCE_OTHER_PROVIDER",
             http_status=409,
         )
     reference_sandbox = bool(motamed_asa_document_sandbox(reference))
@@ -596,18 +580,16 @@ def motamed_asa_return_reference_tax_id(db: Session, document: Document, *, sand
         raise ApiError(
             "MOTAMED_ASA_REFERENCE_OTHER_ENVIRONMENT",
             (
-                "فاکتور مرجع در محیط آزمایشی (Sandbox) ثبت شده است؛ برگشت از فروش آن فقط با حالت سندباکس روشن فرستاده می‌شود."
+                "MOTAMED_ASA_REFERENCE_SANDBOX"
                 if reference_sandbox
-                else "فاکتور مرجع در محیط اصلی سامانهٔ مؤدیان ثبت شده است؛ برگشت از فروش آن در حالت سندباکس فرستاده نمی‌شود."
+                else "MOTAMED_ASA_REFERENCE_LIVE"
             ),
             http_status=409,
             details={"provider": MOTAMED_ASA_PROVIDER, "reference_sandbox": reference_sandbox},
         )
     tax_id = str(reference_extra.get("tax_moadian_taxid") or "").strip()
     if len(tax_id) != 22:
-        raise ApiError(
-            "MOTAMED_ASA_REFERENCE_NOT_REGISTERED",
-            "شماره مالیاتی فاکتور مرجع از معتمد آسا ثبت نشده است؛ پس از ثبت آن در سامانهٔ مؤدیان، برگشت از فروش را بفرستید.",
+        raise ApiError("MOTAMED_ASA_REFERENCE_NOT_REGISTERED", "MOTAMED_ASA_REFERENCE_NOT_REGISTERED",
             http_status=409,
         )
     return tax_id
@@ -712,9 +694,7 @@ def send_document_via_motamed_asa(
         return motamed_asa_business_call(db, business_id, operation)
     except MotamedAsaApiError as exc:
         if exc.is_transient:
-            raise ApiError(
-                "MOTAMED_ASA_RESULT_UNKNOWN",
-                "نتیجهٔ عملیات معتمد آسا نامشخص است؛ وضعیت آن را استعلام کنید و تا روشن شدن نتیجه دوباره نفرستید.",
+            raise ApiError("MOTAMED_ASA_RESULT_UNKNOWN", "MOTAMED_ASA_RESULT_UNKNOWN",
                 http_status=502,
                 details={"provider": MOTAMED_ASA_PROVIDER, "operation": submission_mode},
             ) from exc
@@ -799,9 +779,7 @@ def motamed_asa_inquire_documents(
 def _payments_internal_id(document: Document) -> str:
     extra = document.extra_info or {}
     if extra.get("tax_submission_provider") != MOTAMED_ASA_PROVIDER or not extra.get("asa_internal_id"):
-        raise ApiError(
-            "MOTAMED_ASA_PAYMENTS_NOT_APPLICABLE",
-            "ثبت پرداخت در کارپوشه فقط برای صورت‌حساب‌هایی است که از طریق معتمد آسا ارسال شده‌اند.",
+        raise ApiError("MOTAMED_ASA_PAYMENTS_NOT_APPLICABLE", "MOTAMED_ASA_PAYMENTS_NOT_APPLICABLE",
             http_status=409,
         )
     return str(extra["asa_internal_id"])
@@ -846,9 +824,7 @@ def _digits(value: Any, *, field: str, label: str, max_length: int, index: int) 
     if not text:
         return None
     if not text.isdigit() or len(text) > max_length:
-        raise ApiError(
-            "MOTAMED_ASA_PAYMENT_INVALID",
-            f"ردیف {index}: {label} فقط رقم و حداکثر {max_length} رقم است.",
+        raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", "MOTAMED_ASA_PAYMENT_INVALID",
             http_status=400,
             details={"row": index, "field": field},
         )
@@ -858,34 +834,29 @@ def _digits(value: Any, *, field: str, label: str, max_length: int, index: int) 
 def build_motamed_asa_payment_rows(payments: Any) -> list[dict[str, Any]]:
     """The registerPayment rows for the payments entered in Hesabix; each row is checked before sending."""
     if not isinstance(payments, list) or not 1 <= len(payments) <= _PAYMENT_ROWS_MAX:
-        raise ApiError(
-            "MOTAMED_ASA_PAYMENT_INVALID",
-            f"بین ۱ تا {_PAYMENT_ROWS_MAX} ردیف پرداخت بفرستید.",
+        raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", "MOTAMED_ASA_PAYMENT_INVALID",
             http_status=400,
         )
     rows: list[dict[str, Any]] = []
     for index, payment in enumerate(payments, start=1):
         if not isinstance(payment, dict):
-            raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", f"ردیف {index} پرداخت معتبر نیست.", http_status=400)
+            raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", "MOTAMED_ASA_PAYMENT_INVALID", http_status=400)
         try:
             payment_type = int(payment.get("type"))
         except (TypeError, ValueError):
             payment_type = 0
         if payment_type not in _PAYMENT_TYPES:
-            raise ApiError(
-                "MOTAMED_ASA_PAYMENT_INVALID", f"ردیف {index}: روش پرداخت را انتخاب کنید.",
+            raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", "MOTAMED_ASA_PAYMENT_INVALID",
                 http_status=400, details={"row": index, "field": "type"},
             )
         timestamp = _unix_ms(payment.get("timestamp"))
         if not timestamp or timestamp <= 0:
-            raise ApiError(
-                "MOTAMED_ASA_PAYMENT_INVALID", f"ردیف {index}: تاریخ و زمان پرداخت را وارد کنید.",
+            raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", "MOTAMED_ASA_PAYMENT_INVALID",
                 http_status=400, details={"row": index, "field": "timestamp"},
             )
         price = _decimal(payment.get("price"))
         if price <= 0 or price != price.to_integral_value() or len(str(int(price))) > 18:
-            raise ApiError(
-                "MOTAMED_ASA_PAYMENT_INVALID", f"ردیف {index}: مبلغ پرداخت باید عدد ریالی صحیح و بزرگ‌تر از صفر باشد.",
+            raise ApiError("MOTAMED_ASA_PAYMENT_INVALID", "MOTAMED_ASA_PAYMENT_INVALID",
                 http_status=400, details={"row": index, "field": "price"},
             )
         row: dict[str, Any] = {

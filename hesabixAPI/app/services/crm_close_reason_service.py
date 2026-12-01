@@ -102,11 +102,11 @@ def create_reason(
     sort_order: int = 0,
 ) -> CrmCloseReason:
     if reason_type not in VALID_REASON_TYPES:
-        raise ApiError("CRM_CLOSE_REASON_INVALID_TYPE", "نوع دلیل باید won یا lost باشد.", http_status=400)
+        raise ApiError("CRM_CLOSE_REASON_INVALID_TYPE", "CRM_CLOSE_REASON_INVALID_TYPE", http_status=400)
     code = (code or "").strip()
     name = (name or "").strip()
     if not code or not name:
-        raise ApiError("CRM_CLOSE_REASON_INVALID", "کد و نام دلیل الزامی است.", http_status=400)
+        raise ApiError("CRM_CLOSE_REASON_INVALID", "CRM_CLOSE_REASON_INVALID", http_status=400)
     dup = (
         db.query(CrmCloseReason)
         .filter(
@@ -119,7 +119,7 @@ def create_reason(
         .first()
     )
     if dup:
-        raise ApiError("CRM_CLOSE_REASON_EXISTS", f"دلیل با کد «{code}» از قبل وجود دارد.", http_status=400)
+        raise ApiError("CRM_CLOSE_REASON_EXISTS", "CRM_CLOSE_REASON_EXISTS", http_status=400)
     r = CrmCloseReason(
         business_id=business_id,
         reason_type=reason_type,
@@ -148,7 +148,7 @@ def update_reason(
         .first()
     )
     if not r:
-        raise ApiError("NOT_FOUND", "دلیل یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if name is not None:
         r.name = name.strip()
     if is_active is not None:
@@ -166,7 +166,7 @@ def delete_reason(db: Session, business_id: int, reason_id: int) -> None:
         .first()
     )
     if not r:
-        raise ApiError("NOT_FOUND", "دلیل یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     db.delete(r)
     db.flush()
 

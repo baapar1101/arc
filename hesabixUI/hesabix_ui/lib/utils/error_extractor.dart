@@ -193,8 +193,7 @@ class ErrorExtractor {
           try {
             final availGb = (available is num) ? available.toDouble() : double.parse('$available');
             final reqGb = (required is num) ? required.toDouble() : double.parse('$required');
-            return '$base (فضای آزاد: ${availGb.toStringAsFixed(2)} گیگابایت، '
-                'حجم موردنیاز: ${reqGb.toStringAsFixed(2)} گیگابایت)';
+            return '$base${t.errStorageDetailsP0P1(availGb.toStringAsFixed(2), reqGb.toStringAsFixed(2))}';
           } catch (_) {
             return base;
           }

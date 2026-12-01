@@ -19,11 +19,11 @@ def _ensure_fiscal_year(db: Session, business_id: int, fiscal_year_id: Optional[
     if fiscal_year_id:
         fiscal_year = fy_repo.get_by_id(int(fiscal_year_id))
         if not fiscal_year or int(fiscal_year.business_id) != int(business_id):
-            raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی پیدا نشد یا متعلق به این کسب‌وکار نیست", http_status=404)
+            raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     else:
         fiscal_year = fy_repo.get_current_for_business(business_id)
         if not fiscal_year:
-            raise ApiError("NO_CURRENT_FISCAL_YEAR", "سال مالی فعالی برای این کسب‌وکار یافت نشد", http_status=400)
+            raise ApiError("NO_CURRENT_FISCAL_YEAR", "NO_CURRENT_FISCAL_YEAR", http_status=400)
     return int(fiscal_year.id), fiscal_year.start_date, fiscal_year.end_date
 
 
@@ -59,9 +59,7 @@ def _validate_opening_balance_no_duplicate_refs(
         if ln.get("bank_account_id") is not None:
             bid = int(ln["bank_account_id"])
             if bid in banks:
-                raise ApiError(
-                    "DUPLICATE_OPENING_BALANCE_BANK",
-                    "حداقل دو سطر برای یک حساب بانکی ثبت شده؛ لطفاً تکراری را ادغام یا حذف کنید.",
+                raise ApiError("DUPLICATE_OPENING_BALANCE_BANK", "DUPLICATE_OPENING_BALANCE_BANK",
                     http_status=400,
                 )
             banks.add(bid)
@@ -69,9 +67,7 @@ def _validate_opening_balance_no_duplicate_refs(
         if ln.get("cash_register_id") is not None:
             cid = int(ln["cash_register_id"])
             if cid in cash_regs:
-                raise ApiError(
-                    "DUPLICATE_OPENING_BALANCE_CASH_REGISTER",
-                    "حداقل دو سطر برای یک صندوق ثبت شده؛ لطفاً تکراری را ادغام یا حذف کنید.",
+                raise ApiError("DUPLICATE_OPENING_BALANCE_CASH_REGISTER", "DUPLICATE_OPENING_BALANCE_CASH_REGISTER",
                     http_status=400,
                 )
             cash_regs.add(cid)
@@ -79,9 +75,7 @@ def _validate_opening_balance_no_duplicate_refs(
         if ln.get("petty_cash_id") is not None:
             pid = int(ln["petty_cash_id"])
             if pid in petty_ids:
-                raise ApiError(
-                    "DUPLICATE_OPENING_BALANCE_PETTY_CASH",
-                    "حداقل دو سطر برای یک تنخواه ثبت شده؛ لطفاً تکراری را ادغام یا حذف کنید.",
+                raise ApiError("DUPLICATE_OPENING_BALANCE_PETTY_CASH", "DUPLICATE_OPENING_BALANCE_PETTY_CASH",
                     http_status=400,
                 )
             petty_ids.add(pid)
@@ -89,9 +83,7 @@ def _validate_opening_balance_no_duplicate_refs(
         if ln.get("person_id") is not None:
             pid = int(ln["person_id"])
             if pid in person_ids:
-                raise ApiError(
-                    "DUPLICATE_OPENING_BALANCE_PERSON",
-                    "حداقل دو سطر برای یک شخص ثبت شده؛ لطفاً تکراری را ادغام یا حذف کنید.",
+                raise ApiError("DUPLICATE_OPENING_BALANCE_PERSON", "DUPLICATE_OPENING_BALANCE_PERSON",
                     http_status=400,
                 )
             person_ids.add(pid)
@@ -108,9 +100,7 @@ def _validate_opening_balance_no_duplicate_refs(
             continue
         key = (int(inv.get("product_id")), int(wid))
         if key in prod_wh:
-            raise ApiError(
-                "DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE",
-                "حداقل دو سطر برای یک کالا در یک انبار ثبت شده؛ لطفاً تکراری را ادغام یا حذف کنید.",
+            raise ApiError("DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE", "DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE",
                 http_status=400,
             )
         prod_wh.add(key)
@@ -127,15 +117,13 @@ def _coerce_document_date(raw: Any, fallback: date) -> date:
         try:
             return datetime.fromisoformat(raw.split("T")[0]).date()
         except (TypeError, ValueError):
-            raise ApiError("INVALID_DOCUMENT_DATE", "تاریخ سند نامعتبر است", http_status=400)
-    raise ApiError("INVALID_DOCUMENT_DATE", "تاریخ سند نامعتبر است", http_status=400)
+            raise ApiError("INVALID_DOCUMENT_DATE", "INVALID_DOCUMENT_DATE", http_status=400)
+    raise ApiError("INVALID_DOCUMENT_DATE", "INVALID_DOCUMENT_DATE", http_status=400)
 
 
 def _validate_ob_document_date_in_fiscal_year(document_date: date, fy_start: date, fy_end: date) -> None:
     if document_date < fy_start or document_date > fy_end:
-        raise ApiError(
-            "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR",
-            "تاریخ سند تراز افتتاحیه باید در بازهٔ سال مالی (از تاریخ شروع تا پایان) باشد",
+        raise ApiError("OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR", "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR",
             http_status=400,
         )
 
@@ -216,9 +204,7 @@ def upsert_opening_balance(
     fy_id, fy_start_date, fy_end_date = _ensure_fiscal_year(db, business_id, data.get("fiscal_year_id"))
     existing = _find_existing_ob_document(db, business_id, fy_id)
     if existing and (existing.extra_info or {}).get("posted") is True:
-        raise ApiError(
-            "OPENING_BALANCE_POSTED",
-            "سند تراز افتتاحیه نهایی شده و قابل ویرایش نیست",
+        raise ApiError("OPENING_BALANCE_POSTED", "OPENING_BALANCE_POSTED",
             http_status=409,
         )
 
@@ -226,7 +212,7 @@ def upsert_opening_balance(
     _validate_ob_document_date_in_fiscal_year(document_date, fy_start_date, fy_end_date)
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id الزامی است", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
     account_lines: List[Dict[str, Any]] = list(data.get("account_lines") or [])
     inventory_lines: List[Dict[str, Any]] = list(data.get("inventory_lines") or [])
@@ -284,9 +270,7 @@ def upsert_opening_balance(
         if info.get("movement") != "in":
             info["movement"] = "in"
         if info.get("warehouse_id") is None:
-            raise ApiError(
-                "WAREHOUSE_REQUIRED",
-                "برای خطوط موجودی تراز افتتاحیه، انتخاب انبار الزامی است",
+            raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED",
                 http_status=400,
             )
         cost_price = _norm_amount(info.get("cost_price"))
@@ -297,7 +281,7 @@ def upsert_opening_balance(
             info["allocations"] = allocations
         product = inventory_products.get(int(inv.get("product_id") or 0))
         if product is None:
-            raise ApiError("PRODUCT_NOT_FOUND", "کالای افتتاحیه یافت نشد یا متعلق به کسب‌وکار نیست", http_status=404)
+            raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
         opening_allocations_in_main_units(db, business_id, product, qty, info, require_active=True)
         lines.append(
             {
@@ -312,9 +296,7 @@ def upsert_opening_balance(
 
     if inventory_lines:
         if not inventory_account_id:
-            raise ApiError(
-                "INVENTORY_ACCOUNT_REQUIRED",
-                "inventory_account_id برای ثبت موجودی الزامی است",
+            raise ApiError("INVENTORY_ACCOUNT_REQUIRED", "INVENTORY_ACCOUNT_REQUIRED",
                 http_status=400,
             )
         if inventory_total_value > 0:
@@ -335,9 +317,7 @@ def upsert_opening_balance(
         # هر اختلاف غیرصفر (حتی دقیقاً 0.01) را ببند — قبلاً فقط > 0.01 بود و با خطای اعشار validate می‌شکست
         if diff != 0:
             if not equity_account_id:
-                raise ApiError(
-                    "EQUITY_ACCOUNT_REQUIRED",
-                    "برای بستن خودکار اختلاف، انتخاب حساب حقوق صاحبان سهام الزامی است",
+                raise ApiError("EQUITY_ACCOUNT_REQUIRED", "EQUITY_ACCOUNT_REQUIRED",
                     http_status=400,
                 )
             if diff > 0:
@@ -390,7 +370,7 @@ def upsert_opening_balance(
     if existing:
         updated = repo.update_document(existing.id, document_payload, auto_commit=auto_commit)
         if not updated:
-            raise ApiError("UPDATE_FAILED", "ویرایش سند تراز افتتاحیه ناموفق بود", http_status=500)
+            raise ApiError("UPDATE_FAILED", "UPDATE_FAILED", http_status=500)
         if return_details:
             return repo.get_document_details(updated.id) or {}
         return {"id": int(updated.id)}
@@ -414,7 +394,7 @@ def preview_opening_balance(
     _validate_ob_document_date_in_fiscal_year(document_date, fy_start_date, fy_end_date)
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id الزامی است", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
     account_lines: List[Dict[str, Any]] = list(data.get("account_lines") or [])
     inventory_lines: List[Dict[str, Any]] = list(data.get("inventory_lines") or [])
@@ -464,9 +444,7 @@ def preview_opening_balance(
         if info.get("movement") != "in":
             info["movement"] = "in"
         if info.get("warehouse_id") is None:
-            raise ApiError(
-                "WAREHOUSE_REQUIRED",
-                "برای خطوط موجودی تراز افتتاحیه، انتخاب انبار الزامی است",
+            raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED",
                 http_status=400,
             )
         cost_price = _norm_amount(info.get("cost_price"))
@@ -488,9 +466,7 @@ def preview_opening_balance(
 
     if inventory_lines:
         if not inventory_account_id:
-            raise ApiError(
-                "INVENTORY_ACCOUNT_REQUIRED",
-                "inventory_account_id برای ثبت موجودی الزامی است",
+            raise ApiError("INVENTORY_ACCOUNT_REQUIRED", "INVENTORY_ACCOUNT_REQUIRED",
                 http_status=400,
             )
         if inventory_total_value > 0:
@@ -511,9 +487,7 @@ def preview_opening_balance(
         # هر اختلاف غیرصفر (حتی دقیقاً 0.01) را ببند — قبلاً فقط > 0.01 بود و با خطای اعشار validate می‌شکست
         if diff != 0:
             if not equity_account_id:
-                raise ApiError(
-                    "EQUITY_ACCOUNT_REQUIRED",
-                    "برای بستن خودکار اختلاف، انتخاب حساب حقوق صاحبان سهام الزامی است",
+                raise ApiError("EQUITY_ACCOUNT_REQUIRED", "EQUITY_ACCOUNT_REQUIRED",
                     http_status=400,
                 )
             if diff > 0:
@@ -570,7 +544,7 @@ def post_opening_balance(
     fy_id, _, _ = _ensure_fiscal_year(db, business_id, fiscal_year_id)
     existing = _find_existing_ob_document(db, business_id, fy_id)
     if not existing:
-        raise ApiError("OPENING_BALANCE_NOT_FOUND", "سند تراز افتتاحیه برای این سال مالی یافت نشد", http_status=404)
+        raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
 
     if (existing.extra_info or {}).get("posted") is True:
         return DocumentRepository(db).to_dict_with_lines(existing)
@@ -581,7 +555,7 @@ def post_opening_balance(
     repo = DocumentRepository(db)
     updated = repo.update_document(existing.id, payload, auto_commit=False)
     if not updated:
-        raise ApiError("POST_FAILED", "نهایی‌سازی تراز افتتاحیه ناموفق بود", http_status=500)
+        raise ApiError("POST_FAILED", "POST_FAILED", http_status=500)
     return repo.get_document_details(updated.id) or {}
 
 
@@ -596,7 +570,7 @@ def unpost_opening_balance(
     fy_id, _, _ = _ensure_fiscal_year(db, business_id, fiscal_year_id)
     existing = _find_existing_ob_document(db, business_id, fy_id)
     if not existing:
-        raise ApiError("OPENING_BALANCE_NOT_FOUND", "سند تراز افتتاحیه برای این سال مالی یافت نشد", http_status=404)
+        raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
 
     extra = dict(existing.extra_info or {})
     if extra.get("posted") is not True:
@@ -616,9 +590,7 @@ def unpost_opening_balance(
         .count()
     )
     if other_count > 0:
-        raise ApiError(
-            "OPENING_BALANCE_UNPOST_BLOCKED",
-            "به‌دلیل ثبت اسناد دیگر در همین سال مالی، لغو نهایی‌سازی تراز افتتاحیه مجاز نیست",
+        raise ApiError("OPENING_BALANCE_UNPOST_BLOCKED", "OPENING_BALANCE_UNPOST_BLOCKED",
             http_status=409,
         )
 
@@ -628,7 +600,7 @@ def unpost_opening_balance(
     repo = DocumentRepository(db)
     updated = repo.update_document(existing.id, {"extra_info": extra}, auto_commit=False)
     if not updated:
-        raise ApiError("UNPOST_FAILED", "لغو نهایی‌سازی تراز افتتاحیه ناموفق بود", http_status=500)
+        raise ApiError("UNPOST_FAILED", "UNPOST_FAILED", http_status=500)
 
     try:
         from app.services.activity_log_service import log_activity

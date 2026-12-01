@@ -82,17 +82,13 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: Text(adminTx(context, 'توکن اتصال MCP', 'MCP connection token')),
+          title: Text(AppLocalizations.of(context).aSupportMcpConnectionsPageMcpConnectionToken),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                adminTx(
-                  context,
-                  'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را در دستیار هوش مصنوعی به‌صورت Bearer ذخیره کنید.',
-                  'This token is shown only once. Store it as a Bearer credential in your AI assistant.',
-                ),
+                AppLocalizations.of(context).aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce,
               ),
               const SizedBox(height: 12),
               SelectableText(created.serverUrl),
@@ -108,9 +104,9 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
             TextButton(
               onPressed: () => _copy(
                 created.token,
-                adminTx(context, 'توکن کپی شد', 'Token copied'),
+                AppLocalizations.of(context).aSupportMcpConnectionsPageTokenCopied,
               ),
-              child: Text(adminTx(context, 'کپی توکن', 'Copy token')),
+              child: Text(AppLocalizations.of(context).telephonyCopyToken),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -176,12 +172,8 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
     final t = AppLocalizations.of(context);
     final data = _data;
     return AdminCompactScaffold(
-      title: adminTx(context, 'MCP پشتیبانی', 'Support MCP'),
-      subtitle: adminTx(
-        context,
-        'اتصال دستیار هوش مصنوعی به میز تیکت‌ها',
-        'Connect an AI assistant to the support desk',
-      ),
+      title: AppLocalizations.of(context).aSupportMcpConnectionsPageSupportMcp,
+      subtitle: AppLocalizations.of(context).aSupportMcpConnectionsPageConnectAnAiAssistantToThe,
       backFallback: '/user/profile/operator',
       actions: [
         IconButton(
@@ -190,7 +182,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(
-          tooltip: adminTx(context, 'اتصال جدید', 'New connection'),
+          tooltip: AppLocalizations.of(context).aSupportMcpConnectionsPageNewConnection,
           onPressed: _busy ? null : _create,
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -218,11 +210,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
                     padding: const EdgeInsets.all(16),
                     children: [
                       Text(
-                        adminTx(
-                          context,
-                          'آدرس سرور را در ChatGPT یا Claude به‌عنوان Custom MCP اضافه کنید و توکن Bearer را فقط روی همین نشانی استفاده کنید. این اتصال به کسب‌وکار مشتری وصل نیست.',
-                          'Add this server URL as a custom MCP in ChatGPT or Claude and use the Bearer token only on this endpoint. This connection is not bound to a customer business.',
-                        ),
+                        AppLocalizations.of(context).aSupportMcpConnectionsPageAddThisServerUrlAsA,
                       ),
                       const SizedBox(height: 12),
                       if ((data?.serverUrl ?? '').isNotEmpty)

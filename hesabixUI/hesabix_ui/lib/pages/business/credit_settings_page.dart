@@ -154,10 +154,10 @@ class _CreditSettingsPageState extends State<CreditSettingsPage> {
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         initialValue: _strategy,
-                        items: const [
-                          DropdownMenuItem(value: 'single-default', child: Text('سقف پیش‌فرض یکنواخت')),
-                          DropdownMenuItem(value: 'by-group', child: Text('بر اساس گروه/نقش')),
-                          DropdownMenuItem(value: 'per-user', child: Text('سقف اختصاصی برای هر کاربر')),
+                        items: [
+                          DropdownMenuItem(value: 'single-default', child: Text(AppLocalizations.of(context).creditStrategySingleDefault)),
+                          DropdownMenuItem(value: 'by-group', child: Text(AppLocalizations.of(context).creditStrategyByGroup)),
+                          DropdownMenuItem(value: 'per-user', child: Text(AppLocalizations.of(context).creditStrategyPerUser)),
                         ],
                         onChanged: (v) => setState(() => _strategy = v ?? 'single-default'),
                         decoration: InputDecoration(labelText: t.creditStrategy),

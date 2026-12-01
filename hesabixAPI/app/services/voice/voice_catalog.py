@@ -349,14 +349,14 @@ def seed_voice_models_from_env(db: Session, *, force: bool = False) -> Dict[str,
 def validate_kind(kind: str) -> str:
 	k = (kind or "").strip().lower()
 	if k not in VOICE_KINDS:
-		raise ApiError("INVALID_VOICE_KIND", "نوع مدل صوت باید stt یا tts باشد", http_status=400)
+		raise ApiError("INVALID_VOICE_KIND", "INVALID_VOICE_KIND", http_status=400)
 	return k
 
 
 def validate_code(code: str) -> str:
 	c = (code or "").strip().lower()
 	if not c or len(c) > _CODE_MAX:
-		raise ApiError("CODE_REQUIRED", "کد مدل صوت الزامی است", http_status=400)
+		raise ApiError("CODE_REQUIRED", "CODE_REQUIRED", http_status=400)
 	return c
 
 

@@ -42,9 +42,7 @@ def get_system_branding_logo(
 ):
 	state = resolve_branding_state()
 	if not state.enabled or not state.has_logo or state.logo_path is None:
-		raise ApiError(
-			"BRANDING_LOGO_NOT_FOUND",
-			"لوگوی سفارشی برای این نمونه تنظیم نشده است.",
+		raise ApiError("BRANDING_LOGO_NOT_FOUND", "BRANDING_LOGO_NOT_FOUND",
 			http_status=404,
 		)
 	etag = logo_etag(state.logo_path)

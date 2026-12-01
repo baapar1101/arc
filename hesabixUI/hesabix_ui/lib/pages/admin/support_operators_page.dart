@@ -105,7 +105,7 @@ class _SupportOperatorsPageState extends State<SupportOperatorsPage> {
     
     return AdminCompactScaffold(
       title: t.supportOperatorsPageTitle,
-      subtitle: adminTx(context, 'اپراتورهای پاسخ‌گوی پشتیبانی', 'Operators who answer support'),
+      subtitle: AppLocalizations.of(context).aSupportOperatorsPageOperatorsWhoAnswerSupport,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),

@@ -67,9 +67,7 @@ def _get_chart_account(db: Session, code: str) -> Account:
 		.first()
 	)
 	if not row:
-		raise ApiError(
-			"PAYROLL_CHART_ACCOUNT_NOT_FOUND",
-			f"حساب استاندارد {code} در دفتر کل یافت نشد.",
+		raise ApiError("PAYROLL_CHART_ACCOUNT_NOT_FOUND", "PAYROLL_CHART_ACCOUNT_NOT_FOUND",
 			http_status=500,
 		)
 	return row
@@ -195,7 +193,7 @@ def _get_active_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 		.first()
 	)
 	if not fy:
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی جاری یافت نشد.", http_status=400)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=400)
 	return fy
 
 
@@ -314,14 +312,12 @@ def _build_accrual_lines(
 		)
 
 	if not out_lines:
-		raise ApiError("NO_ACCOUNTING_LINES", "مبلغی برای ثبت سند حسابداری وجود ندارد.", http_status=400)
+		raise ApiError("NO_ACCOUNTING_LINES", "NO_ACCOUNTING_LINES", http_status=400)
 
 	total_debit = sum(Decimal(str(x["debit"])) for x in out_lines)
 	total_credit = sum(Decimal(str(x["credit"])) for x in out_lines)
 	if total_debit != total_credit:
-		raise ApiError(
-			"UNBALANCED_PAYROLL_ENTRY",
-			f"سند حقوق متوازن نیست (بدهکار={total_debit}, بستانکار={total_credit}).",
+		raise ApiError("UNBALANCED_PAYROLL_ENTRY", "UNBALANCED_PAYROLL_ENTRY",
 			http_status=400,
 		)
 	return out_lines
@@ -342,7 +338,7 @@ def _create_balanced_document(
 	total_debit = sum(Decimal(str(x.get("debit", 0) or 0)) for x in lines_payload)
 	total_credit = sum(Decimal(str(x.get("credit", 0) or 0)) for x in lines_payload)
 	if total_debit != total_credit or total_debit <= 0:
-		raise ApiError("UNBALANCED_DOCUMENT", "سطرهای سند متوازن نیستند.", http_status=400)
+		raise ApiError("UNBALANCED_DOCUMENT", "UNBALANCED_DOCUMENT", http_status=400)
 
 	ensure_document_policy_allows_creation(
 		db,
@@ -382,7 +378,7 @@ def _create_balanced_document(
 			break
 
 	if document is None:
-		raise ApiError("DOCUMENT_CODE_RACE", "تولید شماره سند ناموفق بود.", http_status=409)
+		raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE", http_status=409)
 
 	for ln in lines_payload:
 		db.add(
@@ -425,11 +421,11 @@ def post_payroll_accrual_document(
 	settings: PayrollSettings,
 ) -> Dict[str, Any]:
 	if _existing_link(db, run.id, LINK_TYPE_ACCRUAL):
-		raise ApiError("ACCRUAL_ALREADY_POSTED", "سند تعهدی این اجرای حقوق قبلاً ثبت شده است.", http_status=409)
+		raise ApiError("ACCRUAL_ALREADY_POSTED", "ACCRUAL_ALREADY_POSTED", http_status=409)
 
 	currency_id = settings.default_currency_id
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض حقوق تنظیم نشده است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
 	lines_payload = _build_accrual_lines(db, business_id, run, settings)
 	description = f"سند تعهدی حقوق — {run.title or run.code}"
@@ -472,9 +468,9 @@ def post_payroll_payment_document(
 	payment_account_id: int,
 ) -> Dict[str, Any]:
 	if not _existing_link(db, run.id, LINK_TYPE_ACCRUAL):
-		raise ApiError("ACCRUAL_REQUIRED", "ابتدا سند تعهدی حقوق را ثبت کنید.", http_status=400)
+		raise ApiError("ACCRUAL_REQUIRED", "ACCRUAL_REQUIRED", http_status=400)
 	if _existing_link(db, run.id, LINK_TYPE_PAYMENT):
-		raise ApiError("PAYMENT_ALREADY_POSTED", "سند پرداخت این اجرای حقوق قبلاً ثبت شده است.", http_status=409)
+		raise ApiError("PAYMENT_ALREADY_POSTED", "PAYMENT_ALREADY_POSTED", http_status=409)
 
 	payment_acc = (
 		db.query(Account)
@@ -485,12 +481,12 @@ def post_payroll_payment_document(
 		.first()
 	)
 	if not payment_acc:
-		raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "حساب پرداخت یافت نشد.", http_status=404)
+		raise ApiError("PAYMENT_ACCOUNT_NOT_FOUND", "PAYMENT_ACCOUNT_NOT_FOUND", http_status=404)
 
 	rt = int(settings.round_amounts_to or 0)
 	net = _quantize(Decimal(str(run.net_total or 0)), rt)
 	if net <= 0:
-		raise ApiError("INVALID_NET_AMOUNT", "مبلغ خالص پرداختی برای ثبت سند پرداخت نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_NET_AMOUNT", "INVALID_NET_AMOUNT", http_status=400)
 
 	wages_acc = _resolve_account(
 		db,
@@ -503,7 +499,7 @@ def post_payroll_payment_document(
 
 	currency_id = settings.default_currency_id
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض حقوق تنظیم نشده است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
 	desc_base = f"پرداخت حقوق {run.code}"
 	lines_payload = [

@@ -81,15 +81,15 @@ def get_active_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 		.first()
 	)
 	if not fy:
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی جاری یافت نشد.", http_status=400)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=400)
 	return fy
 
 
 def assert_date_in_fiscal_year(fy: FiscalYear, document_date: date) -> None:
 	if fy.start_date and document_date < fy.start_date:
-		raise ApiError("DATE_OUTSIDE_FISCAL_YEAR", "تاریخ سند خارج از سال مالی جاری است.", http_status=400)
+		raise ApiError("DATE_OUTSIDE_FISCAL_YEAR", "DATE_OUTSIDE_FISCAL_YEAR", http_status=400)
 	if fy.end_date and document_date > fy.end_date:
-		raise ApiError("DATE_OUTSIDE_FISCAL_YEAR", "تاریخ سند خارج از سال مالی جاری است.", http_status=400)
+		raise ApiError("DATE_OUTSIDE_FISCAL_YEAR", "DATE_OUTSIDE_FISCAL_YEAR", http_status=400)
 
 
 def resolve_account(
@@ -109,12 +109,12 @@ def resolve_account(
 			.first()
 		)
 		if not row:
-			raise ApiError("ACCOUNT_NOT_FOUND", "حساب یافت نشد یا متعلق به این کسب‌وکار نیست.", http_status=404)
+			raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 		_assert_leaf(db, row, business_id)
 		return row
 	code_s = str(code or "").strip()
 	if not code_s:
-		raise ApiError("ACCOUNT_REQUIRED", "حساب الزامی است.", http_status=400)
+		raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED", http_status=400)
 	row = (
 		db.query(Account)
 		.filter(Account.code == code_s, Account.business_id == business_id)
@@ -127,9 +127,7 @@ def resolve_account(
 			.first()
 		)
 	if not row:
-		raise ApiError(
-			"ACCOUNT_NOT_FOUND",
-			f"حساب با کد {code_s} در دفتر کل یافت نشد. آن را در جدول حساب‌ها بسازید یا در طبقه دارایی نگاشت کنید.",
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND",
 			http_status=404,
 		)
 	_assert_leaf(db, row, business_id)
@@ -140,9 +138,7 @@ def _assert_leaf(db: Session, account: Account, business_id: int) -> None:
 	q = db.query(Account.id).filter(Account.parent_id == account.id)
 	q = q.filter(or_(Account.business_id.is_(None), Account.business_id == int(business_id)))
 	if q.limit(1).first():
-		raise ApiError(
-			"ACCOUNT_NOT_LEAF",
-			f"حساب «{account.code} - {account.name}» گروه است و قابل ثبت نیست؛ یک حساب برگ انتخاب کنید.",
+		raise ApiError("ACCOUNT_NOT_LEAF", "ACCOUNT_NOT_LEAF",
 			http_status=400,
 		)
 
@@ -155,7 +151,7 @@ def class_cost_account(db: Session, business_id: int, cls: FixedAssetClass) -> A
 
 def class_accum_account(db: Session, business_id: int, cls: FixedAssetClass) -> Account:
 	if not cls.depreciable:
-		raise ApiError("CLASS_NOT_DEPRECIABLE", "این طبقه استهلاک‌پذیر نیست.", http_status=400)
+		raise ApiError("CLASS_NOT_DEPRECIABLE", "CLASS_NOT_DEPRECIABLE", http_status=400)
 	return resolve_account(
 		db, business_id, account_id=cls.accum_dep_account_id, code=cls.accum_dep_account_code
 	)
@@ -163,7 +159,7 @@ def class_accum_account(db: Session, business_id: int, cls: FixedAssetClass) -> 
 
 def class_expense_account(db: Session, business_id: int, cls: FixedAssetClass) -> Account:
 	if not cls.depreciable:
-		raise ApiError("CLASS_NOT_DEPRECIABLE", "این طبقه استهلاک‌پذیر نیست.", http_status=400)
+		raise ApiError("CLASS_NOT_DEPRECIABLE", "CLASS_NOT_DEPRECIABLE", http_status=400)
 	return resolve_account(
 		db, business_id, account_id=cls.dep_expense_account_id, code=cls.dep_expense_account_code
 	)
@@ -187,7 +183,7 @@ def _create_balanced_document(
 	total_debit = sum(Decimal(str(x.get("debit", 0) or 0)) for x in lines)
 	total_credit = sum(Decimal(str(x.get("credit", 0) or 0)) for x in lines)
 	if total_debit != total_credit or total_debit <= 0:
-		raise ApiError("UNBALANCED_DOCUMENT", "سطرهای سند متوازن نیستند.", http_status=400)
+		raise ApiError("UNBALANCED_DOCUMENT", "UNBALANCED_DOCUMENT", http_status=400)
 
 	ensure_document_policy_allows_creation(
 		db,
@@ -227,7 +223,7 @@ def _create_balanced_document(
 			document = candidate
 			break
 	if document is None:
-		raise ApiError("DOCUMENT_CODE_RACE", "تولید شماره سند ناموفق بود.", http_status=409)
+		raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE", http_status=409)
 
 	for ln in lines:
 		db.add(
@@ -264,9 +260,7 @@ def resolve_counterparty(
 ) -> Dict[str, Any]:
 	kind = str(payload.get("counterparty_type") or "").strip()
 	if kind not in COUNTERPARTY_TYPES:
-		raise ApiError(
-			"COUNTERPARTY_REQUIRED",
-			"نوع طرف حساب باید person، bank، cash_register، petty_cash، opening یا account باشد.",
+		raise ApiError("COUNTERPARTY_REQUIRED", "COUNTERPARTY_REQUIRED",
 			http_status=400,
 		)
 	out: Dict[str, Any] = {"type": kind}
@@ -275,14 +269,14 @@ def resolve_counterparty(
 
 		pid = payload.get("person_id")
 		if not pid:
-			raise ApiError("PERSON_REQUIRED", "برای طرف حساب شخص، person_id الزامی است.", http_status=400)
+			raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 		person = (
 			db.query(Person)
 			.filter(Person.id == int(pid), Person.business_id == business_id)
 			.first()
 		)
 		if not person:
-			raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد.", http_status=404)
+			raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 		out["account"] = resolve_account(db, business_id, code=AP_ACCOUNT_CODE)
 		out["person_id"] = int(pid)
 	elif kind == "bank":
@@ -290,14 +284,14 @@ def resolve_counterparty(
 
 		bid = payload.get("bank_account_id") or payload.get("bank_id")
 		if not bid:
-			raise ApiError("BANK_REQUIRED", "حساب بانکی الزامی است.", http_status=400)
+			raise ApiError("BANK_REQUIRED", "BANK_REQUIRED", http_status=400)
 		bank = (
 			db.query(BankAccount)
 			.filter(BankAccount.id == int(bid), BankAccount.business_id == business_id)
 			.first()
 		)
 		if not bank:
-			raise ApiError("BANK_NOT_FOUND", "حساب بانکی یافت نشد.", http_status=404)
+			raise ApiError("BANK_NOT_FOUND", "BANK_NOT_FOUND", http_status=404)
 		out["account"] = resolve_account(db, business_id, code=BANK_ACCOUNT_CODE)
 		out["bank_account_id"] = int(bid)
 	elif kind == "cash_register":
@@ -305,14 +299,14 @@ def resolve_counterparty(
 
 		cid = payload.get("cash_register_id")
 		if not cid:
-			raise ApiError("CASH_REGISTER_REQUIRED", "صندوق الزامی است.", http_status=400)
+			raise ApiError("CASH_REGISTER_REQUIRED", "CASH_REGISTER_REQUIRED", http_status=400)
 		row = (
 			db.query(CashRegister)
 			.filter(CashRegister.id == int(cid), CashRegister.business_id == business_id)
 			.first()
 		)
 		if not row:
-			raise ApiError("CASH_REGISTER_NOT_FOUND", "صندوق یافت نشد.", http_status=404)
+			raise ApiError("CASH_REGISTER_NOT_FOUND", "CASH_REGISTER_NOT_FOUND", http_status=404)
 		out["account"] = resolve_account(db, business_id, code=CASH_ACCOUNT_CODE)
 		out["cash_register_id"] = int(cid)
 	elif kind == "petty_cash":
@@ -320,28 +314,26 @@ def resolve_counterparty(
 
 		pid = payload.get("petty_cash_id")
 		if not pid:
-			raise ApiError("PETTY_CASH_REQUIRED", "تنخواه الزامی است.", http_status=400)
+			raise ApiError("PETTY_CASH_REQUIRED", "PETTY_CASH_REQUIRED", http_status=400)
 		row = (
 			db.query(PettyCash)
 			.filter(PettyCash.id == int(pid), PettyCash.business_id == business_id)
 			.first()
 		)
 		if not row:
-			raise ApiError("PETTY_CASH_NOT_FOUND", "تنخواه یافت نشد.", http_status=404)
+			raise ApiError("PETTY_CASH_NOT_FOUND", "PETTY_CASH_NOT_FOUND", http_status=404)
 		out["account"] = resolve_account(db, business_id, code=PETTY_ACCOUNT_CODE)
 		out["petty_cash_id"] = int(pid)
 	elif kind == "opening":
 		if not settings.opening_equity_account_id:
-			raise ApiError(
-				"OPENING_ACCOUNT_REQUIRED",
-				"برای تحصیل افتتاحیه، حساب حقوق صاحبان سهام/افتتاحیه را در تنظیمات اموال مشخص کنید.",
+			raise ApiError("OPENING_ACCOUNT_REQUIRED", "OPENING_ACCOUNT_REQUIRED",
 				http_status=400,
 			)
 		out["account"] = resolve_account(db, business_id, account_id=settings.opening_equity_account_id)
 	else:
 		aid = payload.get("account_id")
 		if not aid:
-			raise ApiError("ACCOUNT_REQUIRED", "account_id برای طرف حساب الزامی است.", http_status=400)
+			raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED", http_status=400)
 		out["account"] = resolve_account(db, business_id, account_id=int(aid))
 	return out
 
@@ -358,17 +350,15 @@ def post_acquisition_document(
 	quant: Decimal,
 ) -> Document:
 	if asset.acquisition_document_id:
-		raise ApiError("ALREADY_CAPITALIZED", "این دارایی قبلاً سرمایه شده است.", http_status=409)
+		raise ApiError("ALREADY_CAPITALIZED", "ALREADY_CAPITALIZED", http_status=409)
 	cost = q_amount(Decimal(str(asset.cost)), quant)
 	vat = q_amount(Decimal(str(asset.vat_amount or 0)), quant)
 	opening_accum = q_amount(Decimal(str(asset.opening_accum_depreciation or 0)), quant)
 	kind = str(asset.acquisition_kind or "purchase")
 	if kind not in ("purchase", "opening"):
-		raise ApiError("INVALID_ACQUISITION_KIND", "نوع تحصیل باید purchase یا opening باشد.", http_status=400)
+		raise ApiError("INVALID_ACQUISITION_KIND", "INVALID_ACQUISITION_KIND", http_status=400)
 	if kind == "purchase" and opening_accum > 0:
-		raise ApiError(
-			"OPENING_ACCUM_NOT_ALLOWED",
-			"استهلاک انباشته افتتاحیه فقط برای تحصیل از نوع opening مجاز است.",
+		raise ApiError("OPENING_ACCUM_NOT_ALLOWED", "OPENING_ACCUM_NOT_ALLOWED",
 			http_status=400,
 		)
 
@@ -380,7 +370,7 @@ def post_acquisition_document(
 	cp_acc = counterparty["account"]
 	currency_id = settings.default_currency_id
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض اموال در تنظیمات مشخص نشده است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
 	lines: List[Dict[str, Any]] = [
 		{
@@ -466,15 +456,15 @@ def post_depreciation_run_document(
 	settings: FixedAssetSettings,
 ) -> Document:
 	if run.document_id:
-		raise ApiError("DEPRECIATION_ALREADY_POSTED", "سند استهلاک این دوره قبلاً ثبت شده است.", http_status=409)
+		raise ApiError("DEPRECIATION_ALREADY_POSTED", "DEPRECIATION_ALREADY_POSTED", http_status=409)
 	if run.status != "draft":
-		raise ApiError("RUN_NOT_DRAFT", "فقط اجرای پیش‌نویس قابل ثبت سند است.", http_status=400)
+		raise ApiError("RUN_NOT_DRAFT", "RUN_NOT_DRAFT", http_status=400)
 	lines_src = list(run.lines or [])
 	if not lines_src:
-		raise ApiError("NO_DEPRECIATION_LINES", "سطری برای استهلاک این دوره وجود ندارد.", http_status=400)
+		raise ApiError("NO_DEPRECIATION_LINES", "NO_DEPRECIATION_LINES", http_status=400)
 	currency_id = settings.default_currency_id
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض اموال در تنظیمات مشخص نشده است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
 	gl_lines: List[Dict[str, Any]] = []
 	total = Decimal("0")
@@ -502,7 +492,7 @@ def post_depreciation_run_document(
 			}
 		)
 	if not gl_lines:
-		raise ApiError("NO_DEPRECIATION_AMOUNT", "مبلغ استهلاک این دوره صفر است.", http_status=400)
+		raise ApiError("NO_DEPRECIATION_AMOUNT", "NO_DEPRECIATION_AMOUNT", http_status=400)
 
 	document = _create_balanced_document(
 		db,
@@ -574,14 +564,14 @@ def post_disposal_document(
 	document_date: date,
 ) -> Document:
 	if asset.disposal_document_id:
-		raise ApiError("ALREADY_DISPOSED", "این دارایی قبلاً خارج شده است.", http_status=409)
+		raise ApiError("ALREADY_DISPOSED", "ALREADY_DISPOSED", http_status=409)
 	cost = q_amount(Decimal(str(asset.cost)), quant)
 	accum = q_amount(Decimal(str(asset.accum_depreciation or 0)), quant)
 	proceeds_q = q_amount(proceeds, quant)
 	vat_q = q_amount(vat_output, quant)
 	catch_up = q_amount(catch_up_amount, quant)
 	if catch_up < 0:
-		raise ApiError("INVALID_AMOUNT", "استهلاک تا تاریخ خروج نمی‌تواند منفی باشد.", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	accum_for_plan = accum + catch_up
 	try:
 		plan = build_disposal_line_plan(
@@ -598,15 +588,13 @@ def post_disposal_document(
 	cp_acc = counterparty["account"]
 	currency_id = settings.default_currency_id
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض اموال در تنظیمات مشخص نشده است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
 	role_accounts: Dict[str, Account] = {"cost": cost_acc, "proceeds": cp_acc}
 	need_accum = catch_up > 0 or any(r == "accum" for _s, _a, r in plan)
 	if need_accum:
 		if not cls.depreciable:
-			raise ApiError(
-				"CLASS_NOT_DEPRECIABLE",
-				"این طبقه استهلاک‌پذیر نیست ولی استهلاک انباشته دارد.",
+			raise ApiError("CLASS_NOT_DEPRECIABLE", "CLASS_NOT_DEPRECIABLE",
 				http_status=400,
 			)
 		accum_acc = class_accum_account(db, business_id, cls)
@@ -643,7 +631,7 @@ def post_disposal_document(
 	for side, amount, role in plan:
 		acc = role_accounts.get(role)
 		if acc is None:
-			raise ApiError("ACCOUNT_REQUIRED", f"حساب نقش {role} در خروج دارایی مشخص نیست.", http_status=400)
+			raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED", http_status=400)
 		line: Dict[str, Any] = {
 			"account_id": acc.id,
 			"debit": amount if side == "debit" else Decimal("0"),
@@ -713,7 +701,7 @@ def post_subsequent_expenditure_document(
 
 	currency_id = settings.default_currency_id
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض اموال در تنظیمات مشخص نشده است.", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 
 	role_accounts: Dict[str, Account] = {
 		"counterparty": counterparty["account"],
@@ -729,7 +717,7 @@ def post_subsequent_expenditure_document(
 	for side, amt, role in plan:
 		acc = role_accounts.get(role)
 		if acc is None:
-			raise ApiError("ACCOUNT_REQUIRED", f"حساب نقش {role} در مخارج بعدی مشخص نیست.", http_status=400)
+			raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED", http_status=400)
 		line: Dict[str, Any] = {
 			"account_id": acc.id,
 			"debit": amt if side == "debit" else Decimal("0"),

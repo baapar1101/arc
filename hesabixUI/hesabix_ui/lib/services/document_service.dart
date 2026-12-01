@@ -9,7 +9,7 @@ import 'document_policy_guard.dart';
 AppLocalizations _docL10n() {
   final loc = ApiClient.currentLocale;
   if (loc != null) return lookupAppLocalizations(loc);
-  return lookupAppLocalizations(const Locale('fa'));
+  return lookupAppLocalizations(const Locale('en'));
 }
 
 /// سرویس مدیریت اسناد حسابداری
@@ -84,7 +84,7 @@ class DocumentService {
         };
       }
 
-      throw Exception(response.data['message'] ?? 'خطا در دریافت لیست اسناد');
+      throw Exception(response.data['message'] ?? _docL10n().docSvcErrorLoadingTheDocumentList);
     } on DioException {
       rethrow;
     }
@@ -99,7 +99,7 @@ class DocumentService {
         return DocumentModel.fromJson(response.data['data'] as Map<String, dynamic>);
       }
 
-      throw Exception(response.data['message'] ?? 'خطا در دریافت جزئیات سند');
+      throw Exception(response.data['message'] ?? _docL10n().docSvcErrorLoadingDocumentDetails);
     } on DioException {
       rethrow;
     }
@@ -114,7 +114,7 @@ class DocumentService {
         return true;
       }
 
-      throw Exception(response.data['message'] ?? 'خطا در حذف سند');
+      throw Exception(response.data['message'] ?? _docL10n().docSvcErrorDeletingTheDocument);
     } on DioException {
       rethrow;
     }
@@ -132,7 +132,7 @@ class DocumentService {
         return response.data['data'] as Map<String, dynamic>;
       }
 
-      throw Exception(response.data['message'] ?? 'خطا در حذف گروهی اسناد');
+      throw Exception(response.data['message'] ?? _docL10n().docSvcErrorDeletingTheSelectedDocuments);
     } on DioException {
       rethrow;
     }
@@ -150,7 +150,7 @@ class DocumentService {
         return summary.map((key, value) => MapEntry(key, value as int));
       }
 
-      throw Exception(response.data['message'] ?? 'خطا در دریافت آمار');
+      throw Exception(response.data['message'] ?? _docL10n().docSvcErrorLoadingStatistics);
     } on DioException {
       rethrow;
     }
@@ -187,7 +187,7 @@ class DocumentService {
       final data = response.data;
       if (data is Uint8List) return data;
       if (data is List<int>) return Uint8List.fromList(data);
-      throw Exception('پاسخ خالی از سرور برای خروجی اکسل');
+      throw Exception(_docL10n().docSvcEmptyServerResponseForTheExcel);
     } on DioException {
       rethrow;
     }

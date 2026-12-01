@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import 'report_template_studio_v3_builder.dart';
 
@@ -57,7 +58,7 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
     });
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('لوگو بارگذاری شد')),
+        SnackBar(content: Text(AppLocalizations.of(context).stCustLogoUploaded)),
       );
     }
   }
@@ -88,17 +89,17 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('سفارشی‌سازی', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        Text(AppLocalizations.of(context).stCustCustomize, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
         Text(
-          'تنظیمات را تغییر دهید؛ پیش‌نمایش PDF به‌صورت خودکار بروز می‌شود.',
+          AppLocalizations.of(context).stCustChangeTheSettingsThePdfPreview,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 20),
-        _sectionTitle(context, 'رنگ و ظاهر'),
+        _sectionTitle(context, AppLocalizations.of(context).stCustColorAndAppearance),
         _colorPicker(
           context,
-          label: 'رنگ اصلی',
+          label: AppLocalizations.of(context).stCustPrimaryColor,
           value: (theme['primary_color'] ?? '#1e3a5f').toString(),
           presets: const ['#1e3a5f', '#2563eb', '#0f766e', '#7c3aed', '#b45309', '#be123c'],
           onChanged: (v) => _patch((d) {
@@ -108,7 +109,7 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
         const SizedBox(height: 8),
         _colorPicker(
           context,
-          label: 'رنگ تأکید',
+          label: AppLocalizations.of(context).stCustAccentColor,
           value: (theme['accent_color'] ?? '#366092').toString(),
           presets: const ['#366092', '#3b82f6', '#14b8a6', '#8b5cf6', '#f59e0b', '#e11d48'],
           onChanged: (v) => _patch((d) {
@@ -118,7 +119,7 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
         const SizedBox(height: 8),
         _sliderField(
           context,
-          label: 'اندازه فونت پایه',
+          label: AppLocalizations.of(context).stCustBaseFontSize,
           value: ((theme['font_size_base'] as num?) ?? 11).toDouble(),
           min: 8,
           max: 14,
@@ -128,10 +129,10 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
           }),
         ),
         const SizedBox(height: 20),
-        _sectionTitle(context, 'برندینگ'),
+        _sectionTitle(context, AppLocalizations.of(context).stCustBranding),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('نمایش لوگو'),
+          title: Text(AppLocalizations.of(context).stCustShowLogo),
           value: branding['show_logo'] != false,
           onChanged: (v) => _patch((d) {
             d['branding'] = {..._branding(), 'show_logo': v};
@@ -139,10 +140,10 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
         ),
         if (branding['show_logo'] != false) ...[
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'business', label: Text('لوگوی کسب‌وکار')),
-              ButtonSegment(value: 'custom', label: Text('لوگوی سفارشی')),
-              ButtonSegment(value: 'none', label: Text('بدون لوگو')),
+            segments: [
+              ButtonSegment(value: 'business', label: Text(AppLocalizations.of(context).barcodeLabelImageBusinessLogo)),
+              ButtonSegment(value: 'custom', label: Text(AppLocalizations.of(context).stCustCustomLogo)),
+              ButtonSegment(value: 'none', label: Text(AppLocalizations.of(context).stCustNoLogo)),
             ],
             selected: {logoSource},
             onSelectionChanged: (s) => _patch((d) {
@@ -156,15 +157,15 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
               icon: const Icon(Icons.upload_file, size: 18),
               label: Text(
                 (branding['custom_logo_data_uri'] ?? '').toString().isNotEmpty
-                    ? 'تغییر لوگو'
-                    : 'بارگذاری لوگو',
+                    ? AppLocalizations.of(context).stCustChangeLogo
+                    : AppLocalizations.of(context).stCustUploadLogo,
               ),
             ),
           ],
         ],
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('نمایش نام کسب‌وکار'),
+          title: Text(AppLocalizations.of(context).stCustShowBusinessName),
           value: branding['show_business_name'] != false,
           onChanged: (v) => _patch((d) {
             d['branding'] = {..._branding(), 'show_business_name': v};
@@ -180,93 +181,93 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
     switch (_layout) {
       case 'invoice_receipt':
         return [
-          _sectionTitle(context, 'بخش‌های فیش'),
-          _switchSection(sections, 'show_buyer_info', 'نام خریدار'),
-          _switchSection(sections, 'show_seller_info', 'نام فروشنده'),
-          _switchSection(sections, 'show_unit_price', 'فی زیر نام کالا'),
-          _switchSection(sections, 'show_payments', 'لیست پرداخت‌ها'),
-          _switchSection(sections, 'show_footer_note', 'یادداشت پاورقی'),
-          _switchSection(sections, 'show_qr', 'QR تأیید فاکتور'),
-          _switchSection(sections, 'show_print_time', 'زمان چاپ'),
-          _switchSection(sections, 'show_preparer', 'نام صادرکننده'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustReceiptSections),
+          _switchSection(sections, 'show_buyer_info', AppLocalizations.of(context).stCustBuyerName),
+          _switchSection(sections, 'show_seller_info', AppLocalizations.of(context).stCustSellerName),
+          _switchSection(sections, 'show_unit_price', AppLocalizations.of(context).stCustUnitPriceUnderItemName),
+          _switchSection(sections, 'show_payments', AppLocalizations.of(context).stCustPaymentsList),
+          _switchSection(sections, 'show_footer_note', AppLocalizations.of(context).stCustFooterNote),
+          _switchSection(sections, 'show_qr', AppLocalizations.of(context).stCustInvoiceVerificationQr),
+          _switchSection(sections, 'show_print_time', AppLocalizations.of(context).stCustPrintTime),
+          _switchSection(sections, 'show_preparer', AppLocalizations.of(context).stCustIssuerName),
           const SizedBox(height: 16),
           ..._tableSection(context),
           const SizedBox(height: 16),
-          _sectionTitle(context, 'جمع‌بندی مالی'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustFinancialSummary),
           ..._buildTotalsToggles(context),
         ];
       case 'invoice_detail':
         return [
-          _sectionTitle(context, 'بخش‌های فاکتور'),
-          _switchSection(sections, 'show_seller_info', 'اطلاعات فروشنده'),
-          _switchSection(sections, 'show_buyer_info', 'اطلاعات خریدار'),
-          _switchSection(sections, 'show_payments', 'لیست پرداخت‌ها'),
-          _switchSection(sections, 'show_footer_note', 'یادداشت پاورقی'),
-          _switchSection(sections, 'show_qr', 'QR تأیید فاکتور'),
-          _switchSection(sections, 'show_signatures', 'ناحیه امضا'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustInvoiceSections),
+          _switchSection(sections, 'show_seller_info', AppLocalizations.of(context).stCustSellerDetails),
+          _switchSection(sections, 'show_buyer_info', AppLocalizations.of(context).stCustBuyerDetails),
+          _switchSection(sections, 'show_payments', AppLocalizations.of(context).stCustPaymentsList),
+          _switchSection(sections, 'show_footer_note', AppLocalizations.of(context).stCustFooterNote),
+          _switchSection(sections, 'show_qr', AppLocalizations.of(context).stCustInvoiceVerificationQr),
+          _switchSection(sections, 'show_signatures', AppLocalizations.of(context).stCustSignatureArea),
           if (sections['show_signatures'] != false) ...[
-            _switchSection(sections, 'show_seller_signature', 'امضای فروشنده', indent: true),
-            _switchSection(sections, 'show_buyer_signature', 'امضای خریدار', indent: true),
+            _switchSection(sections, 'show_seller_signature', AppLocalizations.of(context).stCustSellerSignature, indent: true),
+            _switchSection(sections, 'show_buyer_signature', AppLocalizations.of(context).stCustBuyerSignature, indent: true),
           ],
-          _switchSection(sections, 'show_print_time', 'زمان چاپ'),
-          _switchSection(sections, 'show_preparer', 'نام صادرکننده'),
+          _switchSection(sections, 'show_print_time', AppLocalizations.of(context).stCustPrintTime),
+          _switchSection(sections, 'show_preparer', AppLocalizations.of(context).stCustIssuerName),
           const SizedBox(height: 16),
           ..._tableSection(context),
           const SizedBox(height: 16),
-          _sectionTitle(context, 'جمع‌بندی مالی'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustFinancialSummary),
           ..._buildTotalsToggles(context),
         ];
       case 'generic_list':
         return [
-          _sectionTitle(context, 'بخش‌های گزارش'),
-          _switchSection(sections, 'show_title', 'عنوان گزارش'),
-          _switchSection(sections, 'show_date', 'تاریخ گزارش'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustReportSections),
+          _switchSection(sections, 'show_title', AppLocalizations.of(context).hsLeftReportTitle),
+          _switchSection(sections, 'show_date', AppLocalizations.of(context).expiryReportAsOf),
           const SizedBox(height: 16),
           ..._tableSection(context),
         ];
       case 'document_detail':
         return [
-          _sectionTitle(context, 'بخش‌های سند'),
-          _switchSection(sections, 'show_description', 'توضیحات'),
-          _switchSection(sections, 'show_totals_row', 'ردیف جمع'),
-          _switchSection(sections, 'show_print_time', 'زمان چاپ'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustDocumentSections),
+          _switchSection(sections, 'show_description', AppLocalizations.of(context).reportTemplateFieldDescription),
+          _switchSection(sections, 'show_totals_row', AppLocalizations.of(context).stCustTotalRow),
+          _switchSection(sections, 'show_print_time', AppLocalizations.of(context).stCustPrintTime),
           const SizedBox(height: 16),
           ..._tableSection(context),
         ];
       case 'receipt_detail':
         return [
-          _sectionTitle(context, 'بخش‌های رسید'),
-          _switchSection(sections, 'show_description', 'توضیحات'),
-          _switchSection(sections, 'show_person_lines', 'اشخاص'),
-          _switchSection(sections, 'show_account_lines', 'جدول حساب‌ها'),
-          _switchSection(sections, 'show_total', 'جمع کل'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustReceiptSections2),
+          _switchSection(sections, 'show_description', AppLocalizations.of(context).reportTemplateFieldDescription),
+          _switchSection(sections, 'show_person_lines', AppLocalizations.of(context).people),
+          _switchSection(sections, 'show_account_lines', AppLocalizations.of(context).chartOfAccounts),
+          _switchSection(sections, 'show_total', AppLocalizations.of(context).installmentsSummaryTotal),
           const SizedBox(height: 16),
           ..._tableSection(context),
         ];
       case 'transfer_detail':
         return [
-          _sectionTitle(context, 'بخش‌های انتقال'),
-          _switchSection(sections, 'show_source_dest', 'مبدأ و مقصد'),
-          _switchSection(sections, 'show_description', 'توضیحات'),
-          _switchSection(sections, 'show_account_lines', 'جدول حساب‌ها'),
-          _switchSection(sections, 'show_commission', 'کارمزد'),
-          _switchSection(sections, 'show_total', 'جمع کل'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustTransferSections),
+          _switchSection(sections, 'show_source_dest', AppLocalizations.of(context).stCustOriginAndDestination),
+          _switchSection(sections, 'show_description', AppLocalizations.of(context).reportTemplateFieldDescription),
+          _switchSection(sections, 'show_account_lines', AppLocalizations.of(context).chartOfAccounts),
+          _switchSection(sections, 'show_commission', AppLocalizations.of(context).feeAmount),
+          _switchSection(sections, 'show_total', AppLocalizations.of(context).installmentsSummaryTotal),
           const SizedBox(height: 16),
           ..._tableSection(context),
         ];
       case 'postal_label':
         return [
-          _sectionTitle(context, 'بخش‌های برچسب'),
-          _switchSection(sections, 'show_sender', 'فرستنده'),
-          _switchSection(sections, 'show_receiver', 'گیرنده'),
-          _switchSection(sections, 'show_warehouse', 'انبار'),
-          _switchSection(sections, 'show_lines', 'خلاصه کالا'),
-          _switchSection(sections, 'show_delivery', 'روش ارسال'),
-          _switchSection(sections, 'show_tracking', 'شماره پیگیری'),
+          _sectionTitle(context, AppLocalizations.of(context).stCustLabelSections),
+          _switchSection(sections, 'show_sender', AppLocalizations.of(context).warehousePostalLabelShowSender),
+          _switchSection(sections, 'show_receiver', AppLocalizations.of(context).warehousePostalLabelShowReceiver),
+          _switchSection(sections, 'show_warehouse', AppLocalizations.of(context).advancedProductionColWarehouse),
+          _switchSection(sections, 'show_lines', AppLocalizations.of(context).stCustItemSummary),
+          _switchSection(sections, 'show_delivery', AppLocalizations.of(context).whDocShippingMethod),
+          _switchSection(sections, 'show_tracking', AppLocalizations.of(context).warehousePostalLabelShowTracking),
         ];
       default:
         return [
-          _sectionTitle(context, 'ستون‌های جدول'),
+          _sectionTitle(context, AppLocalizations.of(context).tableColumns),
           ..._buildColumnList(context),
         ];
     }
@@ -274,11 +275,11 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
 
   List<Widget> _tableSection(BuildContext context) {
     return [
-      _sectionTitle(context, 'ستون‌های جدول'),
+      _sectionTitle(context, AppLocalizations.of(context).tableColumns),
       if (_layout != 'postal_label')
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('خطوط راه‌راه (Zebra)'),
+          title: Text(AppLocalizations.of(context).stCustZebraStripes),
           value: _table()['striped'] != false,
           onChanged: (v) => _patch((d) {
             d['table'] = {..._table(), 'striped': v};
@@ -373,11 +374,11 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
   List<Widget> _buildColumnList(BuildContext context) {
     final columns = List<Map<String, dynamic>>.from((_table()['columns'] as List?) ?? const []);
     if (columns.isEmpty) {
-      return [const Text('ستونی تعریف نشده است.')];
+      return [Text(AppLocalizations.of(context).stCustNoColumnIsDefined)];
     }
     return [
       Text(
-        'برای تغییر ترتیب، آیکون کشیدن را بگیرید و بکشید.',
+        AppLocalizations.of(context).stCustHoldTheDragIconAndDrag,
         style: Theme.of(context).textTheme.bodySmall,
       ),
       const SizedBox(height: 8),
@@ -398,7 +399,7 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
         },
         itemBuilder: (context, index) {
           final col = columns[index];
-          final title = (col['title'] ?? col['key'] ?? 'ستون').toString();
+          final title = (col['title'] ?? col['key'] ?? AppLocalizations.of(context).stCustColumn).toString();
           return Card(
             key: ValueKey('col_${col['key']}_$index'),
             margin: const EdgeInsets.only(bottom: 6),
@@ -424,11 +425,11 @@ class ReportTemplateStudioCustomizePanel extends StatelessWidget {
   List<Widget> _buildTotalsToggles(BuildContext context) {
     final rows = List<Map<String, dynamic>>.from((_totals()['rows'] as List?) ?? const []);
     if (rows.isEmpty) {
-      return [const Text('ردیف جمع‌بندی تعریف نشده است.')];
+      return [Text(AppLocalizations.of(context).stCustNoSummaryRowIsDefined)];
     }
     return rows.asMap().entries.map((entry) {
       final row = entry.value;
-      final title = (row['title'] ?? row['key'] ?? 'ردیف').toString();
+      final title = (row['title'] ?? row['key'] ?? AppLocalizations.of(context).rowNumber).toString();
       return SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(title),

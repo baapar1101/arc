@@ -218,7 +218,7 @@ def preview_year_end_closing_endpoint(
     except ApiError as e:
         raise e
     except Exception as e:
-        raise ApiError("PREVIEW_FAILED", f"خطا در پیش‌نمایش بستن سال مالی: {str(e)}", http_status=500)
+        raise ApiError("PREVIEW_FAILED", "PREVIEW_FAILED", http_status=500)
 
 
 @router.post(
@@ -280,7 +280,7 @@ async def close_fiscal_year_endpoint(
     except ApiError as e:
         raise e
     except Exception as e:
-        raise ApiError("CLOSING_FAILED", f"خطا در بستن سال مالی: {str(e)}", http_status=500)
+        raise ApiError("CLOSING_FAILED", "CLOSING_FAILED", http_status=500)
 
 
 class FiscalYearRollbackExecuteRequest(BaseModel):
@@ -393,15 +393,13 @@ def create_fiscal_year_endpoint(
 ) -> Dict[str, Any]:
     """ایجاد سال مالی جدید (برای مهاجرت چندساله بدون بستن حسابداری)."""
     if payload.start_date >= payload.end_date:
-        raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع باید قبل از تاریخ پایان باشد", http_status=400)
+        raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
 
     repo = FiscalYearRepository(db)
     all_fiscal = repo.list_by_business(business_id)
     for fy in all_fiscal:
         if _date_ranges_overlap(payload.start_date, payload.end_date, fy.start_date, fy.end_date):
-            raise ApiError(
-                "FISCAL_YEAR_RANGE_OVERLAP",
-                f"بازهٔ انتخاب‌شده با سال مالی «{fy.title}» همپوشانی دارد.",
+            raise ApiError("FISCAL_YEAR_RANGE_OVERLAP", "FISCAL_YEAR_RANGE_OVERLAP",
                 http_status=400,
                 details={
                     "conflicting_fiscal_year_id": fy.id,
@@ -479,7 +477,7 @@ def migration_ensure_fiscal_years(
 
     for y in sorted(payload.years, key=lambda x: x.start_date):
         if y.start_date >= y.end_date:
-            raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع باید قبل از تاریخ پایان باشد", http_status=400)
+            raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
         found = by_start.get(y.start_date)
         if found is not None:
             reused_count += 1
@@ -511,9 +509,7 @@ def migration_ensure_fiscal_years(
                     is not None
                 )
                 if has_docs:
-                    raise ApiError(
-                        "FISCAL_YEAR_RANGE_OVERLAP",
-                        f"بازهٔ «{y.title}» با سال مالی «{fy.title}» همپوشانی دارد.",
+                    raise ApiError("FISCAL_YEAR_RANGE_OVERLAP", "FISCAL_YEAR_RANGE_OVERLAP",
                         http_status=400,
                     )
 
@@ -569,9 +565,7 @@ def migration_ensure_fiscal_years(
     if payload.current_start_date is not None:
         target = by_start.get(payload.current_start_date)
         if target is None:
-            raise ApiError(
-                "FISCAL_YEAR_NOT_FOUND",
-                "سال مالی با start_date درخواستی یافت نشد",
+            raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND",
                 http_status=404,
             )
         current = repo.set_current_for_business(business_id, int(target.id))
@@ -703,7 +697,7 @@ def update_current_fiscal_year(
     
     # بررسی اعتبار تاریخ‌ها
     if payload.start_date >= payload.end_date:
-        raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع باید قبل از تاریخ پایان باشد", http_status=400)
+        raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
 
     all_fiscal = repo.list_by_business(business_id)
     exclude_id: Optional[int] = None
@@ -722,9 +716,7 @@ def update_current_fiscal_year(
             fy.start_date,
             fy.end_date,
         ):
-            raise ApiError(
-                "FISCAL_YEAR_RANGE_OVERLAP",
-                f"بازهٔ انتخاب‌شده با سال مالی «{fy.title}» همپوشانی دارد.",
+            raise ApiError("FISCAL_YEAR_RANGE_OVERLAP", "FISCAL_YEAR_RANGE_OVERLAP",
                 http_status=400,
                 details={
                     "conflicting_fiscal_year_id": fy.id,
@@ -737,7 +729,7 @@ def update_current_fiscal_year(
         # اگر سال مالی جاری وجود داشت: به‌روزرسانی می‌کنیم
         # بررسی اینکه سال مالی متعلق به این کسب و کار است
         if int(fiscal_year.business_id) != int(business_id):
-            raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی متعلق به این کسب‌وکار نیست", http_status=404)
+            raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
         
         # به‌روزرسانی فیلدها
         fiscal_year.title = payload.title

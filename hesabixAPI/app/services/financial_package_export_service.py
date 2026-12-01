@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
 from adapters.db.models.fiscal_year import FiscalYear
+from app.core.export_i18n import export_translator, is_arabic_script, statement_line_label
 from app.core.weasyprint_runtime import load_weasyprint
 
 
@@ -48,7 +49,9 @@ def _build_filters_html(
     project_id: Optional[int],
     account_level: Optional[int] = None,
     column_mode: Optional[int] = None,
+    locale: str | None = None,
 ) -> str:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
     filters: List[Tuple[str, str]] = []
     if fiscal_year_id:
         fy_title = str(fiscal_year_id)
@@ -58,27 +61,27 @@ def _build_filters_html(
                 fy_title = fy_obj.title or fy_title
         except Exception:
             pass
-        filters.append(("سال مالی" if is_fa else "Fiscal Year", fy_title))
+        filters.append((tr.t("UI_FISCAL_YEAR", default="Fiscal Year"), fy_title))
     if date_from:
-        filters.append(("از تاریخ" if is_fa else "From", date_from))
+        filters.append((tr.t("UI_FROM", default="From"), date_from))
     if date_to:
-        filters.append(("تا تاریخ" if is_fa else "To", date_to))
+        filters.append((tr.t("UI_TO", default="To"), date_to))
     if currency_id:
         cur_label = str(currency_id)
         try:
             cur = db.query(Currency).filter(Currency.id == int(currency_id)).first()
             if cur is not None:
-                cur_label = (cur.title or cur.name or "") if is_fa else (cur.code or cur.name or cur.title or "")
+                cur_label = cur.title or cur.name or cur.code or ""
         except Exception:
             pass
-        filters.append(("ارز" if is_fa else "Currency", cur_label))
+        filters.append((tr.t("UI_CURRENCY", default="Currency"), cur_label))
     if project_id:
-        filters.append(("پروژه" if is_fa else "Project", str(project_id)))
+        filters.append((tr.t("UI_PROJECT", default="Project"), str(project_id)))
     if account_level:
         level_labels = {1: "گروه", 2: "کل", 3: "معین", 4: "تفصیل"}
-        filters.append(("سطح نمایش" if is_fa else "Level", level_labels.get(int(account_level), str(account_level))))
+        filters.append((tr.t("UI_LEVEL", default="Level"), level_labels.get(int(account_level), str(account_level))))
     if column_mode:
-        filters.append(("ستون‌های تراز آزمایشی" if is_fa else "TB Columns", str(column_mode)))
+        filters.append((tr.t("UI_TB_COLUMNS", default="TB Columns"), str(column_mode)))
 
     if not filters:
         return ""
@@ -90,7 +93,9 @@ def _build_filters_html(
     return f"<div class='filters'>{''.join(parts)}</div>" if parts else ""
 
 
-def _statement_rows_html(statement_lines: List[Dict[str, Any]], *, is_fa: bool, has_compare: bool) -> str:
+def _statement_rows_html(statement_lines: List[Dict[str, Any]], *, is_fa: bool, has_compare: bool, locale: str | None = None) -> str:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
+
     def esc(v: Any) -> str:
         return escape("" if v is None else str(v))
 
@@ -100,7 +105,7 @@ def _statement_rows_html(statement_lines: List[Dict[str, Any]], *, is_fa: bool, 
     rows: List[str] = []
     for line in statement_lines:
         line_type = line.get("type")
-        label = line.get("label_fa" if is_fa else "label_en", "")
+        label = statement_line_label(line, locale)
         amount = line.get("amount", 0)
         if line_type == "section_header":
             colspan = 6 if has_compare else 4
@@ -195,37 +200,39 @@ def _trial_balance_rows_html(items: List[Dict[str, Any]], *, is_fa: bool, column
     return "".join(rows)
 
 
-def _trial_balance_header_html(*, is_fa: bool, column_mode: int) -> str:
+def _trial_balance_header_html(*, is_fa: bool, column_mode: int, locale: str | None = None) -> str:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
     headers = [
-        "کد حساب" if is_fa else "Code",
-        "نام حساب" if is_fa else "Account",
+        tr.t("UI_CODE", default="Code"),
+        tr.t("UI_ACCOUNT", default="Account"),
     ]
     if column_mode >= 6:
         headers.extend([
-            "بدهکار اول دوره" if is_fa else "Open Dr",
-            "بستانکار اول دوره" if is_fa else "Open Cr",
+            tr.t("UI_OPEN_DR", default="Open Dr"),
+            tr.t("UI_OPEN_CR", default="Open Cr"),
         ])
     if column_mode >= 4:
         headers.extend([
-            "بدهکار دوره" if is_fa else "Period Dr",
-            "بستانکار دوره" if is_fa else "Period Cr",
+            tr.t("UI_PERIOD_DR", default="Period Dr"),
+            tr.t("UI_PERIOD_CR", default="Period Cr"),
         ])
     headers.extend([
-        "بدهکار پایان دوره" if is_fa else "Close Dr",
-        "بستانکار پایان دوره" if is_fa else "Close Cr",
+        tr.t("UI_CLOSE_DR", default="Close Dr"),
+        tr.t("UI_CLOSE_CR", default="Close Cr"),
     ])
     return "".join(f"<th>{escape(h)}</th>" for h in headers)
 
 
-def _statement_header_html(*, is_fa: bool, has_compare: bool) -> str:
-    col_desc = "شرح" if is_fa else "Description"
-    col_code = "کد" if is_fa else "Code"
-    col_name = "نام حساب" if is_fa else "Account"
-    col_amount = "مبلغ" if is_fa else "Amount"
+def _statement_header_html(*, is_fa: bool, has_compare: bool, locale: str | None = None) -> str:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
+    col_desc = tr.t("UI_DESCRIPTION", default="Description")
+    col_code = tr.t("UI_CODE_2", default="Code")
+    col_name = tr.t("UI_ACCOUNT", default="Account")
+    col_amount = tr.t("UI_AMOUNT", default="Amount")
     cells = f"<th>{escape(col_desc)}</th><th>{escape(col_code)}</th><th>{escape(col_name)}</th><th>{escape(col_amount)}</th>"
     if has_compare:
-        col_prior = "دوره قبل" if is_fa else "Prior"
-        col_var = "تغییر" if is_fa else "Change"
+        col_prior = tr.t("UI_PRIOR", default="Prior")
+        col_var = tr.t("UI_CHANGE", default="Change")
         cells += f"<th>{escape(col_prior)}</th><th>{escape(col_var)}</th>"
     return cells
 
@@ -239,7 +246,9 @@ def build_financial_package_pdf_bytes(
     filters_html: str,
     column_mode: int,
     load_farsi_font_data_uris: Callable[[], Tuple[Optional[str], Optional[str]]],
+    locale: str | None = None,
 ) -> bytes:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
     trial_balance = package.get("trial_balance") or {}
     balance_sheet = package.get("balance_sheet") or {}
     pnl_period = package.get("pnl_period") or {}
@@ -262,12 +271,12 @@ def build_financial_package_pdf_bytes(
     def fmt(raw_value: Any) -> str:
         return esc(_format_number_for_export(raw_value, is_fa))
 
-    title_text = "بسته گزارش‌های مالی" if is_fa else "Financial Reports Package"
-    subtitle = "تراز آزمایشی · سود و زیان · ترازنامه" if is_fa else "Trial Balance · P&L · Balance Sheet"
-    html_lang = "fa" if is_fa else "en"
-    html_dir = "rtl" if is_fa else "ltr"
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
+    title_text = tr.t("UI_FINANCIAL_REPORTS_PACKAGE", default="Financial Reports Package")
+    subtitle = tr.t("UI_TRIAL_BALANCE_P_L_BALANCE_SHEET", default="Trial Balance · P&L · Balance Sheet")
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if is_arabic_script(locale) else "ltr"
+    page_label_left = tr.t("UI_PAGE", default="Page ")
+    page_label_of = tr.t("UI_OF", default=" of ")
 
     tb_valid = bool(pkg_summary.get("trial_balance_valid", tb_summary.get("balance_valid")))
     bs_balanced = bool(pkg_summary.get("balance_sheet_equation_balanced", bs_summary.get("equation_balanced")))
@@ -276,15 +285,15 @@ def build_financial_package_pdf_bytes(
 
     overview_cards = [
         (
-            "وضعیت تراز آزمایشی" if is_fa else "Trial Balance",
+            tr.t("UI_TRIAL_BALANCE", default="Trial Balance"),
             "متوازن" if tb_valid else "نامتوازن",
             "balanced" if tb_valid else "unbalanced",
         ),
-        ("جمع دارایی‌ها" if is_fa else "Total Assets", pkg_summary.get("total_assets", bs_summary.get("total_assets", 0)), "assets"),
-        ("جمع بدهی‌ها" if is_fa else "Total Liabilities", pkg_summary.get("total_liabilities", bs_summary.get("total_liabilities", 0)), "liab"),
-        ("سود خالص دوره" if is_fa else "Net Profit", net_profit, net_class),
+        (tr.t("UI_TOTAL_ASSETS", default="Total Assets"), pkg_summary.get("total_assets", bs_summary.get("total_assets", 0)), "assets"),
+        (tr.t("UI_TOTAL_LIABILITIES", default="Total Liabilities"), pkg_summary.get("total_liabilities", bs_summary.get("total_liabilities", 0)), "liab"),
+        (tr.t("UI_NET_PROFIT", default="Net Profit"), net_profit, net_class),
         (
-            "معادله ترازنامه" if is_fa else "BS Equation",
+            tr.t("UI_BS_EQUATION", default="BS Equation"),
             "متوازن" if bs_balanced else f"اختلاف: {pkg_summary.get('balance_sheet_difference', 0)}",
             "balanced" if bs_balanced else "unbalanced",
         ),
@@ -295,15 +304,15 @@ def build_financial_package_pdf_bytes(
         for lbl, val, css in overview_cards
     ) + "</div>"
 
-    tb_section_title = "۱. تراز آزمایشی" if is_fa else "1. Trial Balance"
-    pnl_section_title = "۲. صورت سود و زیان" if is_fa else "2. Income Statement"
-    bs_section_title = "۳. ترازنامه (صورت وضعیت مالی)" if is_fa else "3. Balance Sheet"
+    tb_section_title = tr.t("UI_1_TRIAL_BALANCE", default="1. Trial Balance")
+    pnl_section_title = tr.t("UI_2_INCOME_STATEMENT", default="2. Income Statement")
+    bs_section_title = tr.t("UI_3_BALANCE_SHEET", default="3. Balance Sheet")
 
     tb_totals_row = ""
     if tb_summary:
         tb_totals_row = (
             "<tr class='subtotal-row'>"
-            f"<td colspan='2' class='name'>{'جمع کل' if is_fa else 'Totals'}</td>"
+            f"<td colspan='2' class='name'>{tr.t("UI_TOTALS", default="Totals")}</td>"
         )
         if column_mode >= 6:
             tb_totals_row += (
@@ -331,8 +340,8 @@ def build_financial_package_pdf_bytes(
             <div class="subtitle">{esc(subtitle)}</div>
           </div>
           <div class="meta">
-            <div><strong>{'نام کسب‌وکار' if is_fa else 'Business'}:</strong> {esc(business_name)}</div>
-            <div><strong>{'تاریخ گزارش' if is_fa else 'Report Date'}:</strong> {esc(generated_at)}</div>
+            <div><strong>{tr.t("UI_BUSINESS", default="Business")}:</strong> {esc(business_name)}</div>
+            <div><strong>{tr.t("UI_REPORT_DATE", default="Report Date")}:</strong> {esc(generated_at)}</div>
           </div>
         </div>
         {filters_html}
@@ -341,7 +350,7 @@ def build_financial_package_pdf_bytes(
         <div class="report-section">
           <h2 class="section-title">{esc(tb_section_title)}</h2>
           <table class="report-table">
-            <thead><tr>{_trial_balance_header_html(is_fa=is_fa, column_mode=column_mode)}</tr></thead>
+            <thead><tr>{_trial_balance_header_html(is_fa=is_fa, column_mode=column_mode, locale=locale)}</tr></thead>
             <tbody>
               {_trial_balance_rows_html(tb_items, is_fa=is_fa, column_mode=column_mode)}
               {tb_totals_row}
@@ -352,16 +361,16 @@ def build_financial_package_pdf_bytes(
         <div class="report-section page-break">
           <h2 class="section-title">{esc(pnl_section_title)}</h2>
           <table class="report-table">
-            <thead><tr>{_statement_header_html(is_fa=is_fa, has_compare=has_pnl_compare)}</tr></thead>
-            <tbody>{_statement_rows_html(pnl_lines, is_fa=is_fa, has_compare=has_pnl_compare)}</tbody>
+            <thead><tr>{_statement_header_html(is_fa=is_fa, has_compare=has_pnl_compare, locale=locale)}</tr></thead>
+            <tbody>{_statement_rows_html(pnl_lines, is_fa=is_fa, has_compare=has_pnl_compare, locale=locale)}</tbody>
           </table>
         </div>
 
         <div class="report-section page-break">
           <h2 class="section-title">{esc(bs_section_title)}</h2>
           <table class="report-table">
-            <thead><tr>{_statement_header_html(is_fa=is_fa, has_compare=has_bs_compare)}</tr></thead>
-            <tbody>{_statement_rows_html(bs_lines, is_fa=is_fa, has_compare=has_bs_compare)}</tbody>
+            <thead><tr>{_statement_header_html(is_fa=is_fa, has_compare=has_bs_compare, locale=locale)}</tr></thead>
+            <tbody>{_statement_rows_html(bs_lines, is_fa=is_fa, has_compare=has_bs_compare, locale=locale)}</tbody>
           </table>
         </div>
       </body>
@@ -423,7 +432,7 @@ def build_financial_package_pdf_bytes(
     weasyprint = load_weasyprint()
     css = weasyprint.CSS(string=(font_face_css or "") + f"""
       @page {{ size: A4 portrait; margin: 12mm;
-        @bottom-{'left' if is_fa else 'right'} {{
+        @bottom-{'left' if is_arabic_script(locale) else 'right'} {{
           content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
           font-size: 10px; color: #666;
           font-family: {preferred_stack} !important;
@@ -434,7 +443,7 @@ def build_financial_package_pdf_bytes(
         border-bottom: 2px solid #444; padding-bottom: 6px; gap: 12px; }}
       .title {{ font-size: 16px; font-weight: 700; }}
       .subtitle {{ font-size: 11px; color: #64748b; margin-top: 2px; }}
-      .meta {{ font-size: 11px; color: #555; text-align: {'right' if is_fa else 'left'}; }}
+      .meta {{ font-size: 11px; color: #555; text-align: {'right' if is_arabic_script(locale) else 'left'}; }}
       .filters {{ margin: 8px 0 10px; font-size: 10.5px; display: flex; flex-wrap: wrap; gap: 6px; }}
       .filters .filter-item {{ background: #f7f9fc; border: 1px solid #e2e8f0; padding: 3px 6px; border-radius: 6px; }}
       .summary {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }}
@@ -453,7 +462,7 @@ def build_financial_package_pdf_bytes(
       table.report-table {{ width: 100%; border-collapse: collapse; }}
       thead th {{ background: #f0f3f7; border: 1px solid #c7cdd6; padding: 6px; text-align: center; font-weight: 700; font-size: 10px; }}
       tbody td {{ border: 1px solid #d7dde6; padding: 5px; vertical-align: top; font-size: 10px; }}
-      tbody td.name {{ text-align: {'right' if is_fa else 'left'}; }}
+      tbody td.name {{ text-align: {'right' if is_arabic_script(locale) else 'left'}; }}
       tbody td.num {{ text-align: center; font-variant-numeric: tabular-nums; }}
       tr.section-row td {{ background: #dce6f1; font-weight: 700; }}
       tr.subtotal-row td {{ background: #fff8e1; font-weight: 700; }}
@@ -467,7 +476,8 @@ def build_financial_package_pdf_bytes(
     return weasyprint.HTML(string=document_html).write_pdf(stylesheets=[css], font_config=font_config)
 
 
-def build_financial_package_excel_bytes(package: Dict[str, Any], *, is_fa: bool, column_mode: int) -> bytes:
+def build_financial_package_excel_bytes(package: Dict[str, Any], *, is_fa: bool, column_mode: int, locale: str | None = None) -> bytes:
+    locale, tr = export_translator(locale=locale, is_fa=is_fa)
     trial_balance = package.get("trial_balance") or {}
     balance_sheet = package.get("balance_sheet") or {}
     pnl_period = package.get("pnl_period") or {}
@@ -506,17 +516,17 @@ def build_financial_package_excel_bytes(package: Dict[str, Any], *, is_fa: bool,
 
     # Overview sheet
     ws_overview = wb.active
-    ws_overview.title = "خلاصه" if is_fa else "Overview"
-    ws_overview.append(["عنوان", "مقدار"] if is_fa else ["Metric", "Value"])
+    ws_overview.title = tr.t("UI_OVERVIEW", default="Overview")
+    ws_overview.append([tr.t("UI_METRIC", default="Metric"), tr.t("UI_VALUE", default="Value")])
     style_header_row(ws_overview, 2)
     overview_rows = [
-        ("وضعیت تراز آزمایشی" if is_fa else "Trial Balance", "متوازن" if pkg_summary.get("trial_balance_valid") else "نامتوازن"),
-        ("جمع دارایی‌ها" if is_fa else "Total Assets", pkg_summary.get("total_assets", bs_summary.get("total_assets", 0))),
-        ("جمع بدهی‌ها" if is_fa else "Total Liabilities", pkg_summary.get("total_liabilities", bs_summary.get("total_liabilities", 0))),
-        ("حقوق صاحبان سهام" if is_fa else "Equity", pkg_summary.get("total_equity", bs_summary.get("total_equity", 0))),
-        ("سود خالص دوره" if is_fa else "Net Profit", pkg_summary.get("net_profit_after_tax", pnl_summary.get("net_profit_after_tax", 0))),
+        (tr.t("UI_TRIAL_BALANCE", default="Trial Balance"), "متوازن" if pkg_summary.get("trial_balance_valid") else "نامتوازن"),
+        (tr.t("UI_TOTAL_ASSETS", default="Total Assets"), pkg_summary.get("total_assets", bs_summary.get("total_assets", 0))),
+        (tr.t("UI_TOTAL_LIABILITIES", default="Total Liabilities"), pkg_summary.get("total_liabilities", bs_summary.get("total_liabilities", 0))),
+        (tr.t("UI_EQUITY", default="Equity"), pkg_summary.get("total_equity", bs_summary.get("total_equity", 0))),
+        (tr.t("UI_NET_PROFIT", default="Net Profit"), pkg_summary.get("net_profit_after_tax", pnl_summary.get("net_profit_after_tax", 0))),
         (
-            "معادله ترازنامه" if is_fa else "BS Equation",
+            tr.t("UI_BS_EQUATION", default="BS Equation"),
             "متوازن" if pkg_summary.get("balance_sheet_equation_balanced") else pkg_summary.get("balance_sheet_difference", 0),
         ),
     ]
@@ -525,13 +535,13 @@ def build_financial_package_excel_bytes(package: Dict[str, Any], *, is_fa: bool,
     style_data_rows(ws_overview)
 
     # Trial balance sheet
-    ws_tb = wb.create_sheet("تراز آزمایشی" if is_fa else "Trial Balance")
-    tb_headers = ["کد", "نام حساب"] if is_fa else ["Code", "Account"]
+    ws_tb = wb.create_sheet(tr.t("UI_TRIAL_BALANCE_2", default="Trial Balance"))
+    tb_headers = [tr.t("UI_CODE", default="Code"), tr.t("UI_ACCOUNT", default="Account")]
     if column_mode >= 6:
-        tb_headers.extend(["بدهکار اول", "بستانکار اول"] if is_fa else ["Open Dr", "Open Cr"])
+        tb_headers.extend([tr.t("UI_OPEN_DR", default="Open Dr"), tr.t("UI_OPEN_CR", default="Open Cr")])
     if column_mode >= 4:
-        tb_headers.extend(["بدهکار دوره", "بستانکار دوره"] if is_fa else ["Period Dr", "Period Cr"])
-    tb_headers.extend(["بدهکار پایان", "بستانکار پایان"] if is_fa else ["Close Dr", "Close Cr"])
+        tb_headers.extend([tr.t("UI_PERIOD_DR", default="Period Dr"), tr.t("UI_PERIOD_CR", default="Period Cr")])
+    tb_headers.extend([tr.t("UI_CLOSE_DR", default="Close Dr"), tr.t("UI_CLOSE_CR", default="Close Cr")])
     ws_tb.append(tb_headers)
     style_header_row(ws_tb, len(tb_headers))
     for item in tb_items:
@@ -542,7 +552,7 @@ def build_financial_package_excel_bytes(package: Dict[str, Any], *, is_fa: bool,
             row.extend([item.get("period_debit", 0), item.get("period_credit", 0)])
         row.extend([item.get("closing_debit", 0), item.get("closing_credit", 0)])
         ws_tb.append(row)
-    totals_row = ["", "جمع کل" if is_fa else "Totals"]
+    totals_row = ["", tr.t("UI_TOTALS", default="Totals")]
     if column_mode >= 6:
         totals_row.extend([tb_summary.get("total_opening_debit", 0), tb_summary.get("total_opening_credit", 0)])
     if column_mode >= 4:
@@ -553,26 +563,31 @@ def build_financial_package_excel_bytes(package: Dict[str, Any], *, is_fa: bool,
 
     def append_statement_sheet(title: str, lines: List[Dict[str, Any]]) -> None:
         ws = wb.create_sheet(title)
-        headers = ["شرح", "کد", "نام حساب", "مبلغ"] if is_fa else ["Description", "Code", "Account", "Amount"]
+        headers = [
+            tr.t("UI_DESCRIPTION", default="Description"),
+            tr.t("UI_CODE", default="Code"),
+            tr.t("UI_ACCOUNT", default="Account"),
+            tr.t("UI_AMOUNT", default="Amount"),
+        ]
         ws.append(headers)
         style_header_row(ws, len(headers))
         for line in lines:
             line_type = line.get("type")
             if line_type == "section_header":
-                ws.append([line.get("label_fa" if is_fa else "label_en", ""), "", "", ""])
+                ws.append([statement_line_label(line, locale), "", "", ""])
                 for c in range(1, 5):
                     ws.cell(row=ws.max_row, column=c).fill = section_fill
             elif line_type == "account":
                 ws.append(["", line.get("account_code", ""), line.get("account_name", ""), line.get("amount", 0)])
             elif line_type in ("subtotal", "grand_total"):
-                ws.append([line.get("label_fa" if is_fa else "label_en", ""), "", "", line.get("amount", 0)])
+                ws.append([statement_line_label(line, locale), "", "", line.get("amount", 0)])
                 fill = subtotal_fill if line_type == "subtotal" else PatternFill(start_color="E8F4FD", end_color="E8F4FD", fill_type="solid")
                 for c in range(1, 5):
                     ws.cell(row=ws.max_row, column=c).fill = fill
         style_data_rows(ws)
 
-    append_statement_sheet("سود و زیان" if is_fa else "P&L", pnl_lines)
-    append_statement_sheet("ترازنامه" if is_fa else "Balance Sheet", bs_lines)
+    append_statement_sheet(tr.t("UI_P_L", default="P&L"), pnl_lines)
+    append_statement_sheet(tr.t("UI_BALANCE_SHEET", default="Balance Sheet"), bs_lines)
 
     buffer = io.BytesIO()
     wb.save(buffer)
@@ -596,6 +611,7 @@ def financial_package_pdf_response(
     column_mode: int,
     export_filename_timestamp: Callable[[int], str],
     load_farsi_font_data_uris: Callable[[], Tuple[Optional[str], Optional[str]]],
+    locale: str | None = None,
 ) -> Response:
     biz_name = ""
     try:
@@ -615,6 +631,7 @@ def financial_package_pdf_response(
         project_id=project_id,
         account_level=account_level,
         column_mode=column_mode,
+        locale=locale,
     )
     content = build_financial_package_pdf_bytes(
         package,
@@ -624,6 +641,7 @@ def financial_package_pdf_response(
         filters_html=filters_html,
         column_mode=column_mode,
         load_farsi_font_data_uris=load_farsi_font_data_uris,
+        locale=locale,
     )
     filename = f"financial_package_{_slugify(biz_name) or business_id}_{export_filename_timestamp(business_id)}.pdf"
     return Response(
@@ -644,6 +662,7 @@ def financial_package_excel_response(
     business_id: int,
     is_fa: bool,
     column_mode: int,
+    locale: str | None = None,
     export_filename_timestamp: Callable[[int], str],
 ) -> Response:
     biz_name = ""
@@ -654,7 +673,7 @@ def financial_package_excel_response(
     except Exception:
         pass
 
-    content = build_financial_package_excel_bytes(package, is_fa=is_fa, column_mode=column_mode)
+    content = build_financial_package_excel_bytes(package, is_fa=is_fa, column_mode=column_mode, locale=locale)
     filename = f"financial_package_{_slugify(biz_name) or business_id}_{export_filename_timestamp(business_id)}.xlsx"
     return Response(
         content=content,

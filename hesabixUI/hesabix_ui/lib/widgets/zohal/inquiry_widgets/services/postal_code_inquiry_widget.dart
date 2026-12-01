@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -24,7 +25,7 @@ class PostalCodeInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'کد پستی را وارد کنید تا آدرس کامل نمایش داده شود:',
+        AppLocalizations.of(context).inqPostEnterThePostalCodeToShow,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -33,15 +34,15 @@ class PostalCodeInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: postalCodeController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.postalCode,
-          hintText: ZohalFieldLabels.postalCodeHint,
-          helperText: ZohalFieldLabels.postalCodeHelper,
+          labelText: ZohalFieldLabels.of(context).postalCode,
+          hintText: ZohalFieldLabels.of(context).postalCodeHint,
+          helperText: ZohalFieldLabels.of(context).postalCodeHelper,
           prefixIcon: const Icon(Icons.local_post_office),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.postalCode(),
-        validator: ZohalValidators.validatePostalCode,
+        validator: (v) => ZohalValidators.validatePostalCode(v, AppLocalizations.of(context)),
       ),
     ];
   }

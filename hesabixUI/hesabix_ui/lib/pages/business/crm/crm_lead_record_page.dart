@@ -161,7 +161,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     try {
       await _crm.claimLead(businessId: widget.businessId, leadId: widget.leadId);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سرنخ به شما اختصاص یافت');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmLdRTheLeadWasAssignedToYou);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -203,12 +203,12 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
         _lead = {...?_lead, ...updated};
         _savingStage = false;
       });
-      SnackBarHelper.show(context, message: 'مرحله به‌روز شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdRStageUpdated);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
       setState(() => _savingStage = false);
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -223,10 +223,10 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       );
       if (!mounted) return;
       setState(() => _lead = {...?_lead, ...updated, 'next_follow_up_at': at?.toIso8601String()});
-      SnackBarHelper.show(context, message: at == null ? 'پیگیری پاک شد' : 'پیگیری تنظیم شد');
+      SnackBarHelper.show(context, message: at == null ? AppLocalizations.of(context).crmLdRFollowUpCleared : AppLocalizations.of(context).crmLdRFollowUpSet);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -271,12 +271,12 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: 'سرنخ به مشتری تبدیل شد${createDeal != null ? ' و فرصت فروش ایجاد شد' : ''}',
+        message: AppLocalizations.of(context).crmLdRLeadWasConvertedToACustomer('${createDeal != null ? AppLocalizations.of(context).crmLeadDealCreatedSuffix : ''}'),
       );
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -292,35 +292,35 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     try {
       await _crm.deleteLead(businessId: widget.businessId, leadId: widget.leadId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'سرنخ حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdRLeadDeleted);
       context.go('/business/${widget.businessId}/crm/leads');
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _quickLogActivity(String type) async {
     if (!_canWrite) return;
     final labels = {
-      'call': 'تماس',
-      'email': 'ایمیل',
-      'meeting': 'جلسه',
-      'note': 'یادداشت',
+      'call': AppLocalizations.of(context).authStepContact,
+      'email': AppLocalizations.of(context).email,
+      'meeting': AppLocalizations.of(context).crmActivityTypeMeeting,
+      'note': AppLocalizations.of(context).loanFacilityFieldNotes,
     };
     final subjectCtrl = TextEditingController(text: labels[type] ?? type);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('ثبت ${labels[type] ?? type}'),
+        title: Text(AppLocalizations.of(context).crmLdRRecordP0('${labels[type] ?? type}')),
         content: TextField(
           controller: subjectCtrl,
-          decoration: const InputDecoration(labelText: 'موضوع', border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowConfigFieldSubject, border: OutlineInputBorder()),
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ثبت')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).submit)),
         ],
       ),
     );
@@ -336,11 +336,11 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
         activityDate: DateTime.now(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فعالیت ثبت شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).personDlgActivityRecorded);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -356,7 +356,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
         personId: (_lead?['person_id'] as num?)?.toInt(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'در حال برقراری تماس…');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).telephonyPlacingCall);
       return;
     } catch (_) {}
     final uri = Uri(scheme: 'tel', path: mobile);
@@ -365,7 +365,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     } else {
       await Clipboard.setData(ClipboardData(text: mobile));
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'شماره کپی شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdRNumberCopied);
     }
   }
 
@@ -382,17 +382,17 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_lead?['name']?.toString() ?? 'سرنخ'),
+        title: Text(_lead?['name']?.toString() ?? AppLocalizations.of(context).crmEntLeftLead),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: 'بروزرسانی'),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh),
           if (_canWrite)
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _lead == null ? null : _openFullEdit, tooltip: 'ویرایش کامل'),
+            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _lead == null ? null : _openFullEdit, tooltip: AppLocalizations.of(context).crmLdRFullEdit),
           if (_canWrite)
             PopupMenuButton<String>(
               onSelected: (v) {
@@ -400,8 +400,8 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                 if (v == 'delete') _delete();
               },
               itemBuilder: (_) => [
-                if (!_isConverted) const PopupMenuItem(value: 'convert', child: Text('تبدیل به مشتری')),
-                const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                if (!_isConverted) PopupMenuItem(value: 'convert', child: Text(AppLocalizations.of(context).crmConvertLeadTitle)),
+                PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
               ],
             ),
         ],
@@ -415,7 +415,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton.tonal(onPressed: _load, child: const Text('تلاش مجدد')),
+                      FilledButton.tonal(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -445,7 +445,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                       const SizedBox(height: 12),
                       if (_canWrite) ...[
                         CrmSectionCard(
-                          title: 'پیگیری',
+                          title: AppLocalizations.of(context).oaFollowUp,
                           child: CrmFollowUpField(
                             value: DateTime.tryParse(_lead?['next_follow_up_at']?.toString() ?? ''),
                             onChanged: _setFollowUp,
@@ -488,13 +488,13 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       final selected = await showDialog<int?>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: const Text('سازمان'),
+          title: Text(AppLocalizations.of(context).crmLdROrganization),
           children: [
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: const Text('بدون سازمان')),
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(AppLocalizations.of(context).crmLdRNoOrganization)),
             if (compatible.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-                child: Text(personId == null ? 'هنوز سازمانی ثبت نشده است.' : 'هیچ سازمانی این شخص را به‌عنوان صورتحساب یا مخاطب ندارد.'),
+                child: Text(personId == null ? AppLocalizations.of(context).crmEntLeftNoOrganizationIsRecordedYet : AppLocalizations.of(context).crmLdRNoOrganizationHasThisPersonAs),
               ),
             for (final org in compatible)
               SimpleDialogOption(
@@ -513,22 +513,22 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Widget _buildOrganizationCard() {
     final name = _lead?['organization_name']?.toString().trim() ?? '';
     return CrmSectionCard(
-      title: 'سازمان',
-      subtitle: 'سرنخ بدون مشتری به هر سازمان وصل می‌شود. بعد از تبدیل، مشتری جدید مخاطب همان سازمان می‌شود.',
+      title: AppLocalizations.of(context).crmLdROrganization,
+      subtitle: AppLocalizations.of(context).crmLdRALeadWithoutACustomerCan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name.isEmpty ? 'بدون سازمان' : name),
+          Text(name.isEmpty ? AppLocalizations.of(context).crmLdRNoOrganization : name),
           if (_canWrite) ...[
             const SizedBox(height: 8),
-            TextButton(onPressed: _attachOrganization, child: Text(name.isEmpty ? 'اتصال به سازمان' : 'تغییر سازمان')),
+            TextButton(onPressed: _attachOrganization, child: Text(name.isEmpty ? AppLocalizations.of(context).crmLdRLinkToOrganization : AppLocalizations.of(context).crmLdRChangeOrganization)),
           ],
         ],
       ),
@@ -591,14 +591,14 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                             ),
                           if (_isConverted)
                             Chip(
-                              label: Text(_lead?['person_name']?.toString() ?? 'تبدیل‌شده'),
+                              label: Text(_lead?['person_name']?.toString() ?? AppLocalizations.of(context).crmLdRConverted),
                               visualDensity: VisualDensity.compact,
                               backgroundColor: cs.tertiaryContainer,
                             ),
                           if (_canWrite && _lead?['queue_id'] != null && _lead?['assigned_to_user_id'] == null)
                             ActionChip(
                               avatar: const Icon(Icons.pan_tool_alt_outlined, size: 16),
-                              label: const Text('برداشتن از صف'),
+                              label: Text(AppLocalizations.of(context).crmEntLeftTakeFromQueue),
                               onPressed: _claimLead,
                             ),
                         ],
@@ -621,7 +621,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                         const SizedBox(width: 8),
                         Text(mobile),
                         const Spacer(),
-                        Text('تماس', style: theme.textTheme.labelMedium?.copyWith(color: cs.primary)),
+                        Text(AppLocalizations.of(context).authStepContact, style: theme.textTheme.labelMedium?.copyWith(color: cs.primary)),
                       ],
                     ),
                   ),
@@ -644,7 +644,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                     children: [
                       Icon(Icons.person_outline, size: 16, color: cs.onSurfaceVariant),
                       const SizedBox(width: 8),
-                      Text('مسئول: $assignee'),
+                      Text(AppLocalizations.of(context).crmLdROwnerP0('${assignee}')),
                     ],
                   ),
                 ),
@@ -666,19 +666,19 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
               await _quickLogActivity('call');
             },
             icon: const Icon(Icons.phone_outlined, size: 18),
-            label: const Text('تماس'),
+            label: Text(AppLocalizations.of(context).authStepContact),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('note'),
             icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
-            label: const Text('یادداشت'),
+            label: Text(AppLocalizations.of(context).loanFacilityFieldNotes),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('meeting'),
             icon: const Icon(Icons.event_outlined, size: 18),
-            label: const Text('جلسه'),
+            label: Text(AppLocalizations.of(context).crmActivityTypeMeeting),
           ),
           const SizedBox(width: 8),
           CrmSequenceEnrollButton(
@@ -693,7 +693,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
             FilledButton.icon(
               onPressed: _convert,
               icon: const Icon(Icons.person_add_outlined, size: 18),
-              label: const Text('تبدیل'),
+              label: Text(AppLocalizations.of(context).crmConvertSubmit),
             ),
         ],
       ),
@@ -703,9 +703,9 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
   Widget _buildStageCard() {
     final current = _lead?['stage_id'] as int?;
     return CrmSectionCard(
-      title: 'مرحله فانل',
+      title: AppLocalizations.of(context).crmLdRFunnelStage,
       child: _stages.isEmpty
-          ? const Text('مراحل فانل در دسترس نیست.')
+          ? Text(AppLocalizations.of(context).crmLdRFunnelStagesAreNotAvailable)
           : Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -731,11 +731,11 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     final source = _lead?['source_code']?.toString() ?? '';
     final tags = _lead?['tags'] is List ? _lead!['tags'] as List : [];
     return CrmSectionCard(
-      title: 'جزئیات',
+      title: AppLocalizations.of(context).crmNoteTabDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (source.isNotEmpty) Text('منبع: $source'),
+          if (source.isNotEmpty) Text(AppLocalizations.of(context).crmLdRSourceP0('${source}')),
           if (desc.isNotEmpty) ...[
             if (source.isNotEmpty) const SizedBox(height: 8),
             Text(desc),
@@ -752,7 +752,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
           ],
           if (source.isEmpty && desc.isEmpty && tags.isEmpty)
             Text(
-              'توضیحی ثبت نشده است.',
+              AppLocalizations.of(context).crmLdRNoDescriptionHasBeenRecorded,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -769,10 +769,10 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       events.add(_TimelineItem(
         at: DateTime.tryParse(m['activity_at']?.toString() ?? m['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
         icon: _activityIcon(m['activity_type']?.toString()),
-        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? 'فعالیت',
+        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? AppLocalizations.of(context).rptLeftActivity,
         subtitle: [
           if (m['activity_type'] != null) m['activity_type'].toString(),
-          if (m['is_task'] == true) 'تسک',
+          if (m['is_task'] == true) AppLocalizations.of(context).crmLdRTask,
         ].join(' · '),
       ));
     }
@@ -788,16 +788,16 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     events.sort((a, b) => b.at.compareTo(a.at));
 
     return CrmSectionCard(
-      title: 'تایم‌لاین',
+      title: AppLocalizations.of(context).crmLdRTimeline,
       child: _timelineLoading
           ? const Padding(
               padding: EdgeInsets.all(16),
               child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
             )
           : events.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('هنوز رویدادی ثبت نشده است.'),
+                  child: Text(AppLocalizations.of(context).crmNotesAuditEmpty),
                 )
               : Column(
                   children: events.take(50).map((e) {

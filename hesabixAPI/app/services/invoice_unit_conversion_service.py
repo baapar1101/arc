@@ -42,9 +42,7 @@ def _factor(product: Any) -> Decimal:
     raw = getattr(product, "unit_conversion_factor", None) if product is not None else None
     factor = _d(raw)
     if factor <= 0:
-        raise ApiError(
-            "INVALID_UNIT_CONVERSION",
-            "ضریب تبدیل واحد محصول باید بزرگ‌تر از صفر باشد",
+        raise ApiError("INVALID_UNIT_CONVERSION", "INVALID_UNIT_CONVERSION",
             http_status=409,
         )
     return factor
@@ -77,9 +75,7 @@ def is_secondary_line_unit(
     if secondary is not None and selected == secondary:
         return True
     if strict:
-        raise ApiError(
-            "INVALID_LINE_UNIT",
-            "واحد ردیف با واحد اصلی یا فرعی محصول مطابقت ندارد",
+        raise ApiError("INVALID_LINE_UNIT", "INVALID_LINE_UNIT",
             http_status=409,
         )
     return False
@@ -152,9 +148,7 @@ def effective_line_unit(product: Any, line_unit: str | None) -> str | None:
         return main
     if secondary is not None and selected == secondary:
         return secondary
-    raise ApiError(
-        "INVALID_LINE_UNIT",
-        "واحد ردیف با واحد اصلی یا فرعی محصول مطابقت ندارد",
+    raise ApiError("INVALID_LINE_UNIT", "INVALID_LINE_UNIT",
         http_status=409,
     )
 

@@ -452,7 +452,7 @@ async def ai_voice_ws(websocket: WebSocket):
 					session_repo = AIChatSessionRepository(db_commit)
 					commit_session = session_repo.get_by_id(session_id)
 					if not commit_session:
-						raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+						raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
 					ctx_commit = AuthContext(user=user, api_key_id=api_key_id or 0, language="fa", db=None)
 					ai_commit_service = AIService(db_commit, ctx_commit, business_id)

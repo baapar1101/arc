@@ -30,15 +30,15 @@ async def submit_voice_feedback(
 ) -> Dict[str, Any]:
 	obj = db.get(AIVoiceInteraction, interaction_id)
 	if not obj:
-		raise ApiError("NOT_FOUND", "تعامل صوتی یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if obj.user_id != ctx.get_user_id():
-		raise ApiError("FORBIDDEN", "دسترسی غیرمجاز", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	obj.rating = payload.rating
 	obj.feedback_text = payload.feedback_text
 	db.add(obj)
 	db.commit()
 
-	return success_response({"id": obj.id, "rating": obj.rating}, request, "بازخورد ثبت شد")
+	return success_response({"id": obj.id, "rating": obj.rating}, request, "FEEDBACK_SAVED")
 
 

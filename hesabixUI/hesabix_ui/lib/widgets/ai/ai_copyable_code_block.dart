@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -80,7 +81,7 @@ class _CopyableCodeBlockState extends State<_CopyableCodeBlock> {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     setState(() => _copied = true);
-    SnackBarHelper.show(context, message: 'کپی شد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).copied);
     await Future<void>.delayed(const Duration(seconds: 2));
     if (mounted) setState(() => _copied = false);
   }
@@ -113,7 +114,7 @@ class _CopyableCodeBlockState extends State<_CopyableCodeBlock> {
               else
                 const Spacer(),
               IconButton(
-                tooltip: _copied ? 'کپی شد' : 'کپی کد',
+                tooltip: _copied ? AppLocalizations.of(context).copied : AppLocalizations.of(context).aiCopyCopyCode,
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: EdgeInsets.zero,

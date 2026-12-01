@@ -120,7 +120,7 @@ class _InventoryValuationReportPageState
           ListFilterPageIds.inventoryValuationReportTable,
       reportModuleKey: 'inventory_valuation',
       reportSubtype: 'list',
-      title: 'گزارش ارزش موجودی انبار',
+      title: AppLocalizations.of(context).reportsInventoryValuationTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -133,21 +133,21 @@ class _InventoryValuationReportPageState
       columns: [
         TextColumn(
           'product_code',
-          'کد محصول',
+          AppLocalizations.of(context).workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) =>
               (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          AppLocalizations.of(context).workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) =>
               (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          AppLocalizations.of(context).advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) =>
               (row as Map<String, dynamic>)['warehouse_name']?.toString() ??
@@ -155,26 +155,26 @@ class _InventoryValuationReportPageState
         ),
         NumberColumn(
           'quantity',
-          'موجودی',
+          AppLocalizations.of(context).inventory,
           formatter: (row) =>
               _formatNumber((row as Map<String, dynamic>)['quantity']),
         ),
         TextColumn(
           'unit',
-          'واحد',
+          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) =>
               (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         NumberColumn(
           'cost_price',
-          'قیمت تمام شده (پایه)',
+          AppLocalizations.of(context).invValCostPriceBase,
           formatter: (row) =>
               _formatNumber((row as Map<String, dynamic>)['cost_price']),
         ),
         NumberColumn(
           'value',
-          'ارزش (پایه)',
+          AppLocalizations.of(context).invValValueBase,
           formatter: (row) =>
               _formatNumber((row as Map<String, dynamic>)['value']),
         ),
@@ -194,7 +194,7 @@ class _InventoryValuationReportPageState
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش ارزش موجودی انبار'),
+        title: Text(AppLocalizations.of(context).reportsInventoryValuationTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -222,7 +222,7 @@ class _InventoryValuationReportPageState
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تاریخ گزارش',
+                      labelText: AppLocalizations.of(context).expiryReportAsOf,
                       value: _asOfDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -244,8 +244,8 @@ class _InventoryValuationReportPageState
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -260,18 +260,18 @@ class _InventoryValuationReportPageState
                         });
                         _refreshData();
                       },
-                      label: 'دسته‌بندی',
+                      label: AppLocalizations.of(context).category,
                     ),
                   ),
                   Tooltip(
                     message:
-                        'ارزش‌گذاری موجودی همیشه به معادل ارز پایه کسب‌وکار انجام می‌شود.',
+                        AppLocalizations.of(context).invValInventoryValuationIsAlwaysInThe,
                     child: Chip(
                       avatar: const Icon(
                         Icons.account_balance_wallet_outlined,
                         size: 18,
                       ),
-                      label: const Text('مبالغ: ارز پایه کسب‌وکار'),
+                      label: Text(AppLocalizations.of(context).invValAmountsBusinessBaseCurrency),
                       visualDensity: VisualDensity.compact,
                     ),
                   ),

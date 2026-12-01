@@ -115,7 +115,7 @@ def get_wallet_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_wallet_settings(db)
 	return success_response(data, request)
 
@@ -132,7 +132,7 @@ def set_wallet_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	code = str(payload.get("wallet_base_currency_code") or "").strip().upper()
 	data = set_wallet_base_currency_code(db, code)
 	return success_response(data, request, message="WALLET_BASE_CURRENCY_UPDATED")
@@ -169,7 +169,7 @@ def get_notifications_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_notifications_settings(db)
 	return success_response(_mask_notifications_secrets(data), request)
 
@@ -195,7 +195,7 @@ def get_share_link_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_share_link_settings(db)
 	return success_response(data, request)
 
@@ -212,7 +212,7 @@ def set_share_link_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = set_share_link_settings(
 		db,
 		public_app_url=payload.public_app_url,
@@ -239,7 +239,7 @@ def get_pay_page_system_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_pay_page_system_settings(db)
 	return success_response(data, request)
 
@@ -256,7 +256,7 @@ def set_pay_page_system_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = set_pay_page_system_settings(db, public_base_url=payload.public_base_url)
 	return success_response(data, request, message="PAY_PAGE_PUBLIC_BASE_URL_UPDATED")
 
@@ -280,7 +280,7 @@ def get_marketplace_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_marketplace_settings(db)
 	return success_response(data, request)
 
@@ -296,7 +296,7 @@ def set_marketplace_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = set_marketplace_settings(
 		db,
 		publisher_share_percent=payload.publisher_share_percent,
@@ -316,7 +316,7 @@ def put_notifications_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	fields = _unwrap_notifications_payload(payload)
 	data = set_notifications_settings(
 		db,
@@ -363,7 +363,7 @@ def register_telegram_webhook_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	logger.info("telegram_webhook_register_start", user_id=ctx.get_user_id())
 	
@@ -373,10 +373,10 @@ def register_telegram_webhook_endpoint(
 
 	if not bot_token:
 		logger.error("telegram_webhook_register_failed", reason="bot_token_missing")
-		raise ApiError("TELEGRAM_BOT_TOKEN_MISSING", "توکن ربات تلگرام تنظیم نشده است.", http_status=400)
+		raise ApiError("TELEGRAM_BOT_TOKEN_MISSING", "TELEGRAM_BOT_TOKEN_MISSING", http_status=400)
 	if not webhook_secret:
 		logger.error("telegram_webhook_register_failed", reason="webhook_secret_missing")
-		raise ApiError("TELEGRAM_WEBHOOK_SECRET_MISSING", "رمز وب‌هوک تلگرام تنظیم نشده است.", http_status=400)
+		raise ApiError("TELEGRAM_WEBHOOK_SECRET_MISSING", "TELEGRAM_WEBHOOK_SECRET_MISSING", http_status=400)
 
 	proxy_cfg = cfg.get("telegram_proxy") or {}
 	proxy_enabled = bool(proxy_cfg.get("enabled") and proxy_cfg.get("base_url"))
@@ -461,16 +461,16 @@ def register_bale_webhook_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	cfg = get_effective_notifications_settings(db)
 	bot_token = cfg.get("bale_bot_token")
 	webhook_secret = cfg.get("bale_webhook_secret")
 
 	if not bot_token:
-		raise ApiError("BALE_BOT_TOKEN_MISSING", "توکن ربات بله تنظیم نشده است.", http_status=400)
+		raise ApiError("BALE_BOT_TOKEN_MISSING", "BALE_BOT_TOKEN_MISSING", http_status=400)
 	if not webhook_secret:
-		raise ApiError("BALE_WEBHOOK_SECRET_MISSING", "رمز وب‌هوک بله تنظیم نشده است.", http_status=400)
+		raise ApiError("BALE_WEBHOOK_SECRET_MISSING", "BALE_WEBHOOK_SECRET_MISSING", http_status=400)
 
 	webhook_url = str(request.url_for("bale_webhook", secret=webhook_secret))
 	forwarded_proto = request.headers.get("X-Forwarded-Proto")
@@ -592,7 +592,7 @@ def get_system_configuration_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_system_configuration(db)
 	return success_response(data, request)
 
@@ -609,7 +609,7 @@ def set_system_configuration_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = set_system_configuration(
 		db,
 		app_name=payload.app_name,
@@ -695,7 +695,7 @@ def get_auth_security_report_endpoint(
 	limit: int = Query(80, ge=1, le=500),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_auth_security_report(db, hours=hours, limit=limit)
 	return success_response(data, request)
 
@@ -720,7 +720,7 @@ def get_redis_configuration_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = get_redis_configuration(db)
 	# برای امنیت، password را نشان نمی‌دهیم (فقط وجود یا عدم وجود)
@@ -742,7 +742,7 @@ def set_redis_configuration_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# اگر password خالی ارسال شده (برای حذف password)
 	password_value = payload.password if payload.password is not None else None
@@ -790,7 +790,7 @@ def test_redis_connection_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	from app.core.cache import get_redis_client
 	redis_client = get_redis_client(force_reconnect=True)
@@ -851,7 +851,7 @@ def get_zohal_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_zohal_settings(db)
 	return success_response(data, request)
 
@@ -868,7 +868,7 @@ def set_zohal_settings_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = set_zohal_settings(
 		db,
 		api_key=payload.api_key,
@@ -894,7 +894,7 @@ def get_notification_sms_pricing_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_notification_sms_pricing(db)
 	return success_response(data, request)
 
@@ -911,7 +911,7 @@ def set_notification_sms_pricing_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = set_notification_sms_pricing(
 		db,
 		price_per_sms=payload.price_per_sms,
@@ -943,7 +943,7 @@ def create_database_backup_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ):
 	if not ctx.is_superadmin():
-		raise ApiError("FORBIDDEN", "فقط superadmin می‌تواند بکاپ کامل دیتابیس بگیرد.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	service = DatabaseBackupService(db)
 	delivery_lower = (delivery or "").lower().strip()
@@ -971,10 +971,10 @@ def create_database_backup_endpoint(
 		elif delivery_lower == "email":
 			email_val = (payload and payload.email or "").strip()
 			if not email_val:
-				raise ApiError("EMAIL_REQUIRED", "آدرس ایمیل برای تحویل به ایمیل الزامی است.", http_status=400)
+				raise ApiError("EMAIL_REQUIRED", "EMAIL_REQUIRED", http_status=400)
 			ok = service.deliver_email(to_email=email_val, compress=compress)
 			if not ok:
-				raise ApiError("EMAIL_SEND_FAILED", "ارسال ایمیل ناموفق بود.", http_status=500)
+				raise ApiError("EMAIL_SEND_FAILED", "EMAIL_SEND_FAILED", http_status=500)
 			record_admin_action(
 				db,
 				actor_user_id=ctx.get_user_id(),
@@ -993,7 +993,7 @@ def create_database_backup_endpoint(
 		elif delivery_lower == "ftp":
 			config_id = (payload and payload.storage_config_id or "").strip()
 			if not config_id:
-				raise ApiError("STORAGE_CONFIG_REQUIRED", "شناسه تنظیمات FTP الزامی است.", http_status=400)
+				raise ApiError("STORAGE_CONFIG_REQUIRED", "STORAGE_CONFIG_REQUIRED", http_status=400)
 			result = service.deliver_ftp(storage_config_id=config_id, compress=compress)
 			record_admin_action(
 				db,
@@ -1007,9 +1007,7 @@ def create_database_backup_endpoint(
 			return success_response(result, request, message="DATABASE_BACKUP_FTP_UPLOADED")
 
 		else:
-			raise ApiError(
-				"INVALID_DELIVERY",
-				"مقدار delivery باید یکی از download، email یا ftp باشد.",
+			raise ApiError("INVALID_DELIVERY", "INVALID_DELIVERY",
 				http_status=400,
 			)
 
@@ -1035,35 +1033,31 @@ async def create_database_restore_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ):
 	if not ctx.is_superadmin():
-		raise ApiError("FORBIDDEN", "فقط superadmin می‌تواند ریستور دیتابیس انجام دهد.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	confirmation_clean = (confirmation or "").strip()
 	if confirmation_clean not in (CONFIRMATION_TOKEN, CONFIRMATION_TOKEN_EN):
-		raise ApiError(
-			"CONFIRMATION_REQUIRED",
-			f"برای تأیید ریستور، عبارت '{CONFIRMATION_TOKEN}' یا '{CONFIRMATION_TOKEN_EN}' را وارد کنید.",
+		raise ApiError("CONFIRMATION_REQUIRED", "CONFIRMATION_REQUIRED",
 			http_status=400,
 		)
 
 	filename = (file.filename or "").strip()
 	if not filename:
-		raise ApiError("FILE_REQUIRED", "فایل بکاپ الزامی است.", http_status=400)
+		raise ApiError("FILE_REQUIRED", "FILE_REQUIRED", http_status=400)
 
 	basename = filename.lower()
 	if not (basename.endswith(".sql") or basename.endswith(".sql.gz") or basename.endswith(".gz")):
-		raise ApiError(
-			"INVALID_FILE_TYPE",
-			"فرمت فایل باید .sql یا .sql.gz باشد.",
+		raise ApiError("INVALID_FILE_TYPE", "INVALID_FILE_TYPE",
 			http_status=400,
 		)
 
 	try:
 		content = await file.read()
 	except Exception as e:
-		raise ApiError("FILE_READ_ERROR", f"خواندن فایل ناموفق بود: {str(e)}", http_status=400) from e
+		raise ApiError("FILE_READ_ERROR", "FILE_READ_ERROR", http_status=400) from e
 
 	if len(content) < 100:
-		raise ApiError("INVALID_FILE", "فایل بکاپ خیلی کوچک است یا نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 
 	# ذخیره در فایل موقت
 	import tempfile
@@ -1078,7 +1072,7 @@ async def create_database_restore_endpoint(
 			os.close(fd)
 		except Exception:
 			pass
-		raise ApiError("TEMP_FILE_ERROR", f"ذخیره موقت فایل ناموفق بود: {str(e)}", http_status=500) from e
+		raise ApiError("TEMP_FILE_ERROR", "TEMP_FILE_ERROR", http_status=500) from e
 
 	jm = JobManager.instance()
 	job_id = jm.create("ریستور دیتابیس در صف")

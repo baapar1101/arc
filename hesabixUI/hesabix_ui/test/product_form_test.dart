@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/models/product_form_data.dart';
 import 'package:hesabix_ui/models/product_supplier_item.dart';
+import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/utils/product_form_validator.dart';
 
 void main() {
@@ -128,48 +130,49 @@ void main() {
   });
 
   group('ProductFormValidator Tests', () {
+    final l10n = lookupAppLocalizations(const Locale('fa'));
     test('should validate name correctly', () {
-      expect(ProductFormValidator.validateName(null), 'نام کالا الزامی است');
-      expect(ProductFormValidator.validateName(''), 'نام کالا الزامی است');
-      expect(ProductFormValidator.validateName(' '), 'نام کالا الزامی است');
-      expect(ProductFormValidator.validateName('ک'), 'نام کالا باید حداقل ۲ کاراکتر باشد');
-      expect(ProductFormValidator.validateName('کالا'), null);
+      expect(ProductFormValidator.validateName(null, l10n), 'نام کالا الزامی است');
+      expect(ProductFormValidator.validateName('', l10n), 'نام کالا الزامی است');
+      expect(ProductFormValidator.validateName(' ', l10n), 'نام کالا الزامی است');
+      expect(ProductFormValidator.validateName('ک', l10n), 'نام کالا باید حداقل ۲ کاراکتر باشد');
+      expect(ProductFormValidator.validateName('کالا', l10n), null);
     });
 
     test('should validate price correctly', () {
-      expect(ProductFormValidator.validatePrice(''), null);
-      expect(ProductFormValidator.validatePrice('100'), null);
-      expect(ProductFormValidator.validatePrice('100.50'), null);
-      expect(ProductFormValidator.validatePrice('abc'), 'قیمت باید عدد معتبر باشد');
-      expect(ProductFormValidator.validatePrice('-10'), 'قیمت نمی‌تواند منفی باشد');
+      expect(ProductFormValidator.validatePrice('', l10n), null);
+      expect(ProductFormValidator.validatePrice('100', l10n), null);
+      expect(ProductFormValidator.validatePrice('100.50', l10n), null);
+      expect(ProductFormValidator.validatePrice('abc', l10n), 'قیمت باید عدد معتبر باشد');
+      expect(ProductFormValidator.validatePrice('-10', l10n), 'قیمت نمی‌تواند منفی باشد');
     });
 
     test('should validate tax rate correctly', () {
-      expect(ProductFormValidator.validateTaxRate(''), null);
-      expect(ProductFormValidator.validateTaxRate('9'), null);
-      expect(ProductFormValidator.validateTaxRate('9.5'), null);
-      expect(ProductFormValidator.validateTaxRate('100'), null);
-      expect(ProductFormValidator.validateTaxRate('abc'), 'نرخ مالیات باید عدد معتبر باشد');
-      expect(ProductFormValidator.validateTaxRate('-5'), 'نرخ مالیات نمی‌تواند منفی باشد');
-      expect(ProductFormValidator.validateTaxRate('101'), 'نرخ مالیات نمی‌تواند بیشتر از ۱۰۰٪ باشد');
+      expect(ProductFormValidator.validateTaxRate('', l10n), null);
+      expect(ProductFormValidator.validateTaxRate('9', l10n), null);
+      expect(ProductFormValidator.validateTaxRate('9.5', l10n), null);
+      expect(ProductFormValidator.validateTaxRate('100', l10n), null);
+      expect(ProductFormValidator.validateTaxRate('abc', l10n), 'نرخ مالیات باید عدد معتبر باشد');
+      expect(ProductFormValidator.validateTaxRate('-5', l10n), 'نرخ مالیات نمی‌تواند منفی باشد');
+      expect(ProductFormValidator.validateTaxRate('101', l10n), 'نرخ مالیات نمی‌تواند بیشتر از ۱۰۰٪ باشد');
     });
 
     test('should validate conversion factor correctly', () {
-      expect(ProductFormValidator.validateConversionFactor(''), null);
-      expect(ProductFormValidator.validateConversionFactor('2'), null);
-      expect(ProductFormValidator.validateConversionFactor('2.5'), null);
-      expect(ProductFormValidator.validateConversionFactor('abc'), 'ضریب تبدیل باید عدد معتبر باشد');
-      expect(ProductFormValidator.validateConversionFactor('0'), 'ضریب تبدیل باید بزرگتر از صفر باشد');
-      expect(ProductFormValidator.validateConversionFactor('-1'), 'ضریب تبدیل باید بزرگتر از صفر باشد');
+      expect(ProductFormValidator.validateConversionFactor('', l10n), null);
+      expect(ProductFormValidator.validateConversionFactor('2', l10n), null);
+      expect(ProductFormValidator.validateConversionFactor('2.5', l10n), null);
+      expect(ProductFormValidator.validateConversionFactor('abc', l10n), 'ضریب تبدیل باید عدد معتبر باشد');
+      expect(ProductFormValidator.validateConversionFactor('0', l10n), 'ضریب تبدیل باید بزرگتر از صفر باشد');
+      expect(ProductFormValidator.validateConversionFactor('-1', l10n), 'ضریب تبدیل باید بزرگتر از صفر باشد');
     });
 
     test('should validate lead time correctly', () {
-      expect(ProductFormValidator.validateLeadTime(''), null);
-      expect(ProductFormValidator.validateLeadTime('7'), null);
-      expect(ProductFormValidator.validateLeadTime('365'), null);
-      expect(ProductFormValidator.validateLeadTime('abc'), 'زمان تحویل باید عدد صحیح باشد');
-      expect(ProductFormValidator.validateLeadTime('-1'), 'زمان تحویل نمی‌تواند منفی باشد');
-      expect(ProductFormValidator.validateLeadTime('366'), 'زمان تحویل نمی‌تواند بیشتر از ۳۶۵ روز باشد');
+      expect(ProductFormValidator.validateLeadTime('', l10n), null);
+      expect(ProductFormValidator.validateLeadTime('7', l10n), null);
+      expect(ProductFormValidator.validateLeadTime('365', l10n), null);
+      expect(ProductFormValidator.validateLeadTime('abc', l10n), 'زمان تحویل باید عدد صحیح باشد');
+      expect(ProductFormValidator.validateLeadTime('-1', l10n), 'زمان تحویل نمی‌تواند منفی باشد');
+      expect(ProductFormValidator.validateLeadTime('366', l10n), 'زمان تحویل نمی‌تواند بیشتر از ۳۶۵ روز باشد');
     });
 
     test('should validate form data correctly', () {
@@ -187,10 +190,10 @@ void main() {
         unitConversionFactor: 0, // invalid
       );
 
-      expect(ProductFormValidator.isFormValid(validData), true);
-      expect(ProductFormValidator.isFormValid(invalidData), false);
+      expect(ProductFormValidator.isFormValid(validData, l10n), true);
+      expect(ProductFormValidator.isFormValid(invalidData, l10n), false);
 
-      final errors = ProductFormValidator.validateFormData(invalidData);
+      final errors = ProductFormValidator.validateFormData(invalidData, l10n);
       expect(errors.containsKey('name'), true);
       expect(errors.containsKey('baseSalesPrice'), true);
       expect(errors.containsKey('salesTaxRate'), true);

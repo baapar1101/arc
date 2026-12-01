@@ -1,4 +1,13 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shamsi_date/shamsi_date.dart';
+
+AppLocalizations _supportL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class SupportCategory {
   final int id;
@@ -259,7 +268,7 @@ class SupportUser {
     } else if (email != null) {
       return email!;
     }
-    return 'کاربر $id';
+    return _supportL10n().supportUserP0('$id');
   }
 }
 
@@ -310,13 +319,14 @@ class TicketSupportSubscription {
   bool get isActive => status == 'active';
 
   String get statusLabel {
+    final t = _supportL10n();
     return switch (status) {
-      'active' => 'فعال',
-      'grace' => 'مهلت انقضا',
-      'expired' => 'منقضی',
-      'cancelled' => 'لغو شده',
-      'pending' => 'در انتظار',
-      'replaced' => 'جایگزین شده',
+      'active' => t.supportStatusActive,
+      'grace' => t.supportStatusGrace,
+      'expired' => t.supportStatusExpired,
+      'cancelled' => t.supportStatusCancelled,
+      'pending' => t.supportStatusPending,
+      'replaced' => t.supportStatusReplaced,
       _ => status.isEmpty ? '—' : status,
     };
   }
@@ -698,7 +708,7 @@ class SupportOperatorInfo {
     if (firstName != null) return firstName!;
     if (lastName != null) return lastName!;
     if (email != null) return email!;
-    return 'اپراتور $id';
+    return _supportL10n().supportOperatorP0('$id');
   }
 }
 

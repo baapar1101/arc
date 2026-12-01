@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
 import '../../utils/error_extractor.dart';
@@ -96,15 +97,15 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
         ? InvoiceFormFieldMetrics.mergeDecoration(
             context,
             InputDecoration(
-              labelText: widget.label ?? 'ارز',
-              hintText: widget.hintText ?? 'انتخاب ارز',
+              labelText: widget.label ?? AppLocalizations.of(context).loanFacilitySummaryCurrency,
+              hintText: widget.hintText ?? AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
               enabled: enabled,
               errorText: errorText,
             ),
           )
         : InputDecoration(
-            labelText: widget.label ?? 'ارز',
-            hintText: widget.hintText ?? 'انتخاب ارز',
+            labelText: widget.label ?? AppLocalizations.of(context).loanFacilitySummaryCurrency,
+            hintText: widget.hintText ?? AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
             border: border ?? const OutlineInputBorder(),
             enabled: enabled,
             errorText: errorText,
@@ -141,13 +142,13 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'خطا در بارگذاری ارزها',
+                AppLocalizations.of(context).curPickErrorLoadingCurrencies,
                 style: TextStyle(color: SemanticColorResolver.negative(context)),
               ),
             ),
             TextButton(
               onPressed: _loadCurrencies,
-              child: const Text('تلاش مجدد'),
+              child: Text(AppLocalizations.of(context).loanFacilityRetry),
             ),
           ],
         ),
@@ -157,8 +158,8 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
     if (_currencies.isEmpty) {
       return InputDecorator(
         decoration: _decoration(enabled: false),
-        child: const Center(
-          child: Text('هیچ ارزی یافت نشد'),
+        child: Center(
+          child: Text(AppLocalizations.of(context).curPickNoCurrenciesFound),
         ),
       );
     }
@@ -199,7 +200,7 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        'پیش‌فرض',
+                        AppLocalizations.of(context).reportTemplateDefaultBadge,
                         style: TextStyle(
                           fontSize: 10,
                           color: Theme.of(context).primaryColor,

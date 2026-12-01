@@ -90,6 +90,7 @@ from app.services.tax_reference_service import (
 from app.core.moadian_plugin_dependency import ensure_moadian_plugin_active
 from app.services.pdf.template_renderer import render_template
 from app.core.calendar import CalendarConverter
+from app.core.datetime_utils import resolve_calendar_type_for_request
 from adapters.db.models.person import Person
 from app.services.receipt_payment_service import get_receipt_payment
 from app.services.file_storage_service import FileStorageService
@@ -230,20 +231,20 @@ def create_invoice_endpoint(
         raise ApiError("INVALID_QUICK_SALE_FLAG", "علامت فروش سریع باید بولی باشد.", http_status=400)
     if "woo_create_key" in payload and extra.get("quick_sale"):
         raise ApiError(
-            "INVALID_WOO_CREATE_KEY", "کلید صدور ووکامرس برای فروش سریع معتبر نیست.", http_status=422
+            "INVALID_WOO_CREATE_KEY", "The WooCommerce issue key is not valid for quick sale.", http_status=422
         )
     if extra.get("quick_sale") is True:
         if payload.get("invoice_type") != "invoice_sales":
             raise ApiError(
                 "QUICK_SALE_INVOICE_TYPE_INVALID",
-                "فروش سریع فقط برای فاکتور فروش قابل استفاده است",
+                "Quick sale can only be used for a sales invoice",
                 http_status=400,
             )
         request_id = str(extra.get("quick_sale_request_id") or "").strip()
         if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", request_id):
             raise ApiError(
                 "QUICK_SALE_REQUEST_ID_REQUIRED",
-                "شناسه یکتای درخواست فروش سریع نامعتبر است",
+                "The unique quick-sale request id is invalid",
                 http_status=400,
             )
         ensure_quick_sales_plugin_active(db, business_id)
@@ -270,7 +271,7 @@ def create_invoice_endpoint(
         if extra.get("quick_sale") is not True:
             raise ApiError(
                 "STOCK_OVERRIDE_QUICK_SALE_ONLY",
-                "مجوز یک‌باره موجودی منفی فقط در فروش سریع قابل استفاده است",
+                "One-time negative stock permission is only available in quick sale",
                 http_status=400,
             )
         settings_row = (
@@ -285,7 +286,7 @@ def create_invoice_endpoint(
         if not enabled:
             raise ApiError(
                 "STOCK_OVERRIDE_DISABLED",
-                "ثبت فروش با موجودی منفی در تنظیمات فروش سریع فعال نیست",
+                "Recording a sale with negative stock is not enabled in quick-sale settings",
                 http_status=403,
             )
         if not has_business_permission_for_business(
@@ -293,7 +294,7 @@ def create_invoice_endpoint(
         ):
             raise ApiError(
                 "STOCK_OVERRIDE_FORBIDDEN",
-                "مجوز ثبت یک‌باره فروش با موجودی منفی را ندارید",
+                "You do not have permission to record a one-time negative-stock sale",
                 http_status=403,
             )
         override = requested_override if isinstance(requested_override, dict) else {}
@@ -301,11 +302,11 @@ def create_invoice_endpoint(
         reason_note = str(override.get("reason_note") or "").strip()
         request_token = str(override.get("request_token") or "").strip()
         if reason_code not in {"physical_stock_exists", "urgent_sale", "other"}:
-            raise ApiError("STOCK_OVERRIDE_REASON_REQUIRED", "علت ثبت موجودی منفی را انتخاب کنید", http_status=400)
+            raise ApiError("STOCK_OVERRIDE_REASON_REQUIRED", "Select a reason for recording negative stock", http_status=400)
         if reason_code == "other" and not reason_note:
-            raise ApiError("STOCK_OVERRIDE_NOTE_REQUIRED", "برای علت «سایر» توضیح وارد کنید", http_status=400)
+            raise ApiError("STOCK_OVERRIDE_NOTE_REQUIRED", "Enter a note for the Other reason", http_status=400)
         if not request_token or len(request_token) > 80:
-            raise ApiError("STOCK_OVERRIDE_TOKEN_REQUIRED", "شناسه درخواست نامعتبر است", http_status=400)
+            raise ApiError("STOCK_OVERRIDE_TOKEN_REQUIRED", "The request id is invalid", http_status=400)
         from adapters.db.models.inventory_discrepancy import InventoryDiscrepancyCase
 
         existing_case = db.query(InventoryDiscrepancyCase).filter(
@@ -449,7 +450,7 @@ def delete_invoice_share_link_endpoint(
         user_id=ctx.get_user_id(),
     )
     if not ok:
-        raise HTTPException(status_code=404, detail="لینک فعالی برای لغو وجود ندارد")
+        raise HTTPException(status_code=404, detail="NO_ACTIVE_SHARE_LINK")
     return success_response(data=None, request=request, message="INVOICE_SHARE_LINK_REVOKED")
 
 
@@ -579,11 +580,12 @@ def export_installments_pdf_endpoint(
     """
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator, apply_format
     from app.services.pdf.template_renderer import load_farsi_font_data_uris
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     calendar_type = ctx.get_calendar_type()
 
     body = dict(payload or {})
@@ -629,25 +631,25 @@ def export_installments_pdf_endpoint(
     try:
         fy_id = body.get("fiscal_year_id")
         if fy_id:
-            filters_summary.append({"label": "سال مالی" if is_fa else "Fiscal year", "value": str(fy_id)})
+            filters_summary.append({"label": tr.t("UI_FISCAL_YEAR", default="Fiscal year"), "value": str(fy_id)})
     except Exception:
         pass
     try:
         due_from = body.get("due_from")
         if isinstance(due_from, str) and due_from:
-            filters_summary.append({"label": "از سررسید" if is_fa else "Due from", "value": due_from[:10]})
+            filters_summary.append({"label": tr.t("UI_DUE_FROM", default="Due from"), "value": due_from[:10]})
     except Exception:
         pass
     try:
         due_to = body.get("due_to")
         if isinstance(due_to, str) and due_to:
-            filters_summary.append({"label": "تا سررسید" if is_fa else "Due to", "value": due_to[:10]})
+            filters_summary.append({"label": tr.t("UI_DUE_TO", default="Due to"), "value": due_to[:10]})
     except Exception:
         pass
     try:
         status = body.get("status")
         if isinstance(status, str) and status:
-            filters_summary.append({"label": "وضعیت" if is_fa else "Status", "value": status})
+            filters_summary.append({"label": tr.t("UI_STATUS", default="Status"), "value": status})
     except Exception:
         pass
     try:
@@ -660,7 +662,7 @@ def export_installments_pdf_endpoint(
             except Exception:
                 person_name = None
             filters_summary.append({
-                "label": "شخص" if is_fa else "Person",
+                "label": tr.t("UI_PERSON", default="Person"),
                 "value": (person_name or str(person_id)),
             })
     except Exception:
@@ -675,7 +677,7 @@ def export_installments_pdf_endpoint(
             except Exception:
                 inv_code = None
             filters_summary.append({
-                "label": "فاکتور" if is_fa else "Invoice",
+                "label": tr.t("SHARE_INVOICE_TITLE", default="Invoice"),
                 "value": (inv_code or str(invoice_id)),
             })
     except Exception:
@@ -707,16 +709,17 @@ def export_installments_pdf_endpoint(
 
     fa_font_url_regular = None
     fa_font_url_bold = None
-    if is_fa:
+    if locale in ARABIC_SCRIPT_LOCALES:
         fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
 
     html_content = render_template(
         "pdf/installments/list.html",
         {
-            "title_text": "گزارش اقساط" if is_fa else "Installments report",
+            "title_text": tr.t("UI_INSTALLMENTS_REPORT", default="Installments report"),
             "business_name": business_name,
             "generated_at": now,
             "is_fa": is_fa,
+            "tr": tr,
             "footer_text": footer_text,
             "paper_size": body.get("paper_size"),
             "orientation": body.get("orientation"),
@@ -1157,7 +1160,7 @@ def backfill_invoice_profit_ledger_endpoint(
 
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "Business not found", http_status=404)
 
     if business.invoice_profit_calculation_method == "disabled":
         return success_response(
@@ -1481,7 +1484,7 @@ async def export_single_invoice_pdf(
     """
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
     from html import escape
     import datetime
 
@@ -1728,8 +1731,9 @@ async def export_single_invoice_pdf(
     # Locale و نوع تقویم
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     calendar_header = (request.headers.get("X-Calendar-Type") or "").strip().lower()
-    calendar_type = calendar_header or ("jalali" if is_fa else "gregorian")
+    calendar_type = calendar_header if calendar_header in {"jalali", "gregorian"} else resolve_calendar_type_for_request(request)
 
     # تاریخ فاکتور با هر دو فرمت
     invoice_date_raw = item.get("document_date")
@@ -1754,13 +1758,13 @@ async def export_single_invoice_pdf(
     # نوع فاکتور به‌صورت خوانا
     def _type_name(tp: str) -> str:
         mapping = {
-            "invoice_sales": ("فروش" if is_fa else "Sales"),
-            "invoice_sales_return": ("برگشت از فروش" if is_fa else "Sales return"),
-            "invoice_purchase": ("خرید" if is_fa else "Purchase"),
-            "invoice_purchase_return": ("برگشت از خرید" if is_fa else "Purchase return"),
-            "invoice_direct_consumption": ("مصرف مستقیم" if is_fa else "Direct consumption"),
-            "invoice_production": ("تولید" if is_fa else "Production"),
-            "invoice_waste": ("ضایعات" if is_fa else "Waste"),
+            "invoice_sales": (tr.t("SHARE_TYPE_SALES", default="Sales")),
+            "invoice_sales_return": (tr.t("SHARE_TYPE_SALES_RETURN", default="Sales return")),
+            "invoice_purchase": (tr.t("SHARE_TYPE_PURCHASE", default="Purchase")),
+            "invoice_purchase_return": (tr.t("SHARE_TYPE_PURCHASE_RETURN", default="Purchase return")),
+            "invoice_direct_consumption": (tr.t("SHARE_TYPE_DIRECT_CONSUMPTION", default="Direct consumption")),
+            "invoice_production": (tr.t("SHARE_TYPE_PRODUCTION", default="Production")),
+            "invoice_waste": (tr.t("SHARE_TYPE_WASTE", default="Waste")),
         }
         return mapping.get(str(tp), str(tp))
 
@@ -1819,7 +1823,7 @@ async def export_single_invoice_pdf(
             "name": person_name,
             "name_prefix": name_prefix,
             "legal_entity_type": le_type,
-            "legal_entity_type_label": ("حقوقی" if is_fa else "Legal entity") if le_type == "legal" else ("حقیقی" if is_fa else "Natural person"),
+            "legal_entity_type_label": (tr.t("UI_LEGAL_ENTITY", default="Legal entity")) if le_type == "legal" else (tr.t("UI_NATURAL_PERSON", default="Natural person")),
             # برای سازگاری با قالب‌های قدیمی، هر دو کلید نگه داشته می‌شوند
             "national_id": national_id or national_code,
             "national_code": national_code or national_id,
@@ -2036,13 +2040,13 @@ async def export_single_invoice_pdf(
             total_debit = float(result.total_debit or 0) if result else 0.0
             current_balance = total_credit - total_debit
             if total_credit == 0 and total_debit == 0:
-                current_status = "بدون تراکنش" if is_fa else "No transactions"
+                current_status = tr.t("UI_NO_TRANSACTIONS", default="No transactions")
             elif current_balance > 0:
-                current_status = "بستانکار" if is_fa else "Creditor"
+                current_status = tr.t("UI_CREDITOR", default="Creditor")
             elif current_balance < 0:
-                current_status = "بدهکار" if is_fa else "Debtor"
+                current_status = tr.t("UI_DEBTOR", default="Debtor")
             else:
-                current_status = "بالانس" if is_fa else "Balanced"
+                current_status = tr.t("UI_BALANCED", default="Balanced")
             
             # اگر فاکتور پیش‌فاکتور است، تراز احتمالی بعد از قطعی شدن را محاسبه می‌کنیم
             if is_proforma:
@@ -2070,11 +2074,11 @@ async def export_single_invoice_pdf(
                 
                 # تعیین وضعیت احتمالی
                 if potential_balance > 0:
-                    potential_status = "بستانکار" if is_fa else "Creditor"
+                    potential_status = tr.t("UI_CREDITOR", default="Creditor")
                 elif potential_balance < 0:
-                    potential_status = "بدهکار" if is_fa else "Debtor"
+                    potential_status = tr.t("UI_DEBTOR", default="Debtor")
                 else:
-                    potential_status = "بالانس" if is_fa else "Balanced"
+                    potential_status = tr.t("UI_BALANCED", default="Balanced")
                 
                 customer_balance_info = {
                     "current_balance": current_balance,
@@ -2145,17 +2149,17 @@ async def export_single_invoice_pdf(
                     
                     # نام نوع پرداخت
                     if ttype == "bank":
-                        method_label = "بانک" if is_fa else "Bank"
+                        method_label = tr.t("UI_BANK", default="Bank")
                     elif ttype == "cash_register":
-                        method_label = "صندوق" if is_fa else "Cash"
+                        method_label = tr.t("UI_CASH", default="Cash")
                     elif ttype == "petty_cash":
-                        method_label = "تنخواه" if is_fa else "Petty cash"
+                        method_label = tr.t("UI_PETTY_CASH", default="Petty cash")
                     elif ttype == "check":
-                        method_label = "چک" if is_fa else "Check"
+                        method_label = tr.t("UI_CHECK", default="Check")
                     elif ttype == "wallet":
-                        method_label = "کیف‌پول" if is_fa else "Wallet"
+                        method_label = tr.t("UI_WALLET", default="Wallet")
                     elif ttype == "person":
-                        method_label = "شخص" if is_fa else "Person"
+                        method_label = tr.t("UI_PERSON", default="Person")
                     else:
                         method_label = ttype
                     
@@ -2179,7 +2183,7 @@ async def export_single_invoice_pdf(
                     elif ttype == "petty_cash" and petty_cash_name:
                         display_name = petty_cash_name
                     elif ttype == "check" and check_number:
-                        display_name = f"چک {check_number}" if is_fa else f"Check {check_number}"
+                        display_name = apply_format(tr.t("UI_CHECK_CHECK_NUMBER", default="Check {check_number}"), check_number=check_number)
                     
                     account_details.append({
                         "transaction_type": ttype,
@@ -2380,9 +2384,9 @@ async def export_single_invoice_pdf(
                 acc_name = acc_name_map.get(acc_id_int) if acc_id_int is not None else None
                 acc_code = acc_code_map.get(acc_id_int) if acc_id_int is not None else None
                 kind_label = (
-                    ("اضافه" if is_fa else "Addition")
+                    (tr.t("SHARE_KIND_ADDITION", default="Addition"))
                     if kind == "addition"
-                    else ("کسر" if is_fa else "Deduction")
+                    else (tr.t("SHARE_KIND_DEDUCTION", default="Deduction"))
                 )
                 sign = 1 if kind == "addition" else -1
                 adjustments_net_signed += amt * sign
@@ -2448,7 +2452,7 @@ async def export_single_invoice_pdf(
         final_payable_total = payable_total
 
     # غنی‌سازی دیکشنری فاکتور برای استفاده راحت‌تر در قالب و لیست‌ها
-    item["title"] = item.get("title") or ("فاکتور" if is_fa else "Invoice")
+    item["title"] = item.get("title") or (tr.t("SHARE_INVOICE_TITLE", default="Invoice"))
     item["issue_date"] = invoice_date_display
     item["invoice_type_name"] = invoice_type_name
     item["is_proforma"] = is_proforma
@@ -2525,7 +2529,7 @@ async def export_single_invoice_pdf(
     fa_font_url_regular: Optional[str] = None
     fa_font_url_bold: Optional[str] = None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             project_root = Path(__file__).resolve().parents[4]
             fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
             regular_path = fonts_dir / "YekanBakhFaNum-Regular.ttf"
@@ -2616,6 +2620,7 @@ async def export_single_invoice_pdf(
         "invoice_date_gregorian": invoice_date_gregorian,
         "generated_at": None,  # پایین‌تر با timezone کسب‌وکار پر می‌شود
         "is_fa": is_fa,
+        "tr": tr,
         "issuer_name": issuer_name,
         "fa_font_url_regular": fa_font_url_regular,
         "fa_font_url_bold": fa_font_url_bold,
@@ -2715,10 +2720,10 @@ async def export_single_invoice_pdf(
         if show_ft:
             printed_at_str = format_generated_at_for_pdf(business_id, calendar_type)
             if printed_at_str:
-                footer_label = "زمان چاپ" if is_fa else "Printed at"
+                footer_label = tr.t("UI_PRINTED_AT", default="Printed at")
                 parts.append(f"{footer_label}: {printed_at_str}")
         if show_prep and issuer_name:
-            preparer_label = "تهیه‌کننده" if is_fa else "Prepared by"
+            preparer_label = tr.t("UI_PREPARED_BY", default="Prepared by")
             parts.append(f"{preparer_label}: {issuer_name}")
         footer_text = " | ".join(parts)
         pdf_filename_ts = export_filename_timestamp(business_id)
@@ -2747,7 +2752,7 @@ async def export_single_invoice_pdf(
 
     default_ctx = {
         **template_context,
-        "title_text": item.get("title") or ("فاکتور" if is_fa else "Invoice"),
+        "title_text": item.get("title") or (tr.t("SHARE_INVOICE_TITLE", default="Invoice")),
         "paper_size": paper_size,
         "orientation": orientation,
         "page_size_css": build_page_size_css(paper_size, orientation),
@@ -2855,6 +2860,7 @@ async def search_invoices_endpoint(
 	from app.core.i18n import negotiate_locale
 	locale = negotiate_locale(request.headers.get("Accept-Language"))
 	is_fa = locale == "fa"
+	tr = get_translator(locale)
 
 	query_info = body_data
 	body = model_to_legacy_body(body_data)
@@ -3100,13 +3106,13 @@ async def search_invoices_endpoint(
 	# Helpers for display fields
 	def _type_name(tp: str) -> str:
 		mapping = {
-			'invoice_sales': ('فروش' if is_fa else 'Sales'),
-			'invoice_sales_return': ('برگشت از فروش' if is_fa else 'Sales return'),
-			'invoice_purchase': ('خرید' if is_fa else 'Purchase'),
-			'invoice_purchase_return': ('برگشت از خرید' if is_fa else 'Purchase return'),
-			'invoice_direct_consumption': ('مصرف مستقیم' if is_fa else 'Direct consumption'),
-			'invoice_production': ('تولید' if is_fa else 'Production'),
-			'invoice_waste': ('ضایعات' if is_fa else 'Waste'),
+			'invoice_sales': (tr.t("SHARE_TYPE_SALES", default="Sales")),
+			'invoice_sales_return': (tr.t("SHARE_TYPE_SALES_RETURN", default="Sales return")),
+			'invoice_purchase': (tr.t("SHARE_TYPE_PURCHASE", default="Purchase")),
+			'invoice_purchase_return': (tr.t("SHARE_TYPE_PURCHASE_RETURN", default="Purchase return")),
+			'invoice_direct_consumption': (tr.t("SHARE_TYPE_DIRECT_CONSUMPTION", default="Direct consumption")),
+			'invoice_production': (tr.t("SHARE_TYPE_PRODUCTION", default="Production")),
+			'invoice_waste': (tr.t("SHARE_TYPE_WASTE", default="Waste")),
 		}
 		return mapping.get(str(tp), str(tp))
 
@@ -3414,16 +3420,17 @@ async def search_tax_workspace_endpoint(
     # Locale for type names
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
 
     def _type_name(tp: str) -> str:
         mapping = {
-            "invoice_sales": ("فروش" if is_fa else "Sales"),
-            "invoice_sales_return": ("برگشت از فروش" if is_fa else "Sales return"),
-            "invoice_purchase": ("خرید" if is_fa else "Purchase"),
-            "invoice_purchase_return": ("برگشت از خرید" if is_fa else "Purchase return"),
-            "invoice_direct_consumption": ("مصرف مستقیم" if is_fa else "Direct consumption"),
-            "invoice_production": ("تولید" if is_fa else "Production"),
-            "invoice_waste": ("ضایعات" if is_fa else "Waste"),
+            "invoice_sales": (tr.t("SHARE_TYPE_SALES", default="Sales")),
+            "invoice_sales_return": (tr.t("SHARE_TYPE_SALES_RETURN", default="Sales return")),
+            "invoice_purchase": (tr.t("SHARE_TYPE_PURCHASE", default="Purchase")),
+            "invoice_purchase_return": (tr.t("SHARE_TYPE_PURCHASE_RETURN", default="Purchase return")),
+            "invoice_direct_consumption": (tr.t("SHARE_TYPE_DIRECT_CONSUMPTION", default="Direct consumption")),
+            "invoice_production": (tr.t("SHARE_TYPE_PRODUCTION", default="Production")),
+            "invoice_waste": (tr.t("SHARE_TYPE_WASTE", default="Waste")),
         }
         return mapping.get(str(tp), str(tp))
 
@@ -3540,7 +3547,7 @@ def add_invoice_to_tax_workspace(
         try:
             ref_id_int = int(ref_id)
         except (TypeError, ValueError):
-            raise ApiError("INVALID_REQUEST", "reference_invoice_id نامعتبر است.", http_status=400)
+            raise ApiError("INVALID_REQUEST", "reference_invoice_id is invalid.", http_status=400)
         link_reference_invoice(db, business_id, doc, ref_id_int)
         extra = dict(doc.extra_info or {})
     elif doc.document_type == "invoice_sales_return":
@@ -3583,11 +3590,11 @@ def link_tax_workspace_reference(
     doc = _get_invoice_for_business(db, business_id, invoice_id)
     ref_id = body.get("reference_invoice_id")
     if ref_id is None:
-        raise ApiError("INVALID_REQUEST", "reference_invoice_id الزامی است.", http_status=400)
+        raise ApiError("INVALID_REQUEST", "reference_invoice_id is required.", http_status=400)
     try:
         ref_id_int = int(ref_id)
     except (TypeError, ValueError):
-        raise ApiError("INVALID_REQUEST", "reference_invoice_id نامعتبر است.", http_status=400)
+        raise ApiError("INVALID_REQUEST", "reference_invoice_id is invalid.", http_status=400)
 
     ref_doc = link_reference_invoice(db, business_id, doc, ref_id_int)
     db.commit()
@@ -4184,7 +4191,7 @@ def inquire_tax_status_endpoint(
     if not isinstance(tracking_codes, list):
         tracking_codes = []
     if not invoice_ids and not tracking_codes:
-        raise ApiError("INVALID_REQUEST", "لیست فاکتور یا کد رهگیری لازم است.", http_status=400)
+        raise ApiError("INVALID_REQUEST", "An invoice list or tracking code is required.", http_status=400)
 
     result = inquire_tax_status(
         db,
@@ -4476,6 +4483,7 @@ async def export_invoices_excel(
     # Build items like list endpoint
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
     calendar_type = request.state.calendar_type
 
     def format_date_for_export(item_dict: dict, date_key: str) -> str:
@@ -4570,13 +4578,13 @@ async def export_invoices_excel(
 
     def _type_name(tp: str) -> str:
         mapping = {
-            'invoice_sales': ('فروش' if is_fa else 'Sales'),
-            'invoice_sales_return': ('برگشت از فروش' if is_fa else 'Sales return'),
-            'invoice_purchase': ('خرید' if is_fa else 'Purchase'),
-            'invoice_purchase_return': ('برگشت از خرید' if is_fa else 'Purchase return'),
-            'invoice_direct_consumption': ('مصرف مستقیم' if is_fa else 'Direct consumption'),
-            'invoice_production': ('تولید' if is_fa else 'Production'),
-            'invoice_waste': ('ضایعات' if is_fa else 'Waste'),
+            'invoice_sales': (tr.t("SHARE_TYPE_SALES", default="Sales")),
+            'invoice_sales_return': (tr.t("SHARE_TYPE_SALES_RETURN", default="Sales return")),
+            'invoice_purchase': (tr.t("SHARE_TYPE_PURCHASE", default="Purchase")),
+            'invoice_purchase_return': (tr.t("SHARE_TYPE_PURCHASE_RETURN", default="Purchase return")),
+            'invoice_direct_consumption': (tr.t("SHARE_TYPE_DIRECT_CONSUMPTION", default="Direct consumption")),
+            'invoice_production': (tr.t("SHARE_TYPE_PRODUCTION", default="Production")),
+            'invoice_waste': (tr.t("SHARE_TYPE_WASTE", default="Waste")),
         }
         return mapping.get(str(tp), str(tp))
 
@@ -4639,19 +4647,19 @@ async def export_invoices_excel(
             code_index = keys.index('code') if 'code' in keys else -1
             insert_pos = code_index + 1 if code_index >= 0 else 0
             keys.insert(insert_pos, 'document_type_name')
-            headers.insert(insert_pos, 'نوع فاکتور' if is_fa else 'Invoice type')
+            headers.insert(insert_pos, tr.t("UI_INVOICE_TYPE", default="Invoice type"))
     else:
         default_columns = [
-            ('code', 'کد سند' if is_fa else 'Code'),
-            ('document_type_name', 'نوع فاکتور' if is_fa else 'Invoice type'),
-            ('counterparty', 'طرف حساب' if is_fa else 'Counterparty'),
-            ('tags_display', 'برچسب‌ها' if is_fa else 'Tags'),
-            ('document_date', 'تاریخ سند' if is_fa else 'Document date'),
-            ('total_amount', 'مبلغ کل' if is_fa else 'Total amount'),
-            ('currency_code', 'ارز' if is_fa else 'Currency'),
-            ('created_by_name', 'ایجادکننده' if is_fa else 'Created by'),
-            ('is_proforma', 'پیش‌فاکتور' if is_fa else 'Proforma'),
-            ('registered_at', 'تاریخ ثبت' if is_fa else 'Registered at'),
+            ('code', tr.t("UI_CODE", default="Code")),
+            ('document_type_name', tr.t("UI_INVOICE_TYPE", default="Invoice type")),
+            ('counterparty', tr.t("UI_COUNTERPARTY", default="Counterparty")),
+            ('tags_display', tr.t("UI_TAGS", default="Tags")),
+            ('document_date', tr.t("UI_DOCUMENT_DATE", default="Document date")),
+            ('total_amount', tr.t("UI_TOTAL_AMOUNT", default="Total amount")),
+            ('currency_code', tr.t("UI_CURRENCY", default="Currency")),
+            ('created_by_name', tr.t("UI_CREATED_BY", default="Created by")),
+            ('is_proforma', tr.t("UI_PROFORMA", default="Proforma")),
+            ('registered_at', tr.t("UI_REGISTERED_AT", default="Registered at")),
         ]
         for key, label in default_columns:
             if items and key in items[0]:
@@ -4833,16 +4841,17 @@ async def export_invoices_pdf(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
 
     def _type_name(tp: str) -> str:
         mapping = {
-            'invoice_sales': ('فروش' if is_fa else 'Sales'),
-            'invoice_sales_return': ('برگشت از فروش' if is_fa else 'Sales return'),
-            'invoice_purchase': ('خرید' if is_fa else 'Purchase'),
-            'invoice_purchase_return': ('برگشت از خرید' if is_fa else 'Purchase return'),
-            'invoice_direct_consumption': ('مصرف مستقیم' if is_fa else 'Direct consumption'),
-            'invoice_production': ('تولید' if is_fa else 'Production'),
-            'invoice_waste': ('ضایعات' if is_fa else 'Waste'),
+            'invoice_sales': (tr.t("SHARE_TYPE_SALES", default="Sales")),
+            'invoice_sales_return': (tr.t("SHARE_TYPE_SALES_RETURN", default="Sales return")),
+            'invoice_purchase': (tr.t("SHARE_TYPE_PURCHASE", default="Purchase")),
+            'invoice_purchase_return': (tr.t("SHARE_TYPE_PURCHASE_RETURN", default="Purchase return")),
+            'invoice_direct_consumption': (tr.t("SHARE_TYPE_DIRECT_CONSUMPTION", default="Direct consumption")),
+            'invoice_production': (tr.t("SHARE_TYPE_PRODUCTION", default="Production")),
+            'invoice_waste': (tr.t("SHARE_TYPE_WASTE", default="Waste")),
         }
         return mapping.get(str(tp), str(tp))
 
@@ -4958,19 +4967,19 @@ async def export_invoices_pdf(
             code_index = keys.index('code') if 'code' in keys else -1
             insert_pos = code_index + 1 if code_index >= 0 else 0
             keys.insert(insert_pos, 'document_type_name')
-            headers.insert(insert_pos, 'نوع فاکتور' if is_fa else 'Invoice type')
+            headers.insert(insert_pos, tr.t("UI_INVOICE_TYPE", default="Invoice type"))
     else:
         default_columns = [
-            ('code', 'کد سند' if is_fa else 'Code'),
-            ('document_type_name', 'نوع فاکتور' if is_fa else 'Invoice type'),
-            ('counterparty', 'طرف حساب' if is_fa else 'Counterparty'),
-            ('tags_display', 'برچسب‌ها' if is_fa else 'Tags'),
-            ('document_date', 'تاریخ سند' if is_fa else 'Document date'),
-            ('total_amount', 'مبلغ کل' if is_fa else 'Total amount'),
-            ('currency_code', 'ارز' if is_fa else 'Currency'),
-            ('created_by_name', 'ایجادکننده' if is_fa else 'Created by'),
-            ('is_proforma', 'پیش‌فاکتور' if is_fa else 'Proforma'),
-            ('registered_at', 'تاریخ ثبت' if is_fa else 'Registered at'),
+            ('code', tr.t("UI_CODE", default="Code")),
+            ('document_type_name', tr.t("UI_INVOICE_TYPE", default="Invoice type")),
+            ('counterparty', tr.t("UI_COUNTERPARTY", default="Counterparty")),
+            ('tags_display', tr.t("UI_TAGS", default="Tags")),
+            ('document_date', tr.t("UI_DOCUMENT_DATE", default="Document date")),
+            ('total_amount', tr.t("UI_TOTAL_AMOUNT", default="Total amount")),
+            ('currency_code', tr.t("UI_CURRENCY", default="Currency")),
+            ('created_by_name', tr.t("UI_CREATED_BY", default="Created by")),
+            ('is_proforma', tr.t("UI_PROFORMA", default="Proforma")),
+            ('registered_at', tr.t("UI_REGISTERED_AT", default="Registered at")),
         ]
         for key, label in default_columns:
             if items and key in items[0]:
@@ -4988,21 +4997,22 @@ async def export_invoices_pdf(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
     # respect user's calendar for generated_at
     try:
         cal_header = (request.headers.get("X-Calendar-Type") or "").strip().lower()
-        cal_type = cal_header or ("jalali" if is_fa else "gregorian")
+        cal_type = cal_header if cal_header in {"jalali", "gregorian"} else resolve_calendar_type_for_request(request)
     except Exception:
-        cal_type = "jalali" if is_fa else "gregorian"
+        cal_type = resolve_calendar_type_for_request(request)
     try:
         from app.core.datetime_utils import format_generated_at_for_pdf
 
         now = format_generated_at_for_pdf(business_id, cal_type)
     except Exception:
         now = datetime.datetime.now().strftime('%Y/%m/%d %H:%M')
-    title_text = "لیست فاکتورها" if is_fa else "Invoices List"
-    label_biz = "کسب و کار" if is_fa else "Business"
-    label_date = "تاریخ تولید" if is_fa else "Generated Date"
+    title_text = tr.t("UI_INVOICES_LIST", default="Invoices List")
+    label_biz = tr.t("UI_BUSINESS", default="Business")
+    label_date = tr.t("UI_GENERATED_DATE", default="Generated Date")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -5019,16 +5029,16 @@ async def export_invoices_pdf(
             is_fa=is_fa,
         )
     except Exception:
-        footer_text = f"تولید شده در {now}" if is_fa else f"Generated at {now}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
 
     headers_html = ''.join(f'<th>{escape(header)}</th>' for header in headers)
 
     # Determine calendar type for date formatting in table rows
     try:
         cal_header = (request.headers.get("X-Calendar-Type") or "").strip().lower()
-        cal_type_for_rows = cal_header or ("jalali" if is_fa else "gregorian")
+        cal_type_for_rows = cal_header if cal_header in {"jalali", "gregorian"} else resolve_calendar_type_for_request(request)
     except Exception:
-        cal_type_for_rows = "jalali" if is_fa else "gregorian"
+        cal_type_for_rows = resolve_calendar_type_for_request(request)
 
     # Helper to format date string using CalendarConverter
     def _format_date_for_calendar(value: str) -> str:
@@ -5097,10 +5107,10 @@ async def export_invoices_pdf(
 
     # Summary block (only total amount and count for list)
     total_count = len(items)
-    label_rows = 'تعداد ردیف' if is_fa else 'Rows'
-    label_total = 'جمع مبلغ کل' if is_fa else 'Total of amounts'
-    label_discount = 'جمع تخفیف' if is_fa else 'Total discount'
-    label_tax = 'جمع مالیات' if is_fa else 'Total tax'
+    label_rows = tr.t("UI_ROWS", default="Rows")
+    label_total = tr.t("UI_TOTAL_OF_AMOUNTS", default="Total of amounts")
+    label_discount = tr.t("UI_TOTAL_DISCOUNT", default="Total discount")
+    label_tax = tr.t("UI_TOTAL_TAX", default="Total tax")
     summary_parts = [
         f'<div><strong>{label_rows}:</strong> {total_count}</div>',
         f'<div><strong>{label_total}:</strong> <span class="amount">{total_sum:.2f}</span></div>',
@@ -5118,6 +5128,7 @@ async def export_invoices_pdf(
         "business_name": business_name,
         "generated_at": now,
         "is_fa": is_fa,
+        "tr": tr,
         "fa_font_url_regular": None,
         "fa_font_url_bold": None,
         "headers": headers,
@@ -5131,7 +5142,7 @@ async def export_invoices_pdf(
 
     # Embed Farsi fonts like single-invoice PDF (if available)
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             project_root = Path(__file__).resolve().parents[4]
             fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
             regular_path = fonts_dir / "YekanBakhFaNum-Regular.ttf"
@@ -5434,16 +5445,16 @@ async def import_invoices_excel(
         is_dry_run = str(dry_run).lower() in ("true", "1", "yes", "on")
 
         if not file.filename or not file.filename.lower().endswith('.xlsx'):
-            raise ApiError("INVALID_FILE", "فرمت فایل معتبر نیست. تنها xlsx پشتیبانی می‌شود", http_status=400)
+            raise ApiError("INVALID_FILE", "The file format is not valid. Only xlsx is supported", http_status=400)
 
         content = await file.read()
         if len(content) < 100 or not _validate_excel_signature(content):
-            raise ApiError("INVALID_FILE", "فایل Excel معتبر نیست یا خالی است", http_status=400)
+            raise ApiError("INVALID_FILE", "The Excel file is not valid or is empty", http_status=400)
 
         try:
             wb = load_workbook(filename=io.BytesIO(content), data_only=True)
         except zipfile.BadZipFile:
-            raise ApiError("INVALID_FILE", "فایل Excel خراب است یا فرمت آن معتبر نیست", http_status=400)
+            raise ApiError("INVALID_FILE", "The Excel file is damaged or its format is not valid", http_status=400)
 
         ws = wb.active
         rows = list(ws.iter_rows(values_only=True))
@@ -5460,7 +5471,12 @@ async def import_invoices_excel(
         required_cols = ["invoice_number", "invoice_type", "document_date", "currency_code", "product_code", "quantity", "unit_price"]
         missing_cols = [c for c in required_cols if c.lower() not in col_map]
         if missing_cols:
-            raise ApiError("MISSING_COLUMNS", f"ستون‌های الزامی یافت نشد: {', '.join(missing_cols)}", http_status=400)
+            raise ApiError(
+                "MISSING_COLUMNS",
+                "Required columns were not found: {cols}",
+                http_status=400,
+                details={"cols": ", ".join(missing_cols)},
+            )
 
         # Group rows by invoice_number
         invoices_data: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
@@ -5763,7 +5779,12 @@ async def import_invoices_excel(
         raise
     except Exception as e:
         logger.error(f"Import error: {e}", exc_info=True)
-        raise ApiError("IMPORT_ERROR", f"خطا در پردازش فایل: {e}", http_status=500)
+        raise ApiError(
+            "IMPORT_ERROR",
+            "File processing error: {error}",
+            http_status=500,
+            details={"error": str(e)},
+        )
 
 
 @router.post(
@@ -5818,10 +5839,10 @@ async def calculate_invoices_remaining_endpoint(
     invoice_ids = body.get("invoice_ids", [])
     
     if not isinstance(invoice_ids, list):
-        raise ApiError("INVALID_INPUT", "invoice_ids باید یک لیست باشد", http_status=400)
+        raise ApiError("INVALID_INPUT", "invoice_ids must be a list", http_status=400)
     
     if len(invoice_ids) > 100:  # محدودیت برای جلوگیری از overload
-        raise ApiError("TOO_MANY_INVOICES", "حداکثر 100 فاکتور در یک درخواست", http_status=400)
+        raise ApiError("TOO_MANY_INVOICES", "A maximum of 100 invoices per request", http_status=400)
     
     results = {}
     errors = {}

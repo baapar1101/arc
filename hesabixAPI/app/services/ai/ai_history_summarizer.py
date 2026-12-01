@@ -34,8 +34,11 @@ def _resolve_summary_language(
     *,
     language: Optional[str] = None,
 ) -> str:
-    if language in ("fa", "en"):
-        return language
+    from app.core.i18n import SUPPORTED_LOCALES, canonical_locale
+
+    canonical = canonical_locale(language) if language else None
+    if canonical in SUPPORTED_LOCALES:
+        return canonical
     for msg in reversed(messages):
         if msg.get("role") != "user":
             continue

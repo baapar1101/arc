@@ -57,7 +57,7 @@ def _get_current_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 	).first()
 	if not fy:
 		logger.error(f"سال مالی جاری برای کسب‌وکار {business_id} یافت نشد")
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی جاری یافت نشد", http_status=404)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 	logger.debug(f"سال مالی یافت شد: {fy.id} - از {fy.start_date} تا {fy.end_date}")
 	return fy
 
@@ -211,12 +211,12 @@ def create_subscription_invoice(
 	
 	if not subscription:
 		logger.error(f"اشتراک {subscription_id} برای کسب‌وکار {business_id} یافت نشد")
-		raise ApiError("SUBSCRIPTION_NOT_FOUND", "اشتراک یافت نشد", http_status=404)
+		raise ApiError("SUBSCRIPTION_NOT_FOUND", "SUBSCRIPTION_NOT_FOUND", http_status=404)
 	
 	plan = subscription.plan
 	if not plan:
 		logger.error(f"پلن برای اشتراک {subscription_id} یافت نشد")
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	logger.debug(f"پلن یافت شد: id={plan.id}, name={plan.name}, is_free={plan.is_free}, price={plan.price}")
 	
@@ -271,12 +271,12 @@ def create_over_usage_invoice(
 ) -> Dict[str, Any]:
 	"""ایجاد صورتحساب فوری برای استفاده اضافی"""
 	if over_usage_gb <= 0:
-		raise ApiError("VALIDATION_ERROR", "حجم اضافی باید بیشتر از صفر باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# دریافت پلن‌های فعال برای محاسبه قیمت
 	active_subs = get_active_subscriptions(db, business_id)
 	if not active_subs:
-		raise ApiError("NO_ACTIVE_SUBSCRIPTION", "اشتراک فعالی وجود ندارد", http_status=400)
+		raise ApiError("NO_ACTIVE_SUBSCRIPTION", "NO_ACTIVE_SUBSCRIPTION", http_status=400)
 	
 	# استفاده از price_per_gb اولین پلن فعال که price_per_gb دارد
 	price_per_gb = None
@@ -297,13 +297,13 @@ def create_over_usage_invoice(
 	if price_per_gb is None:
 		# اگر هیچ پلنی price_per_gb ندارد، از تنظیمات سیستم استفاده می‌کنیم
 		# یا خطا می‌دهیم
-		raise ApiError("PRICE_NOT_CONFIGURED", "قیمت هر گیگابایت اضافی تنظیم نشده است", http_status=400)
+		raise ApiError("PRICE_NOT_CONFIGURED", "PRICE_NOT_CONFIGURED", http_status=400)
 	
 	if currency_id is None:
 		# دریافت ارز پیش‌فرض
 		currency = db.query(Currency).filter(Currency.code == "IRR").first()
 		if not currency:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز پیش‌فرض یافت نشد", http_status=404)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 		currency_id = currency.id
 	
 	total = over_usage_gb * price_per_gb
@@ -347,14 +347,14 @@ def create_renewal_invoice(
 	).first()
 	
 	if not subscription:
-		raise ApiError("SUBSCRIPTION_NOT_FOUND", "اشتراک یافت نشد", http_status=404)
+		raise ApiError("SUBSCRIPTION_NOT_FOUND", "SUBSCRIPTION_NOT_FOUND", http_status=404)
 	
 	plan = subscription.plan
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	if plan.period == "lifetime":
-		raise ApiError("INVALID_OPERATION", "پلن مادام‌العمر قابل تمدید نیست", http_status=400)
+		raise ApiError("INVALID_OPERATION", "INVALID_OPERATION", http_status=400)
 	
 	# ایجاد صورتحساب
 	invoice_code = _build_invoice_code(db)
@@ -400,13 +400,13 @@ def pay_storage_invoice_from_wallet(
 	
 	if not invoice:
 		logger.error(f"صورتحساب {invoice_id} برای کسب‌وکار {business_id} یافت نشد")
-		raise ApiError("INVOICE_NOT_FOUND", "صورتحساب یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 	
 	logger.debug(f"صورتحساب یافت شد: کد={invoice.code}, نوع={invoice.invoice_type}, مبلغ={invoice.total}, وضعیت={invoice.status}")
 	
 	if invoice.status != "issued":
 		logger.warning(f"صورتحساب {invoice_id} در وضعیت {invoice.status} است و قابل پرداخت نیست")
-		raise ApiError("INVALID_INVOICE_STATUS", f"صورتحساب در وضعیت {invoice.status} است و قابل پرداخت نیست", http_status=400)
+		raise ApiError("INVALID_INVOICE_STATUS", "INVALID_INVOICE_STATUS", http_status=400)
 	
 	# دریافت حساب کیف پول
 	logger.debug(f"دریافت حساب کیف پول برای کسب‌وکار {business_id}")
@@ -575,7 +575,7 @@ def get_storage_invoice(
 		).first()
 	
 	if not invoice:
-		raise ApiError("INVOICE_NOT_FOUND", "صورتحساب یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 	
 	currency = invoice.currency
 	

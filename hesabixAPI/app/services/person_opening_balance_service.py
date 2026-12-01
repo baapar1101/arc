@@ -43,9 +43,7 @@ def _resolve_default_equity_account_id(db: Session) -> int:
             return int(_get_fixed_account_by_code(db, code).id)
         except ApiError:
             continue
-    raise ApiError(
-        "EQUITY_ACCOUNT_NOT_FOUND",
-        "حساب حقوق صاحبان سهام برای بستن خودکار تراز افتتاحیه یافت نشد",
+    raise ApiError("EQUITY_ACCOUNT_NOT_FOUND", "EQUITY_ACCOUNT_NOT_FOUND",
         http_status=400,
     )
 
@@ -148,16 +146,12 @@ def _validate_ob_editable(db: Session, business_id: int, fiscal_year_id: Optiona
     existing = _find_existing_ob_document(db, business_id, fy_id)
 
     if existing and (existing.extra_info or {}).get("posted") is True:
-        raise ApiError(
-            "OPENING_BALANCE_POSTED",
-            "سند تراز افتتاحیه نهایی شده و امکان تغییر مانده افتتاحیه وجود ندارد",
+        raise ApiError("OPENING_BALANCE_POSTED", "OPENING_BALANCE_POSTED",
             http_status=409,
         )
 
     if _count_other_fiscal_year_documents(db, business_id, fy_id) > 0:
-        raise ApiError(
-            "PERSON_OPENING_BALANCE_NOT_ALLOWED",
-            "به‌دلیل ثبت اسناد حسابداری در این سال مالی، امکان تغییر مانده افتتاحیه وجود ندارد. "
+        raise ApiError("PERSON_OPENING_BALANCE_NOT_ALLOWED", "PERSON_OPENING_BALANCE_NOT_ALLOWED"
             "از فاکتور، دریافت/پرداخت یا سند دستی استفاده کنید.",
             http_status=409,
         )
@@ -189,9 +183,7 @@ def validate_person_opening_balance_allowed(
         if existing is not None:
             for line in existing.lines:
                 if line.person_id is not None and int(line.person_id) == int(person_id):
-                    raise ApiError(
-                        "DUPLICATE_OPENING_BALANCE_PERSON",
-                        "این شخص قبلاً در سند تراز افتتاحیه ثبت شده است",
+                    raise ApiError("DUPLICATE_OPENING_BALANCE_PERSON", "DUPLICATE_OPENING_BALANCE_PERSON",
                         http_status=400,
                     )
 
@@ -315,7 +307,7 @@ def _build_ob_payload_with_person_line(
         business = db.query(Business).filter(Business.id == int(business_id)).first()
         currency_id = getattr(business, "default_currency_id", None) if business else None
         if not currency_id:
-            raise ApiError("CURRENCY_REQUIRED", "ارز پیش‌فرض کسب‌وکار تنظیم نشده است", http_status=400)
+            raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
         document_date = fy_start
 
     account_lines = [
@@ -325,16 +317,12 @@ def _build_ob_payload_with_person_line(
     if not remove_line:
         balance_type_norm = str(balance_type or "").strip().lower()
         if balance_type_norm not in ("debit", "credit"):
-            raise ApiError(
-                "INVALID_OPENING_BALANCE_TYPE",
-                "نوع مانده افتتاحیه باید debit یا credit باشد",
+            raise ApiError("INVALID_OPENING_BALANCE_TYPE", "INVALID_OPENING_BALANCE_TYPE",
                 http_status=400,
             )
         amount_dec = Decimal(str(amount or 0))
         if amount_dec <= 0:
-            raise ApiError(
-                "INVALID_OPENING_BALANCE_AMOUNT",
-                "مبلغ مانده افتتاحیه باید بزرگتر از صفر باشد",
+            raise ApiError("INVALID_OPENING_BALANCE_AMOUNT", "INVALID_OPENING_BALANCE_AMOUNT",
                 http_status=400,
             )
         account_id = _get_person_ob_account_id(db, balance_type_norm)
@@ -465,7 +453,7 @@ def create_person_with_opening_balance(
 
     try:
         if getattr(ob, "clear", False):
-            raise ApiError("INVALID_OPENING_BALANCE", "clear در ایجاد شخص مجاز نیست", http_status=400)
+            raise ApiError("INVALID_OPENING_BALANCE", "INVALID_OPENING_BALANCE", http_status=400)
         ob_doc = append_person_line_to_opening_balance(
             db,
             business_id,

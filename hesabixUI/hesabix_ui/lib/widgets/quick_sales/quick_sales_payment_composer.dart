@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -30,13 +31,13 @@ class QuickSalesPaymentComposer extends StatefulWidget {
   final String? defaultCashRegisterId;
   final bool enabled;
   final int? currencyId;
-  final String currencyUnit;
+  final String? currencyUnit;
   final int decimalPlaces;
   final AuthStore authStore;
   final CalendarController calendarController;
   final bool isAnonymousCustomer;
 
-  const QuickSalesPaymentComposer({
+  QuickSalesPaymentComposer({
     super.key,
     required this.businessId,
     required this.payments,
@@ -49,7 +50,7 @@ class QuickSalesPaymentComposer extends StatefulWidget {
     required this.authStore,
     required this.calendarController,
     this.currencyId,
-    this.currencyUnit = 'ریال',
+    this.currencyUnit,
     this.decimalPlaces = 0,
     this.isAnonymousCustomer = false,
   });
@@ -307,7 +308,7 @@ class _QuickSalesPaymentComposerState extends State<QuickSalesPaymentComposer> {
               payment: widget.payments[i],
               businessId: widget.businessId,
               currencyId: widget.currencyId,
-              currencyUnit: widget.currencyUnit,
+              currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
               decimalPlaces: widget.decimalPlaces,
               enabled: widget.enabled,
               remaining: _remaining,
@@ -378,7 +379,7 @@ class _QuickSalesPaymentComposerState extends State<QuickSalesPaymentComposer> {
       paymentId: widget.payments.first.id,
       amount: widget.payments.first.amount,
       decimalPlaces: widget.decimalPlaces,
-      currencyUnit: widget.currencyUnit,
+      currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
       enabled: widget.enabled,
       autofocus: false,
       onAmountChanged: (v) => _onAmountEditedById(widget.payments.first.id, v),
@@ -579,7 +580,7 @@ class _PaymentRow extends StatelessWidget {
   final InvoiceTransaction payment;
   final int businessId;
   final int? currencyId;
-  final String currencyUnit;
+  final String? currencyUnit;
   final int decimalPlaces;
   final bool enabled;
   final num remaining;
@@ -768,7 +769,7 @@ class _MethodBadge extends StatelessWidget {
         icon = Icons.payments;
     }
     return Tooltip(
-      message: type.label,
+      message: type.localizedLabel(AppLocalizations.of(context)),
       child: CircleAvatar(
         radius: 16,
         backgroundColor: cs.secondaryContainer,
@@ -783,7 +784,7 @@ class _PaymentAmountField extends StatefulWidget {
   final String paymentId;
   final num amount;
   final int decimalPlaces;
-  final String currencyUnit;
+  final String? currencyUnit;
   final bool enabled;
   final bool autofocus;
   final ValueChanged<num> onAmountChanged;
@@ -871,7 +872,7 @@ class _PaymentAmountFieldState extends State<_PaymentAmountField> {
     final allowDecimal = widget.decimalPlaces > 0;
     return AmountFieldWordsTooltip(
       controller: _controller,
-      currencyUnit: widget.currencyUnit,
+      currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
       child: TextField(
         controller: _controller,
         focusNode: _focus,
@@ -892,7 +893,7 @@ class _PaymentAmountFieldState extends State<_PaymentAmountField> {
           labelText: t.quickSalesPayAmount,
           isDense: true,
           border: const OutlineInputBorder(),
-          suffixText: widget.currencyUnit,
+          suffixText: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
         ),
         onChanged: (_) => _commitFromText(),
         onSubmitted: (_) => _commitFromText(),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:web/web.dart' as web;
 import 'dart:ui_web' as ui_web;
 
@@ -123,7 +124,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
     _waitVideoAttempts++;
     if (_waitVideoAttempts > 80) {
       setState(() {
-        _errorText = 'پیش‌نمایش دوربین آماده نشد. کد را دستی وارد کنید.';
+        _errorText = AppLocalizations.of(context).barWebCameraPreviewCouldNotStartEnter;
       });
       return;
     }
@@ -159,7 +160,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
       for (final d in arr.toDart) {
         if (d.kind != 'videoinput') continue;
         i++;
-        final label = d.label.isEmpty ? 'دوربین $i' : d.label;
+        final label = d.label.isEmpty ? AppLocalizations.of(context).barWebCameraP0('${i}') : d.label;
         list.add((deviceId: d.deviceId, label: label));
       }
 
@@ -275,7 +276,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
         _cameraStarting = false;
         if (det == null) {
           _errorText =
-              'اسکن خودکار در این مرورگر در دسترس نیست (BarcodeDetector). می‌توانید کد را دستی وارد کنید یا اسکنر USB متصل به کیبورد استفاده کنید.';
+              AppLocalizations.of(context).barWebAutoScanIsNotAvailableIn;
         }
       });
 
@@ -289,7 +290,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
         setState(() {
           _cameraStarting = false;
           _errorText =
-              'دسترسی به دوربین ممکن نشد. HTTPS یا localhost لازم است؛ یا اجازهٔ دوربین را بدهید. جزئیات: $e';
+              AppLocalizations.of(context).barWebCameraAccessFailedHttpsOrLocalhost('${e}');
         });
       }
     }
@@ -432,7 +433,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('اسکن بارکد یا QR'),
+        title: Text(AppLocalizations.of(context).barWebScanBarcodeOrQr),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         leading: IconButton(
@@ -442,13 +443,13 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
         actions: [
           IconButton(
             tooltip: _torchFromTrack
-                ? (_torchOn ? 'خاموش کردن فلش' : 'روشن کردن فلش (در صورت پشتیبانی دستگاه)')
-                : 'فلش در این ترکیب مرورگر/دوربین در دسترس نیست',
+                ? (_torchOn ? AppLocalizations.of(context).barWebTurnFlashOff : AppLocalizations.of(context).barWebTurnFlashOnIfTheDevice)
+                : AppLocalizations.of(context).barWebFlashIsNotAvailableWithThis,
             onPressed: (_torchFromTrack && _mediaStream != null) ? () => unawaited(_toggleTorch()) : null,
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
           ),
           IconButton(
-            tooltip: 'تعویض دوربین',
+            tooltip: AppLocalizations.of(context).barWebSwitchCamera,
             onPressed: (!_cameraStarting && _mediaStream != null)
                 ? () => unawaited(_cycleCamera())
                 : null,
@@ -472,7 +473,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
                         right: 16,
                         bottom: 20,
                         child: Text(
-                          'بارکد یا QR را جلوی دوربین قرار دهید',
+                          AppLocalizations.of(context).barWebHoldTheBarcodeOrQrIn,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.white70,
@@ -511,9 +512,9 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
                         controller: _manualController,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
-                          labelText: 'ورود دستی کد',
+                          labelText: AppLocalizations.of(context).barWebEnterCodeManually,
                           labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
-                          hintText: 'بارکد، QR یا کد کالا',
+                          hintText: AppLocalizations.of(context).barWebBarcodeQrOrProductCode,
                           hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                           enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
@@ -528,7 +529,7 @@ class _WebBarcodeScanScreenState extends State<WebBarcodeScanScreen> {
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: _submitManual,
-                      child: const Text('تایید'),
+                      child: Text(AppLocalizations.of(context).reportTemplateSetDefaultTitle),
                     ),
                   ],
                 ),

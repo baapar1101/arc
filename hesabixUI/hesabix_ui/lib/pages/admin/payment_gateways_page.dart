@@ -236,7 +236,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
               child: Icon(Icons.payment_outlined, color: Theme.of(context).colorScheme.primary),
             ),
             SizedBox(width: 12),
-            Text(adminTx(context, 'ایجاد درگاه پرداخت', 'New payment gateway')),
+            Text(AppLocalizations.of(context).addPaymentGateway),
           ],
         ),
         content: SizedBox(
@@ -260,14 +260,14 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             children: [
                               Icon(Icons.apps, size: 20, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(width: 8),
-                              Text(adminTx(context, 'انتخاب درگاه', 'Choose a gateway'), style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface)),
+                              Text(AppLocalizations.of(context).aPaymentGatewaysPageChooseAGateway, style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface)),
                             ],
                           ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             initialValue: _provider,
                             decoration: InputDecoration(
-                              labelText: adminTx(context, 'درگاه پرداخت', 'Payment gateway'),
+                              labelText: AppLocalizations.of(context).walletPaymentGateway,
                               prefixIcon: const Icon(Icons.account_balance),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -279,7 +279,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   children: [
                                     Icon(Icons.payment, size: 20, color: SemanticColorResolver.info(context)),
                                     SizedBox(width: 8),
-                                    Text(adminTx(context, 'زرین‌پال', 'Zarinpal')),
+                                    Text(AppLocalizations.of(context).aPaymentGatewaysPageZarinpal),
                                   ],
                                 ),
                               ),
@@ -289,7 +289,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   children: [
                                     Icon(Icons.payment, size: 20, color: SemanticColorResolver.positive(context)),
                                     SizedBox(width: 8),
-                                    Text(adminTx(context, 'پارسیان', 'Parsian')),
+                                    Text(AppLocalizations.of(context).aPaymentGatewaysPageParsian),
                                   ],
                                 ),
                               ),
@@ -299,7 +299,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   children: [
                                     Icon(Icons.payment, size: 20, color: SemanticColorResolver.warning(context)),
                                     const SizedBox(width: 8),
-                                    Text(adminTx(context, 'بیت‌پی', 'BitPay')),
+                                    Text(AppLocalizations.of(context).aPaymentGatewaysPageBitpay),
                                   ],
                                 ),
                               ),
@@ -332,14 +332,14 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             children: [
                               Icon(Icons.settings, size: 20, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(width: 8),
-                              Text(adminTx(context, 'تنظیمات عمومی', 'General'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text(AppLocalizations.of(context).generalSettings, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                             ],
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
                             decoration: InputDecoration(
-                              labelText: adminTx(context, 'نام نمایشی', 'Display name'),
-                              hintText: adminTx(context, 'مثال: درگاه پرداخت اصلی', 'Example: main payment gateway'),
+                              labelText: AppLocalizations.of(context).displayName,
+                              hintText: AppLocalizations.of(context).aPaymentGatewaysPageExampleMainPaymentGateway,
                               prefixIcon: const Icon(Icons.label),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -354,7 +354,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 children: [
                                   SwitchListTile(
                                     title: Text(AppLocalizations.of(context).active),
-                                    subtitle: Text(adminTx(context, 'درگاه برای پرداخت در دسترس باشد', 'The gateway is available for payments')),
+                                    subtitle: Text(AppLocalizations.of(context).aPaymentGatewaysPageTheGatewayIsAvailableForPayments),
                                     secondary: const Icon(Icons.check_circle_outline),
                                     value: _isActive,
                                     onChanged: (v) {
@@ -368,8 +368,8 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                     },
                                   ),
                                   SwitchListTile(
-                                    title: Text(adminTx(context, 'حالت تست', 'Sandbox')),
-                                    subtitle: Text(adminTx(context, 'پرداخت واقعی انجام نمی‌شود', 'No real payment is taken')),
+                                    title: Text(AppLocalizations.of(context).aPaymentGatewaysPageSandbox),
+                                    subtitle: Text(AppLocalizations.of(context).aPaymentGatewaysPageNoRealPaymentIsTaken),
                                     secondary: const Icon(Icons.science_outlined),
                                     value: _isSandbox,
                                     onChanged: (v) {
@@ -409,10 +409,10 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 const SizedBox(width: 8),
                                 Text(
                                   _provider == 'zarinpal'
-                                      ? adminTx(context, 'تنظیمات زرین‌پال', 'Zarinpal settings')
+                                      ? AppLocalizations.of(context).aPaymentGatewaysPageZarinpalSettings
                                       : _provider == 'parsian'
-                                          ? adminTx(context, 'تنظیمات پارسیان', 'Parsian settings')
-                                          : adminTx(context, 'تنظیمات بیت‌پی', 'BitPay settings'),
+                                          ? AppLocalizations.of(context).aPaymentGatewaysPageParsianSettings
+                                          : AppLocalizations.of(context).aPaymentGatewaysPageBitpaySettings,
                                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                                 ),
                               ],
@@ -423,11 +423,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 controller: _merchantIdCtrl,
                                 decoration: InputDecoration(
                                   labelText: 'Merchant ID',
-                                  hintText: adminTx(context, 'کد پذیرنده از پنل زرین‌پال', 'Merchant code from the Zarinpal panel'),
+                                  hintText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantCodeFromTheZarinpalPanel,
                                   prefixIcon: const Icon(Icons.badge),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   filled: true,
-                                  helperText: _isSandbox ? adminTx(context, 'در حالت تست یک UUID معتبر بگذارید', 'Use a valid UUID in sandbox') : adminTx(context, 'کد ۳۶ نویسه‌ای پذیرنده از پنل زرین‌پال', 'The 36-character merchant code from the Zarinpal panel'),
+                                  helperText: _isSandbox ? AppLocalizations.of(context).aPaymentGatewaysPageUseAValidUuidInSandbox : AppLocalizations.of(context).aPaymentGatewaysPageThe36CharacterMerchantCodeFrom,
                                   helperMaxLines: 2,
                                 ),
                                 validator: (v) {
@@ -438,7 +438,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   if (_isSandbox) {
                                     final isUuid = RegExp(r'^[0-9a-fA-F\-]{32,36}$').hasMatch(v.trim());
                                     if (!isUuid) {
-                                      return adminTx(context, 'در حالت تست باید یک UUID معتبر وارد کنید', 'Sandbox mode requires a valid UUID');
+                                      return AppLocalizations.of(context).aPaymentGatewaysPageSandboxModeRequiresAValidUuid;
                                     }
                                   }
                                   return null;
@@ -448,12 +448,12 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               TextFormField(
                                 controller: _terminalIdCtrl,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'شناسه پذیرنده', 'Merchant PIN'),
-                                  hintText: adminTx(context, 'رمز پذیرنده از پارسیان', 'Merchant password from Parsian'),
+                                  labelText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantPin,
+                                  hintText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantPasswordFromParsian,
                                   prefixIcon: const Icon(Icons.vpn_key),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   filled: true,
-                                  helperText: adminTx(context, 'همان LoginAccount وب‌سرویس پارسیان است', 'This is the Parsian web service LoginAccount'),
+                                  helperText: AppLocalizations.of(context).aPaymentGatewaysPageThisIsTheParsianWebService,
                                   helperMaxLines: 3,
                                 ),
                                 validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).requiredField : null,
@@ -464,11 +464,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 controller: _merchantIdCtrl,
                                 decoration: InputDecoration(
                                   labelText: 'Merchant ID',
-                                  hintText: adminTx(context, 'کد پذیرنده از پنل بیت‌پی', 'Merchant code from the BitPay panel'),
+                                  hintText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantCodeFromTheBitpayPanel,
                                   prefixIcon: const Icon(Icons.badge),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   filled: true,
-                                  helperText: adminTx(context, 'شناسه پذیرنده از پنل بیت‌پی', 'Merchant ID from the BitPay panel'),
+                                  helperText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantIdFromTheBitpayPanel,
                                 ),
                                 validator: (v) => (v == null || v.isEmpty) ? AppLocalizations.of(context).requiredField : null,
                               ),
@@ -477,11 +477,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 controller: _apiCtrl,
                                 decoration: InputDecoration(
                                   labelText: 'API Key',
-                                  hintText: adminTx(context, 'کلید API از پنل بیت‌پی، ۵۲ نویسه', 'API key from the BitPay panel, 52 characters'),
+                                  hintText: AppLocalizations.of(context).aPaymentGatewaysPageApiKeyFromTheBitpayPanel,
                                   prefixIcon: const Icon(Icons.key),
                                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   filled: true,
-                                  helperText: adminTx(context, 'کلید ۵۲ نویسه‌ای. برای تست می‌توانید کلید نمونهٔ پنل را بگذارید.', '52-character key. For testing you can use the sample key from the panel.'),
+                                  helperText: AppLocalizations.of(context).aPaymentGatewaysPage52CharacterKeyForTestingYou,
                                   helperMaxLines: 2,
                                 ),
                                 validator: (v) {
@@ -489,7 +489,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                     return AppLocalizations.of(context).requiredField;
                                   }
                                   if (v.trim().length != 52) {
-                                    return adminTx(context, 'کلید API باید دقیقاً ۵۲ نویسه باشد', 'The API key must be exactly 52 characters');
+                                    return AppLocalizations.of(context).aPaymentGatewaysPageTheApiKeyMustBeExactly;
                                   }
                                   return null;
                                 },
@@ -513,14 +513,14 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               children: [
                                 Icon(Icons.link, size: 20, color: Theme.of(context).colorScheme.primary),
                                 const SizedBox(width: 8),
-                                Text(adminTx(context, 'آدرس‌های بازگشت', 'Return addresses'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                                Text(AppLocalizations.of(context).aPaymentGatewaysPageReturnAddresses, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                               ],
                             ),
                             const SizedBox(height: 12),
                             CheckboxListTile(
                               contentPadding: EdgeInsets.zero,
-                              title: Text(adminTx(context, 'آدرس بازگشت پیشنهادی', 'Suggested callback address')),
-                              subtitle: Text(adminTx(context, 'از تنظیمات سیستم پر می‌شود', 'Filled from system settings')),
+                              title: Text(AppLocalizations.of(context).aPaymentGatewaysPageSuggestedCallbackAddress),
+                              subtitle: Text(AppLocalizations.of(context).aPaymentGatewaysPageFilledFromSystemSettings),
                               secondary: const Icon(Icons.auto_awesome),
                               value: _useSuggestedCallback,
                               onChanged: (v) {
@@ -535,7 +535,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               controller: _callbackUrlCtrl,
                               decoration: InputDecoration(
                                 labelText: 'Callback URL',
-                                hintText: adminTx(context, 'آدرس بازگشت پس از پرداخت', 'Return address after payment'),
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageReturnAddressAfterPayment,
                                 prefixIcon: Icon(Icons.call_received),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -556,7 +556,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      adminTx(context, 'tx_id خودکار به callback اضافه می‌شود. اگر آدرس بازگشت تنظیم شده باشد، کاربر بعد از پرداخت به آنجا می‌رود.', 'tx_id is added to the callback. If a return address is set, the user is sent there after payment.'),
+                                      AppLocalizations.of(context).aPaymentGatewaysPageTxIdIsAddedToThe,
                                       style: TextStyle(fontSize: 12, color: SemanticColorResolver.info(context)),
                                     ),
                                   ),
@@ -567,8 +567,8 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             TextFormField(
                               controller: _successRedirectCtrl,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'آدرس پس از پرداخت موفق', 'Address after a successful payment'),
-                                hintText: adminTx(context, 'مثال: https://app.com/success', 'Example: https://app.com/success'),
+                                labelText: AppLocalizations.of(context).aPaymentGatewaysPageAddressAfterASuccessfulPayment,
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageExampleHttpsAppComSuccess,
                                 prefixIcon: Icon(Icons.check_circle, color: SemanticColorResolver.positive(context)),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -578,8 +578,8 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             TextFormField(
                               controller: _failureRedirectCtrl,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'آدرس پس از پرداخت ناموفق', 'Address after a failed payment'),
-                                hintText: adminTx(context, 'مثال: https://app.com/failed', 'Example: https://app.com/failed'),
+                                labelText: AppLocalizations.of(context).aPaymentGatewaysPageAddressAfterAFailedPayment,
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageExampleHttpsAppComFailed,
                                 prefixIcon: Icon(Icons.error, color: SemanticColorResolver.negative(context)),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -686,7 +686,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
               child: Icon(Icons.edit_outlined, color: Theme.of(context).colorScheme.primary),
             ),
             SizedBox(width: 12),
-            Text(adminTx(context, 'ویرایش درگاه پرداخت', 'Edit payment gateway')),
+            Text(AppLocalizations.of(context).editPaymentGateway),
           ],
         ),
         content: SizedBox(
@@ -710,14 +710,14 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             children: [
                               Icon(Icons.apps, size: 20, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(width: 8),
-                              Text(adminTx(context, 'درگاه پرداخت', 'Payment gateway'), style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface)),
+                              Text(AppLocalizations.of(context).walletPaymentGateway, style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface)),
                             ],
                           ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             initialValue: _provider,
                             decoration: InputDecoration(
-                              labelText: adminTx(context, 'نوع درگاه', 'Gateway type'),
+                              labelText: AppLocalizations.of(context).aPaymentGatewaysPageGatewayType,
                               prefixIcon: const Icon(Icons.account_balance),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -729,7 +729,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   children: [
                                     Icon(Icons.payment, size: 20, color: SemanticColorResolver.info(context)),
                                     SizedBox(width: 8),
-                                    Text(adminTx(context, 'زرین‌پال', 'Zarinpal')),
+                                    Text(AppLocalizations.of(context).aPaymentGatewaysPageZarinpal),
                                   ],
                                 ),
                               ),
@@ -739,7 +739,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   children: [
                                     Icon(Icons.payment, size: 20, color: SemanticColorResolver.positive(context)),
                                     SizedBox(width: 8),
-                                    Text(adminTx(context, 'پارسیان', 'Parsian')),
+                                    Text(AppLocalizations.of(context).aPaymentGatewaysPageParsian),
                                   ],
                                 ),
                               ),
@@ -749,7 +749,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   children: [
                                     Icon(Icons.payment, size: 20, color: SemanticColorResolver.warning(context)),
                                     const SizedBox(width: 8),
-                                    Text(adminTx(context, 'بیت‌پی', 'BitPay')),
+                                    Text(AppLocalizations.of(context).aPaymentGatewaysPageBitpay),
                                   ],
                                 ),
                               ),
@@ -786,15 +786,15 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             children: [
                               Icon(Icons.settings, size: 20, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(width: 8),
-                              Text(adminTx(context, 'تنظیمات عمومی', 'General'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text(AppLocalizations.of(context).generalSettings, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                             ],
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
                             initialValue: _displayName,
                             decoration: InputDecoration(
-                              labelText: adminTx(context, 'نام نمایشی', 'Display name'),
-                              hintText: adminTx(context, 'مثال: درگاه پرداخت اصلی', 'Example: main payment gateway'),
+                              labelText: AppLocalizations.of(context).displayName,
+                              hintText: AppLocalizations.of(context).aPaymentGatewaysPageExampleMainPaymentGateway,
                               prefixIcon: const Icon(Icons.label),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -809,7 +809,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 children: [
                                   SwitchListTile(
                                     title: Text(AppLocalizations.of(context).active),
-                                    subtitle: Text(adminTx(context, 'درگاه برای پرداخت در دسترس باشد', 'The gateway is available for payments')),
+                                    subtitle: Text(AppLocalizations.of(context).aPaymentGatewaysPageTheGatewayIsAvailableForPayments),
                                     secondary: const Icon(Icons.check_circle_outline),
                                     value: _isActive,
                                     onChanged: (v) {
@@ -823,8 +823,8 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                     },
                                   ),
                                   SwitchListTile(
-                                    title: Text(adminTx(context, 'حالت تست', 'Sandbox')),
-                                    subtitle: Text(adminTx(context, 'پرداخت واقعی انجام نمی‌شود', 'No real payment is taken')),
+                                    title: Text(AppLocalizations.of(context).aPaymentGatewaysPageSandbox),
+                                    subtitle: Text(AppLocalizations.of(context).aPaymentGatewaysPageNoRealPaymentIsTaken),
                                     secondary: const Icon(Icons.science_outlined),
                                     value: _isSandbox,
                                     onChanged: (v) {
@@ -861,10 +861,10 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               const SizedBox(width: 8),
                               Text(
                                 _provider == 'zarinpal'
-                                    ? adminTx(context, 'تنظیمات زرین‌پال', 'Zarinpal settings')
+                                    ? AppLocalizations.of(context).aPaymentGatewaysPageZarinpalSettings
                                     : _provider == 'parsian'
-                                        ? adminTx(context, 'تنظیمات پارسیان', 'Parsian settings')
-                                        : adminTx(context, 'تنظیمات بیت‌پی', 'BitPay settings'),
+                                        ? AppLocalizations.of(context).aPaymentGatewaysPageParsianSettings
+                                        : AppLocalizations.of(context).aPaymentGatewaysPageBitpaySettings,
                                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                               ),
                             ],
@@ -875,11 +875,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               controller: _merchantIdCtrl,
                               decoration: InputDecoration(
                                 labelText: 'Merchant ID',
-                                hintText: adminTx(context, 'کد پذیرنده از پنل زرین‌پال', 'Merchant code from the Zarinpal panel'),
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantCodeFromTheZarinpalPanel,
                                 prefixIcon: const Icon(Icons.badge),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
-                                helperText: _isSandbox ? adminTx(context, 'در حالت تست یک UUID معتبر بگذارید', 'Use a valid UUID in sandbox') : adminTx(context, 'کد ۳۶ نویسه‌ای پذیرنده از پنل زرین‌پال', 'The 36-character merchant code from the Zarinpal panel'),
+                                helperText: _isSandbox ? AppLocalizations.of(context).aPaymentGatewaysPageUseAValidUuidInSandbox : AppLocalizations.of(context).aPaymentGatewaysPageThe36CharacterMerchantCodeFrom,
                                 helperMaxLines: 2,
                               ),
                               validator: (v) {
@@ -890,7 +890,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 if (_isSandbox) {
                                   final isUuid = RegExp(r'^[0-9a-fA-F\-]{32,36}$').hasMatch(v.trim());
                                   if (!isUuid) {
-                                    return adminTx(context, 'در حالت تست باید یک UUID معتبر وارد کنید', 'Sandbox mode requires a valid UUID');
+                                    return AppLocalizations.of(context).aPaymentGatewaysPageSandboxModeRequiresAValidUuid;
                                   }
                                 }
                                 return null;
@@ -900,12 +900,12 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             TextFormField(
                               controller: _terminalIdCtrl,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'شناسه پذیرنده', 'Merchant PIN'),
-                                hintText: adminTx(context, 'رمز پذیرنده از پارسیان', 'Merchant password from Parsian'),
+                                labelText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantPin,
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantPasswordFromParsian,
                                 prefixIcon: const Icon(Icons.vpn_key),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
-                                helperText: adminTx(context, 'همان LoginAccount وب‌سرویس پارسیان است', 'This is the Parsian web service LoginAccount'),
+                                helperText: AppLocalizations.of(context).aPaymentGatewaysPageThisIsTheParsianWebService,
                                 helperMaxLines: 3,
                               ),
                               validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).requiredField : null,
@@ -916,11 +916,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               controller: _merchantIdCtrl,
                               decoration: InputDecoration(
                                 labelText: 'Merchant ID',
-                                hintText: adminTx(context, 'کد پذیرنده از پنل بیت‌پی', 'Merchant code from the BitPay panel'),
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantCodeFromTheBitpayPanel,
                                 prefixIcon: const Icon(Icons.badge),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
-                                helperText: adminTx(context, 'شناسه پذیرنده از پنل بیت‌پی', 'Merchant ID from the BitPay panel'),
+                                helperText: AppLocalizations.of(context).aPaymentGatewaysPageMerchantIdFromTheBitpayPanel,
                               ),
                               validator: (v) => (v == null || v.isEmpty) ? AppLocalizations.of(context).requiredField : null,
                             ),
@@ -929,11 +929,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                               controller: _apiCtrl,
                               decoration: InputDecoration(
                                 labelText: 'API Key',
-                                hintText: adminTx(context, 'کلید API از پنل بیت‌پی، ۵۲ نویسه', 'API key from the BitPay panel, 52 characters'),
+                                hintText: AppLocalizations.of(context).aPaymentGatewaysPageApiKeyFromTheBitpayPanel,
                                 prefixIcon: const Icon(Icons.key),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
-                                helperText: adminTx(context, 'کلید ۵۲ نویسه‌ای از پنل بیت‌پی', '52-character key from the BitPay panel'),
+                                helperText: AppLocalizations.of(context).aPaymentGatewaysPage52CharacterKeyFromTheBitpay,
                                 helperMaxLines: 2,
                               ),
                               validator: (v) {
@@ -941,7 +941,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                   return AppLocalizations.of(context).requiredField;
                                 }
                                 if (v.trim().length != 52) {
-                                  return adminTx(context, 'کلید API باید دقیقاً ۵۲ نویسه باشد', 'The API key must be exactly 52 characters');
+                                  return AppLocalizations.of(context).aPaymentGatewaysPageTheApiKeyMustBeExactly;
                                 }
                                 return null;
                               },
@@ -965,14 +965,14 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             children: [
                               Icon(Icons.link, size: 20, color: Theme.of(context).colorScheme.primary),
                               const SizedBox(width: 8),
-                              Text(adminTx(context, 'آدرس‌های بازگشت', 'Return addresses'), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                              Text(AppLocalizations.of(context).aPaymentGatewaysPageReturnAddresses, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                             ],
                           ),
                           const SizedBox(height: 12),
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text(adminTx(context, 'آدرس بازگشت پیشنهادی', 'Suggested callback address')),
-                            subtitle: Text(adminTx(context, 'از تنظیمات سیستم پر می‌شود', 'Filled from system settings')),
+                            title: Text(AppLocalizations.of(context).aPaymentGatewaysPageSuggestedCallbackAddress),
+                            subtitle: Text(AppLocalizations.of(context).aPaymentGatewaysPageFilledFromSystemSettings),
                             secondary: const Icon(Icons.auto_awesome),
                             value: _useSuggestedCallback,
                             onChanged: (v) {
@@ -987,7 +987,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             controller: _callbackUrlCtrl,
                             decoration: InputDecoration(
                               labelText: 'Callback URL',
-                              hintText: adminTx(context, 'آدرس بازگشت پس از پرداخت', 'Return address after payment'),
+                              hintText: AppLocalizations.of(context).aPaymentGatewaysPageReturnAddressAfterPayment,
                               prefixIcon: Icon(Icons.call_received),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -1008,7 +1008,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                 SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    adminTx(context, 'tx_id خودکار به callback اضافه می‌شود. اگر آدرس بازگشت تنظیم شده باشد، کاربر بعد از پرداخت به آنجا می‌رود.', 'tx_id is added to the callback. If a return address is set, the user is sent there after payment.'),
+                                    AppLocalizations.of(context).aPaymentGatewaysPageTxIdIsAddedToThe,
                                     style: TextStyle(fontSize: 12, color: SemanticColorResolver.info(context)),
                                   ),
                                 ),
@@ -1019,8 +1019,8 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                           TextFormField(
                             controller: _successRedirectCtrl,
                             decoration: InputDecoration(
-                              labelText: adminTx(context, 'آدرس پس از پرداخت موفق', 'Address after a successful payment'),
-                              hintText: adminTx(context, 'مثال: https://app.com/success', 'Example: https://app.com/success'),
+                              labelText: AppLocalizations.of(context).aPaymentGatewaysPageAddressAfterASuccessfulPayment,
+                              hintText: AppLocalizations.of(context).aPaymentGatewaysPageExampleHttpsAppComSuccess,
                               prefixIcon: Icon(Icons.check_circle, color: SemanticColorResolver.positive(context)),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -1030,8 +1030,8 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                           TextFormField(
                             controller: _failureRedirectCtrl,
                             decoration: InputDecoration(
-                              labelText: adminTx(context, 'آدرس پس از پرداخت ناموفق', 'Address after a failed payment'),
-                              hintText: adminTx(context, 'مثال: https://app.com/failed', 'Example: https://app.com/failed'),
+                              labelText: AppLocalizations.of(context).aPaymentGatewaysPageAddressAfterAFailedPayment,
+                              hintText: AppLocalizations.of(context).aPaymentGatewaysPageExampleHttpsAppComFailed,
                               prefixIcon: Icon(Icons.error, color: SemanticColorResolver.negative(context)),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                               filled: true,
@@ -1073,11 +1073,11 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
     final t = AppLocalizations.of(context);
     final hub = context.settingsHub;
     return AdminCompactScaffold(
-      title: adminTx(context, 'درگاه‌های پرداخت', 'Payment gateways'),
+      title: AppLocalizations.of(context).paymentGateways,
       actions: [
         IconButton(
           onPressed: _load,
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).workflowRefresh,
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(onPressed: _openCreateDialog, tooltip: t.add, icon: const Icon(Icons.add, size: 20)),
@@ -1111,13 +1111,13 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                             
                             if (provider == 'zarinpal') {
                               providerColor = SemanticColorResolver.info(context)!;
-                              providerLabel = adminTx(context, 'زرین‌پال', 'Zarinpal');
+                              providerLabel = AppLocalizations.of(context).aPaymentGatewaysPageZarinpal;
                             } else if (provider == 'parsian') {
                               providerColor = SemanticColorResolver.positive(context)!;
-                              providerLabel = adminTx(context, 'پارسیان', 'Parsian');
+                              providerLabel = AppLocalizations.of(context).aPaymentGatewaysPageParsian;
                             } else if (provider == 'bitpay') {
                               providerColor = SemanticColorResolver.warning(context)!;
-                              providerLabel = adminTx(context, 'بیت‌پی', 'BitPay');
+                              providerLabel = AppLocalizations.of(context).aPaymentGatewaysPageBitpay;
                             }
                             
                             return Card(
@@ -1180,7 +1180,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                                   ),
                                                   SizedBox(width: 4),
                                                   Text(
-                                                    isActive ? t.active : adminTx(context, 'غیرفعال', 'Inactive'),
+                                                    isActive ? t.active : AppLocalizations.of(context).authChannelUnavailable,
                                                     style: TextStyle(
                                                       fontSize: 12,
                                                       color: isActive ? SemanticColorResolver.positive(context) : SemanticColorResolver.negative(context),
@@ -1203,7 +1203,7 @@ class _PaymentGatewaysPageState extends State<PaymentGatewaysPage> {
                                                     Icon(Icons.science, size: 16, color: Colors.amber[700]),
                                                     SizedBox(width: 4),
                                                     Text(
-                                                      adminTx(context, 'تست', 'Test'),
+                                                      AppLocalizations.of(context).test,
                                                       style: TextStyle(fontSize: 12, color: Colors.amber[700]),
                                                     ),
                                                   ],

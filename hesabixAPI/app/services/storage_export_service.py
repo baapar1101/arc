@@ -52,7 +52,7 @@ async def export_business_files_as_zip(
 	files = query.order_by(FileStorage.created_at).all()
 	
 	if not files:
-		raise ApiError("NO_FILES_FOUND", "فایلی برای دانلود یافت نشد", http_status=404)
+		raise ApiError("NO_FILES_FOUND", "NO_FILES_FOUND", http_status=404)
 	
 	# ایجاد ZIP
 	zip_buffer = io.BytesIO()

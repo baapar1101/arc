@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:printing/printing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -183,15 +184,9 @@ class PdfOutputService {
       );
     } else {
       if (selectedPrinter != null && context.mounted) {
-        final isFa = Localizations.localeOf(context).languageCode == 'fa';
+        final t = AppLocalizations.of(context);
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(
-              isFa
-                  ? 'چاپگر ذخیره‌شده در دسترس نیست؛ چاپگر را از پنجرهٔ چاپ انتخاب کنید.'
-                  : 'The saved printer is unavailable. Select a printer in the print dialog.',
-            ),
-          ),
+          SnackBar(content: Text(t.pdfSavedPrinterUnavailable)),
         );
       }
       printed = await Printing.layoutPdf(
@@ -201,18 +196,14 @@ class PdfOutputService {
     }
 
     if (!context.mounted || !printed) return;
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
+    final t = AppLocalizations.of(context);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(
-          isFa ? 'سند به صف چاپ ارسال شد' : 'Document sent to the print queue',
-        ),
-      ),
+      SnackBar(content: Text(t.pdfDocumentSentToPrinter)),
     );
   }
 
   static Future<PdfOutputAction?> _askOutputAction(BuildContext context) {
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
+    final t = AppLocalizations.of(context);
     return showModalBottomSheet<PdfOutputAction>(
       context: context,
       showDragHandle: true,
@@ -222,12 +213,12 @@ class PdfOutputService {
           children: [
             ListTile(
               leading: const Icon(Icons.print_outlined),
-              title: Text(isFa ? 'چاپ سند' : 'Print document'),
+              title: Text(t.pdfPrintDocument),
               onTap: () => Navigator.pop(sheetContext, PdfOutputAction.print),
             ),
             ListTile(
               leading: const Icon(Icons.download_outlined),
-              title: Text(isFa ? 'ذخیره PDF' : 'Save PDF'),
+              title: Text(t.pdfSavePdf),
               onTap: () => Navigator.pop(sheetContext, PdfOutputAction.save),
             ),
           ],

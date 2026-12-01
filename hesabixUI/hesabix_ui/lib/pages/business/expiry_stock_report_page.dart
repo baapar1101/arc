@@ -84,13 +84,13 @@ class _ExpiryStockReportPageState extends State<ExpiryStockReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد کالا',
+          AppLocalizations.of(context).barcodeBindingProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          AppLocalizations.of(context).productName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
@@ -125,12 +125,12 @@ class _ExpiryStockReportPageState extends State<ExpiryStockReportPage> {
         ),
         NumberColumn(
           'quantity_main',
-          'مقدار اصلی',
+          AppLocalizations.of(context).expStkPrimaryQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity_main']),
         ),
         NumberColumn(
           'quantity_secondary',
-          'مقدار فرعی',
+          AppLocalizations.of(context).expStkSecondaryQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity_secondary']),
         ),
         NumberColumn(

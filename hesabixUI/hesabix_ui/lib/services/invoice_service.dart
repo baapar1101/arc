@@ -1,7 +1,15 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
 import 'document_policy_guard.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class InvoiceService {
   final ApiClient _api;
@@ -219,10 +227,10 @@ class InvoiceService {
         return true;
       }
 
-      throw Exception(response.data?['message'] ?? 'خطا در حذف فاکتور');
+      throw Exception(response.data?['message'] ?? _svcL10n().invSvcErrorDeletingTheInvoice);
     } catch (e) {
       if (e is DioException) {
-        final errorMessage = e.response?.data?['message'] ?? 'خطا در ارتباط با سرور';
+        final errorMessage = e.response?.data?['message'] ?? _svcL10n().pingPongSvcErrorConnectingToTheServer;
         throw Exception(errorMessage);
       }
       rethrow;

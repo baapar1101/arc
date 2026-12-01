@@ -122,7 +122,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
       final res = await widget.apiClient.get('/business/${widget.businessId}/fiscal-years/current');
       final data = (res.data is Map) ? (res.data['data'] as dynamic) : null;
       if (data == null) {
-        throw Exception('سال مالی جاری یافت نشد');
+        throw Exception(AppLocalizations.of(context).documentCurrentFiscalYearMissing);
       }
       final id = data['id'] as int?;
       final title = data['title'] as String?;
@@ -226,8 +226,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             account = Account(
               id: line.accountId,
               businessId: widget.businessId,
-              code: 'خطا',
-              name: 'خطا در بارگذاری',
+              code: AppLocalizations.of(context).error,
+              name: AppLocalizations.of(context).crmNotesErrorLoading,
               accountType: 'asset',
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),
@@ -288,11 +288,11 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
     final res = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('خروج بدون ذخیره؟'),
-        content: const Text('تغییرات شما ذخیره نشده است. آیا می‌خواهید خارج شوید؟'),
+        title: Text(AppLocalizations.of(context).stPageLeaveWithoutSaving),
+        content: Text(AppLocalizations.of(context).docFormYouHaveUnsavedChangesDoYou),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ادامه ویرایش')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('خروج')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).docFormContinueEditing)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.of(context).logout)),
         ],
       ),
     );
@@ -333,12 +333,12 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
         _dirty = false;
         Navigator.of(context).pop(true); // بازگشت با موفقیت
         SnackBarHelper.showSuccess(context, message: widget.document == null
-                ? 'سند با موفقیت ایجاد شد'
-                : 'سند با موفقیت ویرایش شد');
+                ? AppLocalizations.of(context).docFormDocumentCreated
+                : AppLocalizations.of(context).rpDocumentUpdatedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -482,7 +482,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              isEditMode ? 'ویرایش سند حسابداری' : 'ایجاد سند حسابداری جدید',
+              isEditMode ? AppLocalizations.of(context).docFormEditAccountingDocument : AppLocalizations.of(context).docFormCreateAccountingDocument,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onPrimaryContainer,
@@ -509,7 +509,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'اطلاعات سند',
+              AppLocalizations.of(context).docDlgDocumentInfo,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -525,9 +525,9 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               businessId: widget.businessId,
               scope: FrequentDescriptionScope.document,
               controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'توضیحات سند',
-                hintText: 'توضیحات کلی در مورد این سند...',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).docFormDocumentDescription,
+                hintText: AppLocalizations.of(context).docFormGeneralDescriptionForThisDocument,
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -553,9 +553,9 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           const SizedBox(width: 8),
           Expanded(
             child: _loadingFiscalYear
-                ? const Text('در حال دریافت سال مالی جاری...')
+                ? Text(AppLocalizations.of(context).documentLoadingFiscalYear)
                 : Text(
-                    'سال مالی جاری: $title — ثبت سند فقط در سال مالی جاری مجاز است',
+                    AppLocalizations.of(context).docFormCurrentFiscalYearP0DocumentsCan('${title}'),
                     style: theme.textTheme.bodySmall,
                   ),
           ),
@@ -575,11 +575,11 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           flex: 2,
           child: TextFormField(
             controller: _codeController,
-            decoration: const InputDecoration(
-              labelText: 'شماره سند',
-              hintText: 'خودکار',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).docDetailsDocumentNumber,
+              hintText: AppLocalizations.of(context).bizInfoAutomatic,
               border: OutlineInputBorder(),
-              helperText: 'اختیاری - اگر خالی باشد خودکار تولید می‌شود',
+              helperText: AppLocalizations.of(context).docFormOptionalGeneratedAutomaticallyIfLeftEmpty,
             ),
           ),
         ),
@@ -593,8 +593,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               setState(() => _documentDate = date);
               _markDirty();
             },
-            labelText: 'تاریخ سند',
-            hintText: 'انتخاب تاریخ',
+            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+            hintText: AppLocalizations.of(context).selectDate,
           ),
         ),
         const SizedBox(width: 16),
@@ -607,8 +607,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               setState(() => _currencyId = value);
               _markDirty();
             },
-            label: 'ارز',
-            hintText: 'انتخاب ارز',
+            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
           ),
         ),
         const SizedBox(width: 16),
@@ -623,14 +623,14 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               _markDirty();
             },
             allowNull: true,
-            labelText: 'پروژه',
+            labelText: AppLocalizations.of(context).documentProject,
           ),
         ),
         const SizedBox(width: 16),
         Expanded(
           flex: 1,
           child: CheckboxListTile(
-            title: const Text('پیش‌نویس'),
+            title: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
             value: _isProforma,
             onChanged: (value) {
               setState(() => _isProforma = value ?? false);
@@ -649,11 +649,11 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
       children: [
         TextFormField(
           controller: _codeController,
-          decoration: const InputDecoration(
-            labelText: 'شماره سند',
-            hintText: 'خودکار',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).docDetailsDocumentNumber,
+            hintText: AppLocalizations.of(context).bizInfoAutomatic,
             border: OutlineInputBorder(),
-            helperText: 'اختیاری - اگر خالی باشد خودکار تولید می‌شود',
+            helperText: AppLocalizations.of(context).docFormOptionalGeneratedAutomaticallyIfLeftEmpty,
           ),
         ),
         const SizedBox(height: 12),
@@ -664,8 +664,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             setState(() => _documentDate = date);
             _markDirty();
           },
-          labelText: 'تاریخ سند',
-          hintText: 'انتخاب تاریخ',
+          labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          hintText: AppLocalizations.of(context).selectDate,
         ),
         const SizedBox(height: 12),
         CurrencyPickerWidget(
@@ -675,8 +675,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             setState(() => _currencyId = value);
             _markDirty();
           },
-          label: 'ارز',
-          hintText: 'انتخاب ارز',
+          label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+          hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
         ),
         const SizedBox(height: 12),
         ProjectSelectorWidget(
@@ -688,11 +688,11 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             _markDirty();
           },
           allowNull: true,
-          labelText: 'پروژه',
+          labelText: AppLocalizations.of(context).documentProject,
         ),
         const SizedBox(height: 6),
         CheckboxListTile(
-          title: const Text('پیش‌نویس'),
+          title: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
           value: _isProforma,
           onChanged: (value) {
             setState(() => _isProforma = value ?? false);
@@ -729,7 +729,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
           ),
           const SizedBox(width: 12),
@@ -749,7 +749,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
                     ),
                   )
                 : const Icon(Icons.save),
-              label: Text(_isSaving ? 'در حال ذخیره...' : 'ذخیره سند'),
+              label: Text(_isSaving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).docFormSaveDocument),
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,

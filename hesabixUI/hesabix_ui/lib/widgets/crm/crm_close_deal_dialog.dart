@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -119,11 +120,11 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
 
   Future<void> _submit() async {
     if (_stageId == null) {
-      SnackBarHelper.show(context, message: 'مرحله بستن تعریف نشده است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmClNoCloseStageIsDefined, isError: true);
       return;
     }
     if (_reasonCode == null || _reasonCode!.trim().isEmpty) {
-      SnackBarHelper.show(context, message: _isWon ? 'دلیل برد را انتخاب کنید' : 'دلیل باخت را انتخاب کنید', isError: true);
+      SnackBarHelper.show(context, message: _isWon ? AppLocalizations.of(context).crmClSelectAWinReason : AppLocalizations.of(context).crmClSelectALossReason, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -142,10 +143,10 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
-      SnackBarHelper.show(context, message: _isWon ? 'فرصت به‌عنوان برد بسته شد' : 'فرصت به‌عنوان باخت بسته شد');
+      SnackBarHelper.show(context, message: _isWon ? AppLocalizations.of(context).crmClTheDealWasClosedAsWon : AppLocalizations.of(context).crmClTheDealWasClosedAsLost);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -155,26 +156,26 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
   Widget build(BuildContext context) {
     final outcomeStages = _isWon ? _winStages : _lostStages;
     return CrmResponsiveDialog(
-      title: 'بستن فرصت فروش',
-      subtitle: 'نتیجه معامله و دلیل را مشخص کنید.',
+      title: AppLocalizations.of(context).crmClCloseDeal,
+      subtitle: AppLocalizations.of(context).crmClSetTheOutcomeAndTheReason,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: const Text('انصراف')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: Text(AppLocalizations.of(context).cancel)),
         FilledButton(
           onPressed: _saving ? null : _submit,
           child: _saving
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(_isWon ? 'ثبت برد' : 'ثبت باخت'),
+              : Text(_isWon ? AppLocalizations.of(context).crmClRecordWin : AppLocalizations.of(context).crmClRecordLoss),
         ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CrmSectionCard(
-            title: 'نتیجه',
+            title: AppLocalizations.of(context).results,
             child: SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: true, label: Text('برد'), icon: Icon(Icons.emoji_events_outlined, size: 18)),
-                ButtonSegment(value: false, label: Text('باخت'), icon: Icon(Icons.sentiment_dissatisfied_outlined, size: 18)),
+              segments: [
+                ButtonSegment(value: true, label: Text(AppLocalizations.of(context).crmProcWon), icon: Icon(Icons.emoji_events_outlined, size: 18)),
+                ButtonSegment(value: false, label: Text(AppLocalizations.of(context).crmProcLost), icon: Icon(Icons.sentiment_dissatisfied_outlined, size: 18)),
               ],
               selected: {_isWon},
               onSelectionChanged: (s) {
@@ -190,12 +191,12 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: 'مرحله پایانی',
+            title: AppLocalizations.of(context).crmClFinalStage,
             child: outcomeStages.isEmpty
-                ? const Text('مرحله برد/باخت در پایپلاین تعریف نشده است. از «فرایندها و مراحل قیف» اضافه کنید.')
+                ? Text(AppLocalizations.of(context).crmClNoWinLossStageIsDefined)
                 : DropdownButtonFormField<int?>(
                     value: _stageId,
-                    decoration: const InputDecoration(labelText: 'مرحله', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).step, border: OutlineInputBorder()),
                     items: outcomeStages
                         .map((s) => DropdownMenuItem<int?>(
                               value: s['id'] as int?,
@@ -207,20 +208,20 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: _isWon ? 'دلیل برد' : 'دلیل باخت',
+            title: _isWon ? AppLocalizations.of(context).crmSeqWinReason : AppLocalizations.of(context).crmSeqLossReason,
             child: _loadingReasons
                 ? const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2)))
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_reasons.isEmpty)
-                        const Text('دلیلی تعریف نشده. می‌توانید از تنظیمات CRM اضافه کنید.')
+                        Text(AppLocalizations.of(context).crmClNoReasonIsDefinedYouCan)
                       else
                         DropdownButtonFormField<String?>(
                           value: _reasonCode,
-                          decoration: const InputDecoration(labelText: 'دلیل', border: OutlineInputBorder()),
+                          decoration: InputDecoration(labelText: AppLocalizations.of(context).reportsBasalamColumnReason, border: OutlineInputBorder()),
                           items: [
-                            const DropdownMenuItem<String?>(value: null, child: Text('انتخاب نشده')),
+                            DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
                             ..._reasons.map((r) => DropdownMenuItem<String?>(
                                   value: r['code']?.toString(),
                                   child: Text(r['name']?.toString() ?? r['code']?.toString() ?? ''),
@@ -232,8 +233,8 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
                         const SizedBox(height: 12),
                         TextField(
                           controller: _competitorCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'نام رقیب (اختیاری)',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).crmClCompetitorNameOptional,
                             border: OutlineInputBorder(),
                           ),
                         ),

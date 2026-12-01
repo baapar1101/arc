@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
@@ -110,14 +111,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     final raw = _businessIdController.text.trim();
     if (raw.isEmpty) {
       setState(() {
-        _error = adminTx(context, 'شناسه کسب‌وکار را وارد کنید', 'Enter a business id');
+        _error = AppLocalizations.of(context).aDocumentMonetizationPageEnterABusinessId;
       });
       return;
     }
     final id = int.tryParse(raw);
     if (id == null) {
       setState(() {
-        _error = adminTx(context, 'شناسه کسب‌وکار نامعتبر است', 'Invalid business id');
+        _error = AppLocalizations.of(context).aDocumentMonetizationPageInvalidBusinessId;
       });
       return;
     }
@@ -153,7 +154,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setInnerState) => AlertDialog(
-          title: Text(initial == null ? adminTx(context, 'پلن جدید', 'New plan') : adminTx(context, 'ویرایش پلن', 'Edit plan')),
+          title: Text(initial == null ? AppLocalizations.of(context).monNewPlan : AppLocalizations.of(context).monEditPlan),
           content: SizedBox(
             width: 420,
             child: Form(
@@ -164,47 +165,47 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   children: [
                     TextFormField(
                       controller: nameCtrl,
-                      decoration: InputDecoration(labelText: adminTx(context, 'نام پلن', 'Plan name')),
-                      validator: (v) => v == null || v.isEmpty ? adminTx(context, 'نام الزامی است', 'Name is required') : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPlanName),
+                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).monNameIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: codeCtrl,
-                      decoration: InputDecoration(labelText: adminTx(context, 'کد پلن', 'Plan code')),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPlanCode),
                       enabled: initial == null,
-                      validator: (v) => v == null || v.isEmpty ? adminTx(context, 'کد الزامی است', 'Code is required') : null,
+                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).codeRequired : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: periodCtrl,
-                      decoration: InputDecoration(labelText: adminTx(context, 'مدت (ماه)', 'Term (months)')),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monDurationMonths),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       validator: (v) {
-                        if (v == null || v.isEmpty) return adminTx(context, 'مدت الزامی است', 'Term is required');
+                        if (v == null || v.isEmpty) return AppLocalizations.of(context).aDocumentMonetizationPageTermIsRequired;
                         final val = int.tryParse(v);
-                        if (val == null || val <= 0) return adminTx(context, 'مدت نامعتبر است', 'Invalid term');
+                        if (val == null || val <= 0) return AppLocalizations.of(context).aDocumentMonetizationPageInvalidTerm;
                         return null;
                       },
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: priceCtrl,
-                      decoration: InputDecoration(labelText: adminTx(context, 'قیمت ($_walletCurrencyLabel)', 'Price ($_walletCurrencyLabel)')),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPriceP0('${_walletCurrencyLabel}')),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (v) => v == null || v.isEmpty ? adminTx(context, 'قیمت الزامی است', 'Price is required') : null,
+                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).aDocumentMonetizationPagePriceIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     InputDecorator(
                       decoration: InputDecoration(
-                        labelText: adminTx(context, 'ارز پایه', 'Base currency'),
+                        labelText: AppLocalizations.of(context).monBaseCurrency,
                         prefixIcon: Icon(Icons.currency_exchange),
                       ),
                       child: Text(_walletCurrencyLabel),
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile(
-                      title: Text(adminTx(context, 'فعال', 'Active')),
+                      title: Text(AppLocalizations.of(context).monActive),
                       value: isActive,
                       onChanged: (v) => setInnerState(() => isActive = v),
                     ),
@@ -216,7 +217,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(adminTx(context, 'انصراف', 'Cancel')),
+              child: Text(AppLocalizations.of(context).monCancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -245,7 +246,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   );
                 }
               },
-              child: Text(adminTx(context, 'ذخیره', 'Save')),
+              child: Text(AppLocalizations.of(context).monSave),
             ),
           ],
           ),
@@ -269,7 +270,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setInnerState) => AlertDialog(
-          title: Text(initial == null ? adminTx(context, 'سیاست جدید', 'New policy') : adminTx(context, 'ویرایش سیاست', 'Edit policy')),
+          title: Text(initial == null ? AppLocalizations.of(context).monNewPolicy : AppLocalizations.of(context).monEditPolicy),
           content: SizedBox(
             width: 480,
             child: Form(
@@ -280,33 +281,33 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   children: [
                     TextFormField(
                       controller: titleCtrl,
-                      decoration: InputDecoration(labelText: adminTx(context, 'عنوان', 'Title')),
-                      validator: (v) => v == null || v.isEmpty ? adminTx(context, 'عنوان الزامی است', 'Title is required') : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monTitle),
+                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).monTitleIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: policyType,
-                      decoration: InputDecoration(labelText: adminTx(context, 'نوع سیاست', 'Policy type')),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPolicyType),
                       items: [
-                        DropdownMenuItem(value: 'free', child: Text(adminTx(context, 'رایگان', 'Free'))),
-                        DropdownMenuItem(value: 'subscription', child: Text(adminTx(context, 'اشتراک', 'Subscription'))),
-                        DropdownMenuItem(value: 'per_document', child: Text(adminTx(context, 'به‌ازای هر سند', 'Per document'))),
-                        DropdownMenuItem(value: 'volume', child: Text(adminTx(context, 'حجمی/تناوبی', 'Volume'))),
-                        DropdownMenuItem(value: 'hybrid', child: Text(adminTx(context, 'ترکیبی', 'Hybrid'))),
+                        DropdownMenuItem(value: 'free', child: Text(AppLocalizations.of(context).monFree)),
+                        DropdownMenuItem(value: 'subscription', child: Text(AppLocalizations.of(context).monSubscription)),
+                        DropdownMenuItem(value: 'per_document', child: Text(AppLocalizations.of(context).monPerDocument)),
+                        DropdownMenuItem(value: 'volume', child: Text(AppLocalizations.of(context).monVolumePeriodic)),
+                        DropdownMenuItem(value: 'hybrid', child: Text(AppLocalizations.of(context).monCombined)),
                       ],
                       onChanged: (v) => setInnerState(() => policyType = v ?? policyType),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: priorityCtrl,
-                      decoration: InputDecoration(labelText: adminTx(context, 'اولویت', 'Priority')),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPriority),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      validator: (v) => v == null || v.isEmpty ? adminTx(context, 'اولویت الزامی است', 'Priority is required') : null,
+                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).aBusinessesListPagePriorityIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile(
-                      title: Text(adminTx(context, 'فعال', 'Active')),
+                      title: Text(AppLocalizations.of(context).monActive),
                       value: isActive,
                       onChanged: (v) => setInnerState(() => isActive = v),
                     ),
@@ -314,17 +315,17 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     TextFormField(
                       controller: configCtrl,
                       decoration: InputDecoration(
-                        labelText: adminTx(context, 'پیکربندی (JSON)', 'Configuration (JSON)'),
+                        labelText: AppLocalizations.of(context).monConfigurationJson,
                         alignLabelWithHint: true,
                       ),
                       maxLines: 8,
                       validator: (v) {
-                        if (v == null || v.isEmpty) return adminTx(context, 'پیکربندی الزامی است', 'Configuration is required');
+                        if (v == null || v.isEmpty) return AppLocalizations.of(context).aBusinessesListPageConfigurationIsRequired;
                         try {
                           jsonDecode(v);
                           return null;
                         } catch (_) {
-                          return adminTx(context, 'فرمت JSON نامعتبر است', 'Invalid JSON');
+                          return AppLocalizations.of(context).aBusinessesListPageInvalidJson;
                         }
                       },
                     ),
@@ -336,13 +337,13 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(adminTx(context, 'انصراف', 'Cancel')),
+              child: Text(AppLocalizations.of(context).monCancel),
             ),
             FilledButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
                 if (_selectedBusinessId == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(adminTx(context, 'ابتدا کسب‌وکار را انتخاب کنید', 'Select a business first'))));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).monSelectABusinessFirst)));
                   return;
                 }
                 try {
@@ -369,7 +370,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   );
                 }
               },
-              child: Text(adminTx(context, 'ذخیره', 'Save')),
+              child: Text(AppLocalizations.of(context).monSave),
             ),
           ],
           ),
@@ -391,8 +392,8 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AdminCompactScaffold(
-      title: adminTx(context, 'درآمدزایی اسناد', 'Document monetization'),
-      subtitle: adminTx(context, 'سناریو و سیاست هزینهٔ سند', 'Document fee scenario and policies'),
+      title: AppLocalizations.of(context).monDocumentMonetization,
+      subtitle: AppLocalizations.of(context).monDocumentCostScenarioAndPolicy,
       body: _loadingPlans && _plans.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -436,7 +437,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           ? FloatingActionButton.extended(
               onPressed: () => _showPolicyDialog(),
               icon: const Icon(Icons.add),
-              label: Text(adminTx(context, 'سیاست جدید', 'New policy')),
+              label: Text(AppLocalizations.of(context).monNewPolicy),
             )
           : null,
     );
@@ -458,12 +459,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        adminTx(context, 'سیاست‌های پیش‌فرض کسب‌وکارهای جدید', 'Default policies for new businesses'),
+                        AppLocalizations.of(context).monDefaultPoliciesForNewBusinesses,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        adminTx(context, 'این سیاست‌ها به صورت خودکار برای هر کسب‌وکار جدید اعمال می‌شوند. اولویت‌ها به ترتیب از کم به زیاد بررسی می‌شوند.', 'These policies are applied automatically to every new business. Lower priority numbers are checked first.'),
+                        AppLocalizations.of(context).monThesePoliciesAreAppliedAutomaticallyTo,
                         style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -471,7 +472,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),
-                  tooltip: adminTx(context, 'سیاست‌ها به ترتیب اولویت بررسی می‌شوند. عدد کمتر = اولویت بالاتر', 'Policies are checked by priority. A lower number wins.'),
+                  tooltip: AppLocalizations.of(context).monPoliciesAreCheckedInPriorityOrder,
                   onPressed: () {},
                 ),
               ],
@@ -480,7 +481,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             if (_loadingDefaultPolicies)
               const Center(child: CircularProgressIndicator())
             else if (_defaultPolicies.isEmpty)
-              Text(adminTx(context, 'هیچ سیاست پیش‌فرضی تعریف نشده است', 'No default policies yet'))
+              Text(AppLocalizations.of(context).monNoDefaultPolicyIsDefined)
             else
               ..._defaultPolicies.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -496,7 +497,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   icon: _savingDefaultPolicies
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.save),
-                  label: Text(adminTx(context, 'ذخیره تغییرات', 'Save changes')),
+                  label: Text(AppLocalizations.of(context).monSaveChanges),
                 ),
               ],
             ),
@@ -517,23 +518,23 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     IconData typeIcon = Icons.policy;
     switch (policyType) {
       case 'free':
-        typeLabel = adminTx(context, 'رایگان', 'Free');
+        typeLabel = AppLocalizations.of(context).free;
         typeIcon = Icons.check_circle_outline;
         break;
       case 'subscription':
-        typeLabel = adminTx(context, 'پکیج نامحدود', 'Unlimited package');
+        typeLabel = AppLocalizations.of(context).policyTypeSubscription;
         typeIcon = Icons.all_inclusive;
         break;
       case 'volume':
-        typeLabel = adminTx(context, 'حجمی', 'Volume');
+        typeLabel = AppLocalizations.of(context).policyTypeVolume;
         typeIcon = Icons.analytics;
         break;
       case 'per_document':
-        typeLabel = adminTx(context, 'تک سند', 'Single document');
+        typeLabel = AppLocalizations.of(context).chargeTypePerDocument;
         typeIcon = Icons.receipt;
         break;
       case 'hybrid':
-        typeLabel = adminTx(context, 'ترکیبی', 'Hybrid');
+        typeLabel = AppLocalizations.of(context).policyTypeHybrid;
         typeIcon = Icons.merge_type;
         break;
     }
@@ -543,7 +544,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       child: ExpansionTile(
         leading: Icon(typeIcon),
         title: Text(title),
-        subtitle: Text(adminTx(context, 'نوع: $typeLabel | اولویت: $priority', 'Type: $typeLabel | Priority: $priority')),
+        subtitle: Text(AppLocalizations.of(context).monTypeP0PriorityP1('${typeLabel}', '${priority}')),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -573,8 +574,8 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     Expanded(
                       child: TextField(
                         decoration: InputDecoration(
-                          labelText: adminTx(context, 'اولویت', 'Priority'),
-                          helperText: adminTx(context, 'عدد کمتر = اولویت بالاتر', 'Lower number = higher priority'),
+                          labelText: AppLocalizations.of(context).monPriority,
+                          helperText: AppLocalizations.of(context).monLowerNumberHigherPriority,
                         ),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -592,7 +593,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     const SizedBox(width: 16),
                     Expanded(
                       child: TextField(
-                        decoration: InputDecoration(labelText: adminTx(context, 'عنوان', 'Title')),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).monTitle),
                         controller: TextEditingController(text: title),
                         onChanged: (value) {
                           setState(() {
@@ -615,7 +616,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          adminTx(context, 'تنظیمات:', 'Settings:'),
+                          AppLocalizations.of(context).monSettings,
                           style: theme.textTheme.labelMedium,
                         ),
                         const SizedBox(height: 8),
@@ -645,7 +646,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(adminTx(context, 'ویرایش تنظیمات: ${policy['title']}', 'Edit settings: ${policy['title']}')),
+          title: Text(AppLocalizations.of(context).monEditSettingsP0('${policy['title']}')),
           content: SizedBox(
             width: 500,
             child: SingleChildScrollView(
@@ -659,7 +660,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(adminTx(context, 'بستن', 'Close')),
+              child: Text(AppLocalizations.of(context).monClose),
             ),
           ],
         );
@@ -696,7 +697,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           if (policyType == 'per_document') ...[
             TextFormField(
               controller: controllers['fee_amount'],
-              decoration: InputDecoration(labelText: adminTx(context, 'هزینه هر سند', 'Fee per document')),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).monCostPerDocument),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -709,7 +710,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
             SwitchListTile(
-              title: Text(adminTx(context, 'کسر خودکار از کیف‌پول', 'Charge the wallet automatically')),
+              title: Text(AppLocalizations.of(context).monAutoDeductFromWallet),
               value: controllers['auto_charge_wallet']!.text == 'true',
               onChanged: (value) {
                 controllers['auto_charge_wallet']!.text = value.toString();
@@ -723,7 +724,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: controllers['cascade']!.text == 'true',
               onChanged: (value) {
                 controllers['cascade']!.text = value.toString();
@@ -738,7 +739,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['description'],
-              decoration: InputDecoration(labelText: adminTx(context, 'توضیح (اختیاری)', 'Description (optional)')),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).monNoteOptional),
               onChanged: (_) {
                 final newConfig = {
                   'fee_amount': double.tryParse(controllers['fee_amount']!.text) ?? 0,
@@ -751,12 +752,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
           ] else if (policyType == 'volume') ...[
             DropdownButtonFormField<String>(
-              decoration: InputDecoration(labelText: adminTx(context, 'دوره', 'Cycle')),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).monPeriod),
               initialValue: controllers['cycle']!.text,
               items: [
-                DropdownMenuItem(value: 'weekly', child: Text(adminTx(context, 'هفتگی', 'Weekly'))),
-                DropdownMenuItem(value: 'monthly', child: Text(adminTx(context, 'ماهانه', 'Monthly'))),
-                DropdownMenuItem(value: 'yearly', child: Text(adminTx(context, 'سالانه', 'Yearly'))),
+                DropdownMenuItem(value: 'weekly', child: Text(AppLocalizations.of(context).monWeekly)),
+                DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).monMonthly)),
+                DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).monYearly)),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -774,7 +775,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['tier_amount'],
-              decoration: InputDecoration(labelText: adminTx(context, 'مبلغ هر پله', 'Amount per tier')),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).monAmountPerStep),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -789,7 +790,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['price_per_tier'],
-              decoration: InputDecoration(labelText: adminTx(context, 'قیمت هر پله', 'Price per tier')),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).monPricePerStep),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -804,7 +805,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['free_threshold_amount'],
-              decoration: InputDecoration(labelText: adminTx(context, 'آستانه رایگان', 'Free threshold')),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).monFreeThreshold),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -818,7 +819,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: controllers['cascade']!.text == 'true',
               onChanged: (value) {
                 controllers['cascade']!.text = value.toString();
@@ -834,7 +835,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
           ] else if (policyType == 'subscription') ...[
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: controllers['cascade']!.text == 'true',
               onChanged: (value) {
                 controllers['cascade']!.text = value.toString();
@@ -842,7 +843,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
           ] else ...[
-            Text(adminTx(context, 'این نوع سیاست تنظیمات خاصی ندارد', 'This policy type has no extra settings')),
+            Text(AppLocalizations.of(context).monThisPolicyTypeHasNoExtra),
           ],
         ],
       ),
@@ -866,12 +867,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
         _savingDefaultPolicies = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(adminTx(context, 'سیاست‌های پیش‌فرض با موفقیت ذخیره شدند', 'Default policies saved'))),
+        SnackBar(content: Text(AppLocalizations.of(context).monDefaultPoliciesSavedSuccessfully)),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = adminTx(context, 'خطا در ذخیره: ${ErrorExtractor.forContext(e, context)}', 'Save failed: ${ErrorExtractor.forContext(e, context)}');
+        _error = AppLocalizations.of(context).docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}');
         _savingDefaultPolicies = false;
       });
     }
@@ -893,12 +894,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        adminTx(context, 'اعمال سیاست به کسب‌وکارهای موجود', 'Apply a policy to existing businesses'),
+                        AppLocalizations.of(context).monApplyPolicyToExistingBusinesses,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        adminTx(context, 'اعمال سیاست‌های مختلف به صورت انبوه برای کسب‌وکارهای موجود', 'Apply policies in bulk to existing businesses'),
+                        AppLocalizations.of(context).monBulkApplyDifferentPoliciesToExisting,
                         style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -906,7 +907,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),
-                  tooltip: adminTx(context, 'می‌توانید سیاست‌های مختلف را به صورت انبوه برای کسب‌وکارهای موجود اعمال کنید', 'Apply different policies in bulk to businesses that already exist'),
+                  tooltip: AppLocalizations.of(context).monYouCanBulkApplyDifferentPolicies,
                   onPressed: () {},
                 ),
               ],
@@ -914,16 +915,16 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               decoration: InputDecoration(
-                labelText: adminTx(context, 'نوع سیاست', 'Policy type'),
+                labelText: AppLocalizations.of(context).monPolicyType,
                 prefixIcon: Icon(Icons.policy),
               ),
               initialValue: _selectedBulkPolicyType,
               items: [
-                DropdownMenuItem(value: 'free', child: Text(adminTx(context, 'رایگان', 'Free'))),
-                DropdownMenuItem(value: 'subscription', child: Text(adminTx(context, 'پکیج نامحدود', 'Unlimited package'))),
-                DropdownMenuItem(value: 'volume', child: Text(adminTx(context, 'حجمی', 'Volume'))),
-                DropdownMenuItem(value: 'per_document', child: Text(adminTx(context, 'تک سند', 'Single document'))),
-                DropdownMenuItem(value: 'hybrid', child: Text(adminTx(context, 'ترکیبی', 'Hybrid'))),
+                DropdownMenuItem(value: 'free', child: Text(AppLocalizations.of(context).monFree)),
+                DropdownMenuItem(value: 'subscription', child: Text(AppLocalizations.of(context).monUnlimitedPackage)),
+                DropdownMenuItem(value: 'volume', child: Text(AppLocalizations.of(context).monVolume)),
+                DropdownMenuItem(value: 'per_document', child: Text(AppLocalizations.of(context).monSingleDocument)),
+                DropdownMenuItem(value: 'hybrid', child: Text(AppLocalizations.of(context).monCombined)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -936,7 +937,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               TextField(
                 controller: _bulkPolicyTitleController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'عنوان سیاست', 'Policy title'),
+                  labelText: AppLocalizations.of(context).monPolicyTitle,
                   prefixIcon: Icon(Icons.title),
                 ),
               ),
@@ -944,8 +945,8 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               TextField(
                 controller: _bulkPolicyPriorityController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'اولویت', 'Priority'),
-                  helperText: adminTx(context, 'عدد کمتر = اولویت بالاتر', 'Lower number = higher priority'),
+                  labelText: AppLocalizations.of(context).monPriority,
+                  helperText: AppLocalizations.of(context).monLowerNumberHigherPriority,
                   prefixIcon: Icon(Icons.sort),
                 ),
                 keyboardType: TextInputType.number,
@@ -965,7 +966,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                       groupValue: _bulkPolicyApplyToAll,
                       // ignore: deprecated_member_use
                       onChanged: (v) => setState(() => _bulkPolicyApplyToAll = v ?? true),
-                      title: Text(adminTx(context, 'همه کسب‌وکارها', 'All businesses')),
+                      title: Text(AppLocalizations.of(context).monAllBusinesses),
                     ),
                   ),
                   Expanded(
@@ -975,7 +976,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                       groupValue: _bulkPolicyApplyToAll,
                       // ignore: deprecated_member_use
                       onChanged: (v) => setState(() => _bulkPolicyApplyToAll = v ?? false),
-                      title: Text(adminTx(context, 'لیست شناسه‌ها', 'Id list')),
+                      title: Text(AppLocalizations.of(context).monIdList),
                     ),
                   ),
                 ],
@@ -990,7 +991,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     controller: _bulkPolicyBusinessIdsController,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'شناسه کسب‌وکارها (با ویرگول یا خط جدید جدا کنید)', 'Business ids (comma or new line)'),
+                      labelText: AppLocalizations.of(context).monBusinessIdsSeparateWithCommasOr,
                       prefixIcon: Icon(Icons.list_alt_outlined),
                     ),
                   ),
@@ -1000,7 +1001,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               FilledButton.icon(
                 onPressed: _applyingBulkPolicyToExisting ? null : _applyBulkPolicyToExisting,
                 icon: const Icon(Icons.playlist_add_check),
-                label: Text(adminTx(context, 'اعمال سیاست', 'Apply policy')),
+                label: Text(AppLocalizations.of(context).monApplyPolicy),
               ),
               if (_applyingBulkPolicyToExisting) ...[
                 const SizedBox(height: 12),
@@ -1030,7 +1031,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
         return Column(
           children: [
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
@@ -1042,7 +1043,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkPerDocFeeController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'هزینه هر سند ($_walletCurrencyLabel)', 'Fee per document ($_walletCurrencyLabel)'),
+                labelText: AppLocalizations.of(context).monCostPerDocumentP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.price_change_outlined),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1050,19 +1051,19 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             const SizedBox(height: 12),
             SwitchListTile(
-              title: Text(adminTx(context, 'کسر خودکار از کیف‌پول', 'Charge the wallet automatically')),
+              title: Text(AppLocalizations.of(context).monAutoDeductFromWallet),
               value: _bulkPolicyAutoCharge,
               onChanged: (value) => setState(() => _bulkPolicyAutoCharge = value),
             ),
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
             TextField(
               controller: _bulkPerDocDescriptionController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'توضیح (اختیاری)', 'Description (optional)'),
+                labelText: AppLocalizations.of(context).monNoteOptional,
                 prefixIcon: Icon(Icons.notes_outlined),
               ),
             ),
@@ -1073,14 +1074,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           children: [
             DropdownButtonFormField<String>(
               decoration: InputDecoration(
-                labelText: adminTx(context, 'دوره', 'Cycle'),
+                labelText: AppLocalizations.of(context).monPeriod,
                 prefixIcon: Icon(Icons.calendar_today),
               ),
               initialValue: _bulkVolumeCycle,
               items: [
-                DropdownMenuItem(value: 'weekly', child: Text(adminTx(context, 'هفتگی', 'Weekly'))),
-                DropdownMenuItem(value: 'monthly', child: Text(adminTx(context, 'ماهانه', 'Monthly'))),
-                DropdownMenuItem(value: 'yearly', child: Text(adminTx(context, 'سالانه', 'Yearly'))),
+                DropdownMenuItem(value: 'weekly', child: Text(AppLocalizations.of(context).monWeekly)),
+                DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).monMonthly)),
+                DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).monYearly)),
               ],
               onChanged: (value) => setState(() => _bulkVolumeCycle = value),
             ),
@@ -1088,7 +1089,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkVolumeTierAmountController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'مبلغ هر پله ($_walletCurrencyLabel)', 'Amount per tier ($_walletCurrencyLabel)'),
+                labelText: AppLocalizations.of(context).monAmountPerStepP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.analytics),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1098,7 +1099,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkVolumePricePerTierController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'قیمت هر پله ($_walletCurrencyLabel)', 'Price per tier ($_walletCurrencyLabel)'),
+                labelText: AppLocalizations.of(context).monPricePerStepP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.attach_money),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1108,7 +1109,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkVolumeFreeThresholdController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'آستانه رایگان ($_walletCurrencyLabel)', 'Free threshold ($_walletCurrencyLabel)'),
+                labelText: AppLocalizations.of(context).monFreeThresholdP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.free_breakfast),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1116,7 +1117,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             const SizedBox(height: 12),
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
@@ -1126,7 +1127,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
         return Column(
           children: [
             SwitchListTile(
-              title: Text(adminTx(context, 'اجازه ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
@@ -1139,19 +1140,19 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
 
   Future<void> _applyBulkPolicyToExisting() async {
     if (_selectedBulkPolicyType == null) {
-      _showSnack(adminTx(context, 'نوع سیاست را انتخاب کنید', 'Select a policy type'));
+      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageSelectAPolicyType);
       return;
     }
 
     final title = _bulkPolicyTitleController.text.trim();
     if (title.isEmpty) {
-      _showSnack(adminTx(context, 'عنوان سیاست را وارد کنید', 'Enter a policy title'));
+      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageEnterAPolicyTitle);
       return;
     }
 
     final priority = int.tryParse(_bulkPolicyPriorityController.text.trim());
     if (priority == null || priority < 0) {
-      _showSnack(adminTx(context, 'اولویت معتبر وارد کنید', 'Enter a valid priority'));
+      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageEnterAValidPriority);
       return;
     }
 
@@ -1160,7 +1161,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     if (_selectedBulkPolicyType == 'per_document') {
       final fee = double.tryParse(_bulkPerDocFeeController.text.replaceAll(',', '').trim());
       if (fee == null || fee <= 0) {
-        _showSnack(adminTx(context, 'مبلغ معتبر وارد کنید', 'Enter a valid amount'));
+        _showSnack(AppLocalizations.of(context).loanFacilityValidationAmountInvalid);
         return;
       }
       config = {
@@ -1177,7 +1178,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       final pricePerTier = double.tryParse(_bulkVolumePricePerTierController.text.replaceAll(',', '').trim());
       final freeThreshold = double.tryParse(_bulkVolumeFreeThresholdController.text.replaceAll(',', '').trim());
       if (tierAmount == null || tierAmount <= 0 || pricePerTier == null || pricePerTier <= 0) {
-        _showSnack(adminTx(context, 'مقادیر معتبر وارد کنید', 'Enter valid values'));
+        _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageEnterValidValues);
         return;
       }
       config = {
@@ -1197,7 +1198,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     List<int> targetIds = <int>[];
     try {
       if (_bulkPolicyApplyToAll) {
-        _showSnack(adminTx(context, 'در حال آماده‌سازی لیست کسب‌وکارها...', 'Preparing the business list...'));
+        _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePreparingTheBusinessList);
         targetIds = await _fetchAllBusinessIds();
       } else {
         targetIds = _parseBusinessIds(_bulkPolicyBusinessIdsController.text);
@@ -1205,14 +1206,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     } catch (e) {
       if (mounted) {
         _showSnack(
-          adminTx(context, 'خطا در دریافت لیست کسب‌وکارها: ${ErrorExtractor.forContext(e, context)}', 'Could not load businesses: ${ErrorExtractor.forContext(e, context)}'),
+          AppLocalizations.of(context).aDocumentMonetizationPageCouldNotLoadBusinessesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
       return;
     }
 
     if (targetIds.isEmpty) {
-      _showSnack(adminTx(context, 'هیچ کسب‌وکاری برای اعمال سیاست مشخص نشد', 'No business was selected'));
+      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageNoBusinessWasSelected);
       return;
     }
 
@@ -1227,7 +1228,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicyToExisting = true;
       _bulkPolicyProgress = 0;
-      _bulkPolicyStatus = adminTx(context, 'در حال اعمال برای ${targetIds.length} کسب‌وکار', 'Applying to ${targetIds.length} businesses');
+      _bulkPolicyStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingToP0Businesses('${targetIds.length}');
     });
 
     int success = 0;
@@ -1244,7 +1245,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       if (!mounted) return;
       setState(() {
         _bulkPolicyProgress = (i + 1) / targetIds.length;
-        _bulkPolicyStatus = adminTx(context, 'اعمال ${i + 1} از ${targetIds.length} (موفق: $success | ناموفق: $failed)', 'Applying ${i + 1} of ${targetIds.length} (ok: $success | failed: $failed)');
+        _bulkPolicyStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingP0OfP1OkP2('${i + 1}', '${targetIds.length}', '${success}', '${failed}');
       });
     }
 
@@ -1252,9 +1253,9 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicyToExisting = false;
       _bulkPolicyProgress = 0;
-      _bulkPolicyStatus = adminTx(context, 'موفق: $success | ناموفق: $failed', 'Ok: $success | Failed: $failed');
+      _bulkPolicyStatus = AppLocalizations.of(context).aDocumentMonetizationPageOkP0FailedP1('${success}', '${failed}');
     });
-    _showSnack(adminTx(context, 'اعمال سیاست انجام شد (موفق: $success | ناموفق: $failed)', 'Policy applied (ok: $success | failed: $failed)'));
+    _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePolicyAppliedOkP0FailedP1('${success}', '${failed}'));
   }
 
   Widget _buildSingleDocumentPolicyCard(ThemeData theme) {
@@ -1273,12 +1274,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        adminTx(context, 'هزینه ثبت تکی اسناد', 'Per-document registration fee'),
+                        AppLocalizations.of(context).monPerDocumentPostingCost,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        adminTx(context, 'تعیین نرخ پایه برای ثبت هر سند حسابداری و اعمال آن بر روی همه یا بخشی از کسب‌وکارها', 'Set the base fee for each accounting document and apply it to all or some businesses'),
+                        AppLocalizations.of(context).monSetABaseRateForPosting,
                         style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -1286,7 +1287,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),
-                  tooltip: adminTx(context, 'با این قابلیت می‌توانید سیاست per_document را به صورت انبوه برای کسب‌وکارها ثبت کنید.', 'This registers a per-document policy in bulk.'),
+                  tooltip: AppLocalizations.of(context).monUseThisToBulkCreateThe,
                   onPressed: () {},
                 ),
               ],
@@ -1301,7 +1302,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: TextField(
                     controller: _singleDocPriceController,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'هزینه هر سند ($_walletCurrencyLabel)', 'Fee per document ($_walletCurrencyLabel)'),
+                      labelText: AppLocalizations.of(context).monCostPerDocumentP0('${_walletCurrencyLabel}'),
                       prefixIcon: Icon(Icons.price_change_outlined),
                     ),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1312,7 +1313,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   width: 220,
                   child: InputDecorator(
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'ارز پایه', 'Base currency'),
+                      labelText: AppLocalizations.of(context).monBaseCurrency,
                       prefixIcon: Icon(Icons.currency_exchange),
                     ),
                     child: Text(_walletCurrencyLabel),
@@ -1323,7 +1324,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: TextField(
                     controller: _singleDocDescriptionController,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'توضیح سیاست (اختیاری)', 'Policy description (optional)'),
+                      labelText: AppLocalizations.of(context).monPolicyNoteOptional,
                       prefixIcon: Icon(Icons.notes_outlined),
                     ),
                   ),
@@ -1335,12 +1336,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               spacing: 12,
               children: [
                 FilterChip(
-                  label: Text(adminTx(context, 'کسر خودکار از کیف‌پول', 'Charge the wallet automatically')),
+                  label: Text(AppLocalizations.of(context).monAutoDeductFromWallet),
                   selected: _singleDocAutoCharge,
                   onSelected: (v) => setState(() => _singleDocAutoCharge = v),
                 ),
                 FilterChip(
-                  label: Text(adminTx(context, 'اجازهٔ ادامه سیاست‌های بعدی (cascade)', 'Continue to later policies (cascade)')),
+                  label: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade2),
                   selected: _singleDocCascade,
                   onSelected: (v) => setState(() => _singleDocCascade = v),
                 ),
@@ -1356,7 +1357,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     groupValue: _applyToAllBusinesses,
                     // ignore: deprecated_member_use
                     onChanged: (v) => setState(() => _applyToAllBusinesses = v ?? true),
-                    title: Text(adminTx(context, 'همهٔ کسب‌وکارها', 'All businesses')),
+                    title: Text(AppLocalizations.of(context).monAllBusinesses2),
                   ),
                 ),
                 Expanded(
@@ -1366,7 +1367,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     groupValue: _applyToAllBusinesses,
                     // ignore: deprecated_member_use
                     onChanged: (v) => setState(() => _applyToAllBusinesses = v ?? false),
-                    title: Text(adminTx(context, 'شناسه‌های دلخواه', 'Selected ids')),
+                    title: Text(AppLocalizations.of(context).monCustomIds),
                   ),
                 ),
               ],
@@ -1381,7 +1382,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   controller: _targetBusinessIdsController,
                   maxLines: 3,
                   decoration: InputDecoration(
-                    labelText: adminTx(context, 'شناسه کسب‌وکارها (با ویرگول یا خط جدید جدا کنید)', 'Business ids (comma or new line)'),
+                    labelText: AppLocalizations.of(context).monBusinessIdsSeparateWithCommasOr,
                     prefixIcon: Icon(Icons.list_alt_outlined),
                   ),
                 ),
@@ -1394,7 +1395,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: ElevatedButton.icon(
                     onPressed: _applyingBulkPolicy ? null : _applySingleDocumentPolicy,
                     icon: const Icon(Icons.playlist_add_check),
-                    label: Text(adminTx(context, 'اعمال سیاست', 'Apply policy')),
+                    label: Text(AppLocalizations.of(context).monApplyPolicy),
                   ),
                 ),
               ],
@@ -1420,13 +1421,13 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     final rawPrice = _singleDocPriceController.text.replaceAll(',', '').trim();
     final price = double.tryParse(rawPrice);
     if (price == null || price <= 0) {
-      _showSnack(adminTx(context, 'مبلغ معتبر وارد کنید', 'Enter a valid amount'));
+      _showSnack(AppLocalizations.of(context).loanFacilityValidationAmountInvalid);
       return;
     }
     List<int> targetIds = <int>[];
     try {
       if (_applyToAllBusinesses) {
-        _showSnack(adminTx(context, 'در حال آماده‌سازی لیست کسب‌وکارها...', 'Preparing the business list...'));
+        _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePreparingTheBusinessList);
         targetIds = await _fetchAllBusinessIds();
       } else {
         targetIds = _parseBusinessIds(_targetBusinessIdsController.text);
@@ -1434,14 +1435,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     } catch (e) {
       if (mounted) {
         _showSnack(
-          adminTx(context, 'خطا در دریافت لیست کسب‌وکارها: ${ErrorExtractor.forContext(e, context)}', 'Could not load businesses: ${ErrorExtractor.forContext(e, context)}'),
+          AppLocalizations.of(context).aDocumentMonetizationPageCouldNotLoadBusinessesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
       return;
     }
 
     if (targetIds.isEmpty) {
-      _showSnack(adminTx(context, 'هیچ کسب‌وکاری برای اعمال سیاست مشخص نشد', 'No business was selected'));
+      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageNoBusinessWasSelected);
       return;
     }
 
@@ -1456,7 +1457,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     }
 
     final payload = <String, dynamic>{
-      'title': adminTx(context, 'هزینه ثبت تکی اسناد', 'Per-document registration fee'),
+      'title': AppLocalizations.of(context).monPerDocumentPostingCost,
       'policy_type': 'per_document',
       'priority': 120,
       'is_active': true,
@@ -1466,7 +1467,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicy = true;
       _bulkProgress = 0;
-      _bulkStatus = adminTx(context, 'در حال اعمال برای ${targetIds.length} کسب‌وکار', 'Applying to ${targetIds.length} businesses');
+      _bulkStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingToP0Businesses('${targetIds.length}');
     });
 
     int success = 0;
@@ -1483,7 +1484,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       if (!mounted) return;
       setState(() {
         _bulkProgress = (i + 1) / targetIds.length;
-        _bulkStatus = adminTx(context, 'اعمال ${i + 1} از ${targetIds.length}', 'Applying ${i + 1} of ${targetIds.length}');
+        _bulkStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingP0OfP1('${i + 1}', '${targetIds.length}');
       });
     }
 
@@ -1491,9 +1492,9 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicy = false;
       _bulkProgress = 0;
-      _bulkStatus = adminTx(context, 'موفق: $success | ناموفق: $failed', 'Ok: $success | Failed: $failed');
+      _bulkStatus = AppLocalizations.of(context).aDocumentMonetizationPageOkP0FailedP1('${success}', '${failed}');
     });
-    _showSnack(adminTx(context, 'اعمال سیاست انجام شد (موفق: $success | ناموفق: $failed)', 'Policy applied (ok: $success | failed: $failed)'));
+    _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePolicyAppliedOkP0FailedP1('${success}', '${failed}'));
   }
 
   Future<List<int>> _fetchAllBusinessIds() async {
@@ -1549,13 +1550,13 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  adminTx(context, 'پلن‌های اشتراک نامحدود اسناد', 'Unlimited document plans'),
+                  AppLocalizations.of(context).monUnlimitedDocumentSubscriptionPlans,
                   style: theme.textTheme.titleMedium,
                 ),
                 TextButton.icon(
                   onPressed: () => _showPlanDialog(),
                   icon: const Icon(Icons.add),
-                  label: Text(adminTx(context, 'پلن جدید', 'New plan')),
+                  label: Text(AppLocalizations.of(context).monNewPlan),
                 ),
               ],
             ),
@@ -1563,7 +1564,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             if (_loadingPlans)
               const Center(child: CircularProgressIndicator())
             else if (_plans.isEmpty)
-              Text(adminTx(context, 'پلنی ثبت نشده است', 'No plans yet'))
+              Text(AppLocalizations.of(context).monNoPlanIsRecorded)
             else
               Column(
                 children: _plans
@@ -1572,7 +1573,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                         contentPadding: EdgeInsets.zero,
                         title: Text(plan['name'] as String? ?? '-'),
                         subtitle: Text(
-                          adminTx(context, 'مدت: ${plan['period_months']} ماه | قیمت: ${plan['price']} ${plan['currency_code'] ?? _walletCurrencyCode ?? ''}', 'Term: ${plan['period_months']} mo | Price: ${plan['price']} ${plan['currency_code'] ?? _walletCurrencyCode ?? ''}'),
+                          AppLocalizations.of(context).monDurationP0MonthsPriceP1P2('${plan['period_months']}', '${plan['price']}', '${plan['currency_code'] ?? _walletCurrencyCode ?? ''}'),
                         ),
                         trailing: Wrap(
                           spacing: 8,
@@ -1580,7 +1581,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                             IconButton(
                               icon: const Icon(Icons.edit),
                               onPressed: () => _showPlanDialog(initial: plan),
-                              tooltip: adminTx(context, 'ویرایش', 'Edit'),
+                              tooltip: AppLocalizations.of(context).monEdit,
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete_forever),
@@ -1588,16 +1589,16 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                 final confirmed = await showDialog<bool>(
                                   context: context,
                                   builder: (context) => AlertDialog(
-                                    title: Text(adminTx(context, 'حذف پلن', 'Delete plan')),
-                                    content: Text(adminTx(context, 'آیا از حذف پلن اطمینان دارید؟', 'Delete this plan?')),
+                                    title: Text(AppLocalizations.of(context).monDeletePlan),
+                                    content: Text(AppLocalizations.of(context).monDeleteThisPlan),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(context, false),
-                                        child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                                        child: Text(AppLocalizations.of(context).monCancel),
                                       ),
                                       FilledButton(
                                         onPressed: () => Navigator.pop(context, true),
-                                        child: Text(adminTx(context, 'حذف', 'Delete')),
+                                        child: Text(AppLocalizations.of(context).monDelete),
                                       ),
                                     ],
                                   ),
@@ -1608,7 +1609,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                   _loadInitial();
                                 }
                               },
-                              tooltip: adminTx(context, 'حذف', 'Delete'),
+                              tooltip: AppLocalizations.of(context).monDelete,
                             ),
                           ],
                         ),
@@ -1630,7 +1631,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              adminTx(context, 'سیاست‌های فعال برای کسب‌وکار', 'Active policies for a business'),
+              AppLocalizations.of(context).monActivePoliciesForTheBusiness,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
@@ -1640,7 +1641,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: TextField(
                     controller: _businessIdController,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'شناسه کسب‌وکار', 'Business id'),
+                      labelText: AppLocalizations.of(context).monBusinessId,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear),
@@ -1660,7 +1661,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 FilledButton.icon(
                   onPressed: _loadPolicies,
                   icon: const Icon(Icons.search),
-                  label: Text(adminTx(context, 'بارگذاری', 'Load')),
+                  label: Text(AppLocalizations.of(context).monLoad),
                 ),
               ],
             ),
@@ -1668,9 +1669,9 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             if (_loadingPolicies)
               const Center(child: CircularProgressIndicator())
             else if (_selectedBusinessId == null)
-              Text(adminTx(context, 'برای مشاهده سیاست‌ها، شناسه کسب‌وکار را وارد کنید', 'Enter a business id to see its policies'))
+              Text(AppLocalizations.of(context).monEnterABusinessIdToView)
             else if (_policies.isEmpty)
-              Text(adminTx(context, 'هیچ سیاستی برای این کسب‌وکار تعریف نشده است', 'This business has no policies'))
+              Text(AppLocalizations.of(context).monNoPolicyIsDefinedForThis)
             else
               Column(
                 children: _policies
@@ -1679,7 +1680,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         child: ListTile(
                           title: Text(policy['title'] as String? ?? '-'),
-                          subtitle: Text(adminTx(context, 'نوع: ${policy['policy_type']} | اولویت: ${policy['priority']}', 'Type: ${policy['policy_type']} | Priority: ${policy['priority']}')),
+                          subtitle: Text(AppLocalizations.of(context).monTypeP0PriorityP1('${policy['policy_type']}', '${policy['priority']}')),
                           leading: Icon(
                             policy['is_active'] == true ? Icons.verified : Icons.pause_circle_outline,
                             color: policy['is_active'] == true ? theme.colorScheme.primary : theme.colorScheme.outline,
@@ -1697,7 +1698,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                   final pretty = _service.prettyJson(policy['config'] as Map<String, dynamic>? ?? {});
                                   Clipboard.setData(ClipboardData(text: pretty));
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(adminTx(context, 'پیکربندی در کلیپ‌بورد کپی شد', 'Configuration copied'))),
+                                    SnackBar(content: Text(AppLocalizations.of(context).monConfigurationCopiedToClipboard)),
                                   );
                                 },
                               ),
@@ -1707,11 +1708,11 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                   final confirmed = await showDialog<bool>(
                                     context: context,
                                     builder: (context) => AlertDialog(
-                                      title: Text(adminTx(context, 'حذف سیاست', 'Delete policy')),
-                                      content: Text(adminTx(context, 'آیا از حذف "${policy['title']}" اطمینان دارید؟', 'Delete "${policy['title']}"?')),
+                                      title: Text(AppLocalizations.of(context).monDeletePolicy),
+                                      content: Text(AppLocalizations.of(context).monDeleteP0('${policy['title']}')),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
-                                        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(adminTx(context, 'حذف', 'Delete'))),
+                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).monCancel)),
+                                        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.of(context).monDelete)),
                                       ],
                                     ),
                                   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
@@ -90,7 +91,7 @@ class _PayPageSystemSettingsPageState extends State<PayPageSystemSettingsPage> {
     final theme = Theme.of(context);
     return AdminCompactScaffold(
       title: t.settingsPayPageDomain,
-      subtitle: adminTx(context, 'دامنهٔ عمومی صفحهٔ پرداخت', 'Public domain of the payment page'),
+      subtitle: AppLocalizations.of(context).aPayPageSystemSettingsPublicDomainOfThePaymentPage,
       actions: [
         IconButton(
           tooltip: t.save,

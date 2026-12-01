@@ -8,4 +8,9 @@ use-escaping: true
 preferred-supported-locales:
   - en
   - fa
+  - fa_AF
+  - ps
+  - ar
+  - tr
+  - ckb
 

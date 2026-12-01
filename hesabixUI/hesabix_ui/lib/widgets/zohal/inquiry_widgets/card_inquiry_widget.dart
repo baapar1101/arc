@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -22,7 +23,7 @@ class CardInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره کارت بانکی خود را وارد کنید:',
+        AppLocalizations.of(context).inqCardEnterYourBankCardNumber,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -31,11 +32,11 @@ class CardInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: cardController,
         decoration: InputDecoration(
-          labelText: 'شماره کارت',
+          labelText: AppLocalizations.of(context).cardNumber,
           hintText: '6362141234567890',
           prefixIcon: const Icon(Icons.credit_card),
           border: const OutlineInputBorder(),
-          helperText: 'شماره 16 رقمی کارت بانکی',
+          helperText: AppLocalizations.of(context).zohalFld16DigitBankCardNumber,
         ),
         keyboardType: TextInputType.number,
         maxLength: 16,
@@ -45,14 +46,14 @@ class CardInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'شماره کارت الزامی است';
+            return AppLocalizations.of(context).zohalValCardNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length < 16) {
-            return 'شماره کارت باید 16 رقم باشد';
+            return AppLocalizations.of(context).zohalValCardNumberMustBe16Digits;
           }
           if (!RegExp(r'^\d{16}$').hasMatch(cleaned)) {
-            return 'شماره کارت نامعتبر است';
+            return AppLocalizations.of(context).zohalValInvalidCardNumber;
           }
           return null;
         },

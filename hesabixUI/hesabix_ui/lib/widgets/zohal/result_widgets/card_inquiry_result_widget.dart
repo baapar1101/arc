@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
 /// ویجت نمایش نتیجه برای استعلام نام صاحب کارت
@@ -21,7 +22,7 @@ class CardInquiryResultWidget extends ZohalResultWidget {
     if (name.isEmpty) {
       return [
         Text(
-          'نام صاحب کارت یافت نشد.',
+          AppLocalizations.of(context).zohCardCardholderNameWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -48,7 +49,7 @@ class CardInquiryResultWidget extends ZohalResultWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'نام صاحب کارت',
+              AppLocalizations.of(context).zohCardCardholderName,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),

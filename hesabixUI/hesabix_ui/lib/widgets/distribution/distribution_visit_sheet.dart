@@ -249,7 +249,7 @@ Future<void> showDistributionVisitCompleteSheet({
           };
         } catch (e) {
           final msg = ErrorExtractor.forContext(e, rootCtx);
-          if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains('اعتبار')) {
+          if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains(AppLocalizations.of(context).creditTabTitle)) {
             // C3: سفارش + تکمیل ویزیت به‌صورت یک عمل آفلاین ترکیبی
             await onOfflineEnqueue({
               'op_hint': 'complete_visit_with_presell',
@@ -350,7 +350,7 @@ Future<void> showDistributionVisitCompleteSheet({
       final friendly = msg.contains('CREDIT_LIMIT') || msg.contains('CREDIT_AUTO')
           ? t.distributionCustomerCreditBlocked
           : msg;
-      if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains('اعتبار')) {
+      if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains(AppLocalizations.of(context).creditTabTitle)) {
         await onOfflineEnqueue({
           'visit_id': visitId,
           ...payload,

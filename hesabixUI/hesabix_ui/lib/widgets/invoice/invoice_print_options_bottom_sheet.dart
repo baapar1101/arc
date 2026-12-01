@@ -147,15 +147,15 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String?>(
                 value: _paperSize,
-                decoration: const InputDecoration(
-                  labelText: 'سایز کاغذ',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).labelPdfPaperSize,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
                   const DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('پیش‌فرض'),
+                    child: Text(AppLocalizations.of(context).reportTemplateDefaultBadge),
                   ),
                   ...kInvoicePrintPaperOptions.map(
                     (o) => DropdownMenuItem<String?>(
@@ -170,14 +170,14 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               DropdownButtonFormField<String>(
                 value: _orientation,
                 decoration: InputDecoration(
-                  labelText: 'جهت چاپ',
+                  labelText: AppLocalizations.of(context).invLeftPrintOrientation,
                   border: const OutlineInputBorder(),
                   isDense: true,
-                  helperText: _isReceipt ? 'فیش پرینتر همیشه عمودی چاپ می‌شود' : null,
+                  helperText: _isReceipt ? AppLocalizations.of(context).invLeftReceiptPrintersAlwaysPrintPortrait : null,
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'portrait', child: Text('عمودی (Portrait)')),
-                  DropdownMenuItem(value: 'landscape', child: Text('افقی (Landscape)')),
+                items: [
+                  DropdownMenuItem(value: 'portrait', child: Text(AppLocalizations.of(context).invLeftPortrait)),
+                  DropdownMenuItem(value: 'landscape', child: Text(AppLocalizations.of(context).labelPdfLandscape)),
                 ],
                 onChanged: _isReceipt
                     ? null
@@ -186,8 +186,8 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('نمایش مهر و امضا'),
-                subtitle: const Text('در صورت غیرفعال بودن، مهر و امضا در PDF نمایش داده نمی‌شود'),
+                title: Text(AppLocalizations.of(context).invLeftShowStampAndSignature),
+                subtitle: Text(AppLocalizations.of(context).invLeftWhenOffStampAndSignatureAre),
                 value: _showStamp,
                 onChanged: (v) => setState(() => _showStamp = v),
               ),
@@ -195,8 +195,8 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
                 const SizedBox(height: 4),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('QR نمایش آنلاین / اعتبارسنجی'),
-                  subtitle: const Text('در صورت فعال بودن، کد QR بالای فاکتور درج می‌شود'),
+                  title: Text(AppLocalizations.of(context).invLeftQrForOnlineViewValidation),
+                  subtitle: Text(AppLocalizations.of(context).invPrnWhenEnabledAQrCodeIs),
                   value: _showShareQr,
                   onChanged: (v) => setState(() => _showShareQr = v),
                 ),

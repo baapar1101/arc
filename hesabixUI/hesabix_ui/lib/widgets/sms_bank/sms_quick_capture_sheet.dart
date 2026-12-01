@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
 
@@ -95,11 +96,11 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
   String get _dirLabel {
     switch (_direction) {
       case SmsBankDirection.credit:
-        return 'واریز';
+        return AppLocalizations.of(context).smsBankDeposit;
       case SmsBankDirection.debit:
-        return 'برداشت';
+        return AppLocalizations.of(context).smsBankWithdrawal;
       case SmsBankDirection.unknown:
-        return 'نامشخص';
+        return AppLocalizations.of(context).taxVatUnknown;
     }
   }
 
@@ -144,7 +145,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا در بارگذاری کسب‌وکارها');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsCapErrorLoadingBusinesses);
       }
     } finally {
       if (mounted) setState(() => _loadingBusinesses = false);
@@ -212,7 +213,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'امکان سوئیچ به کسب‌وکار انتخاب‌شده نیست',
+          message: AppLocalizations.of(context).smsCapCannotSwitchToTheSelectedBusiness,
         );
       }
     }
@@ -230,7 +231,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
   Future<BusinessWithPermission?> _ensureBusinessReady() async {
     final businessId = _event.businessId;
     if (businessId == null) {
-      SnackBarHelper.showError(context, message: 'ابتدا کسب‌وکار را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).monSelectABusinessFirst);
       return null;
     }
     if (_resolvedBusiness?.id == businessId) return _resolvedBusiness;
@@ -344,7 +345,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
 
   String _defaultDescription() {
     final parts = <String>[
-      'از پیامک بانکی',
+      AppLocalizations.of(context).smsCapFromBankSms,
       if (_event.businessName != null) _event.businessName!,
       if (_event.patternName != null) _event.patternName!,
       if (_event.channel != null) _event.channel!,
@@ -359,7 +360,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
     final account = _event.bankAccountName ??
         _event.accountMask ??
         _event.patternName ??
-        'حساب نامشخص';
+        AppLocalizations.of(context).smsCapUnknownAccount;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -375,12 +376,12 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
             children: [
               Expanded(
                 child: Text(
-                  'تراکنش بانکی',
+                  AppLocalizations.of(context).smsCapBankTransaction,
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton(
-                tooltip: 'بستن',
+                tooltip: AppLocalizations.of(context).close,
                 onPressed: _busy ? null : _later,
                 icon: const Icon(Icons.close),
               ),
@@ -424,13 +425,13 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
                                     : SmsBankDirection.credit;
                               });
                             },
-                      child: const Text('تغییر جهت'),
+                      child: Text(AppLocalizations.of(context).smsCapChangeDirection),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '$amountText ریال',
+                  AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${amountText}'),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: _dirColor,
@@ -441,7 +442,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
                 if (_event.businessName != null && !_needsBusinessPick) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'کسب‌وکار: ${_event.businessName}',
+                    AppLocalizations.of(context).smsCapBusinessP0('${_event.businessName}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.primary,
@@ -464,12 +465,12 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
           ] else if (_needsBusinessPick) ...[
             const SizedBox(height: 16),
             Text(
-              'این پیامک مربوط به کدام کسب‌وکار است؟',
+              AppLocalizations.of(context).smsCapWhichBusinessDoesThisSmsBelong,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'به‌خاطر چند کسب‌وکار فعال، باید مقصد ثبت را مشخص کنید.',
+              AppLocalizations.of(context).smsCapBecauseSeveralBusinessesAreActiveChoose,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -479,40 +480,40 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
           ] else ...[
             const SizedBox(height: 20),
             Text(
-              'این مبلغ بابت چیست؟',
+              AppLocalizations.of(context).smsCapWhatIsThisAmountFor,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             _ActionTile(
               icon: Icons.account_balance_wallet_outlined,
-              title: 'دریافت و پرداخت',
-              subtitle: 'مبلغ و حساب بانکی از قبل پر می‌شود',
+              title: AppLocalizations.of(context).receiptsAndPayments,
+              subtitle: AppLocalizations.of(context).smsCapAmountAndBankAccountArePre,
               accent: theme.colorScheme.primary,
               onTap: _busy ? null : _openReceiptPayment,
             ),
             const SizedBox(height: 8),
             _ActionTile(
               icon: Icons.receipt_long_outlined,
-              title: 'هزینه / درآمد',
+              title: AppLocalizations.of(context).smsCapExpenseIncome,
               subtitle: _direction == SmsBankDirection.credit
-                  ? 'پیشنهاد: درآمد'
-                  : 'پیشنهاد: هزینه',
+                  ? AppLocalizations.of(context).smsCapSuggestedIncome
+                  : AppLocalizations.of(context).smsCapSuggestedExpense,
               accent: const Color(0xFF00897B),
               onTap: _busy ? null : _openExpenseIncome,
             ),
             const SizedBox(height: 8),
             _ActionTile(
               icon: Icons.description_outlined,
-              title: 'فاکتور',
-              subtitle: 'انتقال به فاکتور جدید با یادداشت مبلغ',
+              title: AppLocalizations.of(context).invoice,
+              subtitle: AppLocalizations.of(context).smsCapGoToANewInvoiceWith,
               accent: const Color(0xFF5E35B1),
               onTap: _busy ? null : _openInvoice,
             ),
             const SizedBox(height: 8),
             _ActionTile(
               icon: Icons.swap_horiz,
-              title: 'انتقال بین حساب',
-              subtitle: 'اگر جابه‌جایی بین حساب‌های خودتان بوده',
+              title: AppLocalizations.of(context).smsCapTransferBetweenAccounts,
+              subtitle: AppLocalizations.of(context).smsCapIfThisWasATransferBetween,
               accent: const Color(0xFFEF6C00),
               onTap: _busy ? null : _openTransfer,
             ),
@@ -520,7 +521,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => setState(() => _showRaw = !_showRaw),
-            child: Text(_showRaw ? 'مخفی کردن متن پیامک' : 'جزئیات پیامک'),
+            child: Text(_showRaw ? AppLocalizations.of(context).smsCapHideSmsText : AppLocalizations.of(context).smsCapSmsDetails),
           ),
           if (_showRaw)
             Container(
@@ -541,14 +542,14 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: _busy ? null : _later,
-                  child: const Text('بعداً بررسی می‌کنم'),
+                  child: Text(AppLocalizations.of(context).smsCapReviewLater),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: TextButton(
                   onPressed: _busy ? null : _dismiss,
-                  child: const Text('نادیده بگیر'),
+                  child: Text(AppLocalizations.of(context).smsCapIgnore),
                 ),
               ),
             ],
@@ -570,7 +571,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
         for (final c in fromCandidates) ...[
           _ActionTile(
             icon: Icons.business_outlined,
-            title: c.businessName ?? 'کسب‌وکار #${c.businessId}',
+            title: c.businessName ?? AppLocalizations.of(context).smsBankBusinessP0('${c.businessId}'),
             subtitle: [
               if (c.bankAccountName != null) c.bankAccountName!,
               if (c.patternName != null) c.patternName!,
@@ -586,7 +587,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
     if (_userBusinesses.isEmpty) {
       return [
         Text(
-          'کسب‌وکاری برای انتخاب پیدا نشد.',
+          AppLocalizations.of(context).smsCapNoBusinessWasFoundToSelect,
           style: theme.textTheme.bodyMedium,
         ),
       ];
@@ -597,7 +598,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
         _ActionTile(
           icon: Icons.business_outlined,
           title: b.name,
-          subtitle: 'ثبت در این کسب‌وکار',
+          subtitle: AppLocalizations.of(context).smsCapPostInThisBusiness,
           accent: theme.colorScheme.primary,
           onTap: _busy ? null : () => _chooseBusinessId(b.id, businessName: b.name),
         ),

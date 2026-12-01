@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/person_social_platforms.dart';
@@ -18,16 +19,13 @@ class ProductSuppliersOverview extends StatelessWidget {
     this.showTitle = true,
   });
 
-  bool _isFa(BuildContext context) =>
-      Localizations.localeOf(context).languageCode != 'en';
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fa = _isFa(context);
+    final t = AppLocalizations.of(context);
     final suppliers = productSuppliersOf(product);
     final compact = ResponsiveHelper.isMobile(context);
-    final title = fa ? 'تأمین‌کنندگان کالا' : 'Product suppliers';
+    final title = t.productSuppliersTitle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,16 +63,14 @@ class ProductSuppliersOverview extends StatelessWidget {
         if (suppliers.isEmpty)
           Text(
             hydrating
-                ? (fa ? 'در حال بارگذاری تأمین‌کنندگان…' : 'Loading suppliers…')
-                : (fa
-                    ? 'برای این کالا تأمین‌کننده‌ای ثبت نشده است.'
-                    : 'No supplier is linked to this product.'),
+                ? t.productSuppliersLoading
+                : t.productSuppliersEmpty,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           )
         else
-          ...suppliers.map((row) => _SupplierOverviewCard(row: row, compact: compact, isFa: fa)),
+          ...suppliers.map((row) => _SupplierOverviewCard(row: row, compact: compact)),
       ],
     );
   }
@@ -83,17 +79,16 @@ class ProductSuppliersOverview extends StatelessWidget {
 class _SupplierOverviewCard extends StatelessWidget {
   final Map<String, dynamic> row;
   final bool compact;
-  final bool isFa;
 
   const _SupplierOverviewCard({
     required this.row,
     required this.compact,
-    required this.isFa,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = AppLocalizations.of(context);
     final preferred = row['is_preferred'] == true;
     final name = productSupplierRowName(row);
     final personName = row['person_name']?.toString().trim() ?? '';
@@ -135,7 +130,7 @@ class _SupplierOverviewCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  name.isEmpty ? (isFa ? 'تأمین‌کننده' : 'Supplier') : name,
+                  name.isEmpty ? t.productSupplierFallback : name,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -147,7 +142,7 @@ class _SupplierOverviewCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    isFa ? 'ترجیحی' : 'Preferred',
+                    t.productSupplierPreferred,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,
@@ -198,7 +193,7 @@ class _SupplierOverviewCard extends StatelessWidget {
               children: social.map((s) {
                 final key = s['platform_key']?.toString() ?? '';
                 final value = s['value']?.toString().trim() ?? '';
-                final label = personSocialPlatformLabelFa(key, customLabel: s['custom_label']?.toString());
+                final label = personSocialPlatformLabel(AppLocalizations.of(context), key, customLabel: s['custom_label']?.toString());
                 return _ContactChip(
                   icon: Icons.chat_bubble_outline,
                   label: '$label: $value',

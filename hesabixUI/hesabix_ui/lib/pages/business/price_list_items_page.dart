@@ -49,7 +49,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: 'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -130,7 +130,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     final existingUpdatedAt =
         item == null ? '' : resolveApiDateTimeDisplay(Map<String, dynamic>.from(item), 'updated_at');
     int? productId = item?['product_id'] as int?;
-    String tierName = (item?['tier_name'] as String?) ?? 'تکی';
+    String tierName = (item?['tier_name'] as String?) ?? AppLocalizations.of(context).prcItmRetail;
     int? unitId = item?['unit_id'] as int?;
     num minQty = (item?['min_qty'] as num?) ?? 0;
     num price = (item?['price'] as num?) ?? 0;
@@ -186,7 +186,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                   ),
                   TextFormField(
                     initialValue: tierName,
-                    decoration: const InputDecoration(labelText: 'نام پله (مثلاً: تکی/عمده/همکار)'),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).prcItmTierNameForExampleRetailWholesale),
                     validator: (v) => (v == null || v.trim().isEmpty) ? t.required : null,
                     onChanged: (v) => tierName = v,
                   ),
@@ -270,14 +270,14 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
   }
 
   List<Map<String, dynamic>> get _fallbackUnits => [
-        {'id': 1, 'title': 'عدد'},
-        {'id': 2, 'title': 'کیلوگرم'},
-        {'id': 3, 'title': 'لیتر'},
+        {'id': 1, 'title': AppLocalizations.of(context).productTaxPiece},
+        {'id': 2, 'title': AppLocalizations.of(context).productTaxKilogram},
+        {'id': 3, 'title': AppLocalizations.of(context).productTaxLiter},
       ];
 
   List<Map<String, dynamic>> get _fallbackCurrencies => [
-        {'id': 1, 'title': 'تومان', 'code': 'IRR'},
-        {'id': 2, 'title': 'دلار آمریکا', 'code': 'USD'},
+        {'id': 1, 'title': AppLocalizations.of(context).currencyToman, 'code': 'IRR'},
+        {'id': 2, 'title': AppLocalizations.of(context).wfNodeUsDollar, 'code': 'USD'},
       ];
 }
 

@@ -83,7 +83,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
       if (mounted) {
         setState(() {
           _error =
-              'خطا در رهگیری گارانتی: ${ErrorExtractor.forContext(e, context)}';
+              AppLocalizations.of(context).pubWarTErrorTrackingWarrantyP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -117,7 +117,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
       if (mounted) {
         setState(() {
           _error =
-              'خطا در رهگیری گارانتی: ${ErrorExtractor.forContext(e, context)}';
+              AppLocalizations.of(context).pubWarTErrorTrackingWarrantyP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -134,7 +134,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
         return data['detail'].toString();
       }
     }
-    return e.message ?? 'خطای نامشخص';
+    return e.message ?? AppLocalizations.of(context).errorUnknown;
   }
 
   @override
@@ -208,7 +208,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
             ),
             const SizedBox(height: 16),
             Text(
-              'کد گارانتی یا سریال را وارد کنید',
+              AppLocalizations.of(context).pubWarTEnterTheWarrantyCodeOrSerial,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -220,7 +220,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      labelText: 'کد گارانتی یا سریال',
+                      labelText: AppLocalizations.of(context).pubWarTWarrantyCodeOrSerial,
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.qr_code),
                     ),
@@ -241,7 +241,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
                           }
                         },
                   icon: const Icon(Icons.search),
-                  label: const Text('جستجو'),
+                  label: Text(AppLocalizations.of(context).searchInNameEmail),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   ),
@@ -295,7 +295,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
             Icon(Icons.search, size: 64, color: colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
-              'برای رهگیری گارانتی، کد یا سریال را وارد کنید',
+              AppLocalizations.of(context).pubWarTEnterTheCodeOrSerialTo,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -326,7 +326,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
                 Icon(Icons.verified_user, color: SemanticColorResolver.positive(context)),
                 const SizedBox(width: 12),
                 Text(
-                  'اطلاعات گارانتی',
+                  AppLocalizations.of(context).pubWarTWarrantyInformation,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -334,7 +334,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
               ],
             ),
             const SizedBox(height: 24),
-            _buildInfoRow(context, theme, 'کد گارانتی', info.code),
+            _buildInfoRow(context, theme, AppLocalizations.of(context).warrantyCode, info.code),
             _buildInfoRow(context, theme, t.warrantySerial, info.warrantySerial),
             _buildInfoRow(
               context,
@@ -343,7 +343,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
               _getStatusLabel(info.status, t),
             ),
             if (info.business != null)
-              _buildInfoRow(context, theme, 'کسب و کار', info.business!.name ?? '-'),
+              _buildInfoRow(context, theme, AppLocalizations.of(context).business, info.business!.name ?? '-'),
             if (info.product != null)
               _buildInfoRow(context, theme, t.warrantyProduct, info.product!.name ?? '-'),
             _buildInfoRow(

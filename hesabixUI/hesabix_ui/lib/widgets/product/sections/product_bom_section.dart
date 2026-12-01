@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../../services/bom_service.dart';
 import '../../../models/bom_models.dart';
 import '../../product/bom_editor_dialog.dart';
@@ -72,10 +73,10 @@ class _ProductBomSectionState extends State<ProductBomSection> {
       children: [
         Row(
           children: [
-            Text('فرمول‌های تولید', style: Theme.of(context).textTheme.titleMedium),
+            Text(AppLocalizations.of(context).bomProductionFormulas, style: Theme.of(context).textTheme.titleMedium),
             const Spacer(),
             Tooltip(
-              message: 'تنظیمات تولید',
+              message: AppLocalizations.of(context).bomProductionSettings,
               child: IconButton(
                 onPressed: () async {
                   await showDialog<bool>(
@@ -89,7 +90,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
             FilledButton.icon(
               onPressed: _showCreateDialog,
               icon: const Icon(Icons.add),
-              label: const Text('افزودن فرمول'),
+              label: Text(AppLocalizations.of(context).bomAddFormula),
             ),
           ],
         ),
@@ -120,7 +121,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'راهنمای استفاده از فرمول تولید',
+                        AppLocalizations.of(context).bomHowToUseAProductionFormula,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -128,7 +129,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'برای استفاده از این فرمول‌ها در تولید، به بخش "فاکتور تولید" بروید و از دکمه "انفجار فرمول" استفاده کنید. این روش از نظر حسابداری اصولی‌تر است.',
+                        AppLocalizations.of(context).bomToUseTheseFormulasInProduction,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                         ),
@@ -141,7 +142,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
           ),
         Expanded(
           child: _items.isEmpty
-              ? const Center(child: Text('هنوز فرمولی تعریف نشده است'))
+              ? Center(child: Text(AppLocalizations.of(context).bomNoFormulaIsDefinedYet))
               : ListView.separated(
                   itemCount: _items.length,
                   separatorBuilder: (_, separatorIndex) => const Divider(height: 1),
@@ -191,7 +192,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                                     Icon(Icons.star, size: 14, color: SemanticColorResolver.warning(context)),
                                     SizedBox(width: 4),
                                     Text(
-                                      'پیش‌فرض',
+                                      AppLocalizations.of(context).reportTemplateDefaultBadge,
                                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                         color: SemanticColorResolver.warning(context),
                                         fontWeight: FontWeight.bold,
@@ -235,29 +236,29 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                                   _buildInfoChip(
                                     context,
                                     Icons.trending_up,
-                                    'بازده: ${bom.yieldPercent}٪',
+                                    AppLocalizations.of(context).bomYieldP0('${bom.yieldPercent}'),
                                   ),
                                 if (bom.wastagePercent != null)
                                   _buildInfoChip(
                                     context,
                                     Icons.trending_down,
-                                    'پرت: ${bom.wastagePercent}٪',
+                                    AppLocalizations.of(context).bomWasteP0('${bom.wastagePercent}'),
                                   ),
                                 _buildInfoChip(
                                   context,
                                   Icons.inventory_2,
-                                  'مواد: $itemsCount',
+                                  AppLocalizations.of(context).bomMaterialsP0('${itemsCount}'),
                                 ),
                                 _buildInfoChip(
                                   context,
                                   Icons.output,
-                                  'خروجی: $outputsCount',
+                                  AppLocalizations.of(context).aiSubOutputP0('${outputsCount}'),
                                 ),
                                 if (operationsCount > 0)
                                   _buildInfoChip(
                                     context,
                                     Icons.build,
-                                    'عملیات: $operationsCount',
+                                    AppLocalizations.of(context).bomOperationsP0('${operationsCount}'),
                                   ),
                               ],
                             ),
@@ -274,17 +275,17 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                         ),
                         trailing: Wrap(spacing: 4, children: [
                           IconButton(
-                            tooltip: 'ویرایش جزئیات (مواد، خروجی‌ها، عملیات)',
+                            tooltip: AppLocalizations.of(context).bomEditDetailsMaterialsOutputsOperations,
                             icon: Icon(Icons.tune),
                             onPressed: () => _openEditor(bom),
                           ),
                           IconButton(
-                            tooltip: 'ویرایش اطلاعات کلی (نام، نسخه، پیش‌فرض)',
+                            tooltip: AppLocalizations.of(context).bomEditGeneralInfoNameVersionDefault,
                             icon: const Icon(Icons.edit),
                             onPressed: () => _showEditDialog(bom),
                           ),
                           IconButton(
-                            tooltip: 'حذف فرمول',
+                            tooltip: AppLocalizations.of(context).bomDeleteFormula,
                             icon: const Icon(Icons.delete_outline),
                             color: SemanticColorResolver.negative(context),
                             onPressed: () => _delete(bom),
@@ -307,7 +308,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Text('برای مدیریت فرمول تولید، ابتدا کالا را ذخیره کنید.'),
+      child: Text(AppLocalizations.of(context).bomSaveTheItemBeforeManagingIts),
     );
   }
 
@@ -330,11 +331,11 @@ class _ProductBomSectionState extends State<ProductBomSection> {
   String _getStatusText(String status) {
     switch (status.toLowerCase()) {
       case 'draft':
-        return 'پیش‌نویس';
+        return AppLocalizations.of(context).reportTemplateStatusDraft;
       case 'approved':
-        return 'تایید شده';
+        return AppLocalizations.of(context).isVerified;
       case 'archived':
-        return 'بایگانی';
+        return AppLocalizations.of(context).oaArchive;
       default:
         return status;
     }
@@ -357,11 +358,11 @@ class _ProductBomSectionState extends State<ProductBomSection> {
     final parts = <String>[];
     if (bom.createdAt != null) {
       final created = bom.createdAt!;
-      parts.add('ایجاد: ${created.year}/${created.month}/${created.day}');
+      parts.add(AppLocalizations.of(context).bomCreatedP0P1P2('${created.year}', '${created.month}', '${created.day}'));
     }
     if (bom.updatedAt != null && bom.updatedAt != bom.createdAt) {
       final updated = bom.updatedAt!;
-      parts.add('ویرایش: ${updated.year}/${updated.month}/${updated.day}');
+      parts.add(AppLocalizations.of(context).bomEditedP0P1P2('${updated.year}', '${updated.month}', '${updated.day}'));
     }
     return parts.join(' | ');
   }
@@ -424,7 +425,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
           children: [
             Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.negative(context)),
             SizedBox(width: 8),
-            const Expanded(child: Text('حذف فرمول تولید')),
+            Expanded(child: Text(AppLocalizations.of(context).bomDeleteProductionFormula)),
           ],
         ),
         content: Column(
@@ -432,7 +433,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'آیا از حذف فرمول «${bom.name} (v${bom.version})» مطمئن هستید؟',
+              AppLocalizations.of(context).bomAreYouSureYouWantTo('${bom.name}', '${bom.version}'),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
@@ -447,7 +448,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'این فرمول شامل:',
+                    AppLocalizations.of(context).bomThisFormulaIncludes,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: SemanticColorResolver.negative(context),
@@ -459,7 +460,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       children: [
                         Icon(Icons.inventory_2, size: 16, color: SemanticColorResolver.negative(context)),
                         SizedBox(width: 8),
-                        Text('$itemsCount ماده اولیه', style: TextStyle(color: SemanticColorResolver.negative(context))),
+                        Text(AppLocalizations.of(context).bomP0Materials('${itemsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
                       ],
                     ),
                   if (outputsCount > 0) ...[
@@ -468,7 +469,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       children: [
                         Icon(Icons.output, size: 16, color: SemanticColorResolver.negative(context)),
                         SizedBox(width: 8),
-                        Text('$outputsCount محصول خروجی', style: TextStyle(color: SemanticColorResolver.negative(context))),
+                        Text(AppLocalizations.of(context).bomP0OutputProducts('${outputsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
                       ],
                     ),
                   ],
@@ -478,7 +479,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       children: [
                         Icon(Icons.build, size: 16, color: SemanticColorResolver.negative(context)),
                         SizedBox(width: 8),
-                        Text('$operationsCount عملیات', style: TextStyle(color: SemanticColorResolver.negative(context))),
+                        Text(AppLocalizations.of(context).bomP0Operations('${operationsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
                       ],
                     ),
                   ],
@@ -487,7 +488,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
             ),
             SizedBox(height: 8),
             Text(
-              'این عمل قابل بازگشت نیست.',
+              AppLocalizations.of(context).irreversibleWarning,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: SemanticColorResolver.negative(context),
                 fontWeight: FontWeight.bold,
@@ -498,14 +499,14 @@ class _ProductBomSectionState extends State<ProductBomSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: SemanticColorResolver.negative(context),
             ),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -518,13 +519,13 @@ class _ProductBomSectionState extends State<ProductBomSection> {
         _items = _items.where((e) => e.id != bom.id).toList();
       });
       if (mounted) {
-        SnackBarHelper.show(context, message: 'فرمول با موفقیت حذف شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomTheFormulaWasDeleted);
       }
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در حذف فرمول: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).bomErrorDeletingTheFormulaP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -612,7 +613,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
       setState(() {
         _isLoading = false;
         _errorMessage =
-            'خطا در ایجاد فرمول: ${ErrorExtractor.forContext(e, context)}';
+            AppLocalizations.of(context).bomErrorCreatingTheFormulaP0('${ErrorExtractor.forContext(e, context)}');
       });
     }
   }
@@ -624,16 +625,16 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
     final shouldClose = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('تغییرات ذخیره نشده'),
-        content: const Text('آیا می‌خواهید بدون ذخیره تغییرات خارج شوید؟'),
+        title: Text(AppLocalizations.of(context).bomUnsavedChanges),
+        content: Text(AppLocalizations.of(context).bomDoYouWantToLeaveWithout),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('بازگشت'),
+            child: Text(AppLocalizations.of(context).undo),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('خروج'),
+            child: Text(AppLocalizations.of(context).logout),
           ),
         ],
       ),
@@ -686,7 +687,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'افزودن فرمول تولید',
+                        AppLocalizations.of(context).bomAddProductionFormula,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: theme.colorScheme.onPrimary,
                           fontWeight: FontWeight.bold,
@@ -719,8 +720,8 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                         controller: _nameController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: 'عنوان فرمول',
-                          hintText: 'مثال: فرمول اصلی تولید',
+                          labelText: AppLocalizations.of(context).bomFormulaTitle,
+                          hintText: AppLocalizations.of(context).bomExampleMainProductionFormula,
                           prefixIcon: const Icon(Icons.title),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -730,7 +731,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً عنوان فرمول را وارد کنید';
+                            return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
                           }
                           return null;
                         },
@@ -741,19 +742,19 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                         controller: _versionController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: 'نسخه',
-                          hintText: 'مثال: v1, v2.0, 2024',
+                          labelText: AppLocalizations.of(context).oaVersion,
+                          hintText: AppLocalizations.of(context).bomExampleV1V202024,
                           prefixIcon: const Icon(Icons.tag),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           filled: true,
                           fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                          helperText: 'نسخه فرمول تولید را مشخص کنید',
+                          helperText: AppLocalizations.of(context).bomSetTheProductionFormulaVersion,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً نسخه را وارد کنید';
+                            return AppLocalizations.of(context).bomPleaseEnterTheVersion;
                           }
                           return null;
                         },
@@ -787,14 +788,14 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'تنظیم به عنوان پیش‌فرض',
+                                    AppLocalizations.of(context).setAsDefault,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'این فرمول به صورت پیش‌فرض برای تولید استفاده می‌شود',
+                                    AppLocalizations.of(context).bomThisFormulaIsUsedAsThe,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                     ),
@@ -861,7 +862,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                               }
                             },
                       icon: const Icon(Icons.cancel_outlined),
-                      label: const Text('انصراف'),
+                      label: Text(AppLocalizations.of(context).cancel),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       ),
@@ -876,7 +877,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_isLoading ? 'در حال ایجاد...' : 'ذخیره'),
+                      label: Text(_isLoading ? AppLocalizations.of(context).bomCreating : AppLocalizations.of(context).save),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),
@@ -976,7 +977,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
       setState(() {
         _isLoading = false;
         _errorMessage =
-            'خطا در ذخیره تغییرات: ${ErrorExtractor.forContext(e, context)}';
+            AppLocalizations.of(context).bomErrorSavingChangesP0('${ErrorExtractor.forContext(e, context)}');
       });
     }
   }
@@ -988,16 +989,16 @@ class _EditBomDialogState extends State<_EditBomDialog> {
     final shouldClose = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('تغییرات ذخیره نشده'),
-        content: const Text('آیا می‌خواهید بدون ذخیره تغییرات خارج شوید؟'),
+        title: Text(AppLocalizations.of(context).bomUnsavedChanges),
+        content: Text(AppLocalizations.of(context).bomDoYouWantToLeaveWithout),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('بازگشت'),
+            child: Text(AppLocalizations.of(context).undo),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('خروج'),
+            child: Text(AppLocalizations.of(context).logout),
           ),
         ],
       ),
@@ -1053,7 +1054,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'ویرایش فرمول تولید',
+                            AppLocalizations.of(context).bomEditBillOfMaterials,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               color: theme.colorScheme.onPrimary,
                               fontWeight: FontWeight.bold,
@@ -1077,7 +1078,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'پیش‌فرض',
+                                    AppLocalizations.of(context).reportTemplateDefaultBadge,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onPrimary,
                                     ),
@@ -1115,8 +1116,8 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         controller: _nameController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: 'عنوان فرمول',
-                          hintText: 'مثال: فرمول اصلی تولید',
+                          labelText: AppLocalizations.of(context).bomFormulaTitle,
+                          hintText: AppLocalizations.of(context).bomExampleMainProductionFormula,
                           prefixIcon: const Icon(Icons.title),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1126,7 +1127,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً عنوان فرمول را وارد کنید';
+                            return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
                           }
                           return null;
                         },
@@ -1137,19 +1138,19 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         controller: _versionController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: 'نسخه',
-                          hintText: 'مثال: v1, v2.0, 2024',
+                          labelText: AppLocalizations.of(context).oaVersion,
+                          hintText: AppLocalizations.of(context).bomExampleV1V202024,
                           prefixIcon: const Icon(Icons.tag),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           filled: true,
                           fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                          helperText: 'نسخه فرمول تولید را مشخص کنید',
+                          helperText: AppLocalizations.of(context).bomSetTheProductionFormulaVersion,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً نسخه را وارد کنید';
+                            return AppLocalizations.of(context).bomPleaseEnterTheVersion;
                           }
                           return null;
                         },
@@ -1159,7 +1160,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                       DropdownButtonFormField<String>(
                         value: _status,
                         decoration: InputDecoration(
-                          labelText: 'وضعیت',
+                          labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
                           prefixIcon: const Icon(Icons.info_outline),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1167,18 +1168,18 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                           filled: true,
                           fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'draft',
-                            child: Text('پیش‌نویس'),
+                            child: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
                           ),
                           DropdownMenuItem(
                             value: 'approved',
-                            child: Text('تایید شده'),
+                            child: Text(AppLocalizations.of(context).isVerified),
                           ),
                           DropdownMenuItem(
                             value: 'archived',
-                            child: Text('بایگانی'),
+                            child: Text(AppLocalizations.of(context).oaArchive),
                           ),
                         ],
                         onChanged: _isLoading ? null : (value) {
@@ -1219,14 +1220,14 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'تنظیم به عنوان پیش‌فرض',
+                                    AppLocalizations.of(context).setAsDefault,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'این فرمول به صورت پیش‌فرض برای تولید استفاده می‌شود',
+                                    AppLocalizations.of(context).bomThisFormulaIsUsedAsThe,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                     ),
@@ -1298,7 +1299,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                               }
                             },
                       icon: const Icon(Icons.cancel_outlined),
-                      label: const Text('انصراف'),
+                      label: Text(AppLocalizations.of(context).cancel),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       ),
@@ -1313,7 +1314,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_isLoading ? 'در حال ذخیره...' : 'ذخیره'),
+                      label: Text(_isLoading ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),

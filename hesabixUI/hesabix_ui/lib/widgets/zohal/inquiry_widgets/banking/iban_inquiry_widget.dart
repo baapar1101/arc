@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -24,7 +25,7 @@ class IbanInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره شبا را وارد کنید تا اطلاعات حساب بررسی شود:',
+        AppLocalizations.of(context).inqIbanEnterTheIbanToCheckAccount,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -33,16 +34,16 @@ class IbanInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: ibanController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.iban,
-          hintText: ZohalFieldLabels.ibanHint,
-          helperText: ZohalFieldLabels.ibanHelper,
+          labelText: ZohalFieldLabels.of(context).iban,
+          hintText: ZohalFieldLabels.of(context).ibanHint,
+          helperText: ZohalFieldLabels.of(context).ibanHelper,
           prefixIcon: const Icon(Icons.account_balance),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.text,
         textCapitalization: TextCapitalization.characters,
         inputFormatters: ZohalInputFormatters.iban(),
-        validator: ZohalValidators.validateIban,
+        validator: (v) => ZohalValidators.validateIban(v, AppLocalizations.of(context)),
       ),
     ];
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/api_client.dart';
 import '../../services/announcements_service.dart';
 import '../../utils/announcement_navigation.dart';
@@ -111,7 +112,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}'),
+            content: Text(AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}')),
           ),
         );
       }
@@ -131,13 +132,13 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('به‌عنوان خوانده‌شده علامت خورد')),
+          SnackBar(content: Text(AppLocalizations.of(context).profileDashboardMarkedAsRead)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+          SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -167,7 +168,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
               Icon(Icons.error_outline, size: 64, color: cs.error),
               const SizedBox(height: 16),
               Text(
-                'خطا در بارگذاری اعلان‌ها',
+                AppLocalizations.of(context).annPageErrorLoadingAnnouncements,
                 style: theme.textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
@@ -181,7 +182,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
               FilledButton.icon(
                 onPressed: _loadInitial,
                 icon: const Icon(Icons.refresh),
-                label: const Text('تلاش مجدد'),
+                label: Text(AppLocalizations.of(context).loanFacilityRetry),
               ),
             ],
           ),
@@ -214,7 +215,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    'اعلان‌های سیستمی',
+                    AppLocalizations.of(context).annPageSystemAnnouncements,
                     style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -224,7 +225,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: FilterChip(
-                  label: const Text('فقط خوانده‌نشده'),
+                  label: Text(AppLocalizations.of(context).profileDashboardOnlyUnread),
                   selected: _onlyUnread,
                   onSelected: (v) async {
                     setState(() {
@@ -239,7 +240,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                 ),
               ),
               IconButton(
-                tooltip: 'بازخوانی',
+                tooltip: AppLocalizations.of(context).workflowRefresh,
                 icon: const Icon(Icons.refresh),
                 onPressed: _loadInitial,
               ),
@@ -261,7 +262,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'اعلانی یافت نشد',
+                      AppLocalizations.of(context).annPageNoAnnouncementsFound,
                       style: theme.textTheme.titleMedium?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ],
@@ -289,7 +290,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                         padding: const EdgeInsets.all(16),
                         child: Center(
                           child: Text(
-                            'همه اعلان‌ها نمایش داده شد',
+                            AppLocalizations.of(context).annPageAllAnnouncementsHaveBeenShown,
                             style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                           ),
                         ),
@@ -359,7 +360,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                             if (!handled) {
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('این اعلان مقصد مشخصی ندارد')),
+                                SnackBar(content: Text(AppLocalizations.of(context).annPageThisAnnouncementHasNoDestination)),
                               );
                             }
                           },
@@ -491,7 +492,7 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                                                       child: CircularProgressIndicator(strokeWidth: 2),
                                                     )
                                                   : const Icon(Icons.done_all, size: 18),
-                                              label: const Text('خوانده شد'),
+                                              label: Text(AppLocalizations.of(context).crmWebChatTooltipMessageRead),
                                               style: TextButton.styleFrom(
                                                 foregroundColor: cs.primary,
                                               ),

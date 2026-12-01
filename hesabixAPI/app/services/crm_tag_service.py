@@ -79,14 +79,14 @@ def create_tag(
 ) -> CrmTag:
     name = (name or "").strip()
     if not name:
-        raise ApiError("CRM_TAG_NAME_REQUIRED", "نام برچسب الزامی است.", http_status=400)
+        raise ApiError("CRM_TAG_NAME_REQUIRED", "CRM_TAG_NAME_REQUIRED", http_status=400)
     existing = (
         db.query(CrmTag)
         .filter(and_(CrmTag.business_id == business_id, CrmTag.name == name))
         .first()
     )
     if existing:
-        raise ApiError("CRM_TAG_EXISTS", f"برچسب «{name}» از قبل وجود دارد.", http_status=400)
+        raise ApiError("CRM_TAG_EXISTS", "CRM_TAG_EXISTS", http_status=400)
     tag = CrmTag(
         business_id=business_id,
         name=name,
@@ -115,11 +115,11 @@ def update_tag(
         .first()
     )
     if not tag:
-        raise ApiError("NOT_FOUND", "برچسب یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if name is not None:
         new_name = name.strip()
         if not new_name:
-            raise ApiError("CRM_TAG_NAME_REQUIRED", "نام برچسب الزامی است.", http_status=400)
+            raise ApiError("CRM_TAG_NAME_REQUIRED", "CRM_TAG_NAME_REQUIRED", http_status=400)
         dup = (
             db.query(CrmTag)
             .filter(
@@ -130,7 +130,7 @@ def update_tag(
             .first()
         )
         if dup:
-            raise ApiError("CRM_TAG_EXISTS", f"برچسب «{new_name}» از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_TAG_EXISTS", "CRM_TAG_EXISTS", http_status=400)
         tag.name = new_name
     if color is not None:
         tag.color = color
@@ -149,7 +149,7 @@ def delete_tag(db: Session, business_id: int, tag_id: int) -> None:
         .first()
     )
     if not tag:
-        raise ApiError("NOT_FOUND", "برچسب یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     db.delete(tag)
     db.flush()
 
@@ -166,7 +166,7 @@ def _validate_tag_ids(db: Session, business_id: int, tag_ids: List[int]) -> List
     }
     missing = [t for t in unique_ids if t not in valid]
     if missing:
-        raise ApiError("CRM_TAG_NOT_FOUND", f"برچسب(های) نامعتبر: {missing}", http_status=400)
+        raise ApiError("CRM_TAG_NOT_FOUND", "CRM_TAG_NOT_FOUND", http_status=400)
     return unique_ids
 
 
@@ -177,7 +177,7 @@ def set_lead_tags(db: Session, business_id: int, lead_id: int, tag_ids: List[int
         .first()
     )
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     ids = _validate_tag_ids(db, business_id, tag_ids)
     db.query(CrmLeadTagLink).filter(CrmLeadTagLink.lead_id == lead_id).delete(synchronize_session=False)
     for tid in ids:
@@ -193,7 +193,7 @@ def set_deal_tags(db: Session, business_id: int, deal_id: int, tag_ids: List[int
         .first()
     )
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     ids = _validate_tag_ids(db, business_id, tag_ids)
     db.query(CrmDealTagLink).filter(CrmDealTagLink.deal_id == deal_id).delete(synchronize_session=False)
     for tid in ids:

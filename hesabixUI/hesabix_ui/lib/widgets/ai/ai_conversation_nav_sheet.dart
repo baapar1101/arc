@@ -58,7 +58,7 @@ Future<void> showAIConversationNavSheet({
                   final isUser = msg.role == MessageRole.user;
                   final isActive = index == activeIndex;
                   final preview = _messagePreview(msg.content);
-                  final hasError = msg.content.contains('خطا در دریافت');
+                  final hasError = msg.content.contains(AppLocalizations.of(context).aiConvErrorPrefix);
 
                   final accent = hasError
                       ? scheme.error

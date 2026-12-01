@@ -61,11 +61,11 @@ async def public_storage_share_info(
 	try:
 		share = get_share_by_public_token(db, token)
 		if not share:
-			raise ApiError("NOT_FOUND", "لینک نامعتبر است", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		assert_share_usable(share)
 		f = db.query(FileStorage).filter(FileStorage.id == share.file_storage_id).first()
 		if not f or f.deleted_at is not None:
-			raise ApiError("FILE_NOT_FOUND", "فایل دیگر در دسترس نیست", http_status=404)
+			raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 		return success_response(
 			{
 				"original_name": f.original_name,
@@ -87,7 +87,7 @@ async def public_storage_share_info(
 	max_requests=10,
 	window_seconds=300,
 	key_func=lambda req: f"storage_share_unlock:{req.path_params.get('token', '')}:{req.client.host if req.client else 'unknown'}",
-	error_message="تعداد تلاش‌های باز کردن لینک بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+	error_message="RATE_LIMIT_OPEN_LINK",
 )
 async def public_storage_share_unlock(
 	token: str,
@@ -118,11 +118,11 @@ async def public_storage_share_file(
 	try:
 		share = get_share_by_public_token(db, token)
 		if not share:
-			raise ApiError("NOT_FOUND", "لینک نامعتبر است", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		assert_share_usable(share)
 		f = db.query(FileStorage).filter(FileStorage.id == share.file_storage_id).first()
 		if not f or f.deleted_at is not None:
-			raise ApiError("FILE_NOT_FOUND", "فایل دیگر در دسترس نیست", http_status=404)
+			raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 		from app.services.oa_document_service import refuse_external_oa_file
 
 		refuse_external_oa_file(db, str(f.id), public=True)
@@ -130,10 +130,10 @@ async def public_storage_share_file(
 		access_raw = _access_from_request(request, access_token)
 		if share.password_hash:
 			if not access_raw:
-				raise ApiError("PASSWORD_REQUIRED", "برای دسترسی به این فایل رمز لازم است", http_status=401)
+				raise ApiError("PASSWORD_REQUIRED", "PASSWORD_REQUIRED", http_status=401)
 			claims = verify_storage_share_access_token(access_raw)
 			if not claims or claims.get("share_id") != share.id:
-				raise ApiError("INVALID_ACCESS_TOKEN", "توکن دسترسی نامعتبر یا منقضی است", http_status=401)
+				raise ApiError("INVALID_ACCESS_TOKEN", "INVALID_ACCESS_TOKEN", http_status=401)
 		else:
 			if access_raw:
 				claims = verify_storage_share_access_token(access_raw)

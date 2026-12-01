@@ -63,7 +63,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
       persistTableFiltersPageId: ListFilterPageIds.warehousePerformanceReportTable,
       reportModuleKey: 'warehouse_performance',
       reportSubtype: 'list',
-      title: 'گزارش عملکرد انبارها',
+      title: AppLocalizations.of(context).reportsWarehousePerformanceTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -75,39 +75,39 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
       columns: [
         TextColumn(
           'warehouse_code',
-          'کد انبار',
+          AppLocalizations.of(context).warehouseCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_code']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          'نام انبار',
+          AppLocalizations.of(context).warehouseName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_name']?.toString() ?? '',
         ),
         NumberColumn(
           'total_documents',
-          'تعداد حواله‌ها',
+          AppLocalizations.of(context).whPerfTransferCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_documents']),
         ),
         NumberColumn(
           'total_items',
-          'تعداد اقلام',
+          AppLocalizations.of(context).qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_items']),
         ),
         NumberColumn(
           'total_quantity_in',
-          'کل ورود',
+          AppLocalizations.of(context).whPerfTotalIn,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity_in']),
         ),
         NumberColumn(
           'total_quantity_out',
-          'کل خروج',
+          AppLocalizations.of(context).whPerfTotalOut,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity_out']),
         ),
         NumberColumn(
           'net_quantity',
-          'خالص',
+          AppLocalizations.of(context).payrollNetAmount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['net_quantity']),
         ),
       ],
@@ -126,7 +126,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش عملکرد انبارها'),
+        title: Text(AppLocalizations.of(context).reportsWarehousePerformanceTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -154,7 +154,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -168,7 +168,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -190,8 +190,8 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                 ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../l10n/app_localizations.dart';
@@ -112,7 +113,7 @@ class _BasalamPluginSettingsBodyState extends State<BasalamPluginSettingsBody> {
             (d['product_variant_strategy'] ?? 'manual_review').toString();
         final bm = (d['basalam_monetary_unit'] ?? 'rial').toString();
         _basalamMonetaryUnit =
-            bm == 'toman' || bm == 'tomman' || bm == 'تومان' ? 'toman' : 'rial';
+            bm == 'toman' || bm == 'tomman' || bm == AppLocalizations.of(context).currencyToman ? 'toman' : 'rial';
         _apiKeyCtl.text = (d['api_key'] ?? '').toString();
         _apiRefreshTokenCtl.text = (d['api_refresh_token'] ?? '').toString();
         _baseUrlCtl.text = (d['api_base_url'] ?? 'https://api.basalam.com')

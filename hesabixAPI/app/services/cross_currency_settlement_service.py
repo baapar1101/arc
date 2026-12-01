@@ -96,24 +96,20 @@ def _resolve_rate_to_base_required(
 	if override is not None:
 		rate = _d(override)
 		if rate <= 0:
-			raise ApiError("INVALID_FX_RATE", f"نرخ تبدیل {label} نامعتبر است", http_status=400)
+			raise ApiError("INVALID_FX_RATE", "INVALID_FX_RATE", http_status=400)
 		return rate
 	try:
 		info = resolve_rate_to_base(db, int(business_id), int(currency_id), as_of)
 		rate = _d(info.get("rate"))
 		if rate <= 0:
-			raise ApiError(
-				"FX_RATE_REQUIRED",
-				f"نرخ تبدیل معتبر برای {label} یافت نشد",
+			raise ApiError("FX_RATE_REQUIRED", "FX_RATE_REQUIRED",
 				http_status=400,
 			)
 		return rate
 	except ApiError:
 		raise
 	except Exception as exc:
-		raise ApiError(
-			"FX_RATE_REQUIRED",
-			f"نرخ تبدیل برای {label} الزامی است: {exc}",
+		raise ApiError("FX_RATE_REQUIRED", "FX_RATE_REQUIRED",
 			http_status=400,
 		) from exc
 
@@ -138,20 +134,18 @@ def resolve_cross_currency_settlement_plan(
 		return None
 
 	if not business_is_multi_currency(db, int(business_id)):
-		raise ApiError(
-			"PAYMENT_CURRENCY_MISMATCH",
-			"ارز حساب پرداخت با ارز تسویه یکسان نیست",
+		raise ApiError("PAYMENT_CURRENCY_MISMATCH", "PAYMENT_CURRENCY_MISMATCH",
 			http_status=400,
 		)
 
 	biz = db.get(Business, int(business_id))
 	if not biz or not biz.default_currency_id:
-		raise ApiError("NO_DEFAULT_CURRENCY", "ارز پایه کسب‌وکار تنظیم نشده است", http_status=400)
+		raise ApiError("NO_DEFAULT_CURRENCY", "NO_DEFAULT_CURRENCY", http_status=400)
 	base_id = int(biz.default_currency_id)
 
 	payment_amount = _d(payment_item.get("amount"))
 	if payment_amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ پرداخت نامعتبر است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	fx_meta = payment_item.get("fx") if isinstance(payment_item.get("fx"), dict) else {}
 	legacy_fx = payment_item.get("fx_rate") or payment_item.get("exchange_rate")
@@ -208,7 +202,7 @@ def resolve_cross_currency_settlement_plan(
 	else:
 		settles_amount = _d(settles_raw)
 	if settles_amount <= 0:
-		raise ApiError("INVALID_SETTLES_AMOUNT", "مبلغ تسویه ارزی نامعتبر است", http_status=400)
+		raise ApiError("INVALID_SETTLES_AMOUNT", "INVALID_SETTLES_AMOUNT", http_status=400)
 
 	base_quant, round_on = get_currency_quant_and_round(db, base_id)
 	pay_quant, pay_round = get_currency_quant_and_round(db, int(payment_currency_id))
@@ -217,7 +211,7 @@ def resolve_cross_currency_settlement_plan(
 	# مبلغ پرداخت مورد انتظار به ارز حساب پرداخت برای تسویه بدون سود/زیان تسعیر
 	# (ارزش پایهٔ تسویه ÷ نرخ پرداخت به پایه).
 	if r_pay <= 0:
-		raise ApiError("INVALID_PAYMENT_RATE", "نرخ ارز پرداخت نامعتبر است", http_status=400)
+		raise ApiError("INVALID_PAYMENT_RATE", "INVALID_PAYMENT_RATE", http_status=400)
 	expected_payment = quantize_money(ar_base / r_pay, pay_quant, round_on=pay_round)
 
 	cross_rate = quantize_money(r_settle / r_pay, Decimal("0.00000001"), round_on=False)
@@ -379,7 +373,7 @@ def prepare_standalone_receipt_payment_cross_currency(
 
 	biz = db.get(Business, int(business_id))
 	if not biz or not biz.default_currency_id:
-		raise ApiError("NO_DEFAULT_CURRENCY", "ارز پایه کسب‌وکار تنظیم نشده است", http_status=400)
+		raise ApiError("NO_DEFAULT_CURRENCY", "NO_DEFAULT_CURRENCY", http_status=400)
 	base_id = int(biz.default_currency_id)
 
 	doc_date_raw = data.get("document_date")
@@ -565,19 +559,17 @@ def resolve_cross_currency_transfer_plan(
 		return None
 
 	if not business_is_multi_currency(db, int(business_id)):
-		raise ApiError(
-			"TRANSFER_CURRENCY_MISMATCH",
-			"ارز حساب مبدأ و مقصد یکسان نیست",
+		raise ApiError("TRANSFER_CURRENCY_MISMATCH", "TRANSFER_CURRENCY_MISMATCH",
 			http_status=400,
 		)
 
 	biz = db.get(Business, int(business_id))
 	if not biz or not biz.default_currency_id:
-		raise ApiError("NO_DEFAULT_CURRENCY", "ارز پایه کسب‌وکار تنظیم نشده است", http_status=400)
+		raise ApiError("NO_DEFAULT_CURRENCY", "NO_DEFAULT_CURRENCY", http_status=400)
 	base_id = int(biz.default_currency_id)
 
 	if source_amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ مبدأ نامعتبر است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	when = as_of or datetime.now(timezone.utc)
 	base_quant, round_on = get_currency_quant_and_round(db, base_id)
@@ -627,10 +619,10 @@ def resolve_cross_currency_transfer_plan(
 	dst_amt = destination_amount
 	if dst_amt is None:
 		if r_dst <= 0:
-			raise ApiError("INVALID_FX_RATE", "نرخ مقصد نامعتبر است", http_status=400)
+			raise ApiError("INVALID_FX_RATE", "INVALID_FX_RATE", http_status=400)
 		dst_amt = quantize_money(source_amount * r_src / r_dst, dst_quant, round_on=dst_round)
 	if dst_amt <= 0:
-		raise ApiError("INVALID_DESTINATION_AMOUNT", "مبلغ مقصد نامعتبر است", http_status=400)
+		raise ApiError("INVALID_DESTINATION_AMOUNT", "INVALID_DESTINATION_AMOUNT", http_status=400)
 
 	src_base = quantize_money(source_amount * r_src, base_quant, round_on=round_on)
 	dst_base = quantize_money(dst_amt * r_dst, base_quant, round_on=round_on)

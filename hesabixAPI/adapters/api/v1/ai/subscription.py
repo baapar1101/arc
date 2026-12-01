@@ -66,7 +66,7 @@ async def get_subscription(
     """دریافت اشتراک فعال کاربر"""
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     repo = AISubscriptionRepository(db)
     subscription = repo.get_active_subscription(
         user_id=ctx.get_user_id(),
@@ -74,7 +74,7 @@ async def get_subscription(
     )
     
     if not subscription:
-        return success_response(None, request, "اشتراک فعالی وجود ندارد")
+        return success_response(None, request, "NO_ACTIVE_SUBSCRIPTION")
     
     return _build_subscription_response(subscription, request)
 
@@ -89,7 +89,7 @@ async def list_public_plans(
     """دریافت پلن‌های فعال برای انتخاب توسط کاربر (بدون نیاز به دسترسی ادمین)."""
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     plan_repo = AIPlanRepository(db)
     plans = plan_repo.get_active_plans()
@@ -128,9 +128,9 @@ async def set_preferred_model(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     sub_repo = AISubscriptionRepository(db)
     subscription = sub_repo.get_active_subscription(
@@ -138,7 +138,7 @@ async def set_preferred_model(
         business_id=effective_business_id,
     )
     if not subscription:
-        raise ApiError("NO_ACTIVE_SUBSCRIPTION", "اشتراک فعالی وجود ندارد", http_status=400)
+        raise ApiError("NO_ACTIVE_SUBSCRIPTION", "NO_ACTIVE_SUBSCRIPTION", http_status=400)
 
     plan = subscription.plan
     validate_model_selection(
@@ -181,7 +181,7 @@ async def get_subscription_current(
     """Alias برای سازگاری با frontend"""
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     repo = AISubscriptionRepository(db)
     subscription = repo.get_active_subscription(
         user_id=ctx.get_user_id(),
@@ -189,7 +189,7 @@ async def get_subscription_current(
     )
     
     if not subscription:
-        return success_response(None, request, "اشتراک فعالی وجود ندارد")
+        return success_response(None, request, "NO_ACTIVE_SUBSCRIPTION")
     
     return _build_subscription_response(subscription, request)
 
@@ -210,9 +210,9 @@ async def subscribe_to_plan_endpoint(
     """اشتراک به یک پلن AI"""
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = subscribe_to_plan(
         db=db,
         user_id=ctx.get_user_id(),
@@ -255,7 +255,7 @@ async def subscribe_to_plan_endpoint(
     if payment:
         response_data["payment"] = payment
 
-    return success_response(response_data, request, "اشتراک با موفقیت ایجاد شد")
+    return success_response(response_data, request, "SUBSCRIPTION_CREATED")
 
 
 @router.post(
@@ -300,7 +300,7 @@ async def get_usage_statistics(
     
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     repo = AIUsageLogRepository(db)
     
@@ -327,7 +327,7 @@ async def cancel_subscription(
     """لغو اشتراک فعال کاربر"""
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and (not ctx.can_access_business(int(effective_business_id))):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     repo = AISubscriptionRepository(db)
     subscription = repo.get_active_subscription(
@@ -336,7 +336,7 @@ async def cancel_subscription(
     )
     
     if not subscription:
-        return success_response(None, request, "اشتراک فعالی برای لغو یافت نشد")
+        return success_response(None, request, "NO_SUBSCRIPTION_TO_CANCEL")
     
     subscription.is_active = False
     subscription.period_end = datetime.utcnow()
@@ -347,6 +347,6 @@ async def cancel_subscription(
     return success_response(
         {"id": subscription.id},
         request,
-        "اشتراک با موفقیت لغو شد"
+        "SUBSCRIPTION_CANCELLED"
     )
 

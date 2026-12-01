@@ -19,7 +19,7 @@ from adapters.db.models.person import Person
 from app.core.date_input import format_user_date, parse_user_date
 from app.core.datetime_utils import utc_now
 from app.core.digipay_plugin_dependency import PLUGIN_CODE, ensure_digipay_plugin_active
-from app.core.i18n import get_translator
+from app.core.i18n import DEFAULT_LOCALE, apply_format, get_translator
 from app.core.plugin_license import QUICK_SALES_PLUGIN_CODE
 from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
 from app.core.responses import ApiError
@@ -40,12 +40,11 @@ TWOPLACES = Decimal("0.01")
 
 
 def _tr(locale: str):
-	return get_translator(locale or "fa")
+	return get_translator(locale or DEFAULT_LOCALE)
 
 
 def _msg(locale: str, key: str, fa: str, en: str) -> str:
-	chosen = fa if (locale or "fa").startswith("fa") else en
-	return _tr(locale).t(key, chosen)
+	return _tr(locale).t(key, default=en)
 
 
 def _enc(value: str | None) -> str | None:
@@ -53,18 +52,22 @@ def _enc(value: str | None) -> str | None:
 		return None
 	out = encrypt_api_key(value)
 	if not out:
-		raise ApiError("SECRET_ENCRYPTION_FAILED", "Credential encryption failed", http_status=500)
+		raise ApiError("SECRET_ENCRYPTION_FAILED", "SECRET_ENCRYPTION_FAILED", http_status=500)
 	return out
 
 
-def _dec(value: str | None, locale: str, label_fa: str, label_en: str) -> str | None:
+def _dec(value: str | None, locale: str, label_key: str, label_en: str) -> str | None:
 	if not value:
 		return None
 	out = decrypt_api_key(value)
 	if not out:
+		label = _tr(locale).t(label_key, default=label_en)
 		raise ApiError(
 			"SECRET_DECRYPTION_FAILED",
-			_msg(locale, "DIGIPAY_DECRYPT_FAILED", f"بازیابی {label_fa} ممکن نیست.", f"Could not decrypt {label_en}."),
+			apply_format(
+				_tr(locale).t("DIGIPAY_DECRYPT_FAILED", default="Could not decrypt {label}."),
+				label=label,
+			),
 			http_status=500,
 		)
 	return out
@@ -166,7 +169,7 @@ def ensure_settings_row(db: Session, business_id: int) -> DigipaySettings:
 
 
 def ensure_digipay_person(db: Session, business_id: int, locale: str = "fa") -> Person:
-	alias = DIGIPAY_PERSON_ALIAS_FA if str(locale).startswith("fa") else DIGIPAY_PERSON_ALIAS_EN
+	alias = _tr(locale).t("DIGIPAY_PERSON_ALIAS", default=DIGIPAY_PERSON_ALIAS_EN)
 	existing = (
 		db.query(Person)
 		.filter(Person.business_id == int(business_id), Person.alias_name.in_([DIGIPAY_PERSON_ALIAS_FA, DIGIPAY_PERSON_ALIAS_EN]))
@@ -270,10 +273,10 @@ def update_settings(db: Session, business_id: int, payload: Dict[str, Any], *, l
 
 
 def _client_from_settings(row: DigipaySettings, locale: str) -> DigipayClient:
-	username = _dec(row.username_encrypted, locale, "نام کاربری", "username")
-	password = _dec(row.password_encrypted, locale, "رمز عبور", "password")
-	client_id = _dec(row.client_id_encrypted, locale, "شناسه کلاینت", "client id")
-	client_secret = _dec(row.client_secret_encrypted, locale, "رمز کلاینت", "client secret")
+	username = _dec(row.username_encrypted, locale, "DIGIPAY_LABEL_USERNAME", "username")
+	password = _dec(row.password_encrypted, locale, "DIGIPAY_LABEL_PASSWORD", "password")
+	client_id = _dec(row.client_id_encrypted, locale, "DIGIPAY_LABEL_CLIENT_ID", "client id")
+	client_secret = _dec(row.client_secret_encrypted, locale, "DIGIPAY_LABEL_CLIENT_SECRET", "client secret")
 	if not all([username, password, client_id, client_secret]):
 		raise ApiError(
 			"DIGIPAY_CREDENTIALS_MISSING",
@@ -420,7 +423,7 @@ def create_ticket(
 	out = _purchase_dict(purchase, calendar_type=calendar_type)
 	out["person_id"] = row.person_id
 	person = db.query(Person).filter(Person.id == int(row.person_id)).first() if row.person_id else None
-	out["person_name"] = person.alias_name if person else DIGIPAY_PERSON_ALIAS_FA
+	out["person_name"] = person.alias_name if person else _msg(locale, "DIGIPAY_PERSON_ALIAS", DIGIPAY_PERSON_ALIAS_FA, DIGIPAY_PERSON_ALIAS_EN)
 	return out
 
 
@@ -644,7 +647,7 @@ def record_manual_purchase(
 	data = _purchase_dict(purchase, calendar_type=calendar_type)
 	data["person_id"] = row.person_id
 	person = db.query(Person).filter(Person.id == int(row.person_id)).first()
-	data["person_name"] = person.alias_name if person else DIGIPAY_PERSON_ALIAS_FA
+	data["person_name"] = person.alias_name if person else _msg(locale, "DIGIPAY_PERSON_ALIAS", DIGIPAY_PERSON_ALIAS_FA, DIGIPAY_PERSON_ALIAS_EN)
 	return data
 
 

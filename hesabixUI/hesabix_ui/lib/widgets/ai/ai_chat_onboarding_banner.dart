@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// راهنمای یک‌بار مصرف — یک خط کوچک به‌جای بنر بزرگ.
@@ -57,7 +58,7 @@ class _AIChatOnboardingBannerState extends State<AIChatOnboardingBanner> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'با / دستورات سریع · میکروفون · تأیید قبل از ثبت',
+              AppLocalizations.of(context).aiOnbUseForShortcutsMicrophoneConfirmBefore,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -66,7 +67,7 @@ class _AIChatOnboardingBannerState extends State<AIChatOnboardingBanner> {
             ),
           ),
           IconButton(
-            tooltip: 'بستن',
+            tooltip: AppLocalizations.of(context).close,
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),

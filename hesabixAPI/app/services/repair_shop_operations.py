@@ -263,9 +263,7 @@ def add_parts_to_repair_order(
                 current_stock = get_physical_stock(db, business_id, product_id, warehouse_id)
 
             if current_stock < Decimal(str(quantity)):
-                raise ApiError(
-                    "INSUFFICIENT_STOCK",
-                    "INSUFFICIENT_STOCK",
+                raise ApiError("INSUFFICIENT_STOCK", "INSUFFICIENT_STOCK",
                     http_status=409,
                     details={
                         "product_id": product_id,

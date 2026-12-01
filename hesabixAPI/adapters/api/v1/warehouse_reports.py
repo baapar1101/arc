@@ -13,7 +13,7 @@ from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.permissions import require_business_access, require_business_permission_dep
 from app.core.responses import success_response, format_datetime_fields, ApiError
 from app.core.response_cache import cache_response
-from app.core.i18n import negotiate_locale
+from app.core.i18n import negotiate_locale, get_translator
 from app.services.warehouse_reports_service import (
     get_warehouse_documents_summary_report,
     get_slow_moving_items_report,
@@ -39,6 +39,7 @@ def _create_excel_export(items: List[Dict[str, Any]], headers: List[tuple], file
     
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     wb = Workbook()
     ws = wb.active
@@ -149,7 +150,7 @@ async def warehouse_documents_summary_endpoint(
     """گزارش خلاصه حواله‌های انبار"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     date_from = body.get("date_from")
     date_to = body.get("date_to")
@@ -193,6 +194,7 @@ async def export_warehouse_documents_summary_excel(
     """خروجی Excel گزارش خلاصه حواله‌های انبار"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_warehouse_documents_summary_report(
         db=db,
@@ -208,11 +210,11 @@ async def export_warehouse_documents_summary_excel(
     
     items = result.get("items", [])
     headers = [
-        ('code', 'کد حواله' if is_fa else 'Document Code'),
-        ('document_date', 'تاریخ' if is_fa else 'Date'),
-        ('doc_type', 'نوع حواله' if is_fa else 'Document Type'),
-        ('items_count', 'تعداد اقلام' if is_fa else 'Items Count'),
-        ('total_quantity', 'مقدار کل' if is_fa else 'Total Quantity'),
+        ('code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+        ('document_date', tr.t("UI_DATE", default="Date")),
+        ('doc_type', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+        ('items_count', tr.t("UI_ITEMS_COUNT", default="Items Count")),
+        ('total_quantity', tr.t("UI_TOTAL_QUANTITY", default="Total Quantity")),
     ]
     
     return _create_excel_export(items, headers, "warehouse_documents_summary", request, db, business_id)
@@ -235,7 +237,7 @@ async def slow_moving_items_endpoint(
     """گزارش کالاهای کم‌گردش"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     days_without_movement = int(body.get("days_without_movement", 90))
     warehouse_ids = body.get("warehouse_ids")
@@ -273,6 +275,7 @@ async def export_slow_moving_items_excel(
     """خروجی Excel گزارش کالاهای کم‌گردش"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_slow_moving_items_report(
         db=db,
@@ -286,11 +289,11 @@ async def export_slow_moving_items_excel(
     
     items = result.get("items", [])
     headers = [
-        ('product_code', 'کد محصول' if is_fa else 'Product Code'),
-        ('product_name', 'نام محصول' if is_fa else 'Product Name'),
-        ('current_stock', 'موجودی فعلی' if is_fa else 'Current Stock'),
-        ('unit', 'واحد' if is_fa else 'Unit'),
-        ('days_without_movement', 'روز بدون حرکت' if is_fa else 'Days Without Movement'),
+        ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+        ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+        ('current_stock', tr.t("UI_CURRENT_STOCK", default="Current Stock")),
+        ('unit', tr.t("UI_UNIT", default="Unit")),
+        ('days_without_movement', tr.t("UI_DAYS_WITHOUT_MOVEMENT", default="Days Without Movement")),
     ]
     
     return _create_excel_export(items, headers, "slow_moving_items", request, db, business_id)
@@ -312,7 +315,7 @@ async def critical_stock_endpoint(
     """گزارش کالاهای با موجودی بحرانی"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     warehouse_ids = body.get("warehouse_ids")
     category_ids = body.get("category_ids")
@@ -350,6 +353,7 @@ async def export_critical_stock_excel(
     """خروجی Excel گزارش کالاهای با موجودی بحرانی"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_critical_stock_report(
         db=db,
@@ -363,13 +367,13 @@ async def export_critical_stock_excel(
     
     items = result.get("items", [])
     headers = [
-        ('product_code', 'کد محصول' if is_fa else 'Product Code'),
-        ('product_name', 'نام محصول' if is_fa else 'Product Name'),
-        ('warehouse_name', 'انبار' if is_fa else 'Warehouse'),
-        ('current_stock', 'موجودی فعلی' if is_fa else 'Current Stock'),
-        ('min_stock', 'حداقل موجودی' if is_fa else 'Min Stock'),
-        ('difference', 'تفاوت' if is_fa else 'Difference'),
-        ('unit', 'واحد' if is_fa else 'Unit'),
+        ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+        ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+        ('warehouse_name', tr.t("UI_WAREHOUSE", default="Warehouse")),
+        ('current_stock', tr.t("UI_CURRENT_STOCK", default="Current Stock")),
+        ('min_stock', tr.t("UI_MIN_STOCK", default="Min Stock")),
+        ('difference', tr.t("UI_DIFFERENCE", default="Difference")),
+        ('unit', tr.t("UI_UNIT", default="Unit")),
     ]
     
     return _create_excel_export(items, headers, "critical_stock", request, db, business_id)
@@ -391,7 +395,7 @@ async def inter_warehouse_transfers_endpoint(
     """گزارش انتقالات بین انبارها"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     date_from = body.get("date_from")
     date_to = body.get("date_to")
@@ -433,6 +437,7 @@ async def export_inter_warehouse_transfers_excel(
     """خروجی Excel گزارش انتقالات بین انبارها"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_inter_warehouse_transfers_report(
         db=db,
@@ -447,12 +452,12 @@ async def export_inter_warehouse_transfers_excel(
     
     items = result.get("items", [])
     headers = [
-        ('code', 'کد حواله' if is_fa else 'Document Code'),
-        ('document_date', 'تاریخ' if is_fa else 'Date'),
-        ('warehouse_from_name', 'انبار مبدا' if is_fa else 'From Warehouse'),
-        ('warehouse_to_name', 'انبار مقصد' if is_fa else 'To Warehouse'),
-        ('items_count', 'تعداد اقلام' if is_fa else 'Items Count'),
-        ('total_quantity', 'مقدار کل' if is_fa else 'Total Quantity'),
+        ('code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+        ('document_date', tr.t("UI_DATE", default="Date")),
+        ('warehouse_from_name', tr.t("UI_FROM_WAREHOUSE", default="From Warehouse")),
+        ('warehouse_to_name', tr.t("UI_TO_WAREHOUSE", default="To Warehouse")),
+        ('items_count', tr.t("UI_ITEMS_COUNT", default="Items Count")),
+        ('total_quantity', tr.t("UI_TOTAL_QUANTITY", default="Total Quantity")),
     ]
     
     return _create_excel_export(items, headers, "inter_warehouse_transfers", request, db, business_id)
@@ -474,7 +479,7 @@ async def adjustment_documents_endpoint(
     """گزارش حواله‌های تعدیل"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     date_from = body.get("date_from")
     date_to = body.get("date_to")
@@ -514,6 +519,7 @@ async def export_adjustment_documents_excel(
     """خروجی Excel گزارش حواله‌های تعدیل"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_adjustment_documents_report(
         db=db,
@@ -527,12 +533,12 @@ async def export_adjustment_documents_excel(
     
     items = result.get("items", [])
     headers = [
-        ('code', 'کد حواله' if is_fa else 'Document Code'),
-        ('document_date', 'تاریخ' if is_fa else 'Date'),
-        ('items_count', 'تعداد اقلام' if is_fa else 'Items Count'),
-        ('quantity_increase', 'افزایش' if is_fa else 'Increase'),
-        ('quantity_decrease', 'کاهش' if is_fa else 'Decrease'),
-        ('net_adjustment', 'خالص تعدیل' if is_fa else 'Net Adjustment'),
+        ('code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+        ('document_date', tr.t("UI_DATE", default="Date")),
+        ('items_count', tr.t("UI_ITEMS_COUNT", default="Items Count")),
+        ('quantity_increase', tr.t("UI_INCREASE", default="Increase")),
+        ('quantity_decrease', tr.t("UI_DECREASE", default="Decrease")),
+        ('net_adjustment', tr.t("UI_NET_ADJUSTMENT", default="Net Adjustment")),
     ]
     
     return _create_excel_export(items, headers, "adjustment_documents", request, db, business_id)
@@ -554,7 +560,7 @@ async def warehouse_performance_endpoint(
     """گزارش عملکرد انبارها"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     date_from = body.get("date_from")
     date_to = body.get("date_to")
@@ -587,6 +593,7 @@ async def export_warehouse_performance_excel(
     """خروجی Excel گزارش عملکرد انبارها"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_warehouse_performance_report(
         db=db,
@@ -598,13 +605,13 @@ async def export_warehouse_performance_excel(
     
     items = result.get("items", [])
     headers = [
-        ('warehouse_code', 'کد انبار' if is_fa else 'Warehouse Code'),
-        ('warehouse_name', 'نام انبار' if is_fa else 'Warehouse Name'),
-        ('total_documents', 'تعداد حواله‌ها' if is_fa else 'Total Documents'),
-        ('total_items', 'تعداد اقلام' if is_fa else 'Total Items'),
-        ('total_quantity_in', 'کل ورود' if is_fa else 'Total In'),
-        ('total_quantity_out', 'کل خروج' if is_fa else 'Total Out'),
-        ('net_quantity', 'خالص' if is_fa else 'Net'),
+        ('warehouse_code', tr.t("UI_WAREHOUSE_CODE", default="Warehouse Code")),
+        ('warehouse_name', tr.t("UI_WAREHOUSE_NAME", default="Warehouse Name")),
+        ('total_documents', tr.t("UI_TOTAL_DOCUMENTS", default="Total Documents")),
+        ('total_items', tr.t("UI_TOTAL_ITEMS", default="Total Items")),
+        ('total_quantity_in', tr.t("UI_TOTAL_IN", default="Total In")),
+        ('total_quantity_out', tr.t("UI_TOTAL_OUT", default="Total Out")),
+        ('net_quantity', tr.t("UI_NET", default="Net")),
     ]
     
     return _create_excel_export(items, headers, "warehouse_performance", request, db, business_id)
@@ -626,7 +633,7 @@ async def product_movement_history_endpoint(
     """گزارش تاریخچه حرکات یک کالا"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     product_id = body.get("product_id")
     if not product_id:
@@ -672,6 +679,7 @@ async def export_product_movement_history_excel(
     """خروجی Excel گزارش تاریخچه حرکات یک کالا"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     product_id = body.get("product_id")
     if not product_id:
@@ -691,12 +699,12 @@ async def export_product_movement_history_excel(
     
     items = result.get("items", [])
     headers = [
-        ('document_code', 'کد حواله' if is_fa else 'Document Code'),
-        ('document_date', 'تاریخ' if is_fa else 'Date'),
-        ('doc_type', 'نوع حواله' if is_fa else 'Document Type'),
-        ('warehouse_name', 'انبار' if is_fa else 'Warehouse'),
-        ('movement', 'نوع حرکت' if is_fa else 'Movement'),
-        ('quantity', 'مقدار' if is_fa else 'Quantity'),
+        ('document_code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+        ('document_date', tr.t("UI_DATE", default="Date")),
+        ('doc_type', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+        ('warehouse_name', tr.t("UI_WAREHOUSE", default="Warehouse")),
+        ('movement', tr.t("UI_MOVEMENT", default="Movement")),
+        ('quantity', tr.t("UI_QUANTITY", default="Quantity")),
     ]
     
     return _create_excel_export(items, headers, "product_movement_history", request, db, business_id)
@@ -718,7 +726,7 @@ async def inventory_valuation_endpoint(
     """گزارش ارزش موجودی انبار"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     as_of_date = body.get("as_of_date")
     warehouse_ids = body.get("warehouse_ids")
@@ -758,6 +766,7 @@ async def export_inventory_valuation_excel(
     """خروجی Excel گزارش ارزش موجودی انبار"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_inventory_valuation_report(
         db=db,
@@ -772,13 +781,13 @@ async def export_inventory_valuation_excel(
     
     items = result.get("items", [])
     headers = [
-        ('product_code', 'کد محصول' if is_fa else 'Product Code'),
-        ('product_name', 'نام محصول' if is_fa else 'Product Name'),
-        ('warehouse_name', 'انبار' if is_fa else 'Warehouse'),
-        ('quantity', 'موجودی' if is_fa else 'Quantity'),
-        ('unit', 'واحد' if is_fa else 'Unit'),
-        ('cost_price', 'قیمت تمام شده' if is_fa else 'Cost Price'),
-        ('value', 'ارزش' if is_fa else 'Value'),
+        ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+        ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+        ('warehouse_name', tr.t("UI_WAREHOUSE", default="Warehouse")),
+        ('quantity', tr.t("UI_QUANTITY_2", default="Quantity")),
+        ('unit', tr.t("UI_UNIT", default="Unit")),
+        ('cost_price', tr.t("UI_COST_PRICE", default="Cost Price")),
+        ('value', tr.t("UI_VALUE", default="Value")),
     ]
     
     return _create_excel_export(items, headers, "inventory_valuation", request, db, business_id)
@@ -800,7 +809,7 @@ async def pending_documents_endpoint(
     """گزارش حواله‌های در انتظار تایید"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     warehouse_ids = body.get("warehouse_ids")
     
@@ -836,6 +845,7 @@ async def export_pending_documents_excel(
     """خروجی Excel گزارش حواله‌های در انتظار تایید"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_pending_documents_report(
         db=db,
@@ -847,11 +857,11 @@ async def export_pending_documents_excel(
     
     items = result.get("items", [])
     headers = [
-        ('code', 'کد حواله' if is_fa else 'Document Code'),
-        ('document_date', 'تاریخ' if is_fa else 'Date'),
-        ('doc_type', 'نوع حواله' if is_fa else 'Document Type'),
-        ('items_count', 'تعداد اقلام' if is_fa else 'Items Count'),
-        ('days_pending', 'روز انتظار' if is_fa else 'Days Pending'),
+        ('code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+        ('document_date', tr.t("UI_DATE", default="Date")),
+        ('doc_type', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+        ('items_count', tr.t("UI_ITEMS_COUNT", default="Items Count")),
+        ('days_pending', tr.t("UI_DAYS_PENDING", default="Days Pending")),
     ]
     
     return _create_excel_export(items, headers, "pending_documents", request, db, business_id)
@@ -873,7 +883,7 @@ async def inventory_turnover_endpoint(
     """گزارش گردش موجودی"""
     if not ctx.can_read_section("reports"):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     date_from = body.get("date_from")
     date_to = body.get("date_to")
@@ -913,6 +923,7 @@ async def export_inventory_turnover_excel(
     """خروجی Excel گزارش گردش موجودی"""
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == 'fa')
+    tr = get_translator(locale)
     
     result = get_inventory_turnover_report(
         db=db,
@@ -927,12 +938,12 @@ async def export_inventory_turnover_excel(
     
     items = result.get("items", [])
     headers = [
-        ('product_code', 'کد محصول' if is_fa else 'Product Code'),
-        ('product_name', 'نام محصول' if is_fa else 'Product Name'),
-        ('average_stock', 'موجودی متوسط' if is_fa else 'Average Stock'),
-        ('total_out', 'کل خروج' if is_fa else 'Total Out'),
-        ('turnover_rate', 'نرخ گردش' if is_fa else 'Turnover Rate'),
-        ('unit', 'واحد' if is_fa else 'Unit'),
+        ('product_code', tr.t("UI_PRODUCT_CODE", default="Product Code")),
+        ('product_name', tr.t("UI_PRODUCT_NAME", default="Product Name")),
+        ('average_stock', tr.t("UI_AVERAGE_STOCK", default="Average Stock")),
+        ('total_out', tr.t("UI_TOTAL_OUT", default="Total Out")),
+        ('turnover_rate', tr.t("UI_TURNOVER_RATE", default="Turnover Rate")),
+        ('unit', tr.t("UI_UNIT", default="Unit")),
     ]
     
     return _create_excel_export(items, headers, "inventory_turnover", request, db, business_id)
@@ -952,7 +963,7 @@ async def expiry_stock_endpoint(
     _: None = Depends(require_business_permission_dep("reports", "view")),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = get_expiry_stock_report(
         db=db,
         business_id=business_id,
@@ -980,6 +991,7 @@ async def export_expiry_stock_excel(
 ) -> Response:
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == "fa")
+    tr = get_translator(locale)
     result = get_expiry_stock_report(
         db=db,
         business_id=business_id,
@@ -991,16 +1003,16 @@ async def export_expiry_stock_excel(
     )
     items = result.get("items", [])
     headers = [
-        ("product_code", "کد کالا" if is_fa else "Product Code"),
-        ("product_name", "نام کالا" if is_fa else "Product Name"),
-        ("lot_code", "لات" if is_fa else "Lot"),
-        ("manufacturing_date", "تاریخ تولید" if is_fa else "Manufacturing Date"),
-        ("expiry_date", "تاریخ انقضا" if is_fa else "Expiry Date"),
-        ("status", "وضعیت" if is_fa else "Status"),
-        ("quantity_main", "مقدار اصلی" if is_fa else "Qty Main"),
-        ("quantity_secondary", "مقدار فرعی" if is_fa else "Qty Secondary"),
-        ("remaining_days", "روز مانده" if is_fa else "Remaining Days"),
-        ("warehouse_name", "انبار" if is_fa else "Warehouse"),
+        ("product_code", tr.t("UI_PRODUCT_CODE_2", default="Product Code")),
+        ("product_name", tr.t("UI_PRODUCT_NAME_2", default="Product Name")),
+        ("lot_code", tr.t("UI_LOT", default="Lot")),
+        ("manufacturing_date", tr.t("UI_MANUFACTURING_DATE", default="Manufacturing Date")),
+        ("expiry_date", tr.t("UI_EXPIRY_DATE", default="Expiry Date")),
+        ("status", tr.t("UI_STATUS", default="Status")),
+        ("quantity_main", tr.t("UI_QTY_MAIN", default="Qty Main")),
+        ("quantity_secondary", tr.t("UI_QTY_SECONDARY", default="Qty Secondary")),
+        ("remaining_days", tr.t("UI_REMAINING_DAYS", default="Remaining Days")),
+        ("warehouse_name", tr.t("UI_WAREHOUSE", default="Warehouse")),
     ]
     return _create_excel_export(items, headers, "expiry_stock", request, db, business_id)
 

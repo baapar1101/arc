@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'ai_chat_design.dart';
 
@@ -50,33 +51,33 @@ class AIChatSuggestion {
 /// پیشنهادهای شروع گفتگو — هم‌راستا با کلیدهای insight در API.
 const List<AIChatSuggestion> kDefaultAIChatSuggestions = [
   AIChatSuggestion(
-    label: 'خلاصه وضعیت امروز',
-    prompt: 'با توجه به داده‌های لحظه‌ای و toolها، خلاصه وضعیت مالی امروز کسب‌وکارم را بده.',
+    label: AppLocalizations.of(context).aiSugTodayStatusSummary,
+    prompt: AppLocalizations.of(context).aiSugUsingLiveDataAndToolsSummarize,
     icon: Icons.dashboard_outlined,
   ),
   AIChatSuggestion(
-    label: 'هشدار موجودی',
-    prompt: 'کالاهای کم‌موجود را با get_inventory_status لیست کن و پیشنهاد سفارش مجدد بده.',
+    label: AppLocalizations.of(context).aiSugStockAlert,
+    prompt: AppLocalizations.of(context).aiSugListLowStockProductsWithGet,
     icon: Icons.inventory_2_outlined,
   ),
   AIChatSuggestion(
-    label: 'راهنمای ثبت فاکتور',
-    prompt: 'گام‌به‌گام نحوه ثبت فاکتور فروش در حسابیکس را توضیح بده.',
+    label: AppLocalizations.of(context).aiSugInvoiceEntryGuide,
+    prompt: AppLocalizations.of(context).aiSugExplainStepByStepHowTo,
     icon: Icons.receipt_long_outlined,
   ),
   AIChatSuggestion(
-    label: 'پیگیری بدهکاران',
-    prompt: 'مهم‌ترین بدهکاران را با get_debtors_report و aging بده و پیشنهاد پیگیری بده.',
+    label: AppLocalizations.of(context).aiSugFollowUpDebtors,
+    prompt: AppLocalizations.of(context).aiSugShowTheMainDebtorsWithGet,
     icon: Icons.people_outline_rounded,
   ),
   AIChatSuggestion(
-    label: 'گزارش سود و زیان',
-    prompt: 'گزارش سود و زیان دوره جاری را با get_report(pnl_period) بخوان و به زبان ساده تفسیر کن.',
+    label: AppLocalizations.of(context).aiSugProfitAndLossReport,
+    prompt: AppLocalizations.of(context).aiSugReadTheCurrentPeriodPAnd,
     icon: Icons.pie_chart_outline_rounded,
   ),
   AIChatSuggestion(
-    label: 'کمک در حسابداری',
-    prompt: 'در ثبت سند حسابداری، انتخاب حساب‌ها و تفاوت سند با فاکتور در حسابیکس راهنمایی‌ام کن.',
+    label: AppLocalizations.of(context).aiSugAccountingHelp,
+    prompt: AppLocalizations.of(context).aiSugHelpMePostAJournalPick,
     icon: Icons.account_balance_outlined,
   ),
 ];

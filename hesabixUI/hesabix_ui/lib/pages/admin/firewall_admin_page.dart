@@ -34,7 +34,7 @@ class _FirewallAdminPageState extends State<FirewallAdminPage> with SingleTicker
     final t = AppLocalizations.of(context);
     return AdminCompactScaffold(
       title: t.settingsFirewall,
-      subtitle: adminTx(context, 'قواعد، محدودیت نرخ و گزارش مسدودسازی', 'Rules, rate limits, and block reports'),
+      subtitle: AppLocalizations.of(context).aFirewallAdminPageRulesRateLimitsAndBlockReports,
       bottom: TabBar(
         controller: _tabs,
         isScrollable: true,

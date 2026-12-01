@@ -59,7 +59,7 @@ def _get_business_fiscal_year(db: Session, business_id: int) -> FiscalYear:
     )
     if not fy:
         from app.core.responses import ApiError
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "Active fiscal year not found", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     return fy
 
 
@@ -71,7 +71,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
 
         person_id = data.get('person_id')
         if ctype == "received" and not person_id:
-            raise ApiError("PERSON_REQUIRED", "person_id is required for received checks", http_status=400)
+            raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 
         issue_date = _parse_iso(str(data.get('issue_date')))
         due_date = _parse_iso(str(data.get('due_date')))
@@ -88,9 +88,9 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
         try:
             amount_val = float(amount)
         except Exception:
-            raise ApiError("INVALID_AMOUNT", "amount must be a number", http_status=400)
+            raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
         if amount_val <= 0:
-            raise ApiError("INVALID_AMOUNT", "amount must be > 0", http_status=400)
+            raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
         check_number = str(data.get('check_number', '')).strip()
         if not check_number:
@@ -164,7 +164,7 @@ def create_check(db: Session, business_id: int, user_id: int, data: Dict[str, An
         else:  # transferred
             # برای چک واگذار شده، person_id الزامی است
             if not person_id:
-                raise ApiError("PERSON_REQUIRED", "person_id is required for transferred checks", http_status=400)
+                raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
             # بدهکار: حساب پرداختنی شخص 20201
             acc_ap = _get_fixed_account_by_code(db, "20201")
             lines.append({
@@ -305,7 +305,7 @@ def _parse_optional_date(d: Any, fallback: date) -> date:
 def _load_check_or_404(db: Session, check_id: int) -> Check:
     obj = db.query(Check).filter(Check.id == check_id).first()
     if not obj:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     return obj
 
 
@@ -527,9 +527,9 @@ def pay_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) ->
 def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
     obj = _load_check_or_404(db, check_id)
     if obj.status == CheckStatus.CLEARED:
-        raise ApiError("INVALID_STATE", "Cannot return a cleared check", http_status=400)
+        raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
     if obj.status == CheckStatus.CANCELLED:
-        raise ApiError("INVALID_STATE", "Cannot return a cancelled check", http_status=400)
+        raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
 
     document_date = _parse_optional_date(data.get("document_date"), obj.issue_date.date())
     description = (data.get("description") or None)
@@ -539,9 +539,9 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
 
     if obj.type == CheckType.TRANSFERRED:
         if obj.status == CheckStatus.RETURNED:
-            raise ApiError("INVALID_STATE", "Check is already returned", http_status=400)
+            raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
         if not obj.person_id:
-            raise ApiError("PERSON_REQUIRED", "person_id is required on transferred check to return", http_status=400)
+            raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
         lines.extend([
             {
                 "account_id": _ensure_account(db, "20202"),
@@ -569,23 +569,19 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
 
         if return_type == "from_endorsee":
             if obj.status != CheckStatus.ENDORSED:
-                raise ApiError(
-                    "INVALID_STATE",
-                    "Return from endorsee is only allowed when check status is ENDORSED",
+                raise ApiError("INVALID_STATE", "INVALID_STATE",
                     http_status=400,
                 )
             endorsee_id = data.get("target_person_id") or obj.current_holder_id
             if not endorsee_id:
-                raise ApiError("PERSON_REQUIRED", "target_person_id or current_holder_id required", http_status=400)
+                raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
             endorsee_id = int(endorsee_id)
             if (
                 obj.current_holder_type == HolderType.PERSON
                 and obj.current_holder_id
                 and int(obj.current_holder_id) != endorsee_id
             ):
-                raise ApiError(
-                    "INVALID_PERSON",
-                    "target_person_id does not match current endorsee",
+                raise ApiError("INVALID_PERSON", "INVALID_PERSON",
                     http_status=400,
                 )
             desc = description or "برگشت چک از واگذارشونده"
@@ -614,16 +610,16 @@ def return_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
         else:
             # to_drawer — عودت به صادرکننده
             if obj.status == CheckStatus.RETURNED:
-                raise ApiError("INVALID_STATE", "Check is already returned to drawer", http_status=400)
+                raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
             if not obj.person_id:
-                raise ApiError("PERSON_REQUIRED", "person_id is required on received check to return", http_status=400)
+                raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
             drawer_id = int(obj.person_id)
             desc_drawer = description or "عودت چک به صادرکننده"
 
             if obj.status == CheckStatus.ENDORSED:
                 endorsee_id = obj.current_holder_id
                 if not endorsee_id:
-                    raise ApiError("PERSON_REQUIRED", "current_holder_id required for endorsed check", http_status=400)
+                    raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
                 endorsee_id = int(endorsee_id)
                 desc_unwind = description or "لغو واگذاری و عودت به صادرکننده"
                 lines.extend([
@@ -753,7 +749,7 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
         else:
             # CLEARED: Dr 10403, Cr 10203 (نیازمند bank_account_id)
             if not bank_account_id:
-                raise ApiError("BANK_ACCOUNT_REQUIRED", "bank_account_id is required to bounce a cleared check", http_status=400)
+                raise ApiError("BANK_ACCOUNT_REQUIRED", "BANK_ACCOUNT_REQUIRED", http_status=400)
             lines.append({
                 "account_id": _ensure_account(db, "10403"),
                 "debit": amount_dec,
@@ -774,7 +770,7 @@ def bounce_check(db: Session, check_id: int, user_id: int, data: Dict[str, Any])
             raise ApiError("INVALID_STATE", f"Cannot bounce transferred check from status {obj.status}", http_status=400)
         # transferred: Dr 20202, Cr 20201(person) (increase AP again)
         if not obj.person_id:
-            raise ApiError("PERSON_REQUIRED", "person_id is required on transferred check to bounce", http_status=400)
+            raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
         lines.append({
             "account_id": _ensure_account(db, "20202"),
             "debit": amount_dec,
@@ -947,9 +943,9 @@ def update_check(db: Session, check_id: int, data: Dict[str, Any]) -> Optional[D
         try:
             amount_val = float(data['amount'])
         except Exception:
-            raise ApiError("INVALID_AMOUNT", "amount must be a number", http_status=400)
+            raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
         if amount_val <= 0:
-            raise ApiError("INVALID_AMOUNT", "amount must be > 0", http_status=400)
+            raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
         obj.amount = amount_val
 
     if 'currency_id' in data and data['currency_id'] is not None:
@@ -991,7 +987,7 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
     # 1. بررسی وجود چک
     obj = db.query(Check).filter(Check.id == check_id).first()
     if obj is None:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     
     business_id = obj.business_id
     
@@ -1013,16 +1009,12 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
     cleared_delete_allowed = False
     if obj.status == CheckStatus.CLEARED:
         if current_fiscal_year is None:
-            raise ApiError(
-                "FISCAL_YEAR_NOT_FOUND",
-                "برای حذف چک پاس‌شده، سال مالی جاری باید وجود داشته باشد.",
+            raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND",
                 http_status=404,
             )
         issue_d = obj.issue_date.date() if isinstance(obj.issue_date, datetime) else obj.issue_date
         if issue_d < current_fiscal_year.start_date or issue_d > current_fiscal_year.end_date:
-            raise ApiError(
-                "CHECK_NOT_IN_CURRENT_FISCAL_YEAR",
-                "تاریخ صدور چک در سال مالی جاری نیست؛ حذف چک پاس‌شده مجاز نیست.",
+            raise ApiError("CHECK_NOT_IN_CURRENT_FISCAL_YEAR", "CHECK_NOT_IN_CURRENT_FISCAL_YEAR",
                 http_status=400,
             )
         cleared_delete_allowed = True
@@ -1088,9 +1080,7 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
     # 4.4. چک پاس‌شده: هر سندی که خطی با این check_id دارد باید در سال مالی جاری باشد
     if cleared_delete_allowed:
         if current_fiscal_year is None:
-            raise ApiError(
-                "FISCAL_YEAR_NOT_FOUND",
-                "برای حذف چک پاس‌شده، سال مالی جاری باید وجود داشته باشد.",
+            raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND",
                 http_status=404,
             )
         line_doc_ids = {ln.document_id for ln in document_lines_with_check}
@@ -1099,17 +1089,13 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
             if fd is None:
                 continue
             if fd.fiscal_year_id != current_fiscal_year.id:
-                raise ApiError(
-                    "FISCAL_YEAR_CLOSED",
-                    f"سند حسابداری مرتبط با این چک (شناسه {fd.id}) متعلق به سال مالی جاری نیست؛ حذف مجاز نیست.",
+                raise ApiError("FISCAL_YEAR_CLOSED", "FISCAL_YEAR_CLOSED",
                     http_status=400,
                 )
         if obj.last_action_document_id:
             lad = db.query(Document).filter(Document.id == obj.last_action_document_id).first()
             if lad is not None and lad.fiscal_year_id != current_fiscal_year.id:
-                raise ApiError(
-                    "FISCAL_YEAR_CLOSED",
-                    f"آخرین سند عملیات چک (شناسه {lad.id}) متعلق به سال مالی جاری نیست؛ حذف مجاز نیست.",
+                raise ApiError("FISCAL_YEAR_CLOSED", "FISCAL_YEAR_CLOSED",
                     http_status=400,
                 )
     
@@ -1161,9 +1147,7 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
                 type_names.append(type_name)
         if type_names:
             types_str = "، ".join(type_names)
-            raise ApiError(
-                "CHECK_HAS_ACCOUNTING_DOCUMENTS",
-                f"امکان حذف این چک وجود ندارد زیرا در اسناد قطعی غیرچکی استفاده شده است. انواع اسناد: {types_str}",
+            raise ApiError("CHECK_HAS_ACCOUNTING_DOCUMENTS", "CHECK_HAS_ACCOUNTING_DOCUMENTS",
                 http_status=400
             )
     
@@ -1171,9 +1155,7 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
     if current_fiscal_year:
         for doc in related_documents:
             if doc.fiscal_year_id != current_fiscal_year.id:
-                raise ApiError(
-                    "FISCAL_YEAR_CLOSED",
-                    f"سند مرتبط با این چک (شناسه {doc.id}) متعلق به سال مالی جاری نیست؛ حذف مجاز نیست.",
+                raise ApiError("FISCAL_YEAR_CLOSED", "FISCAL_YEAR_CLOSED",
                     http_status=400,
                 )
     
@@ -1186,9 +1168,7 @@ def delete_check(db: Session, check_id: int, user_id: Optional[int] = None) -> b
         # اسناد قطعی غیرچکی باید حذف را متوقف کنند
         if doc.document_type != "check":
             # اگر سند از نوع دیگری است (مثلاً invoice)، فقط لینک را حذف می‌کنیم
-            raise ApiError(
-                "CHECK_HAS_ACCOUNTING_DOCUMENTS",
-                "امکان حذف چک وجود ندارد چون در سند قطعی غیرچکی استفاده شده است",
+            raise ApiError("CHECK_HAS_ACCOUNTING_DOCUMENTS", "CHECK_HAS_ACCOUNTING_DOCUMENTS",
                 http_status=400
             )
     

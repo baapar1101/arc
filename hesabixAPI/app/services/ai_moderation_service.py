@@ -331,9 +331,7 @@ class AIContentModerationService:
         ).first()
         
         if not system_user:
-            raise ApiError(
-                "SYSTEM_USER_NOT_FOUND",
-                "کاربر سیستمی برای AI یافت نشد",
+            raise ApiError("SYSTEM_USER_NOT_FOUND", "SYSTEM_USER_NOT_FOUND",
                 http_status=500
             )
         

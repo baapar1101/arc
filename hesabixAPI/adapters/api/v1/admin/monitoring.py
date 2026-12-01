@@ -50,7 +50,7 @@ def get_notification_outbox_summary_endpoint(
 		data = get_notification_outbox_summary(db)
 		return success_response(data, request)
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در خلاصه outbox: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.post(
@@ -66,7 +66,7 @@ def abandon_notification_outbox_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
 	if not ctx.is_superadmin():
-		raise ApiError("FORBIDDEN", "فقط superadmin می‌تواند صف اعلان را رها کند.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	try:
 		n = abandon_outbox_rows(
 			db,
@@ -94,11 +94,20 @@ def abandon_notification_outbox_endpoint(
 			},
 			client_ip=client_ip_from_request(request),
 		)
-		return success_response({"abandoned_count": n, "message": f"{n} ردیف به وضعیت abandoned منتقل شد"}, request)
+		tr = getattr(request.state, "translator", None)
+		if tr is not None:
+			from app.core.i18n import apply_format
+			abandoned_msg = apply_format(
+				tr.t("NOTIF_ABANDONED_ROWS", default="{n} rows moved to abandoned"),
+				n=n,
+			)
+		else:
+			abandoned_msg = f"{n} rows moved to abandoned"
+		return success_response({"abandoned_count": n, "message": abandoned_msg}, request)
 	except ApiError:
 		raise
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در abandon outbox: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -118,7 +127,7 @@ def get_hardware_current(
 		metrics = service.get_current_metrics()
 		return success_response(metrics, request)
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در دریافت metrics: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -158,9 +167,9 @@ def get_hardware_history(
 			"count": len(metrics),
 		}, request)
 	except ValueError as e:
-		raise ApiError("INVALID_INPUT", f"فرمت تاریخ نامعتبر: {str(e)}", http_status=400)
+		raise ApiError("INVALID_INPUT", "INVALID_INPUT", http_status=400)
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در دریافت تاریخچه: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 # Services Monitoring Endpoints
@@ -182,7 +191,7 @@ def get_services_status(
 		services = service.check_all_services()
 		return success_response(services, request)
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در بررسی سرویس‌ها: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -211,13 +220,13 @@ def get_service_status(
 		elif service_name == "notification_moderation":
 			status = service.check_notification_moderation_worker()
 		else:
-			raise ApiError("NOT_FOUND", f"سرویس '{service_name}' یافت نشد", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		
 		return success_response(status, request)
 	except ApiError:
 		raise
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در بررسی سرویس: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 # Performance Monitoring Endpoints
@@ -442,7 +451,7 @@ def get_alerts(
 			"count": len(alerts_data),
 		}, request)
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در دریافت هشدارها: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -482,7 +491,7 @@ def get_active_alerts(
 			"count": len(alerts_data),
 		}, request)
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در دریافت هشدارهای فعال: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.post(
@@ -504,7 +513,7 @@ def acknowledge_alert(
 		success = service.acknowledge_alert(alert_id, user_id)
 		
 		if not success:
-			raise ApiError("NOT_FOUND", "هشدار یافت نشد", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		
 		return success_response({
 			"message": "هشدار تایید شد",
@@ -513,7 +522,7 @@ def acknowledge_alert(
 	except ApiError:
 		raise
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در تایید هشدار: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.post(
@@ -534,7 +543,7 @@ def resolve_alert(
 		success = service.resolve_alert(alert_id)
 		
 		if not success:
-			raise ApiError("NOT_FOUND", "هشدار یافت نشد", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		
 		return success_response({
 			"message": "هشدار حل شد",
@@ -543,5 +552,5 @@ def resolve_alert(
 	except ApiError:
 		raise
 	except Exception as e:
-		raise ApiError("INTERNAL_ERROR", f"خطا در حل کردن هشدار: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 

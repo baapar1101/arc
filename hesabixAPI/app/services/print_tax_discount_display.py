@@ -93,12 +93,29 @@ def parse_discount_meta(
     return dtype, dval
 
 
+def _resolve_print_locale(*, is_fa: bool = False, locale: str | None = None) -> str:
+    from app.core.i18n import canonical_locale
+
+    if locale:
+        return canonical_locale(locale) or locale
+    from app.core.i18n import DEFAULT_LOCALE
+
+    return "fa" if is_fa else DEFAULT_LOCALE  # callers should pass locale= for extra languages
+
+
+def _percent_sign(locale: str) -> str:
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES
+
+    return "٪" if locale in ARABIC_SCRIPT_LOCALES else "%"
+
+
 def format_line_discount_display(
     amount: Any,
     discount_type: Any = None,
     discount_value: Any = None,
     *,
-    is_fa: bool = True,
+    is_fa: bool = False,
+    locale: str | None = None,
 ) -> str:
     """
     متن نمایش تخفیف سطری برای پرینت.
@@ -113,10 +130,9 @@ def format_line_discount_display(
 
     amount_text = format_smart_number(amt)
     if dtype == "percent" and dval is not None and dval != 0:
+        loc = _resolve_print_locale(is_fa=is_fa, locale=locale)
         pct_text = format_smart_number(dval)
-        if is_fa:
-            return f"{pct_text}٪ ({amount_text})"
-        return f"{pct_text}% ({amount_text})"
+        return f"{pct_text}{_percent_sign(loc)} ({amount_text})"
     return amount_text
 
 
@@ -166,7 +182,8 @@ def build_global_discount_print_info(
     extra_info: Optional[Mapping[str, Any]],
     *,
     line_discount_total: Any = 0,
-    is_fa: bool = True,
+    is_fa: bool = False,
+    locale: str | None = None,
 ) -> Dict[str, Any]:
     """فیلدهای نمایش تخفیف کلی و تفکیک از تخفیف سطری برای قالب پرینت."""
     extra = extra_info if isinstance(extra_info, Mapping) else {}
@@ -189,45 +206,31 @@ def build_global_discount_print_info(
     has_line = line_disc > 0
     show_breakdown = has_global and has_line
 
+    from app.core.i18n import get_translator
+
+    loc = _resolve_print_locale(is_fa=is_fa, locale=locale)
+    tr = get_translator(loc)
     global_display = ""
     if has_global:
         amount_text = format_smart_number(g_amount)
         if g_type == "percent" and g_value is not None:
             pct_text = format_smart_number(g_value)
-            if is_fa:
-                global_display = f"{pct_text}٪ ({amount_text})"
-            else:
-                global_display = f"{pct_text}% ({amount_text})"
+            global_display = f"{pct_text}{_percent_sign(loc)} ({amount_text})"
         else:
             global_display = amount_text
 
     if show_breakdown:
-        if is_fa:
-            summary_label = "تخفیف (جمع)"
-            line_label = "تخفیف سطری"
-            global_label = "تخفیف کلی"
-        else:
-            summary_label = "Discount (total)"
-            line_label = "Line discount"
-            global_label = "Invoice discount"
+        summary_label = tr.t("PRINT_DISCOUNT_TOTAL", default="Discount (total)")
+        line_label = tr.t("PRINT_LINE_DISCOUNT", default="Line discount")
+        global_label = tr.t("PRINT_INVOICE_DISCOUNT", default="Invoice discount")
     elif has_global:
-        if is_fa:
-            summary_label = "تخفیف کلی"
-            line_label = "تخفیف سطری"
-            global_label = "تخفیف کلی"
-        else:
-            summary_label = "Invoice discount"
-            line_label = "Line discount"
-            global_label = "Invoice discount"
+        summary_label = tr.t("PRINT_INVOICE_DISCOUNT", default="Invoice discount")
+        line_label = tr.t("PRINT_LINE_DISCOUNT", default="Line discount")
+        global_label = tr.t("PRINT_INVOICE_DISCOUNT", default="Invoice discount")
     else:
-        if is_fa:
-            summary_label = "تخفیف"
-            line_label = "تخفیف"
-            global_label = "تخفیف کلی"
-        else:
-            summary_label = "Discount"
-            line_label = "Discount"
-            global_label = "Invoice discount"
+        summary_label = tr.t("PRINT_DISCOUNT", default="Discount")
+        line_label = tr.t("PRINT_DISCOUNT", default="Discount")
+        global_label = tr.t("PRINT_INVOICE_DISCOUNT", default="Invoice discount")
 
     summary_display = format_smart_number(discount_total)
     if has_global and not has_line and global_display:
@@ -318,7 +321,8 @@ def build_invoice_tax_discount_display_flags(
 def enrich_line_amount_fields(
     line: Dict[str, Any],
     *,
-    is_fa: bool = True,
+    is_fa: bool = False,
+    locale: str | None = None,
 ) -> Dict[str, Any]:
     """مقادیر مشتق‌شده برای ستون‌های جدول اقلام در قالب‌های سفارشی."""
     out = dict(line)
@@ -349,5 +353,6 @@ def enrich_line_amount_fields(
         dtype,
         dval,
         is_fa=is_fa,
+        locale=locale,
     )
     return out

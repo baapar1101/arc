@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/web/loader_prefs_sync.dart';
+import 'locale_support.dart';
 
 class LocaleController extends ChangeNotifier {
   static const String _prefsKey = 'app_locale_code';
@@ -13,35 +14,26 @@ class LocaleController extends ChangeNotifier {
 
   LocaleController._(this._locale);
 
-  static const Locale faIR = Locale('fa', 'IR');
-  static const Locale enUS = Locale('en', 'US');
-  static const List<Locale> supportedLocales = <Locale>[faIR, enUS];
+  static const Locale faIR = AppLocale.faIR;
+  static const Locale faAF = AppLocale.faAF;
+  static const Locale enUS = AppLocale.enUS;
+  static const List<Locale> supportedLocales = AppLocale.supportedLocales;
 
   static Future<LocaleController> load() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString(_prefsKey);
-    Locale initial = faIR;
-    if (code != null) {
-      final parts = code.split('-');
-      if (parts.isNotEmpty) {
-        initial = Locale(parts[0], parts.length > 1 ? parts[1] : null);
-      }
-    }
+    final initial = AppLocale.parse(code);
     syncLoaderLocale(initial);
     return LocaleController._(initial);
   }
 
   Future<void> setLocale(Locale locale) async {
-    if (_locale == locale) return;
-    _locale = locale;
-    syncLoaderLocale(locale);
+    final resolved = AppLocale.parse(AppLocale.toStorageTag(locale));
+    if (_locale == resolved) return;
+    _locale = resolved;
+    syncLoaderLocale(resolved);
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    final String code = locale.countryCode != null && locale.countryCode!.isNotEmpty
-        ? '${locale.languageCode}-${locale.countryCode}'
-        : locale.languageCode;
-    await prefs.setString(_prefsKey, code);
+    await prefs.setString(_prefsKey, AppLocale.toStorageTag(resolved));
   }
 }
-
-

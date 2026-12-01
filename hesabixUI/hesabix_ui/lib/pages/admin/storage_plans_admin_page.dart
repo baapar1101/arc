@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/storage_plan_service.dart';
@@ -121,8 +122,8 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                         Expanded(
                           child: Text(
                             isEdit
-                                ? adminTx(context, 'ویرایش پلن', 'Edit plan')
-                                : adminTx(context, 'پلن جدید', 'New plan'),
+                                ? AppLocalizations.of(context).monEditPlan
+                                : AppLocalizations.of(context).newInstallmentPlan,
                             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -149,7 +150,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                   child: TextFormField(
                                     controller: nameController,
                                     decoration: InputDecoration(
-                                      labelText: adminTx(context, 'نام پلن', 'Plan name'),
+                                      labelText: AppLocalizations.of(context).planName,
                                       prefixIcon: const Icon(Icons.label_outline),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -157,7 +158,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                       filled: true,
                                       fillColor: theme.colorScheme.surfaceContainerHighest,
                                     ),
-                                    validator: (v) => v?.isEmpty ?? true ? adminTx(context, 'نام الزامی است', 'Name is required') : null,
+                                    validator: (v) => v?.isEmpty ?? true ? AppLocalizations.of(context).monNameIsRequired : null,
                                   ),
                                 ),
                                 const SizedBox(width: 16),
@@ -165,7 +166,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                   child: TextFormField(
                                     controller: codeController,
                                     decoration: InputDecoration(
-                                      labelText: adminTx(context, 'کد یکتا', 'Unique code'),
+                                      labelText: AppLocalizations.of(context).aStoragePlansAdminPageUniqueCode,
                                       prefixIcon: const Icon(Icons.code_outlined),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -174,7 +175,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                       fillColor: theme.colorScheme.surfaceContainerHighest,
                                     ),
                                     enabled: !isEdit,
-                                    validator: (v) => v?.isEmpty ?? true ? adminTx(context, 'کد الزامی است', 'Code is required') : null,
+                                    validator: (v) => v?.isEmpty ?? true ? AppLocalizations.of(context).codeRequired : null,
                                   ),
                                 ),
                               ],
@@ -187,7 +188,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                   child: TextFormField(
                                     controller: storageLimitController,
                                     decoration: InputDecoration(
-                                      labelText: adminTx(context, 'سقف حجم (گیگابایت)', 'Storage limit (GB)'),
+                                      labelText: AppLocalizations.of(context).aStoragePlansAdminPageStorageLimitGb,
                                       prefixIcon: const Icon(Icons.storage_outlined),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -198,9 +199,9 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,3}'))],
                                     validator: (v) {
-                                      if (v?.isEmpty ?? true) return adminTx(context, 'سقف حجم الزامی است', 'Storage limit is required');
+                                      if (v?.isEmpty ?? true) return AppLocalizations.of(context).aStoragePlansAdminPageStorageLimitIsRequired;
                                       final val = double.tryParse(v!);
-                                      if (val == null || val <= 0) return adminTx(context, 'مقدار باید بیشتر از صفر باشد', 'Value must be greater than zero');
+                                      if (val == null || val <= 0) return AppLocalizations.of(context).aStoragePlansAdminPageValueMustBeGreaterThanZero;
                                       return null;
                                     },
                                   ),
@@ -210,7 +211,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                   child: DropdownButtonFormField<String>(
                                     initialValue: selectedPeriod,
                                     decoration: InputDecoration(
-                                      labelText: adminTx(context, 'دوره', 'Period'),
+                                      labelText: AppLocalizations.of(context).systemReportPeriodColumn,
                                       prefixIcon: const Icon(Icons.calendar_today_outlined),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -219,9 +220,9 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                       fillColor: theme.colorScheme.surfaceContainerHighest,
                                     ),
                                     items: [
-                                      DropdownMenuItem(value: 'monthly', child: Text(adminTx(context, 'ماهانه', 'Monthly'))),
-                                      DropdownMenuItem(value: 'yearly', child: Text(adminTx(context, 'سالانه', 'Yearly'))),
-                                      DropdownMenuItem(value: 'lifetime', child: Text(adminTx(context, 'مادام‌العمر', 'Lifetime'))),
+                                      DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).systemReportGranularityMonth)),
+                                      DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).pluginMarketplacePlanYearly)),
+                                      DropdownMenuItem(value: 'lifetime', child: Text(AppLocalizations.of(context).pluginMarketplacePlanLifetime)),
                                     ],
                                     onChanged: (v) {
                                       setDialogState(() => selectedPeriod = v);
@@ -238,7 +239,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                               TextFormField(
                                 controller: periodMonthsController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'تعداد ماه', 'Months'),
+                                  labelText: AppLocalizations.of(context).aStoragePlansAdminPageMonths,
                                   prefixIcon: const Icon(Icons.numbers_outlined),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -250,9 +251,9 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                                 validator: (v) {
                                   if (selectedPeriod == 'lifetime') return null;
-                                  if (v?.isEmpty ?? true) return adminTx(context, 'تعداد ماه الزامی است', 'Month count is required');
+                                  if (v?.isEmpty ?? true) return AppLocalizations.of(context).aStoragePlansAdminPageMonthCountIsRequired;
                                   final val = int.tryParse(v!);
-                                  if (val == null || val <= 0) return adminTx(context, 'مقدار باید بیشتر از صفر باشد', 'Value must be greater than zero');
+                                  if (val == null || val <= 0) return AppLocalizations.of(context).aStoragePlansAdminPageValueMustBeGreaterThanZero;
                                   return null;
                                 },
                               ),
@@ -261,7 +262,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                             DropdownButtonFormField<int>(
                               initialValue: selectedCurrencyId,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'ارز', 'Currency'),
+                                labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
                                 prefixIcon: const Icon(Icons.currency_exchange_outlined),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -274,7 +275,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                 child: Text('${c['title']} (${c['code']})'),
                               )).toList(),
                               onChanged: (v) => setDialogState(() => selectedCurrencyId = v),
-                              validator: (v) => v == null ? adminTx(context, 'ارز الزامی است', 'Currency is required') : null,
+                              validator: (v) => v == null ? AppLocalizations.of(context).aMarketplacePluginsAdminPageCurrencyIsRequired : null,
                             ),
                             const SizedBox(height: 20),
                             // Row 3: قیمت‌ها
@@ -284,7 +285,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                   child: TextFormField(
                                     controller: priceController,
                                     decoration: InputDecoration(
-                                      labelText: adminTx(context, 'قیمت کل', 'Total price'),
+                                      labelText: AppLocalizations.of(context).aStoragePlansAdminPageTotalPrice,
                                       prefixIcon: const Icon(Icons.attach_money_outlined),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -297,9 +298,9 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                     enabled: !isFree,
                                     validator: (v) {
                                       if (isFree) return null;
-                                      if (v?.isEmpty ?? true) return adminTx(context, 'قیمت الزامی است', 'Price is required');
+                                      if (v?.isEmpty ?? true) return AppLocalizations.of(context).aDocumentMonetizationPagePriceIsRequired;
                                       final val = double.tryParse(v!);
-                                      if (val == null || val < 0) return adminTx(context, 'قیمت نامعتبر است', 'Invalid price');
+                                      if (val == null || val < 0) return AppLocalizations.of(context).aMarketplacePluginsAdminPageInvalidPrice;
                                       return null;
                                     },
                                   ),
@@ -309,7 +310,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                   child: TextFormField(
                                     controller: pricePerGbController,
                                     decoration: InputDecoration(
-                                      labelText: adminTx(context, 'قیمت هر گیگابایت اضافه', 'Price per extra GB'),
+                                      labelText: AppLocalizations.of(context).aStoragePlansAdminPagePricePerExtraGb,
                                       prefixIcon: const Icon(Icons.price_check_outlined),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -327,7 +328,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                             TextFormField(
                               controller: gracePeriodController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'مهلت حذف فایل (روز)', 'File deletion grace (days)'),
+                                labelText: AppLocalizations.of(context).aStoragePlansAdminPageFileDeletionGraceDays,
                                 prefixIcon: const Icon(Icons.timer_outlined),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -338,9 +339,9 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                               keyboardType: TextInputType.number,
                               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                               validator: (v) {
-                                if (v?.isEmpty ?? true) return adminTx(context, 'مهلت الزامی است', 'Grace period is required');
+                                if (v?.isEmpty ?? true) return AppLocalizations.of(context).aStoragePlansAdminPageGracePeriodIsRequired;
                                 final val = int.tryParse(v!);
-                                if (val == null || val < 0) return adminTx(context, 'مقدار نامعتبر است', 'Invalid value');
+                                if (val == null || val < 0) return AppLocalizations.of(context).aStoragePlansAdminPageInvalidValue;
                                 return null;
                               },
                             ),
@@ -348,7 +349,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                             TextFormField(
                               controller: descriptionController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'توضیح', 'Description'),
+                                labelText: AppLocalizations.of(context).payPagePayerNote,
                                 prefixIcon: const Icon(Icons.description_outlined),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -376,7 +377,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                       ),
                                     ),
                                     child: CheckboxListTile(
-                                      title: Text(adminTx(context, 'رایگان', 'Free'), style: const TextStyle(fontSize: 13)),
+                                      title: Text(AppLocalizations.of(context).free, style: const TextStyle(fontSize: 13)),
                                       value: isFree,
                                       onChanged: (v) {
                                         setDialogState(() {
@@ -403,7 +404,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                       ),
                                     ),
                                     child: CheckboxListTile(
-                                      title: Text(adminTx(context, 'فعال', 'Active'), style: const TextStyle(fontSize: 13)),
+                                      title: Text(AppLocalizations.of(context).isActive, style: const TextStyle(fontSize: 13)),
                                       value: isActive,
                                       onChanged: (v) => setDialogState(() => isActive = v ?? true),
                                       controlAffinity: ListTileControlAffinity.leading,
@@ -435,7 +436,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                           ),
-                          child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                          child: Text(AppLocalizations.of(context).cancel),
                         ),
                         const SizedBox(width: 12),
                         FilledButton.icon(
@@ -443,7 +444,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                 if (!(formKey.currentState?.validate() ?? false)) return;
                 if (selectedCurrencyId == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(adminTx(context, 'ارز را انتخاب کنید', 'Select a currency'))),
+                    SnackBar(content: Text(AppLocalizations.of(context).loanFacilityValidationSelectCurrency)),
                   );
                   return;
                 }
@@ -476,8 +477,8 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(isEdit
-                          ? adminTx(context, 'پلن ذخیره شد', 'Plan saved')
-                          : adminTx(context, 'پلن ایجاد شد', 'Plan created')),
+                          ? AppLocalizations.of(context).aStoragePlansAdminPagePlanSaved
+                          : AppLocalizations.of(context).aStoragePlansAdminPagePlanCreated),
                       backgroundColor: SemanticColorResolver.positive(context),
                     ),
                   );
@@ -492,7 +493,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                 }
                           },
                           icon: Icon(isEdit ? Icons.save_outlined : Icons.add_circle_outline, size: 18),
-                          label: Text(isEdit ? adminTx(context, 'ذخیره', 'Save') : adminTx(context, 'ایجاد', 'Create')),
+                          label: Text(isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                           ),
@@ -513,17 +514,17 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(adminTx(context, 'حذف پلن', 'Delete plan'), style: const TextStyle(fontSize: 16)),
-        content: Text(adminTx(context, 'این پلن حذف شود؟', 'Delete this plan?')),
+        title: Text(AppLocalizations.of(context).monDeletePlan, style: const TextStyle(fontSize: 16)),
+        content: Text(AppLocalizations.of(context).aAiPlansAdminPageDeleteThisPlan),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(adminTx(context, 'انصراف', 'Cancel')),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: Text(adminTx(context, 'حذف', 'Delete')),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -537,7 +538,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
         _load();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(adminTx(context, 'پلن حذف شد', 'Plan deleted')),
+            content: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPagePlanDeleted),
             backgroundColor: SemanticColorResolver.positive(context),
           ),
         );
@@ -559,16 +560,16 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'پلن‌های ذخیره‌سازی', 'Storage plans'),
-      subtitle: adminTx(context, 'بسته‌های فضای فایل', 'File storage packages'),
+      title: AppLocalizations.of(context).settingsStoragePlans,
+      subtitle: AppLocalizations.of(context).aStoragePlansAdminPageFileStoragePackages,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'پلن جدید', 'New plan'),
+          tooltip: AppLocalizations.of(context).newInstallmentPlan,
           onPressed: _showCreateDialog,
           icon: const Icon(Icons.add, size: 20),
         ),
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
@@ -584,7 +585,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                         const SizedBox(height: 12),
                         FilledButton(
                           onPressed: _load,
-                          child: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                          child: Text(AppLocalizations.of(context).loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -592,7 +593,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                 : _plans.isEmpty
                     ? Center(
                         child: Text(
-                          adminTx(context, 'پلنی ثبت نشده است', 'No plans yet'),
+                          AppLocalizations.of(context).monNoPlanIsRecorded,
                           style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                         ),
                       )
@@ -606,16 +607,16 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                           final isFree = plan['is_free'] == true;
                           final period = plan['period'] ?? 'monthly';
                           final periodText = switch (period) {
-                            'yearly' => adminTx(context, 'سالانه', 'Yearly'),
-                            'lifetime' => adminTx(context, 'مادام‌العمر', 'Lifetime'),
-                            _ => adminTx(context, 'ماهانه', 'Monthly'),
+                            'yearly' => AppLocalizations.of(context).pluginMarketplacePlanYearly,
+                            'lifetime' => AppLocalizations.of(context).pluginMarketplacePlanLifetime,
+                            _ => AppLocalizations.of(context).systemReportGranularityMonth,
                           };
                           final months = plan['period_months'];
                           final periodLine = months == null
                               ? periodText
-                              : '$periodText ($months ${adminTx(context, 'ماه', 'mo')})';
+                              : '$periodText ($months ${AppLocalizations.of(context).productCommercialInsightsBucketMonth})';
                           final price = isFree
-                              ? adminTx(context, 'رایگان', 'Free')
+                              ? AppLocalizations.of(context).free
                               : '${plan['price']} ${plan['currency_code'] ?? ''}';
 
                           return Card(
@@ -642,12 +643,12 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                 spacing: 0,
                                 children: [
                                   IconButton(
-                                    tooltip: adminTx(context, 'ویرایش', 'Edit'),
+                                    tooltip: AppLocalizations.of(context).reportTemplateEdit,
                                     onPressed: () => _showEditDialog(plan),
                                     icon: const Icon(Icons.edit_outlined, size: 18),
                                   ),
                                   IconButton(
-                                    tooltip: adminTx(context, 'حذف', 'Delete'),
+                                    tooltip: AppLocalizations.of(context).reportTemplateDelete,
                                     onPressed: () => _deletePlan(plan['id']),
                                     icon: Icon(Icons.delete_outline, size: 18, color: SemanticColorResolver.negative(context)),
                                   ),
@@ -661,7 +662,7 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                     children: [
                                       if (plan['price_per_gb'] != null)
                                         Text(
-                                          '${adminTx(context, 'هر گیگابایت اضافه', 'Extra GB')}: ${plan['price_per_gb']} ${plan['currency_code'] ?? ''}',
+                                          '${AppLocalizations.of(context).aStoragePlansAdminPageExtraGb}: ${plan['price_per_gb']} ${plan['currency_code'] ?? ''}',
                                           style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                                         ),
                                       if (plan['description'] != null)
@@ -670,9 +671,9 @@ class _StoragePlansAdminPageState extends State<StoragePlansAdminPage> {
                                       Wrap(
                                         spacing: 8,
                                         children: [
-                                          _buildInfoChip(adminTx(context, 'مهلت حذف', 'Grace'), '${plan['grace_period_days']} ${adminTx(context, 'روز', 'days')}'),
-                                          _buildInfoChip(adminTx(context, 'وضعیت', 'Status'), isActive ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'غیرفعال', 'Inactive')),
-                                          _buildInfoChip(adminTx(context, 'نوع', 'Type'), isFree ? adminTx(context, 'رایگان', 'Free') : adminTx(context, 'پولی', 'Paid')),
+                                          _buildInfoChip(AppLocalizations.of(context).aStoragePlansAdminPageGrace, '${plan['grace_period_days']} ${AppLocalizations.of(context).productCommercialInsightsBucketDay}'),
+                                          _buildInfoChip(AppLocalizations.of(context).loanFacilitySummaryStatus, isActive ? AppLocalizations.of(context).isActive : AppLocalizations.of(context).authChannelUnavailable),
+                                          _buildInfoChip(AppLocalizations.of(context).categoryType, isFree ? AppLocalizations.of(context).free : AppLocalizations.of(context).aStoragePlansAdminPagePaid),
                                         ],
                                       ),
                                     ],

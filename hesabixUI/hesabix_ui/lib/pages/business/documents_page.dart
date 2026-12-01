@@ -166,7 +166,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
         }
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری پروژه‌ها: $e');
+      debugPrint(AppLocalizations.of(context).expIncCouldNotLoadProjectsP0('${e}'));
       if (mounted) setState(() => _loadingProjects = false);
     }
   }

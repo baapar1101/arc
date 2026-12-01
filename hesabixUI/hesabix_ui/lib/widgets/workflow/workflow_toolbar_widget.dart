@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/workflow_editor_state.dart';
 import '../../utils/workflow_auto_layout.dart';
@@ -58,7 +59,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(t.workflowClose ?? 'بستن'),
+              child: Text(t.workflowClose ?? AppLocalizations.of(context).close),
             ),
           ],
         ),
@@ -125,7 +126,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t.workflowClose ?? 'بستن'),
+            child: Text(t.workflowClose ?? AppLocalizations.of(context).close),
           ),
         ],
       ),

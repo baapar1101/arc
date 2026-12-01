@@ -279,7 +279,7 @@ def protected_resource_metadata(request: Request, resource_path: str | None = No
 
 
 @oauth_router.post("/register")
-@rate_limit(max_requests=30, window_seconds=3600, error_message="ثبت کلاینت OAuth بیش از حد مجاز است.")
+@rate_limit(max_requests=30, window_seconds=3600, error_message="RATE_LIMIT_OAUTH_CLIENT")
 async def register_client(request: Request, db: Session = Depends(get_db)) -> JSONResponse:
     try:
         payload = await request.json()
@@ -320,7 +320,7 @@ async def register_client(request: Request, db: Session = Depends(get_db)) -> JS
 
 
 @oauth_router.get("/authorize", response_class=HTMLResponse)
-@rate_limit(max_requests=30, window_seconds=600, error_message="درخواست‌های OAuth بیش از حد مجاز است.")
+@rate_limit(max_requests=30, window_seconds=600, error_message="RATE_LIMIT_OAUTH")
 async def authorize(
     request: Request,
     response_type: str,
@@ -617,7 +617,7 @@ $('identifier').addEventListener('keydown',event=>{{if(event.key==='Enter'){{eve
 
 
 @oauth_router.post("/authorize/session")
-@rate_limit(max_requests=20, window_seconds=600, error_message="درخواست‌های ورود OAuth بیش از حد مجاز است.")
+@rate_limit(max_requests=20, window_seconds=600, error_message="RATE_LIMIT_OAUTH_LOGIN")
 def create_consent_session(payload: dict, db: Session = Depends(get_db), ctx: AuthContext = Depends(get_current_user)) -> dict:
     db = ctx.db
     if db is None:
@@ -663,7 +663,7 @@ def create_consent_session(payload: dict, db: Session = Depends(get_db), ctx: Au
 
 
 @oauth_router.post("/authorize/catalog")
-@rate_limit(max_requests=60, window_seconds=600, error_message="درخواست‌های فهرست ابزار بیش از حد مجاز است.")
+@rate_limit(max_requests=60, window_seconds=600, error_message="RATE_LIMIT_OAUTH_TOOLS")
 def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_db)) -> dict:
     auth_header = request.headers.get("authorization", "")
     scheme, _, raw_token = auth_header.partition(" ")
@@ -696,7 +696,7 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
 
 
 @oauth_router.post("/authorize/consent")
-@rate_limit(max_requests=30, window_seconds=600, error_message="تاییدهای OAuth بیش از حد مجاز است.")
+@rate_limit(max_requests=30, window_seconds=600, error_message="RATE_LIMIT_OAUTH_CONSENT")
 def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> dict:
     auth_header = request.headers.get("authorization", "")
     scheme, _, raw_consent_token = auth_header.partition(" ")
@@ -781,7 +781,7 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
 
 
 @oauth_router.post("/token")
-@rate_limit(max_requests=60, window_seconds=60, error_message="درخواست توکن بیش از حد مجاز است.")
+@rate_limit(max_requests=60, window_seconds=60, error_message="RATE_LIMIT_OAUTH_TOKEN")
 async def token(request: Request, db: Session = Depends(get_db)) -> JSONResponse:
     try:
         form = await request.form()
@@ -924,7 +924,7 @@ async def token(request: Request, db: Session = Depends(get_db)) -> JSONResponse
 
 
 @oauth_router.post("/revoke")
-@rate_limit(max_requests=60, window_seconds=60, error_message="درخواست‌های لغو OAuth بیش از حد مجاز است.")
+@rate_limit(max_requests=60, window_seconds=60, error_message="RATE_LIMIT_OAUTH_REVOKE")
 async def revoke(request: Request, db: Session = Depends(get_db)) -> JSONResponse:
     try:
         form = await request.form()

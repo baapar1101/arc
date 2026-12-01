@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../models/account_model.dart';
 import '../../models/account_tree_node.dart';
 import '../../services/account_service.dart';
@@ -10,8 +11,8 @@ class AccountTreeComboboxWidget extends StatefulWidget {
   final int businessId;
   final Account? selectedAccount;
   final ValueChanged<Account?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
   /// 'expense' یا 'income' برای فیلتر کردن درخت حساب‌ها
   final String? documentTypeFilter;
@@ -24,13 +25,13 @@ class AccountTreeComboboxWidget extends StatefulWidget {
   /// تا بعد از آن تفصیل شخص جداگانه انتخاب شود.
   final bool allowPersonControlParents;
 
-  const AccountTreeComboboxWidget({
+  AccountTreeComboboxWidget({
     super.key,
     required this.businessId,
     this.selectedAccount,
     required this.onChanged,
-    this.label = 'حساب',
-    this.hintText = 'انتخاب حساب',
+    this.label,
+    this.hintText,
     this.isRequired = false,
     this.documentTypeFilter,
     this.dense = false,
@@ -101,8 +102,8 @@ class _AccountTreeComboboxWidgetState extends State<AccountTreeComboboxWidget> {
       controller: _searchController,
       textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: widget.hintText,
+        labelText: (widget.label ?? AppLocalizations.of(context).ledgerAccount),
+        hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSelectAccount),
         isDense: widget.dense,
         contentPadding: widget.dense
             ? const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12)
@@ -126,7 +127,7 @@ class _AccountTreeComboboxWidgetState extends State<AccountTreeComboboxWidget> {
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return '${widget.label} الزامی است';
+                return AppLocalizations.of(context).detSelP0IsRequired('${(widget.label ?? AppLocalizations.of(context).ledgerAccount)}');
               }
               return null;
             }
@@ -352,7 +353,7 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'انتخاب حساب (درختی)',
+                      AppLocalizations.of(context).acctTreeSelectAccountTree,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -361,7 +362,7 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
-                    tooltip: 'بستن',
+                    tooltip: AppLocalizations.of(context).close,
                   ),
                 ],
               ),
@@ -374,9 +375,9 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                 children: [
                   TextField(
                     controller: _searchController,
-                    decoration: const InputDecoration(
-                      labelText: 'جستجو',
-                      hintText: 'نام یا کد حساب...',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).searchInNameEmail,
+                      hintText: AppLocalizations.of(context).acctTreeAccountNameOrCode,
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                     ),
@@ -388,13 +389,13 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                       TextButton.icon(
                         onPressed: () => _expandAll(_filterTree(widget.accountTree)),
                         icon: const Icon(Icons.unfold_more, size: 18),
-                        label: const Text('باز کردن همه'),
+                        label: Text(AppLocalizations.of(context).expandAllCategories),
                       ),
                       const SizedBox(width: 8),
                       TextButton.icon(
                         onPressed: _collapseAll,
                         icon: const Icon(Icons.unfold_less, size: 18),
-                        label: const Text('بستن همه'),
+                        label: Text(AppLocalizations.of(context).collapseAllCategories),
                       ),
                     ],
                   ),
@@ -414,7 +415,7 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   if (filteredTree.isEmpty) {
                     return Center(
                       child: Text(
-                        queryEmpty ? 'هیچ حسابی یافت نشد' : 'نتیجه‌ای یافت نشد',
+                        queryEmpty ? AppLocalizations.of(context).acctRevNoAccountsFound : AppLocalizations.of(context).businessesHubNoSearchResults,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -439,8 +440,8 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                 children: [
                   Text(
                     widget.allowPersonControlParents
-                        ? 'حساب‌های انتهایی و حساب جاری اشخاص/شرکا قابل انتخاب هستند'
-                        : 'فقط حساب‌های انتهایی قابل انتخاب هستند',
+                        ? AppLocalizations.of(context).acctTreeLeafAccountsAndPersonPartnerCurrent
+                        : AppLocalizations.of(context).acctTreeOnlyLeafAccountsCanBeSelected,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
@@ -450,14 +451,14 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('انصراف'),
+                        child: Text(AppLocalizations.of(context).cancel),
                       ),
                       const SizedBox(width: 8),
                       FilledButton(
                         onPressed: () {
                           widget.onAccountSelected(null);
                         },
-                        child: const Text('پاک کردن'),
+                        child: Text(AppLocalizations.of(context).clear),
                       ),
                     ],
                   ),
@@ -605,7 +606,7 @@ class _TreeNodeWidget extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'کد: ${node.code}',
+                    AppLocalizations.of(context).rpCodeP0('${node.code}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

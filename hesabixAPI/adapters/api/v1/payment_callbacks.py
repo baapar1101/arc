@@ -108,7 +108,7 @@ def _render_wallet_result(
 		request=request,
 		transaction_id=tx_id,
 		external_ref=data.get("external_ref"),
-		error_message="تراکنش توسط بانک تایید نشد.",
+		error_message="BANK_TX_NOT_CONFIRMED",
 		source=detected_source,
 		retry_url=urls["retry_url"],
 		dashboard_url=urls["dashboard_url"],

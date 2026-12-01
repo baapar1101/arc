@@ -60,7 +60,7 @@ class _AdjustmentDocumentsReportPageState extends State<AdjustmentDocumentsRepor
       persistTableFiltersPageId: ListFilterPageIds.adjustmentDocumentsReportTable,
       reportModuleKey: 'adjustment_documents',
       reportSubtype: 'list',
-      title: 'گزارش حواله‌های تعدیل',
+      title: AppLocalizations.of(context).reportsAdjustmentDocumentsTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -72,13 +72,13 @@ class _AdjustmentDocumentsReportPageState extends State<AdjustmentDocumentsRepor
       columns: [
         TextColumn(
           'code',
-          'کد حواله',
+          AppLocalizations.of(context).warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -88,22 +88,22 @@ class _AdjustmentDocumentsReportPageState extends State<AdjustmentDocumentsRepor
         ),
         NumberColumn(
           'items_count',
-          'تعداد اقلام',
+          AppLocalizations.of(context).qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'quantity_increase',
-          'افزایش',
+          AppLocalizations.of(context).increase,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity_increase']),
         ),
         NumberColumn(
           'quantity_decrease',
-          'کاهش',
+          AppLocalizations.of(context).decrease,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity_decrease']),
         ),
         NumberColumn(
           'net_adjustment',
-          'خالص تعدیل',
+          AppLocalizations.of(context).adjDocNetAdjustment,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['net_adjustment']),
         ),
       ],
@@ -122,7 +122,7 @@ class _AdjustmentDocumentsReportPageState extends State<AdjustmentDocumentsRepor
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش حواله‌های تعدیل'),
+        title: Text(AppLocalizations.of(context).reportsAdjustmentDocumentsTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -150,7 +150,7 @@ class _AdjustmentDocumentsReportPageState extends State<AdjustmentDocumentsRepor
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -164,7 +164,7 @@ class _AdjustmentDocumentsReportPageState extends State<AdjustmentDocumentsRepor
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {

@@ -94,8 +94,8 @@ class _CodeFieldWidgetState extends State<CodeFieldWidget> {
           suffixIcon: widget.showAutoManualToggle && widget.showInlineAutoToggle
               ? Tooltip(
                   message: _autoGenerateCode
-                      ? 'تولید خودکار کد فعال است'
-                      : 'تولید دستی کد فعال است',
+                      ? AppLocalizations.of(context).codeFldAutomaticCodeGenerationIsOn
+                      : AppLocalizations.of(context).codeFldManualCodeEntryIsOn,
                   child: Switch(
                     value: _autoGenerateCode,
                     onChanged: (value) {
@@ -125,14 +125,14 @@ class _CodeFieldWidgetState extends State<CodeFieldWidget> {
         if (widget.isRequired && !_autoGenerateCode) {
           if (value == null || value.trim().isEmpty) {
             if (widget.warehouseLocationCode) {
-              return 'کد محل الزامی است';
+              return AppLocalizations.of(context).codeFldLocationCodeIsRequired;
             }
-            return widget.invoiceDocumentCode ? 'شماره فاکتور الزامی است' : t.personCodeRequired;
+            return widget.invoiceDocumentCode ? AppLocalizations.of(context).invLeftInvoiceNumberIsRequired : t.personCodeRequired;
           }
           final trimmed = value.trim();
           if (widget.invoiceDocumentCode || widget.warehouseLocationCode) {
             if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(trimmed)) {
-              return 'فقط حروف انگلیسی، اعداد، خط تیره و زیرخط مجاز است';
+              return AppLocalizations.of(context).codeFldOnlyEnglishLettersDigitsHyphenAnd;
             }
           } else {
             if (trimmed.length < 3) {

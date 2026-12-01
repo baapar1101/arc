@@ -132,7 +132,7 @@ class _ProductionReportPageState extends State<ProductionReportPage> {
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final date = m['document_date'];
@@ -152,52 +152,52 @@ class _ProductionReportPageState extends State<ProductionReportPage> {
         ),
         TextColumn(
           'document_code',
-          'کد سند',
+          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_code',
-          'کد کالا',
+          AppLocalizations.of(context).barcodeBindingProductCode,
           formatter: (item) => (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          AppLocalizations.of(context).productName,
           formatter: (item) => (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_code',
-          'کد انبار',
+          AppLocalizations.of(context).warehouseCode,
           formatter: (item) => (item as Map<String, dynamic>)['warehouse_code']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          'نام انبار',
+          AppLocalizations.of(context).warehouseName,
           formatter: (item) => (item as Map<String, dynamic>)['warehouse_name']?.toString() ?? '',
         ),
         NumberColumn(
           'quantity',
-          'مقدار',
+          AppLocalizations.of(context).productCommercialInsightsQuantity,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['quantity']),
         ),
         TextColumn(
           'product_unit',
-          'واحد',
+          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
           formatter: (item) => (item as Map<String, dynamic>)['product_unit']?.toString() ?? '',
         ),
         NumberColumn(
           'unit_price',
-          'قیمت واحد',
+          AppLocalizations.of(context).unitPrice,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['unit_price']),
         ),
         NumberColumn(
           'amount',
-          'مبلغ',
+          AppLocalizations.of(context).loanFacilityAmount,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['amount']),
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -209,8 +209,8 @@ class _ProductionReportPageState extends State<ProductionReportPage> {
       pdfEndpoint: '/api/v1/businesses/${widget.businessId}/reports/production/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'quantity': 'جمع مقدار',
-        'amount': 'جمع مبلغ',
+        'quantity': AppLocalizations.of(context).warehouseDocumentTotalQuantity,
+        'amount': AppLocalizations.of(context).warehouseDocumentTotalAmount,
       },
       defaultSortBy: 'document_date',
       defaultSortDesc: true,
@@ -253,7 +253,7 @@ class _ProductionReportPageState extends State<ProductionReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -312,14 +312,14 @@ class _ProductionReportPageState extends State<ProductionReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'ارز',
+                        labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int>>((c) {
                           final id = c['id'] as int?;
@@ -352,14 +352,14 @@ class _ProductionReportPageState extends State<ProductionReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedWarehouseId,
                       decoration: InputDecoration(
-                        labelText: 'انبار',
+                        labelText: AppLocalizations.of(context).advancedProductionColWarehouse,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه انبارها'),
+                          child: Text(AppLocalizations.of(context).invStockAllWarehouses),
                         ),
                         ..._warehouses.map((wh) {
                           return DropdownMenuItem<int>(

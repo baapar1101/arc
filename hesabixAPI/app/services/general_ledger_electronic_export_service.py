@@ -140,18 +140,14 @@ def export_electronic_general_ledger_books(
 
     summary = result.get("summary") or {}
     if summary.get("balance_valid") is False:
-        raise ApiError(
-            "UNBALANCED_LEDGER",
-            "دفتر کل تراز نیست؛ قبل از ارسال دفتر الکترونیکی، مغایرت‌ها را برطرف کنید.",
+        raise ApiError("UNBALANCED_LEDGER", "UNBALANCED_LEDGER",
             http_status=400,
         )
 
     items = result.get("items") or []
     rows = build_electronic_general_ledger_rows(items)
     if not rows:
-        raise ApiError(
-            "NO_DATA",
-            "در بازه انتخاب‌شده سطری برای خروجی دفتر کل الکترونیکی یافت نشد",
+        raise ApiError("NO_DATA", "NO_DATA",
             http_status=404,
         )
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
 import 'package:hesabix_ui/utils/financial_report_navigation.dart';
@@ -77,7 +78,7 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
     final baseAmount = account['${field}_base'];
     if (!widget.includeBaseEquivalent || baseAmount == null)
       return nativeAmount;
-    return '$nativeAmount\nپایه: ${_fmt(baseAmount)}';
+    return AppLocalizations.of(context).tbRepP0BaseP1('${nativeAmount}', '${_fmt(baseAmount)}');
   }
 
   Widget _amountCell(String text) {
@@ -93,12 +94,12 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
   Widget _buildHeader() {
     final labels = <String>[];
     if (widget.columnMode >= 6) {
-      labels.addAll(['مانده ابتدا (بدهکار)', 'مانده ابتدا (بستانکار)']);
+      labels.addAll([AppLocalizations.of(context).tbTreeOpeningDebit, AppLocalizations.of(context).tbTreeOpeningCredit]);
     }
     if (widget.columnMode >= 4) {
-      labels.addAll(['گردش بدهکار', 'گردش بستانکار']);
+      labels.addAll([AppLocalizations.of(context).tbTreeDebitTurnover, AppLocalizations.of(context).tbTreeCreditTurnover]);
     }
-    labels.addAll(['مانده پایان (بدهکار)', 'مانده پایان (بستانکار)']);
+    labels.addAll([AppLocalizations.of(context).tbTreeClosingDebit, AppLocalizations.of(context).tbTreeClosingCredit]);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -108,13 +109,13 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
       child: Row(
         children: [
           const SizedBox(width: 28),
-          const SizedBox(
+          SizedBox(
             width: 90,
-            child: Text('کد', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(AppLocalizations.of(context).code, style: TextStyle(fontWeight: FontWeight.w700)),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
-              'نام حساب',
+              AppLocalizations.of(context).pnlPerAccountName,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -200,7 +201,7 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
                   ),
                   ..._amountCells(account),
                   IconButton(
-                    tooltip: 'دفتر کل',
+                    tooltip: AppLocalizations.of(context).reportsGeneralLedgerTitle,
                     icon: const Icon(Icons.menu_book_outlined, size: 18),
                     onPressed: () => _openLedger(account),
                   ),
@@ -243,9 +244,9 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
                   Expanded(
                     child: Text(
                       balanceValid
-                          ? 'تراز آزمایشی متوازن است'
+                          ? AppLocalizations.of(context).tbTreeTheTrialBalanceIsBalanced
                           : (summary['balance_error']?.toString() ??
-                                'تراز آزمایشی نامتوازن'),
+                                AppLocalizations.of(context).tbTreeTheTrialBalanceIsUnbalanced),
                       style: TextStyle(
                         color: balanceValid
                             ? SemanticColorResolver.positive(context)
@@ -255,7 +256,7 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
                     ),
                   ),
                   Text(
-                    'برای مشاهده دفتر کل روی حساب بزنید',
+                    AppLocalizations.of(context).tbTreeTapAnAccountToOpenThe,
                     style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,

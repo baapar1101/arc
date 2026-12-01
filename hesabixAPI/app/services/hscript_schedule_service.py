@@ -109,11 +109,9 @@ def _get_published_report(db: Session, business_id: int, report_id: int) -> HScr
 		.first()
 	)
 	if not row:
-		raise ApiError("HSCRIPT_REPORT_NOT_FOUND", "گزارش یافت نشد", http_status=404)
+		raise ApiError("HSCRIPT_REPORT_NOT_FOUND", "HSCRIPT_REPORT_NOT_FOUND", http_status=404)
 	if row.status != "published":
-		raise ApiError(
-			"HSCRIPT_REPORT_NOT_PUBLISHED",
-			"فقط گزارش‌های منتشرشده قابل زمان‌بندی هستند.",
+		raise ApiError("HSCRIPT_REPORT_NOT_PUBLISHED", "HSCRIPT_REPORT_NOT_PUBLISHED",
 			http_status=400,
 		)
 	return row
@@ -129,7 +127,7 @@ def _get_schedule(db: Session, business_id: int, schedule_id: int) -> HScriptRep
 		.first()
 	)
 	if not row:
-		raise ApiError("HSCRIPT_SCHEDULE_NOT_FOUND", "زمان‌بندی یافت نشد", http_status=404)
+		raise ApiError("HSCRIPT_SCHEDULE_NOT_FOUND", "HSCRIPT_SCHEDULE_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -144,10 +142,10 @@ def count_schedules(db: Session, business_id: int) -> int:
 def _normalize_payload(data: dict[str, Any]) -> dict[str, Any]:
 	mode = str(data.get("schedule_mode") or "simple").strip().lower()
 	if mode not in {"simple", "cron"}:
-		raise ApiError("INVALID_SCHEDULE_MODE", "schedule_mode باید simple یا cron باشد", http_status=400)
+		raise ApiError("INVALID_SCHEDULE_MODE", "INVALID_SCHEDULE_MODE", http_status=400)
 	fmt = str(data.get("output_format") or "pdf").strip().lower()
 	if fmt not in _ALLOWED_FORMATS:
-		raise ApiError("INVALID_OUTPUT_FORMAT", "output_format باید pdf یا excel یا none باشد", http_status=400)
+		raise ApiError("INVALID_OUTPUT_FORMAT", "INVALID_OUTPUT_FORMAT", http_status=400)
 	channels_raw = data.get("channels") or ["inapp"]
 	if not isinstance(channels_raw, list) or not channels_raw:
 		channels_raw = ["inapp"]
@@ -171,7 +169,7 @@ def _normalize_payload(data: dict[str, Any]) -> dict[str, Any]:
 	try:
 		ZoneInfo(tz)
 	except Exception as exc:
-		raise ApiError("INVALID_TIMEZONE", "منطقه زمانی نامعتبر است", http_status=400) from exc
+		raise ApiError("INVALID_TIMEZONE", "INVALID_TIMEZONE", http_status=400) from exc
 
 	out: dict[str, Any] = {
 		"title": str(data.get("title") or "").strip()[:255],
@@ -186,7 +184,7 @@ def _normalize_payload(data: dict[str, Any]) -> dict[str, Any]:
 	if mode == "cron":
 		cron = str(data.get("cron_expression") or "").strip()
 		if not cron:
-			raise ApiError("INVALID_CRON", "عبارت cron الزامی است", http_status=400)
+			raise ApiError("INVALID_CRON", "INVALID_CRON", http_status=400)
 		out["cron_expression"] = cron[:120]
 		out["simple_repeat"] = None
 		out["simple_time"] = None
@@ -195,7 +193,7 @@ def _normalize_payload(data: dict[str, Any]) -> dict[str, Any]:
 	else:
 		repeat = str(data.get("simple_repeat") or "daily").strip().lower()
 		if repeat not in {"daily", "weekly", "every_hours"}:
-			raise ApiError("INVALID_SIMPLE_REPEAT", "تکرار ساده نامعتبر است", http_status=400)
+			raise ApiError("INVALID_SIMPLE_REPEAT", "INVALID_SIMPLE_REPEAT", http_status=400)
 		out["simple_repeat"] = repeat
 		out["simple_time"] = str(data.get("simple_time") or "08:00")[:8]
 		try:
@@ -223,7 +221,7 @@ def _normalize_payload(data: dict[str, Any]) -> dict[str, Any]:
 	)
 	cron_final = resolve_cron(probe)
 	if not cron_final:
-		raise ApiError("INVALID_SCHEDULE", "زمان‌بندی قابل تبدیل به cron نیست", http_status=400)
+		raise ApiError("INVALID_SCHEDULE", "INVALID_SCHEDULE", http_status=400)
 	return out
 
 
@@ -262,9 +260,7 @@ def create_schedule(
 	ent = resolve_hscript_entitlement(db, business_id)
 	max_schedules = int(ent.max_schedules)
 	if count_schedules(db, business_id) >= max_schedules:
-		raise ApiError(
-			"HSCRIPT_SCHEDULE_LIMIT",
-			f"سقف تعداد زمان‌بندی در پلن فعلی {max_schedules} است.",
+		raise ApiError("HSCRIPT_SCHEDULE_LIMIT", "HSCRIPT_SCHEDULE_LIMIT",
 			http_status=403,
 			details=ent.to_public_dict(),
 		)

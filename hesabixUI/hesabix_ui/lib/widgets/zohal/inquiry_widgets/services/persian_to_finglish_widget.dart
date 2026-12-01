@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_field_labels.dart';
 
@@ -21,7 +22,7 @@ class PersianToFinglishWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'متن فارسی را وارد کنید تا به فینگلیش تبدیل شود:',
+        AppLocalizations.of(context).inqFingEnterPersianTextToConvertTo,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -30,8 +31,8 @@ class PersianToFinglishWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: persianTextController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.persianText,
-          helperText: ZohalFieldLabels.persianTextHelper,
+          labelText: ZohalFieldLabels.of(context).persianText,
+          helperText: ZohalFieldLabels.of(context).persianTextHelper,
           prefixIcon: const Icon(Icons.text_fields),
           border: const OutlineInputBorder(),
           alignLabelWithHint: true,
@@ -42,10 +43,10 @@ class PersianToFinglishWidget extends ZohalInquiryFormWidget {
         minLines: 2,
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'متن فارسی الزامی است';
+            return AppLocalizations.of(context).inqFingPersianTextIsRequired;
           }
           if (value.trim().length < 2) {
-            return 'متن باید حداقل 2 کاراکتر باشد';
+            return AppLocalizations.of(context).inqFingTextMustBeAtLeast2;
           }
           return null;
         },

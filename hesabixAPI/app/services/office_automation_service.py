@@ -33,6 +33,7 @@ from adapters.db.models.user import User
 from adapters.db.models.business import Business
 from app.core.calendar import CalendarConverter, CalendarType
 from app.core.date_input import DateParseError, parse_user_date
+from app.core.i18n import get_translator
 from app.core.office_automation_plugin_dependency import check_office_automation_plugin_active
 from app.core.responses import ApiError
 
@@ -86,11 +87,11 @@ def _normalize_i18n(value: Any) -> dict:
 			if raw is not None and str(raw).strip():
 				out[key] = str(raw).strip()[:200]
 		if not out:
-			raise ApiError("VALIDATION_ERROR", "name_i18n requires fa or en.", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		return out
 	text = str(value or "").strip()
 	if not text:
-		raise ApiError("VALIDATION_ERROR", "name_i18n is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	return {"fa": text[:200], "en": text[:200]}
 
 
@@ -147,7 +148,7 @@ def _require_letter_open(letter: OaLetter, *, allow_draft: bool = False) -> None
 def _code(value: Any) -> str:
 	code = str(value or "").strip()
 	if not _CODE_RE.match(code):
-		raise ApiError("VALIDATION_ERROR", "Code must be latin letters, numbers, and underscore.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	return code.lower()
 
 
@@ -160,7 +161,7 @@ def _allocate_oa_code(db: Session, business_id: int, model: Any, prefix: str) ->
 		if candidate not in used:
 			return candidate
 		seq += 1
-	raise ApiError("VALIDATION_ERROR", "Could not allocate a unique code.", http_status=400)
+	raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 
 def _ensure_unique_code(
@@ -183,7 +184,7 @@ def _resolve_create_code(db: Session, business_id: int, payload: dict, model: An
 	explicit_auto = payload.get("auto_generate_code")
 	if explicit_auto is False:
 		if not raw:
-			raise ApiError("VALIDATION_ERROR", "Code is required.", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		code = _code(raw)
 		_ensure_unique_code(db, business_id, model, code)
 		return code
@@ -459,7 +460,7 @@ def update_org_unit(db: Session, business_id: int, unit_id: int, payload: dict, 
 	if payload.get("parent_id"):
 		pid = int(payload["parent_id"])
 		if pid == row.id:
-			raise ApiError("VALIDATION_ERROR", "An organization unit cannot be its own parent.", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		parent = db.query(OaOrgUnit).filter(OaOrgUnit.id == pid, OaOrgUnit.business_id == business_id).first()
 		if not parent:
 			raise ApiError("OA_ORG_UNIT_NOT_FOUND", "Parent organization unit was not found.", http_status=404)
@@ -646,7 +647,7 @@ def create_letter_format(db: Session, business_id: int, payload: dict, user_id: 
 	_ensure_plugin(db, business_id)
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "Format name is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row = OaLetterFormat(
 		business_id=business_id,
 		name=name[:120],
@@ -797,10 +798,10 @@ def create_letter_template(db: Session, business_id: int, payload: dict, user_id
 	_ensure_plugin(db, business_id)
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "Template name is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	kind = payload.get("letter_kind")
 	if kind and kind not in _LETTER_KINDS:
-		raise ApiError("VALIDATION_ERROR", "Invalid letter kind.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	fmt_id = int(payload["format_id"]) if payload.get("format_id") else None
 	if fmt_id:
 		fmt = db.query(OaLetterFormat).filter(OaLetterFormat.id == fmt_id, OaLetterFormat.business_id == business_id).first()
@@ -848,7 +849,7 @@ def update_letter_template(db: Session, business_id: int, template_id: int, payl
 	if "letter_kind" in payload:
 		kind = payload.get("letter_kind")
 		if kind and kind not in _LETTER_KINDS:
-			raise ApiError("VALIDATION_ERROR", "Invalid letter kind.", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		row.letter_kind = kind or None
 	if "subject" in payload:
 		row.subject = (str(payload.get("subject") or "").strip()[:500] or None)
@@ -1096,7 +1097,7 @@ def assign_position_holder(db: Session, business_id: int, payload: dict, actor_u
 	user_id = int(payload.get("user_id") or 0)
 	user = db.query(User).filter(User.id == user_id).first()
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "User was not found.", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	overlap = (
 		db.query(OaPositionHolder)
 		.filter(
@@ -1268,11 +1269,11 @@ def create_delegation(db: Session, business_id: int, payload: dict, actor_user_i
 	position = _get_position(db, business_id, int(payload.get("position_id") or 0))
 	scope = str(payload.get("scope") or "full")
 	if scope not in _DELEGATION_SCOPES:
-		raise ApiError("VALIDATION_ERROR", "Invalid delegation scope.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	user_id = int(payload.get("delegate_user_id") or 0)
 	user = db.query(User).filter(User.id == user_id).first()
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "User was not found.", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	overlap = (
 		db.query(OaDelegation)
 		.filter(
@@ -1776,7 +1777,7 @@ def _apply_letter_payload(row: OaLetter, payload: dict, calendar_type: CalendarT
 		row.body = payload.get("body")
 	if payload.get("body_format") in _BODY_FORMATS:
 		row.body_format = payload["body_format"]
-	if payload.get("locale") in {"fa", "en"}:
+	if payload.get("locale") in {"fa", "fa-AF", "ps", "ar", "tr", "ckb", "en"}:
 		row.locale = payload["locale"]
 	if payload.get("letter_kind") in _LETTER_KINDS:
 		row.letter_kind = payload["letter_kind"]
@@ -1830,10 +1831,10 @@ def create_letter_draft(
 	position, _kind = resolve_acting_position(db, business_id, user_id, position_id, required_scope="full")
 	subject = str(payload.get("subject") or "").strip()
 	if not subject:
-		raise ApiError("VALIDATION_ERROR", "Letter subject is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	kind = str(payload.get("letter_kind") or "internal")
 	if kind not in _LETTER_KINDS:
-		raise ApiError("VALIDATION_ERROR", "Invalid letter kind.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	letter_date = _parse_date(payload.get("letter_date"), calendar_type) or date.today()
 	row = OaLetter(
 		business_id=business_id,
@@ -1842,7 +1843,7 @@ def create_letter_draft(
 		subject=subject[:500],
 		body=payload.get("body"),
 		body_format=payload.get("body_format") if payload.get("body_format") in _BODY_FORMATS else "markdown",
-		locale=payload.get("locale") if payload.get("locale") in {"fa", "en"} else "fa",
+		locale=payload.get("locale") if payload.get("locale") in {"fa", "fa-AF", "ps", "ar", "tr", "ckb", "en"} else "fa",
 		letter_date=letter_date,
 		urgency=payload.get("urgency") if payload.get("urgency") in _URGENCY else "normal",
 		confidentiality=payload.get("confidentiality") if payload.get("confidentiality") in _CONFIDENTIALITY else "normal",
@@ -1939,7 +1940,7 @@ def register_letter(
 		raise ApiError("OA_LETTER_NOT_DRAFT", "Only draft letters can be registered.", http_status=400)
 	kind = str(payload.get("letter_kind") or row.letter_kind)
 	if kind not in _LETTER_KINDS:
-		raise ApiError("VALIDATION_ERROR", "Invalid letter kind.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if kind in {"incoming", "outgoing"} and not position.is_secretariat:
 		raise ApiError("OA_SECRETARIAT_REQUIRED", "Incoming and outgoing letters require a secretariat position.", http_status=403)
 	if kind == "internal" and row.origin_position_id != position.id and not position.is_secretariat:
@@ -2038,7 +2039,7 @@ def _create_referral(
 	parent_referral_id: Optional[int],
 ) -> OaReferral:
 	if kind not in _REFERRAL_KINDS:
-		raise ApiError("VALIDATION_ERROR", "Invalid referral kind.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	to_position = _get_position(db, letter.business_id, to_position_id)
 	if not to_position.is_active:
 		raise ApiError("OA_POSITION_INACTIVE", "Target position is inactive.", http_status=400)
@@ -2126,7 +2127,7 @@ def refer_letter(
 	if not recipients and payload.get("to_position_id"):
 		recipients = [payload]
 	if not recipients:
-		raise ApiError("VALIDATION_ERROR", "At least one recipient is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	created = []
 	parent_id = int(payload["parent_referral_id"]) if payload.get("parent_referral_id") else None
 	for item in recipients:
@@ -2263,7 +2264,7 @@ def add_paraph(
 	_require_letter_open(letter)
 	text = str(payload.get("text") or "").strip()
 	if not text:
-		raise ApiError("VALIDATION_ERROR", "Paraph text is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row = OaParaph(
 		business_id=business_id,
 		letter_id=letter.id,
@@ -2304,10 +2305,10 @@ def add_attachment(
 	_require_letter_open(letter, allow_draft=True)
 	file_id = str(payload.get("file_storage_id") or "").strip()
 	if not file_id:
-		raise ApiError("VALIDATION_ERROR", "file_storage_id is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	storage = db.query(FileStorage).filter(FileStorage.id == file_id).first()
 	if not storage or (storage.business_id not in (None, business_id)):
-		raise ApiError("FILE_NOT_FOUND", "Attachment file was not found.", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	from app.services.oa_document_service import assert_file_stays_on_letter
 
 	assert_file_stays_on_letter(db, business_id, user_id, file_id, letter, is_admin=is_admin)
@@ -2423,13 +2424,13 @@ def link_letters(
 	_require_letter_open(letter)
 	related_id = int(payload.get("related_letter_id") or 0)
 	if related_id == letter.id:
-		raise ApiError("VALIDATION_ERROR", "A letter cannot be linked to itself.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	related = _get_letter(db, business_id, related_id)
 	if not _can_view_letter(db, letter, user_id, is_admin) or not _can_view_letter(db, related, user_id, is_admin):
 		raise ApiError("OA_LETTER_FORBIDDEN", "You cannot link a letter you cannot view.", http_status=403)
 	kind = str(payload.get("link_kind") or "related")
 	if kind not in _LINK_KINDS:
-		raise ApiError("VALIDATION_ERROR", "Invalid letter link kind.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row = OaLetterLink(
 		business_id=business_id,
 		letter_id=letter.id,
@@ -2444,7 +2445,7 @@ def link_letters(
 		db.commit()
 	except Exception as exc:
 		db.rollback()
-		raise ApiError("VALIDATION_ERROR", "These letters are already linked.", http_status=400) from exc
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400) from exc
 	return {"id": row.id, "letter_id": letter.id, "related_letter_id": related.id, "link_kind": kind}
 
 
@@ -2716,7 +2717,7 @@ def get_letter_print(
 		"outgoing_prefix": settings.get("outgoing_prefix"),
 		"internal_prefix": settings.get("internal_prefix"),
 		"body_format": data.get("body_format") or "markdown",
-		"copies_label": "رونوشت" if str(lang).startswith("fa") else "Copies",
+		"copies_label": get_translator(lang).t("OA_COPIES_LABEL", default="Copies"),
 		"copies": [
 			r.get("to_position_title")
 			for r in (data.get("referrals") or [])
@@ -2760,7 +2761,7 @@ def list_cartable(
 ) -> dict:
 	position, _kind = resolve_acting_position(db, business_id, user_id, position_id, required_scope="view")
 	if folder not in _CARTABLE_FOLDERS:
-		raise ApiError("VALIDATION_ERROR", "Invalid cartable folder.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	limit = max(1, min(int(limit or 50), 200))
 	skip = max(0, int(skip or 0))
 	from_d = _parse_date(date_from, calendar_type)

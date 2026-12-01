@@ -164,7 +164,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   @override
   Widget build(BuildContext context) {
     // اگر نوع کالا "خدمت" است، بخش کنترل موجودی را نمایش نده
-    final isService = widget.formData.itemType == 'خدمت';
+    final isService = widget.formData.itemType == AppLocalizations.of(context).serviceType;
     
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,22 +201,22 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'حالت موجودی',
+                  AppLocalizations.of(context).prInvInventoryMode,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: 'bulk',
-                      label: Text('فله‌ای'),
+                      label: Text(AppLocalizations.of(context).prInvBulk),
                       icon: Icon(Icons.inventory_2_outlined),
                     ),
                     ButtonSegment(
                       value: 'unique',
-                      label: Text('یونیک'),
+                      label: Text(AppLocalizations.of(context).prInvUnique),
                       icon: Icon(Icons.qr_code_scanner),
                     ),
                   ],
@@ -239,14 +239,14 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   SwitchListTile(
                     value: widget.formData.trackSerial,
                     onChanged: (value) => _updateFormData(widget.formData.copyWith(trackSerial: value)),
-                    title: Text('ردیابی سریال نامبر'),
-                    subtitle: const Text('هر واحد کالا دارای شماره سریال یکتا خواهد بود'),
+                    title: Text(AppLocalizations.of(context).prInvSerialNumberTracking),
+                    subtitle: Text(AppLocalizations.of(context).prInvEachUnitWillHaveAUnique),
                   ),
                   SwitchListTile(
                     value: widget.formData.trackBarcode,
                     onChanged: (value) => _updateFormData(widget.formData.copyWith(trackBarcode: value)),
-                    title: const Text('ردیابی بارکد'),
-                    subtitle: const Text('هر واحد کالا دارای بارکد یکتا خواهد بود'),
+                    title: Text(AppLocalizations.of(context).prInvBarcodeTracking),
+                    subtitle: Text(AppLocalizations.of(context).prInvEachUnitWillHaveAUnique2),
                   ),
                 ],
                 // هشدار اگر trackInventory غیرفعال باشد
@@ -414,8 +414,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
             onChanged: (warehouseId) {
               _updateFormData(widget.formData.copyWith(defaultWarehouseId: warehouseId));
             },
-            label: 'انبار پیش‌فرض',
-            hintText: 'انتخاب انبار پیش‌فرض',
+            label: AppLocalizations.of(context).prInvDefaultWarehouse,
+            hintText: AppLocalizations.of(context).prInvSelectDefaultWarehouse,
             isRequired: false,
             selectDefaultWhenUnset: true,
           ),
@@ -436,7 +436,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                         const EnglishDigitsFormatter(),
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      validator: (value) => ProductFormValidator.validateQuantity(value, fieldName: t.reorderPointRepeat),
+                      validator: (value) => ProductFormValidator.validateQuantity(value, t, fieldName: t.reorderPointRepeat),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(reorderPoint: int.tryParse(value))),
                     ),
                     SizedBox(height: spacing),
@@ -449,7 +449,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                         const EnglishDigitsFormatter(),
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      validator: (value) => ProductFormValidator.validateQuantity(value, fieldName: t.minOrderQty),
+                      validator: (value) => ProductFormValidator.validateQuantity(value, t, fieldName: t.minOrderQty),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(minOrderQty: int.tryParse(value))),
                     ),
                     SizedBox(height: spacing),
@@ -462,7 +462,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                         const EnglishDigitsFormatter(),
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      validator: ProductFormValidator.validateLeadTime,
+                      validator: (value) => ProductFormValidator.validateLeadTime(value, t),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(leadTimeDays: int.tryParse(value))),
                     ),
                   ],
@@ -480,7 +480,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                         const EnglishDigitsFormatter(),
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      validator: (value) => ProductFormValidator.validateQuantity(value, fieldName: t.reorderPointRepeat),
+                      validator: (value) => ProductFormValidator.validateQuantity(value, t, fieldName: t.reorderPointRepeat),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(reorderPoint: int.tryParse(value))),
                     ),
                   ),
@@ -495,7 +495,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                         const EnglishDigitsFormatter(),
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      validator: (value) => ProductFormValidator.validateQuantity(value, fieldName: t.minOrderQty),
+                      validator: (value) => ProductFormValidator.validateQuantity(value, t, fieldName: t.minOrderQty),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(minOrderQty: int.tryParse(value))),
                     ),
                   ),
@@ -510,7 +510,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                         const EnglishDigitsFormatter(),
                         FilteringTextInputFormatter.digitsOnly,
                       ],
-                      validator: ProductFormValidator.validateLeadTime,
+                      validator: (value) => ProductFormValidator.validateLeadTime(value, t),
                       onChanged: (value) => _updateFormData(widget.formData.copyWith(leadTimeDays: int.tryParse(value))),
                     ),
                   ),
@@ -548,7 +548,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'تعداد اولیه (تراز افتتاحیه)',
+              AppLocalizations.of(context).prInvOpeningQuantityOpeningBalance,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -562,7 +562,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
             if (fyTitle != null && fyTitle.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text('سال مالی: $fyTitle'),
+                child: Text(AppLocalizations.of(context).openingBalFiscalYearP0('${fyTitle}')),
               ),
             if (readonly)
               Container(
@@ -606,7 +606,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   ),
                 ),
               Text(
-                'مقدار در سند تراز افتتاحیه سال مالی جاری ثبت می‌شود. برای ثبت ارزش حسابداری، بهای تمام‌شده را وارد کنید.',
+                AppLocalizations.of(context).prInvTheQuantityIsPostedOnThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -615,9 +615,9 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               TextFormField(
                 controller: _openingQuantityController,
                 readOnly: readonly || loading,
-                decoration: const InputDecoration(
-                  labelText: 'تعداد اولیه',
-                  hintText: 'مثلاً ۱۰۰',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).prInvOpeningQuantity,
+                  hintText: AppLocalizations.of(context).prInvForExample100,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -630,9 +630,9 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               TextFormField(
                 controller: _openingCostPriceController,
                 readOnly: readonly || loading,
-                decoration: const InputDecoration(
-                  labelText: 'بهای تمام‌شده (هر واحد)',
-                  hintText: 'برای ثبت بدهکار حساب موجودی',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).prInvUnitCost,
+                  hintText: AppLocalizations.of(context).prInvToDebitTheInventoryAccount,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -648,9 +648,9 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                     child: TextFormField(
                       controller: _openingQuantityController,
                       readOnly: readonly || loading,
-                      decoration: const InputDecoration(
-                        labelText: 'تعداد اولیه',
-                        hintText: 'مثلاً ۱۰۰',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).prInvOpeningQuantity,
+                        hintText: AppLocalizations.of(context).prInvForExample100,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
@@ -665,9 +665,9 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                     child: TextFormField(
                       controller: _openingCostPriceController,
                       readOnly: readonly || loading,
-                      decoration: const InputDecoration(
-                        labelText: 'بهای تمام‌شده (هر واحد)',
-                        hintText: 'برای ثبت بدهکار حساب موجودی',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).prInvUnitCost,
+                        hintText: AppLocalizations.of(context).prInvToDebitTheInventoryAccount,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
@@ -735,7 +735,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
             const EnglishDigitsFormatter(),
             ThousandsSeparatorInputFormatter(),
           ],
-          validator: (value) => ProductFormValidator.validatePrice(value, fieldName: t.salesPrice),
+          validator: (value) => ProductFormValidator.validatePrice(value, t, fieldName: t.salesPrice),
           onChanged: (value) => _updateFormData(widget.formData.copyWith(baseSalesPrice: num.tryParse(value.replaceAll(',', '')))),
         ),
         const SizedBox(height: 16),
@@ -758,7 +758,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
             const EnglishDigitsFormatter(),
             ThousandsSeparatorInputFormatter(),
           ],
-          validator: (value) => ProductFormValidator.validatePrice(value, fieldName: t.purchasePrice),
+          validator: (value) => ProductFormValidator.validatePrice(value, t, fieldName: t.purchasePrice),
           onChanged: (value) => _updateFormData(widget.formData.copyWith(basePurchasePrice: num.tryParse(value.replaceAll(',', '')))),
         ),
         const SizedBox(height: 16),
@@ -779,12 +779,12 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                Text('قیمت ارزی (چندارزی)', style: Theme.of(context).textTheme.titleSmall),
+                Text(AppLocalizations.of(context).prInvFxPriceMultiCurrency, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int?>(
                   value: widget.formData.priceFxCurrencyId,
-                  decoration: const InputDecoration(
-                    labelText: 'ارز قیمت ارزی',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).prInvFxPriceCurrency,
                     border: OutlineInputBorder(),
                   ),
                   items: [
@@ -803,7 +803,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 const SizedBox(height: 12),
                 TextFormField(
                   initialValue: formatNumberForInput(widget.formData.salesPriceFx),
-                  decoration: const InputDecoration(labelText: 'قیمت فروش ارزی'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).prInvFxSalesPrice),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     const EnglishDigitsFormatter(),
@@ -818,7 +818,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 const SizedBox(height: 12),
                 TextFormField(
                   initialValue: formatNumberForInput(widget.formData.purchasePriceFx),
-                  decoration: const InputDecoration(labelText: 'قیمت خرید ارزی'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).prInvFxPurchasePrice),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     const EnglishDigitsFormatter(),
@@ -832,8 +832,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('به‌روزرسانی خودکار قیمت پایه از نرخ'),
-                  subtitle: const Text('پس از ثبت نرخ جدید، base = قیمت ارزی × نرخ'),
+                  title: Text(AppLocalizations.of(context).prInvAutoUpdateBasePriceFromThe),
+                  subtitle: Text(AppLocalizations.of(context).prInvAfterANewRateIsSaved),
                   value: widget.formData.autoUpdateBaseFromFx,
                   onChanged: (v) => _updateFormData(
                     widget.formData.copyWith(autoUpdateBaseFromFx: v),
@@ -842,8 +842,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 if (widget.productId != null) ...[
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('همگام با لیست قیمت پیش‌فرض'),
-                    subtitle: const Text('پس از sync، قیمت فروش پایه در PriceList به‌روز شود'),
+                    title: Text(AppLocalizations.of(context).prInvSyncWithTheDefaultPriceList),
+                    subtitle: Text(AppLocalizations.of(context).prInvAfterSyncUpdateTheBaseSales),
                     value: _syncPriceListWithFx,
                     onChanged: _syncingFxBase
                         ? null
@@ -863,8 +863,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             )
                           : const Icon(Icons.currency_exchange, size: 18),
                       label: Text(_syncingFxBase
-                          ? 'در حال بروزرسانی…'
-                          : 'بروزرسانی قیمت پایه از نرخ'),
+                          ? AppLocalizations.of(context).prInvUpdating
+                          : AppLocalizations.of(context).prInvUpdateBasePriceFromTheRate),
                     ),
                   ),
                 ],
@@ -966,7 +966,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.layers, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text('سطح: ${it['tier_name']}'),
+                              Text(AppLocalizations.of(context).prInvLevelP0('${it['tier_name']}')),
                             ],
                           ),
                         ],
@@ -976,7 +976,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.shopping_cart, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text('حداقل تعداد: ${minQty.toStringAsFixed(0)}'),
+                              Text(AppLocalizations.of(context).prInvMinimumQuantityP0('${minQty.toStringAsFixed(0)}')),
                             ],
                           ),
                         ],
@@ -1015,7 +1015,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.layers, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text('سطح: ${it['tier_name']}'),
+                              Text(AppLocalizations.of(context).prInvLevelP0('${it['tier_name']}')),
                             ],
                           ),
                         ],
@@ -1025,7 +1025,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.shopping_cart, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text('حداقل تعداد: ${minQty.toStringAsFixed(0)}'),
+                              Text(AppLocalizations.of(context).prInvMinimumQuantityP0('${minQty.toStringAsFixed(0)}')),
                             ],
                           ),
                         ],
@@ -1060,20 +1060,20 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   String _resolvePriceListTitle(dynamic id) {
     if (id == null) return '-';
     final idNum = _toNum(id);
-    if (idNum == null) return 'لیست ${id.toString()}';
+    if (idNum == null) return AppLocalizations.of(context).prInvListP0('${id.toString()}');
     for (final pl in widget.priceLists) {
       final plId = _toNum(pl['id']);
       if (plId != null && plId == idNum) {
         return (pl['name'] ?? '').toString();
       }
     }
-    return 'لیست ${id.toString()}';
+    return AppLocalizations.of(context).prInvListP0('${id.toString()}');
   }
   
   String _resolveCurrencyTitle(dynamic id) {
     if (id == null) return '-';
     final idNum = _toNum(id);
-    if (idNum == null) return 'ارز ${id.toString()}';
+    if (idNum == null) return AppLocalizations.of(context).crmEntLeftCurrencyP0('${id.toString()}');
     for (final c in widget.currencies) {
       final cId = _toNum(c['id']);
       if (cId != null && cId == idNum) {
@@ -1082,7 +1082,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
         return code.isNotEmpty ? '$title ($code)' : title;
       }
     }
-    return 'ارز ${id.toString()}';
+    return AppLocalizations.of(context).crmEntLeftCurrencyP0('${id.toString()}');
   }
   
   String _formatPrice(dynamic price) {
@@ -1364,7 +1364,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
     final productId = widget.productId;
     if (productId == null) return;
     if (widget.formData.priceFxCurrencyId == null) {
-      SnackBarHelper.showError(context, message: 'ابتدا ارز قیمت ارزی را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).prInvSelectTheFxPriceCurrencyFirst);
       return;
     }
     setState(() => _syncingFxBase = true);
@@ -1396,21 +1396,20 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
         }
         SnackBarHelper.show(
           context,
-          message: 'قیمت پایه از نرخ بروزرسانی شد'
-              '${result['rate'] != null ? ' (نرخ: ${result['rate']})' : ''}',
+          message: '${AppLocalizations.of(context).prInvBasePriceWasUpdatedFromThe}${result['rate'] != null ? ' (${result['rate']})' : ''}',
         );
       } else {
-        final reason = result['reason']?.toString() ?? 'بدون تغییر';
+        final reason = result['reason']?.toString() ?? AppLocalizations.of(context).bizInfoNoChange;
         final messages = <String, String>{
-          'no_fx_currency': 'ارز قیمت ارزی تنظیم نشده است',
-          'no_rate': 'نرخ تسعیر برای این ارز یافت نشد',
-          'fx_currency_is_base': 'ارز قیمت ارزی با ارز پایه یکی است',
-          'auto_update_disabled': 'به‌روزرسانی خودکار غیرفعال است',
-          'no_base_currency': 'ارز پایه کسب‌وکار تنظیم نشده است',
+          'no_fx_currency': AppLocalizations.of(context).prInvFxPriceCurrencyIsNotSet,
+          'no_rate': AppLocalizations.of(context).prInvNoExchangeRateWasFoundFor,
+          'fx_currency_is_base': AppLocalizations.of(context).prInvTheFxPriceCurrencyIsThe,
+          'auto_update_disabled': AppLocalizations.of(context).prInvAutoUpdateIsDisabled,
+          'no_base_currency': AppLocalizations.of(context).prInvTheBusinessBaseCurrencyIsNot,
         };
         SnackBarHelper.show(
           context,
-          message: messages[reason] ?? 'قیمت پایه تغییر نکرد ($reason)',
+          message: messages[reason] ?? AppLocalizations.of(context).prInvBasePriceDidNotChangeP0('${reason}'),
         );
       }
     } catch (e) {
@@ -1433,8 +1432,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
     if (statusMessage != null && statusMessage.trim().isNotEmpty) {
       return statusMessage.trim();
     }
-    return 'تعداد اولیه و بهای تمام‌شده قابل ویرایش نیستند. '
-        'برای مشاهده یا تغییر از صفحه تراز افتتاحیه استفاده کنید.';
+    return '${AppLocalizations.of(context).prInvOpeningQuantityAndUnitCostCannot}${AppLocalizations.of(context).prInvUseTheOpeningBalancePageTo}';
   }
 
   Widget _buildConversionWarning() {
@@ -1476,7 +1474,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'تبدیل به حالت یونیک',
+                      AppLocalizations.of(context).prInvConvertToUniqueMode,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: SemanticColorResolver.warning(context),
@@ -1487,7 +1485,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               ),
               SizedBox(height: 12),
               Text(
-                'این کالا دارای $stock واحد موجودی است. برای تبدیل به حالت یونیک، باید برای هر واحد موجودی یک instance ایجاد شود.',
+                AppLocalizations.of(context).prInvThisItemHasP0StockUnits('${stock}'),
                 style: TextStyle(color: SemanticColorResolver.warning(context)),
               ),
               const SizedBox(height: 12),
@@ -1499,7 +1497,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                       // بازگشت به حالت bulk
                       _updateFormData(widget.formData.copyWith(inventoryMode: 'bulk'));
                     },
-                    child: const Text('انصراف'),
+                    child: Text(AppLocalizations.of(context).cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton.icon(
@@ -1507,15 +1505,15 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                       // تبدیل کالا
                       final success = await controller?.convertProductToUnique(widget.productId!);
                       if (success == true && mounted) {
-                        SnackBarHelper.showSuccess(context, message: 'کالا با موفقیت به حالت یونیک تبدیل شد');
+                        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).prInvTheItemWasConvertedToUnique);
                         // به‌روزرسانی فرم
                         setState(() {});
                       } else if (mounted) {
-                        SnackBarHelper.showError(context, message: controller?.errorMessage ?? 'خطا در تبدیل کالا');
+                        SnackBarHelper.showError(context, message: controller?.errorMessage ?? AppLocalizations.of(context).prInvErrorConvertingTheItem);
                       }
                     },
                     icon: Icon(Icons.transform),
-                    label: Text('تبدیل و ایجاد Instance ها'),
+                    label: Text(AppLocalizations.of(context).prInvConvertAndCreateInstances),
                     style: FilledButton.styleFrom(
                       backgroundColor: SemanticColorResolver.warning(context),
                     ),

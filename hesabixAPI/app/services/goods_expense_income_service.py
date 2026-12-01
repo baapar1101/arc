@@ -99,7 +99,7 @@ def _parse_iso_date(dt: str | datetime | date | None, business_id: int | None = 
 def _get_business(db: Session, business_id: int) -> Business:
 	biz = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not biz:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	return biz
 
 
@@ -111,7 +111,7 @@ def _get_business_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 		.first()
 	)
 	if not fy:
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی فعال یافت نشد", http_status=404)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 	return fy
 
 
@@ -152,7 +152,7 @@ def resolve_account_by_code(
 ) -> Account:
 	code = str(account_code or "").strip()
 	if not code:
-		raise ApiError("ACCOUNT_CODE_REQUIRED", "کد حساب الزامی است", http_status=400)
+		raise ApiError("ACCOUNT_CODE_REQUIRED", "ACCOUNT_CODE_REQUIRED", http_status=400)
 	acc = (
 		db.query(Account)
 		.filter(and_(Account.code == code, Account.business_id == business_id))
@@ -165,16 +165,16 @@ def resolve_account_by_code(
 			.first()
 		)
 	if not acc:
-		raise ApiError("ACCOUNT_NOT_FOUND", f"حساب با کد {code} یافت نشد", http_status=404)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 	return acc
 
 
 def resolve_account_by_id(db: Session, business_id: int, account_id: int) -> Account:
 	acc = db.query(Account).filter(Account.id == int(account_id)).first()
 	if not acc:
-		raise ApiError("ACCOUNT_NOT_FOUND", "حساب یافت نشد", http_status=404)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 	if acc.business_id is not None and int(acc.business_id) != int(business_id):
-		raise ApiError("ACCOUNT_NOT_FOUND", "حساب متعلق به این کسب‌وکار نیست", http_status=404)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 	return acc
 
 
@@ -186,9 +186,7 @@ def _assert_leaf_account(db: Session, account: Account, business_id: Optional[in
 		q = q.filter(or_(Account.business_id.is_(None), Account.business_id == int(business_id)))
 	has_child = q.limit(1).first()
 	if has_child:
-		raise ApiError(
-			"ACCOUNT_NOT_LEAF",
-			f"حساب «{account.code} - {account.name}» گروه است و قابل ثبت نیست؛ یک حساب برگ انتخاب کنید",
+		raise ApiError("ACCOUNT_NOT_LEAF", "ACCOUNT_NOT_LEAF",
 			http_status=400,
 		)
 
@@ -197,16 +195,12 @@ def _assert_account_kind_compatible(account: Account, doc_kind: str) -> None:
 	code = str(account.code or "")
 	if doc_kind == DOC_KIND_EXPENSE:
 		if not (code.startswith("7") or code.startswith("4")):
-			raise ApiError(
-				"ACCOUNT_KIND_MISMATCH",
-				"برای کالای هزینه‌شده باید حساب هزینه (شاخه ۷) انتخاب شود",
+			raise ApiError("ACCOUNT_KIND_MISMATCH", "ACCOUNT_KIND_MISMATCH",
 				http_status=400,
 			)
 	elif doc_kind == DOC_KIND_INCOME:
 		if not code.startswith("6"):
-			raise ApiError(
-				"ACCOUNT_KIND_MISMATCH",
-				"برای کالای درآمدشده باید حساب درآمد (شاخه ۶) انتخاب شود",
+			raise ApiError("ACCOUNT_KIND_MISMATCH", "ACCOUNT_KIND_MISMATCH",
 				http_status=400,
 			)
 
@@ -259,7 +253,7 @@ def _load_document(
 		)
 	doc = q.first()
 	if not doc:
-		raise ApiError("NOT_FOUND", "سند کالای هزینه/درآمد یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return doc
 
 
@@ -363,7 +357,7 @@ def _validate_and_build_lines(
 	user_can_change_unit_cost: bool,
 ) -> Tuple[List[Dict[str, Any]], Decimal]:
 	if not lines_data:
-		raise ApiError("LINES_REQUIRED", "حداقل یک سطر کالا الزامی است", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 
 	built: List[Dict[str, Any]] = []
 	total = Decimal("0")
@@ -371,9 +365,9 @@ def _validate_and_build_lines(
 		product_id = raw.get("product_id")
 		warehouse_id = raw.get("warehouse_id")
 		if not product_id:
-			raise ApiError("PRODUCT_REQUIRED", f"سطر {i}: کالا الزامی است", http_status=400)
+			raise ApiError("PRODUCT_REQUIRED", "PRODUCT_REQUIRED", http_status=400)
 		if not warehouse_id:
-			raise ApiError("WAREHOUSE_REQUIRED", f"سطر {i}: انبار الزامی است", http_status=400)
+			raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 
 		product = (
 			db.query(Product)
@@ -381,11 +375,9 @@ def _validate_and_build_lines(
 			.first()
 		)
 		if not product:
-			raise ApiError("PRODUCT_NOT_FOUND", f"سطر {i}: کالا یافت نشد", http_status=404)
+			raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 		if not bool(getattr(product, "track_inventory", False)):
-			raise ApiError(
-				"PRODUCT_NOT_TRACKED",
-				f"سطر {i}: کالا «{product.name}» کنترل موجودی ندارد",
+			raise ApiError("PRODUCT_NOT_TRACKED", "PRODUCT_NOT_TRACKED",
 				http_status=400,
 			)
 
@@ -395,11 +387,11 @@ def _validate_and_build_lines(
 			.first()
 		)
 		if not wh:
-			raise ApiError("WAREHOUSE_NOT_FOUND", f"سطر {i}: انبار یافت نشد", http_status=404)
+			raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 
 		qty = _qty(raw.get("quantity"))
 		if qty <= 0:
-			raise ApiError("INVALID_QUANTITY", f"سطر {i}: مقدار باید مثبت باشد", http_status=400)
+			raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 
 		system_cost = resolve_product_unit_cost(product)
 		unit_cost = system_cost
@@ -407,20 +399,16 @@ def _validate_and_build_lines(
 			requested = _qty(raw.get("unit_cost"))
 			if requested != system_cost:
 				if not allow_manual_unit_cost or not user_can_change_unit_cost:
-					raise ApiError(
-						"UNIT_COST_CHANGE_FORBIDDEN",
-						f"سطر {i}: تغییر دستی بهای واحد مجاز نیست",
+					raise ApiError("UNIT_COST_CHANGE_FORBIDDEN", "UNIT_COST_CHANGE_FORBIDDEN",
 						http_status=403,
 					)
 				if requested < 0:
-					raise ApiError("INVALID_UNIT_COST", f"سطر {i}: بهای واحد نامعتبر است", http_status=400)
+					raise ApiError("INVALID_UNIT_COST", "INVALID_UNIT_COST", http_status=400)
 				unit_cost = requested
 
 		amount = _money(qty * unit_cost)
 		if amount <= 0:
-			raise ApiError(
-				"ZERO_COST",
-				f"سطر {i}: بهای کالا صفر یا نامعتبر است؛ ابتدا قیمت خرید پایه کالا را تنظیم کنید",
+			raise ApiError("ZERO_COST", "ZERO_COST",
 				http_status=400,
 			)
 
@@ -470,9 +458,7 @@ def _apply_header_fields(
 		doc.document_date = _parse_iso_date(data.get("document_date"), business_id)
 		fy = _get_business_fiscal_year(db, business_id)
 		if doc.document_date < fy.start_date or (fy.end_date and doc.document_date > fy.end_date):
-			raise ApiError(
-				"DATE_OUT_OF_RANGE",
-				f"تاریخ باید در بازه سال مالی ({fy.start_date} تا {fy.end_date or 'نامحدود'}) باشد",
+			raise ApiError("DATE_OUT_OF_RANGE", "DATE_OUT_OF_RANGE",
 				http_status=400,
 			)
 
@@ -488,13 +474,13 @@ def _apply_header_fields(
 				.first()
 			)
 			if not person:
-				raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+				raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 			doc.person_id = int(person_id)
 		else:
 			doc.person_id = None
 
 	if settings["require_person"] and not doc.person_id:
-		raise ApiError("PERSON_REQUIRED", "انتخاب شخص طبق تنظیمات کسب‌وکار الزامی است", http_status=400)
+		raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 
 	if allow_account_change and ("effect_account_id" in data or "effect_account_code" in data):
 		if data.get("effect_account_id"):
@@ -530,23 +516,21 @@ def create_document(
 	settings = get_workflow_settings(biz)
 	doc_kind = str(data.get("doc_kind") or "").strip().lower()
 	if doc_kind not in VALID_DOC_KINDS:
-		raise ApiError(
-			"INVALID_DOC_KIND",
-			"doc_kind باید goods_expense یا goods_income باشد",
+		raise ApiError("INVALID_DOC_KIND", "INVALID_DOC_KIND",
 			http_status=400,
 		)
 
 	document_date = _parse_iso_date(data.get("document_date"), business_id)
 	fy = _get_business_fiscal_year(db, business_id)
 	if document_date < fy.start_date or (fy.end_date and document_date > fy.end_date):
-		raise ApiError("DATE_OUT_OF_RANGE", "تاریخ خارج از سال مالی است", http_status=400)
+		raise ApiError("DATE_OUT_OF_RANGE", "DATE_OUT_OF_RANGE", http_status=400)
 
 	currency_id = data.get("currency_id") or getattr(biz, "default_currency_id", None)
 	if not currency_id:
-		raise ApiError("CURRENCY_REQUIRED", "ارز کسب‌وکار تنظیم نشده است", http_status=400)
+		raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
 	currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
 	built_lines, total_amount = _validate_and_build_lines(
 		db,
@@ -586,9 +570,9 @@ def create_document(
 			.first()
 		)
 		if not person:
-			raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+			raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 	elif settings["require_person"]:
-		raise ApiError("PERSON_REQUIRED", "انتخاب شخص طبق تنظیمات کسب‌وکار الزامی است", http_status=400)
+		raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 
 	# وضعیت اولیه
 	if settings["workflow_mode"] == WORKFLOW_SIMPLE:
@@ -633,7 +617,7 @@ def create_document(
 			continue
 
 	if doc is None:
-		raise ApiError("CODE_CONFLICT", "تولید کد سند ناموفق بود", http_status=500)
+		raise ApiError("CODE_CONFLICT", "CODE_CONFLICT", http_status=500)
 
 	for ln in built_lines:
 		db.add(
@@ -700,12 +684,10 @@ def update_document(
 	doc = _load_document(db, business_id, document_id)
 
 	if doc.status not in EDITABLE_STATUSES:
-		raise ApiError("NOT_EDITABLE", "این سند قابل ویرایش نیست", http_status=400)
+		raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 
 	if is_ops_edit and doc.status not in OPS_EDITABLE_STATUSES and settings["workflow_mode"] == WORKFLOW_TWO_STEP:
-		raise ApiError(
-			"OPS_EDIT_FORBIDDEN",
-			"پس از ارسال به حسابداری، انباردار نمی‌تواند سند را ویرایش کند",
+		raise ApiError("OPS_EDIT_FORBIDDEN", "OPS_EDIT_FORBIDDEN",
 			http_status=403,
 		)
 
@@ -769,15 +751,13 @@ def submit_to_accounting(
 	doc = _load_document(db, business_id, document_id)
 
 	if settings["workflow_mode"] != WORKFLOW_TWO_STEP:
-		raise ApiError(
-			"WORKFLOW_NOT_TWO_STEP",
-			"ارسال به حسابداری فقط در حالت گردش‌کار دو مرحله‌ای فعال است",
+		raise ApiError("WORKFLOW_NOT_TWO_STEP", "WORKFLOW_NOT_TWO_STEP",
 			http_status=400,
 		)
 	if doc.status != STATUS_DRAFT_OPS:
-		raise ApiError("INVALID_STATUS", "فقط پیش‌نویس عملیاتی قابل ارسال است", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 	if not doc.lines:
-		raise ApiError("LINES_REQUIRED", "سند بدون سطر قابل ارسال نیست", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 
 	# اگر حساب هنوز ست نشده، پیش‌فرض را بگذار تا حسابدار سریع‌تر تأیید کند
 	if not doc.effect_account_id:
@@ -810,7 +790,7 @@ def allocate_account(
 	doc = _load_document(db, business_id, document_id)
 
 	if doc.status not in (STATUS_PENDING_ACCOUNTING, STATUS_DRAFT_ACCOUNTING, STATUS_DRAFT_OPS):
-		raise ApiError("INVALID_STATUS", "وضعیت سند برای تخصیص حساب مناسب نیست", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 
 	if data.get("effect_account_id"):
 		acc = resolve_account_by_id(db, business_id, int(data["effect_account_id"]))
@@ -893,7 +873,7 @@ def _create_warehouse_and_post(
 			raise
 
 	if wh is None:
-		raise ApiError("WAREHOUSE_CODE_CONFLICT", "تولید کد حواله ناموفق بود", http_status=500)
+		raise ApiError("WAREHOUSE_CODE_CONFLICT", "WAREHOUSE_CODE_CONFLICT", http_status=500)
 
 	from app.services.invoice_unit_conversion_service import warehouse_payload_quantity_to_main
 
@@ -928,9 +908,7 @@ def _create_warehouse_and_post(
 
 				raw_ids = extra.get("selected_instance_ids") or extra.get("instance_ids") or []
 				if not isinstance(raw_ids, list) or not raw_ids:
-					raise ApiError(
-						"INSTANCE_REQUIRED",
-						"برای خروج کالای یونیک باید واحدها انتخاب شوند",
+					raise ApiError("INSTANCE_REQUIRED", "INSTANCE_REQUIRED",
 						http_status=422,
 					)
 				consumed: List[int] = []
@@ -944,9 +922,7 @@ def _create_warehouse_and_post(
 						)
 					).first()
 					if instance is None:
-						raise ApiError(
-							"INSTANCE_NOT_FOUND",
-							f"واحد یونیک {inst_id} در دسترس نیست",
+						raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND",
 							http_status=404,
 						)
 					instance.status = "sold"
@@ -954,9 +930,7 @@ def _create_warehouse_and_post(
 					instance.last_movement_date = doc.document_date
 					consumed.append(int(instance.id))
 				if Decimal(len(consumed)) != _qty(qty):
-					raise ApiError(
-						"INSTANCE_QTY_MISMATCH",
-						"تعداد واحدهای یونیک با مقدار سطر برابر نیست",
+					raise ApiError("INSTANCE_QTY_MISMATCH", "INSTANCE_QTY_MISMATCH",
 						http_status=422,
 					)
 				extra["instance_ids"] = consumed
@@ -970,7 +944,7 @@ def _create_warehouse_and_post(
 
 				qty_n = int(_qty(qty))
 				if qty_n <= 0:
-					raise ApiError("INVALID_QUANTITY", "مقدار کالای یونیک باید عدد صحیح مثبت باشد", http_status=422)
+					raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=422)
 				mfg, exp = _unique_instance_dates_from_payload(product, extra)
 				created: List[int] = []
 				prefix = str(getattr(product, "code", None) or f"PRD{ln.product_id}")
@@ -1042,7 +1016,7 @@ def _create_accounting_document(
 	doc: GoodsExpenseIncomeDocument,
 ) -> Document:
 	if not doc.effect_account_id:
-		raise ApiError("ACCOUNT_REQUIRED", "حساب هزینه/درآمد برای قطعی‌سازی الزامی است", http_status=400)
+		raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED", http_status=400)
 
 	inventory_acc = resolve_account_by_code(db, business_id, INVENTORY_ACCOUNT_CODE)
 	effect_acc = resolve_account_by_id(db, business_id, int(doc.effect_account_id))
@@ -1051,7 +1025,7 @@ def _create_accounting_document(
 
 	total = _money(doc.total_amount)
 	if total <= 0:
-		raise ApiError("ZERO_AMOUNT", "مبلغ سند باید بزرگ‌تر از صفر باشد", http_status=400)
+		raise ApiError("ZERO_AMOUNT", "ZERO_AMOUNT", http_status=400)
 
 	is_expense = doc.doc_kind == DOC_KIND_EXPENSE
 	gl_type = DOC_KIND_EXPENSE if is_expense else DOC_KIND_INCOME
@@ -1099,7 +1073,7 @@ def _create_accounting_document(
 			continue
 
 	if gl_doc is None:
-		raise ApiError("CODE_CONFLICT", "تولید کد سند حسابداری ناموفق بود", http_status=500)
+		raise ApiError("CODE_CONFLICT", "CODE_CONFLICT", http_status=500)
 
 	# آرتیکل اثر (هزینه یا درآمد)
 	# جزئیات کالا فقط در extra_info نگهداری می‌شود تا موجودی مالی از DocumentLine.product_id دوبار شمارش نشود.
@@ -1200,7 +1174,7 @@ def _create_reversing_accounting_document(
 	)
 	money_lines = [ln for ln in lines if (ln.debit or 0) != 0 or (ln.credit or 0) != 0]
 	if not money_lines:
-		raise ApiError("NO_GL_LINES", "سند حسابداری اصلی خط ریالی ندارد", http_status=400)
+		raise ApiError("NO_GL_LINES", "NO_GL_LINES", http_status=400)
 
 	gl_type = f"{doc.doc_kind}_reversal"
 	desc = f"ابطال {doc.code}"
@@ -1244,7 +1218,7 @@ def _create_reversing_accounting_document(
 			continue
 
 	if rev is None:
-		raise ApiError("CODE_CONFLICT", "تولید کد سند ابطال ناموفق بود", http_status=500)
+		raise ApiError("CODE_CONFLICT", "CODE_CONFLICT", http_status=500)
 
 	for ln in money_lines:
 		db.add(
@@ -1280,13 +1254,13 @@ def _post_document_internal(
 	if doc.status == STATUS_POSTED:
 		return
 	if doc.status == STATUS_CANCELLED:
-		raise ApiError("ALREADY_CANCELLED", "سند ابطال‌شده قابل قطعی‌سازی نیست", http_status=400)
+		raise ApiError("ALREADY_CANCELLED", "ALREADY_CANCELLED", http_status=400)
 	if not doc.effect_account_id:
-		raise ApiError("ACCOUNT_REQUIRED", "ابتدا حساب هزینه/درآمد را تخصیص دهید", http_status=400)
+		raise ApiError("ACCOUNT_REQUIRED", "ACCOUNT_REQUIRED", http_status=400)
 	if not doc.lines:
-		raise ApiError("LINES_REQUIRED", "سند بدون سطر قابل قطعی‌سازی نیست", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	if _money(doc.total_amount) <= 0:
-		raise ApiError("ZERO_AMOUNT", "مبلغ سند نامعتبر است", http_status=400)
+		raise ApiError("ZERO_AMOUNT", "ZERO_AMOUNT", http_status=400)
 
 	wh = _create_warehouse_and_post(
 		db, business_id, user_id, doc, attach_correction_variants=attach_correction_variants,
@@ -1323,7 +1297,7 @@ def post_document(
 		STATUS_PENDING_ACCOUNTING,
 		STATUS_DRAFT_ACCOUNTING,
 	):
-		raise ApiError("INVALID_STATUS", "وضعیت سند برای قطعی‌سازی مناسب نیست", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 
 	_post_document_internal(
 		db, business_id, user_id, doc, attach_correction_variants=attach_correction_variants,
@@ -1349,7 +1323,7 @@ def cancel_document(
 
 	doc = _load_document(db, business_id, document_id)
 	if doc.status != STATUS_POSTED:
-		raise ApiError("NOT_CANCELLABLE", "فقط اسناد قطعی قابل ابطال هستند", http_status=400)
+		raise ApiError("NOT_CANCELLABLE", "NOT_CANCELLABLE", http_status=400)
 
 	if doc.warehouse_document_id:
 		# seal_reversal پیش‌فرض برای source_type=goods_expense_income فعال است
@@ -1405,7 +1379,7 @@ def delete_document(
 ) -> Dict[str, Any]:
 	doc = _load_document(db, business_id, document_id)
 	if doc.status not in (STATUS_DRAFT_OPS, STATUS_PENDING_ACCOUNTING, STATUS_DRAFT_ACCOUNTING):
-		raise ApiError("NOT_DELETABLE", "فقط اسناد غیرقطعی قابل حذف هستند", http_status=400)
+		raise ApiError("NOT_DELETABLE", "NOT_DELETABLE", http_status=400)
 	payload = _document_to_dict(doc, db)
 	db.delete(doc)
 	if commit:
@@ -1510,7 +1484,7 @@ def create_from_stock_count(
 		if Decimal(str((item or {}).get("difference") or 0)) != 0
 	]
 	if not diff_items:
-		raise ApiError("NO_DIFFERENCES", "هیچ اختلافی برای ثبت وجود ندارد", http_status=400)
+		raise ApiError("NO_DIFFERENCES", "NO_DIFFERENCES", http_status=400)
 
 	shortage_lines: List[Dict[str, Any]] = []
 	surplus_lines: List[Dict[str, Any]] = []
@@ -1564,7 +1538,7 @@ def create_from_stock_count(
 			surplus_lines.append(base)
 
 	if not shortage_lines and not surplus_lines:
-		raise ApiError("NO_DIFFERENCES", "هیچ اختلافی برای ثبت وجود ندارد", http_status=400)
+		raise ApiError("NO_DIFFERENCES", "NO_DIFFERENCES", http_status=400)
 
 	created: Dict[str, Any] = {"expense": None, "income": None, "settings": settings}
 	extra = {

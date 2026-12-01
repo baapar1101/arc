@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../utils/quick_sales_stock_correction.dart';
 
@@ -38,7 +39,7 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: const Text('کسری موجودی'),
+      title: Text(AppLocalizations.of(context).qsShortStockShortage),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
@@ -47,10 +48,10 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
           children: [
             if (saleLabel != null)
               Text(
-                'فروش: $saleLabel',
+                AppLocalizations.of(context).qsShortSaleP0('${saleLabel}'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-            const Text('موجودی سیستمی کالاهای زیر برای ثبت فاکتور کافی نیست:'),
+            Text(AppLocalizations.of(context).qsShortSystemStockForTheProductsBelow),
             const SizedBox(height: 12),
             for (final item in shortages)
               ListTile(
@@ -58,44 +59,44 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(quickSalesShortageLabel(item)),
                 subtitle: Text(
-                  '${item['warehouse_name'] ?? 'انبار'} — موجودی: ${item['available_quantity'] ?? 0}، موردنیاز: ${item['requested_quantity'] ?? 0}، کسری: ${item['shortage_quantity'] ?? '—'}',
+                  AppLocalizations.of(context).qsShortP0StockP1NeededP2Shortage('${item['warehouse_name'] ?? AppLocalizations.of(context).warehouse}', '${item['available_quantity'] ?? 0}', '${item['requested_quantity'] ?? 0}', '${item['shortage_quantity'] ?? '—'}'),
                 ),
               ),
             if (!workflowEnabled)
-              const Text(
-                'گردش‌کار کسری موجودی در تنظیمات فروش سریع فعال نیست.',
+              Text(
+                AppLocalizations.of(context).qsShortTheStockShortageWorkflowIsNot,
               ),
             if (_hasUnique)
-              const Text(
-                'ثبت موجودی منفی برای کالای یونیک/سریالی مجاز نیست؛ سریال و گردش واقعی انبار را بررسی کنید.',
+              Text(
+                AppLocalizations.of(context).qsShortNegativeStockIsNotAllowedFor,
               ),
             if (workflowEnabled && !canOverride && !_hasUnique)
-              const Text(
-                'برای ثبت یک‌باره موجودی منفی، مجوز مربوط به موجودی منفی لازم است.',
+              Text(
+                AppLocalizations.of(context).qsShortPostingNegativeStockRequiresTheNegative,
               ),
             if (workflowEnabled && !canCorrect)
-              const Text(
-                'اصلاح موجودی به مجوز ایجاد و قطعی‌کردن سند کالای درآمدشده نیاز دارد.',
+              Text(
+                AppLocalizations.of(context).qsShortStockCorrectionNeedsPermissionToCreate,
               ),
             if (correctionAlreadyApplied)
-              const Text(
-                'اصلاح موجودی این فروش قبلاً ثبت شده است؛ برای جلوگیری از ثبت سند تکراری، اصلاح دوباره در دسترس نیست.',
+              Text(
+                AppLocalizations.of(context).qsShortStockCorrectionForThisSaleIs,
               ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: onCancel, child: const Text('انصراف')),
-        TextButton(onPressed: onPark, child: const Text('پارک فروش')),
+        TextButton(onPressed: onCancel, child: Text(AppLocalizations.of(context).cancel)),
+        TextButton(onPressed: onPark, child: Text(AppLocalizations.of(context).qsShortParkSale)),
         if (workflowEnabled && canCorrect && !correctionAlreadyApplied)
           OutlinedButton(
             onPressed: onCorrect,
-            child: const Text('اصلاح موجودی'),
+            child: Text(AppLocalizations.of(context).qsAdjustInventory),
           ),
         if (workflowEnabled && canOverride && !_hasUnique)
           FilledButton(
             onPressed: onOverride,
-            child: const Text('ثبت با موجودی منفی'),
+            child: Text(AppLocalizations.of(context).qsShortPostWithNegativeStock),
           ),
       ],
     );

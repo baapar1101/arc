@@ -407,7 +407,7 @@ def create_public_catalog_contact_message(
 
 	b = db.query(Business).filter(Business.id == int(business_id), Business.deleted_at.is_(None)).first()
 	if not b:
-		raise ApiError("NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	pu = (product_catalog_uuid or "").strip() or None
 	if pu:
@@ -422,7 +422,7 @@ def create_public_catalog_contact_message(
 			.first()
 		)
 		if not p:
-			raise ApiError("NOT_FOUND", "کالا در کاتالوگ عمومی یافت نشد", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	msg = PublicCatalogContactMessage(
 		business_id=int(business_id),

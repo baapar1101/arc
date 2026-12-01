@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import 'ai_chat_design.dart';
 
@@ -44,56 +45,56 @@ class AIChatToolbar extends StatelessWidget {
     if (!isHomeMode && hasSession && onSearch != null) {
       items.add(_ToolbarItem(
         icon: Icons.search_rounded,
-        label: 'جستجو',
+        label: AppLocalizations.of(context).searchInNameEmail,
         onTap: onSearch!,
       ));
     }
     if (!isHomeMode && hasSession && onMemory != null) {
       items.add(_ToolbarItem(
         icon: Icons.psychology_outlined,
-        label: 'حافظه',
+        label: AppLocalizations.of(context).aAiPromptsAdminPageMemory,
         onTap: onMemory!,
       ));
     }
     if (hasBusiness && onSkills != null) {
       items.add(_ToolbarItem(
         icon: Icons.extension_outlined,
-        label: 'مهارت‌ها',
+        label: AppLocalizations.of(context).aiTbSkills,
         onTap: onSkills!,
       ));
     }
     if (hasBusiness && onConnectors != null) {
       items.add(_ToolbarItem(
         icon: Icons.link_rounded,
-        label: 'کانکتورها',
+        label: AppLocalizations.of(context).aiChatConnectors,
         onTap: onConnectors!,
       ));
     }
     if (hasBusiness && onKnowledge != null) {
       items.add(_ToolbarItem(
         icon: Icons.menu_book_outlined,
-        label: 'دانشنامه',
+        label: AppLocalizations.of(context).aiChatKnowledgeBase,
         onTap: onKnowledge!,
       ));
     }
     if (!isHomeMode && hasSession && onExport != null) {
       items.add(_ToolbarItem(
         icon: Icons.ios_share_outlined,
-        label: 'خروجی',
+        label: AppLocalizations.of(context).export,
         onTap: onExport!,
       ));
     }
     if (onVoiceSettings != null) {
       items.add(_ToolbarItem(
         icon: Icons.tune_rounded,
-        label: 'صدا',
+        label: AppLocalizations.of(context).aiVoicePickTts,
         onTap: onVoiceSettings!,
       ));
     }
     if (showFocusToggle && onToggleFocus != null) {
       items.add(_ToolbarItem(
         icon: focusMode ? Icons.view_sidebar_rounded : Icons.crop_landscape_rounded,
-        label: focusMode ? 'نمای کامل' : 'تمرکز',
+        label: focusMode ? AppLocalizations.of(context).aiChatFullView : AppLocalizations.of(context).aiTbFocus,
         onTap: onToggleFocus!,
         selected: focusMode,
       ));

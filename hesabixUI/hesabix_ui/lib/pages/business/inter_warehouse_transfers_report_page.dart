@@ -65,7 +65,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
       persistTableFiltersPageId: ListFilterPageIds.interWarehouseTransfersReportTable,
       reportModuleKey: 'inter_warehouse_transfers',
       reportSubtype: 'list',
-      title: 'گزارش انتقالات بین انبارها',
+      title: AppLocalizations.of(context).reportsInterWarehouseTransfersTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -77,13 +77,13 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
       columns: [
         TextColumn(
           'code',
-          'کد حواله',
+          AppLocalizations.of(context).warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -93,24 +93,24 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
         ),
         TextColumn(
           'warehouse_from_name',
-          'انبار مبدا',
+          AppLocalizations.of(context).xferRptSourceWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_from_name']?.toString() ?? '-',
         ),
         TextColumn(
           'warehouse_to_name',
-          'انبار مقصد',
+          AppLocalizations.of(context).distributionDestWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_to_name']?.toString() ?? '-',
         ),
         NumberColumn(
           'items_count',
-          'تعداد اقلام',
+          AppLocalizations.of(context).qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'total_quantity',
-          'مقدار کل',
+          AppLocalizations.of(context).whSumTotalQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity']),
         ),
       ],
@@ -129,7 +129,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش انتقالات بین انبارها'),
+        title: Text(AppLocalizations.of(context).reportsInterWarehouseTransfersTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -157,7 +157,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -171,7 +171,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -193,8 +193,8 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                         });
                         _refreshData();
                       },
-                      label: 'انبار مبدا',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).xferRptSourceWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -208,8 +208,8 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                         });
                         _refreshData();
                       },
-                      label: 'انبار مقصد',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).distributionDestWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                 ],

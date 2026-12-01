@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -113,7 +114,7 @@ class _JalaliDatePickerState extends State<JalaliDatePicker> {
                 TextButton(
                   onPressed: () => context.pop(),
                   child: Text(
-                    'انصراف',
+                    AppLocalizations.of(context).cancel,
                     style: TextStyle(color: theme.textTheme.bodyMedium?.color),
                   ),
                 ),
@@ -220,8 +221,8 @@ class _CustomPersianCalendarState extends State<_CustomPersianCalendar> {
 
   // Persian month names
   static const List<String> _monthNames = [
-    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+    AppLocalizations.of(context).dashLeftFarvardin, AppLocalizations.of(context).dashLeftOrdibehesht, AppLocalizations.of(context).dashLeftKhordad, AppLocalizations.of(context).dashLeftTir, AppLocalizations.of(context).dashLeftMordad, AppLocalizations.of(context).dashLeftShahrivar,
+    AppLocalizations.of(context).dashLeftMehr, AppLocalizations.of(context).dashLeftAban, AppLocalizations.of(context).dashLeftAzar, AppLocalizations.of(context).dashLeftDey, AppLocalizations.of(context).dashLeftBahman, AppLocalizations.of(context).dashLeftEsfand
   ];
 
   // Persian day names (abbreviated)

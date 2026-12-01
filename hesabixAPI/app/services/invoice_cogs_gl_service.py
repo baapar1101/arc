@@ -204,9 +204,7 @@ def _base_cogs_to_document_currency(
         fallback_one_on_missing=False,
     )
     if rate is None or rate <= 0:
-        raise ApiError(
-            "INVOICE_FX_RATE_REQUIRED_FOR_COGS",
-            "نرخ تبدیل ارز سند برای ثبت بهای تمام‌شده موجود نیست",
+        raise ApiError("INVOICE_FX_RATE_REQUIRED_FOR_COGS", "INVOICE_FX_RATE_REQUIRED_FOR_COGS",
             http_status=409,
         )
     quant, round_on = get_currency_quant_and_round(db, int(document.currency_id))

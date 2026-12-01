@@ -95,7 +95,7 @@ class _ToolActivityChip extends StatelessWidget {
               activity.running
                   ? l10n.aiStatusRunningTool(activity.label)
                   : activity.approvalRequired
-                      ? '${activity.label} — نیاز به تأیید'
+                      ? l10n.aiToolNeedsApproval(activity.label)
                       : activity.label,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: scheme.onSurfaceVariant,

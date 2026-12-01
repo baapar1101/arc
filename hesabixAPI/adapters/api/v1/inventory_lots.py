@@ -32,7 +32,7 @@ def list_product_lots(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("inventory"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.inventory_lot_service import business_as_of
 
     explicit = None
@@ -40,7 +40,7 @@ def list_product_lots(
         try:
             explicit = date.fromisoformat(as_of_date[:10])
         except ValueError:
-            raise ApiError("INVALID_DATE", "تاریخ نامعتبر است", http_status=400)
+            raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400)
     as_of = business_as_of(business_id, explicit)
     items = list_lot_balances(
         db,
@@ -70,14 +70,14 @@ def preview_lot_dates(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("products"):
-        raise ApiError("FORBIDDEN", "Missing business permission: products.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     product = (
         db.query(Product)
         .filter(Product.id == int(product_id), Product.business_id == int(business_id))
         .first()
     )
     if product is None:
-        raise ApiError("NOT_FOUND", "کالا یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     from app.services.inventory_lot_service import _as_date
 
     dates = compute_lot_dates(

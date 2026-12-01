@@ -455,12 +455,12 @@ class _LoginPageState extends State<LoginPage> {
           final message = (err?['message'] ?? data['message'])?.toString().toLowerCase() ?? '';
           if (message.contains('email') ||
               message.contains('mobile') ||
-              message.contains('ایمیل') ||
-              message.contains('موبایل') ||
-              message.contains('شماره')) {
+              message.contains(AppLocalizations.of(context).email) ||
+              message.contains(AppLocalizations.of(context).mobile) ||
+              message.contains(AppLocalizations.of(context).woocommerceColumnOrderNumber)) {
             return 0;
           }
-          if (message.contains('captcha') || message.contains('کپچا') || message.contains('امنیتی')) {
+          if (message.contains('captcha') || message.contains(AppLocalizations.of(context).loginPgCaptcha) || message.contains(AppLocalizations.of(context).loginPgSecurity)) {
             return 2;
           }
         }
@@ -486,7 +486,7 @@ class _LoginPageState extends State<LoginPage> {
     if (_otpChannelOnServer[_selectedChannel!] != true) {
       SnackBarHelper.showError(
         context,
-        message: 'این روش دریافت کد روی سرور فعال نیست؛ روش دیگری را انتخاب کنید.',
+        message: AppLocalizations.of(context).loginPgThisCodeDeliveryMethodIsNot,
       );
       return;
     }
@@ -529,7 +529,7 @@ class _LoginPageState extends State<LoginPage> {
           'sms': t.otpChannelSms,
           'email': t.otpChannelEmail,
           'telegram': t.otpChannelTelegram,
-          'bale': 'بله',
+          'bale': AppLocalizations.of(context).yes,
         };
         final channelName = channelNames[_selectedChannel] ?? _selectedChannel ?? '';
         SnackBarHelper.show(context, message: t.otpCodeSentMessage(channelName));
@@ -539,7 +539,7 @@ class _LoginPageState extends State<LoginPage> {
           context: context,
           builder: (ctx) => OtpInputDialog(
             title: AppLocalizations.of(context).otpLoginTitle,
-            message: 'کد 6 رقمی ارسال شده را وارد کنید',
+            message: AppLocalizations.of(context).loginPgEnterThe6DigitCodeThat,
             onVerify: (otp) async {
               try {
                 final verifyResult = await service.verifyLoginOtp(
@@ -587,7 +587,7 @@ class _LoginPageState extends State<LoginPage> {
                 return false;
               } catch (e) {
                 // استخراج پیام خطای مناسب از ApiErrorDetails
-                String errorMessage = 'خطا در ورود';
+                String errorMessage = AppLocalizations.of(context).loginPgSignInError;
                 if (e is DioException && e.error is ApiErrorDetails) {
                   final apiError = e.error as ApiErrorDetails;
                   errorMessage = apiError.message ?? errorMessage;
@@ -595,7 +595,7 @@ class _LoginPageState extends State<LoginPage> {
                   errorMessage = e.message ?? errorMessage;
                 } else {
                   errorMessage =
-                      'خطا در ورود: ${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}';
+                      AppLocalizations.of(context).loginPgSignInErrorP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}');
                 }
                 
                 SnackBarHelper.showError(context, message: errorMessage);
@@ -637,7 +637,7 @@ class _LoginPageState extends State<LoginPage> {
                 }
               } catch (e) {
                 // استخراج پیام خطای مناسب از ApiErrorDetails
-                String errorMessage = 'خطا در ارسال مجدد کد';
+                String errorMessage = AppLocalizations.of(context).loginPgErrorResendingTheCode;
                 if (e is DioException && e.error is ApiErrorDetails) {
                   final apiError = e.error as ApiErrorDetails;
                   errorMessage = apiError.message ?? errorMessage;
@@ -645,7 +645,7 @@ class _LoginPageState extends State<LoginPage> {
                   errorMessage = e.message ?? errorMessage;
                 } else {
                   errorMessage =
-                      'خطا در ارسال مجدد کد: ${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}';
+                      AppLocalizations.of(context).loginPgErrorResendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}');
                 }
                 
                 SnackBarHelper.showError(context, message: errorMessage);
@@ -664,7 +664,7 @@ class _LoginPageState extends State<LoginPage> {
           widget.authStore.endPostLoginFlow();
         }
       } else {
-        SnackBarHelper.showError(context, message: 'خطا در ارسال کد ورود');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpSendError);
       }
     } catch (e) {
       if (!mounted) return;
@@ -679,7 +679,7 @@ class _LoginPageState extends State<LoginPage> {
         errorMessage = e.message ?? errorMessage;
       } else {
         errorMessage =
-            'خطا در ارسال کد: ${ErrorExtractor.extractErrorMessage(e, t)}';
+            AppLocalizations.of(context).loginPgErrorSendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, t)}');
       }
       
       SnackBarHelper.showError(context, message: errorMessage);
@@ -1019,8 +1019,8 @@ class _LoginPageState extends State<LoginPage> {
         final verified = await showDialog<bool>(
           context: context,
           builder: (ctx) => OtpInputDialog(
-            title: 'بازیابی رمز عبور',
-            message: 'کد 6 رقمی ارسال شده را وارد کنید',
+            title: AppLocalizations.of(context).authForgotTitle,
+            message: AppLocalizations.of(context).loginPgEnterThe6DigitCodeThat,
             onVerify: (otp) async {
               try {
                 final verifyResult = await otpService.verifyPasswordResetOtp(
@@ -1036,7 +1036,7 @@ class _LoginPageState extends State<LoginPage> {
               } catch (e) {
                 SnackBarHelper.showError(
                   ctx,
-                  message: 'خطا در تایید: ${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(ctx))}',
+                  message: AppLocalizations.of(context).verifyPgVerificationErrorP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(ctx))}'),
                 );
                 return false;
               }
@@ -1045,7 +1045,7 @@ class _LoginPageState extends State<LoginPage> {
         );
         
         if (verified == true) {
-          _showSnack('رمز عبور با موفقیت تغییر کرد');
+          _showSnack(AppLocalizations.of(context).loginPgPasswordChanged);
         }
       } else {
         // استفاده از روش قدیمی (ایمیل)
@@ -1070,7 +1070,7 @@ class _LoginPageState extends State<LoginPage> {
           if (ok == true) {
             _showSnack(t.forgotSent);
           } else {
-            _showSnack('خطا در ارسال درخواست بازیابی رمز عبور');
+            _showSnack(AppLocalizations.of(context).loginPgErrorSendingThePasswordResetRequest);
           }
         } else {
           _showSnack(t.forgotSent);
@@ -1145,7 +1145,7 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('تغییر رمز عبور'),
+          title: Text(AppLocalizations.of(context).loginPgChangePassword),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -1154,17 +1154,17 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   TextFormField(
                     controller: newPasswordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'رمز عبور جدید',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).loginPgNewPassword,
                       prefixIcon: Icon(Icons.lock),
                     ),
                     obscureText: true,
                     validator: (v) {
                       if (v == null || v.isEmpty) {
-                        return 'رمز عبور الزامی است';
+                        return AppLocalizations.of(context).loginPgPasswordIsRequired;
                       }
                       if (v.length < 6) {
-                        return 'رمز عبور باید حداقل 6 کاراکتر باشد';
+                        return AppLocalizations.of(context).loginPgPasswordMustBeAtLeast6;
                       }
                       if (passwordExceedsMaxBytes(v)) {
                         return AppLocalizations.of(dialogContext).passwordMaxLength;
@@ -1175,14 +1175,14 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: confirmPasswordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'تکرار رمز عبور',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).loginPgConfirmPassword,
                       prefixIcon: Icon(Icons.lock_outline),
                     ),
                     obscureText: true,
                     validator: (v) {
                       if (v != newPasswordCtrl.text) {
-                        return 'رمز عبور با تکرار آن مطابقت ندارد';
+                        return AppLocalizations.of(context).loginPgPasswordsDoNotMatch;
                       }
                       return null;
                     },
@@ -1193,8 +1193,8 @@ class _LoginPageState extends State<LoginPage> {
                       Expanded(
                         child: TextFormField(
                           controller: captchaCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'کد کپچا',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).verifyPgCaptchaCode,
                             prefixIcon: Icon(Icons.security),
                           ),
                           keyboardType: dialogCaptchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
@@ -1203,7 +1203,7 @@ class _LoginPageState extends State<LoginPage> {
                               : <TextInputFormatter>[const EnglishDigitsFormatter(), FilteringTextInputFormatter.digitsOnly],
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'کد کپچا الزامی است';
+                              return AppLocalizations.of(context).loginPgCaptchaCodeIsRequired;
                             }
                             return null;
                           },
@@ -1229,7 +1229,7 @@ class _LoginPageState extends State<LoginPage> {
                           setDialogState(() {});
                         },
                         icon: const Icon(Icons.refresh),
-                        tooltip: 'تازه‌سازی',
+                        tooltip: AppLocalizations.of(context).whLocRefresh,
                       ),
                     ],
                   ),
@@ -1243,7 +1243,7 @@ class _LoginPageState extends State<LoginPage> {
                 captchaTimer?.cancel();
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -1256,7 +1256,7 @@ class _LoginPageState extends State<LoginPage> {
                 if (!formKey.currentState!.validate()) return;
                 
                 if (captchaId == null || captchaCtrl.text.trim().isEmpty) {
-                  SnackBarHelper.showError(dialogContext, message: 'لطفاً کد کپچا را وارد کنید');
+                  SnackBarHelper.showError(dialogContext, message: AppLocalizations.of(context).verifyPgPleaseEnterTheCaptchaCode);
                   return;
                 }
                 
@@ -1288,7 +1288,7 @@ class _LoginPageState extends State<LoginPage> {
                       dialogContext,
                       message: msg.isNotEmpty
                           ? msg
-                          : 'خطا در تغییر رمز عبور: ${ErrorExtractor.extractErrorMessage(e, tDialog)}',
+                          : AppLocalizations.of(context).loginPgErrorChangingPasswordP0('${ErrorExtractor.extractErrorMessage(e, tDialog)}'),
                     );
                     // تازه‌سازی کپچا در صورت خطا
                     await loadCaptcha();
@@ -1312,7 +1312,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     )
                   : Text(
-                      'تغییر رمز عبور',
+                      AppLocalizations.of(context).loginPgChangePassword,
                       style: TextStyle(color: Theme.of(dialogContext).colorScheme.onPrimary),
                     ),
             ),

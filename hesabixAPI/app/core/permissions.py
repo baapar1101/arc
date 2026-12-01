@@ -32,7 +32,7 @@ def require_app_permission(permission: str):
             ctx = _extract_auth_context(args, kwargs)
             
             if not ctx:
-                raise ApiError("UNAUTHORIZED", "Authentication required", http_status=401)
+                raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
             
             if not ctx.has_app_permission(permission):
                 raise ApiError("FORBIDDEN", f"Missing app permission: {permission}", http_status=403)
@@ -78,10 +78,10 @@ def require_superadmin():
             ctx = _extract_auth_context(args, kwargs)
             
             if not ctx:
-                raise ApiError("UNAUTHORIZED", "Authentication required", http_status=401)
+                raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
             
             if not ctx.is_superadmin():
-                raise ApiError("FORBIDDEN", "Superadmin access required", http_status=403)
+                raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
             
             result = func(*args, **kwargs)
             if inspect.isawaitable(result):
@@ -118,7 +118,7 @@ def require_business_access(
                 request = kwargs.get('request')
             if request is None:
                 logger.error("Request not found in function arguments")
-                raise ApiError("INTERNAL_ERROR", "Request not found", http_status=500)
+                raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
             # دسترسی به DB و کاربر با استفاده از context manager برای جلوگیری از connection leak
             with get_db_session() as db:
@@ -251,7 +251,7 @@ def require_app_permission_dep(permission: str):
 def require_business_management_dep(auth_context: AuthContext = Depends(get_current_user)) -> None:
     """FastAPI dependency برای بررسی مجوز مدیریت کسب و کارها."""
     if not auth_context.has_app_permission("business_management"):
-        raise ApiError("FORBIDDEN", "Missing app permission: business_management", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def require_business_access_dep(request: Request, db=Depends(get_db)) -> None:
@@ -279,9 +279,7 @@ def require_business_backup_restore_dep(request: Request, db=Depends(get_db)) ->
     if not ctx.can_access_business(bid):
         raise ApiError("FORBIDDEN", f"No access to business {bid}", http_status=403)
     if not (ctx.is_superadmin() or ctx.is_business_owner(bid)):
-        raise ApiError(
-            "FORBIDDEN",
-            "Only the business owner can restore backups",
+        raise ApiError("FORBIDDEN", "FORBIDDEN",
             http_status=403,
         )
 
@@ -560,7 +558,7 @@ def require_invoice_type_permission_from_payload_dep(
         try:
             business_id = int(request.path_params.get(business_id_param))
         except Exception:
-            raise ApiError("BAD_REQUEST", "business_id parameter not found in path", http_status=400)
+            raise ApiError("BAD_REQUEST", "BAD_REQUEST", http_status=400)
 
         if not auth_context.can_access_business(business_id):
             raise ApiError("FORBIDDEN", f"No access to business {business_id}", http_status=403)
@@ -772,7 +770,7 @@ def require_crm_web_chat_dep(capability: str, business_id_param: str = "business
 		except (ValueError, TypeError, AttributeError):
 			business_id = None
 		if not business_id:
-			raise ApiError("BAD_REQUEST", "business_id parameter not found in path", http_status=400)
+			raise ApiError("BAD_REQUEST", "BAD_REQUEST", http_status=400)
 		if not auth_context.can_access_business(business_id):
 			raise ApiError("FORBIDDEN", f"No access to business {business_id}", http_status=403)
 		if auth_context.is_superadmin():

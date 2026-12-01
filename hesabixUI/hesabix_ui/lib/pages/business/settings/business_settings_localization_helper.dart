@@ -15,6 +15,8 @@ class BusinessSettingsLocalizationHelper {
         return t.settingsInvoiceFxPolicyTitle;
       case 'settingsFxAutoSyncTitle':
         return t.settingsFxAutoSyncTitle;
+      case 'periodEndFxTitle':
+        return t.fxPerPeriodEndRevaluation;
       case 'businessSettingsFiscalYearEdit':
         return t.businessSettingsFiscalYearEdit;
       case 'creditSettingsTitle':
@@ -68,13 +70,13 @@ class BusinessSettingsLocalizationHelper {
       case 'businessSettingsAppearanceProfile':
         return t.appearanceSettingsPageTitle;
       case 'smsBankAssistantSettingsTitle':
-        return 'دستیار پیامک بانکی';
+        return t.smsBankBankSmsAssistant;
       case 'dataBackup':
         return t.dataBackup;
       case 'ftpBackupSettingsTitle':
         return t.ftpBackupSettingsTitle;
       case 'businessSettingsAiProviderTitle':
-        return 'ارائه‌دهنده هوش مصنوعی';
+        return t.aiProvAiProvider;
       case 'dataRestore':
         return t.dataRestore;
       case 'systemLogs':
@@ -100,6 +102,8 @@ class BusinessSettingsLocalizationHelper {
         return t.settingsInvoiceFxPolicySubtitle;
       case 'settingsFxAutoSyncSubtitle':
         return t.settingsFxAutoSyncSubtitle;
+      case 'periodEndFxDescription':
+        return t.periodEndFxDescription;
       case 'businessSettingsFiscalYearEditDescription':
         return t.businessSettingsFiscalYearEditDescription;
       case 'creditSettingsSubtitle':
@@ -153,13 +157,13 @@ class BusinessSettingsLocalizationHelper {
       case 'businessSettingsAppearanceProfileDescription':
         return t.businessSettingsAppearanceProfileDescription;
       case 'smsBankAssistantSettingsDescription':
-        return 'تشخیص خودکار پیامک بانک و ثبت سریع دریافت/پرداخت، هزینه و درآمد';
+        return t.bizSetSmsBankAssistantDescription;
       case 'dataBackupDescription':
         return t.dataBackupDescription;
       case 'ftpBackupSettingsDescription':
         return t.ftpBackupSettingsDescription;
       case 'businessSettingsAiProviderDescription':
-        return 'اتصال URL، API Key و مدل‌های اختصاصی کسب‌وکار';
+        return t.bizSetAiProviderDescription;
       case 'dataRestoreDescription':
         return t.dataRestoreDescription;
       case 'systemLogsDescription':

@@ -43,7 +43,7 @@ class TicketMetaSidebar extends StatelessWidget {
       children: [
         if (isOperator && ticket.user != null) ...[
           const SizedBox(height: 4),
-          _SectionTitle(icon: Icons.person_outline, title: 'مشتری'),
+          _SectionTitle(icon: Icons.person_outline, title: AppLocalizations.of(context).personTypeCustomer),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
@@ -63,7 +63,7 @@ class TicketMetaSidebar extends StatelessWidget {
           ] else ...[
             const SizedBox(height: 4),
             Text(
-              'بدون پلن پشتیبانی فعال',
+              AppLocalizations.of(context).tktMetaNoActiveSupportPlan,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -71,7 +71,7 @@ class TicketMetaSidebar extends StatelessWidget {
           ],
           const SizedBox(height: 8),
         ],
-        _SectionTitle(icon: Icons.tune, title: 'مشخصات'),
+        _SectionTitle(icon: Icons.tune, title: AppLocalizations.of(context).authStepProfile),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -88,7 +88,7 @@ class TicketMetaSidebar extends StatelessWidget {
           _MetaRow(label: l10n.assignedTo, value: ticket.assignedOperator!.displayName),
         if (isOperator && userTicketHistory.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _SectionTitle(icon: Icons.history, title: 'تیکت‌های قبلی'),
+          _SectionTitle(icon: Icons.history, title: AppLocalizations.of(context).tktMetaPreviousTickets),
           ...userTicketHistory.where((t) => t['id'] != ticket.id).map(
                 (t) => ListTile(
                   dense: true,
@@ -172,7 +172,7 @@ class _SupportPlanCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  subscription.planName.isNotEmpty ? subscription.planName : 'پلن پشتیبانی',
+                  subscription.planName.isNotEmpty ? subscription.planName : AppLocalizations.of(context).tktMetaSupportPlan,
                   style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: accent,
@@ -181,20 +181,20 @@ class _SupportPlanCard extends StatelessWidget {
               ),
               if (isPrioritySubscriber)
                 Tooltip(
-                  message: 'پشتیبانی اولویت‌دار',
+                  message: AppLocalizations.of(context).aSupportPlansAdminPagePrioritySupport,
                   child: Icon(Icons.bolt_rounded, size: 16, color: accent),
                 ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            'وضعیت: ${subscription.statusLabel}',
+            AppLocalizations.of(context).personDlgStatusP0('${subscription.statusLabel}'),
             style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (subscription.endsAt != null) ...[
             const SizedBox(height: 2),
             Text(
-              'پایان: ${formatDate(subscription.endsAt!)}',
+              AppLocalizations.of(context).wfTimeEndP0('${formatDate(subscription.endsAt!)}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -203,7 +203,7 @@ class _SupportPlanCard extends StatelessWidget {
           if (subscription.periodMonths != null) ...[
             const SizedBox(height: 2),
             Text(
-              'دوره: ${subscription.periodMonths} ماهه',
+              AppLocalizations.of(context).tktMetaPeriodP0Months('${subscription.periodMonths}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

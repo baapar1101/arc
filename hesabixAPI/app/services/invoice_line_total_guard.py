@@ -55,8 +55,6 @@ def validate_invoice_line_totals(
                     continue
         except DecimalException:
             pass
-        raise ApiError(
-            "INCONSISTENT_LINE_TOTAL",
-            "مبلغ ردیف با تعداد، قیمت واحد، تخفیف و مالیات آن سازگار نیست",
+        raise ApiError("INCONSISTENT_LINE_TOTAL", "INCONSISTENT_LINE_TOTAL",
             http_status=422, details={"line_index": index},
         )

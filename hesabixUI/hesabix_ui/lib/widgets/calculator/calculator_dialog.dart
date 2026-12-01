@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../utils/calculator_engine.dart';
 import '../../utils/responsive_helper.dart';
@@ -247,8 +248,8 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
     if (_result != null) {
       Clipboard.setData(ClipboardData(text: _display));
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('نتیجه کپی شد'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).calcDlgResultCopied),
           duration: Duration(seconds: 1),
         ),
       );
@@ -316,9 +317,9 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                 children: [
                   const Icon(Icons.calculate, color: Colors.white, size: 18),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'ماشین حساب',
+                      AppLocalizations.of(context).businessShellCalculatorTooltip,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14,
@@ -331,7 +332,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.of(context).pop(_result),
-                    tooltip: 'بستن',
+                    tooltip: AppLocalizations.of(context).close,
                   ),
                 ],
               ),
@@ -339,7 +340,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
           else
             AppBar(
               toolbarHeight: headerHeight,
-              title: const Text('ماشین حساب', style: TextStyle(fontSize: 16)),
+              title: Text(AppLocalizations.of(context).businessShellCalculatorTooltip, style: TextStyle(fontSize: 16)),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back, size: 20),
                 onPressed: () => Navigator.of(context).pop(_result),
@@ -349,7 +350,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                   IconButton(
                     icon: const Icon(Icons.content_copy, size: 20),
                     onPressed: _copyResult,
-                    tooltip: 'کپی نتیجه',
+                    tooltip: AppLocalizations.of(context).calcDlgCopyResult,
                   ),
               ],
             ),

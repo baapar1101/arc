@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
@@ -222,7 +223,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
             Expanded(child: Text(t.apiKeyDeleteTitle)),
           ],
         ),
-        content: Text('آیا مطمئن هستید که می‌خواهید کلید "$keyName" را حذف کنید؟'),
+        content: Text(AppLocalizations.of(context).apiKeyDeleteApiKeyP0('${keyName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -826,7 +827,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       TextFormField(
                         controller: _nameController,
                         decoration: InputDecoration(
-                          labelText: 'نام کلید',
+                          labelText: AppLocalizations.of(context).apiKeyNameLabel,
                           prefixIcon: const Icon(Icons.label_outline),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -840,7 +841,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       TextFormField(
                         controller: _scopesController,
                         decoration: InputDecoration(
-                          labelText: 'محدوده دسترسی (JSON)',
+                          labelText: AppLocalizations.of(context).apiKeyScopeLabel,
                           prefixIcon: const Icon(Icons.security_outlined),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -855,8 +856,8 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       TextFormField(
                         controller: _ipWhitelistController,
                         decoration: InputDecoration(
-                          labelText: 'لیست IP های مجاز',
-                          hintText: 'جدا شده با کاما',
+                          labelText: AppLocalizations.of(context).apiKeyIPsLabel,
+                          hintText: AppLocalizations.of(context).apiKeyCommaSeparated,
                           prefixIcon: const Icon(Icons.network_check_outlined),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -900,7 +901,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('لغو'),
+                    child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
                   ),
                   const SizedBox(width: 12),
                   FilledButton.icon(
@@ -913,7 +914,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       });
                     },
                     icon: const Icon(Icons.save_outlined),
-                    label: const Text('ذخیره'),
+                    label: Text(AppLocalizations.of(context).save),
                   ),
                 ],
               ),

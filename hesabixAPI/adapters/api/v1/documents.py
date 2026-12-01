@@ -12,6 +12,8 @@ from adapters.db.session import get_db
 from adapters.db.models.document import Document
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.permissions import require_business_access, require_business_permission_dep, require_business_permission_by_entity_dep
+from app.core.account_type_i18n import account_type_label, trial_balance_headers
+from app.core.document_type_i18n import document_type_label
 from app.core.responses import success_response, format_datetime_fields, ApiError
 from app.core.datetime_utils import (
 	export_filename_timestamp,
@@ -47,7 +49,7 @@ from app.services.journal_ledger_service import get_journal_ledger_report
 from app.services.journal_ledger_electronic_export_service import export_electronic_journal_books
 from app.services.general_ledger_electronic_export_service import export_electronic_general_ledger_books
 from app.core.cache import get_cache
-from app.core.i18n import negotiate_locale
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, apply_format, get_translator, negotiate_locale
 from app.services.pdf.template_renderer import render_template, load_farsi_font_data_uris
 from adapters.api.v1.list_query_common import DocumentListQueryBody, document_list_query_to_dict
 from adapters.api.v1.schema_models.document import (
@@ -217,11 +219,12 @@ async def export_documents_pdf_endpoint(
     # Locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     calendar_type = resolve_calendar_type_for_request(request, is_fa)
     now = format_generated_at_for_pdf(business_id, calendar_type)
-    title_text = "لیست اسناد حسابداری" if is_fa else "Documents List"
-    label_biz = "کسب و کار" if is_fa else "Business"
-    label_date = "تاریخ تولید" if is_fa else "Generated Date"
+    title_text = tr.t("UI_DOCUMENTS_LIST", default="Documents List")
+    label_biz = tr.t("UI_BUSINESS", default="Business")
+    label_date = tr.t("UI_GENERATED_DATE", default="Generated Date")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -238,7 +241,7 @@ async def export_documents_pdf_endpoint(
             is_fa=is_fa,
         )
     except Exception:
-        footer_text = f"تولید شده در {now}" if is_fa else f"Generated at {now}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
     headers_html = ''.join(f'<th>{escape(header)}</th>' for header in headers)
     rows_html = []
     for item in items:
@@ -257,6 +260,7 @@ async def export_documents_pdf_endpoint(
         "business_name": business_name,
         "generated_at": now,
         "is_fa": is_fa,
+        "tr": tr,
         "headers": headers,
         "keys": keys,
         "items": items,
@@ -332,16 +336,14 @@ async def get_document_endpoint(
     result = get_document(db, document_id)
     
     if not result:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "Document not found",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
     
     # بررسی دسترسی
     business_id = result.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     return success_response(
         data=format_datetime_fields(result, request),
@@ -371,11 +373,11 @@ async def delete_document_endpoint(
     # دریافت سند برای بررسی دسترسی
     doc = get_document(db, document_id)
     if not doc:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     
     business_id = doc.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # حذف سند
     success = delete_document(db, document_id)
@@ -408,9 +410,7 @@ async def bulk_delete_documents_endpoint(
     """
     document_ids = body.get("document_ids", [])
     if not document_ids:
-        raise ApiError(
-            "INVALID_REQUEST",
-            "document_ids is required",
+        raise ApiError("INVALID_REQUEST", "INVALID_REQUEST",
             http_status=400
         )
     
@@ -557,11 +557,11 @@ async def get_document_pdf_endpoint(
     # بررسی دسترسی
     doc = get_document(db, document_id)
     if not doc:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     
     business_id = doc.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # رندر با قالب سفارشی (documents/detail) یا خروجی پیش‌فرض
     from weasyprint import HTML
@@ -583,6 +583,7 @@ async def get_document_pdf_endpoint(
     # Locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     from app.core.datetime_utils import (
         localize_assumed_utc_naive_for_display,
         resolve_display_timezone_name,
@@ -595,23 +596,12 @@ async def get_document_pdf_endpoint(
     # فونت فارسی (data URI) برای خروجی بهتر در PDF
     fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
 
-    # تقویم انتخابی کاربر (X-Calendar-Type) یا پیش‌فرض بر اساس زبان
+    # تقویم انتخابی کاربر (X-Calendar-Type) — مستقل از زبان
     try:
         from app.core.calendar import CalendarConverter, get_calendar_type_from_header
-        calendar_type = None
-        try:
-            if hasattr(request.state, "calendar_type") and request.state.calendar_type:
-                calendar_type = request.state.calendar_type
-        except Exception:
-            calendar_type = None
-        if not calendar_type:
-            cal_header = request.headers.get("X-Calendar-Type")
-            if cal_header:
-                calendar_type = get_calendar_type_from_header(cal_header)
-            else:
-                calendar_type = "jalali" if is_fa else "gregorian"
+        calendar_type = resolve_calendar_type_for_request(request)
     except Exception:
-        calendar_type = "jalali" if is_fa else "gregorian"
+        calendar_type = "gregorian"
 
     def _trim_seconds(s: str | None) -> str | None:
         if not s:
@@ -817,6 +807,7 @@ async def get_document_pdf_endpoint(
         "generated_at": generated_at_display,
         "generated_at_display": generated_at_display,
         "is_fa": is_fa,
+        "tr": tr,
         "calendar_type": calendar_type,
         "fa_font_url_regular": fa_font_url_regular,
         "fa_font_url_bold": fa_font_url_bold,
@@ -871,7 +862,7 @@ async def get_document_pdf_endpoint(
         # برای سند حسابداری (جدول عریض) پیش‌فرض landscape مناسب‌تر است
         orientation = "landscape"
     base_footer = (
-        f"{'سند' if is_fa else 'Document'}: {doc.get('code') or '-'}"
+        f"{tr.t("UI_DOCUMENT", default="Document")}: {doc.get('code') or '-'}"
         + (f" • {business_name}" if business_name else "")
     )
     try:
@@ -880,9 +871,9 @@ async def get_document_pdf_endpoint(
             merge_document_code_footer_with_meta,
         )
 
-        cal_str = str(calendar_type) if calendar_type else ("jalali" if is_fa else "gregorian")
+        cal_str = str(calendar_type) if calendar_type else "gregorian"
         if cal_str not in ("jalali", "gregorian"):
-            cal_str = "jalali" if is_fa else "gregorian"
+            cal_str = "gregorian"
         meta_ft = build_print_meta_footer_line(
             db,
             business_id,
@@ -901,7 +892,7 @@ async def get_document_pdf_endpoint(
         "pdf/documents/detail.html",
         {
             **template_context,
-            "title_text": doc.get("document_type_name") or ("سند" if is_fa else "Document"),
+            "title_text": doc.get("document_type_name") or (tr.t("UI_DOCUMENT", default="Document")),
             "paper_size": paper_size,
             "orientation": orientation,
             "footer_text": footer_text,
@@ -919,7 +910,7 @@ async def get_document_pdf_endpoint(
         import logging
         logger = logging.getLogger(__name__)
         logger.error(f"PDF generation failed: {e}", exc_info=True)
-        raise ApiError("PDF_GENERATION_ERROR", "خطا در تولید فایل PDF", http_status=500)
+        raise ApiError("PDF_GENERATION_ERROR", "PDF_GENERATION_ERROR", http_status=500)
 
     def _slugify(text: str) -> str:
         return re.sub(r"[^A-Za-z0-9_-]+", "_", (text or "")).strip("_") or "document"
@@ -983,9 +974,7 @@ async def create_manual_document_endpoint(
     ).first()
 
     if not active_fy:
-        raise ApiError(
-            "FISCAL_YEAR_REQUIRED",
-            "سال مالی جاری برای این کسب‌وکار یافت نشد. ابتدا سال مالی ایجاد/فعال کنید.",
+        raise ApiError("FISCAL_YEAR_REQUIRED", "FISCAL_YEAR_REQUIRED",
             http_status=400,
         )
 
@@ -998,15 +987,11 @@ async def create_manual_document_endpoint(
         header_fy = None
 
     if requested_fy is not None and int(requested_fy) != int(active_fy.id):
-        raise ApiError(
-            "FISCAL_YEAR_NOT_CURRENT",
-            "ثبت سند فقط در سال مالی جاری مجاز است.",
+        raise ApiError("FISCAL_YEAR_NOT_CURRENT", "FISCAL_YEAR_NOT_CURRENT",
             http_status=400,
         )
     if header_fy is not None and int(header_fy) != int(active_fy.id):
-        raise ApiError(
-            "FISCAL_YEAR_NOT_CURRENT",
-            "ثبت سند فقط در سال مالی جاری مجاز است.",
+        raise ApiError("FISCAL_YEAR_NOT_CURRENT", "FISCAL_YEAR_NOT_CURRENT",
             http_status=400,
         )
 
@@ -1064,11 +1049,11 @@ async def update_manual_document_endpoint(
     # بررسی دسترسی
     doc = get_document(db, document_id)
     if not doc:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     
     business_id = doc.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     # الزام: ویرایش سند دستی فقط در سال مالی جاری مجاز است
     from adapters.db.models.fiscal_year import FiscalYear
@@ -1077,16 +1062,12 @@ async def update_manual_document_endpoint(
         FiscalYear.is_last == True  # noqa: E712
     ).first()
     if not active_fy:
-        raise ApiError(
-            "FISCAL_YEAR_REQUIRED",
-            "سال مالی جاری برای این کسب‌وکار یافت نشد.",
+        raise ApiError("FISCAL_YEAR_REQUIRED", "FISCAL_YEAR_REQUIRED",
             http_status=400,
         )
     doc_fy_id = doc.get("fiscal_year_id")
     if doc_fy_id is not None and int(doc_fy_id) != int(active_fy.id):
-        raise ApiError(
-            "FISCAL_YEAR_NOT_CURRENT",
-            "ویرایش سند فقط در سال مالی جاری مجاز است.",
+        raise ApiError("FISCAL_YEAR_NOT_CURRENT", "FISCAL_YEAR_NOT_CURRENT",
             http_status=400,
         )
     
@@ -1123,7 +1104,7 @@ async def cash_flow_report_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.cash_flow_report_service import get_cash_flow_report
 
@@ -1149,7 +1130,7 @@ async def cash_flow_report_endpoint(
         date_to=body.get("date_to"),
         include_indirect=bool(body.get("include_indirect", True)),
     )
-    return success_response(data=result, request=request, message="گزارش جریان وجوه دریافت شد")
+    return success_response(data=result, request=request, message="CASHFLOW_REPORT_OK")
 
 
 @router.post(
@@ -1166,7 +1147,7 @@ async def fx_revaluation_report_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.cash_flow_report_service import get_fx_revaluation_report
 
@@ -1186,7 +1167,7 @@ async def fx_revaluation_report_endpoint(
         skip=int(body.get("skip", 0) or 0),
         take=int(body.get("take", 50) or 50),
     )
-    return success_response(data=result, request=request, message="گزارش تسعیر ارز دریافت شد")
+    return success_response(data=result, request=request, message="FX_REPORT_OK")
 
 
 @router.post(
@@ -1205,7 +1186,7 @@ async def daily_sales_report_endpoint(
     """گزارش فروش روزانه"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -1267,7 +1248,7 @@ async def daily_sales_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Daily sales report retrieved successfully" if locale != 'fa' else "گزارش فروش روزانه با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_DAILY_SALES_REPORT_RETRIEVED_SUCCESSFULLY_7795A4", default="Daily sales report retrieved successfully"),
         request=request
     )
 
@@ -1288,7 +1269,7 @@ async def monthly_sales_report_endpoint(
     """گزارش فروش ماهانه"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -1366,7 +1347,7 @@ async def monthly_sales_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Monthly sales report retrieved successfully" if locale != 'fa' else "گزارش فروش ماهانه با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_MONTHLY_SALES_REPORT_RETRIEVED_SUCCESSFULLY_8AD3ED", default="Monthly sales report retrieved successfully"),
         request=request
     )
 
@@ -1466,7 +1447,7 @@ async def top_customers_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Top customers report retrieved successfully" if locale != 'fa' else "گزارش برترین مشتریان با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_TOP_CUSTOMERS_REPORT_RETRIEVED_SUCCESSFULLY_E69BD8", default="Top customers report retrieved successfully"),
         request=request
     )
 
@@ -1574,7 +1555,7 @@ async def top_suppliers_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Top suppliers report retrieved successfully" if locale != 'fa' else "گزارش برترین تامین‌کنندگان با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_TOP_SUPPLIERS_REPORT_RETRIEVED_SUCCESSFULLY_70F608", default="Top suppliers report retrieved successfully"),
         request=request
     )
 
@@ -1604,7 +1585,7 @@ async def export_top_suppliers_report_excel(
     
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # Extract filters
     fiscal_year_id = body.get('fiscal_year_id')
@@ -1777,6 +1758,9 @@ async def export_top_suppliers_report_excel(
     # Get locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
     
     # Prepare headers based on export_columns
     headers: List[str] = []
@@ -1792,11 +1776,11 @@ async def export_top_suppliers_report_excel(
     else:
         # Default columns
         default_columns = [
-            ('person_code', 'کد تامین‌کننده' if is_fa else 'Supplier Code'),
-            ('person_name', 'نام تامین‌کننده' if is_fa else 'Supplier Name'),
-            ('invoice_count', 'تعداد فاکتور' if is_fa else 'Invoice Count'),
-            ('total_purchases', 'جمع خرید' if is_fa else 'Total Purchases'),
-            ('last_purchase_date', 'آخرین تاریخ خرید' if is_fa else 'Last Purchase Date'),
+            ('person_code', tr.t("UI_SUPPLIER_CODE", default="Supplier Code")),
+            ('person_name', tr.t("UI_SUPPLIER_NAME", default="Supplier Name")),
+            ('invoice_count', tr.t("UI_INVOICE_COUNT", default="Invoice Count")),
+            ('total_purchases', tr.t("UI_TOTAL_PURCHASES", default="Total Purchases")),
+            ('last_purchase_date', tr.t("UI_LAST_PURCHASE_DATE", default="Last Purchase Date")),
         ]
         for key, label in default_columns:
             keys.append(key)
@@ -1805,7 +1789,7 @@ async def export_top_suppliers_report_excel(
     # Create workbook
     wb = Workbook()
     ws = wb.active
-    ws.title = "گزارش برترین تامین‌کنندگان" if is_fa else "Top Suppliers Report"
+    ws.title = tr.t("UI_TOP_SUPPLIERS_REPORT", default="Top Suppliers Report")
     
     # RTL handling for Persian
     if locale == 'fa':
@@ -1930,7 +1914,7 @@ async def daily_purchases_report_endpoint(
     """گزارش خرید روزانه"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -1992,7 +1976,7 @@ async def daily_purchases_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Daily purchases report retrieved successfully" if locale != 'fa' else "گزارش خرید روزانه با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_DAILY_PURCHASES_REPORT_RETRIEVED_SUCCESSFULLY_BD6DD8", default="Daily purchases report retrieved successfully"),
         request=request
     )
 
@@ -2022,7 +2006,7 @@ async def export_daily_purchases_report_excel(
     
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -2192,6 +2176,9 @@ async def export_daily_purchases_report_excel(
     # Get locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
     
     # Prepare headers based on export_columns
     headers: List[str] = []
@@ -2207,12 +2194,12 @@ async def export_daily_purchases_report_excel(
     else:
         # Default columns
         default_columns = [
-            ('date', 'تاریخ' if is_fa else 'Date'),
-            ('invoice_count', 'تعداد فاکتور' if is_fa else 'Invoice Count'),
-            ('total_gross', 'جمع کل' if is_fa else 'Total Gross'),
-            ('total_discount', 'جمع تخفیف' if is_fa else 'Total Discount'),
-            ('total_tax', 'جمع مالیات' if is_fa else 'Total Tax'),
-            ('total_net', 'جمع خالص' if is_fa else 'Total Net'),
+            ('date', tr.t("UI_DATE", default="Date")),
+            ('invoice_count', tr.t("UI_INVOICE_COUNT", default="Invoice Count")),
+            ('total_gross', tr.t("UI_TOTAL_GROSS", default="Total Gross")),
+            ('total_discount', tr.t("UI_TOTAL_DISCOUNT", default="Total Discount")),
+            ('total_tax', tr.t("UI_TOTAL_TAX", default="Total Tax")),
+            ('total_net', tr.t("UI_TOTAL_NET", default="Total Net")),
         ]
         for key, label in default_columns:
             keys.append(key)
@@ -2221,7 +2208,7 @@ async def export_daily_purchases_report_excel(
     # Create workbook
     wb = Workbook()
     ws = wb.active
-    ws.title = "گزارش خرید روزانه" if is_fa else "Daily Purchases Report"
+    ws.title = tr.t("UI_DAILY_PURCHASES_REPORT", default="Daily Purchases Report")
     
     # RTL handling for Persian
     if locale == 'fa':
@@ -2358,7 +2345,7 @@ async def export_daily_purchases_report_pdf(
 
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     # دریافت calendar_type
     calendar_type = "gregorian"
@@ -2472,6 +2459,7 @@ async def export_daily_purchases_report_pdf(
     # ستون‌ها
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     headers: list[str] = []
     keys: list[str] = []
     export_columns = body.get("export_columns")
@@ -2484,12 +2472,12 @@ async def export_daily_purchases_report_pdf(
                 headers.append(str(label))
     else:
         default_columns = [
-            ("date", "تاریخ" if is_fa else "Date"),
-            ("invoice_count", "تعداد فاکتور" if is_fa else "Invoice Count"),
-            ("total_gross", "جمع کل" if is_fa else "Total Gross"),
-            ("total_discount", "جمع تخفیف" if is_fa else "Total Discount"),
-            ("total_tax", "جمع مالیات" if is_fa else "Total Tax"),
-            ("total_net", "جمع خالص" if is_fa else "Total Net"),
+            ("date", tr.t("UI_DATE", default="Date")),
+            ("invoice_count", tr.t("UI_INVOICE_COUNT", default="Invoice Count")),
+            ("total_gross", tr.t("UI_TOTAL_GROSS", default="Total Gross")),
+            ("total_discount", tr.t("UI_TOTAL_DISCOUNT", default="Total Discount")),
+            ("total_tax", tr.t("UI_TOTAL_TAX", default="Total Tax")),
+            ("total_net", tr.t("UI_TOTAL_NET", default="Total Net")),
         ]
         for k, label in default_columns:
             keys.append(k)
@@ -2548,7 +2536,7 @@ async def export_daily_purchases_report_pdf(
 
     generated_at = format_generated_at_for_pdf(business_id, calendar_type)
 
-    title_text = "گزارش خرید روزانه" if is_fa else "Daily Purchases Report"
+    title_text = tr.t("UI_DAILY_PURCHASES_REPORT", default="Daily Purchases Report")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -2570,6 +2558,7 @@ async def export_daily_purchases_report_pdf(
         "pdf/daily_purchases/list.html",
         {
             "is_fa": is_fa,
+            "tr": tr,
             "title_text": title_text,
             "footer_text": footer_text,
             "paper_size": paper_size,
@@ -2627,7 +2616,7 @@ async def materials_consumption_report_endpoint(
     """گزارش مصرف مواد از فاکتورهای تولید"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -2706,7 +2695,7 @@ async def materials_consumption_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Materials consumption report retrieved successfully" if locale != 'fa' else "گزارش مصرف مواد با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_MATERIALS_CONSUMPTION_REPORT_RETRIEVED_SUCCESSFU_D9522E", default="Materials consumption report retrieved successfully"),
         request=request
     )
 
@@ -2727,7 +2716,7 @@ async def production_report_endpoint(
     """گزارش تولید (کالاهای ساخته شده) از فاکتورهای تولید"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -2806,7 +2795,7 @@ async def production_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Production report retrieved successfully" if locale != 'fa' else "گزارش تولید با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_PRODUCTION_REPORT_RETRIEVED_SUCCESSFULLY_637F58", default="Production report retrieved successfully"),
         request=request
     )
 
@@ -2971,7 +2960,7 @@ async def trial_balance_report_endpoint(
     """گزارش تراز آزمایشی برای حساب‌های حسابداری"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -3081,7 +3070,7 @@ async def trial_balance_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Trial balance report retrieved successfully" if locale != 'fa' else "گزارش تراز آزمایشی با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_TRIAL_BALANCE_REPORT_RETRIEVED_SUCCESSFULLY_96A201", default="Trial balance report retrieved successfully"),
         request=request
     )
 
@@ -3112,7 +3101,7 @@ async def export_trial_balance_report_excel(
 
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_trial_balance_body(request, body)
     fiscal_year_id = params["fiscal_year_id"]
@@ -3207,133 +3196,10 @@ async def export_trial_balance_report_excel(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     
     def map_account_type_label(raw_value: object) -> str:
-        """
-        Map account_type codes to user-friendly labels (fa/en) for exports.
-        Supports both legacy string types and seeded numeric codes stored as strings.
-        """
-        if raw_value is None:
-            return ""
-        key = str(raw_value).strip()
-        if not key:
-            return ""
-        
-        mapping_fa = {
-            # string types (common in services/migrations)
-            "accounting_document": "حسابداری",
-            "bank": "بانک",
-            "cash_register": "صندوق",
-            "cashdesk": "صندوق",
-            "cash": "نقد",
-            "petty_cash": "تنخواه",
-            "check": "چک",
-            "person": "شخص",
-            "product": "کالا",
-            # numeric types (seeded chart-of-accounts)
-            "0": "سایر",
-            "1": "صندوق",
-            "2": "تنخواه",
-            "3": "بانک",
-            "4": "حساب‌های دریافتنی",
-            "5": "اسناد دریافتنی",
-            "6": "اسناد در جریان وصول",
-            "7": "موجودی کالا",
-            "8": "مالیات ارزش افزوده خرید",
-            "9": "حساب‌های پرداختنی",
-            "10": "اسناد پرداختنی",
-            "11": "مالیات ارزش افزوده فروش",
-            "12": "مالیات بر درآمد پرداختنی",
-            "13": "سرمایه اولیه",
-            "14": "افزایش/کاهش سرمایه",
-            "15": "اندوخته قانونی",
-            "16": "برداشت‌ها",
-            "17": "سهم سود و زیان",
-            "18": "سود و زیان انباشته",
-            "19": "بهای تمام‌شده کالای فروش‌رفته",
-            "20": "برگشت از خرید",
-            "21": "تخفیفات نقدی خرید",
-            "22": "فروش کالا",
-            "23": "برگشت از فروش",
-            "24": "تخفیفات نقدی فروش",
-            "25": "درآمد فروش خدمات",
-            "26": "برگشت از خرید خدمات",
-            "27": "درآمد اضافه کالا",
-            "28": "درآمد حمل کالا",
-            "29": "برگشت از فروش خدمات",
-            "30": "خرید خدمات",
-            "31": "هزینه حمل کالا",
-            "32": "هزینه کسری و ضایعات کالا",
-            "33": "کارمزد خدمات بانکی",
-            "34": "کنترل کسری/اضافه کالا",
-            "35": "خلاصه سود و زیان",
-            "36": "درآمد تسعیر ارز",
-            "37": "هزینه تسعیر ارز",
-            "38": "سود فروش اقساطی",
-            "39": "سود تحقق‌نیافته فروش اقساطی",
-            "40": "ذخیره مالیات بر درآمد پرداختنی",
-            "41": "موجودی کالای در جریان ساخت",
-            "42": "حقوق و دستمزد پرداختنی",
-            "43": "سربار تولید پرداختنی",
-        }
-        mapping_en = {
-            # string types
-            "accounting_document": "Accounting",
-            "bank": "Bank",
-            "cash_register": "Cash Register",
-            "cashdesk": "Cash Register",
-            "cash": "Cash",
-            "petty_cash": "Petty Cash",
-            "check": "Check",
-            "person": "Person",
-            "product": "Product",
-            # numeric types
-            "0": "Other",
-            "1": "Cash Register",
-            "2": "Petty Cash",
-            "3": "Bank",
-            "4": "Accounts Receivable",
-            "5": "Notes Receivable",
-            "6": "Notes in Collection",
-            "7": "Inventory",
-            "8": "Input VAT",
-            "9": "Accounts Payable",
-            "10": "Notes Payable",
-            "11": "Output VAT",
-            "12": "Income Tax Payable",
-            "13": "Initial Capital",
-            "14": "Capital Increase/Decrease",
-            "15": "Legal Reserve",
-            "16": "Drawings",
-            "17": "Profit/Loss Share",
-            "18": "Retained Earnings",
-            "19": "Cost of Goods Sold",
-            "20": "Purchase Returns",
-            "21": "Purchase Discounts",
-            "22": "Goods Sales",
-            "23": "Sales Returns",
-            "24": "Sales Discounts",
-            "25": "Service Revenue",
-            "26": "Service Purchase Returns",
-            "27": "Inventory Surplus Income",
-            "28": "Freight Income",
-            "29": "Service Sales Returns",
-            "30": "Service Purchases",
-            "31": "Freight Expense",
-            "32": "Inventory Shortage/Waste",
-            "33": "Bank Fees",
-            "34": "Inventory Variance Control",
-            "35": "Income Summary",
-            "36": "FX Gain",
-            "37": "FX Loss",
-            "38": "Installment Sales Profit",
-            "39": "Unearned Installment Profit",
-            "40": "Provision for Income Tax",
-            "41": "Work in Process Inventory",
-            "42": "Salaries Payable",
-            "43": "Manufacturing Overhead Payable",
-        }
-        return (mapping_fa if is_fa else mapping_en).get(key, key)
+        return account_type_label(tr, raw_value)
     
     numeric_keys = {
         "opening_debit",
@@ -3483,7 +3349,7 @@ async def export_trial_balance_report_pdf(
 
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     logger = logging.getLogger(__name__)
     debug_font = str(request.headers.get("X-Debug-Pdf-Font", "") or "").strip().lower() in ("1", "true", "yes", "y", "on")
@@ -3579,8 +3445,9 @@ async def export_trial_balance_report_pdf(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
-    html_lang = "fa" if is_fa else "en"
-    html_dir = "rtl" if is_fa else "ltr"
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
 
     # Embed Farsi fonts (shared helper)
     fa_font_url_regular = None
@@ -3609,123 +3476,7 @@ async def export_trial_balance_report_pdf(
         )
     
     def map_account_type_label(raw_value: object) -> str:
-        """Map account_type codes to user-friendly labels (fa/en) for exports."""
-        if raw_value is None:
-            return ""
-        key = str(raw_value).strip()
-        if not key:
-            return ""
-        mapping_fa = {
-            "accounting_document": "حسابداری",
-            "bank": "بانک",
-            "cash_register": "صندوق",
-            "cashdesk": "صندوق",
-            "cash": "نقد",
-            "petty_cash": "تنخواه",
-            "check": "چک",
-            "person": "شخص",
-            "product": "کالا",
-            "0": "سایر",
-            "1": "صندوق",
-            "2": "تنخواه",
-            "3": "بانک",
-            "4": "حساب‌های دریافتنی",
-            "5": "اسناد دریافتنی",
-            "6": "اسناد در جریان وصول",
-            "7": "موجودی کالا",
-            "8": "مالیات ارزش افزوده خرید",
-            "9": "حساب‌های پرداختنی",
-            "10": "اسناد پرداختنی",
-            "11": "مالیات ارزش افزوده فروش",
-            "12": "مالیات بر درآمد پرداختنی",
-            "13": "سرمایه اولیه",
-            "14": "افزایش/کاهش سرمایه",
-            "15": "اندوخته قانونی",
-            "16": "برداشت‌ها",
-            "17": "سهم سود و زیان",
-            "18": "سود و زیان انباشته",
-            "19": "بهای تمام‌شده کالای فروش‌رفته",
-            "20": "برگشت از خرید",
-            "21": "تخفیفات نقدی خرید",
-            "22": "فروش کالا",
-            "23": "برگشت از فروش",
-            "24": "تخفیفات نقدی فروش",
-            "25": "درآمد فروش خدمات",
-            "26": "برگشت از خرید خدمات",
-            "27": "درآمد اضافه کالا",
-            "28": "درآمد حمل کالا",
-            "29": "برگشت از فروش خدمات",
-            "30": "خرید خدمات",
-            "31": "هزینه حمل کالا",
-            "32": "هزینه کسری و ضایعات کالا",
-            "33": "کارمزد خدمات بانکی",
-            "34": "کنترل کسری/اضافه کالا",
-            "35": "خلاصه سود و زیان",
-            "36": "درآمد تسعیر ارز",
-            "37": "هزینه تسعیر ارز",
-            "38": "سود فروش اقساطی",
-            "39": "سود تحقق‌نیافته فروش اقساطی",
-            "40": "ذخیره مالیات بر درآمد پرداختنی",
-            "41": "موجودی کالای در جریان ساخت",
-            "42": "حقوق و دستمزد پرداختنی",
-            "43": "سربار تولید پرداختنی",
-        }
-        mapping_en = {
-            "accounting_document": "Accounting",
-            "bank": "Bank",
-            "cash_register": "Cash Register",
-            "cashdesk": "Cash Register",
-            "cash": "Cash",
-            "petty_cash": "Petty Cash",
-            "check": "Check",
-            "person": "Person",
-            "product": "Product",
-            "0": "Other",
-            "1": "Cash Register",
-            "2": "Petty Cash",
-            "3": "Bank",
-            "4": "Accounts Receivable",
-            "5": "Notes Receivable",
-            "6": "Notes in Collection",
-            "7": "Inventory",
-            "8": "Input VAT",
-            "9": "Accounts Payable",
-            "10": "Notes Payable",
-            "11": "Output VAT",
-            "12": "Income Tax Payable",
-            "13": "Initial Capital",
-            "14": "Capital Increase/Decrease",
-            "15": "Legal Reserve",
-            "16": "Drawings",
-            "17": "Profit/Loss Share",
-            "18": "Retained Earnings",
-            "19": "Cost of Goods Sold",
-            "20": "Purchase Returns",
-            "21": "Purchase Discounts",
-            "22": "Goods Sales",
-            "23": "Sales Returns",
-            "24": "Sales Discounts",
-            "25": "Service Revenue",
-            "26": "Service Purchase Returns",
-            "27": "Inventory Surplus Income",
-            "28": "Freight Income",
-            "29": "Service Sales Returns",
-            "30": "Service Purchases",
-            "31": "Freight Expense",
-            "32": "Inventory Shortage/Waste",
-            "33": "Bank Fees",
-            "34": "Inventory Variance Control",
-            "35": "Income Summary",
-            "36": "FX Gain",
-            "37": "FX Loss",
-            "38": "Installment Sales Profit",
-            "39": "Unearned Installment Profit",
-            "40": "Provision for Income Tax",
-            "41": "Work in Process Inventory",
-            "42": "Salaries Payable",
-            "43": "Manufacturing Overhead Payable",
-        }
-        return (mapping_fa if is_fa else mapping_en).get(key, key)
+        return account_type_label(tr, raw_value)
     
     numeric_keys = {
         "opening_debit",
@@ -3875,18 +3626,18 @@ async def export_trial_balance_report_pdf(
         except Exception:
             fy_obj = None
         fy_title = (fy_obj.title if fy_obj else str(fiscal_year_id))
-        filters.append(("سال مالی" if is_fa else "Fiscal Year", str(fy_title)))
+        filters.append((tr.t("UI_FISCAL_YEAR", default="Fiscal Year"), str(fy_title)))
 
     # Date range: if user provided date_from/to show them; otherwise show FY period when available
     if date_from or date_to:
         if date_from:
-            filters.append(("از تاریخ" if is_fa else "From", format_date_for_report(date_from, calendar_type)))
+            filters.append((tr.t("UI_FROM", default="From"), format_date_for_report(date_from, calendar_type)))
         if date_to:
-            filters.append(("تا تاریخ" if is_fa else "To", format_date_for_report(date_to, calendar_type)))
+            filters.append((tr.t("UI_TO", default="To"), format_date_for_report(date_to, calendar_type)))
     elif fy_obj is not None:
         try:
             dr = f"{format_date_for_report(fy_obj.start_date, calendar_type)} — {format_date_for_report(fy_obj.end_date, calendar_type)}"
-            filters.append(("بازه" if is_fa else "Period", dr))
+            filters.append((tr.t("UI_PERIOD", default="Period"), dr))
         except Exception:
             pass
 
@@ -3904,22 +3655,22 @@ async def export_trial_balance_report_pdf(
                     cur_label = f"{cur_label} ({cur.symbol})" if cur_label else cur.symbol
         except Exception:
             cur_label = ""
-        filters.append(("ارز" if is_fa else "Currency", cur_label or str(currency_id)))
+        filters.append((tr.t("UI_CURRENCY", default="Currency"), cur_label or str(currency_id)))
 
     # Account type
     if account_type:
-        filters.append(("نوع حساب" if is_fa else "Account Type", map_account_type_label(account_type)))
+        filters.append((tr.t("UI_ACCOUNT_TYPE", default="Account Type"), map_account_type_label(account_type)))
 
     # Include zero balance (only if present in request or enabled)
     if ("include_zero_balance" in body) or include_zero_balance:
         filters.append((
-            "شامل مانده صفر" if is_fa else "Include Zero Balance",
-            ("بله" if include_zero_balance else "خیر") if is_fa else ("Yes" if include_zero_balance else "No"),
+            tr.t("UI_INCLUDE_ZERO_BALANCE", default="Include Zero Balance"),
+            tr.t("UI_YES", default="Yes") if include_zero_balance else tr.t("UI_NO", default="No"),
         ))
 
     # Project
     if project_id:
-        filters.append(("پروژه" if is_fa else "Project", str(project_id)))
+        filters.append((tr.t("UI_PROJECT", default="Project"), str(project_id)))
 
     filters_html = ""
     if filters:
@@ -3930,11 +3681,11 @@ async def export_trial_balance_report_pdf(
         if parts:
             filters_html = f"<div class='filters'>{''.join(parts)}</div>"
 
-    title_text = "گزارش تراز آزمایشی" if is_fa else "Trial Balance Report"
-    label_biz = "نام کسب‌وکار" if is_fa else "Business Name"
-    label_date = "تاریخ گزارش" if is_fa else "Report Date"
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
+    title_text = tr.t("UI_TRIAL_BALANCE_REPORT", default="Trial Balance Report")
+    label_biz = tr.t("UI_BUSINESS_NAME", default="Business Name")
+    label_date = tr.t("UI_REPORT_DATE", default="Report Date")
+    page_label_left = tr.t("UI_PAGE", default="Page ")
+    page_label_of = tr.t("UI_OF", default=" of ")
 
     # تلاش برای رندر با قالب سفارشی (trial_balance/reports/trial-balance)
     resolved_html = None
@@ -3951,6 +3702,7 @@ async def export_trial_balance_report_pdf(
             "business_name": business_name,
             "generated_at": now,
             "is_fa": is_fa,
+            "tr": tr,
             "calendar_type": calendar_type,
             "filters": [{"label": k, "value": v} for k, v in filters],
             "fa_font_url_regular": fa_font_url_regular,
@@ -4063,15 +3815,15 @@ async def export_trial_balance_report_pdf(
       @page {{
         size: A4 landscape;
         margin: 12mm;
-        @bottom-{'left' if is_fa else 'right'} {{
+        @bottom-{'left' if locale in ARABIC_SCRIPT_LOCALES else 'right'} {{
           content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
           font-size: 10px;
           color: #666;
-          font-family: {'YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif' if is_fa else 'Arial, sans-serif'} !important;
+          font-family: {'YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif' if locale in ARABIC_SCRIPT_LOCALES else 'Arial, sans-serif'} !important;
         }}
       }}
       body {{
-        font-family: {'YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif' if is_fa else 'Arial, sans-serif'} !important;
+        font-family: {'YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif' if locale in ARABIC_SCRIPT_LOCALES else 'Arial, sans-serif'} !important;
         font-size: 11px;
         color: #222;
       }}
@@ -4091,7 +3843,7 @@ async def export_trial_balance_report_pdf(
       .meta {{
         font-size: 11px;
         color: #555;
-        text-align: {'right' if is_fa else 'left'};
+        text-align: {'right' if locale in ARABIC_SCRIPT_LOCALES else 'left'};
       }}
       .filters {{
         margin: 8px 0 10px;
@@ -4179,17 +3931,17 @@ async def general_ledger_report_endpoint(
     """گزارش دفتر کل برای حساب‌های حسابداری"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # account_ids اجباری است
     account_ids = body.get('account_ids')
     if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-        raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است و باید لیستی از شناسه‌های حساب باشد", http_status=400)
+        raise ApiError("ACCOUNT_IDS_REQUIRED", "ACCOUNT_IDS_REQUIRED", http_status=400)
     
     try:
         account_ids = [int(aid) for aid in account_ids if aid is not None]
     except (ValueError, TypeError):
-        raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+        raise ApiError("INVALID_ACCOUNT_IDS", "INVALID_ACCOUNT_IDS", http_status=400)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -4272,7 +4024,7 @@ async def general_ledger_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="General ledger report retrieved successfully" if locale != 'fa' else "گزارش دفتر کل با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_GENERAL_LEDGER_REPORT_RETRIEVED_SUCCESSFULLY_2BBC99", default="General ledger report retrieved successfully"),
         request=request
     )
 
@@ -4302,16 +4054,16 @@ async def export_general_ledger_report_excel(
     from adapters.db.models.business import Business
 
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     # account_ids اجباری است
     account_ids = body.get("account_ids")
     if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-        raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است و باید لیستی از شناسه‌های حساب باشد", http_status=400)
+        raise ApiError("ACCOUNT_IDS_REQUIRED", "ACCOUNT_IDS_REQUIRED", http_status=400)
     try:
         account_ids = [int(aid) for aid in account_ids if aid is not None]
     except (ValueError, TypeError):
-        raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+        raise ApiError("INVALID_ACCOUNT_IDS", "INVALID_ACCOUNT_IDS", http_status=400)
 
     # Fiscal year from header/body
     fiscal_year_id = None
@@ -4418,6 +4170,7 @@ async def export_general_ledger_report_excel(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
 
     wb = Workbook()
     ws = wb.active
@@ -4548,7 +4301,7 @@ async def export_general_ledger_electronic_books(
 ):
     """خروجی دفتر کل الکترونیکی برای بارگذاری در سامانه مالیاتی"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = None
     fy_header = request.headers.get("X-Fiscal-Year-ID")
@@ -4617,16 +4370,16 @@ async def export_general_ledger_report_pdf(
     from adapters.db.models.currency import Currency
 
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     # account_ids اجباری
     account_ids = body.get("account_ids")
     if not account_ids or not isinstance(account_ids, list) or len(account_ids) == 0:
-        raise ApiError("ACCOUNT_IDS_REQUIRED", "account_ids الزامی است و باید لیستی از شناسه‌های حساب باشد", http_status=400)
+        raise ApiError("ACCOUNT_IDS_REQUIRED", "ACCOUNT_IDS_REQUIRED", http_status=400)
     try:
         account_ids = [int(aid) for aid in account_ids if aid is not None]
     except (ValueError, TypeError):
-        raise ApiError("INVALID_ACCOUNT_IDS", "account_ids باید لیستی از اعداد صحیح باشد", http_status=400)
+        raise ApiError("INVALID_ACCOUNT_IDS", "INVALID_ACCOUNT_IDS", http_status=400)
 
     # Fiscal year from header/body
     fiscal_year_id = None
@@ -4734,6 +4487,7 @@ async def export_general_ledger_report_pdf(
     # Calendar type + locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     calendar_type = None
     try:
         if hasattr(request.state, "calendar_type") and request.state.calendar_type:
@@ -4809,31 +4563,31 @@ async def export_general_ledger_report_pdf(
             fy_obj = db.query(FiscalYear).filter(FiscalYear.id == int(fiscal_year_id), FiscalYear.business_id == int(business_id)).first()
         except Exception:
             fy_obj = None
-        filters.append(("سال مالی" if is_fa else "Fiscal Year", (fy_obj.title if fy_obj else str(fiscal_year_id))))
+        filters.append((tr.t("UI_FISCAL_YEAR", default="Fiscal Year"), (fy_obj.title if fy_obj else str(fiscal_year_id))))
     if date_from:
-        filters.append(("از تاریخ" if is_fa else "From", format_date_for_report(date_from)))
+        filters.append((tr.t("UI_FROM", default="From"), format_date_for_report(date_from)))
     if date_to:
-        filters.append(("تا تاریخ" if is_fa else "To", format_date_for_report(date_to)))
+        filters.append((tr.t("UI_TO", default="To"), format_date_for_report(date_to)))
     if currency_id:
         cur_label = ""
         try:
             cur = db.query(Currency).filter(Currency.id == int(currency_id)).first()
             if cur is not None:
-                cur_label = (cur.title or cur.name or "") if is_fa else (cur.code or cur.name or cur.title or "")
+                cur_label = cur.title or cur.name or cur.code or ""
                 if cur.symbol:
                     cur_label = f"{cur_label} ({cur.symbol})" if cur_label else cur.symbol
         except Exception:
             cur_label = ""
-        filters.append(("ارز" if is_fa else "Currency", cur_label or str(currency_id)))
+        filters.append((tr.t("UI_CURRENCY", default="Currency"), cur_label or str(currency_id)))
     if person_id:
-        filters.append(("شخص" if is_fa else "Person", str(person_id)))
+        filters.append((tr.t("UI_PERSON", default="Person"), str(person_id)))
     if project_id:
-        filters.append(("پروژه" if is_fa else "Project", str(project_id)))
-    filters.append(("تعداد حساب" if is_fa else "Accounts", str(len(account_ids))))
+        filters.append((tr.t("UI_PROJECT", default="Project"), str(project_id)))
+    filters.append((tr.t("UI_ACCOUNTS", default="Accounts"), str(len(account_ids))))
     if ("include_proforma" in body) or include_proforma:
         filters.append((
-            "شامل پیش‌نویس" if is_fa else "Include Proforma",
-            ("بله" if include_proforma else "خیر") if is_fa else ("Yes" if include_proforma else "No"),
+            tr.t("UI_INCLUDE_PROFORMA", default="Include Proforma"),
+            tr.t("UI_YES", default="Yes") if include_proforma else tr.t("UI_NO", default="No"),
         ))
 
     filters_html = ""
@@ -4867,11 +4621,11 @@ async def export_general_ledger_report_pdf(
     # Date report (calendar-aware)
     now_str = format_generated_at_for_pdf(business_id, calendar_type)
 
-    title_text = "گزارش دفتر کل" if is_fa else "General Ledger Report"
-    label_biz = "نام کسب‌وکار" if is_fa else "Business Name"
-    label_date = "تاریخ گزارش" if is_fa else "Report Date"
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
+    title_text = tr.t("UI_GENERAL_LEDGER_REPORT", default="General Ledger Report")
+    label_biz = tr.t("UI_BUSINESS_NAME", default="Business Name")
+    label_date = tr.t("UI_REPORT_DATE", default="Report Date")
+    page_label_left = tr.t("UI_PAGE", default="Page ")
+    page_label_of = tr.t("UI_OF", default=" of ")
 
     # Embed fonts like invoice PDFs
     fa_reg, fa_bold = None, None
@@ -4911,7 +4665,7 @@ async def export_general_ledger_report_pdf(
     )
 
     table_html = f"""
-    <html lang="{ 'fa' if is_fa else 'en' }" dir="{ 'rtl' if is_fa else 'ltr' }">
+    <html lang="{html_lang}" dir="{html_dir}">
       <head>
         <meta charset="utf-8">
         {injected_style}
@@ -4941,7 +4695,7 @@ async def export_general_ledger_report_pdf(
       @page {{
         size: A4 landscape;
         margin: 12mm;
-        @bottom-{'left' if is_fa else 'right'} {{
+        @bottom-{'left' if locale in ARABIC_SCRIPT_LOCALES else 'right'} {{
           content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
           font-size: 10px;
           color: #666;
@@ -4968,7 +4722,7 @@ async def export_general_ledger_report_pdf(
       .meta {{
         font-size: 11px;
         color: #555;
-        text-align: {'right' if is_fa else 'left'};
+        text-align: {'right' if locale in ARABIC_SCRIPT_LOCALES else 'left'};
       }}
       .filters {{
         margin: 8px 0 10px;
@@ -5053,7 +4807,7 @@ async def pnl_period_report_endpoint(
     """گزارش سود و زیان دوره‌ای"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -5129,7 +4883,7 @@ async def pnl_period_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="PnL Period report retrieved successfully" if locale != 'fa' else "گزارش سود و زیان دوره‌ای با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_PNL_PERIOD_REPORT_RETRIEVED_SUCCESSFULLY_A73FA7", default="PnL Period report retrieved successfully"),
         request=request
     )
 
@@ -5191,7 +4945,7 @@ async def export_pnl_period_report_excel(
 ):
     """خروجی Excel گزارش سود و زیان دوره‌ای"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_pnl_period_export_params(request, body)
     result = get_pnl_period_report(
@@ -5215,6 +4969,7 @@ async def export_pnl_period_report_excel(
         business_id=business_id,
         filename_prefix="pnl_period",
         is_fa=locale == "fa",
+        locale=locale,
         export_filename_timestamp=export_filename_timestamp,
     )
 
@@ -5235,7 +4990,7 @@ async def export_pnl_period_report_pdf(
 ):
     """خروجی PDF گزارش سود و زیان دوره‌ای"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_pnl_period_export_params(request, body)
     result = get_pnl_period_report(
@@ -5261,6 +5016,7 @@ async def export_pnl_period_report_pdf(
         business_id=business_id,
         filename_prefix="pnl_period",
         is_fa=locale == "fa",
+        locale=locale,
         report_title_fa="گزارش سود و زیان دوره‌ای",
         report_title_en="Period Profit & Loss Report",
         generated_at=generated_at,
@@ -5289,7 +5045,7 @@ async def balance_sheet_report_endpoint(
 ) -> Dict[str, Any]:
     """گزارش ترازنامه (صورت وضعیت مالی)"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_balance_sheet_body(request, body)
     result = get_balance_sheet_report(
@@ -5310,7 +5066,7 @@ async def balance_sheet_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Balance sheet report retrieved successfully" if locale != "fa" else "گزارش ترازنامه با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_BALANCE_SHEET_REPORT_RETRIEVED_SUCCESSFULLY_9546CA", default="Balance sheet report retrieved successfully"),
         request=request,
     )
 
@@ -5330,7 +5086,7 @@ async def export_balance_sheet_report_excel(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_balance_sheet_body(request, body)
     result = get_balance_sheet_report(
@@ -5354,6 +5110,7 @@ async def export_balance_sheet_report_excel(
         business_id=business_id,
         filename_prefix="balance_sheet",
         is_fa=locale == "fa",
+        locale=locale,
         export_filename_timestamp=export_filename_timestamp,
     )
 
@@ -5373,7 +5130,7 @@ async def export_balance_sheet_report_pdf(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_balance_sheet_body(request, body)
     result = get_balance_sheet_report(
@@ -5399,6 +5156,7 @@ async def export_balance_sheet_report_pdf(
         business_id=business_id,
         filename_prefix="balance_sheet",
         is_fa=locale == "fa",
+        locale=locale,
         report_title_fa="گزارش ترازنامه (صورت وضعیت مالی)",
         report_title_en="Balance Sheet Report",
         generated_at=generated_at,
@@ -5428,7 +5186,7 @@ async def export_financial_package_report_pdf(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_financial_package_body(request, body)
     package = get_financial_package_report(
@@ -5454,6 +5212,7 @@ async def export_financial_package_report_pdf(
         db=db,
         business_id=business_id,
         is_fa=locale == "fa",
+        locale=locale,
         generated_at=generated_at,
         fiscal_year_id=params["fiscal_year_id"],
         date_from=params["date_from"],
@@ -5482,7 +5241,7 @@ async def export_financial_package_report_excel(
     _: None = Depends(require_business_permission_dep("reports", "export")),
 ):
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_financial_package_body(request, body)
     package = get_financial_package_report(
@@ -5506,6 +5265,7 @@ async def export_financial_package_report_excel(
         db=db,
         business_id=business_id,
         is_fa=locale == "fa",
+        locale=locale,
         column_mode=params["column_mode"],
         export_filename_timestamp=export_filename_timestamp,
     )
@@ -5527,7 +5287,7 @@ async def pnl_cumulative_report_endpoint(
     """گزارش سود و زیان تجمعی از ابتدای سال مالی"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -5600,7 +5360,7 @@ async def pnl_cumulative_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="PnL Cumulative report retrieved successfully" if locale != 'fa' else "گزارش سود و زیان تجمعی با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_PNL_CUMULATIVE_REPORT_RETRIEVED_SUCCESSFULLY_706B46", default="PnL Cumulative report retrieved successfully"),
         request=request
     )
 
@@ -5661,7 +5421,7 @@ async def export_pnl_cumulative_report_excel(
 ):
     """خروجی Excel گزارش سود و زیان تجمعی"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_pnl_cumulative_export_params(request, body)
     result = get_pnl_cumulative_report(
@@ -5684,6 +5444,7 @@ async def export_pnl_cumulative_report_excel(
         business_id=business_id,
         filename_prefix="pnl_cumulative",
         is_fa=locale == "fa",
+        locale=locale,
         export_filename_timestamp=export_filename_timestamp,
     )
 
@@ -5704,7 +5465,7 @@ async def export_pnl_cumulative_report_pdf(
 ):
     """خروجی PDF گزارش سود و زیان تجمعی"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     params = _parse_pnl_cumulative_export_params(request, body)
     result = get_pnl_cumulative_report(
@@ -5730,6 +5491,7 @@ async def export_pnl_cumulative_report_pdf(
         business_id=business_id,
         filename_prefix="pnl_cumulative",
         is_fa=locale == "fa",
+        locale=locale,
         report_title_fa="گزارش سود و زیان تجمعی",
         report_title_en="Cumulative Profit & Loss Report",
         generated_at=generated_at,
@@ -5759,7 +5521,7 @@ async def accounts_review_report_endpoint(
     """گزارش مرور حساب‌ها با ساختار درختی"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # بررسی دسترسی - گزارشات معمولاً نیاز به دسترسی خواندن دارند
     # اما اگر این endpoint خاص نیاز به دسترسی خاصی ندارد، می‌توانیم این بررسی را حذف کنیم
     # یا دسترسی را به صورت optional در نظر بگیریم
@@ -5767,7 +5529,7 @@ async def accounts_review_report_endpoint(
     try:
         if ctx and hasattr(ctx, 'can_read_section'):
             if not ctx.can_read_section("reports"):
-                raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
+                raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     except AttributeError:
         # اگر متد can_read_section وجود نداشت، به کاربر اجازه می‌دهیم
         pass
@@ -5855,7 +5617,7 @@ async def accounts_review_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Accounts review report retrieved successfully" if locale != 'fa' else "گزارش مرور حساب‌ها با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_ACCOUNTS_REVIEW_REPORT_RETRIEVED_SUCCESSFULLY_E428CC", default="Accounts review report retrieved successfully"),
         request=request
     )
 
@@ -5895,7 +5657,7 @@ async def export_accounts_review_report_excel(
     from adapters.db.models.business import Business
 
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = None
     fy_header = request.headers.get("X-Fiscal-Year-ID")
@@ -5950,31 +5712,10 @@ async def export_accounts_review_report_excel(
         "closing_debit",
         "closing_credit",
     ]
-    headers_fa = [
-        "کد حساب",
-        "نام حساب",
-        "نوع حساب",
-        "مانده ابتدای دوره (بدهکار)",
-        "مانده ابتدای دوره (بستانکار)",
-        "جمع بدهکار دوره",
-        "جمع بستانکار دوره",
-        "مانده انتهای دوره (بدهکار)",
-        "مانده انتهای دوره (بستانکار)",
-    ]
-    headers_en = [
-        "Account Code",
-        "Account Name",
-        "Account Type",
-        "Opening Debit",
-        "Opening Credit",
-        "Period Debit",
-        "Period Credit",
-        "Closing Debit",
-        "Closing Credit",
-    ]
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
-    headers = headers_fa if is_fa else headers_en
+    tr = get_translator(locale)
+    headers = trial_balance_headers(tr)
 
     wb = Workbook()
     ws = wb.active
@@ -5985,37 +5726,8 @@ async def export_accounts_review_report_excel(
     thin = Side(border_style="thin", color="D9D9D9")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
-    mapping_fa = {
-        "accounting_document": "حسابداری",
-        "bank": "بانک",
-        "cash_register": "صندوق",
-        "cashdesk": "صندوق",
-        "cash": "نقد",
-        "petty_cash": "تنخواه",
-        "check": "چک",
-        "person": "شخص",
-        "product": "کالا",
-    }
-    mapping_en = {
-        "accounting_document": "Accounting",
-        "bank": "Bank",
-        "cash_register": "Cash Register",
-        "cashdesk": "Cash Register",
-        "cash": "Cash",
-        "petty_cash": "Petty Cash",
-        "check": "Check",
-        "person": "Person",
-        "product": "Product",
-    }
-    for k in [str(i) for i in range(44)]:
-        mapping_fa.setdefault(k, k)
-        mapping_en.setdefault(k, k)
-
     def map_account_type(v):
-        if v is None:
-            return ""
-        key = str(v).strip()
-        return (mapping_fa if is_fa else mapping_en).get(key, key)
+        return account_type_label(tr, v)
 
     numeric_keys = {"opening_debit", "opening_credit", "period_debit", "period_credit", "closing_debit", "closing_credit"}
 
@@ -6114,7 +5826,7 @@ async def export_accounts_review_report_pdf(
     from adapters.db.models.currency import Currency
 
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = None
     fy_header = request.headers.get("X-Fiscal-Year-ID")
@@ -6169,31 +5881,10 @@ async def export_accounts_review_report_pdf(
         "closing_debit",
         "closing_credit",
     ]
-    headers_fa = [
-        "کد حساب",
-        "نام حساب",
-        "نوع حساب",
-        "مانده ابتدای دوره (بدهکار)",
-        "مانده ابتدای دوره (بستانکار)",
-        "جمع بدهکار دوره",
-        "جمع بستانکار دوره",
-        "مانده انتهای دوره (بدهکار)",
-        "مانده انتهای دوره (بستانکار)",
-    ]
-    headers_en = [
-        "Account Code",
-        "Account Name",
-        "Account Type",
-        "Opening Debit",
-        "Opening Credit",
-        "Period Debit",
-        "Period Credit",
-        "Closing Debit",
-        "Closing Credit",
-    ]
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
-    headers = headers_fa if is_fa else headers_en
+    tr = get_translator(locale)
+    headers = trial_balance_headers(tr)
 
     business_name = ""
     try:
@@ -6203,37 +5894,8 @@ async def export_accounts_review_report_pdf(
     except Exception:
         business_name = ""
 
-    mapping_fa = {
-        "accounting_document": "حسابداری",
-        "bank": "بانک",
-        "cash_register": "صندوق",
-        "cashdesk": "صندوق",
-        "cash": "نقد",
-        "petty_cash": "تنخواه",
-        "check": "چک",
-        "person": "شخص",
-        "product": "کالا",
-    }
-    mapping_en = {
-        "accounting_document": "Accounting",
-        "bank": "Bank",
-        "cash_register": "Cash Register",
-        "cashdesk": "Cash Register",
-        "cash": "Cash",
-        "petty_cash": "Petty Cash",
-        "check": "Check",
-        "person": "Person",
-        "product": "Product",
-    }
-    for k in [str(i) for i in range(44)]:
-        mapping_fa.setdefault(k, k)
-        mapping_en.setdefault(k, k)
-
     def map_account_type_label(raw_value):
-        if raw_value is None:
-            return ""
-        key = str(raw_value).strip()
-        return (mapping_fa if is_fa else mapping_en).get(key, key)
+        return account_type_label(tr, raw_value)
 
     numeric_keys = {"opening_debit", "opening_credit", "period_debit", "period_credit", "closing_debit", "closing_credit"}
 
@@ -6294,28 +5956,28 @@ async def export_accounts_review_report_pdf(
         except Exception:
             fy_obj = None
         fy_title = (fy_obj.title if fy_obj else str(fiscal_year_id))
-        filters.append(("سال مالی" if is_fa else "Fiscal Year", str(fy_title)))
+        filters.append((tr.t("UI_FISCAL_YEAR", default="Fiscal Year"), str(fy_title)))
     if date_from or date_to:
         if date_from:
-            filters.append(("از تاریخ" if is_fa else "From", date_from))
+            filters.append((tr.t("UI_FROM", default="From"), date_from))
         if date_to:
-            filters.append(("تا تاریخ" if is_fa else "To", date_to))
+            filters.append((tr.t("UI_TO", default="To"), date_to))
     if currency_id:
         cur_label = ""
         try:
             cur = db.query(Currency).filter(Currency.id == int(currency_id)).first()
             if cur is not None:
-                cur_label = (cur.title or cur.name or "") if is_fa else (cur.code or cur.name or cur.title or "")
+                cur_label = cur.title or cur.name or cur.code or ""
                 if cur.symbol:
                     cur_label = f"{cur_label} ({cur.symbol})" if cur_label else cur.symbol
         except Exception:
             cur_label = ""
-        filters.append(("ارز" if is_fa else "Currency", cur_label or str(currency_id)))
+        filters.append((tr.t("UI_CURRENCY", default="Currency"), cur_label or str(currency_id)))
     if account_type:
-        filters.append(("نوع حساب" if is_fa else "Account Type", map_account_type_label(account_type)))
+        filters.append((tr.t("UI_ACCOUNT_TYPE", default="Account Type"), map_account_type_label(account_type)))
     filters.append((
-        "شامل مانده صفر" if is_fa else "Include Zero Balance",
-        ("بله" if include_zero_balance else "خیر") if is_fa else ("Yes" if include_zero_balance else "No"),
+        tr.t("UI_INCLUDE_ZERO_BALANCE", default="Include Zero Balance"),
+        tr.t("UI_YES", default="Yes") if include_zero_balance else tr.t("UI_NO", default="No"),
     ))
 
     filters_html = ""
@@ -6324,13 +5986,13 @@ async def export_accounts_review_report_pdf(
         if parts:
             filters_html = f"<div class='filters'>{''.join(parts)}</div>"
 
-    title_text = "گزارش مرور حساب‌ها" if is_fa else "Accounts Review Report"
-    label_biz = "نام کسب‌وکار" if is_fa else "Business Name"
-    label_date = "تاریخ گزارش" if is_fa else "Report Date"
-    html_lang = "fa" if is_fa else "en"
-    html_dir = "rtl" if is_fa else "ltr"
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
+    title_text = tr.t("UI_ACCOUNTS_REVIEW_REPORT", default="Accounts Review Report")
+    label_biz = tr.t("UI_BUSINESS_NAME", default="Business Name")
+    label_date = tr.t("UI_REPORT_DATE", default="Report Date")
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
+    page_label_left = tr.t("UI_PAGE", default="Page ")
+    page_label_of = tr.t("UI_OF", default=" of ")
 
     fa_font_url_regular = None
     fa_font_url_bold = None
@@ -6379,15 +6041,15 @@ async def export_accounts_review_report_pdf(
     except Exception:
         pass
 
-    force_font_css = "\nhtml, body, body * { font-family: YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif !important; }\n" if is_fa else "\nhtml, body, body * { font-family: Arial, sans-serif !important; }\n"
+    force_font_css = "\nhtml, body, body * { font-family: YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif !important; }\n" if locale in ARABIC_SCRIPT_LOCALES else "\nhtml, body, body * { font-family: Arial, sans-serif !important; }\n"
     css = CSS(string=(font_face_css or "") + force_font_css + f"""
       @page {{ size: A4 landscape; margin: 12mm;
-        @bottom-{'left' if is_fa else 'right'} {{ content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages); font-size: 10px; color: #666; font-family: {'YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif' if is_fa else 'Arial, sans-serif'} !important; }}
+        @bottom-{'left' if locale in ARABIC_SCRIPT_LOCALES else 'right'} {{ content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages); font-size: 10px; color: #666; font-family: {'YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif' if locale in ARABIC_SCRIPT_LOCALES else 'Arial, sans-serif'} !important; }}
       }}
       body {{ font-size: 11px; color: #222; }}
       .header {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; border-bottom: 2px solid #444; padding-bottom: 6px; gap: 12px; }}
       .title {{ font-size: 16px; font-weight: 700; }}
-      .meta {{ font-size: 11px; color: #555; text-align: {'right' if is_fa else 'left'}; }}
+      .meta {{ font-size: 11px; color: #555; text-align: {'right' if locale in ARABIC_SCRIPT_LOCALES else 'left'}; }}
       .filters {{ margin: 8px 0 10px; font-size: 10.5px; color: #444; display: flex; flex-wrap: wrap; gap: 6px 10px; }}
       .filters .filter-item {{ background: #f7f9fc; border: 1px solid #e2e8f0; padding: 3px 6px; border-radius: 6px; white-space: nowrap; }}
       table.report-table {{ width: 100%; border-collapse: collapse; table-layout: fixed; }}
@@ -6430,7 +6092,7 @@ async def journal_ledger_report_endpoint(
     """گزارش دفتر روزنامه - تمام تراکنش‌های مالی به ترتیب تاریخ"""
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت سال مالی از header یا body
     fiscal_year_id = None
@@ -6501,7 +6163,7 @@ async def journal_ledger_report_endpoint(
             locale = negotiate_locale(request.headers.get("Accept-Language"))
             return success_response(
                 data=cached,
-                message="Journal ledger report retrieved successfully" if locale != 'fa' else "گزارش دفتر روزنامه با موفقیت دریافت شد",
+                message=get_translator(locale).t("MSG_JOURNAL_LEDGER_REPORT_RETRIEVED_SUCCESSFULLY_71ACF2", default="Journal ledger report retrieved successfully"),
                 request=request
             )
 
@@ -6529,7 +6191,7 @@ async def journal_ledger_report_endpoint(
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return success_response(
         data=result,
-        message="Journal ledger report retrieved successfully" if locale != 'fa' else "گزارش دفتر روزنامه با موفقیت دریافت شد",
+        message=get_translator(locale).t("MSG_JOURNAL_LEDGER_REPORT_RETRIEVED_SUCCESSFULLY_71ACF2", default="Journal ledger report retrieved successfully"),
         request=request
     )
 
@@ -6560,7 +6222,7 @@ async def export_journal_ledger_report_excel(
     
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت calendar_type از request state
     calendar_type: CalendarType = "gregorian"
@@ -6704,43 +6366,8 @@ async def export_journal_ledger_report_excel(
         # Fallback
         return str(value) if value else ""
     
-    # Helper function to get document type name in Persian
     def get_document_type_name_fa(doc_type: str | None) -> str:
-        """تبدیل نوع سند به نام فارسی"""
-        if not doc_type:
-            return ''
-        
-        mapping = {
-            'invoice_sales': 'فاکتور فروش',
-            'invoice_sales_return': 'برگشت از فروش',
-            'invoice_purchase': 'فاکتور خرید',
-            'invoice_purchase_return': 'برگشت از خرید',
-            'invoice_production': 'فاکتور تولید',
-            'invoice_direct_consumption': 'مصرف مستقیم',
-            'invoice_waste': 'ضایعات',
-            'receipt': 'دریافت',
-            'payment': 'پرداخت',
-            'transfer': 'انتقال',
-            'expense': 'هزینه',
-            'income': 'درآمد',
-            'expense_income': 'درآمد/هزینه',
-            'opening_balance': 'تراز افتتاحیه',
-            'manual': 'سند دستی',
-            'manual_document': 'سند دستی',
-            'received_loan_facility': 'تسهیلات دریافتی',
-            'fixed_asset_acquisition': 'تحصیل دارایی ثابت',
-            'fixed_asset_depreciation': 'استهلاک دارایی ثابت',
-            'fixed_asset_disposal': 'خروج دارایی ثابت',
-            'fixed_asset_subsequent': 'مخارج بعدی دارایی ثابت',
-            'check_endorse': 'پاسخگویی چک',
-            'check_clear': 'وصول چک',
-            'check_pay': 'پرداخت چک',
-            'check_return': 'برگشت چک',
-            'check_bounce': 'برگشت خوردن چک',
-            'check_deposit': 'واریز به حساب',
-            'check_delete': 'حذف چک',
-        }
-        return mapping.get(doc_type, doc_type)
+        return document_type_label(tr, doc_type)
     
     # Handle selected rows
     selected_only = bool(body.get('selected_only', False))
@@ -6756,13 +6383,17 @@ async def export_journal_ledger_report_excel(
             indices = selected_indices
         if isinstance(indices, list):
             items = [items[i] for i in indices if isinstance(i, int) and 0 <= i < len(items)]
+
+    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    is_fa = locale == "fa"
+    tr = get_translator(locale)
     
     # Check if we hit the limit
     if len(items) >= max_export_records:
         warning_item = {
             'document_date': '',
             'document_code': '⚠️',
-            'document_type_name': 'حداکثر ۱۰,۰۰۰ رکورد قابل export است',
+            'document_type_name': tr.t("EXPORT_MAX_10000_RECORDS", default="Export is limited to 10,000 records"),
             'description': '',
             'general_account_code': '',
             'general_account_name': '',
@@ -6781,6 +6412,9 @@ async def export_journal_ledger_report_excel(
     # Get locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
     
     # Prepare headers based on export_columns
     headers: List[str] = []
@@ -6796,21 +6430,21 @@ async def export_journal_ledger_report_excel(
     else:
         # Default columns
         default_columns = [
-            ('document_date', 'تاریخ سند' if is_fa else 'Document Date'),
-            ('document_type_name', 'نوع سند' if is_fa else 'Document Type'),
-            ('document_code', 'شماره سند' if is_fa else 'Document Code'),
-            ('description', 'شرح' if is_fa else 'Description'),
-            ('general_account_code', 'کد حساب کل' if is_fa else 'General Account Code'),
-            ('general_account_name', 'عنوان حساب کل' if is_fa else 'General Account Name'),
-            ('subsidiary_account_code', 'کد حساب معین' if is_fa else 'Subsidiary Account Code'),
-            ('subsidiary_account_name', 'عنوان حساب معین' if is_fa else 'Subsidiary Account Name'),
-            ('debit_account_code', 'کد حساب بدهکار' if is_fa else 'Debit Account Code'),
-            ('debit_account_name', 'نام حساب بدهکار' if is_fa else 'Debit Account Name'),
-            ('debit_amount', 'مبلغ بدهکار' if is_fa else 'Debit Amount'),
-            ('credit_account_code', 'کد حساب بستانکار' if is_fa else 'Credit Account Code'),
-            ('credit_account_name', 'نام حساب بستانکار' if is_fa else 'Credit Account Name'),
-            ('credit_amount', 'مبلغ بستانکار' if is_fa else 'Credit Amount'),
-            ('person_name', 'طرف حساب' if is_fa else 'Counterpart'),
+            ('document_date', tr.t("UI_DOCUMENT_DATE", default="Document Date")),
+            ('document_type_name', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+            ('document_code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+            ('description', tr.t("UI_DESCRIPTION", default="Description")),
+            ('general_account_code', tr.t("UI_GENERAL_ACCOUNT_CODE", default="General Account Code")),
+            ('general_account_name', tr.t("UI_GENERAL_ACCOUNT_NAME", default="General Account Name")),
+            ('subsidiary_account_code', tr.t("UI_SUBSIDIARY_ACCOUNT_CODE", default="Subsidiary Account Code")),
+            ('subsidiary_account_name', tr.t("UI_SUBSIDIARY_ACCOUNT_NAME", default="Subsidiary Account Name")),
+            ('debit_account_code', tr.t("UI_DEBIT_ACCOUNT_CODE", default="Debit Account Code")),
+            ('debit_account_name', tr.t("UI_DEBIT_ACCOUNT_NAME", default="Debit Account Name")),
+            ('debit_amount', tr.t("UI_DEBIT_AMOUNT", default="Debit Amount")),
+            ('credit_account_code', tr.t("UI_CREDIT_ACCOUNT_CODE", default="Credit Account Code")),
+            ('credit_account_name', tr.t("UI_CREDIT_ACCOUNT_NAME", default="Credit Account Name")),
+            ('credit_amount', tr.t("UI_CREDIT_AMOUNT", default="Credit Amount")),
+            ('person_name', tr.t("UI_COUNTERPART", default="Counterpart")),
         ]
         for key, label in default_columns:
             keys.append(key)
@@ -6819,7 +6453,7 @@ async def export_journal_ledger_report_excel(
     # Create workbook
     wb = Workbook()
     ws = wb.active
-    ws.title = "دفتر روزنامه" if is_fa else "Journal Ledger"
+    ws.title = tr.t("UI_JOURNAL_LEDGER", default="Journal Ledger")
     
     # RTL handling for Persian
     if locale == 'fa':
@@ -6910,7 +6544,7 @@ async def export_journal_ledger_report_excel(
     
     # Add summary row at the end
     summary_row = len(items) + 3
-    ws.cell(row=summary_row, column=1, value="جمع" if is_fa else "Total").font = Font(bold=True)
+    ws.cell(row=summary_row, column=1, value=tr.t("UI_TOTAL", default="Total")).font = Font(bold=True)
     ws.cell(row=summary_row, column=1).border = border
     
     # Find debit_amount and credit_amount column indices
@@ -6987,7 +6621,7 @@ async def export_journal_ledger_electronic_books(
 ):
     """خروجی دفتر روزنامه الکترونیکی برای بارگذاری در سامانه مالیاتی"""
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = None
     fy_header = request.headers.get("X-Fiscal-Year-ID")
@@ -7054,7 +6688,7 @@ async def export_journal_ledger_report_pdf(
     
     # بررسی دسترسی
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت calendar_type از request state
     calendar_type: CalendarType = "gregorian"
@@ -7184,43 +6818,8 @@ async def export_journal_ledger_report_pdf(
         
         return str(value) if value else ""
     
-    # Helper function to get document type name in Persian
     def get_document_type_name_fa(doc_type: str | None) -> str:
-        """تبدیل نوع سند به نام فارسی"""
-        if not doc_type:
-            return ''
-        
-        mapping = {
-            'invoice_sales': 'فاکتور فروش',
-            'invoice_sales_return': 'برگشت از فروش',
-            'invoice_purchase': 'فاکتور خرید',
-            'invoice_purchase_return': 'برگشت از خرید',
-            'invoice_production': 'فاکتور تولید',
-            'invoice_direct_consumption': 'مصرف مستقیم',
-            'invoice_waste': 'ضایعات',
-            'receipt': 'دریافت',
-            'payment': 'پرداخت',
-            'transfer': 'انتقال',
-            'expense': 'هزینه',
-            'income': 'درآمد',
-            'expense_income': 'درآمد/هزینه',
-            'opening_balance': 'تراز افتتاحیه',
-            'manual': 'سند دستی',
-            'manual_document': 'سند دستی',
-            'received_loan_facility': 'تسهیلات دریافتی',
-            'fixed_asset_acquisition': 'تحصیل دارایی ثابت',
-            'fixed_asset_depreciation': 'استهلاک دارایی ثابت',
-            'fixed_asset_disposal': 'خروج دارایی ثابت',
-            'fixed_asset_subsequent': 'مخارج بعدی دارایی ثابت',
-            'check_endorse': 'پاسخگویی چک',
-            'check_clear': 'وصول چک',
-            'check_pay': 'پرداخت چک',
-            'check_return': 'برگشت چک',
-            'check_bounce': 'برگشت خوردن چک',
-            'check_deposit': 'واریز به حساب',
-            'check_delete': 'حذف چک',
-        }
-        return mapping.get(doc_type, doc_type)
+        return document_type_label(tr, doc_type)
     
     # Handle selected rows
     selected_only = bool(body.get('selected_only', False))
@@ -7236,13 +6835,17 @@ async def export_journal_ledger_report_pdf(
             indices = selected_indices
         if isinstance(indices, list):
             items = [items[i] for i in indices if isinstance(i, int) and 0 <= i < len(items)]
+
+    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    is_fa = locale == "fa"
+    tr = get_translator(locale)
     
     # Check if we hit the limit
     if len(items) >= max_export_records:
         warning_item = {
             'document_date': '',
             'document_code': '⚠️',
-            'document_type_name': 'حداکثر ۱۰,۰۰۰ رکورد قابل export است',
+            'document_type_name': tr.t("EXPORT_MAX_10000_RECORDS", default="Export is limited to 10,000 records"),
             'description': '',
             'general_account_code': '',
             'general_account_name': '',
@@ -7261,6 +6864,9 @@ async def export_journal_ledger_report_pdf(
     # Get locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
+    html_lang = (locale or "en").replace("_", "-")
+    html_dir = "rtl" if locale in ARABIC_SCRIPT_LOCALES else "ltr"
     
     # Prepare headers based on export_columns
     headers: List[str] = []
@@ -7276,19 +6882,19 @@ async def export_journal_ledger_report_pdf(
     else:
         # Default columns
         default_columns = [
-            ('document_date', 'تاریخ سند' if is_fa else 'Document Date'),
-            ('document_type_name', 'نوع سند' if is_fa else 'Document Type'),
-            ('document_code', 'شماره سند' if is_fa else 'Document Code'),
-            ('description', 'شرح' if is_fa else 'Description'),
-            ('general_account_code', 'کد حساب کل' if is_fa else 'General Account Code'),
-            ('general_account_name', 'عنوان حساب کل' if is_fa else 'General Account Name'),
-            ('subsidiary_account_code', 'کد حساب معین' if is_fa else 'Subsidiary Account Code'),
-            ('subsidiary_account_name', 'عنوان حساب معین' if is_fa else 'Subsidiary Account Name'),
-            ('debit_account', 'حساب بدهکار' if is_fa else 'Debit Account'),
-            ('debit_amount', 'مبلغ بدهکار' if is_fa else 'Debit Amount'),
-            ('credit_account', 'حساب بستانکار' if is_fa else 'Credit Account'),
-            ('credit_amount', 'مبلغ بستانکار' if is_fa else 'Credit Amount'),
-            ('person_name', 'طرف حساب' if is_fa else 'Counterpart'),
+            ('document_date', tr.t("UI_DOCUMENT_DATE", default="Document Date")),
+            ('document_type_name', tr.t("UI_DOCUMENT_TYPE", default="Document Type")),
+            ('document_code', tr.t("UI_DOCUMENT_CODE", default="Document Code")),
+            ('description', tr.t("UI_DESCRIPTION", default="Description")),
+            ('general_account_code', tr.t("UI_GENERAL_ACCOUNT_CODE", default="General Account Code")),
+            ('general_account_name', tr.t("UI_GENERAL_ACCOUNT_NAME", default="General Account Name")),
+            ('subsidiary_account_code', tr.t("UI_SUBSIDIARY_ACCOUNT_CODE", default="Subsidiary Account Code")),
+            ('subsidiary_account_name', tr.t("UI_SUBSIDIARY_ACCOUNT_NAME", default="Subsidiary Account Name")),
+            ('debit_account', tr.t("UI_DEBIT_ACCOUNT", default="Debit Account")),
+            ('debit_amount', tr.t("UI_DEBIT_AMOUNT", default="Debit Amount")),
+            ('credit_account', tr.t("UI_CREDIT_ACCOUNT", default="Credit Account")),
+            ('credit_amount', tr.t("UI_CREDIT_AMOUNT", default="Credit Amount")),
+            ('person_name', tr.t("UI_COUNTERPART", default="Counterpart")),
         ]
         for key, label in default_columns:
             keys.append(key)
@@ -7306,9 +6912,9 @@ async def export_journal_ledger_report_pdf(
     # Prepare data for HTML
     calendar_type = resolve_calendar_type_for_request(request, is_fa)
     now = format_generated_at_for_pdf(business_id, calendar_type)
-    title_text = "گزارش دفتر روزنامه" if is_fa else "Journal Ledger Report"
-    label_biz = "کسب و کار" if is_fa else "Business"
-    label_date = "تاریخ تولید" if is_fa else "Generated Date"
+    title_text = tr.t("UI_JOURNAL_LEDGER_REPORT", default="Journal Ledger Report")
+    label_biz = tr.t("UI_BUSINESS", default="Business")
+    label_date = tr.t("UI_GENERATED_DATE", default="Generated Date")
     try:
         from app.services.print_footer_settings import (
             build_generated_at_pdf_footer,
@@ -7329,7 +6935,7 @@ async def export_journal_ledger_report_pdf(
         )
         journal_show_gen_date_header, _ = get_default_print_footer_flags(db, business_id)
     except Exception:
-        footer_text = f"تولید شده در {now}" if is_fa else f"Generated at {now}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
         journal_show_gen_date_header = True
 
     # Create headers HTML
@@ -7362,7 +6968,7 @@ async def export_journal_ledger_report_pdf(
             if key in ['debit_amount', 'credit_amount'] and value:
                 try:
                     num_value = float(value) if not isinstance(value, (int, float)) else value
-                    value = f"{num_value:,.0f}" if is_fa else f"{num_value:,.2f}"
+                    value = f"{num_value:,.0f}" if locale in ARABIC_SCRIPT_LOCALES else f"{num_value:,.2f}"
                 except (ValueError, TypeError):
                     pass
             
@@ -7411,12 +7017,12 @@ async def export_journal_ledger_report_pdf(
     
     # ساخت summary row (جدا از rows_html تا در آخرین صفحه قرار بگیرد)
     summary_row_cells = ['<td></td>'] * len(keys)
-    summary_row_cells[0] = f'<td><strong>{"جمع" if is_fa else "Total"}</strong></td>'
+    summary_row_cells[0] = f'<td><strong>{tr.t("UI_TOTAL", default="Total")}</strong></td>'
     if debit_col_idx is not None:
-        debit_format = f"{total_debit:,.0f}" if is_fa else f"{total_debit:,.2f}"
+        debit_format = f"{total_debit:,.0f}" if locale in ARABIC_SCRIPT_LOCALES else f"{total_debit:,.2f}"
         summary_row_cells[debit_col_idx] = f'<td><strong>{debit_format}</strong></td>'
     if credit_col_idx is not None:
-        credit_format = f"{total_credit:,.0f}" if is_fa else f"{total_credit:,.2f}"
+        credit_format = f"{total_credit:,.0f}" if locale in ARABIC_SCRIPT_LOCALES else f"{total_credit:,.2f}"
         summary_row_cells[credit_col_idx] = f'<td><strong>{credit_format}</strong></td>'
     summary_row_html = f'<tr class="summary-row">{"".join(summary_row_cells)}</tr>'
     
@@ -7426,6 +7032,7 @@ async def export_journal_ledger_report_pdf(
         "business_name": business_name,
         "generated_at": now,
         "is_fa": is_fa,
+        "tr": tr,
         "headers": headers,
         "keys": keys,
         "items": items,
@@ -7474,8 +7081,8 @@ async def export_journal_ledger_report_pdf(
         pages_data.append(page_rows)
     
     # ساخت HTML برای هر صفحه با header در هر صفحه
-    page_label_left = "صفحه " if is_fa else "Page "
-    page_label_of = " از " if is_fa else " of "
+    page_label_left = tr.t("UI_PAGE", default="Page ")
+    page_label_of = tr.t("UI_OF", default=" of ")
     
     pages_html = []
     for page_num, page_rows in enumerate(pages_data, 1):
@@ -7510,7 +7117,7 @@ async def export_journal_ledger_report_pdf(
     # Use default template if custom template not found
     final_html = resolved_html or f"""
     <!DOCTYPE html>
-    <html lang="{'fa' if is_fa else 'en'}" dir="{'rtl' if is_fa else 'ltr'}">
+    <html lang="{html_lang}" dir="{html_dir}">
     <head>
         <meta charset="UTF-8">
         <title>{title_text}</title>
@@ -7518,15 +7125,15 @@ async def export_journal_ledger_report_pdf(
             @page {{
                 size: {paper_size} {orientation};
                 margin: 12mm;
-                @bottom-{'left' if is_fa else 'right'} {{
+                @bottom-{'left' if locale in ARABIC_SCRIPT_LOCALES else 'right'} {{
                     content: "{page_label_left}" counter(page) "{page_label_of}" counter(pages);
                     font-size: 10px;
                     color: #666;
                 }}
             }}
             body {{
-                font-family: {'Tahoma, Arial' if is_fa else 'Arial, sans-serif'};
-                direction: {'rtl' if is_fa else 'ltr'};
+                font-family: {'Tahoma, Arial' if locale in ARABIC_SCRIPT_LOCALES else 'Arial, sans-serif'};
+                direction: {'rtl' if locale in ARABIC_SCRIPT_LOCALES else 'ltr'};
                 font-size: 11px;
                 color: #222;
                 margin: 0;
@@ -7571,7 +7178,7 @@ async def export_journal_ledger_report_pdf(
                 color: white;
                 border: 1px solid #2a4a6e;
                 padding: 8px 6px;
-                text-align: {'right' if is_fa else 'left'};
+                text-align: {'right' if locale in ARABIC_SCRIPT_LOCALES else 'left'};
                 font-weight: 700;
                 white-space: nowrap;
                 font-size: 10px;
@@ -7594,7 +7201,7 @@ async def export_journal_ledger_report_pdf(
             tbody td {{
                 border: 1px solid #d7dde6;
                 padding: 6px 5px;
-                text-align: {'right' if is_fa else 'left'};
+                text-align: {'right' if locale in ARABIC_SCRIPT_LOCALES else 'left'};
                 vertical-align: top;
                 overflow-wrap: anywhere;
                 word-break: break-word;

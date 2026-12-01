@@ -2,7 +2,7 @@
 """
 کامپایل messages.po به messages.mo برای gettext (Babel).
 پس از ویرایش فایل‌های .po، این اسکریپت را اجرا کنید و سپس API را دوباره راه‌اندازی کنید
-(till i18n_catalog.get_gettext_translation از حافظهٔ کش استفاده می‌کند).
+(چون i18n_catalog.get_gettext_translation از حافظهٔ کش استفاده می‌کند).
 """
 from __future__ import annotations
 
@@ -20,14 +20,23 @@ from babel.messages.pofile import read_po
 
 def main() -> None:
     locales_dir = os.path.join(_ROOT, "locales")
-    for rel in ("fa/LC_MESSAGES/messages.po", "en/LC_MESSAGES/messages.po"):
-        po_path = os.path.join(locales_dir, rel)
-        mo_path = po_path.replace(".po", ".mo")
+    written = 0
+    for dirpath, _dirnames, filenames in os.walk(locales_dir):
+        if "messages.po" not in filenames:
+            continue
+        po_path = os.path.join(dirpath, "messages.po")
+        mo_path = os.path.join(dirpath, "messages.mo")
         with open(po_path, "rb") as f:
             catalog = read_po(f)
-        with open(mo_path, "wb") as f:
+        tmp_path = mo_path + ".tmp"
+        with open(tmp_path, "wb") as f:
             write_mo(f, catalog)
+        os.replace(tmp_path, mo_path)
         print("wrote", mo_path, f"({os.path.getsize(mo_path)} bytes)")
+        written += 1
+    if written == 0:
+        print("no messages.po files found under", locales_dir, file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

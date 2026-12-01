@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/check_service.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -37,8 +38,8 @@ class CheckComboboxWidget extends StatefulWidget {
   final String? selectedCheckId;
   final String? selectedCheckNumber;
   final ValueChanged<CheckOption?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final int? filterCurrencyId;
   final CheckPickerMode mode;
   final AuthStore? authStore;
@@ -46,14 +47,14 @@ class CheckComboboxWidget extends StatefulWidget {
   /// نمایش به‌صورت [TextFormField] outline فشرده (هم‌ارتفاع با فیلدهای فرم).
   final bool dense;
 
-  const CheckComboboxWidget({
+  CheckComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedCheckId,
     this.selectedCheckNumber,
-    this.label = 'چک',
-    this.hintText = 'جست‌وجو و انتخاب چک',
+    this.label,
+    this.hintText,
     this.filterCurrencyId,
     this.mode = CheckPickerMode.any,
     this.authStore,
@@ -118,7 +119,7 @@ class _CheckComboboxWidgetState extends State<CheckComboboxWidget> {
     if (widget.selectedCheckNumber != null && widget.selectedCheckNumber!.isNotEmpty) {
       return widget.selectedCheckNumber!;
     }
-    return widget.hintText;
+    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCheque);
   }
 
   void _syncDenseDisplayText() {
@@ -301,14 +302,14 @@ class _CheckComboboxWidgetState extends State<CheckComboboxWidget> {
       SnackBarHelper.showError(
       context,
       message:
-          'خطا در دریافت لیست چک‌ها: ${ErrorExtractor.forContext(e, context)}',
+          AppLocalizations.of(context).chkCmbErrorLoadingChequesP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
 
   Future<void> _addNewCheck() async {
     if (widget.authStore == null || widget.calendarController == null) {
-      SnackBarHelper.show(context, message: 'برای افزودن چک جدید، AuthStore و CalendarController مورد نیاز است');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkCmbAuthstoreAndCalendarcontrollerAreRequiredTo);
       return;
     }
 
@@ -347,8 +348,8 @@ class _CheckComboboxWidgetState extends State<CheckComboboxWidget> {
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _CheckPickerBottomSheet(
-            label: widget.label,
-            hintText: widget.hintText,
+            label: (widget.label ?? AppLocalizations.of(context).checks),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCheque),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -383,8 +384,8 @@ class _CheckComboboxWidgetState extends State<CheckComboboxWidget> {
         readOnly: true,
         onTap: _openPicker,
         decoration: InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).checks),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCheque),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -427,8 +428,8 @@ class _CheckComboboxWidgetState extends State<CheckComboboxWidget> {
 }
 
 class _CheckPickerBottomSheet extends StatelessWidget {
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final List<CheckOption> items;
   final TextEditingController searchController;
   final bool isLoading;
@@ -466,10 +467,10 @@ class _CheckPickerBottomSheet extends StatelessWidget {
               const Spacer(),
               IconButton(
                 onPressed: onAddNew ?? () {
-                  SnackBarHelper.show(context, message: 'برای افزودن چک جدید، AuthStore و CalendarController مورد نیاز است');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).chkCmbAuthstoreAndCalendarcontrollerAreRequiredTo);
                 },
                 icon: const Icon(Icons.add),
-                tooltip: 'افزودن چک جدید',
+                tooltip: AppLocalizations.of(context).chkCmbAddCheque,
                 color: colorScheme.primary,
               ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -518,7 +519,7 @@ class _CheckPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.receipt_long, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? 'چکی با این مشخصات یافت نشد' : 'چکی ثبت نشده است',
+                              hasSearched ? AppLocalizations.of(context).chkCmbNoChequeMatchedTheseDetails : AppLocalizations.of(context).chkCmbNoChequesAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],
@@ -531,7 +532,7 @@ class _CheckPickerBottomSheet extends StatelessWidget {
                           final subtitle = [
                             if ((it.personName ?? '').isNotEmpty) it.personName,
                             if ((it.bankName ?? '').isNotEmpty) it.bankName,
-                            if ((it.sayadCode ?? '').isNotEmpty) 'صیاد: ${it.sayadCode}',
+                            if ((it.sayadCode ?? '').isNotEmpty) AppLocalizations.of(context).chkCmbSayadP0('${it.sayadCode}'),
                             if ((it.status ?? '').isNotEmpty) _statusLabel(it.status!),
                           ].whereType<String>().join(' | ');
                           return ListTile(
@@ -539,7 +540,7 @@ class _CheckPickerBottomSheet extends StatelessWidget {
                               backgroundColor: colorScheme.primaryContainer,
                               child: Icon(Icons.receipt_long, color: colorScheme.onPrimaryContainer),
                             ),
-                            title: Text(it.number.isNotEmpty ? it.number : 'چک #${it.id}'),
+                            title: Text(it.number.isNotEmpty ? it.number : AppLocalizations.of(context).chkRecCheckP0('${it.id}')),
                             subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
                             onTap: () => onSelected(it),
                           );
@@ -554,19 +555,19 @@ class _CheckPickerBottomSheet extends StatelessWidget {
   String _statusLabel(String status) {
     switch (status.toUpperCase()) {
       case 'RECEIVED_ON_HAND':
-        return 'در دست';
+        return AppLocalizations.of(context).dashOnHand;
       case 'TRANSFERRED_ISSUED':
-        return 'صادر شده';
+        return AppLocalizations.of(context).dashLeftIssued;
       case 'DEPOSITED':
-        return 'سپرده شده';
+        return AppLocalizations.of(context).chkCmbDeposited;
       case 'CLEARED':
-        return 'وصول شده';
+        return AppLocalizations.of(context).chkCmbCollected;
       case 'RETURNED':
-        return 'عودت شده';
+        return AppLocalizations.of(context).chkLeftReturned;
       case 'BOUNCED':
-        return 'برگشت خورده';
+        return AppLocalizations.of(context).chkLeftBounced;
       case 'ENDORSED':
-        return 'واگذار شده';
+        return AppLocalizations.of(context).dashLeftEndorsed;
       default:
         return status;
     }

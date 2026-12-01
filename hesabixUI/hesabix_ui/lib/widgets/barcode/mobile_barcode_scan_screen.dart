@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// صفحهٔ تمام‌صفحه برای اسکن بارکد و QR با دوربین (native: اندروید، iOS، macOS).
@@ -89,7 +90,7 @@ class _MobileBarcodeScanScreenState extends State<MobileBarcodeScanScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('اسکن بارکد یا QR'),
+        title: Text(AppLocalizations.of(context).barWebScanBarcodeOrQr),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         leading: IconButton(
@@ -107,13 +108,13 @@ class _MobileBarcodeScanScreenState extends State<MobileBarcodeScanScreen> {
                 children: [
                   IconButton(
                     tooltip: _torchAvailable(s)
-                        ? (torchOn ? 'خاموش کردن فلش' : 'روشن کردن فلش')
-                        : 'فلش در دسترس نیست',
+                        ? (torchOn ? AppLocalizations.of(context).barWebTurnFlashOff : AppLocalizations.of(context).barWebTurnFlashOn)
+                        : AppLocalizations.of(context).barWebFlashIsNotAvailable,
                     onPressed: _torchAvailable(s) ? _toggleTorch : null,
                     icon: Icon(_torchIcon(s)),
                   ),
                   IconButton(
-                    tooltip: 'تعویض دوربین (جلو / عقب)',
+                    tooltip: AppLocalizations.of(context).barWebSwitchCameraFrontBack,
                     onPressed: _canSwitchCamera(s) ? _switchCamera : null,
                     icon: const Icon(Icons.cameraswitch),
                   ),
@@ -136,7 +137,7 @@ class _MobileBarcodeScanScreenState extends State<MobileBarcodeScanScreen> {
             right: 24,
             bottom: 48,
             child: Text(
-              'بارکد یا کیوآرکد را در مقابل دوربین قرار دهید',
+              AppLocalizations.of(context).barWebPlaceTheBarcodeOrQrCode,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.white70,

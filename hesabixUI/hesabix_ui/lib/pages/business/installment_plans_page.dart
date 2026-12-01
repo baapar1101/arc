@@ -85,7 +85,7 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
     if (ok != true) return;
     await CreditApiService.deleteInstallmentPlan(widget.businessId, plan.id);
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: 'طرح اقساط با موفقیت حذف شد');
+    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).instPlnInstallmentPlanDeleted);
     _load();
   }
 
@@ -409,10 +409,10 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
       }
       if (!mounted) return;
       Navigator.pop(context, true);
-      SnackBarHelper.showSuccess(context, message: 'طرح اقساط با موفقیت ذخیره شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).instPlnInstallmentPlanSaved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -511,7 +511,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final d = double.tryParse(v.trim());
-                          if (d == null || d < 0 || d > 100) return 'مقدار نامعتبر';
+                          if (d == null || d < 0 || d > 100) return AppLocalizations.of(context).bulkPriceInvalidValue;
                           return null;
                         },
                       ),
@@ -530,7 +530,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final d = double.tryParse(v.trim());
-                          if (d == null || d < 0 || d > 100) return 'مقدار نامعتبر';
+                          if (d == null || d < 0 || d > 100) return AppLocalizations.of(context).bulkPriceInvalidValue;
                           return null;
                         },
                       ),
@@ -554,7 +554,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final d = double.tryParse(v.trim());
-                          if (d == null || d < 0 || d > 100) return 'مقدار نامعتبر';
+                          if (d == null || d < 0 || d > 100) return AppLocalizations.of(context).bulkPriceInvalidValue;
                           return null;
                         },
                       ),

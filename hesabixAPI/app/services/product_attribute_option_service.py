@@ -75,9 +75,7 @@ def sync_select_options(
         if not norm:
             continue
         if norm in seen_norm and seen_norm[norm] != label:
-            raise ApiError(
-                "OPTION_LABEL_CONFLICT",
-                "دو گزینه پس از نرمال‌سازی یکسان شدند و ادغام خودکار انجام نمی‌شود",
+            raise ApiError("OPTION_LABEL_CONFLICT", "OPTION_LABEL_CONFLICT",
                 http_status=409,
                 details={"label_a": seen_norm[norm], "label_b": label},
             )

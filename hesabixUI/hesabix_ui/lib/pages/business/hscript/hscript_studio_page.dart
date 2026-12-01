@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -65,7 +66,7 @@ class HScriptStudioPage extends StatefulWidget {
 class _HScriptStudioPageState extends State<HScriptStudioPage> {
   late final HScriptReportService _service;
   late final JobService _jobs;
-  final _titleCtrl = TextEditingController(text: 'گزارش جدید');
+  final _titleCtrl = TextEditingController();
   final _codeCtrl = TextEditingController(text: _kDefaultScript);
   final _paramsJsonCtrl = TextEditingController(text: '{\n  "limit": 50\n}');
 
@@ -94,6 +95,10 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _titleCtrl.text.isNotEmpty) return;
+      _titleCtrl.text = AppLocalizations.of(context).hsLeftNewReport;
+    });
     _service = HScriptReportService(ApiClient());
     _jobs = JobService(apiClient: ApiClient());
     _reportId = widget.reportId;
@@ -169,9 +174,9 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       final decoded = jsonDecode(raw);
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
-      throw const FormatException('params باید object باشد');
+      throw FormatException(AppLocalizations.of(context).hsLeftParamsMustBeAnObject);
     } catch (e) {
-      SnackBarHelper.showError(context, message: 'JSON پارامترها نامعتبر است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftParameterJsonIsInvalid);
       return null;
     }
   }
@@ -235,15 +240,15 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       final ok = res['ok'] == true;
       setState(() {
         _running = false;
-        _validateMsg = ok ? 'نحو اسکریپت معتبر است' : null;
+        _validateMsg = ok ? AppLocalizations.of(context).hsLeftScriptSyntaxIsValid : null;
         _error = ok
             ? null
             : (res['error'] is Map
                 ? Map<String, dynamic>.from(res['error'] as Map)
-                : {'message': 'خطای نحوی'});
+                : {'message': AppLocalizations.of(context).hsLeftSyntaxError});
       });
       if (ok) {
-        SnackBarHelper.show(context, message: 'اسکریپت معتبر است');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftTheScriptIsValid);
         await _refreshParamSchema();
       }
     } catch (e) {
@@ -260,7 +265,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       _running = true;
       _error = null;
       _validateMsg = null;
-      _jobStatusMsg = _useAsync ? 'در صف اجرا…' : null;
+      _jobStatusMsg = _useAsync ? AppLocalizations.of(context).hsLeftQueued : null;
     });
     try {
       final res = await _service.runAdhoc(
@@ -274,14 +279,14 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
       if (res['async'] == true && res['job_id'] != null) {
         final jobId = res['job_id'].toString();
-        setState(() => _jobStatusMsg = 'در حال اجرا در پس‌زمینه…');
+        setState(() => _jobStatusMsg = AppLocalizations.of(context).hsLeftRunningInTheBackground);
         final poll = await _jobs.pollUntilComplete(
           jobId,
           interval: const Duration(milliseconds: 800),
           timeout: const Duration(minutes: 10),
           onProgress: (p, msg) {
             if (!mounted) return;
-            setState(() => _jobStatusMsg = msg ?? 'پیشرفت: $p٪');
+            setState(() => _jobStatusMsg = msg ?? AppLocalizations.of(context).hsLeftProgressP0('${p}'));
           },
         );
         if (!mounted) return;
@@ -289,7 +294,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           setState(() {
             _running = false;
             _jobStatusMsg = null;
-            _error = {'code': 'JOB_FAILED', 'message': poll.errorMessage ?? 'اجرای پس‌زمینه ناموفق بود'};
+            _error = {'code': 'JOB_FAILED', 'message': poll.errorMessage ?? AppLocalizations.of(context).hsLeftBackgroundRunFailed};
             _spec = null;
           });
           return;
@@ -321,7 +326,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       } else {
         _error = res['error'] is Map
             ? Map<String, dynamic>.from(res['error'] as Map)
-            : {'message': 'اجرا ناموفق'};
+            : {'message': AppLocalizations.of(context).aBusinessActivityLogsAdminRunFailed};
         _spec = null;
         _stats = res['stats'] is Map ? Map<String, dynamic>.from(res['stats'] as Map) : null;
       }
@@ -344,7 +349,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       );
       final docs = ctxData['docs'];
       if (docs is List && docs.isNotEmpty) {
-        final buf = StringBuffer('\n\n# مستندات بازیابی‌شده\n');
+        final buf = StringBuffer('\n\n# ${AppLocalizations.of(context).hsAiRecoveredDocs}\n');
         for (final d in docs.take(4)) {
           if (d is! Map) continue;
           buf.writeln('## ${d['title'] ?? d['doc_id']}');
@@ -357,18 +362,18 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
     final current = _codeCtrl.text.trim();
     final prompt = StringBuffer()
-      ..writeln(BrandConfig.rebrand('کمک کن یک اسکریپت HScript برای گزارش سفارشی حسابیکس بنویسم/اصلاح کنم.'))
-      ..writeln('درخواست کاربر: ${result.intent}')
+      ..writeln(BrandConfig.rebrand(AppLocalizations.of(context).hsAiHelpIntro))
+      ..writeln(AppLocalizations.of(context).hsAiUserRequestP0(result.intent))
       ..writeln()
-      ..writeln('قواعد:')
-      ..writeln('- فقط HScript امن (بدون import/SQL/فایل/شبکه)')
-      ..writeln('- از invoices/customers/persons/products/payments/banks/warehouses/debtors/creditors استفاده کن')
-      ..writeln('- در صورت نیاز where/join/pivot و # @param بنویس')
-      ..writeln('- اسکریپت نهایی را داخل بلوک ```hscript بگذار')
+      ..writeln(AppLocalizations.of(context).hsAiRules)
+      ..writeln(AppLocalizations.of(context).hsAiRuleSafe)
+      ..writeln(AppLocalizations.of(context).hsAiRuleSources)
+      ..writeln(AppLocalizations.of(context).hsAiRuleParams)
+      ..writeln(AppLocalizations.of(context).hsAiRuleFence)
       ..writeln();
     if (current.isNotEmpty) {
       prompt
-        ..writeln('اسکریپت فعلی:')
+        ..writeln(AppLocalizations.of(context).hsLeftCurrentScript)
         ..writeln('```hscript')
         ..writeln(current)
         ..writeln('```');
@@ -388,7 +393,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         if (!mounted) return;
         setState(() => _codeCtrl.text = code);
         _refreshParamSchema();
-        SnackBarHelper.show(context, message: 'اسکریپت از AI به ادیتور اعمال شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftTheAiScriptWasAppliedTo);
       },
     );
   }
@@ -398,13 +403,13 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     final extracted = HScriptCodeExtract.extract(data?.text);
     if (!mounted) return;
     if (extracted == null || extracted.isEmpty) {
-      SnackBarHelper.showError(context, message: 'اسکریپت معتبری در کلیپ‌بورد یافت نشد');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftNoValidScriptWasFoundOn);
       return;
     }
     setState(() => _codeCtrl.text = extracted);
     await _refreshParamSchema();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'اسکریپت از کلیپ‌بورد اعمال شد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftTheClipboardScriptWasApplied);
   }
 
   Future<void> _openRecipes() async {
@@ -418,11 +423,11 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: const Text('اعمال دستورپخت'),
-                content: const Text('اسکریپت فعلی با دستورپخت جایگزین شود؟'),
+                title: Text(AppLocalizations.of(context).hsLeftApplyRecipe),
+                content: Text(AppLocalizations.of(context).hsLeftReplaceTheCurrentScriptWithThe),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('جایگزینی')),
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).hsLeftReplace)),
                 ],
               ),
             ) ==
@@ -431,12 +436,12 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     setState(() => _codeCtrl.text = code);
     await _refreshParamSchema();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'دستورپخت اعمال شد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftRecipeApplied);
   }
 
   Future<void> _openVersions() async {
     if (_reportId == null) {
-      SnackBarHelper.showError(context, message: 'ابتدا گزارش را ذخیره کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftSaveTheReportFirst);
       return;
     }
     final restored = await showHScriptVersionsSheet(
@@ -453,12 +458,12 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     });
     await _refreshParamSchema();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'نسخه بازگردانی شد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftVersionRestored);
   }
 
   Future<void> _showRuns() async {
     if (_reportId == null) {
-      SnackBarHelper.showError(context, message: 'ابتدا گزارش را ذخیره کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftSaveTheReportFirst);
       return;
     }
     try {
@@ -473,9 +478,9 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         builder: (ctx) {
           final cs = Theme.of(ctx).colorScheme;
           if (runs.isEmpty) {
-            return const Padding(
+            return Padding(
               padding: EdgeInsets.all(24),
-              child: Text('هنوز اجرایی ثبت نشده است.'),
+              child: Text(AppLocalizations.of(context).hsLeftNoRunIsRecordedYet),
             );
           }
           return ListView.separated(
@@ -490,10 +495,10 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                   ok ? Icons.check_circle_outline : Icons.error_outline,
                   color: ok ? cs.primary : cs.error,
                 ),
-                title: Text(ok ? 'موفق' : (r['error_message']?.toString() ?? 'ناموفق')),
+                title: Text(ok ? AppLocalizations.of(context).statusSucceeded : (r['error_message']?.toString() ?? AppLocalizations.of(context).statusFailed)),
                 subtitle: Text(
                   '${r['created_at'] ?? ''} · ${r['duration_ms'] ?? '—'}ms'
-                  '${r['is_preview'] == true ? ' · پیش‌نمایش' : ''}',
+                  '${r['is_preview'] == true ? AppLocalizations.of(context).hsPreviewSuffix : ''}',
                 ),
               );
             },
@@ -508,18 +513,18 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
   Future<void> _openSchedule() async {
     if (_reportId == null) {
-      SnackBarHelper.showError(context, message: 'ابتدا گزارش را ذخیره و منتشر کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftSaveAndPublishTheReportFirst);
       return;
     }
     if (_status != 'published') {
-      SnackBarHelper.showError(context, message: 'فقط گزارش منتشرشده قابل زمان‌بندی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftOnlyAPublishedReportCanBe);
       return;
     }
     await showHScriptSchedulesSheet(
       context: context,
       businessId: widget.businessId,
       reportId: _reportId!,
-      reportTitle: _titleCtrl.text.trim().isEmpty ? 'گزارش' : _titleCtrl.text.trim(),
+      reportTitle: _titleCtrl.text.trim().isEmpty ? AppLocalizations.of(context).firewallTabReports : _titleCtrl.text.trim(),
       service: _service,
     );
   }
@@ -529,11 +534,11 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('بایگانی گزارش'),
-        content: const Text('این گزارش بایگانی شود؟ بعداً از فهرست بایگانی قابل دسترسی است.'),
+        title: Text(AppLocalizations.of(context).hsLeftArchiveReport),
+        content: Text(AppLocalizations.of(context).hsLeftArchiveThisReportYouCanOpen),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بایگانی')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).oaArchive)),
         ],
       ),
     );
@@ -545,7 +550,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       );
       if (!mounted) return;
       setState(() => _status = archived['status']?.toString() ?? 'archived');
-      SnackBarHelper.show(context, message: 'گزارش بایگانی شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportArchived);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -563,7 +568,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       if (_reportId == null) {
         final created = await _service.createReport(
           businessId: widget.businessId,
-          title: _titleCtrl.text.trim().isEmpty ? 'گزارش بدون عنوان' : _titleCtrl.text.trim(),
+          title: _titleCtrl.text.trim().isEmpty ? AppLocalizations.of(context).hsLeftUntitledReport : _titleCtrl.text.trim(),
           sourceCode: _codeCtrl.text,
           defaultParams: params,
         );
@@ -573,7 +578,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           _status = created['status']?.toString() ?? 'draft';
           _running = false;
         });
-        SnackBarHelper.show(context, message: 'گزارش ذخیره شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportSaved);
       } else {
         final updated = await _service.updateReport(
           businessId: widget.businessId,
@@ -587,7 +592,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           _status = updated['status']?.toString() ?? _status;
           _running = false;
         });
-        SnackBarHelper.show(context, message: 'تغییرات ذخیره شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftChangesSaved);
       }
     } catch (e) {
       if (!mounted) return;
@@ -614,7 +619,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         _status = published['status']?.toString() ?? 'published';
         _running = false;
       });
-      SnackBarHelper.show(context, message: 'گزارش منتشر شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportPublished);
     } catch (e) {
       if (!mounted) return;
       setState(() => _running = false);
@@ -624,7 +629,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
   Future<void> _exportPdf() async {
     if (!_canExport) {
-      SnackBarHelper.showError(context, message: 'دسترسی خروجی PDF ندارید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftYouDoNotHavePdfExport);
       return;
     }
     final params = _parseParams();
@@ -653,7 +658,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: 'PDF آماده شد',
+        successOverride: AppLocalizations.of(context).hsLeftPdfIsReady,
       );
     } catch (e) {
       if (!mounted) return;
@@ -664,7 +669,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
   Future<void> _exportExcel() async {
     if (!_canExport) {
-      SnackBarHelper.showError(context, message: 'دسترسی خروجی Excel ندارید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftYouDoNotHaveExcelExport);
       return;
     }
     final params = _parseParams();
@@ -693,7 +698,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: 'Excel آماده شد',
+        successOverride: AppLocalizations.of(context).hsLeftExcelIsReady,
       );
     } catch (e) {
       if (!mounted) return;
@@ -712,7 +717,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     return Scaffold(
       appBar: AppBar(
         leading: businessSubpageBackLeading(context, widget.businessId),
-        title: Text(_reportId == null ? 'استودیو HScript' : 'ویرایش گزارش HScript'),
+        title: Text(_reportId == null ? AppLocalizations.of(context).hsLeftHscriptStudio : AppLocalizations.of(context).hsLeftEditHscriptReport),
         actions: [
           if (_status.isNotEmpty)
             Padding(
@@ -720,38 +725,38 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
               child: Chip(label: Text(_statusLabel(_status)), visualDensity: VisualDensity.compact),
             ),
           IconButton(
-            tooltip: 'دستورپخت‌ها',
+            tooltip: AppLocalizations.of(context).hsLeftRecipes,
             onPressed: _running ? null : _openRecipes,
             icon: const Icon(Icons.dashboard_customize_outlined),
           ),
           IconButton(
-            tooltip: 'از AI بساز',
+            tooltip: AppLocalizations.of(context).hsLeftBuildWithAi,
             onPressed: _running ? null : _openAiAssist,
             icon: const Icon(Icons.auto_awesome),
           ),
           IconButton(
-            tooltip: 'اعتبارسنجی',
+            tooltip: AppLocalizations.of(context).hsLeftValidate,
             onPressed: _running ? null : _validate,
             icon: const Icon(Icons.rule),
           ),
           IconButton(
-            tooltip: 'اجرا / پیش‌نمایش',
+            tooltip: AppLocalizations.of(context).hsLeftRunPreview,
             onPressed: _running ? null : _run,
             icon: const Icon(Icons.play_arrow),
           ),
           IconButton(
-            tooltip: 'ذخیره',
+            tooltip: AppLocalizations.of(context).save,
             onPressed: _running ? null : _save,
             icon: const Icon(Icons.save_outlined),
           ),
           if (_canPublish)
             IconButton(
-              tooltip: 'انتشار',
+              tooltip: AppLocalizations.of(context).reportTemplatePublish,
               onPressed: _running ? null : _publish,
               icon: const Icon(Icons.publish_outlined),
             ),
           PopupMenuButton<String>(
-            tooltip: 'بیشتر',
+            tooltip: AppLocalizations.of(context).loanFacilityLoadMore,
             onSelected: (v) {
               switch (v) {
                 case 'async':
@@ -778,25 +783,25 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
               CheckedPopupMenuItem(
                 value: 'async',
                 checked: _useAsync,
-                child: const Text('اجرای پس‌زمینه'),
+                child: Text(AppLocalizations.of(context).hsLeftBackgroundRun),
               ),
               CheckedPopupMenuItem(
                 value: 'outline',
                 checked: _showOutline,
-                child: const Text('نمایش ساختار خروجی'),
+                child: Text(AppLocalizations.of(context).hsLeftShowOutputStructure),
               ),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'clipboard', child: Text('اعمال از کلیپ‌بورد')),
-              const PopupMenuItem(value: 'versions', child: Text('تاریخچه نسخه‌ها')),
-              const PopupMenuItem(value: 'runs', child: Text('سابقه اجرا')),
+              PopupMenuItem(value: 'clipboard', child: Text(AppLocalizations.of(context).hsLeftApplyFromClipboard)),
+              PopupMenuItem(value: 'versions', child: Text(AppLocalizations.of(context).hsLeftVersionHistory)),
+              PopupMenuItem(value: 'runs', child: Text(AppLocalizations.of(context).hsLeftRunHistory)),
               if (_canSchedule && _reportId != null && _status == 'published')
-                const PopupMenuItem(value: 'schedule', child: Text('زمان‌بندی تحویل')),
+                PopupMenuItem(value: 'schedule', child: Text(AppLocalizations.of(context).hsLeftDeliverySchedule)),
               if (_canPublish && _reportId != null && _status != 'archived')
-                const PopupMenuItem(value: 'archive', child: Text('بایگانی')),
+                PopupMenuItem(value: 'archive', child: Text(AppLocalizations.of(context).oaArchive)),
               if (_canExport) ...[
                 const PopupMenuDivider(),
-                const PopupMenuItem(value: 'pdf', child: Text('خروجی PDF')),
-                const PopupMenuItem(value: 'excel', child: Text('خروجی Excel')),
+                PopupMenuItem(value: 'pdf', child: Text(AppLocalizations.of(context).exportToPdf)),
+                PopupMenuItem(value: 'excel', child: Text(AppLocalizations.of(context).hsLeftExcelExport)),
               ],
             ],
           ),
@@ -813,8 +818,8 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: TextField(
                     controller: _titleCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'عنوان گزارش',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).hsLeftReportTitle,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -840,8 +845,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: Text(
-                      'گام‌ها: ${_stats!['steps'] ?? '—'} · Gateway: ${_stats!['gateway_calls'] ?? '—'} · ${(_stats!['duration_ms'] ?? '—')}ms'
-                      '${_useAsync ? ' · پس‌زمینه' : ''}',
+                      '${AppLocalizations.of(context).hsLeftStepsP0GatewayP1P2Ms('${_stats!['steps'] ?? '—'}', '${_stats!['gateway_calls'] ?? '—'}', '${(_stats!['duration_ms'] ?? '—')}')}${_useAsync ? ' · ${AppLocalizations.of(context).hsLeftBackgroundRun}' : ''}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ),
@@ -858,9 +862,9 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                           length: 2,
                           child: Column(
                             children: [
-                              const TabBar(tabs: [
-                                Tab(text: 'کد و پارامتر'),
-                                Tab(text: 'پیش‌نمایش'),
+                              TabBar(tabs: [
+                                Tab(text: AppLocalizations.of(context).hsLeftCodeAndParameters),
+                                Tab(text: AppLocalizations.of(context).reportTemplatePreview),
                               ]),
                               Expanded(
                                 child: TabBarView(
@@ -888,17 +892,17 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
             flex: 7,
             child: HScriptCodeEditor(
               controller: _codeCtrl,
-              label: 'اسکریپت HScript',
+              label: AppLocalizations.of(context).hsLeftHscriptScript,
             ),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Text('پارامترها', style: Theme.of(context).textTheme.titleSmall),
+              Text(AppLocalizations.of(context).hsLeftParameters, style: Theme.of(context).textTheme.titleSmall),
               const Spacer(),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('فرم'), icon: Icon(Icons.tune, size: 16)),
+                segments: [
+                  ButtonSegment(value: false, label: Text(AppLocalizations.of(context).hsLeftForm), icon: Icon(Icons.tune, size: 16)),
                   ButtonSegment(value: true, label: Text('JSON'), icon: Icon(Icons.data_object, size: 16)),
                 ],
                 selected: {_paramsAsJson},
@@ -986,7 +990,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                child: Text('ساختار خروجی', style: Theme.of(context).textTheme.titleSmall),
+                child: Text(AppLocalizations.of(context).hsLeftOutputStructure, style: Theme.of(context).textTheme.titleSmall),
               ),
               Expanded(child: HScriptOutlinePanel(spec: _spec)),
             ],
@@ -1001,11 +1005,11 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
   String _statusLabel(String s) {
     switch (s) {
       case 'published':
-        return 'منتشرشده';
+        return AppLocalizations.of(context).barcodeLabelFilterPublished;
       case 'archived':
-        return 'بایگانی';
+        return AppLocalizations.of(context).oaArchive;
       default:
-        return 'پیش‌نویس';
+        return AppLocalizations.of(context).reportTemplateStatusDraft;
     }
   }
 }
@@ -1095,7 +1099,7 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('از AI بساز / اصلاح کن'),
+      title: Text(AppLocalizations.of(context).hsLeftBuildFixWithAi),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -1105,8 +1109,8 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
             TextField(
               controller: _intentCtrl,
               maxLines: 5,
-              decoration: const InputDecoration(
-                hintText: 'مثلاً: گزارش بدهکاران برتر با KPI و نمودار',
+              decoration: InputDecoration(
+                hintText: AppLocalizations.of(context).hsLeftEGTopDebtorsReportWith,
                 border: OutlineInputBorder(),
               ),
               autofocus: true,
@@ -1115,7 +1119,7 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Text('مدل:', style: Theme.of(context).textTheme.labelLarge),
+                Text(AppLocalizations.of(context).hsLeftModel, style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Align(
@@ -1142,8 +1146,8 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
-        FilledButton(onPressed: _submit, child: const Text('ادامه')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).cancel)),
+        FilledButton(onPressed: _submit, child: Text(AppLocalizations.of(context).authContinue)),
       ],
     );
   }

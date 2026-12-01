@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
@@ -70,7 +71,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
   Future<void> _testConnection() async {
     final key = _apiKeyController.text.trim();
     if (key.length < 8) {
-      SnackBarHelper.showError(context, message: 'کلید API را وارد کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).legacyImpEnterTheApiKey);
       return;
     }
     setState(() => _busy = true);
@@ -116,7 +117,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
       _errorMessage = null;
       _importResult = null;
       _progress = 0;
-      _progressMessage = 'در صف انتظار...';
+      _progressMessage = AppLocalizations.of(context).legacyImpQueued;
     });
     _go(_LegacyImportStep.progress);
 
@@ -136,7 +137,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
       );
       final jobId = start['job_id'] as String?;
       if (jobId == null) {
-        throw Exception('شناسه کار پس‌زمینه دریافت نشد');
+        throw Exception(AppLocalizations.of(context).legacyImpBackgroundJobIdWasNotReceived);
       }
       setState(() => _jobId = jobId);
 
@@ -156,12 +157,12 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
         setState(() {
           _importResult = poll.result;
           _progress = 100;
-          _progressMessage = poll.message ?? 'انتقال تکمیل شد';
+          _progressMessage = poll.message ?? AppLocalizations.of(context).legacyImpMigrationCompleted;
         });
         _go(_LegacyImportStep.result);
       } else {
         setState(() {
-          _errorMessage = poll.errorMessage ?? 'خطا در انتقال';
+          _errorMessage = poll.errorMessage ?? AppLocalizations.of(context).legacyImpMigrationError;
         });
         _go(_LegacyImportStep.result);
       }
@@ -212,7 +213,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      BrandConfig.rebrand('انتقال از حسابیکس قبلی'),
+                      BrandConfig.rebrand(AppLocalizations.of(context).newBusinessImportLegacyTitle),
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
@@ -279,25 +280,25 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             Text(
               BrandConfig.rebrand(
-                'با کلید API از نسخه قدیم حسابیکس، کسب‌وکار جدیدی در این حساب کاربری ساخته می‌شود.',
+                AppLocalizations.of(context).legacyImpANewBusinessIsCreatedIn,
               ),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             _infoTile(
               Icons.schedule,
-              'زمان تقریبی: ۵ تا ۱۵ دقیقه',
-              'بسته به حجم آرشیو و تعداد اسناد',
+              AppLocalizations.of(context).legacyImpEstimatedTime5To15Minutes,
+              AppLocalizations.of(context).legacyImpDependsOnArchiveSizeAndDocument,
             ),
             _infoTile(
               Icons.wifi,
-              'اتصال پایدار',
-              'تا پایان انتقال این پنجره را نبندید',
+              AppLocalizations.of(context).legacyImpStableConnection,
+              AppLocalizations.of(context).legacyImpDoNotCloseThisWindowUntil,
             ),
             _infoTile(
               Icons.warning_amber,
-              'برخی اسناد ممکن است منتقل نشوند',
-              'گزارش کامل در پایان نمایش داده می‌شود',
+              AppLocalizations.of(context).legacyImpSomeDocumentsMayNotMigrate,
+              AppLocalizations.of(context).legacyImpAFullReportIsShownAt,
             ),
           ],
         );
@@ -305,14 +306,14 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'کلید API را از تنظیمات کسب‌وکار در نسخه قدیم (بخش API) دریافت کنید.',
+            Text(
+              AppLocalizations.of(context).legacyImpGetTheApiKeyFromBusiness,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _serverController,
-              decoration: const InputDecoration(
-                labelText: 'آدرس سرور نسخه قدیم',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).legacyImpPreviousVersionServerUrl,
                 border: OutlineInputBorder(),
               ),
               enabled: !_busy,
@@ -320,8 +321,8 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
             const SizedBox(height: 12),
             TextField(
               controller: _apiKeyController,
-              decoration: const InputDecoration(
-                labelText: 'کلید API *',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).legacyImpApiKey,
                 border: OutlineInputBorder(),
               ),
               obscureText: true,
@@ -337,47 +338,47 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'نام کسب‌وکار جدید (اختیاری)',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).legacyImpNewBusinessNameOptional,
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
-            const Text('موارد قابل انتقال:', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(AppLocalizations.of(context).legacyImpItemsThatCanMigrate, style: TextStyle(fontWeight: FontWeight.w600)),
             CheckboxListTile(
               value: _importPersons,
               onChanged: _busy ? null : (v) => setState(() => _importPersons = v ?? true),
-              title: const Text('اشخاص'),
+              title: Text(AppLocalizations.of(context).people),
               dense: true,
             ),
             CheckboxListTile(
               value: _importProducts,
               onChanged: _busy ? null : (v) => setState(() => _importProducts = v ?? true),
-              title: const Text('کالا و خدمات'),
+              title: Text(AppLocalizations.of(context).taxDataQualityProductsHeader),
               dense: true,
             ),
             CheckboxListTile(
               value: _importBanks,
               onChanged: _busy ? null : (v) => setState(() => _importBanks = v ?? true),
-              title: const Text('حساب‌های بانکی'),
+              title: Text(AppLocalizations.of(context).bankAccounts),
               dense: true,
             ),
             CheckboxListTile(
               value: _importWarehouses,
               onChanged: _busy ? null : (v) => setState(() => _importWarehouses = v ?? true),
-              title: const Text('انبارها'),
+              title: Text(AppLocalizations.of(context).permInfoWarehouses),
               dense: true,
             ),
             CheckboxListTile(
               value: _importDocuments,
               onChanged: _busy ? null : (v) => setState(() => _importDocuments = v ?? true),
-              title: const Text('اسناد حسابداری'),
+              title: Text(AppLocalizations.of(context).accountingDocuments),
               dense: true,
             ),
             CheckboxListTile(
               value: _importFiles,
               onChanged: _busy ? null : (v) => setState(() => _importFiles = v ?? true),
-              title: const Text('لوگو و مهر'),
+              title: Text(AppLocalizations.of(context).legacyImpLogoAndStamp),
               dense: true,
             ),
           ],
@@ -387,14 +388,14 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'کسب‌وکار «${_preview?['business_name'] ?? '—'}» از سرور قدیم منتقل می‌شود.',
+              AppLocalizations.of(context).legacyImpBusinessP0WillMigrateFromThe('${_preview?['business_name'] ?? '—'}'),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             if (_preview != null) _PreviewStepBody(preview: _preview!, compact: true),
             const SizedBox(height: 12),
             Text(
-              'با زدن «شروع انتقال» فرایند در پس‌زمینه اجرا می‌شود و پیشرفت را می‌بینید.',
+              AppLocalizations.of(context).legacyImpStartMigrationToRunTheProcess,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -413,7 +414,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
             ),
             const SizedBox(height: 24),
             Text(
-              _progressMessage ?? 'در حال انتقال...',
+              _progressMessage ?? AppLocalizations.of(context).legacyImpMigrating,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
@@ -427,7 +428,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
             Text('$_progress%', style: theme.textTheme.bodyLarge),
             const SizedBox(height: 24),
             Text(
-              'لطفاً این پنجره را نبندید.',
+              AppLocalizations.of(context).legacyImpPleaseDoNotCloseThisWindow,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
@@ -472,11 +473,11 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => _go(_LegacyImportStep.credentials),
-              child: const Text('ادامه'),
+              child: Text(AppLocalizations.of(context).authContinue),
             ),
           ],
         );
@@ -485,7 +486,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             TextButton(
               onPressed: _busy ? null : () => _go(_LegacyImportStep.intro),
-              child: const Text('بازگشت'),
+              child: Text(AppLocalizations.of(context).undo),
             ),
             const Spacer(),
             FilledButton(
@@ -496,7 +497,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('تست اتصال و پیش‌نمایش'),
+                  : Text(AppLocalizations.of(context).legacyImpTestConnectionAndPreview),
             ),
           ],
         );
@@ -505,12 +506,12 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             TextButton(
               onPressed: _busy ? null : () => _go(_LegacyImportStep.credentials),
-              child: const Text('بازگشت'),
+              child: Text(AppLocalizations.of(context).undo),
             ),
             const Spacer(),
             FilledButton(
               onPressed: _preview == null ? null : () => _go(_LegacyImportStep.options),
-              child: const Text('ادامه'),
+              child: Text(AppLocalizations.of(context).authContinue),
             ),
           ],
         );
@@ -519,12 +520,12 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             TextButton(
               onPressed: () => _go(_LegacyImportStep.preview),
-              child: const Text('بازگشت'),
+              child: Text(AppLocalizations.of(context).undo),
             ),
             const Spacer(),
             FilledButton(
               onPressed: () => _go(_LegacyImportStep.confirm),
-              child: const Text('ادامه'),
+              child: Text(AppLocalizations.of(context).authContinue),
             ),
           ],
         );
@@ -533,13 +534,13 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             TextButton(
               onPressed: _busy ? null : () => _go(_LegacyImportStep.options),
-              child: const Text('بازگشت'),
+              child: Text(AppLocalizations.of(context).undo),
             ),
             const Spacer(),
             FilledButton.icon(
               onPressed: _busy ? null : _startImport,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('شروع انتقال'),
+              label: Text(AppLocalizations.of(context).legacyImpStartMigration),
             ),
           ],
         );
@@ -549,7 +550,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
           children: [
             OutlinedButton(
               onPressed: _cancelJob,
-              child: const Text('لغو و بستن'),
+              child: Text(AppLocalizations.of(context).legacyImpCancelAndClose),
             ),
           ],
         );
@@ -567,7 +568,7 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
                   });
                   _go(_LegacyImportStep.confirm);
                 },
-                child: const Text('تلاش مجدد'),
+                child: Text(AppLocalizations.of(context).loanFacilityRetry),
               ),
             const Spacer(),
             if (success && businessId != null)
@@ -576,12 +577,12 @@ class _LegacyImportWizardState extends State<LegacyImportWizard> {
                   Navigator.pop(context);
                   context.goNamed('profile_businesses');
                 },
-                child: const Text('رفتن به فهرست کسب‌وکارها'),
+                child: Text(AppLocalizations.of(context).legacyImpGoToBusinessesList),
               )
             else
               FilledButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('بستن'),
+                child: Text(AppLocalizations.of(context).close),
               ),
           ],
         );
@@ -615,13 +616,13 @@ class _PreviewStepBody extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _chip('اشخاص', counts['persons']),
-            _chip('کالا', counts['commodities'] ?? counts['products']),
-            _chip('اسناد', counts['documents'] ?? counts['hesabdari_docs']),
-            _chip('بانک', counts['bank_accounts']),
+            _chip(AppLocalizations.of(context).people, counts['persons']),
+            _chip(AppLocalizations.of(context).product, counts['commodities'] ?? counts['products']),
+            _chip(AppLocalizations.of(context).documents, counts['documents'] ?? counts['hesabdari_docs']),
+            _chip(AppLocalizations.of(context).accountTypeBank, counts['bank_accounts']),
             if (size is int)
               _chip(
-                'حجم',
+                AppLocalizations.of(context).legacyImpSize,
                 '${(size / (1024 * 1024)).toStringAsFixed(1)} MB',
               ),
           ],
@@ -629,7 +630,7 @@ class _PreviewStepBody extends StatelessWidget {
         if (!compact) ...[
           const SizedBox(height: 16),
           if (risks.isNotEmpty) ...[
-            Text('ریسک‌های احتمالی', style: theme.textTheme.titleSmall),
+            Text(AppLocalizations.of(context).legacyImpPossibleRisks, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             ...risks.map((r) {
               final map = r is Map ? r.cast<String, dynamic>() : <String, dynamic>{};
@@ -716,8 +717,8 @@ class _ResultStepBody extends StatelessWidget {
             Expanded(
               child: Text(
                 hasManyWarnings
-                    ? 'انتقال انجام شد؛ برخی موارد منتقل نشدند'
-                    : 'انتقال با موفقیت انجام شد',
+                    ? AppLocalizations.of(context).legacyImpMigrationFinishedSomeItemsDidNot
+                    : AppLocalizations.of(context).legacyImpMigrationCompletedSuccessfully,
                 style: theme.textTheme.titleMedium,
               ),
             ),
@@ -725,18 +726,18 @@ class _ResultStepBody extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (result?['business_id'] != null)
-          Text('شناسه کسب‌وکار جدید: ${result!['business_id']}'),
+          Text(AppLocalizations.of(context).legacyImpNewBusinessIdP0('${result!['business_id']}')),
         if (result?['source_business_name'] != null)
-          Text('منبع: ${result!['source_business_name']}'),
+          Text(AppLocalizations.of(context).crmLdRSourceP0('${result!['source_business_name']}')),
         const SizedBox(height: 12),
-        _statRow('اشخاص', stats['persons_imported'], stats['persons_skipped']),
-        _statRow('کالا', stats['products_imported'], stats['products_skipped']),
-        _statRow('بانک', stats['bank_accounts_imported'], null),
-        _statRow('اسناد', docsImported, docsSkipped),
+        _statRow(AppLocalizations.of(context).people, stats['persons_imported'], stats['persons_skipped']),
+        _statRow(AppLocalizations.of(context).product, stats['products_imported'], stats['products_skipped']),
+        _statRow(AppLocalizations.of(context).accountTypeBank, stats['bank_accounts_imported'], null),
+        _statRow(AppLocalizations.of(context).documents, docsImported, docsSkipped),
         if (warnings.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
-            'نمونه هشدارها (${warningsCount} مورد)',
+            AppLocalizations.of(context).legacyImpSampleWarningsP0Items('${warningsCount}'),
             style: theme.textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
@@ -766,7 +767,7 @@ class _ResultStepBody extends StatelessWidget {
   }
 
   Widget _statRow(String label, dynamic ok, dynamic skip) {
-    final skipText = skip != null ? ' (رد: $skip)' : '';
+    final skipText = skip != null ? AppLocalizations.of(context).legacyImpRejectedP0('${skip}') : '';
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Text('$label: $ok$skipText'),

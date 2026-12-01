@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 /// رندرکننده Report Spec ساختاریافته HScript در پنل.
 class HScriptSpecRenderer extends StatelessWidget {
@@ -23,7 +24,7 @@ class HScriptSpecRenderer extends StatelessWidget {
     if (spec == null) {
       return Center(
         child: Text(
-          'برای پیش‌نمایش، اسکریپت را اجرا کنید.',
+          AppLocalizations.of(context).hsSpecRunTheScriptToPreview,
           style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
       );
@@ -107,11 +108,11 @@ class _ErrorPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(error['message']?.toString() ?? 'خطای ناشناخته'),
+          Text(error['message']?.toString() ?? AppLocalizations.of(context).hsSpecUnknownError),
           if (error['line'] != null) ...[
             const SizedBox(height: 6),
             Text(
-              'خط ${error['line']}${error['column'] != null ? '، ستون ${error['column']}' : ''}',
+              AppLocalizations.of(context).hsSpecLineP0P1('${error['line']}', '${error['column'] != null ? AppLocalizations.of(context).hsSpecColumnSuffixP0('${error['column']}') : ''}'),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -360,7 +361,7 @@ class _TableBlock extends StatelessWidget {
                 Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text(
-                rows.isEmpty ? 'داده‌ای برای نمایش وجود ندارد.' : 'ستون‌های جدول مشخص نشده است.',
+                rows.isEmpty ? AppLocalizations.of(context).hsSpecThereIsNoDataToDisplay : AppLocalizations.of(context).hsSpecTableColumnsAreNotSpecified,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -411,7 +412,7 @@ class _TableBlock extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'ردیفی یافت نشد.',
+                AppLocalizations.of(context).hsSpecNoRowsFound,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -420,7 +421,7 @@ class _TableBlock extends StatelessWidget {
           if (rows.length > 200)
             Padding(
               padding: const EdgeInsets.all(8),
-              child: Text('نمایش ۲۰۰ ردیف از ${rows.length}', textAlign: TextAlign.center),
+              child: Text(AppLocalizations.of(context).hsSpecShowing200OfP0Rows('${rows.length}'), textAlign: TextAlign.center),
             ),
         ],
       ),

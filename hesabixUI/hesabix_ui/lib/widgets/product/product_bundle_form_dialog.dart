@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../core/auth_store.dart';
 import '../../models/product_bundle.dart';
 import '../../services/product_bundle_service.dart';
@@ -96,7 +97,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
     if (_items.any((item) => item.productId == productId)) {
       SnackBarHelper.show(
         context,
-        message: 'این کالا قبلاً به باندل اضافه شده است.',
+        message: AppLocalizations.of(context).bunFormThisProductIsAlreadyInThe,
       );
       setState(() => _pickerRevision++);
       return;
@@ -110,13 +111,13 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.show(context, message: 'نام باندل را وارد کنید.');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).bunFormEnterTheBundleName);
       return;
     }
     if (_items.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'حداقل یک کالا به باندل اضافه کنید.',
+        message: AppLocalizations.of(context).bunFormAddAtLeastOneProductTo,
       );
       return;
     }
@@ -128,7 +129,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
       if (quantity == null || quantity <= 0) {
         SnackBarHelper.show(
           context,
-          message: 'تعداد همهٔ کالاها باید بیشتر از صفر باشد.',
+          message: AppLocalizations.of(context).bunFormEveryProductQuantityMustBeGreater,
         );
         return;
       }
@@ -172,7 +173,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text(widget.bundle == null ? 'باندل جدید' : 'ویرایش باندل'),
+      title: Text(widget.bundle == null ? AppLocalizations.of(context).bunFormNewBundle : AppLocalizations.of(context).bunFormEditBundle),
       content: SizedBox(
         width: 760,
         child: SingleChildScrollView(
@@ -184,8 +185,8 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                 controller: _nameController,
                 autofocus: true,
                 maxLength: 255,
-                decoration: const InputDecoration(
-                  labelText: 'نام باندل',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bunFormBundleName,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -194,16 +195,16 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                 controller: _descriptionController,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'توضیحات (اختیاری)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional,
                   border: OutlineInputBorder(),
                 ),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('فعال'),
-                subtitle: const Text(
-                  'فقط باندل فعال را می‌توان به فاکتور افزود.',
+                title: Text(AppLocalizations.of(context).isActive),
+                subtitle: Text(
+                  AppLocalizations.of(context).bunFormOnlyAnActiveBundleCanBe,
                 ),
                 value: _isActive,
                 onChanged: _saving
@@ -211,15 +212,15 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                     : (value) => setState(() => _isActive = value),
               ),
               const Divider(height: 28),
-              Text('کالاهای باندل', style: theme.textTheme.titleMedium),
+              Text(AppLocalizations.of(context).bunFormBundleProducts, style: theme.textTheme.titleMedium),
               const SizedBox(height: 10),
               ProductComboboxWidget(
                 key: ValueKey(_pickerRevision),
                 businessId: widget.businessId,
                 authStore: widget.authStore,
                 productsOnly: true,
-                label: 'افزودن کالا',
-                hintText: 'کالا را جست‌وجو و انتخاب کنید',
+                label: AppLocalizations.of(context).whDocAddItem,
+                hintText: AppLocalizations.of(context).bunFormSearchAndSelectAProduct,
                 onChanged: _addProduct,
               ),
               const SizedBox(height: 14),
@@ -230,8 +231,8 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                     color: theme.colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Text(
-                    'هنوز کالایی اضافه نشده است.',
+                  child: Text(
+                    AppLocalizations.of(context).bunFormNoProductsHaveBeenAddedYet,
                     textAlign: TextAlign.center,
                   ),
                 )
@@ -267,15 +268,15 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                               inputFormatters: const [EnglishDigitsFormatter()],
                               decoration: InputDecoration(
                                 labelText: unit.isEmpty
-                                    ? 'تعداد'
-                                    : 'تعداد ($unit)',
+                                    ? AppLocalizations.of(context).quantity
+                                    : AppLocalizations.of(context).bunFormQuantityP0('${unit}'),
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
                           ),
                           IconButton(
-                            tooltip: 'حذف از باندل',
+                            tooltip: AppLocalizations.of(context).bunFormRemoveFromBundle,
                             onPressed: _saving
                                 ? null
                                 : () {
@@ -296,7 +297,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton.icon(
           onPressed: _saving ? null : _save,
@@ -307,7 +308,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: const Text('ذخیره'),
+          label: Text(AppLocalizations.of(context).save),
         ),
       ],
     );

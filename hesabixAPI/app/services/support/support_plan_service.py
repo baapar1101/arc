@@ -40,11 +40,9 @@ def _validate_period_months(value: Any) -> int:
 	try:
 		months = int(value)
 	except (TypeError, ValueError):
-		raise ApiError("VALIDATION_ERROR", "مدت پلن نامعتبر است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if months not in ALLOWED_PERIOD_MONTHS:
-		raise ApiError(
-			"VALIDATION_ERROR",
-			"مدت پلن باید یکی از ۱، ۳، ۶ یا ۱۲ ماه باشد",
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 			http_status=422,
 		)
 	return months
@@ -58,25 +56,25 @@ def _resolve_currency_id(db: Session, payload: Dict[str, Any]) -> int:
 	if currency_id <= 0:
 		cur = db.query(Currency).filter(Currency.code == "IRR").first()
 		if not cur:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز پایه یافت نشد", http_status=400)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=400)
 		return int(cur.id)
 	currency = db.query(Currency).filter(Currency.id == currency_id).first()
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 	return int(currency.id)
 
 
 def create_support_plan(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "نام پلن الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	code = str(payload.get("code") or "").strip()
 	if not code:
-		raise ApiError("VALIDATION_ERROR", "کد پلن الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	existing = db.query(SupportPlan).filter(SupportPlan.code == code).first()
 	if existing:
-		raise ApiError("DUPLICATE_CODE", "پلن با این کد قبلاً ایجاد شده است", http_status=400)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=400)
 
 	period_months = _validate_period_months(payload.get("period_months"))
 	currency_id = _resolve_currency_id(db, payload)
@@ -86,7 +84,7 @@ def create_support_plan(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 	except (TypeError, ValueError):
 		price = 0.0
 	if price < 0:
-		raise ApiError("VALIDATION_ERROR", "قیمت نمی‌تواند منفی باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	is_free = bool(payload.get("is_free", False))
 	if is_free:
@@ -100,14 +98,14 @@ def create_support_plan(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 			if max_open_tickets <= 0:
 				max_open_tickets = None
 		except (TypeError, ValueError):
-			raise ApiError("VALIDATION_ERROR", "سقف تیکت باز نامعتبر است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	sla_policy_id = None
 	if payload.get("sla_policy_id") is not None and str(payload.get("sla_policy_id")).strip() != "":
 		try:
 			sla_policy_id = int(payload.get("sla_policy_id"))
 		except (TypeError, ValueError):
-			raise ApiError("VALIDATION_ERROR", "شناسه سیاست SLA نامعتبر است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	plan = SupportPlan(
 		name=name,
@@ -135,25 +133,25 @@ def create_support_plan(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 def update_support_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	plan = db.query(SupportPlan).filter(SupportPlan.id == int(plan_id)).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	if "name" in payload:
 		name = str(payload.get("name") or "").strip()
 		if not name:
-			raise ApiError("VALIDATION_ERROR", "نام پلن الزامی است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		plan.name = name
 
 	if "code" in payload:
 		code = str(payload.get("code") or "").strip()
 		if not code:
-			raise ApiError("VALIDATION_ERROR", "کد پلن الزامی است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		dup = (
 			db.query(SupportPlan)
 			.filter(SupportPlan.code == code, SupportPlan.id != plan.id)
 			.first()
 		)
 		if dup:
-			raise ApiError("DUPLICATE_CODE", "پلن با این کد قبلاً ایجاد شده است", http_status=400)
+			raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=400)
 		plan.code = code
 
 	if "period_months" in payload:
@@ -166,9 +164,9 @@ def update_support_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> D
 		try:
 			price = float(payload.get("price") or 0)
 		except (TypeError, ValueError):
-			raise ApiError("VALIDATION_ERROR", "قیمت نامعتبر است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		if price < 0:
-			raise ApiError("VALIDATION_ERROR", "قیمت نمی‌تواند منفی باشد", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		plan.price = price
 
 	if "is_free" in payload:
@@ -218,7 +216,7 @@ def update_support_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> D
 def get_support_plan(db: Session, plan_id: int) -> Dict[str, Any]:
 	plan = db.query(SupportPlan).filter(SupportPlan.id == int(plan_id)).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	return _serialize_plan(plan)
 
 
@@ -236,7 +234,7 @@ def delete_support_plan(db: Session, plan_id: int) -> bool:
 	"""اگر اشتراک داشته باشد فقط غیرفعال می‌شود؛ در غیر این صورت حذف."""
 	plan = db.query(SupportPlan).filter(SupportPlan.id == int(plan_id)).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	has_subs = (
 		db.query(SupportSubscription.id)

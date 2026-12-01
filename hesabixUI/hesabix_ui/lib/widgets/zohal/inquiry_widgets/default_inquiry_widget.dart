@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 
@@ -25,7 +26,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (properties.isEmpty) {
       return [
         Text(
-          'برای این سرویس فیلدهای ورودی تعریف نشده‌اند.',
+          AppLocalizations.of(context).inqDefNoInputFieldsAreDefinedFor,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -56,7 +57,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
           inputFormatters: _getInputFormatters(fieldName, fieldType),
           validator: (value) {
             if (isRequired && (value == null || value.trim().isEmpty)) {
-              return 'این فیلد الزامی است';
+              return AppLocalizations.of(context).walletPayoutsAdminFormRequired;
             }
             return _validateField(value, fieldName, fieldSchema);
           },
@@ -152,7 +153,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (fieldName.contains('national_code')) {
       final cleaned = value.replaceAll(RegExp(r'[^\d]'), '');
       if (cleaned.length != 10) {
-        return 'کد ملی باید 10 رقم باشد';
+        return AppLocalizations.of(context).nationalIdInvalidLength;
       }
     }
 
@@ -160,7 +161,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (fieldName.contains('card')) {
       final cleaned = value.replaceAll(RegExp(r'[^\d]'), '');
       if (cleaned.length != 16) {
-        return 'شماره کارت باید 16 رقم باشد';
+        return AppLocalizations.of(context).zohalValCardNumberMustBe16Digits;
       }
     }
 
@@ -168,7 +169,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (fieldName.contains('mobile') || fieldName.contains('phone')) {
       final cleaned = value.replaceAll(RegExp(r'[^\d]'), '');
       if (!RegExp(r'^09\d{9}$').hasMatch(cleaned)) {
-        return 'شماره موبایل معتبر نیست';
+        return AppLocalizations.of(context).inqDefMobileNumberIsNotValid;
       }
     }
 

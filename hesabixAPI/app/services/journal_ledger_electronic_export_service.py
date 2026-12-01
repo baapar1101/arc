@@ -138,9 +138,7 @@ def _resolve_export_format(
     if fmt == "auto":
         return "csv" if row_count > CSV_ROW_THRESHOLD else "xlsx"
     if fmt not in ("xlsx", "csv"):
-        raise ApiError(
-            "INVALID_FORMAT",
-            "فرمت خروجی باید xlsx، csv یا auto باشد",
+        raise ApiError("INVALID_FORMAT", "INVALID_FORMAT",
             http_status=400,
         )
     if fmt == "xlsx" and row_count > CSV_ROW_THRESHOLD:
@@ -159,21 +157,17 @@ def _ensure_rial_currency(db: Session, currency_id: Optional[int]) -> int:
             .first()
         )
         if currency is None:
-            raise ApiError(
-                "CURRENCY_REQUIRED",
-                "شناسه ارز ریال (IRR) برای خروجی دفتر الکترونیکی دریافت نشد.",
+            raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED",
                 http_status=400,
             )
         return int(currency.id)
 
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if currency is None:
-        raise ApiError("CURRENCY_NOT_FOUND", "ارز انتخاب‌شده یافت نشد", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
     code = (currency.code or "").strip().upper()
     if code not in RIAL_CURRENCY_CODES:
-        raise ApiError(
-            "NON_RIAL_CURRENCY",
-            "دفتر الکترونیکی باید بر اساس مبالغ ریالی باشد. لطفاً ارز ریال (IRR) را انتخاب کنید.",
+        raise ApiError("NON_RIAL_CURRENCY", "NON_RIAL_CURRENCY",
             http_status=400,
         )
     return int(currency.id)
@@ -250,18 +244,14 @@ def export_electronic_journal_books(
 
     summary = result.get("summary") or {}
     if summary.get("balance_valid") is False:
-        raise ApiError(
-            "UNBALANCED_LEDGER",
-            "دفتر روزنامه تراز نیست؛ قبل از ارسال دفتر الکترونیکی، مغایرت‌ها را برطرف کنید.",
+        raise ApiError("UNBALANCED_LEDGER", "UNBALANCED_LEDGER",
             http_status=400,
         )
 
     items = result.get("items") or []
     rows = build_electronic_journal_rows(items)
     if not rows:
-        raise ApiError(
-            "NO_DATA",
-            "در بازه انتخاب‌شده سطری برای خروجی دفتر الکترونیکی یافت نشد",
+        raise ApiError("NO_DATA", "NO_DATA",
             http_status=404,
         )
 

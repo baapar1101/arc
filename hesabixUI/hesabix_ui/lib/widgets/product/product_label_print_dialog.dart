@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:barcode/barcode.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -152,7 +153,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
               padding: const pw.EdgeInsets.all(24),
               child: pw.Text(
                 shapePdfPersianText(
-                  'خطا در ساخت فایل PDF.\n${ErrorExtractor.forContext(e, context)}',
+                  AppLocalizations.of(context).lblPdfErrorBuildingThePdfP0('${ErrorExtractor.forContext(e, context)}'),
                 ),
                 textAlign: pw.TextAlign.center,
                 textDirection: pw.TextDirection.ltr,
@@ -232,7 +233,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
         if (_showSerialLine && item.serialNumber.trim().isNotEmpty) ...[
           pw.SizedBox(height: 2),
           pw.Text(
-            shapePdfPersianText('سریال: ${item.serialNumber}'),
+            shapePdfPersianText(AppLocalizations.of(context).qsSerialP0('${item.serialNumber}')),
             style: faStyle(fontRegular, 7),
             textAlign: pw.TextAlign.center,
             textDirection: pw.TextDirection.ltr,
@@ -241,7 +242,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
         if (item.instanceBarcode != null && item.instanceBarcode!.trim().isNotEmpty) ...[
           pw.SizedBox(height: 2),
           pw.Text(
-            shapePdfPersianText('بارکد: ${item.instanceBarcode}'),
+            shapePdfPersianText(AppLocalizations.of(context).qsBarcodeP0('${item.instanceBarcode}')),
             style: faStyle(fontRegular, 7),
             textAlign: pw.TextAlign.center,
             textDirection: pw.TextDirection.ltr,

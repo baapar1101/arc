@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'ping_pong_game.dart';
 import '../../services/ping_pong_service.dart';
 import '../../models/ping_pong_score_model.dart';
@@ -61,7 +62,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
         SnackBarHelper.show(
         context,
         message:
-            'خطا در بارگذاری بهترین امتیاز: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).pingPongErrorLoadingHighScoreP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -111,14 +112,14 @@ class _PingPongDialogState extends State<PingPongDialog> {
       await _loadBestScore();
 
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: 'امتیاز شما با موفقیت ذخیره شد!');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).pingPongYourScoreWasSaved);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در ذخیره امتیاز: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).pingPongErrorSavingScoreP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -201,7 +202,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Text(
-                              'نفرات برتر',
+                              AppLocalizations.of(context).pingPongLeaderboard,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -245,7 +246,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
-                                          'بهترین',
+                                          AppLocalizations.of(context).pingPongBest,
                                           style: theme.textTheme.labelSmall?.copyWith(
                                             color: theme.colorScheme.secondary,
                                             fontWeight: FontWeight.w700,
@@ -267,21 +268,21 @@ class _PingPongDialogState extends State<PingPongDialog> {
                           // Live stats
                           _buildInfoCard(
                             theme,
-                            'امتیاز',
+                            AppLocalizations.of(context).customerClubPointsShort,
                             _currentScore.toString(),
                             Icons.stars,
                           ),
                           const SizedBox(height: 8),
                           _buildInfoCard(
                             theme,
-                            'زمان',
+                            AppLocalizations.of(context).timeLabel,
                             _formatTime(_survivalTime),
                             Icons.timer,
                           ),
                           const SizedBox(height: 8),
                           _buildInfoCard(
                             theme,
-                            'قهرمان',
+                            AppLocalizations.of(context).pingPongChampion,
                             '🔥x$_heroModeUsesRemaining',
                             Icons.shield,
                             isActive: _heroModeActive,
@@ -290,11 +291,11 @@ class _PingPongDialogState extends State<PingPongDialog> {
                           Divider(color: theme.colorScheme.outlineVariant),
                           const SizedBox(height: 8),
                           // Controls help (vertical)
-                          _buildControlHint(theme, '← →', 'حرکت'),
+                          _buildControlHint(theme, '← →', AppLocalizations.of(context).pingPongMove),
                           const SizedBox(height: 6),
-                          _buildControlHint(theme, 'Space', 'قهرمان'),
+                          _buildControlHint(theme, 'Space', AppLocalizations.of(context).pingPongChampion),
                           const SizedBox(height: 6),
-                          _buildControlHint(theme, 'ESC', 'بستن'),
+                          _buildControlHint(theme, 'ESC', AppLocalizations.of(context).close),
                           const Spacer(),
                           if (_isSaving)
                             const Align(
@@ -310,7 +311,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                             height: 36,
                             child: FilledButton.tonal(
                               onPressed: () => Navigator.of(context).pop(),
-                              child: const Text('بستن'),
+                              child: Text(AppLocalizations.of(context).close),
                             ),
                           ),
                         ],
@@ -330,7 +331,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
     final items = _leaderboard ?? const <LeaderboardEntry>[];
     if (items.isEmpty) {
       return Text(
-        'هنوز رکوردی ثبت نشده',
+        AppLocalizations.of(context).pingPongNoRecordsYet,
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.outline,
         ),
@@ -365,7 +366,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    e.userName.isNotEmpty ? e.userName : 'کاربر ${e.userId}',
+                    e.userName.isNotEmpty ? e.userName : AppLocalizations.of(context).whDocPageUserP0('${e.userId}'),
                     style: theme.textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

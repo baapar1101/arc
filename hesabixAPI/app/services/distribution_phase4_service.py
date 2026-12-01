@@ -23,7 +23,7 @@ from adapters.db.models.business import Business
 from app.core.auth_dependency import AuthContext
 from app.core.business_calendar import business_today
 from app.core.datetime_utils import export_filename_timestamp, format_generated_at_for_pdf, resolve_calendar_type_for_request
-from app.core.i18n import negotiate_locale
+from app.core.i18n import apply_format, get_translator, negotiate_locale
 from app.core.responses import ApiError
 from app.services import distribution_service as dist_svc
 from app.services.distribution_documents import document_net_amount, person_label, user_label
@@ -33,8 +33,16 @@ from app.services.pdf.template_renderer import load_farsi_font_data_uris
 logger = logging.getLogger(__name__)
 
 
+def _locale(request: Request) -> str:
+	return negotiate_locale(request.headers.get("Accept-Language"))
+
+
+def _tr(request: Request):
+	return get_translator(_locale(request))
+
+
 def _is_fa(request: Request) -> bool:
-	return negotiate_locale(request.headers.get("Accept-Language")) == "fa"
+	return _locale(request) == "fa"
 
 
 def _generated_at(request: Request, business_id: int) -> str:
@@ -56,7 +64,7 @@ def _period_bounds(period_type: str, period_start: date) -> Tuple[date, date]:
 		start = period_start.replace(day=1)
 		last = calendar.monthrange(start.year, start.month)[1]
 		return start, start.replace(day=last)
-	raise ApiError("VALIDATION_ERROR", "period_type must be day|month", http_status=400)
+	raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 
 def _normalize_period_start(period_type: str, period_start: date) -> date:
@@ -157,19 +165,19 @@ def upsert_sales_target(
 	uid = int(payload.get("user_id") or 0)
 	period_type = str(payload.get("period_type") or "").strip().lower()
 	if uid <= 0:
-		raise ApiError("VALIDATION_ERROR", "user_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if period_type not in ("day", "month"):
-		raise ApiError("VALIDATION_ERROR", "period_type must be day|month", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	ps_raw = payload.get("period_start")
 	if not ps_raw:
-		raise ApiError("VALIDATION_ERROR", "period_start required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	period_start = _normalize_period_start(period_type, date.fromisoformat(str(ps_raw)[:10]))
 	amount = _money(payload.get("target_amount"))
 	if amount <= 0:
-		raise ApiError("VALIDATION_ERROR", "target_amount must be positive", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	metric = str(payload.get("metric") or "amount").strip().lower()
 	if metric not in ("amount", "visits", "sku_qty", "coverage_pct"):
-		raise ApiError("VALIDATION_ERROR", "Invalid metric", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	# برای یکتایی پایدار: بدون SKU مقدار 0 ذخیره می‌شود (نه NULL)
 	product_id = int(payload["product_id"]) if payload.get("product_id") else 0
 	if metric != "sku_qty":
@@ -226,7 +234,7 @@ def delete_sales_target(db: Session, business_id: int, target_id: int) -> None:
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Target not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(row)
 	db.commit()
 
@@ -359,7 +367,7 @@ def upsert_settlement(
 	dist_svc._ensure_plugin(db, business_id)
 	uid = int(payload.get("user_id") or actor_user_id or 0)
 	if uid <= 0:
-		raise ApiError("VALIDATION_ERROR", "user_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	dist_svc.assert_user_visible_for_ctx(
 		db, business_id, ctx, uid, write=True, message="Cannot settle for another visitor",
 	)
@@ -387,7 +395,7 @@ def upsert_settlement(
 		.first()
 	)
 	if row and row.status == "confirmed":
-		raise ApiError("VALIDATION_ERROR", "Settlement already confirmed", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	if row:
 		row.expected_sales = expected
@@ -469,7 +477,7 @@ def confirm_settlement(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Settlement not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	can_manage = dist_svc._can_manage_distribution(ctx, business_id)
 	can_settle = can_manage or ctx.has_business_permission("distribution", "settle")
 	if not can_manage:
@@ -481,9 +489,7 @@ def confirm_settlement(
 
 	# تأیید نهایی: manage یا settle (اپراتور عادی فقط پیش‌نویس می‌سازد)
 	if not can_settle:
-		raise ApiError(
-			"FORBIDDEN",
-			"Confirming settlement requires distribution.manage or distribution.settle",
+		raise ApiError("FORBIDDEN", "FORBIDDEN",
 			http_status=403,
 		)
 
@@ -510,7 +516,7 @@ def confirm_settlement(
 				details={"variance": _money(row.variance)},
 			)
 		if not can_manage:
-			raise ApiError("FORBIDDEN", "allow_variance requires distribution.manage", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	create_receipt = bool(payload.get("create_receipt"))
 	cash_register_id = payload.get("cash_register_id") or row.cash_register_id
@@ -520,9 +526,9 @@ def confirm_settlement(
 	cheque_amt = _money(row.cheque_collected)
 	if create_receipt and (cash_amt > 0 or card_amt > 0):
 		if cash_amt > 0 and not cash_register_id:
-			raise ApiError("VALIDATION_ERROR", "cash_register_id required for cash receipt", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		if card_amt > 0 and not bank_id:
-			raise ApiError("VALIDATION_ERROR", "bank_id required for card receipt", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		receipt_id = _create_settlement_receipts(
 			db,
 			business_id,
@@ -549,9 +555,7 @@ def confirm_settlement(
 		)
 		row.cheque_refs = refs
 	elif create_receipt and cheque_amt > 0 and not cheque_items:
-		raise ApiError(
-			"VALIDATION_ERROR",
-			"cheque_items required when create_receipt and cheque_collected > 0",
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 			http_status=400,
 		)
 
@@ -577,7 +581,7 @@ def _create_settlement_cheques(
 
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business or not business.default_currency_id:
-		raise ApiError("VALIDATION_ERROR", "Business default currency required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	refs: List[Dict[str, Any]] = []
 	sum_amt = 0.0
@@ -588,9 +592,7 @@ def _create_settlement_cheques(
 		amt = _money(item.get("amount"))
 		check_number = str(item.get("check_number") or "").strip()
 		if pid <= 0 or amt <= 0 or not check_number:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"Each cheque item needs person_id, amount, check_number",
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 				http_status=400,
 			)
 		issue = str(item.get("issue_date") or row.settlement_date.isoformat())[:10]
@@ -740,7 +742,7 @@ def _create_settlement_receipts(
 
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business or not business.default_currency_id:
-		raise ApiError("VALIDATION_ERROR", "Business default currency required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	cash_amt = _money(row.cash_collected)
 	card_amt = _money(row.card_collected)
@@ -781,9 +783,7 @@ def _create_settlement_receipts(
 	if cash_amt > 0 and cash_register_id:
 		person_lines = _build_allocation_person_lines(row, cash_amt, allocations)
 		if not person_lines:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"No invoice/person available to allocate cash receipt",
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 				http_status=400,
 			)
 		_post(
@@ -803,9 +803,7 @@ def _create_settlement_receipts(
 		# تخصیص کارت جدا: اگر allocations داده شده، فقط برای نقد بود؛ برای کارت نسبت به snapshot دوباره بساز
 		person_lines = _build_allocation_person_lines(row, card_amt, None)
 		if not person_lines:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"No invoice/person available to allocate card receipt",
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 				http_status=400,
 			)
 		_post(
@@ -868,11 +866,12 @@ def export_daily_plan_pdf(
 			}
 		)
 	is_fa = _is_fa(request)
+	tr = _tr(request)
 	uname = user_label(db, user_id) or str(user_id)
-	title = (
-		f"برنامه روز پخش — {uname} — {plan_date.isoformat()}"
-		if is_fa
-		else f"Distribution daily plan — {uname} — {plan_date.isoformat()}"
+	title = apply_format(
+		tr.t("UI_DISTRIBUTION_DAILY_PLAN", default="Distribution daily plan — {uname} — {date}"),
+		uname=uname,
+		date=plan_date.isoformat(),
 	)
 	columns = [
 		ListReportColumn("sort_order", "ترتیب", "Order", "number"),
@@ -891,8 +890,8 @@ def export_daily_plan_pdf(
 		title=title,
 		generated_at=_generated_at(request, business_id),
 		summary={
-			("ویزیتور" if is_fa else "Visitor"): uname,
-			("تعداد توقف" if is_fa else "Stops"): len(items),
+			(tr.t("UI_VISITOR", default="Visitor")): uname,
+			(tr.t("UI_STOPS", default="Stops")): len(items),
 		},
 		export_filename_timestamp=export_filename_timestamp,
 		load_farsi_font_data_uris=load_farsi_font_data_uris,
@@ -911,7 +910,7 @@ def export_van_loading_list_pdf(
 	dist_svc._ensure_plugin(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
-		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	stock = get_van_stock(db, business_id, van_id, ctx=ctx)
 	items = []
 	for it in stock.get("items") or []:
@@ -923,10 +922,11 @@ def export_van_loading_list_pdf(
 			}
 		)
 	is_fa = _is_fa(request)
-	title = (
-		f"لیست بارگیری ون — {van.code} {van.name}"
-		if is_fa
-		else f"Van loading list — {van.code} {van.name}"
+	tr = _tr(request)
+	title = apply_format(
+		tr.t("UI_VAN_LOADING_LIST", default="Van loading list — {code} {name}"),
+		code=van.code,
+		name=van.name,
 	)
 	columns = [
 		ListReportColumn("product_id", "کد کالا", "Product ID", "number"),
@@ -943,8 +943,8 @@ def export_van_loading_list_pdf(
 		title=title,
 		generated_at=_generated_at(request, business_id),
 		summary={
-			("ون" if is_fa else "Van"): f"{van.code} — {van.name}",
-			("تعداد قلم" if is_fa else "SKUs"): len(items),
+			(tr.t("UI_VAN", default="Van")): f"{van.code} — {van.name}",
+			(tr.t("UI_SKUS", default="SKUs")): len(items),
 		},
 		export_filename_timestamp=export_filename_timestamp,
 		load_farsi_font_data_uris=load_farsi_font_data_uris,
@@ -968,17 +968,18 @@ def export_settlement_pdf(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Settlement not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if ctx is not None:
 		dist_svc._assert_owner_or_access(
 			ctx,
 			business_id,
 			row.user_id,
 			write=False,
-			message="PDF تسویه همکار در دسترس شما نیست.",
+			message="DIST_SETTLEMENT_PDF_FORBIDDEN",
 			db=db,
 		)
 	is_fa = _is_fa(request)
+	tr = _tr(request)
 	items = []
 	for it in row.visit_snapshot or []:
 		if not isinstance(it, dict):
@@ -994,10 +995,10 @@ def export_settlement_pdf(
 			}
 		)
 	uname = user_label(db, row.user_id) or str(row.user_id)
-	title = (
-		f"تسویه روزانه — {uname} — {row.settlement_date.isoformat()}"
-		if is_fa
-		else f"Daily settlement — {uname} — {row.settlement_date.isoformat()}"
+	title = apply_format(
+		tr.t("UI_DAILY_SETTLEMENT", default="Daily settlement — {uname} — {date}"),
+		uname=uname,
+		date=row.settlement_date.isoformat() if getattr(row, "settlement_date", None) else "",
 	)
 	columns = [
 		ListReportColumn("visit_id", "ویزیت", "Visit", "number"),
@@ -1017,14 +1018,14 @@ def export_settlement_pdf(
 		title=title,
 		generated_at=_generated_at(request, business_id),
 		summary={
-			("وضعیت" if is_fa else "Status"): row.status,
-			("فروش مورد انتظار" if is_fa else "Expected"): _money(row.expected_sales),
-			("نقد" if is_fa else "Cash"): _money(row.cash_collected),
-			("چک" if is_fa else "Cheque"): _money(row.cheque_collected),
-			("کارت" if is_fa else "Card"): _money(row.card_collected),
-			("سایر" if is_fa else "Other"): _money(row.other_collected),
-			("هزینه" if is_fa else "Expenses"): _money(row.expenses),
-			("مغایرت" if is_fa else "Variance"): _money(row.variance),
+			(tr.t("UI_STATUS", default="Status")): row.status,
+			(tr.t("UI_EXPECTED", default="Expected")): _money(row.expected_sales),
+			(tr.t("UI_CASH", default="Cash")): _money(row.cash_collected),
+			(tr.t("UI_CHEQUE", default="Cheque")): _money(row.cheque_collected),
+			(tr.t("UI_CARD", default="Card")): _money(row.card_collected),
+			(tr.t("UI_OTHER", default="Other")): _money(row.other_collected),
+			(tr.t("UI_EXPENSES", default="Expenses")): _money(row.expenses),
+			(tr.t("UI_VARIANCE", default="Variance")): _money(row.variance),
 		},
 		export_filename_timestamp=export_filename_timestamp,
 		load_farsi_font_data_uris=load_farsi_font_data_uris,

@@ -53,9 +53,9 @@ def _load_config(gw: PaymentGateway) -> Dict[str, Any]:
 def _get_gateway(db: Session, gateway_id: int) -> PaymentGateway:
 	gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first()
 	if not gw:
-		raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد", http_status=404)
+		raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
 	if not gw.is_active:
-		raise ApiError("GATEWAY_DISABLED", "درگاه پرداخت غیرفعال است", http_status=400)
+		raise ApiError("GATEWAY_DISABLED", "GATEWAY_DISABLED", http_status=400)
 	return gw
 
 
@@ -78,9 +78,7 @@ def resolve_support_gateway(db: Session, gateway_id: Optional[int] = None) -> Pa
 		.first()
 	)
 	if not gw:
-		raise ApiError(
-			"NO_ACTIVE_GATEWAY",
-			"درگاه پرداخت سیستم برای پشتیبانی پیکربندی نشده است",
+		raise ApiError("NO_ACTIVE_GATEWAY", "NO_ACTIVE_GATEWAY",
 			http_status=400,
 		)
 	return gw
@@ -181,7 +179,7 @@ def initiate_support_gateway_payment(
 	provider = (gateway.provider or "").lower().strip()
 	amount = float(session.amount or 0)
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ پرداخت نامعتبر است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	if provider == "zarinpal":
 		result = _initiate_zarinpal(db, gateway, cfg, session, amount, description, source)
@@ -192,7 +190,7 @@ def initiate_support_gateway_payment(
 			db, gateway, cfg, session, amount, description, source, user_name, user_email
 		)
 	else:
-		raise ApiError("UNSUPPORTED_PROVIDER", f"درگاه '{gateway.provider}' پشتیبانی نمی‌شود", http_status=400)
+		raise ApiError("UNSUPPORTED_PROVIDER", "UNSUPPORTED_PROVIDER", http_status=400)
 
 	session.external_ref = result.external_ref
 	session.status = "redirected"
@@ -221,11 +219,11 @@ def verify_support_gateway_payment(
 	provider_l = (provider or "").lower().strip()
 	session_id = int(params.get("session_id") or 0)
 	if session_id <= 0:
-		raise ApiError("SESSION_REQUIRED", "شناسه نشست پرداخت الزامی است", http_status=400)
+		raise ApiError("SESSION_REQUIRED", "SESSION_REQUIRED", http_status=400)
 
 	session = db.query(SupportPaymentSession).filter(SupportPaymentSession.id == session_id).first()
 	if not session:
-		raise ApiError("SESSION_NOT_FOUND", "نشست پرداخت یافت نشد", http_status=404)
+		raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
 	# Idempotent
 	if session.status == "paid":
@@ -249,7 +247,7 @@ def verify_support_gateway_payment(
 	elif provider_l == "bitpay":
 		success, external_ref, ref_id, verify_payload = _verify_bitpay(session, gateway, cfg, params)
 	else:
-		raise ApiError("UNSUPPORTED_PROVIDER", f"درگاه '{provider}' پشتیبانی نمی‌شود", http_status=400)
+		raise ApiError("UNSUPPORTED_PROVIDER", "UNSUPPORTED_PROVIDER", http_status=400)
 
 	session.verify_payload = verify_payload
 	session.status = "verifying"
@@ -287,7 +285,7 @@ def _initiate_zarinpal(
 ) -> InitiateResult:
 	merchant_id = str(cfg.get("merchant_id") or "").strip()
 	if not merchant_id:
-		raise ApiError("INVALID_CONFIG", "merchant_id الزامی است", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	cb_url = _build_callback_from_gateway_cfg(cfg, "zarinpal", session.id, source)
 	v4_domain = "https://sandbox.zarinpal.com" if gw.is_sandbox else "https://api.zarinpal.com"
 	api_v4_url = str(cfg.get("api_v4_url") or f"{v4_domain}/pg/v4/payment/request.json")
@@ -322,7 +320,7 @@ def _initiate_zarinpal(
 		authority = f"TEST-SUPPORT-{session.id}"
 
 	if not authority:
-		raise ApiError("GATEWAY_INIT_FAILED", "ایجاد درخواست پرداخت زرین‌پال ناموفق بود", http_status=502)
+		raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502)
 
 	payment_url = f"{startpay_base}/{authority}"
 	return InitiateResult(payment_url=payment_url, external_ref=authority)
@@ -381,7 +379,7 @@ def _initiate_parsian(
 ) -> InitiateResult:
 	login_account = resolve_login_account(cfg)
 	if not login_account:
-		raise ApiError("INVALID_CONFIG", "شناسه پذیرنده (PIN) الزامی است", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	cb_url = _build_callback_from_gateway_cfg(cfg, "parsian", session.id, source)
 	order_id = make_order_id("support", int(session.id))
 	wire_amount = parse_amount(amount)
@@ -458,15 +456,13 @@ def _initiate_bitpay(
 ) -> InitiateResult:
 	api_key = str(cfg.get("api") or "").strip()
 	if not api_key:
-		raise ApiError("INVALID_CONFIG", "api الزامی است", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	unit = _bitpay_amount_unit(cfg)
 	wire_amount = _bitpay_wire_amount(amount, cfg)
 	if wire_amount < _BITPAY_WIRE_MIN[unit]:
-		raise ApiError("INVALID_AMOUNT", "حداقل مبلغ ۵۰٬۰۰۰ ریال (۵٬۰۰۰ تومان) است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	if wire_amount > _BITPAY_WIRE_MAX[unit]:
-		raise ApiError(
-			"AMOUNT_TOO_LARGE",
-			"حداکثر مبلغ هر تراکنش در بیت‌پی ۵۰۰٬۰۰۰٬۰۰۰ ریال است",
+		raise ApiError("AMOUNT_TOO_LARGE", "AMOUNT_TOO_LARGE",
 			http_status=400,
 		)
 	cb_url = _build_callback_from_gateway_cfg(cfg, "bitpay", session.id, source)
@@ -500,7 +496,7 @@ def _initiate_bitpay(
 		id_get = f"TEST-BITPAY-{session.id}"
 
 	if not id_get:
-		raise ApiError("GATEWAY_INIT_FAILED", "ایجاد درخواست پرداخت بیت‌پی ناموفق بود", http_status=502)
+		raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502)
 
 	payment_url = f"{base_url}/gateway-{id_get}-get"
 	return InitiateResult(payment_url=payment_url, external_ref=id_get)

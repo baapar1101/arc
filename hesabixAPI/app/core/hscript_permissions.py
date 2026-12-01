@@ -72,7 +72,7 @@ def require_hscript_permission_dep(action: HScriptAction, business_id_param: str
 		except (ValueError, TypeError, AttributeError):
 			business_id = None
 		if not business_id:
-			raise ApiError("BAD_REQUEST", "business_id parameter not found in path", http_status=400)
+			raise ApiError("BAD_REQUEST", "BAD_REQUEST", http_status=400)
 
 		if not auth_context.can_access_business(business_id):
 			raise ApiError("FORBIDDEN", f"No access to business {business_id}", http_status=403)

@@ -79,39 +79,35 @@ def _is_blocked_ip(host: str) -> bool:
 def _validate_connector_url(url: str) -> str:
     candidate = (url or "").strip()
     if not candidate:
-        raise ApiError("INVALID_URL", "آدرس URL الزامی است", http_status=400)
+        raise ApiError("INVALID_URL", "INVALID_URL", http_status=400)
     parsed = urlparse(candidate)
     if parsed.scheme.lower() not in ALLOWED_SCHEMES:
-        raise ApiError("INVALID_URL", "فقط آدرس‌های http و https مجاز هستند", http_status=400)
+        raise ApiError("INVALID_URL", "INVALID_URL", http_status=400)
     if not parsed.hostname:
-        raise ApiError("INVALID_URL", "دامنه URL معتبر نیست", http_status=400)
+        raise ApiError("INVALID_URL", "INVALID_URL", http_status=400)
     if parsed.username or parsed.password:
-        raise ApiError("INVALID_URL", "استفاده از نام کاربری/رمز در URL مجاز نیست", http_status=400)
+        raise ApiError("INVALID_URL", "INVALID_URL", http_status=400)
     if "{{" in parsed.netloc or "}}" in parsed.netloc:
-        raise ApiError(
-            "INVALID_URL",
-            "قالب‌گذاری فقط در مسیر یا query مجاز است، نه دامنه",
+        raise ApiError("INVALID_URL", "INVALID_URL",
             http_status=400,
         )
 
     host = parsed.hostname.strip().lower().rstrip(".")
     if host in {"localhost", "localhost.localdomain"} or host.endswith(".localhost"):
-        raise ApiError("CONNECTOR_HOST_BLOCKED", "اتصال به localhost مجاز نیست", http_status=400)
+        raise ApiError("CONNECTOR_HOST_BLOCKED", "CONNECTOR_HOST_BLOCKED", http_status=400)
     if host in METADATA_HOSTS:
-        raise ApiError("CONNECTOR_HOST_BLOCKED", "اتصال به آدرس metadata مجاز نیست", http_status=400)
+        raise ApiError("CONNECTOR_HOST_BLOCKED", "CONNECTOR_HOST_BLOCKED", http_status=400)
     if _is_blocked_ip(host):
-        raise ApiError("CONNECTOR_HOST_BLOCKED", "اتصال به IP داخلی یا غیرعمومی مجاز نیست", http_status=400)
+        raise ApiError("CONNECTOR_HOST_BLOCKED", "CONNECTOR_HOST_BLOCKED", http_status=400)
 
     try:
         infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
     except socket.gaierror as exc:
-        raise ApiError("INVALID_URL", "دامنه URL قابل resolve نیست", http_status=400) from exc
+        raise ApiError("INVALID_URL", "INVALID_URL", http_status=400) from exc
     for info in infos:
         resolved_ip = info[4][0]
         if _is_blocked_ip(resolved_ip):
-            raise ApiError(
-                "CONNECTOR_HOST_BLOCKED",
-                "دامنه کانکتور به IP داخلی یا غیرعمومی resolve می‌شود",
+            raise ApiError("CONNECTOR_HOST_BLOCKED", "CONNECTOR_HOST_BLOCKED",
                 http_status=400,
             )
     return candidate
@@ -164,7 +160,7 @@ def create_connector(
 ) -> AIConnector:
     method = (data.get("http_method") or "GET").upper()
     if method not in ALLOWED_METHODS:
-        raise ApiError("INVALID_METHOD", "فقط GET و POST مجاز است", http_status=400)
+        raise ApiError("INVALID_METHOD", "INVALID_METHOD", http_status=400)
     name = _slug_name(data.get("name") or data.get("title", ""))
     existing = (
         db.query(AIConnector)
@@ -172,7 +168,7 @@ def create_connector(
         .first()
     )
     if existing:
-        raise ApiError("DUPLICATE_NAME", "نام کانکتور تکراری است", http_status=400)
+        raise ApiError("DUPLICATE_NAME", "DUPLICATE_NAME", http_status=400)
 
     headers_json = None
     if data.get("headers"):
@@ -253,7 +249,7 @@ def invoke_connector(
         .first()
     )
     if not row:
-        raise ApiError("CONNECTOR_NOT_FOUND", f"کانکتور '{connector_name}' یافت نشد", http_status=404)
+        raise ApiError("CONNECTOR_NOT_FOUND", "CONNECTOR_NOT_FOUND", http_status=404)
 
     headers: Dict[str, str] = {}
     if row.headers_json:
@@ -289,9 +285,9 @@ def invoke_connector(
     except ApiError:
         raise
     except httpx.TimeoutException:
-        raise ApiError("CONNECTOR_TIMEOUT", "زمان درخواست به کانکتور تمام شد", http_status=504)
+        raise ApiError("CONNECTOR_TIMEOUT", "CONNECTOR_TIMEOUT", http_status=504)
     except Exception as exc:
-        raise ApiError("CONNECTOR_ERROR", f"خطا در فراخوانی کانکتور: {exc}", http_status=502)
+        raise ApiError("CONNECTOR_ERROR", "CONNECTOR_ERROR", http_status=502)
 
     logger.info(
         "AI connector invoked: business=%s connector=%s method=%s status=%s",

@@ -70,12 +70,12 @@ class TicketComposer extends StatelessWidget {
                 ButtonSegment(
                   value: TicketComposeMode.publicReply,
                   icon: Icon(Icons.reply_outlined, size: compact ? 16 : 18),
-                  label: compact ? const SizedBox.shrink() : const Text('پاسخ عمومی'),
+                  label: compact ? const SizedBox.shrink() : Text(AppLocalizations.of(context).tktCompPublicReply),
                 ),
                 ButtonSegment(
                   value: TicketComposeMode.internalNote,
                   icon: Icon(Icons.lock_outline, size: compact ? 16 : 18),
-                  label: compact ? const SizedBox.shrink() : const Text('یادداشت داخلی'),
+                  label: compact ? const SizedBox.shrink() : Text(AppLocalizations.of(context).internalNote),
                 ),
               ],
               selected: {mode},
@@ -89,7 +89,7 @@ class TicketComposer extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 4),
               child: Text(
-                'فقط اپراتورها می‌بینند — مشتری این پیام را دریافت نمی‌کند.',
+                AppLocalizations.of(context).tktCompOnlyOperatorsCanSeeThisThe,
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.internalNoteFg),
               ),
             ),
@@ -113,7 +113,7 @@ class TicketComposer extends StatelessWidget {
                   if (onShowTemplates != null)
                     IconButton(
                       icon: const Icon(Icons.more_horiz, size: 20),
-                      tooltip: 'همه قالب‌ها',
+                      tooltip: AppLocalizations.of(context).tktCompAllTemplates,
                       onPressed: onShowTemplates,
                     ),
                 ],
@@ -132,14 +132,14 @@ class TicketComposer extends StatelessWidget {
               if (isOperator && onShowAiAssistant != null)
                 IconButton(
                   icon: const Icon(Icons.auto_awesome_outlined, size: 20),
-                  tooltip: 'پیشنهاد هوش مصنوعی',
+                  tooltip: AppLocalizations.of(context).tktCompAiSuggestion,
                   visualDensity: VisualDensity.compact,
                   onPressed: onShowAiAssistant,
                 ),
               if (isOperator && onShowTemplates != null)
                 IconButton(
                   icon: const Icon(Icons.description_outlined, size: 20),
-                  tooltip: 'قالب‌های پاسخ',
+                  tooltip: AppLocalizations.of(context).tktDetReplyTemplates,
                   visualDensity: VisualDensity.compact,
                   onPressed: onShowTemplates,
                 ),
@@ -148,7 +148,7 @@ class TicketComposer extends StatelessWidget {
                   controller: messageController,
                   decoration: InputDecoration(
                     hintText: isInternal
-                        ? 'یادداشت داخلی…'
+                        ? AppLocalizations.of(context).tktCompInternalNote
                         : isOperator
                             ? l10n.writeYourResponse
                             : l10n.writeYourMessage,

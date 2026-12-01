@@ -33,7 +33,7 @@ class ProductFormDialog extends StatefulWidget {
     this.onSuccess,
   }) : assert(
           product == null || cloneSourceProductId == null,
-          'product و cloneSourceProductId هم‌زمان معتبر نیستند',
+          AppLocalizations.of(context).prodDlgProductAndClonesourceproductidCannotBothBe,
         );
 
   @override
@@ -163,7 +163,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           const CircularProgressIndicator(),
           const SizedBox(height: 16),
           Text(
-            'در حال بارگذاری اطلاعات...',
+            AppLocalizations.of(context).pubShareLoading,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -212,8 +212,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         Tab(text: t.productGeneralInfo),
         Tab(text: t.pricingAndInventory),
         Tab(text: t.tax),
-        const Tab(text: 'شبکهٔ تأمین'),
-        const Tab(text: 'فرمول تولید'),
+        Tab(text: AppLocalizations.of(context).prodDlgSupplyNetwork),
+        Tab(text: AppLocalizations.of(context).prodFmProductionFormula),
       ],
     );
   }
@@ -321,7 +321,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'خطا',
+                  AppLocalizations.of(context).error,
                   style: TextStyle(
                     color: SemanticColorResolver.negative(context),
                     fontWeight: FontWeight.bold,
@@ -511,10 +511,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       SnackBarHelper.show(
         context,
         message: widget.product != null
-            ? 'کالا/خدمت با موفقیت ویرایش شد'
+            ? AppLocalizations.of(context).prodDlgProductServiceUpdated
             : (_isCloneMode
                 ? t.productDuplicatedSuccessfully
-                : 'کالا/خدمت با موفقیت ایجاد شد'),
+                : AppLocalizations.of(context).prodDlgProductServiceCreated),
       );
       // پاک کردن فرم
       _controller.resetForm();

@@ -72,7 +72,7 @@ def get_zohal_service(db: Session, service_id: int) -> Dict[str, Any]:
 	).scalars().first()
 	
 	if not service:
-		raise ApiError("SERVICE_NOT_FOUND", "سرویس یافت نشد", http_status=404)
+		raise ApiError("SERVICE_NOT_FOUND", "SERVICE_NOT_FOUND", http_status=404)
 	
 	return {
 		"id": service.id,
@@ -110,7 +110,7 @@ def toggle_zohal_service(db: Session, service_id: int, is_active: bool) -> Dict[
 	).scalars().first()
 	
 	if not service:
-		raise ApiError("SERVICE_NOT_FOUND", "سرویس یافت نشد", http_status=404)
+		raise ApiError("SERVICE_NOT_FOUND", "SERVICE_NOT_FOUND", http_status=404)
 	
 	service.is_active = is_active
 	db.commit()
@@ -133,7 +133,7 @@ def update_zohal_service_price(
 	).scalars().first()
 	
 	if not service:
-		raise ApiError("SERVICE_NOT_FOUND", "سرویس یافت نشد", http_status=404)
+		raise ApiError("SERVICE_NOT_FOUND", "SERVICE_NOT_FOUND", http_status=404)
 	
 	# بررسی وجود ارز
 	currency = db.execute(
@@ -141,10 +141,10 @@ def update_zohal_service_price(
 	).scalars().first()
 	
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 	
 	if base_price < 0:
-		raise ApiError("INVALID_PRICE", "قیمت نمی‌تواند منفی باشد", http_status=400)
+		raise ApiError("INVALID_PRICE", "INVALID_PRICE", http_status=400)
 	
 	service.base_price = base_price
 	service.currency_id = currency_id
@@ -160,7 +160,7 @@ def load_services_from_json(db: Session, json_file_path: str, default_currency_i
 	"""
 	json_path = Path(json_file_path)
 	if not json_path.exists():
-		raise ApiError("FILE_NOT_FOUND", f"فایل {json_file_path} یافت نشد", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	
 	with open(json_path, 'r', encoding='utf-8') as f:
 		openapi_spec = json.load(f)
@@ -306,9 +306,7 @@ def call_zohal_api(
 							f"خطا در فراخوانی API زحل: 503 Service Unavailable بعد از {max_retries + 1} تلاش",
 							url=url
 						)
-						raise ApiError(
-							"ZOHAL_SERVICE_UNAVAILABLE",
-							"سرویس زحل در حال حاضر در دسترس نیست. لطفاً بعداً تلاش کنید",
+						raise ApiError("ZOHAL_SERVICE_UNAVAILABLE", "ZOHAL_SERVICE_UNAVAILABLE",
 							http_status=503
 						)
 				
@@ -332,9 +330,7 @@ def call_zohal_api(
 			else:
 				# خطاهای دیگر یا آخرین تلاش
 				logger.error(f"خطا در فراخوانی API زحل: {e}", url=url, status_code=e.response.status_code)
-				raise ApiError(
-					"ZOHAL_API_ERROR",
-					f"خطا در فراخوانی API زحل: {e.response.status_code} - {str(e)}",
+				raise ApiError("ZOHAL_API_ERROR", "ZOHAL_API_ERROR",
 					http_status=e.response.status_code if 400 <= e.response.status_code < 600 else 500
 				)
 		except httpx.TimeoutException as e:
@@ -349,21 +345,19 @@ def call_zohal_api(
 				continue
 			else:
 				logger.error(f"Timeout در فراخوانی API زحل بعد از {max_retries + 1} تلاش", url=url)
-				raise ApiError(
-					"ZOHAL_API_TIMEOUT",
-					"زمان انتظار برای پاسخ از سرویس زحل به پایان رسید. لطفاً بعداً تلاش کنید",
+				raise ApiError("ZOHAL_API_TIMEOUT", "ZOHAL_API_TIMEOUT",
 					http_status=504
 				)
 		except httpx.HTTPError as e:
 			last_error = e
 			logger.error(f"خطا در فراخوانی API زحل: {e}", url=url, exc_info=True)
-			raise ApiError("ZOHAL_API_ERROR", f"خطا در فراخوانی API زحل: {str(e)}", http_status=500)
+			raise ApiError("ZOHAL_API_ERROR", "ZOHAL_API_ERROR", http_status=500)
 	
 	# اگر به اینجا رسیدیم، یعنی همه تلاش‌ها ناموفق بودند
 	if last_error:
-		raise ApiError("ZOHAL_API_ERROR", f"خطا در فراخوانی API زحل بعد از {max_retries + 1} تلاش: {str(last_error)}", http_status=500)
+		raise ApiError("ZOHAL_API_ERROR", "ZOHAL_API_ERROR", http_status=500)
 	else:
-		raise ApiError("ZOHAL_API_ERROR", f"خطا در فراخوانی API زحل", http_status=500)
+		raise ApiError("ZOHAL_API_ERROR", "ZOHAL_API_ERROR", http_status=500)
 
 
 def execute_zohal_inquiry(
@@ -388,10 +382,10 @@ def execute_zohal_inquiry(
 	# دریافت سرویس
 	service = get_zohal_service_by_code(db, service_code)
 	if not service:
-		raise ApiError("SERVICE_NOT_FOUND", "سرویس یافت نشد", http_status=404)
+		raise ApiError("SERVICE_NOT_FOUND", "SERVICE_NOT_FOUND", http_status=404)
 	
 	if not service.is_active:
-		raise ApiError("SERVICE_DISABLED", "این سرویس در حال حاضر غیرفعال است", http_status=400)
+		raise ApiError("SERVICE_DISABLED", "SERVICE_DISABLED", http_status=400)
 	
 	# دریافت تنظیمات زحل
 	zohal_settings = get_zohal_settings(db)
@@ -399,7 +393,7 @@ def execute_zohal_inquiry(
 	base_url = zohal_settings.get("base_url")
 	
 	if not api_key:
-		raise ApiError("ZOHAL_API_KEY_NOT_SET", "کلید API زحل تنظیم نشده است", http_status=500)
+		raise ApiError("ZOHAL_API_KEY_NOT_SET", "ZOHAL_API_KEY_NOT_SET", http_status=500)
 	
 	# بررسی موجودی کیف پول
 	wallet = get_wallet_overview(db, business_id)
@@ -415,9 +409,7 @@ def execute_zohal_inquiry(
 		charge_amount = service_price
 	
 	if wallet_balance < charge_amount:
-		raise ApiError(
-			"INSUFFICIENT_BALANCE",
-			f"موجودی کیف پول کافی نیست. موجودی: {wallet_balance}, هزینه: {charge_amount}",
+		raise ApiError("INSUFFICIENT_BALANCE", "INSUFFICIENT_BALANCE",
 			http_status=400
 		)
 	
@@ -707,7 +699,7 @@ def get_zohal_service_log(db: Session, log_id: int, business_id: int) -> Dict[st
 	).scalars().first()
 	
 	if not log:
-		raise ApiError("LOG_NOT_FOUND", "لاگ یافت نشد", http_status=404)
+		raise ApiError("LOG_NOT_FOUND", "LOG_NOT_FOUND", http_status=404)
 	
 	return {
 		"id": log.id,

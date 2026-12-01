@@ -22,7 +22,7 @@ router = APIRouter(prefix="/admin/operations", tags=["admin-operations"])
 
 def _require_admin(ctx: AuthContext) -> None:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("/home", summary="خلاصه عملیاتی مدیر سیستم")

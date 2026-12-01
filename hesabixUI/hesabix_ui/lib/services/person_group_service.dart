@@ -1,5 +1,14 @@
-import '../core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../models/person_group_model.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class PersonGroupService {
   final ApiClient _apiClient;
@@ -23,7 +32,7 @@ class PersonGroupService {
       },
     );
     if (response.statusCode != 200) {
-      throw Exception('خطا در دریافت گروه‌های اشخاص');
+      throw Exception(_svcL10n().psnGrpErrorLoadingPersonGroups);
     }
     final data = response.data['data'] as Map<String, dynamic>? ?? {};
     final items = data['items'] as List<dynamic>? ?? [];
@@ -35,7 +44,7 @@ class PersonGroupService {
       '/api/v1/persons/businesses/$businessId/person-groups/$groupId',
     );
     if (response.statusCode != 200) {
-      throw Exception('خطا در دریافت گروه');
+      throw Exception(_svcL10n().psnGrpErrorLoadingTheGroup);
     }
     return PersonGroup.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
   }
@@ -46,7 +55,7 @@ class PersonGroupService {
       data: body.toJson(),
     );
     if (response.statusCode != 200) {
-      throw Exception('خطا در ایجاد گروه');
+      throw Exception(_svcL10n().psnGrpErrorCreatingTheGroup);
     }
     return PersonGroup.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
   }
@@ -57,7 +66,7 @@ class PersonGroupService {
       data: body.toJson(),
     );
     if (response.statusCode != 200) {
-      throw Exception('خطا در ویرایش گروه');
+      throw Exception(_svcL10n().psnGrpErrorUpdatingTheGroup);
     }
     return PersonGroup.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
   }
@@ -67,7 +76,7 @@ class PersonGroupService {
       '/api/v1/persons/businesses/$businessId/person-groups/$groupId',
     );
     if (response.statusCode != 200) {
-      throw Exception('خطا در حذف گروه');
+      throw Exception(_svcL10n().psnGrpErrorDeletingTheGroup);
     }
   }
 }

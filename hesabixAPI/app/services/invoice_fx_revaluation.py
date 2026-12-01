@@ -197,11 +197,9 @@ def apply_fx_revaluation_to_invoice_extra(
 	if fx_rate_id is not None:
 		row = get_by_id_for_business(db, business_id, int(fx_rate_id))
 		if int(row.currency_id) != int(document_currency_id):
-			raise ApiError("FX_RATE_MISMATCH", "نرخ انتخاب‌شده با ارز سند سازگار نیست", http_status=400)
+			raise ApiError("FX_RATE_MISMATCH", "FX_RATE_MISMATCH", http_status=400)
 		if _to_utc_aware(row.effective_at) > as_of:
-			raise ApiError(
-				"FX_RATE_INVALID",
-				"زمان مؤثر نرخ انتخاب‌شده بعد از لحظه مرجع تسعیر سند است",
+			raise ApiError("FX_RATE_INVALID", "FX_RATE_INVALID",
 				http_status=400,
 			)
 		extra["fx"] = _rate_row_to_fx_dict(

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../constants/report_template_constants.dart';
@@ -250,19 +251,18 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
         final migrate = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('ارتقا به استودیو قالب'),
-            content: const Text(
-              'این قالب با سازنده قدیمی ساخته شده است. برای ادامه، به استودیو جدید منتقل می‌شود. '
-              'برخی جزئیات ممکن است نیاز به بازبینی داشته باشند.',
+            title: Text(AppLocalizations.of(context).stPageUpgradeToTemplateStudio),
+            content: Text(
+              '${AppLocalizations.of(context).stPageThisTemplateWasBuiltWithThe}${AppLocalizations.of(context).stPageSomeDetailsMayNeedAReview}',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('انتقال'),
+                child: Text(AppLocalizations.of(context).transfers),
               ),
             ],
           ),
@@ -323,8 +323,8 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
       _templateId = null;
       _legacyTemplateCopied = true;
       final currentName = _nameCtrl.text.trim();
-      if (currentName.isNotEmpty && !currentName.endsWith('(نسخه جدید)')) {
-        _nameCtrl.text = '$currentName (نسخه جدید)';
+      if (currentName.isNotEmpty && !currentName.endsWith(AppLocalizations.of(context).stPageNewVersion)) {
+        _nameCtrl.text = AppLocalizations.of(context).stPageP0NewVersion('${currentName}');
       }
     }
   }
@@ -620,7 +620,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     if (_design == null) return;
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.showError(context, message: 'نام قالب الزامی است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).stPageTemplateNameIsRequired);
       return;
     }
 
@@ -685,7 +685,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
 
       _lastSavedFingerprint = _fingerprint();
       if (mounted) {
-        SnackBarHelper.show(context, message: 'قالب ذخیره شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).stPageTemplateSaved);
         _navigateBackAfterSave();
       }
     } catch (e) {
@@ -705,16 +705,16 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('خروج بدون ذخیره؟'),
-        content: const Text('تغییرات ذخیره نشده از بین می‌رود.'),
+        title: Text(AppLocalizations.of(context).stPageLeaveWithoutSaving),
+        content: Text(AppLocalizations.of(context).stPageUnsavedChangesWillBeLost),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('ماندن'),
+            child: Text(AppLocalizations.of(context).unsavedChangesStay),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('خروج'),
+            child: Text(AppLocalizations.of(context).logout),
           ),
         ],
       ),
@@ -727,19 +727,18 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حالت پیشرفته — HTML'),
-        content: const Text(
-          'طراحی استودیو به HTML/CSS تبدیل می‌شود و دیگر از ویزارد استودیو قابل ویرایش نیست. '
-          'می‌توانید کد را در ادیتور پیشرفته ویرایش کنید.',
+        title: Text(AppLocalizations.of(context).stPageAdvancedModeHtml),
+        content: Text(
+          '${AppLocalizations.of(context).stPageTheStudioDesignWillBeConverted}${AppLocalizations.of(context).stPageYouCanEditTheCodeIn}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('ادامه'),
+            child: Text(AppLocalizations.of(context).authContinue),
           ),
         ],
       ),
@@ -850,7 +849,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('صفحه و چاپ'),
+          title: Text(AppLocalizations.of(context).stPagePageAndPrint),
           content: SizedBox(
             width: 520,
             child: SingleChildScrollView(
@@ -863,7 +862,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -879,7 +878,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                   _schedulePreview();
                 }
               },
-              child: const Text('اعمال'),
+              child: Text(AppLocalizations.of(context).loanFacilityRegenerateApply),
             ),
           ],
         ),
@@ -904,13 +903,13 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.hasBusinessPermission('report_templates', 'write')) {
-      return const AccessDeniedPage(
-        message: 'شما دسترسی لازم برای ویرایش قالب‌ها را ندارید',
+      return AccessDeniedPage(
+        message: AppLocalizations.of(context).stPageYouDoNotHavePermissionTo,
       );
     }
 
     final isNew = widget.isNew;
-    final title = isNew ? 'استودیو قالب — جدید' : 'استودیو قالب — ویرایش';
+    final title = isNew ? AppLocalizations.of(context).stPageTemplateStudioNew : AppLocalizations.of(context).stPageTemplateStudioEdit;
     final compactToolbar = MediaQuery.sizeOf(context).width < 900;
 
     return HesabixBackInterceptor(
@@ -927,7 +926,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               TextButton.icon(
                 onPressed: () => setState(() => _step = _StudioStep.gallery),
                 icon: const Icon(Icons.grid_view),
-                label: const Text('تغییر قالب'),
+                label: Text(AppLocalizations.of(context).stPageChangeTemplate),
               ),
             if (!compactToolbar &&
                 _step == _StudioStep.customize &&
@@ -935,52 +934,52 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               TextButton.icon(
                 onPressed: _openAdvancedHtml,
                 icon: const Icon(Icons.code),
-                label: const Text('حالت پیشرفته'),
+                label: Text(AppLocalizations.of(context).stPageAdvancedMode),
               ),
             if (!compactToolbar)
               IconButton(
                 icon: const Icon(Icons.settings),
-                tooltip: 'تنظیمات صفحه',
+                tooltip: AppLocalizations.of(context).reportTemplatePageSettingsSection,
                 onPressed: _showPageSettings,
               ),
             if (compactToolbar)
               PopupMenuButton<_StudioToolbarAction>(
-                tooltip: 'گزینه‌های استودیو',
+                tooltip: AppLocalizations.of(context).stPageStudioOptions,
                 onSelected: _handleToolbarAction,
                 itemBuilder: (context) => [
                   if (_step == _StudioStep.customize && isNew)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _StudioToolbarAction.changeTemplate,
                       child: ListTile(
                         leading: Icon(Icons.grid_view),
-                        title: Text('تغییر قالب'),
+                        title: Text(AppLocalizations.of(context).stPageChangeTemplate),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
                   if (_step == _StudioStep.customize && _design != null)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: _StudioToolbarAction.advancedHtml,
                       child: ListTile(
                         leading: Icon(Icons.code),
-                        title: Text('حالت پیشرفته'),
+                        title: Text(AppLocalizations.of(context).stPageAdvancedMode),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _StudioToolbarAction.pageSettings,
                     child: ListTile(
                       leading: Icon(Icons.settings),
-                      title: Text('تنظیمات صفحه'),
+                      title: Text(AppLocalizations.of(context).reportTemplatePageSettingsSection),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
                 ],
               ),
             if (_hasUnsavedChanges && !compactToolbar)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Chip(
-                  label: Text('ذخیره نشده'),
+                  label: Text(AppLocalizations.of(context).stPageNotSaved),
                   visualDensity: VisualDensity.compact,
                 ),
               ),
@@ -991,7 +990,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               ),
               child: compactToolbar
                   ? IconButton(
-                      tooltip: _saving ? 'در حال ذخیره...' : 'ذخیره',
+                      tooltip: _saving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save,
                       onPressed: _saving || _loading || _design == null
                           ? null
                           : _save,
@@ -1014,7 +1013,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_saving ? 'در حال ذخیره...' : 'ذخیره'),
+                      label: Text(_saving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save),
                     ),
             ),
           ],
@@ -1038,14 +1037,14 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'انتخاب قالب',
+                AppLocalizations.of(context).workflowSelectTemplate,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'یک قالب حرفه‌ای انتخاب کنید؛ سپس آن را سفارشی کنید.',
+                AppLocalizations.of(context).stPageChooseAProfessionalTemplateThenCustomize,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -1063,8 +1062,8 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                           )
                           ? _currentScopeId()
                           : null,
-                      decoration: const InputDecoration(
-                        labelText: 'کاربرد قالب',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).stPageTemplateUse,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -1102,7 +1101,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
   Widget _buildCustomizeStep(BuildContext context) {
     final design = _design;
     if (design == null) {
-      return const Center(child: Text('قالبی انتخاب نشده است.'));
+      return Center(child: Text(AppLocalizations.of(context).stPageNoTemplateIsSelected));
     }
 
     if (const {3, 4}.contains((design['schema_version'] as num?)?.toInt())) {
@@ -1133,13 +1132,13 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           length: 2,
           child: Column(
             children: [
-              const Material(
+              Material(
                 child: TabBar(
                   tabs: [
-                    Tab(icon: Icon(Icons.tune), text: 'تنظیمات'),
+                    Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).settings),
                     Tab(
                       icon: Icon(Icons.picture_as_pdf_outlined),
-                      text: 'پیش‌نمایش',
+                      text: AppLocalizations.of(context).reportTemplatePreview,
                     ),
                   ],
                 ),
@@ -1181,8 +1180,8 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
             MaterialBanner(
               padding: const EdgeInsets.all(10),
               leading: const Icon(Icons.copy_all_outlined),
-              content: const Text(
-                'این طراحی از قالب قدیمی به v4 منتقل شده است. ذخیره، یک قالب جدید می‌سازد و نسخه قبلی را تغییر نمی‌دهد.',
+              content: Text(
+                AppLocalizations.of(context).stPageThisDesignWasMigratedFromThe,
               ),
               actions: const [SizedBox.shrink()],
             ),
@@ -1190,8 +1189,8 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           ],
           TextField(
             controller: _nameCtrl,
-            decoration: const InputDecoration(
-              labelText: 'نام قالب',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).reportTemplateFieldName,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -1199,8 +1198,8 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           const SizedBox(height: 8),
           TextField(
             controller: _descCtrl,
-            decoration: const InputDecoration(
-              labelText: 'توضیحات (اختیاری)',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional,
               border: OutlineInputBorder(),
               isDense: true,
             ),

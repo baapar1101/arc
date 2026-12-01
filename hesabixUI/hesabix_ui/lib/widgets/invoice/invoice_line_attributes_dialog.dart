@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../utils/number_normalizer.dart' show parseFormattedNumber;
 import '../date_input_field.dart';
@@ -197,7 +198,7 @@ class _InvoiceLineAttributesDialogState extends State<InvoiceLineAttributesDialo
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('ویژگی‌های کالا: ${widget.productName}'),
+      title: Text(AppLocalizations.of(context).invAttrProductAttributesP0('${widget.productName}')),
       content: SizedBox(
         width: 420,
         child: Form(
@@ -208,7 +209,7 @@ class _InvoiceLineAttributesDialogState extends State<InvoiceLineAttributesDialo
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.productAttributes.isEmpty)
-                  const Text('ویژگی‌ای برای این کالا تعریف نشده است.')
+                  Text(AppLocalizations.of(context).invAttrNoAttributesAreDefinedForThis)
                 else
                   ...widget.productAttributes.map((attr) {
                     return Padding(
@@ -224,18 +225,18 @@ class _InvoiceLineAttributesDialogState extends State<InvoiceLineAttributesDialo
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(<String, dynamic>{}),
-          child: const Text('پاک کردن'),
+          child: Text(AppLocalizations.of(context).clear),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: () {
             _formKey.currentState?.save();
             _submit();
           },
-          child: const Text('تأیید'),
+          child: Text(AppLocalizations.of(context).businessConfirmation),
         ),
       ],
     );
@@ -258,13 +259,13 @@ Future<Map<String, dynamic>?> showInvoiceLineAttributesEditor({
   final ids = productMap['attribute_ids'];
   if (ids is! List || ids.isEmpty) {
     _invoiceLineAttrsDialogLog('blocked: attribute_ids empty or not list raw=$ids (${ids.runtimeType})');
-    SnackBarHelper.show(context, message: 'این کالا ویژگی تعریف‌شده‌ای ندارد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).invAttrThisProductHasNoDefinedAttributes);
     return null;
   }
   final mode = productMap['inventory_mode']?.toString() ?? 'bulk';
   if (mode == 'unique') {
     _invoiceLineAttrsDialogLog('blocked: inventory_mode=unique');
-    SnackBarHelper.show(context, message: 'برای کالای یونیک ویژگی‌ها از طریق انتخاب سریال/نمونه ثبت می‌شود');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).invAttrForUniqueProductsAttributesAreSet);
     return null;
   }
 
@@ -282,7 +283,7 @@ Future<Map<String, dynamic>?> showInvoiceLineAttributesEditor({
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در بارگذاری ویژگی‌ها: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).invAttrErrorLoadingAttributesP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
     return null;
@@ -291,7 +292,7 @@ Future<Map<String, dynamic>?> showInvoiceLineAttributesEditor({
   if (!context.mounted) return null;
   if (definitions.isEmpty) {
     _invoiceLineAttrsDialogLog('blocked: definitions empty after filter (permission یا id اشتباه؟)');
-    SnackBarHelper.show(context, message: 'تعریف ویژگی‌ها یافت نشد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).invAttrAttributeDefinitionsWereNotFound);
     return null;
   }
 

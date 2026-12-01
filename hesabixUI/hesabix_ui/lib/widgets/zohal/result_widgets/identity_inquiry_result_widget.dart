@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -46,7 +47,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'خطا در استعلام',
+                AppLocalizations.of(context).inquiryError,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onErrorContainer,
@@ -54,7 +55,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                message.isNotEmpty ? message : 'خطای نامشخص',
+                message.isNotEmpty ? message : AppLocalizations.of(context).errorUnknown,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onErrorContainer.withValues(alpha: 0.9),
                 ),
@@ -90,7 +91,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'عدم تطابق',
+                AppLocalizations.of(context).noMatch,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onErrorContainer,
@@ -98,7 +99,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'کد ملی و تاریخ تولد با یکدیگر مطابقت ندارند',
+                AppLocalizations.of(context).noMatchDescription,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onErrorContainer.withValues(alpha: 0.9),
                 ),
@@ -201,7 +202,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
                     ),
                     SizedBox(width: 8),
                     Text(
-                      (alive == true || isDead == false) ? 'زنده' : 'فوت شده',
+                      (alive == true || isDead == false) ? AppLocalizations.of(context).alive : AppLocalizations.of(context).deceased,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: (alive == true || isDead == false)
@@ -237,7 +238,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'اطلاعات شخصی',
+                  AppLocalizations.of(context).personalInformation,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -248,7 +249,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
             if (firstName != null)
               _buildInfoRow(
                 context,
-                'نام',
+                AppLocalizations.of(context).firstName,
                 firstName,
                 Icons.badge_outlined,
                 onCopy: () => _copyToClipboard(context, firstName),
@@ -256,7 +257,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
             if (lastName != null)
               _buildInfoRow(
                 context,
-                'نام خانوادگی',
+                AppLocalizations.of(context).lastName,
                 lastName,
                 Icons.badge_outlined,
                 onCopy: () => _copyToClipboard(context, lastName),
@@ -264,7 +265,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
             if (fatherName != null)
               _buildInfoRow(
                 context,
-                'نام پدر',
+                AppLocalizations.of(context).fatherName,
                 fatherName,
                 Icons.family_restroom,
                 onCopy: () => _copyToClipboard(context, fatherName),
@@ -272,7 +273,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
             if (nationalCode != null)
               _buildInfoRow(
                 context,
-                'کد ملی',
+                AppLocalizations.of(context).nationalId,
                 nationalCode,
                 Icons.badge,
                 onCopy: () => _copyToClipboard(context, nationalCode),
@@ -328,7 +329,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
                   IconButton(
                     icon: const Icon(Icons.copy, size: 18),
                     onPressed: onCopy,
-                    tooltip: 'کپی',
+                    tooltip: AppLocalizations.of(context).workflowCopy,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     color: theme.colorScheme.primary,
@@ -344,7 +345,7 @@ class IdentityInquiryResultWidget extends ZohalResultWidget {
 
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
-    SnackBarHelper.show(context, message: 'کپی شد: $text');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).zohIdCopiedP0('${text}'));
   }
 }
 

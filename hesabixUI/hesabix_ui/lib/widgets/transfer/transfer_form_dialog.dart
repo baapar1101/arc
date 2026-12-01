@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../core/calendar_controller.dart';
 import '../date_input_field.dart';
@@ -162,17 +163,17 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
     if (!_formKey.currentState!.validate()) return;
     
     if (_fromType == null || _toType == null) {
-      SnackBarHelper.showError(context, message: 'لطفاً مبدا و مقصد انتقال را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferPleaseSelectTheTransferOriginAnd);
       return;
     }
 
     if (_fromId == null || _toId == null) {
-      SnackBarHelper.showError(context, message: 'لطفاً مبدا و مقصد انتقال را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferPleaseSelectTheTransferOriginAnd);
       return;
     }
 
     if (_fromType == _toType && _fromId == _toId) {
-      SnackBarHelper.showError(context, message: 'مبدا و مقصد نمی‌توانند یکسان باشند');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferOriginAndDestinationCannotBeThe);
       return;
     }
 
@@ -188,12 +189,12 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
           _fromCurrencyId != baseId &&
           _toCurrencyId != baseId;
       if (!bothForeign && (fxRate == null || fxRate <= 0)) {
-        SnackBarHelper.showError(context, message: 'نرخ تبدیل برای انتقال بین‌ارزی الزامی است');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferAnExchangeRateIsRequiredFor);
         return;
       }
       destinationAmount = parseFormattedDouble(_destinationAmountController.text);
       if (destinationAmount == null || destinationAmount <= 0) {
-        SnackBarHelper.showError(context, message: 'مبلغ مقصد برای انتقال بین‌ارزی الزامی است');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferTheDestinationAmountIsRequiredFor);
         return;
       }
     }
@@ -209,7 +210,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
       final currencyId = _isCrossCurrency
           ? (_baseCurrencyId ?? _currencyId)
           : _currencyId;
-      if (currencyId == null) throw Exception('ارز انتخاب نشده است');
+      if (currencyId == null) throw Exception(AppLocalizations.of(context).xferNoCurrencyIsSelected);
 
       final double amount = parseFormattedDouble(_amountController.text) ?? 0;
       final double? commission = _commissionController.text.trim().isEmpty
@@ -231,7 +232,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
         if (_isCrossCurrency) {
           SnackBarHelper.showError(
             context,
-            message: 'ویرایش انتقال بین‌ارزی از UI فعلاً پشتیبانی نمی‌شود؛ سند را حذف و دوباره ثبت کنید',
+            message: AppLocalizations.of(context).xferEditingACrossCurrencyTransferFrom,
           );
           setState(() => _isLoading = false);
           return;
@@ -262,7 +263,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
       }
 
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: isEdit ? 'ویرایش با موفقیت انجام شد' : 'انتقال با موفقیت ثبت شد');
+        SnackBarHelper.showSuccess(context, message: isEdit ? AppLocalizations.of(context).xferTheEditWasSaved : AppLocalizations.of(context).xferTheTransferWasSaved);
         Navigator.of(context).pop(true);
         widget.onSuccess?.call();
       }
@@ -270,7 +271,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: 'خطا در ثبت انتقال: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).xferErrorSavingTheTransferP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -351,20 +352,20 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
               child: Padding(
                 padding: const EdgeInsets.all(4),
                 child: SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment<String>(
                       value: 'bank',
-                      label: Text('بانک'),
+                      label: Text(AppLocalizations.of(context).accountTypeBank),
                       icon: Icon(Icons.account_balance, size: 18),
                     ),
                     ButtonSegment<String>(
                       value: 'cash_register',
-                      label: Text('صندوق'),
+                      label: Text(AppLocalizations.of(context).cashBox),
                       icon: Icon(Icons.point_of_sale, size: 18),
                     ),
                     ButtonSegment<String>(
                       value: 'petty_cash',
-                      label: Text('تنخواه'),
+                      label: Text(AppLocalizations.of(context).fixedAssetsCounterpartyPetty),
                       icon: Icon(Icons.money, size: 18),
                     ),
                   ],
@@ -447,8 +448,8 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
             onIdChanged(option?.id);
             onPick(option?.currencyId);
           },
-          label: 'انتخاب بانک',
-          hintText: 'جست‌وجو و انتخاب بانک',
+          label: AppLocalizations.of(context).xferSelectBank,
+          hintText: AppLocalizations.of(context).docDlgSearchAndSelectBank,
           isRequired: true,
           filterCurrencyId: filterCur,
         );
@@ -460,8 +461,8 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
             onIdChanged(option?.id);
             onPick(option?.currencyId);
           },
-          label: 'انتخاب صندوق',
-          hintText: 'جست‌وجو و انتخاب صندوق',
+          label: AppLocalizations.of(context).quickSalesPayCashRegisterHint,
+          hintText: AppLocalizations.of(context).docDlgSearchAndSelectCashRegister,
           isRequired: true,
           filterCurrencyId: filterCur,
         );
@@ -473,8 +474,8 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
             onIdChanged(option?.id);
             onPick(option?.currencyId);
           },
-          label: 'انتخاب تنخواه گردان',
-          hintText: 'جست‌وجو و انتخاب تنخواه گردان',
+          label: AppLocalizations.of(context).xferSelectPettyCash,
+          hintText: AppLocalizations.of(context).xferSearchAndSelectPettyCash,
           isRequired: true,
           filterCurrencyId: filterCur,
         );
@@ -497,20 +498,18 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'انتقال بین‌ارزی',
+            AppLocalizations.of(context).xferCrossCurrencyTransfer,
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
-            'مبلغ مبدأ به ارز حساب مبدأ است. مبلغ مقصد لازم است. '
-            'نرخ: ۱ واحد ارز غیرپایه = نرخ × ارز پایه؛ برای فرعی↔فرعی می‌توانید مبلغ مقصد را دستی وارد کنید '
-            '(نرخ‌ها از جدول تسعیر به پایه خوانده می‌شوند).',
+            '${AppLocalizations.of(context).xferTheOriginAmountIsInThe}${AppLocalizations.of(context).xferRate1NonBaseUnitRate}${AppLocalizations.of(context).xferRatesAreReadFromTheBase}',
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
           _buildInputField(
             controller: _destinationAmountController,
-            labelText: 'مبلغ مقصد *',
+            labelText: AppLocalizations.of(context).xferDestinationAmount,
             icon: Icons.south_west,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
@@ -519,18 +518,18 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
             ],
             validator: (value) {
               if (!_isCrossCurrency) return null;
-              if (value == null || value.isEmpty) return 'مبلغ مقصد الزامی است';
+              if (value == null || value.isEmpty) return AppLocalizations.of(context).xferDestinationAmountIsRequired;
               final val = parseFormattedDouble(value);
-              if (val == null || val <= 0) return 'مبلغ مقصد نامعتبر است';
+              if (val == null || val <= 0) return AppLocalizations.of(context).xferDestinationAmountIsInvalid;
               return null;
             },
           ),
           const SizedBox(height: 12),
           _buildInputField(
             controller: _fxRateController,
-            labelText: 'نرخ تبدیل *',
+            labelText: AppLocalizations.of(context).invTxConversionRate,
             icon: Icons.currency_exchange,
-            helperText: '۱ واحد ارز غیرپایه = نرخ × ارز پایه',
+            helperText: AppLocalizations.of(context).xfer1NonBaseUnitRateBase,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               EnglishDigitsFormatter(),
@@ -547,9 +546,9 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
               if (bothForeign && (value == null || value.isEmpty)) {
                 return null; // API از جدول نرخ resolve می‌کند
               }
-              if (value == null || value.isEmpty) return 'نرخ الزامی است';
+              if (value == null || value.isEmpty) return AppLocalizations.of(context).xferRateIsRequired;
               final val = parseFormattedDouble(value);
-              if (val == null || val <= 0) return 'نرخ نامعتبر است';
+              if (val == null || val <= 0) return AppLocalizations.of(context).invTxRateIsInvalid;
               return null;
             },
           ),
@@ -559,7 +558,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
             child: TextButton.icon(
               onPressed: _suggestDestinationFromRate,
               icon: const Icon(Icons.calculate_outlined, size: 18),
-              label: const Text('محاسبه مبلغ مقصد از نرخ'),
+              label: Text(AppLocalizations.of(context).xferCalculateDestinationAmountFromTheRate),
             ),
           ),
         ],
@@ -572,20 +571,20 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
     final rate = parseFormattedDouble(_fxRateController.text);
     final baseId = _baseCurrencyId;
     if (amount == null || amount <= 0 || baseId == null) {
-      SnackBarHelper.showError(context, message: 'ابتدا مبلغ مبدأ معتبر وارد کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferEnterAValidOriginAmountFirst);
       return;
     }
     double dest;
     if (_fromCurrencyId != baseId && _toCurrencyId == baseId) {
       if (rate == null || rate <= 0) {
-        SnackBarHelper.showError(context, message: 'نرخ معتبر وارد کنید');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferEnterAValidRate);
         return;
       }
       // مبدأ ارزی → مقصد پایه
       dest = amount * rate;
     } else if (_fromCurrencyId == baseId && _toCurrencyId != baseId) {
       if (rate == null || rate <= 0) {
-        SnackBarHelper.showError(context, message: 'نرخ معتبر وارد کنید');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferEnterAValidRate);
         return;
       }
       // مبدأ پایه → مقصد ارزی
@@ -598,14 +597,14 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
       if (rate == null || rate <= 0) {
         SnackBarHelper.showError(
           context,
-          message: 'برای فرعی↔فرعی، نرخ متقاطع (۱ مبدأ = نرخ × مقصد) را وارد کنید یا مبلغ مقصد را دستی بزنید',
+          message: AppLocalizations.of(context).xferForMinorMinorEnterTheCross,
         );
         return;
       }
       // نرخ متقاطع: ۱ واحد مبدأ = rate واحد مقصد
       dest = amount * rate;
     } else {
-      SnackBarHelper.showError(context, message: 'ارز مبدأ/مقصد نامشخص است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).xferOriginDestinationCurrencyIsUnknown);
       return;
     }
     setState(() {
@@ -727,7 +726,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
           controller: _descriptionController,
           maxLines: 3,
           decoration: InputDecoration(
-            labelText: 'توضیحات',
+            labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
             labelStyle: TextStyle(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               fontSize: 14,
@@ -801,7 +800,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
               });
             }
           },
-          labelText: 'تاریخ انتقال',
+          labelText: AppLocalizations.of(context).xferTransferDate,
           calendarController: widget.calendarController,
           firstDate: DateTime(2020),
           lastDate: DateTime.now().add(const Duration(days: 365)),
@@ -892,7 +891,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ثبت انتقال',
+                          AppLocalizations.of(context).aiToolCreateTransfer,
                           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -901,7 +900,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'انتقال بین حساب‌های مختلف',
+                          AppLocalizations.of(context).xferTransferBetweenDifferentAccounts,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
                             fontSize: 16,
@@ -951,8 +950,8 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                         businessId: widget.businessId,
                                         selectedCurrencyId: _currencyId,
                                         onChanged: (id) => setState(() => _currencyId = id),
-                                        label: 'ارز',
-                                        hintText: 'انتخاب ارز',
+                                        label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                                        hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                                       ),
                                     ),
                                     const Spacer(),
@@ -965,7 +964,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                 children: [
                                   Expanded(
                                     child: _buildAccountSelector(
-                                      label: 'از (مبدا)',
+                                      label: AppLocalizations.of(context).xferFromOrigin,
                                       selectedType: _fromType,
                                       selectedId: _fromId,
                                       isSource: true,
@@ -986,7 +985,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                   const SizedBox(width: 32),
                                   Expanded(
                                     child: _buildAccountSelector(
-                                      label: 'به (مقصد)',
+                                      label: AppLocalizations.of(context).xferToDestination,
                                       selectedType: _toType,
                                       selectedId: _toId,
                                       isSource: false,
@@ -1016,9 +1015,9 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                   Expanded(
                                     child: _buildInputField(
                                       controller: _amountController,
-                                      labelText: _isCrossCurrency ? 'مبلغ مبدأ' : 'مبلغ انتقال',
+                                      labelText: _isCrossCurrency ? AppLocalizations.of(context).xferOriginAmount : AppLocalizations.of(context).xferTransferAmount,
                                       icon: Icons.attach_money,
-                                      suffixText: 'ریال',
+                                      suffixText: AppLocalizations.of(context).taxCurrencyRial,
                                       keyboardType: TextInputType.number,
                                   inputFormatters: [
                                     EnglishDigitsFormatter(),
@@ -1026,14 +1025,14 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                   ],
                                       validator: (value) {
                                         if (value == null || value.isEmpty) {
-                                          return 'لطفاً مبلغ را وارد کنید';
+                                          return AppLocalizations.of(context).xferPleaseEnterTheAmount;
                                         }
                                         final val = parseFormattedDouble(value);
                                         if (val == null) {
-                                          return 'لطفاً مبلغ معتبر وارد کنید';
+                                          return AppLocalizations.of(context).xferPleaseEnterAValidAmount;
                                         }
                                         if (val <= 0) {
-                                          return 'مبلغ باید بزرگتر از صفر باشد';
+                                          return AppLocalizations.of(context).xferTheAmountMustBeGreaterThan;
                                         }
                                         return null;
                                       },
@@ -1045,10 +1044,10 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                         ? const SizedBox.shrink()
                                         : _buildInputField(
                                       controller: _commissionController,
-                                      labelText: 'کارمزد',
+                                      labelText: AppLocalizations.of(context).feeAmount,
                                       icon: Icons.percent,
-                                      suffixText: 'ریال',
-                                      helperText: 'اختیاری',
+                                      suffixText: AppLocalizations.of(context).taxCurrencyRial,
+                                      helperText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint,
                                       keyboardType: TextInputType.number,
                                   inputFormatters: [
                                     EnglishDigitsFormatter(),
@@ -1058,10 +1057,10 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                         if (value != null && value.isNotEmpty) {
                                           final val = parseFormattedDouble(value);
                                           if (val == null) {
-                                            return 'لطفاً مبلغ معتبر وارد کنید';
+                                            return AppLocalizations.of(context).xferPleaseEnterAValidAmount;
                                           }
                                           if (val < 0) {
-                                            return 'کارمزد نمی‌تواند منفی باشد';
+                                            return AppLocalizations.of(context).xferTheFeeCannotBeNegative;
                                           }
                                         }
                                         return null;
@@ -1108,14 +1107,14 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                   businessId: widget.businessId,
                                   selectedCurrencyId: _currencyId,
                                   onChanged: (id) => setState(() => _currencyId = id),
-                                  label: 'ارز',
-                                  hintText: 'انتخاب ارز',
+                                  label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                                  hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                                 ),
                                 const SizedBox(height: 16),
                               ],
                               // انتخاب مبدا
                               _buildAccountSelector(
-                                label: 'از (مبدا)',
+                                label: AppLocalizations.of(context).xferFromOrigin,
                                 selectedType: _fromType,
                                 selectedId: _fromId,
                                 isSource: true,
@@ -1137,7 +1136,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                               
                               // انتخاب مقصد
                               _buildAccountSelector(
-                                label: 'به (مقصد)',
+                                label: AppLocalizations.of(context).xferToDestination,
                                 selectedType: _toType,
                                 selectedId: _toId,
                                 isSource: false,
@@ -1160,9 +1159,9 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                               // مبلغ
                               _buildInputField(
                                 controller: _amountController,
-                                labelText: _isCrossCurrency ? 'مبلغ مبدأ' : 'مبلغ انتقال',
+                                labelText: _isCrossCurrency ? AppLocalizations.of(context).xferOriginAmount : AppLocalizations.of(context).xferTransferAmount,
                                 icon: Icons.attach_money,
-                                suffixText: 'ریال',
+                                suffixText: AppLocalizations.of(context).taxCurrencyRial,
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
                                   EnglishDigitsFormatter(),
@@ -1170,14 +1169,14 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                 ],
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'لطفاً مبلغ را وارد کنید';
+                                    return AppLocalizations.of(context).xferPleaseEnterTheAmount;
                                   }
                                   final val = parseFormattedDouble(value);
                                   if (val == null) {
-                                    return 'لطفاً مبلغ معتبر وارد کنید';
+                                    return AppLocalizations.of(context).xferPleaseEnterAValidAmount;
                                   }
                                   if (val <= 0) {
-                                    return 'مبلغ باید بزرگتر از صفر باشد';
+                                    return AppLocalizations.of(context).xferTheAmountMustBeGreaterThan;
                                   }
                                   return null;
                                 },
@@ -1194,10 +1193,10 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                               if (!_isCrossCurrency)
                               _buildInputField(
                                 controller: _commissionController,
-                                labelText: 'کارمزد',
+                                labelText: AppLocalizations.of(context).feeAmount,
                                 icon: Icons.percent,
-                                suffixText: 'ریال',
-                                helperText: 'اختیاری',
+                                suffixText: AppLocalizations.of(context).taxCurrencyRial,
+                                helperText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint,
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
                                   EnglishDigitsFormatter(),
@@ -1207,10 +1206,10 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                                   if (value != null && value.isNotEmpty) {
                                     final val = parseFormattedDouble(value);
                                     if (val == null) {
-                                      return 'لطفاً مبلغ معتبر وارد کنید';
+                                      return AppLocalizations.of(context).xferPleaseEnterAValidAmount;
                                     }
                                     if (val < 0) {
-                                      return 'کارمزد نمی‌تواند منفی باشد';
+                                      return AppLocalizations.of(context).xferTheFeeCannotBeNegative;
                                     }
                                   }
                                   return null;
@@ -1258,7 +1257,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                   OutlinedButton.icon(
                     onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close, size: 20),
-                    label: const Text('انصراف'),
+                    label: Text(AppLocalizations.of(context).cancel),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -1285,7 +1284,7 @@ class _TransferFormDialogState extends State<TransferFormDialog> {
                           )
                         : const Icon(Icons.save, size: 20),
                     label: Text(
-                      _isLoading ? 'در حال ثبت...' : 'ثبت انتقال',
+                      _isLoading ? AppLocalizations.of(context).xferSaving : AppLocalizations.of(context).aiToolCreateTransfer,
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 16,

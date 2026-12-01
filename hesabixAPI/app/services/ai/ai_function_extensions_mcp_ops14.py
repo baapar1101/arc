@@ -21,7 +21,7 @@ TIMELINE = mcp_schema(
     {"workflow_id": {"type": "integer", "minimum": 1}, "execution_id": {"type": "integer", "minimum": 1}},
     ["workflow_id", "execution_id"],
 )
-LANG = mcp_schema({"lang": {"type": "string", "enum": ["fa", "en"]}})
+LANG = mcp_schema({"lang": {"type": "string", "enum": ["fa", "fa-AF", "ps", "ar", "tr", "ckb", "en"]}})
 IDS = {"type": "array", "maxItems": 40, "items": {"type": "integer", "minimum": 1}}
 KARDEX = mcp_schema(
     {

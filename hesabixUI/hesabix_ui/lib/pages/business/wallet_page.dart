@@ -63,19 +63,17 @@ class _WalletPageState extends State<WalletPage> {
       case 'fee':
         return l.walletTypeFee;
       case 'storage_subscription':
-        return 'خرید اشتراک ذخیره‌سازی';
+        return AppLocalizations.of(context).walPageBuyStorageSubscription;
       case 'storage_over_usage':
-        return 'پرداخت استفاده بیش از حد ذخیره‌سازی';
+        return AppLocalizations.of(context).walPagePayStorageOverage;
       case 'storage_renewal':
-        return 'تمدید اشتراک ذخیره‌سازی';
+        return AppLocalizations.of(context).walPageRenewStorageSubscription;
       case 'storage_payment':
-        return 'پرداخت ذخیره‌سازی';
+        return AppLocalizations.of(context).walPageStoragePayment;
       case 'gift_credit':
-        return 'اعتبار هدیه';
+        return AppLocalizations.of(context).clubGiftCredit;
       case 'marketplace_plugin_revenue':
-        return Localizations.localeOf(context).languageCode == 'en'
-            ? 'Marketplace plugin revenue'
-            : 'واریز فروش افزونه';
+        return AppLocalizations.of(context).walPageMarketplacePluginRevenue;
       default:
         return l.unknown;
     }
@@ -166,13 +164,13 @@ class _WalletPageState extends State<WalletPage> {
       });
     } catch (e, stackTrace) {
       // ثبت خطا برای دیباگ
-      debugPrint('خطا در بارگذاری wallet: $e');
+      debugPrint(AppLocalizations.of(context).walPageErrorLoadingWalletP0('${e}'));
       debugPrint('Stack trace: $stackTrace');
       
       if (!mounted) return;
       setState(() {
         _error =
-            'خطا در بارگذاری اطلاعات: ${ErrorExtractor.forContext(e, context)}';
+            AppLocalizations.of(context).walPageErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}');
         _overview = null;
         _metrics = null;
         _openPayouts = const [];

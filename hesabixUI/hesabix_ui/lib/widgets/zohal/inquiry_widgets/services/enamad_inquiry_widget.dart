@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_field_labels.dart';
@@ -22,7 +23,7 @@ class EnamadInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'آدرس وب‌سایت را وارد کنید تا اطلاعات نماد اعتماد بررسی شود:',
+        AppLocalizations.of(context).inqEnamEnterTheWebsiteAddressToCheck,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -31,14 +32,14 @@ class EnamadInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: websiteController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.website,
-          hintText: ZohalFieldLabels.websiteHint,
-          helperText: ZohalFieldLabels.websiteHelper,
+          labelText: ZohalFieldLabels.of(context).website,
+          hintText: ZohalFieldLabels.of(context).websiteHint,
+          helperText: ZohalFieldLabels.of(context).websiteHelper,
           prefixIcon: const Icon(Icons.language),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.url,
-        validator: ZohalValidators.validateUrl,
+        validator: (v) => ZohalValidators.validateUrl(v, AppLocalizations.of(context)),
         onChanged: (value) {
           // تبدیل خودکار به lowercase و حذف http/https اگر کاربر وارد کرده
           final cleaned = value.trim().toLowerCase();

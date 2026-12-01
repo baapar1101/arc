@@ -94,13 +94,13 @@ class _WalletPaymentResultPageState extends State<WalletPaymentResultPage> {
       }
       
       if (!found) {
-        setState(() => _error = 'تراکنش یافت نشد. ممکن است تراکنش در لیست اخیر نباشد.');
+        setState(() => _error = AppLocalizations.of(context).walPayTransactionNotFoundItMayNot);
       }
     } catch (e) {
       if (mounted) {
         setState(
           () => _error =
-              'خطا در بررسی وضعیت: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).walPayErrorCheckingStatusP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {

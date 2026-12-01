@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
@@ -23,7 +24,7 @@ class AccountToIbanResultWidget extends ZohalResultWidget {
     if (iban.isEmpty) {
       return [
         Text(
-          'شماره شبا یافت نشد.',
+          AppLocalizations.of(context).zohA2iIbanWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -50,7 +51,7 @@ class AccountToIbanResultWidget extends ZohalResultWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'شماره شبا',
+              AppLocalizations.of(context).shebaNumber,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -96,7 +97,7 @@ class AccountToIbanResultWidget extends ZohalResultWidget {
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('شماره شبا کپی شد')),
+      SnackBar(content: Text(AppLocalizations.of(context).aWalletPayoutsAdminPageIbanCopied)),
     );
   }
 }

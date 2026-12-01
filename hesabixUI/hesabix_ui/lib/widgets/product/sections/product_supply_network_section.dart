@@ -85,8 +85,8 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _businessContactWarnings = const [
-          'بارگذاری اطلاعات تماس کسب‌وکار ناموفق بود. قبل از انتشار، تنظیمات کسب‌وکار را بررسی کنید.',
+        _businessContactWarnings = [
+          AppLocalizations.of(context).psnCouldNotLoadBusinessContactDetails,
         ];
       });
     } finally {
@@ -95,7 +95,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
   }
 
   List<String> _buildBusinessContactWarnings(BusinessResponse business) {
-    return CatalogBusinessContactValidator.warnings(business);
+    return CatalogBusinessContactValidator.warnings(business, AppLocalizations.of(context));
   }
 
   Widget _buildBusinessContactWarningBanner() {
@@ -116,7 +116,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             ),
             const SizedBox(width: 10),
             Text(
-              'در حال بررسی اطلاعات تماس کسب‌وکار…',
+              AppLocalizations.of(context).psnCheckingBusinessContactDetails,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -146,7 +146,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'اطلاعات تماس کسب‌وکار برای نمایش در شبکهٔ تأمین ناقص است',
+                      AppLocalizations.of(context).psnBusinessContactDetailsAreIncompleteFor,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: theme.colorScheme.onErrorContainer,
                         fontWeight: FontWeight.w700,
@@ -174,7 +174,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                     context.businessPanelUrl(widget.businessId, 'settings/business'),
                   ),
                   icon: const Icon(Icons.settings_outlined, size: 18),
-                  label: const Text('تکمیل اطلاعات کسب‌وکار'),
+                  label: Text(AppLocalizations.of(context).psnCompleteBusinessDetails),
                 ),
               ),
             ],
@@ -254,7 +254,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('فیلد مشخصات جدید'),
+          title: Text(AppLocalizations.of(context).psnNewSpecificationField),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -262,18 +262,18 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
               children: [
                 TextField(
                   controller: titleCtrl,
-                  decoration: const InputDecoration(labelText: 'عنوان فیلد *'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).psnFieldTitle),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: descCtrl,
-                  decoration: const InputDecoration(labelText: 'راهنما (اختیاری)'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).psnHintOptional),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 8),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('اجباری هنگام انتشار'),
+                  title: Text(AppLocalizations.of(context).psnRequiredWhenPublishing),
                   value: isRequired,
                   onChanged: (v) => setLocal(() => isRequired = v == true),
                 ),
@@ -281,8 +281,8 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ذخیره')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).save)),
           ],
         ),
       ),
@@ -290,7 +290,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
     if (ok != true) return;
     final title = titleCtrl.text.trim();
     if (title.isEmpty) {
-      if (mounted) SnackBarHelper.showError(context, message: 'عنوان فیلد الزامی است');
+      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).psnFieldTitleIsRequired);
       return;
     }
     try {
@@ -302,7 +302,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
         sortOrder: _templates.length,
       );
       await _reloadTemplates();
-      if (mounted) SnackBarHelper.showSuccess(context, message: 'فیلد مشخصات ثبت شد');
+      if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).psnSpecificationFieldSaved);
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: e.toString());
     }
@@ -331,7 +331,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             orElse: () => null,
           );
       if (tpl != null && tpl['is_required'] == true) {
-        SnackBarHelper.showError(context, message: 'فیلد اجباری قابل حذف نیست');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).psnARequiredFieldCannotBeDeleted);
         return;
       }
     }
@@ -378,7 +378,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
     return TextFormField(
       initialValue: row.value,
       decoration: InputDecoration(
-        labelText: row.label.isEmpty ? 'عنوان مشخصه' : row.label,
+        labelText: row.label.isEmpty ? AppLocalizations.of(context).psnAttributeTitle : row.label,
         helperText: template?['description']?.toString(),
       ),
       keyboardType: dataType == 'number' ? TextInputType.number : TextInputType.text,
@@ -397,7 +397,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('شبکهٔ تأمین کالا'),
+          title: Text(AppLocalizations.of(context).productPublicCatalogTitle),
           subtitle: Text(t.productPublicCatalogSubtitle),
           value: widget.formData.isPublicCatalog,
           onChanged: (v) {
@@ -413,7 +413,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
         if (!widget.formData.isPublicCatalog) ...[
           SizedBox(height: spacing),
           Text(
-            'برای تکمیل پروفایل کاتالوگ (بررسی تخصصی، مشخصات فنی و …) ابتدا انتشار در شبکهٔ تأمین را فعال کنید.',
+            AppLocalizations.of(context).psnEnableSupplyNetworkPublishingFirstTo,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -421,13 +421,13 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
         ],
         if (widget.formData.isPublicCatalog) ...[
           SizedBox(height: spacing * 2),
-          Text('پروفایل کاتالوگ', style: theme.textTheme.titleSmall),
+          Text(AppLocalizations.of(context).psnCatalogProfile, style: theme.textTheme.titleSmall),
           SizedBox(height: spacing),
           TextFormField(
             initialValue: widget.formData.catalogShortDescription ?? '',
-            decoration: const InputDecoration(
-              labelText: 'خلاصه کوتاه',
-              helperText: 'متن کوتاه برای کارت و لیست کاتالوگ',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).psnShortSummary,
+              helperText: AppLocalizations.of(context).psnShortTextForCatalogCardsAnd,
             ),
             maxLines: 2,
             onChanged: (v) => _update(
@@ -439,8 +439,8 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           CatalogHtmlEditor(
             initialValue: widget.formData.catalogExpertReview,
-            label: 'بررسی تخصصی',
-            helperText: 'متن غنی با قالب‌بندی HTML برای نمایش در شبکهٔ تأمین',
+            label: AppLocalizations.of(context).psnExpertReview,
+            helperText: AppLocalizations.of(context).psnRichHtmlTextShownInThe,
             onChanged: (v) => _update(widget.formData.copyWith(catalogExpertReview: v)),
           ),
           SizedBox(height: spacing * 2),
@@ -455,7 +455,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
               Expanded(
                 child: TextFormField(
                   initialValue: widget.formData.catalogBrand ?? '',
-                  decoration: const InputDecoration(labelText: 'برند'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).psnBrand),
                   onChanged: (v) => _update(
                     widget.formData.copyWith(catalogBrand: v.trim().isEmpty ? null : v),
                   ),
@@ -465,7 +465,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
               Expanded(
                 child: TextFormField(
                   initialValue: widget.formData.catalogModel ?? '',
-                  decoration: const InputDecoration(labelText: 'مدل'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).aiUseModel),
                   onChanged: (v) => _update(
                     widget.formData.copyWith(catalogModel: v.trim().isEmpty ? null : v),
                   ),
@@ -476,7 +476,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           TextFormField(
             initialValue: widget.formData.catalogCountryOfOrigin ?? '',
-            decoration: const InputDecoration(labelText: 'کشور سازنده'),
+            decoration: InputDecoration(labelText: AppLocalizations.of(context).psnCountryOfOrigin),
             onChanged: (v) => _update(
               widget.formData.copyWith(
                 catalogCountryOfOrigin: v.trim().isEmpty ? null : v,
@@ -486,9 +486,9 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           TextFormField(
             initialValue: widget.formData.catalogVideoUrl ?? '',
-            decoration: const InputDecoration(
-              labelText: 'لینک ویدیو معرفی',
-              helperText: 'آدرس YouTube، Aparat یا سایر سرویس‌ها',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).psnIntroVideoLink,
+              helperText: AppLocalizations.of(context).psnYoutubeAparatOrOtherVideoUrl,
             ),
             onChanged: (v) => _update(
               widget.formData.copyWith(catalogVideoUrl: v.trim().isEmpty ? null : v),
@@ -497,13 +497,13 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing * 2),
           Row(
             children: [
-              Text('مشخصات فنی', style: theme.textTheme.titleSmall),
+              Text(AppLocalizations.of(context).psnTechnicalSpecs, style: theme.textTheme.titleSmall),
               const Spacer(),
               if (_canEditProducts)
                 TextButton.icon(
                   onPressed: _loadingTemplates ? null : _addTemplateField,
                   icon: const Icon(Icons.add_outlined, size: 18),
-                  label: const Text('قالب فیلد'),
+                  label: Text(AppLocalizations.of(context).psnFieldTemplate),
                 ),
               if (_canEditProducts)
                 TextButton.icon(
@@ -511,20 +511,20 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                     context.businessPanelUrl(widget.businessId, 'catalog-spec-fields'),
                   ),
                   icon: const Icon(Icons.settings_outlined, size: 18),
-                  label: const Text('مدیریت قالب‌ها'),
+                  label: Text(AppLocalizations.of(context).psnManageTemplates),
                 ),
               TextButton.icon(
                 onPressed: _addCustomSpecRow,
                 icon: const Icon(Icons.playlist_add_outlined, size: 18),
-                label: const Text('ردیف سفارشی'),
+                label: Text(AppLocalizations.of(context).psnCustomRow),
               ),
             ],
           ),
           if (_canEditProducts) ...[
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: const Text('مدیریت قالب‌های مشخصات'),
-              subtitle: Text('${_templates.length} فیلد تعریف‌شده'),
+              title: Text(AppLocalizations.of(context).psnManageSpecificationTemplates),
+              subtitle: Text(AppLocalizations.of(context).psnP0FieldsDefined('${_templates.length}')),
               initiallyExpanded: _templatesExpanded,
               onExpansionChanged: (v) => setState(() => _templatesExpanded = v),
               children: [
@@ -534,9 +534,9 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_templates.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(8),
-                    child: Text('هنوز قالب فیلدی تعریف نشده. با «قالب فیلد» می‌توانید فیلدهای استاندارد بسازید.'),
+                    child: Text(AppLocalizations.of(context).psnNoFieldTemplatesYetUseField),
                   )
                 else
                   ..._templates.map((tpl) {
@@ -549,7 +549,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                       subtitle: Text(
                         [
                           tpl['data_type']?.toString() ?? 'text',
-                          if (required) 'اجباری',
+                          if (required) AppLocalizations.of(context).psnRequired,
                         ].join(' · '),
                       ),
                       trailing: required
@@ -576,7 +576,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           if (widget.formData.catalogSpecifications.isEmpty)
             Text(
-              'مشخصه‌ای ثبت نشده. از قالب فیلد یا ردیف سفارشی استفاده کنید.',
+              AppLocalizations.of(context).psnNoAttributesYetUseAField,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             )
           else
@@ -600,7 +600,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                       if (isCustom)
                         TextFormField(
                           initialValue: row.label,
-                          decoration: const InputDecoration(labelText: 'عنوان مشخصه *'),
+                          decoration: InputDecoration(labelText: AppLocalizations.of(context).psnAttributeTitle2),
                           onChanged: (v) => _updateCustomSpecLabel(index, v),
                         ),
                       if (isCustom) SizedBox(height: spacing),
@@ -611,7 +611,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                           child: TextButton.icon(
                             onPressed: () => _removeSpecRow(index),
                             icon: const Icon(Icons.delete_outline, size: 18),
-                            label: const Text('حذف'),
+                            label: Text(AppLocalizations.of(context).reportTemplateDelete),
                           ),
                         ),
                     ],
@@ -621,7 +621,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             }),
           SizedBox(height: spacing),
           Text(
-            'حداقل سفارش (${widget.formData.minOrderQty ?? 0}) و زمان تحویل (${widget.formData.leadTimeDays ?? 0} روز) از تب «قیمت و موجودی» خوانده می‌شود و در API عمومی نمایش داده می‌شود.',
+            AppLocalizations.of(context).psnMinimumOrderP0AndLeadTime('${widget.formData.minOrderQty ?? 0}', '${widget.formData.leadTimeDays ?? 0}'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],

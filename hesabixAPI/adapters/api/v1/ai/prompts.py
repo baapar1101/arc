@@ -60,7 +60,7 @@ async def create_my_prompt(
         role = PromptRole(prompt_data.role)
         prompt_type = PromptType(prompt_data.prompt_type)
     except ValueError as e:
-        raise ApiError("INVALID_ROLE_OR_TYPE", f"نقش یا نوع نامعتبر: {e}", http_status=400)
+        raise ApiError("INVALID_ROLE_OR_TYPE", "INVALID_ROLE_OR_TYPE", http_status=400)
     
     prompt = create_user_prompt(
         db=db,
@@ -95,7 +95,7 @@ async def update_my_prompt(
     prompt = repo.get_by_id(prompt_id)
     
     if not prompt or prompt.user_id != ctx.get_user_id():
-        raise ApiError("PROMPT_NOT_FOUND", "Prompt یافت نشد", http_status=404)
+        raise ApiError("PROMPT_NOT_FOUND", "PROMPT_NOT_FOUND", http_status=404)
     
     if title is not None:
         prompt.title = title
@@ -127,10 +127,10 @@ async def delete_my_prompt(
     prompt = repo.get_by_id(prompt_id)
     
     if not prompt or prompt.user_id != ctx.get_user_id():
-        raise ApiError("PROMPT_NOT_FOUND", "Prompt یافت نشد", http_status=404)
+        raise ApiError("PROMPT_NOT_FOUND", "PROMPT_NOT_FOUND", http_status=404)
     
     db.delete(prompt)
     db.commit()
     
-    return success_response({"id": prompt_id}, request, "Prompt با موفقیت حذف شد")
+    return success_response({"id": prompt_id}, request, "PROMPT_DELETED")
 

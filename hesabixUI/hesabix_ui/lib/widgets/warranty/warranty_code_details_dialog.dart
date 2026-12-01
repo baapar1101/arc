@@ -44,7 +44,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'جزئیات کد گارانتی',
+                      AppLocalizations.of(context).warDetWarrantyCodeDetails,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onPrimaryContainer,
@@ -96,7 +96,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                       context,
                       theme,
                       t.warrantyDurationDays,
-                      '${warrantyCode.warrantyDurationDays} روز',
+                      AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${warrantyCode.warrantyDurationDays}'),
                     ),
                     if (warrantyCode.trackingLinkCode != null)
                       _buildInfoRow(
@@ -125,7 +125,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('بستن'),
+                    child: Text(AppLocalizations.of(context).close),
                   ),
                 ],
               ),
@@ -190,7 +190,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
             Icon(Icons.link, size: 20, color: colorScheme.primary),
             const SizedBox(width: 8),
             Text(
-              'لینک فعال‌سازی',
+              AppLocalizations.of(context).warDetActivationLink,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -221,10 +221,10 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: activationLink));
-                  SnackBarHelper.showSuccess(context, message: 'لینک کپی شد');
+                  SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCopied);
                 },
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('کپی لینک'),
+                label: Text(AppLocalizations.of(context).copyLink),
               ),
             ),
             const SizedBox(width: 8),
@@ -235,7 +235,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                   Navigator.of(context).pop();
                 },
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('باز کردن'),
+                label: Text(AppLocalizations.of(context).crmDashOpen),
               ),
             ),
           ],

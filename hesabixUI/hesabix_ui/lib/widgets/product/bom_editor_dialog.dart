@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/bom_models.dart';
@@ -199,7 +200,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ویرایش فرمول تولید',
+                      AppLocalizations.of(context).bomEditBillOfMaterials,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
@@ -223,7 +224,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'پیش‌فرض',
+                              AppLocalizations.of(context).bomDefault,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onPrimary,
                               ),
@@ -254,7 +255,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             controller: _nameController,
                             enabled: !_saving,
                             decoration: InputDecoration(
-                              labelText: 'عنوان',
+                              labelText: AppLocalizations.of(context).bomTitle,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -264,7 +265,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'لطفاً عنوان فرمول را وارد کنید';
+                                return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
                               }
                               return null;
                             },
@@ -274,7 +275,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             controller: _versionController,
                             enabled: !_saving,
                             decoration: InputDecoration(
-                              labelText: 'نسخه',
+                              labelText: AppLocalizations.of(context).bomVersion,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -284,7 +285,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'لطفاً نسخه را وارد کنید';
+                                return AppLocalizations.of(context).bomPleaseEnterTheVersion;
                               }
                               return null;
                             },
@@ -313,7 +314,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   size: 24,
                                 ),
                                 const SizedBox(width: 8),
-                                const Text('پیش‌فرض'),
+                                Text(AppLocalizations.of(context).bomDefault),
                                 const SizedBox(width: 8),
                                 Switch(
                                   value: _isDefault,
@@ -331,7 +332,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               controller: _nameController,
                               enabled: !_saving,
                               decoration: InputDecoration(
-                                labelText: 'عنوان',
+                                labelText: AppLocalizations.of(context).bomTitle,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -341,7 +342,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'لطفاً عنوان فرمول را وارد کنید';
+                                  return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
                                 }
                                 return null;
                               },
@@ -353,7 +354,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               controller: _versionController,
                               enabled: !_saving,
                               decoration: InputDecoration(
-                                labelText: 'نسخه',
+                                labelText: AppLocalizations.of(context).bomVersion,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -363,7 +364,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'لطفاً نسخه را وارد کنید';
+                                  return AppLocalizations.of(context).bomPleaseEnterTheVersion;
                                 }
                                 return null;
                               },
@@ -393,7 +394,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   size: 24,
                                 ),
                                 const SizedBox(width: 8),
-                                const Text('پیش‌فرض'),
+                                Text(AppLocalizations.of(context).bomDefault),
                                 const SizedBox(width: 8),
                                 Switch(
                                   value: _isDefault,
@@ -410,7 +411,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Tooltip(
-                            message: 'درصد بازده کل فرمول تولید (0-100). این مقدار در محاسبه مقدار مواد اولیه مورد نیاز استفاده می‌شود.',
+                            message: AppLocalizations.of(context).bomOverallBomYieldPercent0100,
                             child: TextFormField(
                               controller: _yieldController,
                               enabled: !_saving,
@@ -420,7 +421,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                               ],
                               decoration: InputDecoration(
-                                labelText: 'بازده کل (%)',
+                                labelText: AppLocalizations.of(context).bomOverallYield,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -432,10 +433,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 if (value != null && value.trim().isNotEmpty) {
                                   final yield = double.tryParse(value.replaceAll(',', '.'));
                                   if (yield == null) {
-                                    return 'مقدار نامعتبر';
+                                    return AppLocalizations.of(context).bulkPriceInvalidValue;
                                   }
                                   if (yield < 0 || yield > 100) {
-                                    return 'باید بین 0 تا 100 باشد';
+                                    return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
                                   }
                                 }
                                 return null;
@@ -444,7 +445,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                           ),
                           SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
                           Tooltip(
-                            message: 'درصد پرت کل فرمول تولید (0-100). این مقدار در محاسبه مقدار مواد اولیه مورد نیاز استفاده می‌شود.',
+                            message: AppLocalizations.of(context).bomOverallBomScrapPercent0100,
                             child: TextFormField(
                               controller: _wastageController,
                               enabled: !_saving,
@@ -454,7 +455,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                               ],
                               decoration: InputDecoration(
-                                labelText: 'پرت کل (%)',
+                                labelText: AppLocalizations.of(context).bomOverallScrap,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -466,10 +467,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 if (value != null && value.trim().isNotEmpty) {
                                   final wastage = double.tryParse(value.replaceAll(',', '.'));
                                   if (wastage == null) {
-                                    return 'مقدار نامعتبر';
+                                    return AppLocalizations.of(context).bulkPriceInvalidValue;
                                   }
                                   if (wastage < 0 || wastage > 100) {
-                                    return 'باید بین 0 تا 100 باشد';
+                                    return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
                                   }
                                 }
                                 return null;
@@ -482,7 +483,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                         children: [
                           Expanded(
                             child: Tooltip(
-                              message: 'درصد بازده کل فرمول تولید (0-100). این مقدار در محاسبه مقدار مواد اولیه مورد نیاز استفاده می‌شود.',
+                              message: AppLocalizations.of(context).bomOverallBomYieldPercent0100,
                               child: TextFormField(
                                 controller: _yieldController,
                                 enabled: !_saving,
@@ -492,7 +493,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                                 ],
                                 decoration: InputDecoration(
-                                  labelText: 'بازده کل (%)',
+                                  labelText: AppLocalizations.of(context).bomOverallYield,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -504,10 +505,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   if (value != null && value.trim().isNotEmpty) {
                                     final yield = double.tryParse(value.replaceAll(',', '.'));
                                     if (yield == null) {
-                                      return 'مقدار نامعتبر';
+                                      return AppLocalizations.of(context).bulkPriceInvalidValue;
                                     }
                                     if (yield < 0 || yield > 100) {
-                                      return 'باید بین 0 تا 100 باشد';
+                                      return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
                                     }
                                   }
                                   return null;
@@ -518,7 +519,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
                           Expanded(
                             child: Tooltip(
-                              message: 'درصد پرت کل فرمول تولید (0-100). این مقدار در محاسبه مقدار مواد اولیه مورد نیاز استفاده می‌شود.',
+                              message: AppLocalizations.of(context).bomOverallBomScrapPercent0100,
                               child: TextFormField(
                                 controller: _wastageController,
                                 enabled: !_saving,
@@ -528,7 +529,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                                 ],
                                 decoration: InputDecoration(
-                                  labelText: 'پرت کل (%)',
+                                  labelText: AppLocalizations.of(context).bomOverallScrap,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -540,10 +541,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   if (value != null && value.trim().isNotEmpty) {
                                     final wastage = double.tryParse(value.replaceAll(',', '.'));
                                     if (wastage == null) {
-                                      return 'مقدار نامعتبر';
+                                      return AppLocalizations.of(context).bulkPriceInvalidValue;
                                     }
                                     if (wastage < 0 || wastage > 100) {
-                                      return 'باید بین 0 تا 100 باشد';
+                                      return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
                                     }
                                   }
                                   return null;
@@ -569,7 +570,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('مواد اولیه'),
+              Text(AppLocalizations.of(context).bomMaterials),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -592,7 +593,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('خروجی‌ها'),
+              Text(AppLocalizations.of(context).bomOutputs),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -615,7 +616,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('عملیات'),
+              Text(AppLocalizations.of(context).bomOperations),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -831,7 +832,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       });
                     },
                     icon: const Icon(Icons.add),
-                    label: const Text('افزودن سطر مواد'),
+                    label: Text(AppLocalizations.of(context).bomAddMaterialLine),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -841,10 +842,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     ? _buildEmptyState(
                         context,
                         icon: Icons.inventory_2,
-                        title: 'هیچ ماده اولیه‌ای تعریف نشده',
+                        title: AppLocalizations.of(context).bomNoMaterialsAreDefined,
                         message: isMobile 
-                            ? 'برای افزودن مواد اولیه، روی دکمه + در پایین صفحه کلیک کنید.'
-                            : 'برای افزودن مواد اولیه مورد نیاز برای تولید، روی دکمه "افزودن سطر مواد" کلیک کنید.',
+                            ? AppLocalizations.of(context).bomTapAtTheBottomToAdd
+                            : AppLocalizations.of(context).bomTapAddMaterialLineToAdd,
                       )
                     : ListView.separated(
                         key: ValueKey('items_list_$_itemsListKey'),
@@ -891,17 +892,17 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                           return await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: Text('تأیید حذف'),
-                              content: const Text('آیا از حذف این سطر اطمینان دارید؟'),
+                              title: Text(AppLocalizations.of(context).bomConfirmDelete),
+                              content: Text(AppLocalizations.of(context).bomDeleteThisLine),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, false),
-                                  child: const Text('انصراف'),
+                                  child: Text(AppLocalizations.of(context).bomCancel),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(context, true),
                                   style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-                                  child: const Text('حذف'),
+                                  child: Text(AppLocalizations.of(context).bomDelete),
                                 ),
                               ],
                             ),
@@ -952,7 +953,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                 });
               },
               icon: const Icon(Icons.add),
-              label: const Text('افزودن'),
+              label: Text(AppLocalizations.of(context).bomAdd),
             ),
           ),
       ],
@@ -987,7 +988,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       const SizedBox(width: 8),
                     ],
                     Text(
-                      'ردیف $actualLineNo',
+                      AppLocalizations.of(context).bomRowP0('${actualLineNo}'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -1022,8 +1023,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _itemSelectedProducts[index],
-              label: 'کالا',
-              hintText: 'جست‌وجوی کالا',
+              label: AppLocalizations.of(context).bomProduct,
+              hintText: AppLocalizations.of(context).bomSearchProduct,
               onChanged: (product) {
                 setState(() {
                   _itemSelectedProducts[index] = product;
@@ -1033,7 +1034,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       if (pid == widget.bom.productId) {
                         SnackBarHelper.showError(
                           context,
-                          message: 'کالا نمی‌تواند برای خودش به عنوان ماده اولیه استفاده شود',
+                          message: AppLocalizations.of(context).bomAProductCannotBeUsedAs,
                         );
                         _itemSelectedProducts[index] = null;
                         _updateItem(index, componentProductId: -1);
@@ -1061,8 +1062,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   child: TextField(
                     controller: qtyCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'مقدار',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).bomQuantity,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateItem(index, qtyPer: double.tryParse(v)),
@@ -1083,8 +1084,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             TextField(
               controller: wastCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'پرت (%)',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bomScrap,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateItem(index, wastagePercent: double.tryParse(v)),
@@ -1092,8 +1093,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
             TextField(
               controller: substCtrl,
-              decoration: const InputDecoration(
-                labelText: 'گروه جایگزین',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bomSubstituteGroup,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateItem(index, substituteGroup: v.isEmpty ? null : v),
@@ -1102,8 +1103,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             WarehouseComboboxWidget(
               businessId: widget.businessId,
               selectedWarehouseId: it.suggestedWarehouseId,
-              label: 'انبار پیشنهادی',
-              hintText: 'انتخاب انبار',
+              label: AppLocalizations.of(context).bomSuggestedWarehouse,
+              hintText: AppLocalizations.of(context).bomSelectWarehouse,
               onChanged: (warehouseId) => _updateItem(index, suggestedWarehouseId: warehouseId),
               selectDefaultWhenUnset: true,
             ),
@@ -1114,7 +1115,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   value: it.isOptional,
                   onChanged: (v) => _updateItem(index, isOptional: v ?? false),
                 ),
-                const Text('اختیاری'),
+                Text(AppLocalizations.of(context).bomOptional),
               ],
             ),
           ],
@@ -1133,7 +1134,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 1: Warning icon (اگر نامعتبر)
           if (!isValid) ...[
             Tooltip(
-              message: 'این سطر نامعتبر است: کالا باید انتخاب شود و مقدار باید بزرگ‌تر از صفر باشد',
+              message: AppLocalizations.of(context).bomThisLineIsInvalidSelectA,
               child: Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.negative(context), size: 20),
             ),
             SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1142,8 +1143,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(
             width: 60,
             child: Tooltip(
-              message: 'شماره ردیف به صورت خودکار تنظیم می‌شود',
-              child: Text('ردیف $actualLineNo'),
+              message: AppLocalizations.of(context).bomRowNumberIsSetAutomatically,
+              child: Text(AppLocalizations.of(context).bomRowP0('${actualLineNo}')),
             ),
           ),
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1153,8 +1154,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             child: ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _itemSelectedProducts[index],
-              label: 'کالا',
-              hintText: 'جست‌وجوی کالا',
+              label: AppLocalizations.of(context).bomProduct,
+              hintText: AppLocalizations.of(context).bomSearchProduct,
               onChanged: (product) {
                 setState(() {
                   _itemSelectedProducts[index] = product;
@@ -1165,7 +1166,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       if (pid == widget.bom.productId) {
                         SnackBarHelper.showError(
                           context,
-                          message: 'کالا نمی‌تواند برای خودش به عنوان ماده اولیه استفاده شود',
+                          message: AppLocalizations.of(context).bomAProductCannotBeUsedAs,
                         );
                         _itemSelectedProducts[index] = null;
                         _updateItem(index, componentProductId: -1);
@@ -1191,12 +1192,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 4: مقدار
           Expanded(
             child: Tooltip(
-              message: 'مقدار این کالا برای تولید 1 واحد محصول نهایی',
+              message: AppLocalizations.of(context).bomQuantityOfThisItemNeededTo,
               child: TextField(
                 controller: qtyCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'مقدار',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomQuantity,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateItem(index, qtyPer: double.tryParse(v)),
@@ -1217,12 +1218,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 6: پرت %
           Expanded(
             child: Tooltip(
-              message: 'درصد پرت این کالا در فرآیند تولید (0-100)',
+              message: AppLocalizations.of(context).bomScrapPercentOfThisItemIn,
               child: TextField(
                 controller: wastCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'پرت (%)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomScrap,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateItem(index, wastagePercent: double.tryParse(v)),
@@ -1233,11 +1234,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 7: گروه جایگزین
           Expanded(
             child: Tooltip(
-              message: 'گروه جایگزین: کالاهای با گروه یکسان می‌توانند جایگزین یکدیگر شوند',
+              message: AppLocalizations.of(context).bomSubstituteGroupItemsWithTheSame,
               child: TextField(
                 controller: substCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'گروه جایگزین',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomSubstituteGroup,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateItem(index, substituteGroup: v.isEmpty ? null : v),
@@ -1248,12 +1249,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 8: انبار پیشنهادی
           Expanded(
             child: Tooltip(
-              message: 'انبار پیشنهادی برای برداشت این ماده اولیه در سند تولید',
+              message: AppLocalizations.of(context).bomSuggestedWarehouseForIssuingThisMaterial,
               child: WarehouseComboboxWidget(
                 businessId: widget.businessId,
                 selectedWarehouseId: it.suggestedWarehouseId,
-                label: 'انبار پیشنهادی',
-                hintText: 'انتخاب انبار',
+                label: AppLocalizations.of(context).bomSuggestedWarehouse,
+                hintText: AppLocalizations.of(context).bomSelectWarehouse,
                 onChanged: (warehouseId) => _updateItem(index, suggestedWarehouseId: warehouseId),
                 selectDefaultWhenUnset: true,
               ),
@@ -1262,7 +1263,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
           // ستون 9: اختیاری
           Tooltip(
-            message: 'اگر فعال باشد، این ماده اولیه اختیاری است و می‌تواند در تولید استفاده نشود',
+            message: AppLocalizations.of(context).bomIfEnabledThisMaterialIsOptional,
             child: Checkbox(
               value: it.isOptional,
               onChanged: (v) => _updateItem(index, isOptional: v ?? false),
@@ -1291,7 +1292,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               });
             },
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'حذف سطر',
+            tooltip: AppLocalizations.of(context).bomDeleteLine,
           ),
         ],
       ),
@@ -1322,7 +1323,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       });
                     },
                     icon: const Icon(Icons.add),
-                    label: const Text('افزودن سطر خروجی'),
+                    label: Text(AppLocalizations.of(context).bomAddOutputLine),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -1332,10 +1333,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     ? _buildEmptyState(
                         context,
                         icon: Icons.output,
-                        title: 'هیچ محصول خروجی‌ای تعریف نشده',
+                        title: AppLocalizations.of(context).bomNoOutputProductsAreDefined,
                         message: isMobile 
-                            ? 'برای افزودن محصول خروجی، روی دکمه + در پایین صفحه کلیک کنید.'
-                            : 'برای افزودن محصولات خروجی تولید، روی دکمه "افزودن سطر خروجی" کلیک کنید.',
+                            ? AppLocalizations.of(context).bomTapAtTheBottomToAdd2
+                            : AppLocalizations.of(context).bomTapAddOutputLineToAdd,
                       )
                     : ListView.separated(
                         key: ValueKey('outputs_list_$_outputsListKey'),
@@ -1374,17 +1375,17 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               return await showDialog<bool>(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: Text('تأیید حذف'),
-                                  content: const Text('آیا از حذف این سطر اطمینان دارید؟'),
+                                  title: Text(AppLocalizations.of(context).bomConfirmDelete),
+                                  content: Text(AppLocalizations.of(context).bomDeleteThisLine),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context, false),
-                                      child: const Text('انصراف'),
+                                      child: Text(AppLocalizations.of(context).bomCancel),
                                     ),
                                     FilledButton(
                                       onPressed: () => Navigator.pop(context, true),
                                       style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-                                      child: const Text('حذف'),
+                                      child: Text(AppLocalizations.of(context).bomDelete),
                                     ),
                                   ],
                                 ),
@@ -1428,7 +1429,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                 });
               },
               icon: const Icon(Icons.add),
-              label: const Text('افزودن'),
+              label: Text(AppLocalizations.of(context).bomAdd),
             ),
           ),
       ],
@@ -1462,7 +1463,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       const SizedBox(width: 8),
                     ],
                     Text(
-                      'ردیف $actualLineNo',
+                      AppLocalizations.of(context).bomRowP0('${actualLineNo}'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -1491,8 +1492,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _outputSelectedProducts[index],
-              label: 'محصول خروجی',
-              hintText: 'جست‌وجوی محصول خروجی',
+              label: AppLocalizations.of(context).bomOutputProduct,
+              hintText: AppLocalizations.of(context).bomSearchOutputProduct,
               onChanged: (product) {
                 setState(() {
                   _outputSelectedProducts[index] = product;
@@ -1521,8 +1522,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   child: TextField(
                     controller: ratioCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'نسبت',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).bomRatio,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateOutput(index, ratio: double.tryParse(v)),
@@ -1554,7 +1555,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 1: Warning icon (اگر نامعتبر)
           if (!isValid) ...[
             Tooltip(
-              message: 'این سطر نامعتبر است: محصول خروجی باید انتخاب شود و نسبت باید بزرگ‌تر از صفر باشد',
+              message: AppLocalizations.of(context).bomThisLineIsInvalidSelectAn,
               child: Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.negative(context), size: 20),
             ),
             SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1563,8 +1564,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(
             width: 60,
             child: Tooltip(
-              message: 'شماره ردیف به صورت خودکار تنظیم می‌شود',
-              child: Text('ردیف $actualLineNo'),
+              message: AppLocalizations.of(context).bomRowNumberIsSetAutomatically,
+              child: Text(AppLocalizations.of(context).bomRowP0('${actualLineNo}')),
             ),
           ),
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1574,8 +1575,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             child: ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _outputSelectedProducts[index],
-              label: 'محصول خروجی',
-              hintText: 'جست‌وجوی محصول خروجی',
+              label: AppLocalizations.of(context).bomOutputProduct,
+              hintText: AppLocalizations.of(context).bomSearchOutputProduct,
               onChanged: (product) {
                 setState(() {
                   _outputSelectedProducts[index] = product;
@@ -1602,12 +1603,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 4: نسبت
           Expanded(
             child: Tooltip(
-              message: 'نسبت خروجی این محصول به ازای هر واحد تولید',
+              message: AppLocalizations.of(context).bomOutputRatioOfThisProductPer,
               child: TextField(
                 controller: ratioCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'نسبت',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomRatio,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOutput(index, ratio: double.tryParse(v)),
@@ -1641,7 +1642,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               });
             },
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'حذف سطر',
+            tooltip: AppLocalizations.of(context).bomDeleteLine,
           ),
         ],
       ),
@@ -1672,7 +1673,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       });
                     },
                     icon: const Icon(Icons.add),
-                    label: const Text('افزودن عملیات'),
+                    label: Text(AppLocalizations.of(context).bomAddOperation),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -1682,10 +1683,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     ? _buildEmptyState(
                         context,
                         icon: Icons.build,
-                        title: 'هیچ عملیاتی تعریف نشده',
+                        title: AppLocalizations.of(context).bomNoOperationsAreDefined,
                         message: isMobile 
-                            ? 'برای افزودن عملیات، روی دکمه + در پایین صفحه کلیک کنید.'
-                            : 'برای افزودن عملیات تولیدی (مثل برش، جوشکاری و ...)، روی دکمه "افزودن عملیات" کلیک کنید.',
+                            ? AppLocalizations.of(context).bomTapAtTheBottomToAdd3
+                            : AppLocalizations.of(context).bomTapAddOperationToAddProduction,
                       )
                     : ListView.separated(
                         key: ValueKey('operations_list_$_operationsListKey'),
@@ -1726,17 +1727,17 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               return await showDialog<bool>(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: Text('تأیید حذف'),
-                                  content: const Text('آیا از حذف این سطر اطمینان دارید؟'),
+                                  title: Text(AppLocalizations.of(context).bomConfirmDelete),
+                                  content: Text(AppLocalizations.of(context).bomDeleteThisLine),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context, false),
-                                      child: const Text('انصراف'),
+                                      child: Text(AppLocalizations.of(context).bomCancel),
                                     ),
                                     FilledButton(
                                       onPressed: () => Navigator.pop(context, true),
                                       style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-                                      child: const Text('حذف'),
+                                      child: Text(AppLocalizations.of(context).bomDelete),
                                     ),
                                   ],
                                 ),
@@ -1788,7 +1789,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                 });
               },
               icon: const Icon(Icons.add),
-              label: const Text('افزودن'),
+              label: Text(AppLocalizations.of(context).bomAdd),
             ),
           ),
       ],
@@ -1814,7 +1815,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'ردیف $actualLineNo',
+                  AppLocalizations.of(context).bomRowP0('${actualLineNo}'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1848,8 +1849,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'نام عملیات',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bomOperationName,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateOperation(index, operationName: v),
@@ -1861,8 +1862,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   child: TextField(
                     controller: fixedCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'هزینه ثابت',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).bomFixedCost,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateOperation(index, costFixed: double.tryParse(v)),
@@ -1873,8 +1874,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   child: TextField(
                     controller: perCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'هزینه واحد',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).bomUnitCost,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateOperation(index, costPerUnit: double.tryParse(v)),
@@ -1885,8 +1886,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
             TextField(
               controller: uomCtrl,
-              decoration: const InputDecoration(
-                labelText: 'واحد هزینه',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bomCostUnit,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateOperation(index, costUom: v.isEmpty ? null : v),
@@ -1894,8 +1895,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
             TextField(
               controller: wcCtrl,
-              decoration: const InputDecoration(
-                labelText: 'ایستگاه کاری',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).bomWorkCenter,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateOperation(index, workCenter: v.isEmpty ? null : v),
@@ -1917,8 +1918,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(
             width: 60,
             child: Tooltip(
-              message: 'شماره ردیف به صورت خودکار تنظیم می‌شود',
-              child: Text('ردیف $actualLineNo'),
+              message: AppLocalizations.of(context).bomRowNumberIsSetAutomatically,
+              child: Text(AppLocalizations.of(context).bomRowP0('${actualLineNo}')),
             ),
           ),
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1926,11 +1927,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           Expanded(
             flex: 2,
             child: Tooltip(
-              message: 'نام عملیات تولیدی (مثال: برش، جوشکاری، رنگ‌آمیزی)',
+              message: AppLocalizations.of(context).bomProductionOperationNameExampleCuttingWelding,
               child: TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'نام عملیات',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomOperationName,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, operationName: v),
@@ -1941,12 +1942,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 3: هزینه ثابت
           Expanded(
             child: Tooltip(
-              message: 'هزینه ثابت عملیات (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)',
+              message: AppLocalizations.of(context).bomFixedOperationCostNotUsedIn,
               child: TextField(
                 controller: fixedCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'هزینه ثابت',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomFixedCost,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, costFixed: double.tryParse(v)),
@@ -1957,12 +1958,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 4: هزینه واحد
           Expanded(
             child: Tooltip(
-              message: 'هزینه به ازای هر واحد (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)',
+              message: AppLocalizations.of(context).bomCostPerUnitNotUsedIn,
               child: TextField(
                 controller: perCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'هزینه واحد',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomUnitCost,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, costPerUnit: double.tryParse(v)),
@@ -1973,11 +1974,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 5: واحد هزینه
           Expanded(
             child: Tooltip(
-              message: 'واحد هزینه (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)',
+              message: AppLocalizations.of(context).bomCostUnitNotUsedInThe,
               child: TextField(
                 controller: uomCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'واحد هزینه',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomCostUnit,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, costUom: v.isEmpty ? null : v),
@@ -1988,11 +1989,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 6: ایستگاه کاری
           Expanded(
             child: Tooltip(
-              message: 'ایستگاه کاری یا بخش انجام عملیات (فقط برای اطلاعات)',
+              message: AppLocalizations.of(context).bomWorkCenterOrDepartmentInformationalOnly,
               child: TextField(
                 controller: wcCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'ایستگاه کاری',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).bomWorkCenter,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, workCenter: v.isEmpty ? null : v),
@@ -2024,7 +2025,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               });
             },
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'حذف سطر',
+            tooltip: AppLocalizations.of(context).bomDeleteLine,
           ),
         ],
       ),
@@ -2046,7 +2047,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     icon: _saving 
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) 
                         : const Icon(Icons.save),
-                    label: const Text('ذخیره'),
+                    label: Text(AppLocalizations.of(context).bomSave),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -2054,7 +2055,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('انصراف'),
+                    child: Text(AppLocalizations.of(context).bomCancel),
                   ),
                 ),
               ],
@@ -2064,7 +2065,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               children: [
                 OutlinedButton(
                   onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: const Text('انصراف'),
+                  child: Text(AppLocalizations.of(context).bomCancel),
                 ),
                 SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
                 FilledButton.icon(
@@ -2072,7 +2073,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   icon: _saving 
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) 
                       : const Icon(Icons.save),
-                  label: const Text('ذخیره'),
+                  label: Text(AppLocalizations.of(context).bomSave),
                 ),
               ],
             ),
@@ -2124,9 +2125,9 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           validator: validator ?? (value) {
             if (value == null || value.trim().isEmpty) return null;
             final num = double.tryParse(value.replaceAll(',', '.'));
-            if (num == null) return 'مقدار نامعتبر';
-            if (min != null && num < min) return 'حداقل مقدار: $min';
-            if (max != null && num > max) return 'حداکثر مقدار: $max';
+            if (num == null) return AppLocalizations.of(context).bulkPriceInvalidValue;
+            if (min != null && num < min) return AppLocalizations.of(context).bomEdMinimumQuantityP0('${min}');
+            if (max != null && num > max) return AppLocalizations.of(context).bomEdMaximumQuantityP0('${max}');
             return null;
           },
           onChanged: (value) {
@@ -2190,8 +2191,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       return Expanded(
         child: TextField(
           controller: uomController,
-          decoration: const InputDecoration(
-            labelText: 'واحد',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).bomUnit,
             border: OutlineInputBorder(),
           ),
           onChanged: (v) => onChanged(v.isEmpty ? null : v),
@@ -2201,18 +2202,18 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     
     return Expanded(
       child: Tooltip(
-        message: 'واحد اندازه‌گیری کالا (واحد اصلی و فرعی)',
+        message: AppLocalizations.of(context).bomProductUnitOfMeasureBaseAnd,
         child: DropdownButtonFormField<String?>(
           value: currentUom.isEmpty ? null : currentUom,
-          decoration: const InputDecoration(
-            labelText: 'واحد',
+          decoration: InputDecoration(
+            labelText: AppLocalizations.of(context).bomUnit,
             border: OutlineInputBorder(),
           ),
           items: [
             // گزینه خالی برای حذف واحد
-            const DropdownMenuItem<String?>(
+            DropdownMenuItem<String?>(
               value: null,
-              child: Text('بدون واحد'),
+              child: Text(AppLocalizations.of(context).bomNoUnit),
             ),
             // واحدهای موجود
             ...sortedUnits.map((unit) => DropdownMenuItem<String?>(
@@ -2318,11 +2319,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
   bool _validateBeforeSave() {
     // اعتبارسنجی نسخه و نام
     if (_versionController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'نسخه نمی‌تواند خالی باشد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).bomVersionCannotBeEmpty);
       return false;
     }
     if (_nameController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'عنوان نمی‌تواند خالی باشد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).bomTitleCannotBeEmpty);
       return false;
     }
 
@@ -2330,14 +2331,14 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     if (_yieldController.text.trim().isNotEmpty) {
       final yield = double.tryParse(_yieldController.text.replaceAll(',', '.'));
       if (yield == null || yield < 0 || yield > 100) {
-        SnackBarHelper.show(context, message: 'درصد بازده باید بین 0 تا 100 باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomYieldPercentMustBeBetween0);
         return false;
       }
     }
     if (_wastageController.text.trim().isNotEmpty) {
       final wastage = double.tryParse(_wastageController.text.replaceAll(',', '.'));
       if (wastage == null || wastage < 0 || wastage > 100) {
-        SnackBarHelper.show(context, message: 'درصد پرت باید بین 0 تا 100 باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomScrapPercentMustBeBetween0);
         return false;
       }
     }
@@ -2361,14 +2362,14 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       // بررسی qty_per مثبت
       if (item.qtyPer <= 0) {
         final originalIndex = _items.indexOf(item);
-        SnackBarHelper.show(context, message: 'مقدار برای تولید در ردیف ${originalIndex + 1} باید بزرگ‌تر از صفر باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomProductionQuantityOnRowP0Must('${originalIndex + 1}'));
         return false;
       }
       
       // بررسی wastage_percent در محدوده 0-100
       if (item.wastagePercent != null && (item.wastagePercent! < 0 || item.wastagePercent! > 100)) {
         final originalIndex = _items.indexOf(item);
-        SnackBarHelper.show(context, message: 'درصد پرت در ردیف ${originalIndex + 1} باید بین 0 تا 100 باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomScrapPercentOnRowP0Must('${originalIndex + 1}'));
         return false;
       }
     }
@@ -2392,7 +2393,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       // بررسی ratio مثبت
       if (output.ratio <= 0) {
         final originalIndex = _outputs.indexOf(output);
-        SnackBarHelper.show(context, message: 'نسبت خروجی در ردیف ${originalIndex + 1} باید بزرگ‌تر از صفر باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomOutputRatioOnRowP0Must('${originalIndex + 1}'));
         return false;
       }
     }
@@ -2404,23 +2405,23 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       
       // بررسی نام عملیات خالی نباشد
       if (op.operationName.trim().isEmpty) {
-        SnackBarHelper.show(context, message: 'نام عملیات در ردیف ${i + 1} نمی‌تواند خالی باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomOperationNameOnRowP0Cannot('${i + 1}'));
         return false;
       }
       
       // بررسی هزینه‌های منفی
       if (op.costFixed != null && op.costFixed! < 0) {
-        SnackBarHelper.show(context, message: 'هزینه ثابت در ردیف ${i + 1} نمی‌تواند منفی باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomFixedCostOnRowP0Cannot('${i + 1}'));
         return false;
       }
       if (op.costPerUnit != null && op.costPerUnit! < 0) {
-        SnackBarHelper.show(context, message: 'هزینه واحد در ردیف ${i + 1} نمی‌تواند منفی باشد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomUnitCostOnRowP0Cannot('${i + 1}'));
         return false;
       }
       
       // بررسی line_no تکراری
       if (operationLineNos.contains(op.lineNo)) {
-        SnackBarHelper.show(context, message: 'شماره ردیف ${op.lineNo} در عملیات تکراری است');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomOperationRowNumberP0IsDuplicated('${op.lineNo}'));
         return false;
       }
       operationLineNos.add(op.lineNo);
@@ -2438,8 +2439,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           children: [
             Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.warning(context), size: 28),
             SizedBox(width: 12),
-            const Expanded(
-              child: Text('هشدار: کالای فرمول در خروجی‌ها نیست'),
+            Expanded(
+              child: Text(AppLocalizations.of(context).bomWarningTheBomProductIsNot),
             ),
           ],
         ),
@@ -2449,7 +2450,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'کالای این فرمول تولید ("$productName") در لیست خروجی‌های فرمول تعریف نشده است.',
+                AppLocalizations.of(context).bomBomProductP0IsNotDefined('${productName}'),
                 style: TextStyle(fontSize: 15),
               ),
               const SizedBox(height: 16),
@@ -2460,34 +2461,34 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: SemanticColorResolver.info(context).withValues(alpha: 0.35)),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'توصیه می‌شود:',
+                      AppLocalizations.of(context).bomRecommendation,
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     SizedBox(height: 8),
                     Text(
-                      '• کالای فرمول باید در خروجی‌های فرمول تعریف شود',
+                      AppLocalizations.of(context).bomTheBomProductShouldBeDefined,
                       style: TextStyle(fontSize: 13),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      '• این کار باعث می‌شود فرمول تولید به درستی کار کند',
+                      AppLocalizations.of(context).bomThisLetsTheBillOfMaterials,
                       style: TextStyle(fontSize: 13),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      '• در فاکتور تولید، این کالا به عنوان خروجی شناسایی می‌شود',
+                      AppLocalizations.of(context).bomOnTheProductionInvoiceThisProduct,
                       style: TextStyle(fontSize: 13),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'آیا می‌خواهید کالای فرمول به صورت خودکار به خروجی‌ها اضافه شود؟',
+              Text(
+                AppLocalizations.of(context).bomAddTheBomProductToThe,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ],
@@ -2496,12 +2497,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('خیر، ادامه بدون اضافه کردن'),
+            child: Text(AppLocalizations.of(context).bomNoContinueWithoutAdding),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop(true),
             icon: const Icon(Icons.add_circle_outline),
-            label: const Text('بله، اضافه کن'),
+            label: Text(AppLocalizations.of(context).bomYesAddIt),
           ),
         ],
       ),
@@ -2520,7 +2521,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     }
 
     // دریافت اطلاعات محصول برای نمایش نام و واحد
-    String productName = 'کالا #${widget.bom.productId}';
+    String productName = AppLocalizations.of(context).invLeftProductP0('${widget.bom.productId}');
     String? mainUnit;
     
     try {
@@ -2532,7 +2533,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       mainUnit = productData['main_unit']?.toString();
     } catch (e) {
       // در صورت خطا، از نام پیش‌فرض استفاده می‌کنیم
-      debugPrint('خطا در دریافت اطلاعات محصول: $e');
+      debugPrint(AppLocalizations.of(context).bomEdErrorLoadingProductDataP0('${e}'));
     }
 
     // نمایش دیالوگ تایید
@@ -2561,7 +2562,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
         // نمایش پیام موفقیت
         SnackBarHelper.showSuccess(
           context,
-          message: 'کالای فرمول ("$productName") به خروجی‌ها اضافه شد',
+          message: AppLocalizations.of(context).bomBomProductP0WasAddedTo('${productName}'),
         );
       });
     }
@@ -2626,7 +2627,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در ذخیره: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).bomErrorSavingP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

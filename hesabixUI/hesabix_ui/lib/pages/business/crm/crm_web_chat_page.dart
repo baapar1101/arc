@@ -1265,7 +1265,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       if (!_recordingVoice) {
         final ok = await _voiceCtrl.ensureReady();
         if (!ok) {
-          SnackBarHelper.show(context, message: t.crmWebChatError('میکروفون'), isError: true);
+          SnackBarHelper.show(context, message: t.crmWebChatError(AppLocalizations.of(context).telephonyMicrophone), isError: true);
           return;
         }
         await _voiceCtrl.startRecording();
@@ -1476,7 +1476,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
         : Person(
             id: personId,
             businessId: widget.businessId,
-            aliasName: (c['person_name']?.toString().trim().isNotEmpty == true) ? c['person_name'].toString() : 'شخص',
+            aliasName: (c['person_name']?.toString().trim().isNotEmpty == true) ? c['person_name'].toString() : AppLocalizations.of(context).person,
             personTypes: const [PersonType.customer],
             createdAt: DateTime(2020, 1, 1),
             updatedAt: DateTime(2020, 1, 1),

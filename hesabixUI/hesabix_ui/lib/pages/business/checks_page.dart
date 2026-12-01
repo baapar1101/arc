@@ -130,7 +130,7 @@ class _ChecksPageState extends State<ChecksPage> {
       endpoint: '/api/v1/checks/businesses/${widget.businessId}/checks',
       businessId: widget.businessId,
       persistTableFiltersPageId: ListFilterPageIds.checksTable,
-      title: (t.localeName == 'fa') ? 'چک‌ها' : 'Checks',
+      title: AppLocalizations.of(context).reportsChecksTitle,
       excelEndpoint: '/api/v1/checks/businesses/${widget.businessId}/checks/export/excel',
       pdfEndpoint: '/api/v1/checks/businesses/${widget.businessId}/checks/export/pdf',
       getExportParams: () => {
@@ -155,25 +155,25 @@ class _ChecksPageState extends State<ChecksPage> {
       columns: [
         TextColumn(
           'type',
-          'نوع',
+          AppLocalizations.of(context).categoryType,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
-          filterOptions: const [
-            FilterOption(value: 'received', label: 'دریافتی'),
-            FilterOption(value: 'transferred', label: 'پرداختنی'),
+          filterOptions: [
+            FilterOption(value: 'received', label: AppLocalizations.of(context).chkLeftReceivable),
+            FilterOption(value: 'transferred', label: AppLocalizations.of(context).chkLeftPayable),
           ],
           formatter: (row) =>
-              (row['type'] == 'received') ? 'دریافتی' : (row['type'] == 'transferred' ? 'پرداختنی' : '-'),
+              (row['type'] == 'received') ? AppLocalizations.of(context).chkLeftReceivable : (row['type'] == 'transferred' ? AppLocalizations.of(context).chkLeftPayable : '-'),
         ),
         TextColumn(
           'person_name',
-          'صادرکننده / طرف',
+          AppLocalizations.of(context).chkLeftIssuerParty,
           width: ColumnWidth.large,
           formatter: (row) => (row['drawer_person_name'] ?? row['person_name'] ?? '-'),
         ),
         TextColumn(
           'endorsed_to_person_name',
-          'واگذار به',
+          AppLocalizations.of(context).chkLeftEndorsedTo,
           width: ColumnWidth.medium,
           formatter: (row) {
             final name = row['endorsed_to_person_name'] ?? row['current_holder_name'];
@@ -184,73 +184,73 @@ class _ChecksPageState extends State<ChecksPage> {
         ),
         DateColumn(
           'issue_date',
-          'تاریخ صدور',
+          AppLocalizations.of(context).chkLeftIssueDate,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.dateRange,
           formatter: (row) => formatCheckDate(row, 'issue_date'),
         ),
         DateColumn(
           'due_date',
-          'تاریخ سررسید',
+          AppLocalizations.of(context).installmentsTableDueDate,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.dateRange,
           formatter: (row) => formatCheckDate(row, 'due_date'),
         ),
         TextColumn(
           'check_number',
-          'شماره چک',
+          AppLocalizations.of(context).workflowFieldCheckNumber,
           width: ColumnWidth.medium,
           formatter: (row) => (row['check_number'] ?? '-'),
         ),
         TextColumn(
           'sayad_code',
-          'شناسه صیاد',
+          AppLocalizations.of(context).chkLeftSayadId,
           width: ColumnWidth.medium,
           formatter: (row) => (row['sayad_code'] ?? '-'),
         ),
-        TextColumn('bank_name', 'بانک', width: ColumnWidth.medium, formatter: (row) => (row['bank_name'] ?? '-')),
-        TextColumn('branch_name', 'شعبه', width: ColumnWidth.medium, formatter: (row) => (row['branch_name'] ?? '-')),
+        TextColumn('bank_name', AppLocalizations.of(context).accountTypeBank, width: ColumnWidth.medium, formatter: (row) => (row['bank_name'] ?? '-')),
+        TextColumn('branch_name', AppLocalizations.of(context).chkLeftBranch, width: ColumnWidth.medium, formatter: (row) => (row['branch_name'] ?? '-')),
         NumberColumn(
           'amount',
-          'مبلغ',
+          AppLocalizations.of(context).loanFacilityAmount,
           width: ColumnWidth.medium,
           formatter: (row) => formatWithThousands(row['amount']),
         ),
-        TextColumn('currency', 'ارز', width: ColumnWidth.small, formatter: (row) => (row['currency'] ?? '-')),
+        TextColumn('currency', AppLocalizations.of(context).loanFacilitySummaryCurrency, width: ColumnWidth.small, formatter: (row) => (row['currency'] ?? '-')),
         TextColumn(
           'status',
-          'وضعیت',
+          AppLocalizations.of(context).loanFacilitySummaryStatus,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
-          filterOptions: const [
-            FilterOption(value: 'RECEIVED_ON_HAND', label: 'در دست (دریافتی)'),
-            FilterOption(value: 'TRANSFERRED_ISSUED', label: 'صادر شده (پرداختنی)'),
-            FilterOption(value: 'DEPOSITED', label: 'سپرده به بانک'),
-            FilterOption(value: 'CLEARED', label: 'پاس/وصول شده'),
-            FilterOption(value: 'ENDORSED', label: 'واگذاری به شخص'),
-            FilterOption(value: 'RETURNED', label: 'عودت شده'),
-            FilterOption(value: 'BOUNCED', label: 'برگشت خورده'),
-            FilterOption(value: 'CANCELLED', label: 'ابطال'),
+          filterOptions: [
+            FilterOption(value: 'RECEIVED_ON_HAND', label: AppLocalizations.of(context).chkLeftOnHandReceivable),
+            FilterOption(value: 'TRANSFERRED_ISSUED', label: AppLocalizations.of(context).chkLeftIssuedPayable),
+            FilterOption(value: 'DEPOSITED', label: AppLocalizations.of(context).chkLeftDepositedToBank),
+            FilterOption(value: 'CLEARED', label: AppLocalizations.of(context).chkLeftClearedCollected),
+            FilterOption(value: 'ENDORSED', label: AppLocalizations.of(context).chkLeftEndorsedToAPerson),
+            FilterOption(value: 'RETURNED', label: AppLocalizations.of(context).chkLeftReturned),
+            FilterOption(value: 'BOUNCED', label: AppLocalizations.of(context).chkLeftBounced),
+            FilterOption(value: 'CANCELLED', label: AppLocalizations.of(context).procRevoke),
           ],
           formatter: (row) {
             final s = (row['status'] ?? '').toString();
             switch (s) {
               case 'RECEIVED_ON_HAND':
-                return 'در دست (دریافتی)';
+                return AppLocalizations.of(context).chkLeftOnHandReceivable;
               case 'TRANSFERRED_ISSUED':
-                return 'صادر شده (پرداختنی)';
+                return AppLocalizations.of(context).chkLeftIssuedPayable;
               case 'DEPOSITED':
-                return 'سپرده به بانک';
+                return AppLocalizations.of(context).chkLeftDepositedToBank;
               case 'CLEARED':
-                return 'پاس/وصول شده';
+                return AppLocalizations.of(context).chkLeftClearedCollected;
               case 'ENDORSED':
-                return 'واگذاری به شخص';
+                return AppLocalizations.of(context).chkLeftEndorsedToAPerson;
               case 'RETURNED':
-                return 'عودت شده';
+                return AppLocalizations.of(context).chkLeftReturned;
               case 'BOUNCED':
-                return 'برگشت خورده';
+                return AppLocalizations.of(context).chkLeftBounced;
               case 'CANCELLED':
-                return 'ابطال';
+                return AppLocalizations.of(context).procRevoke;
             }
             return '-';
           },
@@ -271,7 +271,7 @@ class _ChecksPageState extends State<ChecksPage> {
             ),
             DataTableAction(
               icon: Icons.arrow_forward,
-              label: 'واگذاری',
+              label: AppLocalizations.of(context).chkLeftEndorsement,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
@@ -281,44 +281,44 @@ class _ChecksPageState extends State<ChecksPage> {
                 if (can) {
                   _openEndorseDialog(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای وضعیت فعلی مجاز نیست');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisActionIsNotAllowedIn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.check_circle,
-              label: 'وصول',
+              label: AppLocalizations.of(context).collect,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
                 if (type == 'received' && status != 'CLEARED') {
                   _openClearDialog(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای این چک قابل انجام نیست');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisActionCannotBePerformedOn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.payment,
-              label: 'پرداخت',
+              label: AppLocalizations.of(context).installmentsTablePaid,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
                 if (type == 'transferred' && status != 'CLEARED') {
                   _openPayDialog(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای این چک قابل انجام نیست');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisActionCannotBePerformedOn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.reply,
-              label: 'عودت',
+              label: AppLocalizations.of(context).oaReturn,
               onTap: (row) => _confirmReturn(context, row as Map<String, dynamic>),
             ),
             DataTableAction(
               icon: Icons.block,
-              label: 'برگشت',
+              label: AppLocalizations.of(context).procReturn,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
@@ -330,23 +330,23 @@ class _ChecksPageState extends State<ChecksPage> {
                 } else if (type == 'received') {
                   SnackBarHelper.show(
                     context,
-                    message: 'برگشت از بانک فقط برای چک سپرده‌شده یا پاس‌شده مجاز است',
+                    message: AppLocalizations.of(context).chkLeftBankReturnIsOnlyAllowedFor,
                   );
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای وضعیت فعلی مجاز نیست');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisActionIsNotAllowedIn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.account_balance,
-              label: 'سپرده',
+              label: AppLocalizations.of(context).dashDeposited,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
                 if (type == 'received' && (status.isEmpty || status == 'RECEIVED_ON_HAND')) {
                   _confirmDeposit(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای وضعیت فعلی مجاز نیست');
+                  SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisActionIsNotAllowedIn);
                 }
               },
             ),
@@ -378,14 +378,14 @@ class _ChecksPageState extends State<ChecksPage> {
               });
             },
             isRequired: false,
-            label: 'شخص',
-            hintText: 'جست‌وجوی شخص',
+            label: AppLocalizations.of(context).person,
+            hintText: AppLocalizations.of(context).crmEntLeftSearchPerson,
           ),
         ),
         if (_advancedAccountingActive) ...[
           const SizedBox(width: 8),
           Tooltip(
-            message: 'راس‌گیری چک‌ها',
+            message: AppLocalizations.of(context).chkLeftCheckAveraging,
             child: IconButton(
               onPressed: () {
                 context.go('/business/${widget.businessId}/checks/reconciliation');
@@ -419,7 +419,7 @@ class _ChecksPageState extends State<ChecksPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           return AlertDialog(
-            title: const Text('واگذاری چک به شخص'),
+            title: Text(AppLocalizations.of(context).chkLeftEndorseCheckToAPerson),
             content: SizedBox(
               width: 360,
               child: PersonComboboxWidget(
@@ -432,12 +432,12 @@ class _ChecksPageState extends State<ChecksPage> {
                   });
                 },
                 isRequired: true,
-                label: 'شخص مقصد',
-                hintText: 'انتخاب شخص',
+                label: AppLocalizations.of(context).chkLeftDestinationPerson,
+                hintText: AppLocalizations.of(context).invTxSelectPerson,
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).cancel)),
               FilledButton(
                 onPressed: () async {
                   if (selectedPerson == null) return;
@@ -453,10 +453,10 @@ class _ChecksPageState extends State<ChecksPage> {
                   } catch (e) {
                     if (!context.mounted) return;
                     Navigator.pop(ctx);
-                    SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                    SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
                   }
                 },
-                child: const Text('ثبت'),
+                child: Text(AppLocalizations.of(context).submit),
               ),
             ],
           );
@@ -471,7 +471,7 @@ class _ChecksPageState extends State<ChecksPage> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('وصول چک به بانک'),
+        title: Text(AppLocalizations.of(context).chkLeftCollectCheckAtBank),
         content: SizedBox(
           width: 420,
           child: BankAccountComboboxWidget(
@@ -479,13 +479,13 @@ class _ChecksPageState extends State<ChecksPage> {
             selectedAccountId: null,
             filterCurrencyId: currencyId,
             onChanged: (opt) => selected = opt,
-            label: 'حساب بانکی',
-            hintText: 'انتخاب حساب بانکی',
+            label: AppLocalizations.of(context).loanFacilityBankAccount,
+            hintText: AppLocalizations.of(context).walletSelectBankAccountHint,
             isRequired: true,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             onPressed: () async {
               if (selected == null || (selected!.id).isEmpty) return;
@@ -501,10 +501,10 @@ class _ChecksPageState extends State<ChecksPage> {
               } catch (e) {
                 if (!context.mounted) return;
                 Navigator.pop(ctx);
-                SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
               }
             },
-            child: const Text('ثبت'),
+            child: Text(AppLocalizations.of(context).submit),
           ),
         ],
       ),
@@ -517,7 +517,7 @@ class _ChecksPageState extends State<ChecksPage> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('پرداخت چک پرداختنی'),
+        title: Text(AppLocalizations.of(context).chkLeftPayPayableCheck),
         content: SizedBox(
           width: 420,
           child: BankAccountComboboxWidget(
@@ -525,13 +525,13 @@ class _ChecksPageState extends State<ChecksPage> {
             selectedAccountId: null,
             filterCurrencyId: currencyId,
             onChanged: (opt) => selected = opt,
-            label: 'حساب بانکی',
-            hintText: 'انتخاب حساب بانکی',
+            label: AppLocalizations.of(context).loanFacilityBankAccount,
+            hintText: AppLocalizations.of(context).walletSelectBankAccountHint,
             isRequired: true,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             onPressed: () async {
               if (selected == null || (selected!.id).isEmpty) return;
@@ -547,10 +547,10 @@ class _ChecksPageState extends State<ChecksPage> {
               } catch (e) {
                 if (!context.mounted) return;
                 Navigator.pop(ctx);
-                SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
               }
             },
-            child: const Text('ثبت'),
+            child: Text(AppLocalizations.of(context).submit),
           ),
         ],
       ),
@@ -563,11 +563,11 @@ class _ChecksPageState extends State<ChecksPage> {
     final checkId = row['id'] as int;
 
     if (status == 'CLEARED') {
-      SnackBarHelper.show(context, message: 'چک پاس‌شده قابل عودت نیست');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftAClearedCheckCannotBeReturned);
       return;
     }
     if (status == 'CANCELLED') {
-      SnackBarHelper.show(context, message: 'چک ابطال‌شده قابل عودت نیست');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftAVoidedCheckCannotBeReturned);
       return;
     }
 
@@ -576,13 +576,13 @@ class _ChecksPageState extends State<ChecksPage> {
 
     if (type == 'transferred') {
       if (status == 'RETURNED') {
-        SnackBarHelper.show(context, message: 'این چک قبلاً عودت شده است');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisCheckHasAlreadyBeenReturned);
         return;
       }
-      confirmMessage = 'چک پرداختنی به وضعیت عودت‌شده منتقل می‌شود. ادامه می‌دهید؟';
+      confirmMessage = AppLocalizations.of(context).chkLeftThePayableCheckWillMoveTo;
     } else if (type == 'received') {
       if (status == 'RETURNED') {
-        SnackBarHelper.show(context, message: 'این چک قبلاً به صادرکننده عودت شده است');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftThisCheckHasAlreadyBeenReturned2);
         return;
       }
       if (status == 'ENDORSED') {
@@ -592,26 +592,26 @@ class _ChecksPageState extends State<ChecksPage> {
             var selected = 'from_endorsee';
             return StatefulBuilder(
               builder: (context, setState) => AlertDialog(
-                title: const Text('نوع عودت چک'),
+                title: Text(AppLocalizations.of(context).chkLeftCheckReturnType),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'چک به ${row['endorsed_to_person_name'] ?? row['current_holder_name'] ?? 'شخص واگذارشونده'} واگذار شده است.',
+                      AppLocalizations.of(context).chkLeftTheCheckWasEndorsedToP0('${row['endorsed_to_person_name'] ?? row['current_holder_name'] ?? AppLocalizations.of(context).chkEndorseeFallback}'),
                     ),
                     const SizedBox(height: 16),
                     RadioListTile<String>(
-                      title: const Text('برگشت از واگذارشونده'),
-                      subtitle: const Text('چک دوباره در دست شما می‌ماند (اسناد دریافتنی)'),
+                      title: Text(AppLocalizations.of(context).chkLeftReturnFromEndorsee),
+                      subtitle: Text(AppLocalizations.of(context).chkLeftTheCheckStaysInYourHand),
                       value: 'from_endorsee',
                       groupValue: selected,
                       onChanged: (v) => setState(() => selected = v ?? 'from_endorsee'),
                     ),
                     RadioListTile<String>(
-                      title: const Text('عودت به صادرکننده'),
+                      title: Text(AppLocalizations.of(context).chkLeftReturnToIssuer),
                       subtitle: Text(
-                        'لغو واگذاری و برگشت چک به ${row['drawer_person_name'] ?? row['person_name'] ?? 'صادرکننده'}',
+                        AppLocalizations.of(context).chkLeftCancelEndorsementAndReturnTheCheck('${row['drawer_person_name'] ?? row['person_name'] ?? AppLocalizations.of(context).chkDrawerFallback}'),
                       ),
                       value: 'to_drawer',
                       groupValue: selected,
@@ -620,8 +620,8 @@ class _ChecksPageState extends State<ChecksPage> {
                   ],
                 ),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
-                  FilledButton(onPressed: () => Navigator.pop(ctx, selected), child: const Text('ادامه')),
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).cancel)),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, selected), child: Text(AppLocalizations.of(context).authContinue)),
                 ],
               ),
             );
@@ -630,34 +630,34 @@ class _ChecksPageState extends State<ChecksPage> {
         if (choice == null || !context.mounted) return;
         returnType = choice;
         confirmMessage = choice == 'from_endorsee'
-            ? 'چک از واگذارشونده به دست شما برمی‌گردد. ادامه می‌دهید؟'
-            : 'واگذاری لغو و چک به صادرکننده عودت داده می‌شود. ادامه می‌دهید؟';
+            ? AppLocalizations.of(context).chkLeftTheCheckWillComeBackTo
+            : AppLocalizations.of(context).chkLeftEndorsementWillBeCancelledAndThe;
       } else if (status.isEmpty ||
           status == 'RECEIVED_ON_HAND' ||
           status == 'BOUNCED' ||
           status == 'DEPOSITED') {
         returnType = 'to_drawer';
-        final drawer = row['drawer_person_name'] ?? row['person_name'] ?? 'صادرکننده';
+        final drawer = row['drawer_person_name'] ?? row['person_name'] ?? AppLocalizations.of(context).chkLeftIssuer;
         confirmMessage = status == 'DEPOSITED'
-            ? 'چک از سپرده خارج و سپس به $drawer عودت داده می‌شود. ادامه می‌دهید؟'
-            : 'چک به $drawer (صادرکننده) عودت داده می‌شود. ادامه می‌دهید؟';
+            ? AppLocalizations.of(context).chkLeftTheCheckWillLeaveDepositAnd('${drawer}')
+            : AppLocalizations.of(context).chkLeftTheCheckWillBeReturnedTo('${drawer}');
       } else {
-        SnackBarHelper.show(context, message: 'عودت در وضعیت فعلی مجاز نیست');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftReturnIsNotAllowedInThe);
         return;
       }
     } else {
-      SnackBarHelper.show(context, message: 'نوع چک نامعتبر است');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftInvalidCheckType);
       return;
     }
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تأیید عودت'),
+        title: Text(AppLocalizations.of(context).chkLeftConfirmReturn),
         content: Text(confirmMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بله')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).yes)),
         ],
       ),
     );
@@ -677,11 +677,11 @@ class _ChecksPageState extends State<ChecksPage> {
       await _checkService.returnCheck(checkId: checkId, body: body);
       _refresh();
       if (context.mounted) {
-        SnackBarHelper.showSuccess(context, message: 'عودت با موفقیت ثبت شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).chkLeftReturnWasRecorded);
       }
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -689,11 +689,11 @@ class _ChecksPageState extends State<ChecksPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('برگشت چک'),
-        content: const Text('آیا از برگشت این چک مطمئن هستید؟'),
+        title: Text(AppLocalizations.of(context).chkLeftBounceCheck),
+        content: Text(AppLocalizations.of(context).chkLeftAreYouSureYouWantTo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بله')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).yes)),
         ],
       ),
     );
@@ -704,7 +704,7 @@ class _ChecksPageState extends State<ChecksPage> {
       _refresh();
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -712,11 +712,11 @@ class _ChecksPageState extends State<ChecksPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('سپرده چک به بانک'),
-        content: const Text('چک به اسناد در جریان وصول منتقل می‌شود.'),
+        title: Text(AppLocalizations.of(context).chkLeftDepositCheckToBank),
+        content: Text(AppLocalizations.of(context).chkLeftTheCheckWillMoveToNotes),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تایید')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateSetDefaultTitle)),
         ],
       ),
     );
@@ -727,38 +727,38 @@ class _ChecksPageState extends State<ChecksPage> {
       _refresh();
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
   Future<void> _confirmDelete(BuildContext context, Map<String, dynamic> row) async {
-    final checkNumber = row['check_number']?.toString() ?? 'نامشخص';
+    final checkNumber = row['check_number']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
     final status = (row['status'] ?? '').toString();
 
     // بررسی وضعیت چک
     if (status == 'CLEARED') {
-      SnackBarHelper.show(context, message: 'نمی‌توان چک پاس شده را حذف کرد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftAClearedCheckCannotBeDeleted);
       return;
     }
 
     if (status == 'DEPOSITED') {
-      SnackBarHelper.show(context, message: 'نمی‌توان چک سپرده شده را حذف کرد. لطفاً ابتدا چک را از سپرده خارج کنید');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftADepositedCheckCannotBeDeleted);
       return;
     }
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف چک'),
+        title: Text(AppLocalizations.of(context).chkLeftDeleteCheck),
         content: Text(
-          'آیا از حذف چک شماره $checkNumber مطمئن هستید؟\n\nتوجه: تمام اسناد حسابداری مرتبط با این چک نیز حذف خواهند شد.',
+          AppLocalizations.of(context).chkLeftAreYouSureYouWantTo2('${checkNumber}'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -770,11 +770,11 @@ class _ChecksPageState extends State<ChecksPage> {
     try {
       await _checkService.delete(row['id'] as int);
       if (!context.mounted) return;
-      SnackBarHelper.show(context, message: 'چک با موفقیت حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftCheckDeleted);
       _refresh();
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.show(context, message: 'خطا در حذف چک: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).chkLeftErrorDeletingCheckP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 

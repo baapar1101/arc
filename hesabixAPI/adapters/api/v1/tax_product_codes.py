@@ -117,7 +117,7 @@ async def import_tax_codes_endpoint(
     filename = file.filename or "product_tax.xml"
     ext = os.path.splitext(filename)[1].lower()
     if ext not in {".xml", ".zip"}:
-        raise ApiError("INVALID_FILE_TYPE", "فقط فایل‌های XML یا ZIP قابل پذیرش هستند", http_status=400)
+        raise ApiError("INVALID_FILE_TYPE", "INVALID_FILE_TYPE", http_status=400)
 
     temp_dir = tempfile.mkdtemp(prefix="tax_import_")
     temp_path = os.path.join(temp_dir, filename)
@@ -141,7 +141,7 @@ async def import_tax_codes_endpoint(
             os.remove(temp_path)
         except OSError:
             pass
-        raise ApiError("EMPTY_FILE", "فایل ارسال شده خالی است", http_status=400)
+        raise ApiError("EMPTY_FILE", "EMPTY_FILE", http_status=400)
 
     jm = JobManager.instance()
     job_id = jm.create("فایل در صف پردازش قرار گرفت")
@@ -165,16 +165,16 @@ async def import_tax_codes_endpoint(
         "size": size,
         "checksum": checksum,
     }
-    return success_response(payload, request, "ایمپورت در پس‌زمینه آغاز شد")
+    return success_response(payload, request, "IMPORT_STARTED_BACKGROUND")
 
 
 def _require_authenticated(ctx: AuthContext) -> None:
     if not ctx or not ctx.get_user_id():
-        raise ApiError("UNAUTHORIZED", "کاربر احراز هویت نشده است", http_status=401)
+        raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 
 
 def _require_admin(ctx: AuthContext) -> None:
     if not ctx or not (ctx.is_superadmin() or ctx.can_access_system_settings()):
-        raise ApiError("FORBIDDEN", "دسترسی به این بخش مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 

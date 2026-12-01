@@ -114,8 +114,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 				SnackBarHelper.showSuccess(
 					context,
 					message: widget.register == null
-						? (t.localeName == 'fa' ? 'صندوق با موفقیت ایجاد شد' : 'Cash register created successfully')
-						: (t.localeName == 'fa' ? 'صندوق با موفقیت به‌روزرسانی شد' : 'Cash register updated successfully'),
+						? (AppLocalizations.of(context).cash_registeCashRegisterCreatedSuccessfully)
+						: (AppLocalizations.of(context).cash_registeCashRegisterUpdatedSuccessfully),
 				);
 			}
 		} catch (e) {
@@ -150,7 +150,7 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 								Icon(isEditing ? Icons.edit : Icons.add, color: Theme.of(context).primaryColor),
 								const SizedBox(width: 8),
 								Text(
-									isEditing ? (t.localeName == 'fa' ? 'ویرایش صندوق' : 'Edit Cash Register') : (t.localeName == 'fa' ? 'افزودن صندوق' : 'Add Cash Register'),
+									isEditing ? (AppLocalizations.of(context).cash_registeEditCashRegister) : (AppLocalizations.of(context).addCash),
 									style: Theme.of(context).textTheme.headlineSmall,
 								),
 								const Spacer(),
@@ -311,8 +311,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 							child: TextFormField(
 								controller: _paymentSwitchController,
 								decoration: InputDecoration(
-									labelText: (t.localeName == 'fa') ? 'شماره سویچ پرداخت' : 'Payment Switch Number',
-									hintText: (t.localeName == 'fa') ? 'شماره سویچ پرداخت' : 'Payment Switch Number',
+									labelText: AppLocalizations.of(context).cash_registePaymentSwitchNumber,
+									hintText: AppLocalizations.of(context).cash_registePaymentSwitchNumber,
 								),
 								keyboardType: TextInputType.number,
 								inputFormatters: [
@@ -326,8 +326,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 							child: TextFormField(
 								controller: _paymentTerminalController,
 								decoration: InputDecoration(
-									labelText: (t.localeName == 'fa') ? 'شماره ترمینال' : 'Terminal Number',
-									hintText: (t.localeName == 'fa') ? 'شماره ترمینال' : 'Terminal Number',
+									labelText: AppLocalizations.of(context).cash_registeTerminalNumber,
+									hintText: AppLocalizations.of(context).cash_registeTerminalNumber,
 								),
 								keyboardType: TextInputType.number,
 								inputFormatters: [
@@ -342,8 +342,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 				TextFormField(
 					controller: _merchantIdController,
 					decoration: InputDecoration(
-						labelText: (t.localeName == 'fa') ? 'شماره پذیرنده' : 'Merchant ID',
-						hintText: (t.localeName == 'fa') ? 'شماره پذیرنده' : 'Merchant ID',
+						labelText: AppLocalizations.of(context).cash_registeMerchantId,
+						hintText: AppLocalizations.of(context).cash_registeMerchantId,
 					),
 				),
 			],

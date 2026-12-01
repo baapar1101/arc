@@ -719,7 +719,7 @@ def get_product_movement_history_report(
     ).first()
     
     if not product:
-        raise ApiError("PRODUCT_NOT_FOUND", "Product not found", http_status=404)
+        raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
     
     # Query خطوط حواله‌های مربوط به این محصول
     query = db.query(WarehouseDocumentLine).join(

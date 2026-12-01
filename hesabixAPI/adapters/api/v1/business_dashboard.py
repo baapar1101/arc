@@ -292,7 +292,7 @@ def get_business_info_with_permissions(
     ).filter(Business.id == business_id).first()
     if not business:
         from app.core.responses import ApiError
-        raise ApiError("NOT_FOUND", "Business not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     # دریافت دسترسی‌های کاربر
     permissions = {}

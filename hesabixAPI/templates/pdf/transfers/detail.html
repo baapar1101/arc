@@ -83,13 +83,13 @@
           <div class="header-main">
             <div class="title">{{ title_text }}</div>
             <div class="meta">
-              {{ 'کسب‌وکار' if is_fa else 'Business' }}: {{ business_name or '-' }}
+              {{ tr.t("UI_BUSINESS", default="Business") }}: {{ business_name or '-' }}
             </div>
           </div>
           <div class="header-meta-right">
-            <div>{{ 'کد سند' if is_fa else 'Code' }}: {{ code or '-' }}</div>
-            <div>{{ 'تاریخ سند' if is_fa else 'Date' }}: {{ document_date or '-' }}</div>
-            <div>{{ 'تاریخ تولید' if is_fa else 'Generated' }}: {{ generated_at }}</div>
+            <div>{{ tr.t("UI_CODE_2", default="Code") }}: {{ code or '-' }}</div>
+            <div>{{ tr.t("UI_DATE_2", default="Date") }}: {{ document_date or '-' }}</div>
+            <div>{{ tr.t("UI_GENERATED", default="Generated") }}: {{ generated_at }}</div>
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@
       <div class="section-card">
         <div class="source-destination">
           <div class="source-destination-card">
-            <div class="label">{{ 'مبدأ' if is_fa else 'Source' }}</div>
+            <div class="label">{{ tr.t("UI_SOURCE", default="Source") }}</div>
             <div class="meta">
               {% if source_type_name %}{{ source_type_name }}{% endif %}
               {% if source_name %} {{ source_name }}{% endif %}
@@ -110,7 +110,7 @@
             <span style="font-size: 20px;">→</span>
           </div>
           <div class="source-destination-card">
-            <div class="label">{{ 'مقصد' if is_fa else 'Destination' }}</div>
+            <div class="label">{{ tr.t("UI_DESTINATION", default="Destination") }}</div>
             <div class="meta">
               {% if destination_type_name %}{{ destination_type_name }}{% endif %}
               {% if destination_name %} {{ destination_name }}{% endif %}
@@ -124,7 +124,7 @@
     {% if description %}
       <div class="section-card">
         <div class="meta" style="margin-bottom: 2px; font-weight: bold;">
-          {{ 'توضیحات' if is_fa else 'Description' }}:
+          {{ tr.t("UI_DESCRIPTION", default="Description") }}:
         </div>
         <div class="meta">
           {{ description }}
@@ -135,18 +135,18 @@
     <div class="section-card table-card">
       <div class="table-inner">
         <div class="meta" style="font-weight:bold; margin-bottom:6px; font-size: 12px;">
-          {{ 'خطوط حساب‌ها' if is_fa else 'Account lines' }}
+          {{ tr.t("UI_ACCOUNT_LINES", default="Account lines") }}
         </div>
         <div class="table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>{{ 'ردیف' if is_fa else 'No.' }}</th>
-                <th>{{ 'نام حساب' if is_fa else 'Account' }}</th>
-                <th>{{ 'کد حساب' if is_fa else 'Code' }}</th>
-                <th>{{ 'نوع تراکنش' if is_fa else 'Transaction Type' }}</th>
-                <th>{{ 'مبلغ' if is_fa else 'Amount' }}</th>
-                <th>{{ 'توضیحات' if is_fa else 'Description' }}</th>
+                <th>{{ tr.t("UI_NO", default="No.") }}</th>
+                <th>{{ tr.t("UI_ACCOUNT", default="Account") }}</th>
+                <th>{{ tr.t("UI_CODE_3", default="Code") }}</th>
+                <th>{{ tr.t("UI_TRANSACTION_TYPE", default="Transaction Type") }}</th>
+                <th>{{ tr.t("UI_AMOUNT", default="Amount") }}</th>
+                <th>{{ tr.t("UI_DESCRIPTION", default="Description") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -157,11 +157,11 @@
                   <td>{{ line.account_code or '' }}</td>
                   <td>
                     {% if (line.extra_info or {}).get('is_commission_line') %}
-                      {{ 'کارمزد' if is_fa else 'Commission' }}
+                      {{ tr.t("UI_COMMISSION", default="Commission") }}
                     {% elif line.side == 'source' %}
-                      {{ 'مبدأ' if is_fa else 'Source' }}
+                      {{ tr.t("UI_SOURCE", default="Source") }}
                     {% elif line.side == 'destination' %}
-                      {{ 'مقصد' if is_fa else 'Destination' }}
+                      {{ tr.t("UI_DESTINATION", default="Destination") }}
                     {% else %}
                       {{ line.side or '' }}
                     {% endif %}
@@ -179,21 +179,21 @@
     <div style="display:flex; gap: 24px; align-items:flex-start; flex-wrap: wrap;">
       <div class="section-card" style="flex: 1; min-width: 220px;">
         <div class="meta" style="margin-bottom: 6px; font-size: 12px; font-weight: bold;">
-          {{ 'خلاصه مالی سند' if is_fa else 'Document summary' }}
+          {{ tr.t("UI_DOCUMENT_SUMMARY", default="Document summary") }}
         </div>
         <div>
           <div style="display:flex; justify-content: space-between;">
-            <span class="meta">{{ 'مبلغ کل' if is_fa else 'Total amount' }}:</span>
+            <span class="meta">{{ tr.t("UI_TOTAL_AMOUNT", default="Total amount") }}:</span>
             <span class="amount">{{ (total_amount or 0) | format_amount(0) | ltr | safe }}</span>
           </div>
           {% if commission and commission > 0 %}
             <div style="display:flex; justify-content: space-between;">
-              <span class="meta">{{ 'کارمزد' if is_fa else 'Commission' }}:</span>
+              <span class="meta">{{ tr.t("UI_COMMISSION", default="Commission") }}:</span>
               <span class="amount">{{ (commission or 0) | format_amount(0) | ltr | safe }}</span>
             </div>
           {% endif %}
           <div style="display:flex; justify-content: space-between;">
-            <span class="meta">{{ 'جمع خطوط حساب‌ها' if is_fa else 'Sum of account lines' }}:</span>
+            <span class="meta">{{ tr.t("UI_SUM_OF_ACCOUNT_LINES", default="Sum of account lines") }}:</span>
             <span class="amount">
               {{ ( (account_lines | sum(attribute='amount')) or 0 ) | format_amount(0) | ltr | safe }}
             </span>
@@ -217,13 +217,13 @@
               {% endif %}
             </div>
             <div class="meta" style="margin-top: 4px; font-size: 11px;">
-              {{ 'امضای مسئول / مهر شرکت' if is_fa else 'Signature / Company stamp' }}
+              {{ tr.t("UI_SIGNATURE_COMPANY_STAMP", default="Signature / Company stamp") }}
             </div>
           </div>
           <div class="signature-box">
             <div class="signature-frame"></div>
             <div class="meta" style="margin-top: 4px; font-size: 11px;">
-              {{ 'امضای طرف مقابل' if is_fa else 'Counterparty signature' }}
+              {{ tr.t("UI_COUNTERPARTY_SIGNATURE", default="Counterparty signature") }}
             </div>
           </div>
         </div>

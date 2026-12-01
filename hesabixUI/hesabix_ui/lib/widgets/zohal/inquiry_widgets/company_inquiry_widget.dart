@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -22,7 +23,7 @@ class CompanyInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شناسه ملی شرکت را وارد کنید:',
+        AppLocalizations.of(context).inqCoEnterTheCompanyNationalId,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -31,11 +32,11 @@ class CompanyInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalIdController,
         decoration: InputDecoration(
-          labelText: 'شناسه ملی شرکت',
+          labelText: AppLocalizations.of(context).zohalFldCompanyNationalId,
           hintText: '1400XXXXXX40',
           prefixIcon: const Icon(Icons.business),
           border: const OutlineInputBorder(),
-          helperText: 'شناسه ملی 11 رقمی شرکت',
+          helperText: AppLocalizations.of(context).inqCo11DigitCompanyNationalId,
         ),
         keyboardType: TextInputType.number,
         maxLength: 11,
@@ -45,11 +46,11 @@ class CompanyInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'شناسه ملی شرکت الزامی است';
+            return AppLocalizations.of(context).zohalValCompanyNationalIdIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length < 10 || cleaned.length > 11) {
-            return 'شناسه ملی شرکت باید 10 یا 11 رقم باشد';
+            return AppLocalizations.of(context).inqCoCompanyNationalIdMustBe10;
           }
           return null;
         },

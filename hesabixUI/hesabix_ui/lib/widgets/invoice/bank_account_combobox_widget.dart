@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/bank_account_service.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -20,20 +21,20 @@ class BankAccountComboboxWidget extends StatefulWidget {
   final int businessId;
   final String? selectedAccountId;
   final ValueChanged<BankAccountOption?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
   final int? filterCurrencyId;
   /// نمایش به‌صورت [TextFormField] outline فشرده (هم‌ارتفاع با فیلدهای فرم).
   final bool dense;
 
-  const BankAccountComboboxWidget({
+  BankAccountComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedAccountId,
-    this.label = 'بانک',
-    this.hintText = 'جست‌وجو و انتخاب بانک',
+    this.label,
+    this.hintText,
     this.isRequired = false,
     this.filterCurrencyId,
     this.dense = false,
@@ -102,9 +103,9 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
       if (selected.name.isNotEmpty) {
         return currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name;
       }
-      return widget.hintText;
+      return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank);
     }
-    return widget.hintText;
+    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank);
   }
 
   void _syncDenseDisplayText() {
@@ -189,7 +190,7 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
       var items = ((itemsRaw as List<dynamic>? ?? const <dynamic>[])).map((e) {
         final m = Map<String, dynamic>.from(e as Map);
         final id = m['id']?.toString();
-        final name = m['name']?.toString() ?? 'نامشخص';
+        final name = m['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
         final rawCur = m['currency_id'] ?? m['currencyId'];
         int? optCur;
         if (rawCur is int) {
@@ -242,7 +243,7 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
       SnackBarHelper.showError(
       context,
       message:
-          'خطا در دریافت لیست بانک‌ها: ${ErrorExtractor.forContext(e, context)}',
+          AppLocalizations.of(context).bankCmbErrorLoadingBanksP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
@@ -276,8 +277,8 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _BankPickerBottomSheet(
-            label: widget.label,
-            hintText: widget.hintText,
+            label: (widget.label ?? AppLocalizations.of(context).accountTypeBank),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -307,8 +308,8 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
     final text = (widget.selectedAccountId != null && widget.selectedAccountId!.isNotEmpty)
         ? (selected.name.isNotEmpty
             ? (currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name)
-            : widget.hintText)
-        : widget.hintText;
+            : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank))
+        : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank);
 
     if (widget.dense) {
       return TextFormField(
@@ -318,14 +319,14 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
         validator: widget.isRequired
             ? (_) {
                 if (widget.selectedAccountId == null || widget.selectedAccountId!.isEmpty) {
-                  return 'انتخاب ${widget.label} الزامی است';
+                  return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).accountTypeBank)}');
                 }
                 return null;
               }
             : null,
         decoration: InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).accountTypeBank),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -368,8 +369,8 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
 }
 
 class _BankPickerBottomSheet extends StatelessWidget {
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final List<BankAccountOption> items;
   final TextEditingController searchController;
   final bool isLoading;
@@ -419,7 +420,7 @@ class _BankPickerBottomSheet extends StatelessWidget {
                 IconButton(
                   onPressed: onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: 'افزودن حساب بانکی جدید',
+                  tooltip: AppLocalizations.of(context).bankCmbAddBankAccount,
                   color: colorScheme.primary,
                 ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -468,7 +469,7 @@ class _BankPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.account_balance, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? 'بانکی با این مشخصات یافت نشد' : 'بانکی ثبت نشده است',
+                              hasSearched ? AppLocalizations.of(context).bankCmbNoBankMatchedTheseDetails : AppLocalizations.of(context).bankCmbNoBanksAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],

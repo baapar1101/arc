@@ -416,7 +416,7 @@ class _AutonomousModeBanner extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'حالت خودکار فعال است — تغییرات معمولی بدون تأیید اجرا می‌شوند.',
+                      AppLocalizations.of(context).aiThrdAutonomousModeIsOnOrdinaryChanges,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -800,14 +800,14 @@ class _ScrollFab extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(24),
-        child: const Padding(
+        child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.keyboard_arrow_down_rounded, size: 20),
               SizedBox(width: 4),
-              Text('پایین'),
+              Text(AppLocalizations.of(context).down),
             ],
           ),
         ),

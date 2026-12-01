@@ -95,9 +95,7 @@ def _resolve_fiscal_year(db: Session, business_id: int, ref_date: date) -> Fisca
 def _assert_fiscal_year_open_for_posting(fy: FiscalYear) -> None:
 	"""فقط سال مالی جاری (دارای پرچم آخرین) می‌پذیرد ثبت؛ قفل از دیدگاه عملیاتی شبیه اسناد فاکتور."""
 	if getattr(fy, "is_last", False) is not True:
-		raise ApiError(
-			"FISCAL_YEAR_LOCKED",
-			"سال مالی شامل این تاریخ بسته شده یا غیرفعال است؛ تنها برای سال مالی جاری می‌توانید سند ثبت کنید",
+		raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
 			http_status=409,
 		)
 
@@ -169,7 +167,7 @@ def _create_balanced_manual_document(
 			document = candidate
 			break
 	if document is None:
-		raise ApiError("DOCUMENT_CODE_RACE", "Failed to allocate document code", http_status=409)
+		raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE", http_status=409)
 
 	for ln in lines_payload:
 		db.add(DocumentLine(document_id=document.id, **ln))
@@ -198,7 +196,7 @@ def post_disbursement_document(
 	principal_acc = _get_fixed_chart_account(db, RECEIVED_LOAN_PRINCIPAL_PAYABLE_CODE)
 	p_amt = Decimal(str(principal_amount)).quantize(Decimal("0.01"))
 	if p_amt <= 0:
-		raise ApiError("INVALID_AMOUNT", "Disbursement amount must be positive", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	desc = f"دریافت تسهیلات — {title}"
 	extra = {
 		"source": DOCUMENT_SOURCE_RECEIVED_LOAN_FACILITY,

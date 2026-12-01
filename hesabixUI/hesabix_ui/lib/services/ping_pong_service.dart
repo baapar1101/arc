@@ -1,6 +1,15 @@
 import 'package:dio/dio.dart';
-import '../core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../models/ping_pong_score_model.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class PingPongService {
   static final ApiClient _apiClient = ApiClient();
@@ -26,7 +35,7 @@ class PingPongService {
       if (response.data?['success'] == true) {
         return PingPongScore.fromJson(response.data!['data']);
       } else {
-        throw Exception(response.data?['message'] ?? 'خطا در ذخیره امتیاز');
+        throw Exception(response.data?['message'] ?? _svcL10n().pingPongSvcErrorSavingTheScore);
       }
     } on DioException catch (e) {
       throw _handleError(e);
@@ -85,7 +94,7 @@ class PingPongService {
       if (response.data?['success'] == true) {
         return PingPongStats.fromJson(response.data!);
       } else {
-        throw Exception(response.data?['message'] ?? 'خطا در دریافت آمار');
+        throw Exception(response.data?['message'] ?? _svcL10n().pingPongSvcErrorLoadingStatistics);
       }
     } on DioException catch (e) {
       throw _handleError(e);
@@ -95,12 +104,12 @@ class PingPongService {
   static Exception _handleError(DioException e) {
     if (e.response != null) {
       final message = e.response?.data?['message'] as String?;
-      return Exception(message ?? 'خطا در ارتباط با سرور');
+      return Exception(message ?? _svcL10n().pingPongSvcErrorConnectingToTheServer);
     } else if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout) {
-      return Exception('زمان اتصال به سرور به پایان رسید');
+      return Exception(_svcL10n().pingPongSvcTheServerConnectionTimedOut);
     } else {
-      return Exception('خطای شبکه');
+      return Exception(_svcL10n().pingPongSvcNetworkError);
     }
   }
 }

@@ -17,11 +17,11 @@ router = APIRouter(prefix="/businesses/{business_id}/frequent-descriptions", tag
 def _map_validation(err: ValueError) -> None:
 	code = err.args[0] if err.args else "VALIDATION_ERROR"
 	if code == "TEXT_TOO_LONG":
-		raise ApiError("TEXT_TOO_LONG", "حداکثر طول شرح ۲۰۰۰ کاراکتر است.", http_status=400)
+		raise ApiError("TEXT_TOO_LONG", "TEXT_TOO_LONG", http_status=400)
 	if code == "TEXT_EMPTY":
-		raise ApiError("TEXT_EMPTY", "متن شرح نمی‌تواند خالی باشد.", http_status=400)
+		raise ApiError("TEXT_EMPTY", "TEXT_EMPTY", http_status=400)
 	if code == "LIMIT_REACHED":
-		raise ApiError("LIMIT_REACHED", "حداکثر ۵۰۰ شرح پرتکرار برای هر بخش (اسکوپ) مجاز است.", http_status=400)
+		raise ApiError("LIMIT_REACHED", "LIMIT_REACHED", http_status=400)
 	raise ApiError("VALIDATION_ERROR", str(err), http_status=400)
 
 
@@ -57,10 +57,10 @@ def create_frequent_description(
 ) -> dict:
 	text = payload.get("text")
 	if not isinstance(text, str):
-		raise ApiError("INVALID_PAYLOAD", "فیلد text الزامی است.", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 	scope = payload.get("scope", "general")
 	if scope is not None and not isinstance(scope, str):
-		raise ApiError("INVALID_PAYLOAD", "فیلد scope باید رشته باشد.", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 	sort_order = payload.get("sort_order")
 	so = int(sort_order) if sort_order is not None and str(sort_order).strip() != "" else None
 	try:
@@ -87,7 +87,7 @@ def update_frequent_description(
 ) -> dict:
 	text = payload.get("text") if "text" in payload else None
 	if text is not None and not isinstance(text, str):
-		raise ApiError("INVALID_PAYLOAD", "فیلد text باید رشته باشد.", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 	sort_order = payload.get("sort_order") if "sort_order" in payload else None
 	so = int(sort_order) if sort_order is not None and str(sort_order).strip() != "" else None
 	try:
@@ -95,7 +95,7 @@ def update_frequent_description(
 	except ValueError as e:
 		_map_validation(e)
 	if row is None:
-		raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.commit()
 	return success_response(svc.to_dict(row), request, message="UPDATED")
 
@@ -115,6 +115,6 @@ def delete_frequent_description(
 ) -> dict:
 	ok = svc.delete_row(db, business_id, row_id)
 	if not ok:
-		raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.commit()
 	return success_response({"deleted": True, "id": row_id}, request, message="DELETED")

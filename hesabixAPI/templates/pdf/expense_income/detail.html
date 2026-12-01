@@ -38,19 +38,19 @@
 
   <div class="ei-layout">
     <div class="section-card">
-      <div class="title">{{ title_text or ('سند هزینه/درآمد' if is_fa else 'Expense/Income') }}</div>
+      <div class="title">{{ title_text or (tr.t("UI_EXPENSE_INCOME", default="Expense/Income")) }}</div>
       <div class="grid-2">
         <div>
-          <div class="meta">{{ 'کسب‌وکار' if is_fa else 'Business' }}: {{ business_name or '-' }}</div>
-          <div class="meta">{{ 'کد سند' if is_fa else 'Code' }}: {{ document.code or '-' }}</div>
+          <div class="meta">{{ tr.t("UI_BUSINESS", default="Business") }}: {{ business_name or '-' }}</div>
+          <div class="meta">{{ tr.t("UI_CODE_2", default="Code") }}: {{ document.code or '-' }}</div>
           <div class="meta">
-            {{ 'نوع' if is_fa else 'Type' }}:
+            {{ tr.t("UI_TYPE", default="Type") }}:
             {{ document.document_type_name or ('درآمد' if document.document_type == 'income' else 'هزینه') }}
           </div>
         </div>
         <div>
           <div class="meta">
-            {{ 'تاریخ سند' if is_fa else 'Date' }}:
+            {{ tr.t("UI_DATE_2", default="Date") }}:
             {% if is_jalali %}
               {{ document_date_jalali or document.document_date }}
             {% else %}
@@ -58,32 +58,32 @@
             {% endif %}
           </div>
           <div class="meta">
-            {{ 'مبلغ کل' if is_fa else 'Total' }}:
+            {{ tr.t("UI_TOTAL", default="Total") }}:
             {{ fmtamt(document.total_amount, document.currency_symbol) }}
           </div>
           {% if document.currency_symbol %}
-          <div class="meta">{{ 'واحد پول' if is_fa else 'Currency' }}: {{ document.currency_symbol }}</div>
+          <div class="meta">{{ tr.t("UI_CURRENCY", default="Currency") }}: {{ document.currency_symbol }}</div>
           {% endif %}
         </div>
       </div>
       {% if document.description %}
-      <div class="meta">{{ 'توضیحات' if is_fa else 'Description' }}: {{ document.description }}</div>
+      <div class="meta">{{ tr.t("UI_DESCRIPTION", default="Description") }}: {{ document.description }}</div>
       {% endif %}
     </div>
 
     <div class="section-card table-card">
       <div class="meta" style="font-weight:bold; margin-bottom:6px;">
-        {{ 'حساب‌های هزینه/درآمد' if is_fa else 'Expense/Income Accounts' }}
+        {{ tr.t("UI_EXPENSE_INCOME_ACCOUNTS", default="Expense/Income Accounts") }}
       </div>
       <div class="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th>{{ 'کد حساب' if is_fa else 'Account Code' }}</th>
-              <th>{{ 'نام حساب' if is_fa else 'Account Name' }}</th>
-              <th>{{ 'مبلغ بدهکار' if is_fa else 'Debit' }}</th>
-              <th>{{ 'مبلغ بستانکار' if is_fa else 'Credit' }}</th>
-              <th>{{ 'توضیح' if is_fa else 'Note' }}</th>
+              <th>{{ tr.t("UI_ACCOUNT_CODE", default="Account Code") }}</th>
+              <th>{{ tr.t("UI_ACCOUNT_NAME", default="Account Name") }}</th>
+              <th>{{ tr.t("UI_DEBIT", default="Debit") }}</th>
+              <th>{{ tr.t("UI_CREDIT", default="Credit") }}</th>
+              <th>{{ tr.t("UI_NOTE", default="Note") }}</th>
             </tr>
           </thead>
           <tbody>
@@ -104,7 +104,7 @@
               </tr>
             {% endfor %}
             {% if not item_lines or item_lines|length == 0 %}
-              <tr><td colspan="5">{{ 'بدون حساب' if is_fa else 'No accounts' }}</td></tr>
+              <tr><td colspan="5">{{ tr.t("UI_NO_ACCOUNTS", default="No accounts") }}</td></tr>
             {% endif %}
           </tbody>
         </table>
@@ -112,18 +112,18 @@
     </div>
 
     <div class="section-card table-card">
-      <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ 'طرف‌حساب‌ها' if is_fa else 'Counterparties' }}</div>
+      <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ tr.t("UI_COUNTERPARTIES", default="Counterparties") }}</div>
       <div class="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th>{{ 'نوع تراکنش' if is_fa else 'Type' }}</th>
-              <th>{{ 'جزئیات' if is_fa else 'Details' }}</th>
-              <th>{{ 'تاریخ تراکنش' if is_fa else 'Txn Date' }}</th>
-              <th>{{ 'مبلغ بدهکار' if is_fa else 'Debit' }}</th>
-              <th>{{ 'مبلغ بستانکار' if is_fa else 'Credit' }}</th>
-              <th>{{ 'کمیسیون' if is_fa else 'Commission' }}</th>
-              <th>{{ 'توضیح' if is_fa else 'Note' }}</th>
+              <th>{{ tr.t("UI_TYPE_2", default="Type") }}</th>
+              <th>{{ tr.t("UI_DETAILS", default="Details") }}</th>
+              <th>{{ tr.t("UI_TXN_DATE", default="Txn Date") }}</th>
+              <th>{{ tr.t("UI_DEBIT", default="Debit") }}</th>
+              <th>{{ tr.t("UI_CREDIT", default="Credit") }}</th>
+              <th>{{ tr.t("UI_COMMISSION", default="Commission") }}</th>
+              <th>{{ tr.t("UI_NOTE", default="Note") }}</th>
             </tr>
           </thead>
           <tbody>
@@ -174,7 +174,7 @@
               </tr>
             {% endfor %}
             {% if not counterparty_lines or counterparty_lines|length == 0 %}
-              <tr><td colspan="7">{{ 'بدون طرف‌حساب' if is_fa else 'No counterparties' }}</td></tr>
+              <tr><td colspan="7">{{ tr.t("UI_NO_COUNTERPARTIES", default="No counterparties") }}</td></tr>
             {% endif %}
           </tbody>
         </table>

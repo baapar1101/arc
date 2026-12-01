@@ -2078,7 +2078,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
               Icon(Icons.check_box, size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
               Text(
-                '${_selectedRows.length} مورد انتخاب شده',
+                AppLocalizations.of(context).dtSelectedCountP0('${_selectedRows.length}'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onPrimaryContainer,
@@ -2088,7 +2088,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
               TextButton.icon(
                 onPressed: _clearRowSelection,
                 icon: const Icon(Icons.clear),
-                label: const Text('لغو انتخاب'),
+                label: Text(AppLocalizations.of(context).dtCancelSelection),
               ),
             ],
           ),
@@ -2307,11 +2307,11 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
 
         if (isMobileHeader)
           Tooltip(
-            message: 'امکانات بیشتر',
+            message: AppLocalizations.of(context).dtMoreFeatures,
             child: IconButton(
               onPressed: () => _showMobileHeaderActionsSheet(t, theme),
               icon: const Icon(Icons.tune),
-              tooltip: 'امکانات بیشتر',
+              tooltip: AppLocalizations.of(context).dtMoreFeatures,
             ),
           )
         else
@@ -2359,7 +2359,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
         // Actions menu
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
-          tooltip: 'عملیات',
+          tooltip: AppLocalizations.of(context).dtOperations,
           onSelected: (value) {
             switch (value) {
               case 'refresh':
@@ -2545,7 +2545,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
                     size: 20,
                   ),
                   const SizedBox(width: 8),
-                  const Text('حالت فشرده'),
+                  Text(AppLocalizations.of(context).dtCompactMode),
                 ],
               ),
             ),
@@ -2690,7 +2690,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'امکانات جدول',
+                  AppLocalizations.of(context).dtTableFeatures,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -2795,7 +2795,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
                 if (customActions.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'سایر عملیات',
+                    AppLocalizations.of(context).dtOtherActions,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -4500,7 +4500,7 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
 
     return Tooltip(
       message:
-          'کلیک برای مرتب‌سازی • Shift+کلیک برای افزودن سطح دوم مرتب‌سازی • راست‌کلیک برای منوی تنظیمات • درگ لبه راست برای تغییر عرض',
+          AppLocalizations.of(context).dtSortTooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() {
@@ -4588,7 +4588,7 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                     top: 0,
                     bottom: 0,
                     child: Tooltip(
-                      message: 'تنظیمات ستون',
+                      message: AppLocalizations.of(context).columnSettings,
                       waitDuration: const Duration(milliseconds: 400),
                       child: PopupMenuButton<String>(
                         padding: EdgeInsets.zero,
@@ -4644,7 +4644,7 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                                       : theme.iconTheme.color,
                                 ),
                                 const SizedBox(width: 8),
-                                Text('جست‌وجو'),
+                                Text(AppLocalizations.of(context).search),
                                 if (widget.hasActiveFilter) ...[
                                   const Spacer(),
                                   Container(
@@ -4661,34 +4661,34 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                           ),
                           if (showColumnSettings) const PopupMenuDivider(),
                           if (widget.onPinLeft != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'pinLeft',
-                              child: Text('پین چپ'),
+                              child: Text(AppLocalizations.of(context).dtPinLeft),
                             ),
                           if (widget.onPinRight != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'pinRight',
-                              child: Text('پین راست'),
+                              child: Text(AppLocalizations.of(context).dtPinRight),
                             ),
                           if (widget.onUnpin != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'unpin',
-                              child: Text('برداشتن پین'),
+                              child: Text(AppLocalizations.of(context).dtUnpin),
                             ),
                           if (widget.onUnpin != null ||
                               widget.onPinLeft != null ||
                               widget.onPinRight != null)
                             const PopupMenuDivider(),
                           if (widget.onHide != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'hide',
-                              child: Text('مخفی کردن ستون'),
+                              child: Text(AppLocalizations.of(context).dtHideColumn),
                             ),
                           if (widget.onResetColumns != null) ...[
                             const PopupMenuDivider(),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'reset',
-                              child: Text('بازنشانی ستون‌ها'),
+                              child: Text(AppLocalizations.of(context).dtResetColumns),
                             ),
                           ],
                         ],

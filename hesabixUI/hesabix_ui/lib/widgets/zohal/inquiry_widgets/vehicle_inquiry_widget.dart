@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -25,7 +26,7 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'لطفاً اطلاعات خودرو را وارد کنید:',
+        AppLocalizations.of(context).inqVehPleaseEnterTheVehicleInformation,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -34,11 +35,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: mobileController,
         decoration: InputDecoration(
-          labelText: 'شماره موبایل مالک',
+          labelText: AppLocalizations.of(context).inqVehOwnerMobileNumber,
           hintText: '092XXXXXXXX',
           prefixIcon: const Icon(Icons.phone),
           border: const OutlineInputBorder(),
-          helperText: 'شماره 11 رقمی موبایل',
+          helperText: AppLocalizations.of(context).inqVeh11DigitMobileNumber,
         ),
         keyboardType: TextInputType.phone,
         maxLength: 11,
@@ -48,14 +49,14 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'شماره موبایل الزامی است';
+            return AppLocalizations.of(context).verifyPgMobileNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 11) {
-            return 'شماره موبایل باید 11 رقم باشد';
+            return AppLocalizations.of(context).inqVehMobileNumberMustBe11Digits;
           }
           if (!RegExp(r'^09\d{9}$').hasMatch(cleaned)) {
-            return 'شماره موبایل باید با 09 شروع شود';
+            return AppLocalizations.of(context).inqVehMobileNumberMustStartWith09;
           }
           return null;
         },
@@ -64,11 +65,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalCodeController,
         decoration: InputDecoration(
-          labelText: 'کد ملی',
+          labelText: AppLocalizations.of(context).nationalId,
           hintText: '002XXXXXX1',
           prefixIcon: const Icon(Icons.badge),
           border: const OutlineInputBorder(),
-          helperText: 'کد ملی 10 رقمی',
+          helperText: AppLocalizations.of(context).nationalIdHint,
         ),
         keyboardType: TextInputType.number,
         maxLength: 10,
@@ -78,11 +79,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'کد ملی الزامی است';
+            return AppLocalizations.of(context).nationalIdRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 10) {
-            return 'کد ملی باید 10 رقم باشد';
+            return AppLocalizations.of(context).nationalIdInvalidLength;
           }
           return null;
         },
@@ -91,15 +92,15 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: plateNumberController,
         decoration: InputDecoration(
-          labelText: 'شماره پلاک',
-          hintText: '11 ب 111',
+          labelText: AppLocalizations.of(context).inqVehPlateNumber,
+          hintText: AppLocalizations.of(context).inqVeh11B111,
           prefixIcon: const Icon(Icons.directions_car),
           border: const OutlineInputBorder(),
-          helperText: 'شماره پلاک خودرو',
+          helperText: AppLocalizations.of(context).zohalFldVehiclePlateNumber,
         ),
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'شماره پلاک الزامی است';
+            return AppLocalizations.of(context).zohalValPlateNumberIsRequired;
           }
           return null;
         },
@@ -108,11 +109,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: regionCodeController,
         decoration: InputDecoration(
-          labelText: 'کد منطقه',
+          labelText: AppLocalizations.of(context).zohalFldRegionCode,
           hintText: '11',
           prefixIcon: const Icon(Icons.location_on),
           border: const OutlineInputBorder(),
-          helperText: 'کد منطقه پلاک',
+          helperText: AppLocalizations.of(context).zohalFldPlateRegionCode,
         ),
         keyboardType: TextInputType.number,
         maxLength: 2,
@@ -122,7 +123,7 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'کد منطقه الزامی است';
+            return AppLocalizations.of(context).zohalValRegionCodeIsRequired;
           }
           return null;
         },

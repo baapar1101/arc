@@ -125,7 +125,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
       columns: [
         NumberColumn(
           'person_code',
-          'کد مشتری',
+          AppLocalizations.of(context).topCustCustomerCode,
           width: ColumnWidth.small,
           formatter: (row) {
             final code = row['person_code'];
@@ -134,25 +134,25 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
         ),
         TextColumn(
           'person_name',
-          'نام مشتری',
+          AppLocalizations.of(context).workflowFieldCustomerName,
           width: ColumnWidth.large,
           formatter: (row) => row['person_name']?.toString() ?? '-',
         ),
         NumberColumn(
           'invoice_count',
-          'تعداد فاکتور',
+          AppLocalizations.of(context).monthSalesInvoiceCount,
           width: ColumnWidth.small,
           formatter: (row) => _formatNumber(row['invoice_count']),
         ),
         NumberColumn(
           'total_sales',
-          'جمع فروش',
+          AppLocalizations.of(context).pnlPerTotalSales,
           width: ColumnWidth.large,
           formatter: (row) => _formatNumber(row['total_sales']),
         ),
         DateColumn(
           'last_sale_date',
-          'آخرین فروش',
+          AppLocalizations.of(context).productCommercialInsightsLastSale,
           width: ColumnWidth.medium,
           formatter: (row) {
             final dateValue = row['last_sale_date'];
@@ -168,8 +168,8 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
         ),
       ],
       footerTotals: {
-        'invoice_count': 'جمع تعداد',
-        'total_sales': 'جمع فروش',
+        'invoice_count': AppLocalizations.of(context).totalsQuantity,
+        'total_sales': AppLocalizations.of(context).pnlPerTotalSales,
       },
       defaultPageSize: 50,
       defaultSortBy: 'total_sales',
@@ -216,7 +216,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -225,7 +225,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه سال‌های مالی'),
+                          child: Text(AppLocalizations.of(context).monthSalesAllFiscalYears),
                         ),
                         ..._fiscalYears.map((fy) {
                           final id = fy['id'] as int?;
@@ -255,7 +255,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'واحد پول',
+                        labelText: AppLocalizations.of(context).currency,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -264,7 +264,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                           final id = curr['id'] as int?;
@@ -294,7 +294,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -310,7 +310,7 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -328,8 +328,8 @@ class _TopCustomersReportPageState extends State<TopCustomersReportPage> {
                     child: TextFormField(
                       initialValue: _limit?.toString(),
                       decoration: InputDecoration(
-                        labelText: 'تعداد برتر',
-                        hintText: 'همه',
+                        labelText: AppLocalizations.of(context).topCustTopCount,
+                        hintText: AppLocalizations.of(context).expiryReportAllStatuses,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),

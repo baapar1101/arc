@@ -22,6 +22,7 @@ from .schemas import (
 )
 from app.core.settings import get_settings
 from app.core.auth_dependency import get_current_user, AuthContext
+from app.core.i18n import negotiate_locale
 from app.services.api_key_service import list_personal_keys, create_personal_key, revoke_key
 from app.services.session_service import list_user_sessions, revoke_session, revoke_other_sessions
 from app.core.rate_limiter import get_client_ip, rate_limit
@@ -68,7 +69,7 @@ async def generate_captcha(request: Request, db: Session = Depends(get_db)) -> d
 		request,
 		db,
 		kind="captcha",
-		error_message="تعداد درخواست‌های کپچا بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+		error_message="RATE_LIMIT_CAPTCHA",
 	)
 	captcha_id, image_base64, ttl = create_captcha(db, get_client_ip(request))
 	from app.services.system_settings_service import get_captcha_auth_security_effective
@@ -174,11 +175,11 @@ def post_user_activity(
 ):
 	user_id = ctx.get_user_id()
 	if not user_id:
-		raise ApiError("UNAUTHORIZED", "احراز هویت الزامی است", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	repo = UserRepository(db)
 	ts = repo.touch_last_activity(user_id)
 	if ts is None:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	payload = format_datetime_fields({"last_activity_at": ts}, request)
 	return success_response(payload, request, message=None)
 
@@ -243,7 +244,7 @@ async def register(request: Request, payload: RegisterRequest, db: Session = Dep
 		request,
 		db,
 		kind="register",
-		error_message="تعداد درخواست‌های ثبت‌نام بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+		error_message="RATE_LIMIT_REGISTER",
 	)
 	import logging
 	logger = logging.getLogger(__name__)
@@ -366,13 +367,13 @@ async def login(request: Request, payload: LoginRequest, db: Session = Depends(g
 		request,
 		db,
 		kind="login_short",
-		error_message="تعداد تلاش‌های ورود بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+		error_message="RATE_LIMIT_LOGIN_ATTEMPTS",
 	)
 	enforce_auth_rate_limit(
 		request,
 		db,
 		kind="login_long",
-		error_message="تعداد درخواست‌های ورود بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+		error_message="RATE_LIMIT_LOGIN_REQUESTS",
 	)
 	user_agent = request.headers.get("User-Agent")
 	ip = get_client_ip(request)
@@ -451,7 +452,7 @@ async def forgot_password(request: Request, payload: ForgotPasswordRequest, db: 
 		request,
 		db,
 		kind="forgot",
-		error_message="تعداد درخواست‌های بازیابی رمز عبور بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+		error_message="RATE_LIMIT_PASSWORD_RESET",
 	)
 	# ایجاد token برای reset password
 	token = create_password_reset(
@@ -536,7 +537,7 @@ async def reset_password_endpoint(request: Request, payload: ResetPasswordReques
 		request,
 		db,
 		kind="reset",
-		error_message="تعداد درخواست‌های بازنشانی رمز عبور بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+		error_message="RATE_LIMIT_PASSWORD_RESET_CONFIRM",
 	)
 	reset_password(
 		db=db,
@@ -587,7 +588,7 @@ def send_password_reset_otp(
 		request,
 		db,
 		kind="pr_otp",
-		error_message="تعداد درخواست‌های بازیابی رمز عبور بیش از حد مجاز است. لطفاً چند دقیقه بعد دوباره تلاش کنید.",
+		error_message="RATE_LIMIT_PASSWORD_RESET_WAIT",
 	)
 	from app.services.password_reset_otp_service import PasswordResetOtpService
 	from app.services.captcha_service import validate_captcha
@@ -595,7 +596,7 @@ def send_password_reset_otp(
 	
 	# تایید کپچا
 	if not validate_captcha(db, payload.captcha_id, payload.captcha_code, client_ip=get_client_ip(request)):
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA")
 	
 	service = PasswordResetOtpService(db)
 	
@@ -610,7 +611,7 @@ def send_password_reset_otp(
 	except ApiError as e:
 		raise e
 	except Exception as e:
-		raise ApiError("SMS_SEND_FAILED", f"خطا در ارسال پیامک: {str(e)}", http_status=500)
+		raise ApiError("SMS_SEND_FAILED", "SMS_SEND_FAILED", http_status=500)
 
 
 @router.post(
@@ -641,7 +642,7 @@ def send_password_reset_otp(
 	max_requests=10,
 	window_seconds=600,
 	key_func=lambda req: f"verify_pr_otp:{get_client_ip(req)}",
-	error_message="تعداد تلاش‌های تایید کد بازیابی بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+	error_message="RATE_LIMIT_RECOVERY_CODE",
 )
 def verify_password_reset_otp(
 	request: Request,
@@ -658,7 +659,7 @@ def verify_password_reset_otp(
 	
 	if not success:
 		from app.core.responses import ApiError
-		raise ApiError("OTP_VERIFICATION_FAILED", "تایید OTP ناموفق بود", http_status=400)
+		raise ApiError("OTP_VERIFICATION_FAILED", "OTP_VERIFICATION_FAILED", http_status=400)
 	
 	return success_response({
 		"reset_token": reset_token,
@@ -754,7 +755,7 @@ def create_key(request: Request, payload: CreateApiKeyRequest, ctx: AuthContext 
 		expires_at,
 		payload.ip_whitelist
 	)
-	return success_response({"id": id_, "api_key": api_key, "message": "کلید API با موفقیت ایجاد شد. لطفاً آن را ذخیره کنید زیرا فقط یک بار نمایش داده می‌شود."})
+	return success_response({"id": id_, "api_key": api_key, "message": "API_KEY_CREATED_SAVE_ONCE"})
 
 
 @router.post("/change-password", 
@@ -859,7 +860,7 @@ def get_key(request: Request, key_id: int, ctx: AuthContext = Depends(get_curren
 	from app.core.responses import ApiError
 	obj = db.get(ApiKey, key_id)
 	if not obj or obj.user_id != ctx.user.id or obj.key_type != "personal":
-		raise ApiError("NOT_FOUND", "Key not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	
 	from datetime import datetime
 	data = {
@@ -911,7 +912,7 @@ def update_key(request: Request, key_id: int, payload: UpdateApiKeyRequest, ctx:
 		expires_at,
 		payload.ip_whitelist
 	)
-	return success_response({"ok": True, "message": "کلید API با موفقیت به‌روزرسانی شد"})
+	return success_response({"ok": True, "message": "API_KEY_UPDATED"})
 
 
 @router.get("/sessions",
@@ -961,7 +962,7 @@ def list_sessions(
 	current_key = db.get(ApiKey, ctx.api_key_id)
 	if not current_key:
 		from app.core.responses import ApiError
-		raise ApiError("INTERNAL_ERROR", "API key not found", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 	
 	current_key_hash = current_key.key_hash
 	sessions = list_user_sessions(db, ctx.user.id, current_key_hash)
@@ -1001,7 +1002,7 @@ def revoke_other_sessions_endpoint(
 	current_key = db.get(ApiKey, ctx.api_key_id)
 	if not current_key:
 		from app.core.responses import ApiError
-		raise ApiError("INTERNAL_ERROR", "API key not found", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 	
 	current_key_hash = current_key.key_hash
 	deleted_count = revoke_other_sessions(db, ctx.user.id, current_key_hash)
@@ -1022,7 +1023,7 @@ def revoke_other_sessions_endpoint(
 				"application/json": {
 					"example": {
 						"success": True,
-						"message": "سشن با موفقیت حذف شد",
+						"message": "SESSION_DELETED",
 						"data": {"ok": True}
 					}
 				}
@@ -1051,11 +1052,11 @@ def revoke_session_endpoint(
 	current_key = db.get(ApiKey, ctx.api_key_id)
 	if not current_key:
 		from app.core.responses import ApiError
-		raise ApiError("INTERNAL_ERROR", "API key not found", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 	
 	current_key_hash = current_key.key_hash
 	revoke_session(db, ctx.user.id, session_id, current_key_hash)
-	return success_response({"ok": True, "message": "سشن با موفقیت حذف شد"}, request)
+	return success_response({"ok": True, "message": "SESSION_DELETED"}, request)
 
 
 @router.get("/referrals/stats", 
@@ -1290,7 +1291,7 @@ def export_referrals_pdf(
 	
 	# Get locale from request headers
 	locale_header = request.headers.get("Accept-Language", "fa")
-	locale = "fa" if locale_header.startswith("fa") else "en"
+	locale = negotiate_locale(locale_header)
 	
 	pdf_bytes = pdf_service.generate_pdf(
 		module_name='marketing',
@@ -1379,7 +1380,7 @@ def export_referrals_excel(
 	
 	# Get locale from request headers
 	locale_header = request.headers.get("Accept-Language", "fa")
-	locale = "fa" if locale_header.startswith("fa") else "en"
+	locale = negotiate_locale(locale_header)
 	
 	excel_data = pdf_service.generate_excel_data(
 		module_name='marketing',
@@ -1522,7 +1523,7 @@ def verify_email(
 		"email_verified": user.email_verified
 	}
 	if wants_html:
-		html = _verify_email_html(success=True, message="ایمیل شما با موفقیت تایید شد.")
+		html = _verify_email_html(success=True, message="EMAIL_VERIFIED")
 		return HTMLResponse(content=html)
 
 	return success_response(response_data, request, message="EMAIL_VERIFIED")
@@ -1656,7 +1657,7 @@ def resend_verification(
 	max_requests=8,
 	window_seconds=3600,
 	key_func=lambda req: f"send_mobile_verif:{get_client_ip(req)}",
-	error_message="تعداد درخواست‌های ارسال کد تایید موبایل بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+	error_message="RATE_LIMIT_MOBILE_VERIFY",
 )
 def send_mobile_verification(
 	request: Request,
@@ -1671,18 +1672,18 @@ def send_mobile_verification(
 	from app.core.responses import ApiError
 	
 	if not validate_captcha(db, payload.captcha_id, payload.captcha_code, client_ip=get_client_ip(request)):
-		raise ApiError("INVALID_CAPTCHA", "کد کپچا نامعتبر است", http_status=400)
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA", http_status=400)
 	
 	# نرمال‌سازی شماره موبایل (همان مسیری که در ثبت‌نام است)
 	normalized_mobile = _normalize_mobile(payload.mobile)
 	if not normalized_mobile:
-		raise ApiError("INVALID_MOBILE", "شماره موبایل نامعتبر است", http_status=400)
+		raise ApiError("INVALID_MOBILE", "INVALID_MOBILE", http_status=400)
 	
 	# پیدا کردن کاربر از شماره موبایل
 	user_repo = UserRepository(db)
 	user = user_repo.get_by_mobile(normalized_mobile)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربری با این شماره موبایل یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	
 	service = MobileVerificationService(db)
 	
@@ -1694,7 +1695,7 @@ def send_mobile_verification(
 	except ApiError as e:
 		raise e
 	except Exception as e:
-		raise ApiError("SMS_SEND_FAILED", f"خطا در ارسال پیامک: {str(e)}", http_status=500)
+		raise ApiError("SMS_SEND_FAILED", "SMS_SEND_FAILED", http_status=500)
 
 
 @router.post(
@@ -1776,7 +1777,7 @@ def verify_mobile(
 	max_requests=10,
 	window_seconds=3600,
 	key_func=lambda req: f"resend_mobile_verif:{get_client_ip(req)}",
-	error_message="تعداد درخواست‌های ارسال مجدد کد بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+	error_message="RATE_LIMIT_RESEND_CODE",
 )
 def resend_mobile_verification(
 	request: Request,
@@ -1802,12 +1803,12 @@ def resend_mobile_verification(
 	response_model=SuccessResponse,
 	responses={
 		200: {
-			"description": "شماره موبایل با موفقیت به‌روزرسانی شد",
+			"description": "MOBILE_UPDATED",
 			"content": {
 				"application/json": {
 					"example": {
 						"success": True,
-						"message": "شماره موبایل با موفقیت به‌روزرسانی شد",
+						"message": "MOBILE_UPDATED",
 						"data": {
 							"mobile": "09123456789",
 							"mobile_verified": False
@@ -1859,7 +1860,7 @@ def update_mobile(
 		return success_response(
 			result,
 			request,
-			message="شماره موبایل با موفقیت به‌روزرسانی شد"
+			message="MOBILE_UPDATED"
 		)
 	except Exception as e:
 		# خطاها از طریق ApiError برمی‌گردند
@@ -1873,12 +1874,12 @@ def update_mobile(
 	response_model=SuccessResponse,
 	responses={
 		200: {
-			"description": "ایمیل با موفقیت به‌روزرسانی شد",
+			"description": "EMAIL_UPDATED",
 			"content": {
 				"application/json": {
 					"example": {
 						"success": True,
-						"message": "ایمیل با موفقیت به‌روزرسانی شد",
+						"message": "EMAIL_UPDATED",
 						"data": {
 							"email": "newemail@example.com",
 							"email_verified": False
@@ -1929,7 +1930,7 @@ def update_email(
 		return success_response(
 			result,
 			request,
-			message="ایمیل با موفقیت به‌روزرسانی شد"
+			message="EMAIL_UPDATED"
 		)
 	except Exception as e:
 		# خطاها از طریق ApiError برمی‌گردند
@@ -1946,7 +1947,7 @@ def update_email(
 	max_requests=40,
 	window_seconds=60,
 	key_func=lambda req: f"login_otp_channel_status:{get_client_ip(req)}",
-	error_message="تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+	error_message="RATE_LIMIT_GENERIC",
 )
 def get_otp_channel_status(request: Request, db: Session = Depends(get_db)) -> dict:
 	from app.services.otp_login_service import OtpLoginService
@@ -1968,7 +1969,7 @@ def get_otp_channel_status(request: Request, db: Session = Depends(get_db)) -> d
 	max_requests=12,
 	window_seconds=300,
 	key_func=lambda req: f"login_otp_channels:{get_client_ip(req)}",
-	error_message="تعداد درخواست‌های دریافت کانال ورود بیش از حد مجاز است. لطفاً چند دقیقه بعد دوباره تلاش کنید.",
+	error_message="RATE_LIMIT_LOGIN_CHANNEL",
 )
 def post_login_available_channels(
 	request: Request,
@@ -1979,7 +1980,7 @@ def post_login_available_channels(
 	from app.services.otp_login_service import OtpLoginService
 	
 	if not validate_captcha(db, payload.captcha_id, payload.captcha_code, client_ip=get_client_ip(request)):
-		raise ApiError("INVALID_CAPTCHA", "کد کپتچا نامعتبر است", http_status=400)
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA", http_status=400)
 	
 	service = OtpLoginService(db)
 	channels_info = service.get_public_otp_channel_options(payload.identifier)
@@ -2022,7 +2023,7 @@ def post_login_available_channels(
 	max_requests=5,
 	window_seconds=300,
 	key_func=lambda req: f"login_otp:{get_client_ip(req)}",
-	error_message="تعداد درخواست‌های ارسال کد ورود بیش از حد مجاز است. لطفاً چند دقیقه بعد دوباره تلاش کنید."
+	error_message="RATE_LIMIT_LOGIN_CODE"
 )
 def send_login_otp(
 	request: Request,
@@ -2036,7 +2037,7 @@ def send_login_otp(
 	
 	# تایید کپتچا
 	if not validate_captcha(db, payload.captcha_id, payload.captcha_code, client_ip=get_client_ip(request)):
-		raise ApiError("INVALID_CAPTCHA", "کد کپتچا نامعتبر است", http_status=400)
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA", http_status=400)
 	
 	service = OtpLoginService(db)
 	
@@ -2073,7 +2074,7 @@ def send_login_otp(
 	except ApiError as e:
 		raise e
 	except Exception as e:
-		raise ApiError("OTP_SEND_FAILED", f"خطا در ارسال OTP: {str(e)}", http_status=500)
+		raise ApiError("OTP_SEND_FAILED", "OTP_SEND_FAILED", http_status=500)
 
 
 @router.post(
@@ -2119,7 +2120,7 @@ def send_login_otp(
 	max_requests=10,
 	window_seconds=600,
 	key_func=lambda req: f"verify_login_otp:{get_client_ip(req)}",
-	error_message="تعداد تلاش‌های تایید کد ورود بیش از حد مجاز است. لطفاً بعداً تلاش کنید."
+	error_message="RATE_LIMIT_LOGIN_CODE_VERIFY"
 )
 def verify_login_otp(
 	request: Request,
@@ -2148,7 +2149,7 @@ def verify_login_otp(
 		)
 		
 		if not success or not user_data or not api_key:
-			raise ApiError("OTP_VERIFICATION_FAILED", "تایید OTP ناموفق بود", http_status=400)
+			raise ApiError("OTP_VERIFICATION_FAILED", "OTP_VERIFICATION_FAILED", http_status=400)
 		
 		response_data = {
 			"api_key": api_key,
@@ -2161,5 +2162,5 @@ def verify_login_otp(
 	except ApiError as e:
 		raise e
 	except Exception as e:
-		raise ApiError("LOGIN_FAILED", f"خطا در ورود: {str(e)}", http_status=500)
+		raise ApiError("LOGIN_FAILED", "LOGIN_FAILED", http_status=500)
 

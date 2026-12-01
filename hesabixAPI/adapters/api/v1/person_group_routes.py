@@ -63,7 +63,7 @@ def get_group(
 ):
     g = get_person_group(db, business_id, group_id)
     if not g:
-        raise ApiError("PERSON_GROUP_NOT_FOUND", "گروه یافت نشد", http_status=404)
+        raise ApiError("PERSON_GROUP_NOT_FOUND", "PERSON_GROUP_NOT_FOUND", http_status=404)
 
     return success_response(data=serialize_person_group(g), request=request)
 
@@ -82,7 +82,7 @@ def create_group(
     __: None = Depends(require_business_permission_dep("people", "add")),
 ):
     data = create_person_group(db, business_id, body)
-    return success_response(data=data, request=request, message="گروه با موفقیت ایجاد شد")
+    return success_response(data=data, request=request, message="GROUP_CREATED")
 
 
 @router.patch(
@@ -101,8 +101,8 @@ def patch_group(
 ):
     data = update_person_group(db, business_id, group_id, body)
     if not data:
-        raise ApiError("PERSON_GROUP_NOT_FOUND", "گروه یافت نشد", http_status=404)
-    return success_response(data=data, request=request, message="گروه با موفقیت به‌روزرسانی شد")
+        raise ApiError("PERSON_GROUP_NOT_FOUND", "PERSON_GROUP_NOT_FOUND", http_status=404)
+    return success_response(data=data, request=request, message="GROUP_UPDATED")
 
 
 @router.delete(
@@ -122,4 +122,4 @@ def remove_group(
         delete_person_group(db, business_id, group_id)
     except ApiError:
         raise
-    return success_response(request=request, message="گروه حذف شد")
+    return success_response(request=request, message="GROUP_DELETED")

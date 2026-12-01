@@ -75,7 +75,7 @@ def _get_current_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 				.first()
 			)
 		if not fy:
-			raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی جاری یافت نشد", http_status=404)
+			raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 		return fy
 
 
@@ -281,7 +281,7 @@ def _get_wallet_currency(db: Session) -> tuple[int, str]:
 		return int(currency.id), currency.code
 	currency = db.query(Currency).order_by(Currency.id.asc()).first()
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", "هیچ ارزی در سیستم ثبت نشده است", http_status=400)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=400)
 	return int(currency.id), currency.code
 
 
@@ -300,7 +300,7 @@ def _resolve_currency_id(db: Session, preferred_id: Any = None, fallback_id: Any
 		return int(fallback_id)
 	currency = db.query(Currency).order_by(Currency.id.asc()).first()
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", "هیچ ارزی در سیستم ثبت نشده است", http_status=400)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=400)
 	return int(currency.id)
 
 
@@ -319,15 +319,15 @@ def create_document_subscription_plan(db: Session, payload: Dict[str, Any]) -> D
 	price = _decimal(payload.get("price"))
 
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "نام پلن الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if not code:
-		raise ApiError("VALIDATION_ERROR", "کد پلن الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if period_months <= 0:
-		raise ApiError("VALIDATION_ERROR", "مدت پلن باید بزرگتر از صفر باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	exists = db.query(DocumentSubscriptionPlan).filter(DocumentSubscriptionPlan.code == code).first()
 	if exists:
-		raise ApiError("DUPLICATE_CODE", "کد پلن تکراری است", http_status=409)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 
 	currency_id, _ = _get_wallet_currency(db)
 
@@ -350,19 +350,19 @@ def create_document_subscription_plan(db: Session, payload: Dict[str, Any]) -> D
 def update_document_subscription_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	plan = db.query(DocumentSubscriptionPlan).filter(DocumentSubscriptionPlan.id == int(plan_id)).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	if "name" in payload:
 		name = (payload.get("name") or "").strip()
 		if not name:
-			raise ApiError("VALIDATION_ERROR", "نام پلن الزامی است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		plan.name = name
 	if "description" in payload:
 		plan.description = payload.get("description")
 	if "period_months" in payload:
 		period = int(payload.get("period_months") or 0)
 		if period <= 0:
-			raise ApiError("VALIDATION_ERROR", "مدت پلن باید بزرگتر از صفر باشد", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		plan.period_months = period
 	if "price" in payload:
 		plan.price = _decimal(payload.get("price"))
@@ -381,7 +381,7 @@ def update_document_subscription_plan(db: Session, plan_id: int, payload: Dict[s
 def delete_document_subscription_plan(db: Session, plan_id: int) -> Dict[str, Any]:
 	plan = db.query(DocumentSubscriptionPlan).filter(DocumentSubscriptionPlan.id == int(plan_id)).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	has_subscriptions = (
 		db.query(BusinessDocumentSubscription)
@@ -421,7 +421,7 @@ def assign_subscription_to_business(
 		DocumentSubscriptionPlan.is_active == True,  # noqa: E712
 	).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد یا غیرفعال است", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	now = datetime.utcnow()
 	ends_at = _add_months(now, plan.period_months)
@@ -586,9 +586,9 @@ def upsert_business_policy(
 	config_payload = payload.get("config")
 
 	if not title:
-		raise ApiError("VALIDATION_ERROR", "عنوان سیاست الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	if policy_type not in {"free", "subscription", "per_document", "volume", "hybrid"}:
-		raise ApiError("VALIDATION_ERROR", "نوع سیاست نامعتبر است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	normalized_config = _attach_wallet_currency(config_payload, db) if policy_type in {"per_document", "subscription", "volume"} else dict(config_payload or {})
 
@@ -602,7 +602,7 @@ def upsert_business_policy(
 			.first()
 		)
 		if not policy:
-			raise ApiError("POLICY_NOT_FOUND", "سیاست یافت نشد", http_status=404)
+			raise ApiError("POLICY_NOT_FOUND", "POLICY_NOT_FOUND", http_status=404)
 	else:
 		policy = DocumentUsagePolicy(
 			business_id=int(business_id),
@@ -656,7 +656,7 @@ def delete_business_policy(db: Session, business_id: int, policy_id: int) -> Dic
 		.first()
 	)
 	if not policy:
-		raise ApiError("POLICY_NOT_FOUND", "سیاست یافت نشد", http_status=404)
+		raise ApiError("POLICY_NOT_FOUND", "POLICY_NOT_FOUND", http_status=404)
 	db.delete(policy)
 	db.flush()
 	db.commit()
@@ -699,7 +699,7 @@ def ensure_document_policy_allows_creation(
 		amount=amount,
 	)
 	if not result.get("allowed"):
-		raise ApiError(result.get("code") or "POLICY_DENIED", result.get("message") or "امکان ثبت سند وجود ندارد", http_status=403)
+		raise ApiError(result.get("code") or "POLICY_DENIED", result.get("code") or result.get("message") or "POLICY_DENIED", http_status=403)
 	return result
 
 
@@ -723,16 +723,16 @@ def evaluate_document_policy_for_amount(
 		.all()
 	)
 	if not policies:
-		return _deny_policy_result("NO_POLICY", "هیچ سیاست درآمدزایی برای این کسب‌وکار تعریف نشده است")
+		return _deny_policy_result("NO_POLICY", "NO_POLICY")
 
 	for policy in policies:
 		if not _is_policy_applicable(policy, doc_date):
 			continue
 		if policy.policy_type == "free":
-			return _allow_policy_result(policy, "free", "ثبت سند در این کسب‌وکار رایگان است")
+			return _allow_policy_result(policy, "free", "DOC_POLICY_FREE")
 		if policy.policy_type == "subscription":
 			if _has_active_subscription(db, business_id, doc_date):
-				return _allow_policy_result(policy, "subscription", "سند توسط اشتراک فعال پوشش داده می‌شود")
+				return _allow_policy_result(policy, "subscription", "DOC_POLICY_SUBSCRIPTION")
 			continue
 		if policy.policy_type == "per_document":
 			per_doc_result = _evaluate_per_document_policy_preflight(db, policy, business_id, amount_dec)
@@ -740,7 +740,7 @@ def evaluate_document_policy_for_amount(
 			per_doc_result["policy_type"] = policy.policy_type
 			return per_doc_result
 		if policy.policy_type == "volume":
-			return _allow_policy_result(policy, "volume", "هزینه این سند در پایان دوره حجمی محاسبه می‌شود", extra={
+			return _allow_policy_result(policy, "volume", "DOC_POLICY_VOLUME", extra={
 				"document_type": document_type,
 				"amount": float(amount_dec),
 			})
@@ -748,7 +748,7 @@ def evaluate_document_policy_for_amount(
 			# hybrid به معنی ادامه بررسی سیاست‌های بعدی است
 			continue
 
-	return _deny_policy_result("POLICY_NOT_COVERED", "هیچ سیاست فعالی امکان ثبت این سند را فراهم نمی‌کند")
+	return _deny_policy_result("POLICY_NOT_COVERED", "POLICY_NOT_COVERED")
 
 
 def _allow_policy_result(
@@ -790,7 +790,7 @@ def _evaluate_per_document_policy_preflight(
 	config = policy.config or {}
 	fee_amount = _decimal(config.get("fee_amount"))
 	if fee_amount <= 0:
-		return _allow_policy_result(policy, "per_document", "این سیاست هزینه‌ای برای هر سند ندارد", extra={
+		return _allow_policy_result(policy, "per_document", "DOC_POLICY_PER_DOC_FREE", extra={
 			"charge_amount": 0,
 			"auto_charge_wallet": bool(config.get("auto_charge_wallet", True)),
 		})
@@ -799,7 +799,7 @@ def _evaluate_per_document_policy_preflight(
 	currency_id = _resolve_currency_id(db, config.get("currency_id"))
 
 	if not auto_charge:
-		return _allow_policy_result(policy, "per_document", "هزینه ثبت سند به صورت صورتحساب معوق ثبت می‌شود", extra={
+		return _allow_policy_result(policy, "per_document", "DOC_POLICY_PER_DOC_INVOICE", extra={
 			"charge_amount": float(fee_amount),
 			"currency_id": currency_id,
 			"auto_charge_wallet": False,
@@ -807,7 +807,7 @@ def _evaluate_per_document_policy_preflight(
 
 	available_balance = _get_wallet_available_balance(db, business_id)
 	if available_balance >= fee_amount:
-		return _allow_policy_result(policy, "per_document", "هزینه ثبت سند از کیف‌پول برداشت خواهد شد", extra={
+		return _allow_policy_result(policy, "per_document", "DOC_POLICY_PER_DOC_WALLET", extra={
 			"charge_amount": float(fee_amount),
 			"currency_id": currency_id,
 			"auto_charge_wallet": True,
@@ -816,7 +816,7 @@ def _evaluate_per_document_policy_preflight(
 
 	return _deny_policy_result(
 		"INSUFFICIENT_FUNDS",
-		"موجودی کیف‌پول برای هزینه ثبت سند کافی نیست",
+		"INSUFFICIENT_FUNDS",
 		extra={
 			"required_amount": float(fee_amount),
 			"currency_id": currency_id,
@@ -900,9 +900,9 @@ def pay_document_usage_charge(db: Session, business_id: int, charge_id: int, use
 		.first()
 	)
 	if not charge:
-		raise ApiError("CHARGE_NOT_FOUND", "صورتحساب یافت نشد", http_status=404)
+		raise ApiError("CHARGE_NOT_FOUND", "CHARGE_NOT_FOUND", http_status=404)
 	if charge.status not in {"pending", "awaiting_payment"}:
-		raise ApiError("INVALID_STATE", "صورتحساب قابل پرداخت نیست", http_status=400)
+		raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
 
 	desc = charge.description or "هزینه ثبت سند"
 	tx = charge_wallet_for_service(
@@ -966,7 +966,7 @@ def pay_document_usage_charge(db: Session, business_id: int, charge_id: int, use
 def process_document_usage_for_document(db: Session, document_id: int) -> Dict[str, Any]:
 	document = db.query(Document).filter(Document.id == int(document_id)).first()
 	if not document:
-		raise ApiError("DOCUMENT_NOT_FOUND", "سند یافت نشد", http_status=404)
+		raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
 	if document.is_proforma:
 		return {"skipped": True, "reason": "proforma"}
 

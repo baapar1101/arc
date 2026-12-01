@@ -106,12 +106,17 @@ DateTime? distributionParseDt(dynamic s) {
   }
 }
 
-const distributionWeekdayLabelsFa = ['دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه', 'یکشنبه'];
-const distributionWeekdayLabelsEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
 String distributionWeekdayLabel(AppLocalizations t, int? wd) {
   if (wd == null) return t.distributionWeekdayAny;
-  final labels = t.localeName.startsWith('fa') ? distributionWeekdayLabelsFa : distributionWeekdayLabelsEn;
+  final labels = [
+    t.distributionWeekdayMon,
+    t.distributionWeekdayTue,
+    t.distributionWeekdayWed,
+    t.distributionWeekdayThu,
+    t.distributionWeekdayFri,
+    t.distributionWeekdaySat,
+    t.distributionWeekdaySun,
+  ];
   if (wd >= 0 && wd < labels.length) return labels[wd];
   return '$wd';
 }

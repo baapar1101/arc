@@ -85,6 +85,121 @@
         'Back up your business data regularly.',
       ],
     },
+    'fa-AF': {
+      title: 'حسابیکس',
+      tagline: 'حسابداری ابری هوشمند برای کسب‌وکار شما',
+      statusDefault: 'در حال بارگذاری…',
+      statusApp: 'بارگذاری برنامه…',
+      statusUi: 'آماده‌سازی رابط کاربری…',
+      statusEngine: 'تقریباً آماده است…',
+      statusDone: 'ورود به برنامه…',
+      loadingLanguageSettings: 'در حال بارگذاری تنظیمات زبان…',
+      loadingCalendarSettings: 'در حال بارگذاری تنظیمات تقویم…',
+      loadingThemeSettings: 'در حال بارگذاری تنظیمات تم…',
+      loadingAuthentication: 'در حال بارگذاری احراز هویت…',
+      initializing: 'در حال راه‌اندازی…',
+      retry: 'تلاش مجدد',
+      stepOf: function (current, total) {
+        return 'مرحله ' + current + ' از ' + total;
+      },
+      quotes: [
+        'برای امنیت بیشتر، پس از کار از حساب خود خارج شوید.',
+        'ثبت منظم اسناد، پایهٔ گزارش‌های دقیق مالی است.',
+        'از پشتیبان‌گیری منظم داده‌های کسب‌وکار غافل نشوید.',
+      ],
+    },
+    ps: {
+      title: 'حسابیکس',
+      tagline: 'د سوداګرۍ لپاره هوښیار کلاوډ حساب ورکونه',
+      statusDefault: 'بارېږي…',
+      statusApp: 'غونډال بارېږي…',
+      statusUi: 'د کارن مخ چمتو کېږي…',
+      statusEngine: 'نږدې چمتو دی…',
+      statusDone: 'غونډال پیلېږي…',
+      loadingLanguageSettings: 'د ژبې تنظیمات بارېږي…',
+      loadingCalendarSettings: 'د جنتري تنظیمات بارېږي…',
+      loadingThemeSettings: 'د ظاهر تنظیمات بارېږي…',
+      loadingAuthentication: 'پیژندنه بارېږي…',
+      initializing: 'پیلېږي…',
+      retry: 'بیا هڅه',
+      stepOf: function (current, total) {
+        return 'پړاو ' + current + ' له ' + total;
+      },
+      quotes: [
+        'د امنیت لپاره وروسته له کاره له حسابه ووزئ.',
+        'منظم ثبت دقیق راپورونه جوړوي.',
+        'د سوداګرۍ معلومات په منظم ډول بیک‌اپ کړئ.',
+      ],
+    },
+    ar: {
+      title: 'حسابيكس',
+      tagline: 'محاسبة سحابية ذكية لأعمالك',
+      statusDefault: 'جارٍ التحميل…',
+      statusApp: 'تحميل التطبيق…',
+      statusUi: 'تجهيز الواجهة…',
+      statusEngine: 'أوشك على الانتهاء…',
+      statusDone: 'بدء التطبيق…',
+      loadingLanguageSettings: 'تحميل إعدادات اللغة…',
+      loadingCalendarSettings: 'تحميل إعدادات التقويم…',
+      loadingThemeSettings: 'تحميل إعدادات المظهر…',
+      loadingAuthentication: 'تحميل المصادقة…',
+      initializing: 'جارٍ التهيئة…',
+      retry: 'إعادة المحاولة',
+      stepOf: function (current, total) {
+        return 'الخطوة ' + current + ' من ' + total;
+      },
+      quotes: [
+        'سجّل الخروج بعد الانتهاء لمزيد من الأمان.',
+        'التسجيل المنتظم أساس التقارير المالية الدقيقة.',
+        'انسخ بيانات أعمالك احتياطيًا بانتظام.',
+      ],
+    },
+    tr: {
+      title: 'Hesabix',
+      tagline: 'İşletmeniz için akıllı bulut muhasebesi',
+      statusDefault: 'Yükleniyor…',
+      statusApp: 'Uygulama yükleniyor…',
+      statusUi: 'Arayüz hazırlanıyor…',
+      statusEngine: 'Neredeyse hazır…',
+      statusDone: 'Uygulama başlatılıyor…',
+      loadingLanguageSettings: 'Dil ayarları yükleniyor…',
+      loadingCalendarSettings: 'Takvim ayarları yükleniyor…',
+      loadingThemeSettings: 'Tema ayarları yükleniyor…',
+      loadingAuthentication: 'Kimlik doğrulama yükleniyor…',
+      initializing: 'Başlatılıyor…',
+      retry: 'Yeniden dene',
+      stepOf: function (current, total) {
+        return 'Adım ' + current + ' / ' + total;
+      },
+      quotes: [
+        'İşiniz bitince güvenlik için çıkış yapın.',
+        'Düzenli kayıt, doğru raporların temelidir.',
+        'İş verilerinizi düzenli yedekleyin.',
+      ],
+    },
+    ckb: {
+      title: 'حەسابیکس',
+      tagline: 'ژمێریاریی هەوری زیرەک بۆ کارەکەت',
+      statusDefault: 'بارکردن…',
+      statusApp: 'بارکردنی بەرنامە…',
+      statusUi: 'ئامادەکردنی ڕووکار…',
+      statusEngine: 'نزیكە ئامادە بێت…',
+      statusDone: 'چوونە ناو بەرنامە…',
+      loadingLanguageSettings: 'بارکردنی ڕێکخستنی زمان…',
+      loadingCalendarSettings: 'بارکردنی ڕێکخستنی ڕۆژمێر…',
+      loadingThemeSettings: 'بارکردنی ڕێکخستنی ڕووکار…',
+      loadingAuthentication: 'بارکردنی چوونەژوورەوە…',
+      initializing: 'دەستپێکردن…',
+      retry: 'دووبارە هەوڵبدە',
+      stepOf: function (current, total) {
+        return 'هەنگاوی ' + current + ' لە ' + total;
+      },
+      quotes: [
+        'بۆ پاراستن، دوای کار بچۆرە دەرەوە.',
+        'تۆمارکردنی بەردەوام بنەمای ڕاپۆرتی دروستە.',
+        'داتای کارەکەت بەردەوام پاشەکەوت بکە.',
+      ],
+    },
   };
 
   function storageGet(key) {
@@ -107,11 +222,15 @@
 
   function normalizeLangCode(value) {
     if (value == null) return null;
-    var s = String(value).trim().replace(/^["']|["']$/g, '');
+    var s = String(value).trim().replace(/^["']|["']$/g, '').replace(/_/g, '-');
     if (!s) return null;
-    var code = s.split('-')[0].toLowerCase();
-    if (code === 'en' || code === 'fa') return code;
-    return null;
+    var parts = s.split('-');
+    var code = (parts[0] || '').toLowerCase();
+    var region = (parts[1] || '').toUpperCase();
+    var known = { en: 1, fa: 1, ps: 1, ar: 1, tr: 1, ckb: 1, prs: 1 };
+    if (!known[code]) return null;
+    if (code === 'prs' || (code === 'fa' && region === 'AF')) return 'fa-AF';
+    return code;
   }
 
   function readLocaleFromStorage() {
@@ -190,20 +309,24 @@
   }
 
   function applyDocumentLocale(loc) {
-    var isEn = loc === 'en';
+    var rtl = !(loc === 'en' || loc === 'tr');
+    var lang = loc === 'fa-AF' ? 'fa-AF' : loc;
+    var dir = rtl ? 'rtl' : 'ltr';
     var root = document.documentElement;
-    root.setAttribute('lang', isEn ? 'en' : 'fa');
-    root.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+    root.setAttribute('lang', lang);
+    root.setAttribute('dir', dir);
     if (document.body) {
-      document.body.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+      document.body.setAttribute('dir', dir);
     }
     var screen = document.getElementById('flutter-loading-screen');
-    if (screen) screen.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+    if (screen) screen.setAttribute('dir', dir);
   }
 
   function t() {
     var loc = detectLocale();
-    return STRINGS[loc] || STRINGS.fa;
+    if (STRINGS[loc]) return STRINGS[loc];
+    if (loc && loc.indexOf('fa') === 0) return STRINGS.fa;
+    return STRINGS[loc] || STRINGS.en;
   }
 
   function applyTheme() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -68,7 +69,7 @@ class _PersonBalancesByCurrencyReportPageState
     endpoint:
         '/api/v1/persons/businesses/${widget.businessId}/reports/person-balances-by-currency',
     businessId: widget.businessId,
-    title: 'مانده اشخاص به تفکیک ارز',
+    title: AppLocalizations.of(context).reportsPersonBalancesByCurrencyTitle,
     reportModuleKey: 'person_balances_by_currency',
     reportSubtype: 'list',
     showRowNumbers: true,
@@ -84,32 +85,32 @@ class _PersonBalancesByCurrencyReportPageState
     columns: [
       TextColumn(
         'person_code',
-        'کد شخص',
+        AppLocalizations.of(context).personCode,
         formatter: (item) => (item as Map)['person_code']?.toString() ?? '',
       ),
       TextColumn(
         'person_name',
-        'نام شخص',
+        AppLocalizations.of(context).pplTxPersonName,
         formatter: (item) => (item as Map)['person_name']?.toString() ?? '',
       ),
       TextColumn(
         'currency_code',
-        'ارز',
+        AppLocalizations.of(context).loanFacilitySummaryCurrency,
         formatter: (item) => (item as Map)['currency_code']?.toString() ?? '',
       ),
       NumberColumn(
         'balance',
-        'مانده بومی',
+        AppLocalizations.of(context).perBalNativeBalance,
         formatter: (item) => _amount((item as Map)['balance']),
       ),
       NumberColumn(
         'base_equivalent',
-        'معادل پایه',
+        AppLocalizations.of(context).pnlPerBaseEquivalent,
         formatter: (item) => _amount((item as Map)['base_equivalent']),
       ),
       CustomColumn(
         'status',
-        'وضعیت',
+        AppLocalizations.of(context).loanFacilitySummaryStatus,
         builder: (item, _) {
           final row = item as Map;
           final status = row['status']?.toString() ?? '';
@@ -135,7 +136,7 @@ class _PersonBalancesByCurrencyReportPageState
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: const Text('مانده اشخاص به تفکیک ارز'),
+        title: Text(AppLocalizations.of(context).reportsPersonBalancesByCurrencyTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -158,8 +159,8 @@ class _PersonBalancesByCurrencyReportPageState
                     width: 260,
                     child: DropdownButtonFormField<int>(
                       value: _fiscalYearId,
-                      decoration: const InputDecoration(
-                        labelText: 'سال مالی',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -176,14 +177,14 @@ class _PersonBalancesByCurrencyReportPageState
                     ),
                   ),
                   FilterChip(
-                    label: const Text('فقط اشخاص دارای مانده'),
+                    label: Text(AppLocalizations.of(context).perBalOnlyPeopleWithABalance),
                     selected: _onlyWithBalance,
                     onSelected: (value) =>
                         setState(() => _onlyWithBalance = value),
                   ),
-                  const Chip(
+                  Chip(
                     avatar: Icon(Icons.currency_exchange_outlined, size: 18),
-                    label: Text('مانده بومی هر ارز + معادل ارز پایه'),
+                    label: Text(AppLocalizations.of(context).perBalNativeBalancePerCurrencyPlusBase),
                   ),
                 ],
               ),
@@ -216,21 +217,21 @@ class _PersonBalancesByCurrencyReportPageState
           spacing: 20,
           runSpacing: 8,
           children: [
-            _summaryValue('تعداد اشخاص', summary['person_count']),
-            _summaryValue('جمع بدهکار (پایه)', summary['total_debtor_base']),
+            _summaryValue(AppLocalizations.of(context).perBalPeopleCount, summary['person_count'], isCount: true),
+            _summaryValue(AppLocalizations.of(context).perBalTotalDebitBase, summary['total_debtor_base']),
             _summaryValue(
-              'جمع بستانکار (پایه)',
+              AppLocalizations.of(context).perBalTotalCreditBase,
               summary['total_creditor_base'],
             ),
-            _summaryValue('جمع کل (پایه)', summary['total_base']),
+            _summaryValue(AppLocalizations.of(context).perBalGrandTotalBase, summary['total_base']),
           ],
         ),
       ),
     );
   }
 
-  Widget _summaryValue(String label, dynamic value) => Text(
-    '$label: ${label == 'تعداد اشخاص' ? value ?? 0 : _amount(value)}',
+  Widget _summaryValue(String label, dynamic value, {bool isCount = false}) => Text(
+    '$label: ${isCount ? value ?? 0 : _amount(value)}',
     style: const TextStyle(fontWeight: FontWeight.w600),
   );
 }

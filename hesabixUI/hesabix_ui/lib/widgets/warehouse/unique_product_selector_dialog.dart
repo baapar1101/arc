@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/warehouse_service.dart';
 import '../../services/product_service.dart';
 import '../../services/product_attribute_service.dart';
@@ -179,12 +180,12 @@ class _UniqueProductSelectorDialogState extends State<UniqueProductSelectorDialo
 
   void _confirmSelection() {
     if (_selectedIds.isEmpty) {
-      SnackBarHelper.show(context, message: 'لطفاً حداقل یک کالا انتخاب کنید');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).uniqueInstanceMinOne);
       return;
     }
     
     if (widget.requiredQuantity != null && _selectedIds.length != widget.requiredQuantity) {
-      SnackBarHelper.show(context, message: 'لطفاً دقیقاً ${widget.requiredQuantity} کالا انتخاب کنید');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).uniqPrPleaseSelectExactlyP0Items('${widget.requiredQuantity}'));
       return;
     }
     

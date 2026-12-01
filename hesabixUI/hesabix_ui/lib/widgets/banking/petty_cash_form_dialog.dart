@@ -99,8 +99,8 @@ class _PettyCashFormDialogState extends State<PettyCashFormDialog> {
 				SnackBarHelper.showSuccess(
 					context,
 					message: widget.pettyCash == null
-						? (t.localeName == 'fa' ? 'تنخواه گردان با موفقیت ایجاد شد' : 'Petty cash created successfully')
-						: (t.localeName == 'fa' ? 'تنخواه گردان با موفقیت به‌روزرسانی شد' : 'Petty cash updated successfully'),
+						? (AppLocalizations.of(context).pettyCashCreatedSuccessfully)
+						: (AppLocalizations.of(context).petty_cash_fPettyCashUpdatedSuccessfully),
 				);
 			}
 		} catch (e) {
@@ -135,7 +135,7 @@ class _PettyCashFormDialogState extends State<PettyCashFormDialog> {
 								Icon(isEditing ? Icons.edit : Icons.add, color: Theme.of(context).primaryColor),
 								const SizedBox(width: 8),
 								Text(
-									isEditing ? (t.localeName == 'fa' ? 'ویرایش تنخواه گردان' : 'Edit Petty Cash') : (t.localeName == 'fa' ? 'افزودن تنخواه گردان' : 'Add Petty Cash'),
+									isEditing ? (AppLocalizations.of(context).editPettyCash) : (AppLocalizations.of(context).addPettyCash),
 									style: Theme.of(context).textTheme.headlineSmall,
 								),
 								const Spacer(),

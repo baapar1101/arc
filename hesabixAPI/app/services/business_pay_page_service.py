@@ -113,21 +113,17 @@ def normalize_username(raw: str | None) -> str:
 def validate_username_format(username: str) -> str:
 	value = normalize_username(username)
 	if len(value) < USERNAME_MIN_LEN or len(value) > USERNAME_MAX_LEN:
-		raise ApiError(
-			"INVALID_USERNAME",
-			f"نام کاربری باید بین {USERNAME_MIN_LEN} و {USERNAME_MAX_LEN} کاراکتر باشد",
+		raise ApiError("INVALID_USERNAME", "INVALID_USERNAME",
 			http_status=400,
 		)
 	if "--" in value:
-		raise ApiError("INVALID_USERNAME", "نام کاربری نمی‌تواند دو خط تیره پشت‌سرهم داشته باشد", http_status=400)
+		raise ApiError("INVALID_USERNAME", "INVALID_USERNAME", http_status=400)
 	if not USERNAME_RE.match(value):
-		raise ApiError(
-			"INVALID_USERNAME",
-			"نام کاربری فقط می‌تواند حروف کوچک انگلیسی، رقم و خط تیره باشد و نباید با خط تیره شروع یا تمام شود",
+		raise ApiError("INVALID_USERNAME", "INVALID_USERNAME",
 			http_status=400,
 		)
 	if value in RESERVED_USERNAMES:
-		raise ApiError("USERNAME_RESERVED", "این نام کاربری رزرو شده است", http_status=400)
+		raise ApiError("USERNAME_RESERVED", "USERNAME_RESERVED", http_status=400)
 	return value
 
 
@@ -138,11 +134,9 @@ def validate_payer_name(raw: str | None) -> Optional[str]:
 	if not cleaned:
 		return None
 	if len(cleaned) > NAME_MAX_LEN:
-		raise ApiError("INVALID_PAYER_NAME", f"نام حداکثر {NAME_MAX_LEN} کاراکتر است", http_status=400)
+		raise ApiError("INVALID_PAYER_NAME", "INVALID_PAYER_NAME", http_status=400)
 	if not PAYER_NAME_RE.match(cleaned):
-		raise ApiError(
-			"INVALID_PAYER_NAME",
-			"نام فقط می‌تواند حروف فارسی، عربی یا انگلیسی باشد",
+		raise ApiError("INVALID_PAYER_NAME", "INVALID_PAYER_NAME",
 			http_status=400,
 		)
 	return cleaned
@@ -157,9 +151,7 @@ def validate_payer_mobile(raw: str | None) -> Optional[str]:
 	if not digits:
 		return None
 	if len(digits) != 11 or not digits.startswith("09"):
-		raise ApiError(
-			"INVALID_MOBILE",
-			"شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود",
+		raise ApiError("INVALID_MOBILE", "INVALID_MOBILE",
 			http_status=400,
 		)
 	return digits
@@ -172,22 +164,22 @@ def validate_payer_note(raw: str | None) -> Optional[str]:
 	if not note:
 		return None
 	if len(note) > NOTE_MAX_LEN:
-		raise ApiError("INVALID_NOTE", f"توضیح حداکثر {NOTE_MAX_LEN} کاراکتر است", http_status=400)
+		raise ApiError("INVALID_NOTE", "INVALID_NOTE", http_status=400)
 	return note
 
 
 def parse_pay_amount(raw: Any) -> Decimal:
 	if raw is None or raw == "":
-		raise ApiError("INVALID_AMOUNT", "مبلغ الزامی است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	text = str(raw).strip().replace(",", "").replace("٬", "").replace("،", "")
 	trans = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 	text = text.translate(trans)
 	try:
 		amt = Decimal(text)
 	except Exception as exc:
-		raise ApiError("INVALID_AMOUNT", "مبلغ نامعتبر است", http_status=400) from exc
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400) from exc
 	if amt <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	return amt.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
@@ -329,7 +321,7 @@ def _serialize(
 def get_pay_page_settings(db: Session, business_id: int) -> Dict[str, Any]:
 	business = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	row = _get_or_create_row(db, business_id)
 	db.flush()
 	return _serialize(db, row, business)
@@ -342,7 +334,7 @@ def update_pay_page_settings(
 ) -> Dict[str, Any]:
 	business = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
 	acquire_transaction_lock(db, f"business_pay_page:{int(business_id)}")
 	row = _get_or_create_row(db, business_id)
@@ -354,7 +346,7 @@ def update_pay_page_settings(
 			new_username = validate_username_format(str(raw_username))
 			if new_username != (row.username or ""):
 				if _username_taken(db, new_username, exclude_business_id=int(business_id)):
-					raise ApiError("USERNAME_TAKEN", "این نام کاربری قبلاً انتخاب شده است", http_status=409)
+					raise ApiError("USERNAME_TAKEN", "USERNAME_TAKEN", http_status=409)
 				if row.username:
 					db.add(
 						BusinessPayPageUsernameHistory(
@@ -373,7 +365,7 @@ def update_pay_page_settings(
 	if "intro_text" in body:
 		intro = str(body.get("intro_text") or "").strip()
 		if len(intro) > 500:
-			raise ApiError("INVALID_INTRO", "متن راهنما حداکثر ۵۰۰ کاراکتر است", http_status=400)
+			raise ApiError("INVALID_INTRO", "INVALID_INTRO", http_status=400)
 		row.intro_text = intro or None
 	if "gateway_id" in body:
 		gw_val = body.get("gateway_id")
@@ -383,14 +375,12 @@ def update_pay_page_settings(
 			try:
 				row.gateway_id = int(gw_val)
 			except Exception as exc:
-				raise ApiError("INVALID_GATEWAY_ID", "شناسه درگاه نامعتبر است", http_status=400) from exc
+				raise ApiError("INVALID_GATEWAY_ID", "INVALID_GATEWAY_ID", http_status=400) from exc
 			_assert_gateway_allowed_for_business(db, int(business_id), int(row.gateway_id))
 	if "min_amount" in body and body.get("min_amount") is not None:
 		min_amt = parse_pay_amount(body.get("min_amount"))
 		if min_amt < GATEWAY_MIN_AMOUNT:
-			raise ApiError(
-				"AMOUNT_TOO_SMALL",
-				"حداقل مبلغ نمی‌تواند از حداقل درگاه کمتر باشد",
+			raise ApiError("AMOUNT_TOO_SMALL", "AMOUNT_TOO_SMALL",
 				http_status=400,
 			)
 		row.min_amount = float(min_amt)
@@ -413,19 +403,17 @@ def update_pay_page_settings(
 
 	min_now = Decimal(str(row.min_amount or GATEWAY_MIN_AMOUNT))
 	if row.max_amount is not None and Decimal(str(row.max_amount)) < min_now:
-		raise ApiError("INVALID_AMOUNT_RANGE", "سقف مبلغ نمی‌تواند از کف مبلغ کمتر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT_RANGE", "INVALID_AMOUNT_RANGE", http_status=400)
 
 	want_enabled = bool(body.get("is_enabled")) if "is_enabled" in body else bool(row.is_enabled)
 	if want_enabled:
 		if not row.username:
-			raise ApiError("USERNAME_REQUIRED", "برای فعال‌سازی، نام کاربری الزامی است", http_status=400)
+			raise ApiError("USERNAME_REQUIRED", "USERNAME_REQUIRED", http_status=400)
 		if not row.gateway_id:
-			raise ApiError("GATEWAY_NOT_CONFIGURED", "برای فعال‌سازی، انتخاب درگاه الزامی است", http_status=400)
+			raise ApiError("GATEWAY_NOT_CONFIGURED", "GATEWAY_NOT_CONFIGURED", http_status=400)
 		_assert_gateway_allowed_for_business(db, int(business_id), int(row.gateway_id))
 		if not bool(row.notify_inapp) and not bool(row.notify_sms):
-			raise ApiError(
-				"NOTIFY_REQUIRED",
-				"حداقل یکی از نوتیفیکیشن پنل یا پیامک باید فعال باشد",
+			raise ApiError("NOTIFY_REQUIRED", "NOTIFY_REQUIRED",
 				http_status=400,
 			)
 	if "is_enabled" in body:
@@ -436,7 +424,7 @@ def update_pay_page_settings(
 		db.commit()
 	except IntegrityError as exc:
 		db.rollback()
-		raise ApiError("USERNAME_TAKEN", "این نام کاربری قبلاً انتخاب شده است", http_status=409) from exc
+		raise ApiError("USERNAME_TAKEN", "USERNAME_TAKEN", http_status=409) from exc
 	db.refresh(row)
 	invalidate_pay_page_dashboard_caches(int(business_id))
 	return _serialize(db, row, business)
@@ -497,10 +485,10 @@ def find_pay_page_by_username(
 def get_public_pay_page(db: Session, username: str) -> Dict[str, Any]:
 	page, redirect_to = find_pay_page_by_username(db, username)
 	if not page:
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 	business = db.query(Business).filter(Business.id == int(page.business_id)).first()
 	if not business or getattr(business, "deleted_at", None):
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 	wallet = get_wallet_settings(db)
 	title = page.display_title or business.name
 	min_amt = Decimal(str(page.min_amount or GATEWAY_MIN_AMOUNT))
@@ -717,7 +705,7 @@ def _new_pay_page_request_token(db: Session) -> str:
 		exists = db.get(BusinessPayPageRequest, token)
 		if not exists:
 			return token
-	raise ApiError("TOKEN_GENERATE_FAILED", "ساخت شناسه لینک ناموفق بود", http_status=500)
+	raise ApiError("TOKEN_GENERATE_FAILED", "TOKEN_GENERATE_FAILED", http_status=500)
 
 
 def _pay_page_request_public_url(db: Session, username: str | None, token: str) -> tuple[str | None, str | None]:
@@ -766,16 +754,16 @@ def get_pay_page_request_for_public(
 ) -> BusinessPayPageRequest:
 	page, _redirect_to = find_pay_page_by_username(db, username)
 	if not page:
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 	req = db.get(BusinessPayPageRequest, (token or "").strip())
 	if not req or int(req.business_id) != int(page.business_id):
-		raise ApiError("PAY_LINK_NOT_FOUND", "این لینک واریز یافت نشد", http_status=404)
+		raise ApiError("PAY_LINK_NOT_FOUND", "PAY_LINK_NOT_FOUND", http_status=404)
 	if req.expires_at and req.expires_at < datetime.utcnow():
-		raise ApiError("PAY_LINK_EXPIRED", "اعتبار این لینک واریز به پایان رسیده است", http_status=410)
+		raise ApiError("PAY_LINK_EXPIRED", "PAY_LINK_EXPIRED", http_status=410)
 	if (req.status or "") == PAY_PAGE_REQUEST_STATUS_CANCELLED:
-		raise ApiError("PAY_LINK_CANCELLED", "این لینک واریز لغو شده است", http_status=410)
+		raise ApiError("PAY_LINK_CANCELLED", "PAY_LINK_CANCELLED", http_status=410)
 	if bool(req.amount_locked) and (req.status or "") == PAY_PAGE_REQUEST_STATUS_PAID:
-		raise ApiError("PAY_LINK_ALREADY_PAID", "این لینک قبلاً پرداخت شده است", http_status=409)
+		raise ApiError("PAY_LINK_ALREADY_PAID", "PAY_LINK_ALREADY_PAID", http_status=409)
 	return req
 
 
@@ -858,16 +846,14 @@ def create_pay_page_request(
 ) -> Dict[str, Any]:
 	business = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	row = (
 		db.query(BusinessPayPage)
 		.filter(BusinessPayPage.business_id == int(business_id))
 		.first()
 	)
 	if not row or not row.is_enabled or not row.username or not row.gateway_id:
-		raise ApiError(
-			"PAY_PAGE_DISABLED",
-			"ابتدا لینک واریز را فعال کنید و نام کاربری و درگاه را تنظیم کنید",
+		raise ApiError("PAY_PAGE_DISABLED", "PAY_PAGE_DISABLED",
 			http_status=403,
 		)
 
@@ -877,9 +863,7 @@ def create_pay_page_request(
 	note = validate_payer_note(body.get("note"))
 	send_sms = bool(body.get("send_sms"))
 	if send_sms and not mobile:
-		raise ApiError(
-			"MOBILE_REQUIRED_FOR_SMS",
-			"برای ارسال پیامک باید شماره موبایل را وارد کنید",
+		raise ApiError("MOBILE_REQUIRED_FOR_SMS", "MOBILE_REQUIRED_FOR_SMS",
 			http_status=400,
 		)
 
@@ -892,15 +876,13 @@ def create_pay_page_request(
 		if min_amt < GATEWAY_MIN_AMOUNT:
 			min_amt = GATEWAY_MIN_AMOUNT
 		if amount < min_amt:
-			raise ApiError(
-				"AMOUNT_TOO_SMALL",
-				f"حداقل مبلغ پرداخت {min_amt} است",
+			raise ApiError("AMOUNT_TOO_SMALL", "AMOUNT_TOO_SMALL",
 				http_status=400,
 			)
 		if row.max_amount is not None:
 			max_amt = Decimal(str(row.max_amount))
 			if amount > max_amt:
-				raise ApiError("AMOUNT_TOO_LARGE", "مبلغ از سقف مجاز بیشتر است", http_status=400)
+				raise ApiError("AMOUNT_TOO_LARGE", "AMOUNT_TOO_LARGE", http_status=400)
 		amount_locked = True
 
 	req = BusinessPayPageRequest(

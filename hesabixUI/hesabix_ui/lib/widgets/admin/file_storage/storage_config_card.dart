@@ -104,7 +104,7 @@ class StorageConfigCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                                      'پیش‌فرض',
+                                      AppLocalizations.of(context).reportTemplateDefaultBadge,
                   style: theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.onPrimary,
                                         fontWeight: FontWeight.bold,
@@ -147,7 +147,7 @@ class StorageConfigCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                     child: Text(
-                                isActive ? 'فعال' : 'غیرفعال',
+                                isActive ? AppLocalizations.of(context).isActive : AppLocalizations.of(context).authChannelUnavailable,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -260,7 +260,7 @@ class StorageConfigCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
-          'نوع ذخیره‌سازی نامشخص',
+          AppLocalizations.of(context).storCardUnknownStorageType,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
           ),
@@ -295,7 +295,7 @@ class StorageConfigCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
                   Text(
-                'پیکربندی ذخیره‌سازی محلی',
+                AppLocalizations.of(context).storCardLocalStorageConfiguration,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
@@ -375,7 +375,7 @@ class StorageConfigCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'پیکربندی FTP',
+                AppLocalizations.of(context).storCardFtpConfiguration,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
@@ -387,14 +387,14 @@ class StorageConfigCard extends StatelessWidget {
           _buildConfigRow(
             context,
             Icons.dns,
-            'میزبان',
+            AppLocalizations.of(context).ftpHost,
             host,
           ),
           const SizedBox(height: 8),
           _buildConfigRow(
             context,
             Icons.settings_ethernet,
-            'پورت',
+            AppLocalizations.of(context).ftpPort,
             port.toString(),
           ),
           const SizedBox(height: 8),
@@ -408,15 +408,15 @@ class StorageConfigCard extends StatelessWidget {
           _buildConfigRow(
             context,
             Icons.folder,
-            'دایرکتوری',
+            AppLocalizations.of(context).storCardDirectory,
             directory,
           ),
           const SizedBox(height: 8),
           _buildConfigRow(
             context,
             Icons.security,
-            'امنیت',
-            useTls ? 'TLS فعال' : 'TLS غیرفعال',
+            AppLocalizations.of(context).authStepSecurity,
+            useTls ? AppLocalizations.of(context).storCardTlsEnabled : AppLocalizations.of(context).storCardTlsDisabled,
           ),
           const SizedBox(height: 8),
           _buildConfigRow(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 class CrmSavedViewBar extends StatelessWidget {
   const CrmSavedViewBar({
@@ -31,7 +32,7 @@ class CrmSavedViewBar extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ActionChip(
                 avatar: const Icon(Icons.bookmark_add_outlined, size: 18),
-                label: const Text('ذخیره نما'),
+                label: Text(AppLocalizations.of(context).crmLdSaveView),
                 onPressed: onSave,
               ),
             ),
@@ -49,7 +50,7 @@ class CrmSavedViewBar extends StatelessWidget {
                 onSelected: (_) => onApply(view),
                 onDeleted: view['is_owner'] == true ? () => onDelete((view['id'] as num).toInt()) : null,
                 deleteIcon: const Icon(Icons.close, size: 16),
-                tooltip: view['is_shared'] == true ? 'نما مشترک' : 'نمای شخصی',
+                tooltip: view['is_shared'] == true ? AppLocalizations.of(context).crmViewSharedView : AppLocalizations.of(context).crmViewPersonalView,
               ),
             ),
         ],

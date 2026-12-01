@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
@@ -31,12 +32,12 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
   final GlobalKey<RefreshIndicatorState> _refreshKey = GlobalKey<RefreshIndicatorState>();
 
   List<Map<String, String>> get _statusOptions => [
-    {'value': 'requested', 'label': adminTx(context, 'در انتظار تایید', 'Awaiting approval'), 'icon': 'pending'},
-    {'value': 'approved', 'label': adminTx(context, 'تایید شده', 'Approved'), 'icon': 'check_circle'},
-    {'value': 'processing', 'label': adminTx(context, 'در حال پردازش', 'Processing'), 'icon': 'sync'},
-    {'value': 'settled', 'label': adminTx(context, 'تسویه شده', 'Settled'), 'icon': 'done'},
-    {'value': 'canceled', 'label': adminTx(context, 'لغو شده', 'Cancelled'), 'icon': 'cancel'},
-    {'value': 'failed', 'label': adminTx(context, 'ناموفق', 'Failed'), 'icon': 'error'},
+    {'value': 'requested', 'label': AppLocalizations.of(context).aWalletPayoutsAdminPageAwaitingApproval, 'icon': 'pending'},
+    {'value': 'approved', 'label': AppLocalizations.of(context).isVerified, 'icon': 'check_circle'},
+    {'value': 'processing', 'label': AppLocalizations.of(context).statusProcessing, 'icon': 'sync'},
+    {'value': 'settled', 'label': AppLocalizations.of(context).installmentsStatusPaid, 'icon': 'done'},
+    {'value': 'canceled', 'label': AppLocalizations.of(context).statusCanceled, 'icon': 'cancel'},
+    {'value': 'failed', 'label': AppLocalizations.of(context).statusFailed, 'icon': 'error'},
   ];
 
   @override
@@ -275,14 +276,14 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    adminTx(context, 'خلاصه درخواست', 'Request summary'),
+                                    AppLocalizations.of(context).aWalletPayoutsAdminPageRequestSummary,
                                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 8),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(adminTx(context, 'کسب‌وکار:', 'Business:'), style: theme.textTheme.bodySmall),
+                                      Text(AppLocalizations.of(context).aWalletPayoutsAdminPageBusiness, style: theme.textTheme.bodySmall),
                                       Text(
                                         '${payout['business_name'] ?? '-'} (#${payout['business_id']})',
                                         style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -293,7 +294,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(adminTx(context, 'مبلغ ناخالص:', 'Gross:'), style: theme.textTheme.bodySmall),
+                                      Text(AppLocalizations.of(context).aWalletPayoutsAdminPageGross, style: theme.textTheme.bodySmall),
                                       Text(
                                         formatWithThousands(grossAmount),
                                         style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -345,7 +346,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                                   controller: trackingCtrl,
                                   decoration: InputDecoration(
                                     labelText: t.bankTrackingCode,
-                                    hintText: adminTx(context, 'مثال: 1234567890', 'Example: 1234567890'),
+                                    hintText: AppLocalizations.of(context).aWalletPayoutsAdminPageExample1234567890,
                                     prefixIcon: const Icon(Icons.numbers),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                     filled: true,
@@ -364,7 +365,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                                     labelText: t.feeAmount,
                                     helperText: t.walletPayoutsAdminFeeHint,
                                     prefixIcon: const Icon(Icons.percent),
-                                    suffixText: adminTx(context, 'ریال', 'IRR'),
+                                    suffixText: AppLocalizations.of(context).taxCurrencyRial,
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                     filled: true,
                                   ),
@@ -385,7 +386,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(adminTx(context, 'مبلغ خالص:', 'Net:'), style: theme.textTheme.bodySmall),
+                                        Text(AppLocalizations.of(context).aWalletPayoutsAdminPageNet, style: theme.textTheme.bodySmall),
                                         Text(
                                           formatWithThousands(netAmount!),
                                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -546,7 +547,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
 
     return AdminCompactScaffold(
       title: t.walletPayoutsAdminTitle,
-      subtitle: adminTx(context, 'درخواست‌های برداشت کیف پول', 'Wallet withdrawal requests'),
+      subtitle: AppLocalizations.of(context).aWalletPayoutsAdminPageWalletWithdrawalRequests,
       actions: [
         IconButton(
           tooltip: t.refresh,
@@ -580,7 +581,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        adminTx(context, 'آمار کلی', 'Overview'),
+                        AppLocalizations.of(context).aWalletPayoutsAdminPageOverview,
                         style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -593,22 +594,22 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                         childAspectRatio: 1.5,
                         children: [
                           _buildStatsCard(
-                            title: adminTx(context, 'کل درخواست‌ها', 'All requests'),
+                            title: AppLocalizations.of(context).aWalletPayoutsAdminPageAllRequests,
                             value: '${_stats!['total_count'] ?? 0}',
                             icon: Icons.receipt_long,
                             color: theme.colorScheme.primary,
                           ),
                           _buildStatsCard(
-                            title: adminTx(context, 'در انتظار تسویه', 'Awaiting settlement'),
+                            title: AppLocalizations.of(context).aWalletPayoutsAdminPageAwaitingSettlement,
                             value: formatWithThousands((_stats!['pending_total'] ?? 0) is num 
                                 ? (_stats!['pending_total'] as num).toDouble() 
                                 : double.tryParse('${_stats!['pending_total']}') ?? 0),
                             icon: Icons.pending_actions,
                             color: Colors.amber.shade700,
-                            subtitle: adminTx(context, '${(_stats!['status_counts']?['requested'] ?? 0) + (_stats!['status_counts']?['approved'] ?? 0) + (_stats!['status_counts']?['processing'] ?? 0)} درخواست', '${(_stats!['status_counts']?['requested'] ?? 0) + (_stats!['status_counts']?['approved'] ?? 0) + (_stats!['status_counts']?['processing'] ?? 0)} requests'),
+                            subtitle: AppLocalizations.of(context).aWalletPayoutsAdminPageP0Requests('${(_stats!['status_counts']?['requested'] ?? 0) + (_stats!['status_counts']?['approved'] ?? 0) + (_stats!['status_counts']?['processing'] ?? 0)}'),
                           ),
                           _buildStatsCard(
-                            title: adminTx(context, 'تسویه شده (ماه جاری)', 'Settled (this month)'),
+                            title: AppLocalizations.of(context).aWalletPayoutsAdminPageSettledThisMonth,
                             value: formatWithThousands((_stats!['monthly_settled'] ?? 0) is num 
                                 ? (_stats!['monthly_settled'] as num).toDouble() 
                                 : double.tryParse('${_stats!['monthly_settled']}') ?? 0),
@@ -616,7 +617,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                             color: SemanticColorResolver.positive(context),
                           ),
                           _buildStatsCard(
-                            title: adminTx(context, 'کارمزد (ماه جاری)', 'Fees (this month)'),
+                            title: AppLocalizations.of(context).aWalletPayoutsAdminPageFeesThisMonth,
                             value: formatWithThousands((_stats!['monthly_fees'] ?? 0) is num 
                                 ? (_stats!['monthly_fees'] as num).toDouble() 
                                 : double.tryParse('${_stats!['monthly_fees']}') ?? 0),
@@ -640,7 +641,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                               SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  adminTx(context, '${_stats!['old_pending_count']} درخواست قدیمی (> 7 روز) نیاز به بررسی دارد', '${_stats!['old_pending_count']} requests older than 7 days need review'),
+                                  AppLocalizations.of(context).aWalletPayoutsAdminPageP0RequestsOlderThan7Days('${_stats!['old_pending_count']}'),
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: SemanticColorResolver.warning(context),
                                   ),
@@ -705,7 +706,7 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                           return formatWithThousands(n);
                         },
                       ),
-                      NumberColumn('net_amount', adminTx(context, 'مبلغ خالص', 'Net amount'), 
+                      NumberColumn('net_amount', AppLocalizations.of(context).aWalletPayoutsAdminPageNetAmount, 
                         formatter: (it) {
                           final net = it['net_amount'];
                           final n = (net is num) ? net.toDouble() : double.tryParse('$net') ?? 0;
@@ -749,13 +750,13 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
                           );
                         },
                       ),
-                      TextColumn('pending_days', adminTx(context, 'روزهای انتظار', 'Days waiting'),
+                      TextColumn('pending_days', AppLocalizations.of(context).aWalletPayoutsAdminPageDaysWaiting,
                         formatter: (it) {
                           final days = _calculatePendingDays(it['created_at']?.toString());
                           if (days == 0) return '-';
                           final status = it['status']?.toString() ?? '';
                           if (status == 'settled') return '-';
-                          return adminTx(context, '$days روز', '$days days');
+                          return AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${days}');
                         },
                       ),
                       DateColumn('created_at', t.createdAt, 
@@ -981,27 +982,27 @@ class _PayoutDetailSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        adminTx(context, 'تاریخچه', 'History'),
+                        AppLocalizations.of(context).history,
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       SizedBox(height: 12),
                       _TimelineItem(
                         icon: Icons.add_circle_outline,
-                        title: adminTx(context, 'ایجاد درخواست', 'Created'),
+                        title: AppLocalizations.of(context).aWalletPayoutsAdminPageCreated,
                         date: _formatDate(payout['created_at']?.toString(), isJalali),
                         color: SemanticColorResolver.info(context),
                       ),
                       if (status == 'approved' || status == 'processing' || status == 'settled')
                         _TimelineItem(
                           icon: Icons.verified,
-                          title: adminTx(context, 'تایید شده', 'Approved'),
+                          title: AppLocalizations.of(context).isVerified,
                           date: _formatDate(payout['updated_at']?.toString(), isJalali),
                           color: SemanticColorResolver.positive(context),
                         ),
                       if (status == 'settled' && payout['settlement_date'] != null)
                         _TimelineItem(
                           icon: Icons.check_circle,
-                          title: adminTx(context, 'تسویه شده', 'Settled'),
+                          title: AppLocalizations.of(context).installmentsStatusPaid,
                           date: _formatDate(payout['settlement_date']?.toString(), isJalali),
                           color: SemanticColorResolver.positive(context),
                           isLast: true,
@@ -1052,7 +1053,7 @@ class _PayoutDetailSheet extends StatelessWidget {
                             icon: Icons.percent,
                           ),
                           _InfoTile(
-                            label: adminTx(context, 'مبلغ خالص', 'Net amount'),
+                            label: AppLocalizations.of(context).aWalletPayoutsAdminPageNetAmount,
                             value: formatWithThousands(
                               (payout['net_amount'] ?? 0) is num ? payout['net_amount'] : double.tryParse('${payout['net_amount']}') ?? 0,
                             ),
@@ -1064,7 +1065,7 @@ class _PayoutDetailSheet extends StatelessWidget {
                             icon: Icons.numbers,
                             onTap: payout['bank_tracking_code'] != null ? () {
                               Clipboard.setData(ClipboardData(text: payout['bank_tracking_code'].toString()));
-                              SnackBarHelper.show(context, message: adminTx(context, 'کد پیگیری کپی شد', 'Tracking code copied'));
+                              SnackBarHelper.show(context, message: AppLocalizations.of(context).aWalletPayoutsAdminPageTrackingCodeCopied);
                             } : null,
                           ),
                           _InfoTile(
@@ -1303,23 +1304,23 @@ class _BankAccountCard extends StatelessWidget {
             const SizedBox(height: 12),
             _BankInfoRow(
               icon: Icons.person,
-              label: adminTx(context, 'صاحب حساب', 'Account holder'),
+              label: AppLocalizations.of(context).aWalletPayoutsAdminPageAccountHolder,
               value: bankAccount['owner_name']?.toString() ?? '-',
             ),
             const SizedBox(height: 8),
             _BankInfoRow(
               icon: Icons.account_balance,
-              label: adminTx(context, 'بانک', 'Bank'),
+              label: AppLocalizations.of(context).accountTypeBank,
               value: bankAccount['bank_name']?.toString() ?? '-',
             ),
             const SizedBox(height: 8),
             _BankInfoRow(
               icon: Icons.credit_card,
-              label: adminTx(context, 'شماره شبا', 'IBAN'),
+              label: AppLocalizations.of(context).shebaNumber,
               value: bankAccount['iban']?.toString() ?? '-',
               onCopy: bankAccount['iban'] != null ? () {
                 Clipboard.setData(ClipboardData(text: bankAccount['iban'].toString()));
-                SnackBarHelper.show(context, message: adminTx(context, 'شماره شبا کپی شد', 'IBAN copied'));
+                SnackBarHelper.show(context, message: AppLocalizations.of(context).aWalletPayoutsAdminPageIbanCopied);
               } : null,
             ),
           ],
@@ -1365,7 +1366,7 @@ class _BankInfoRow extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.copy, size: 16),
             onPressed: onCopy,
-            tooltip: adminTx(context, 'کپی', 'Copy'),
+            tooltip: AppLocalizations.of(context).workflowCopy,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),

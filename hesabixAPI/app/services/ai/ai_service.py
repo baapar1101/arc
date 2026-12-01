@@ -1843,38 +1843,30 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     def _validate_messages(messages: List[Dict[str, Any]]) -> None:
         """اعتبارسنجی پیام‌ها — پشتیبانی از tool و assistant با tool_calls."""
         if not messages:
-            raise ApiError("MESSAGES_REQUIRED", "حداقل یک پیام الزامی است", http_status=400)
+            raise ApiError("MESSAGES_REQUIRED", "MESSAGES_REQUIRED", http_status=400)
         if not isinstance(messages, list):
-            raise ApiError("INVALID_MESSAGES", "messages باید یک لیست باشد", http_status=400)
+            raise ApiError("INVALID_MESSAGES", "INVALID_MESSAGES", http_status=400)
 
         for idx, msg in enumerate(messages):
             if not isinstance(msg, dict):
-                raise ApiError(
-                    "INVALID_MESSAGE_FORMAT",
-                    f"پیام {idx} باید یک dictionary باشد",
+                raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                     http_status=400,
                 )
             if "role" not in msg:
-                raise ApiError(
-                    "INVALID_MESSAGE_FORMAT",
-                    f"پیام {idx} باید role داشته باشد",
+                raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                     http_status=400,
                 )
             role = msg.get("role")
             if role == "tool":
                 if not msg.get("tool_call_id"):
-                    raise ApiError(
-                        "INVALID_MESSAGE_FORMAT",
-                        f"پیام tool {idx} باید tool_call_id داشته باشد",
+                    raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                         http_status=400,
                     )
                 continue
             if role == "assistant" and msg.get("tool_calls"):
                 continue
             if "content" not in msg:
-                raise ApiError(
-                    "INVALID_MESSAGE_FORMAT",
-                    f"پیام {idx} باید content داشته باشد",
+                raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                     http_status=400,
                 )
     
@@ -2088,7 +2080,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         accumulated_function_results: Dict[str, Any] = {}
 
         if not self.config or not self.config.is_active:
-            raise ApiError("AI_NOT_CONFIGURED", "تنظیمات AI فعال نیست", http_status=400)
+            raise ApiError("AI_NOT_CONFIGURED", "AI_NOT_CONFIGURED", http_status=400)
 
         effective_temperature = (
             float(temperature_override)
@@ -3772,9 +3764,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         except Exception as e:
             agent_run.set_phase(AGENT_RUN_PHASE_ERROR)
             logger.error(f"Unexpected error in AI streaming service: {e}", exc_info=True)
-            raise ApiError(
-                "AI_SERVICE_ERROR",
-                f"خطا در سرویس AI: {str(e)}",
+            raise ApiError("AI_SERVICE_ERROR", "AI_SERVICE_ERROR",
                 http_status=500,
             )
         finally:

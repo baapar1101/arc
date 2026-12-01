@@ -215,7 +215,7 @@ class _PersonsPageState extends State<PersonsPage> {
     // بررسی دسترسی خواندن
     if (!widget.authStore.canReadSection('people')) {
       return AccessDeniedPage(
-        message: 'شما دسترسی لازم برای مشاهده لیست اشخاص را ندارید',
+        message: AppLocalizations.of(context).persPgYouDoNotHavePermissionTo,
       );
     }
 
@@ -319,15 +319,11 @@ class _PersonsPageState extends State<PersonsPage> {
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: 'مشتری', label: t.personTypeCustomer),
-            FilterOption(value: 'بازاریاب', label: t.personTypeMarketer),
-            FilterOption(value: 'کارمند', label: t.personTypeEmployee),
-            FilterOption(value: 'تامین‌کننده', label: t.personTypeSupplier),
-            FilterOption(value: 'همکار', label: t.personTypePartner),
-            FilterOption(value: 'فروشنده', label: t.personTypeSeller),
-            FilterOption(value: 'سهامدار', label: 'سهامدار'),
+            for (final pt in PersonType.values)
+              FilterOption(value: pt.persianName, label: pt.localizedName(t)),
           ],
-          formatter: (person) => person.personTypes.map((e) => e.persianName).join('، '),
+          formatter: (person) =>
+              person.personTypes.map((e) => e.localizedName(t)).join('، '),
         ),
         TextColumn(
           'company_name',
@@ -480,7 +476,7 @@ class _PersonsPageState extends State<PersonsPage> {
         ),
         CustomColumn(
           'balance',
-          'تراز',
+          AppLocalizations.of(context).alignment,
           width: ColumnWidth.medium,
           sortable: true,
           formatter: (person) {
@@ -506,12 +502,12 @@ class _PersonsPageState extends State<PersonsPage> {
             final showFx = widget.authStore.isMultiCurrency && fxCodes.isNotEmpty;
             final baseLabel = widget.authStore.currentBusiness?.defaultCurrency?.symbol
                     ?? widget.authStore.currentBusiness?.defaultCurrency?.code
-                    ?? 'ریال';
+                    ?? AppLocalizations.of(context).taxCurrencyRial;
             
             return Tooltip(
               message: showFx
-                  ? 'مانده معادل پایه ($baseLabel)\nفعال در ارزها: ${fxCodes.join(' · ')}\nبرای جزئیات هر ارز، جزئیات شخص را باز کنید.'
-                  : 'مانده به $baseLabel',
+                  ? AppLocalizations.of(context).persPgBaseEquivalentBalanceP0ActiveIn('${baseLabel}', '${fxCodes.join(' · ')}')
+                  : AppLocalizations.of(context).persPgBalanceInP0('${baseLabel}'),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -535,7 +531,7 @@ class _PersonsPageState extends State<PersonsPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
-                        'چندارزی: ${fxCodes.join(' · ')}',
+                        AppLocalizations.of(context).persPgMultiCurrencyP0('${fxCodes.join(' · ')}'),
                         style: TextStyle(
                           fontSize: 11,
                           color: Theme.of(context).colorScheme.primary,
@@ -553,33 +549,34 @@ class _PersonsPageState extends State<PersonsPage> {
         ),
         CustomColumn(
           'status',
-          'وضعیت',
+          AppLocalizations.of(context).status,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: 'بستانکار', label: 'بستانکار'),
-            FilterOption(value: 'بدهکار', label: 'بدهکار'),
-            FilterOption(value: 'بالانس', label: 'تسویه'),
-            FilterOption(value: 'بدون تراکنش', label: 'بدون تراکنش'),
+            FilterOption(value: AppLocalizations.of(context).credit, label: AppLocalizations.of(context).credit),
+            FilterOption(value: AppLocalizations.of(context).debit, label: AppLocalizations.of(context).debit),
+            FilterOption(value: 'بالانس', label: AppLocalizations.of(context).personStatusSettled),
+            FilterOption(value: AppLocalizations.of(context).crm360NoTransaction, label: AppLocalizations.of(context).personStatusNoTransaction),
           ],
-          formatter: (person) => personBalanceStatusLabel(person.status).isEmpty
+          formatter: (person) => personBalanceStatusLabel(person.status, AppLocalizations.of(context)).isEmpty
               ? '-'
-              : personBalanceStatusLabel(person.status),
+              : personBalanceStatusLabel(person.status, AppLocalizations.of(context)),
           builder: (person, index) {
-            final status = personBalanceStatusLabel(person.status);
+            final l10n = AppLocalizations.of(context);
+            final status = personBalanceStatusLabel(person.status, l10n);
             final raw = status.isEmpty ? '-' : status;
             Color statusColor;
-            switch (raw) {
-              case 'بستانکار':
+            switch (personBalanceStatusCode(person.status)) {
+              case 'creditor':
                 statusColor = SemanticColorResolver.positive(context);
                 break;
-              case 'بدهکار':
+              case 'debtor':
                 statusColor = SemanticColorResolver.negative(context);
                 break;
-              case 'تسویه':
+              case 'settled':
                 statusColor = SemanticColorResolver.info(context);
                 break;
-              case 'بدون تراکنش':
+              case 'no_transaction':
                 statusColor = Colors.grey;
                 break;
               default:
@@ -609,7 +606,7 @@ class _PersonsPageState extends State<PersonsPage> {
           actions: [
             DataTableAction(
               icon: Icons.view_kanban,
-              label: 'کاردکس',
+              label: AppLocalizations.of(context).rptLeftKardex,
               onTap: (person) {
                 if (person is Person && person.id != null) {
                   context.go(
@@ -844,7 +841,7 @@ class _PersonsPageState extends State<PersonsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.deletePerson),
-        content: Text('آیا از حذف شخص "${person.displayName}" مطمئن هستید؟'),
+        content: Text(AppLocalizations.of(context).persPgDeletePersonP0('${person.displayName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -877,7 +874,7 @@ class _PersonsPageState extends State<PersonsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در حذف شخص: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).persPgErrorDeletingPersonP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }

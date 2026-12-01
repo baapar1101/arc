@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
@@ -130,7 +131,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
       context: context,
       calendarController: _calendar,
       initialDate: current ?? DateTime.now(),
-      helpText: isStart ? 'تاریخ برنامه‌ریزی شروع' : 'موعد تحویل',
+      helpText: isStart ? AppLocalizations.of(context).prodFmPlannedStartDate : AppLocalizations.of(context).prodFmDeliveryDueDate,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -146,20 +147,20 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
     if (!_formKey.currentState!.validate()) return;
     final productId = (_selectedProduct?['id'] as num?)?.toInt();
     if (productId == null) {
-      SnackBarHelper.showError(context, message: 'کالای تولیدی را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodFmSelectTheFinishedProduct);
       return;
     }
     if (_selectedBom?.id == null && !_isEdit) {
       SnackBarHelper.showError(
         context,
-        message: 'فرمول تأییدشده را انتخاب کنید',
+        message: AppLocalizations.of(context).prodFmSelectAnApprovedFormula,
       );
       return;
     }
     if (_warehouseId == null || _outputWarehouseId == null) {
       SnackBarHelper.showError(
         context,
-        message: 'انبار مصرف و انبار محصول الزامی است',
+        message: AppLocalizations.of(context).prodFmMaterialsWarehouseAndFinishedGoodsWarehouse,
       );
       return;
     }
@@ -167,7 +168,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
     if (qty == null || qty <= 0) {
       SnackBarHelper.showError(
         context,
-        message: 'مقدار تولید باید بزرگ‌تر از صفر باشد',
+        message: AppLocalizations.of(context).prodFmProductionQuantityMustBeGreaterThan,
       );
       return;
     }
@@ -176,7 +177,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
         _dueDate!.isBefore(_plannedStart!)) {
       SnackBarHelper.showError(
         context,
-        message: 'موعد نمی‌تواند قبل از تاریخ شروع باشد',
+        message: AppLocalizations.of(context).prodFmDueDateCannotBeBeforeThe,
       );
       return;
     }
@@ -236,7 +237,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
     final theme = Theme.of(context);
     final isJalali = _calendar?.isJalali ?? true;
     return AlertDialog(
-      title: Text(_isEdit ? 'ویرایش سفارش تولید' : 'سفارش تولید جدید'),
+      title: Text(_isEdit ? AppLocalizations.of(context).prodFmEditProductionOrder : AppLocalizations.of(context).prodFmNewProductionOrder),
       content: SizedBox(
         width: 560,
         child: Form(
@@ -259,7 +260,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                           });
                           if (product != null) _loadBoms();
                         },
-                  hintText: 'کالای تولیدی',
+                  hintText: AppLocalizations.of(context).prodFmFinishedProduct,
                 ),
                 const SizedBox(height: 12),
                 if (_loadingBoms)
@@ -267,8 +268,8 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                 else if (!_isEdit)
                   DropdownButtonFormField<int>(
                     value: _selectedBom?.id,
-                    decoration: const InputDecoration(
-                      labelText: 'فرمول تأییدشده',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).prodFmApprovedFormula,
                       border: OutlineInputBorder(),
                     ),
                     items: _boms
@@ -288,12 +289,12 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                         );
                       });
                     },
-                    validator: (v) => v == null ? 'فرمول الزامی است' : null,
+                    validator: (v) => v == null ? AppLocalizations.of(context).prodFmFormulaIsRequired : null,
                   )
                 else
                   InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'فرمول تولید',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).prodFmProductionFormula,
                       border: OutlineInputBorder(),
                     ),
                     child: Text('BOM #${widget.order!.bomId}'),
@@ -301,8 +302,8 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _qtyCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'مقدار برنامه‌ریزی‌شده',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).prodFmPlannedQuantity,
                     border: OutlineInputBorder(),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
@@ -310,7 +311,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                   ),
                   validator: (v) {
                     final n = double.tryParse((v ?? '').replaceAll(',', ''));
-                    if (n == null || n <= 0) return 'مقدار نامعتبر';
+                    if (n == null || n <= 0) return AppLocalizations.of(context).bulkPriceInvalidValue;
                     return null;
                   },
                 ),
@@ -318,7 +319,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                 WarehouseComboboxWidget(
                   businessId: widget.businessId,
                   selectedWarehouseId: _warehouseId,
-                  label: 'انبار مصرف مواد',
+                  label: AppLocalizations.of(context).prodFmMaterialsWarehouse,
                   isRequired: true,
                   selectDefaultWhenUnset: !_isEdit,
                   onChanged: (id) => setState(() => _warehouseId = id),
@@ -327,7 +328,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                 WarehouseComboboxWidget(
                   businessId: widget.businessId,
                   selectedWarehouseId: _outputWarehouseId,
-                  label: 'انبار دریافت محصول',
+                  label: AppLocalizations.of(context).prodFmFinishedGoodsWarehouse,
                   isRequired: true,
                   selectDefaultWhenUnset: !_isEdit,
                   onChanged: (id) => setState(() => _outputWarehouseId = id),
@@ -341,7 +342,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                         icon: const Icon(Icons.event),
                         label: Text(
                           _plannedStart == null
-                              ? 'تاریخ شروع'
+                              ? AppLocalizations.of(context).fiscalStartDate
                               : HesabixDateUtils.formatApiDateForDisplay(
                                   _iso(_plannedStart),
                                   isJalali,
@@ -357,7 +358,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                         icon: const Icon(Icons.event_available),
                         label: Text(
                           _dueDate == null
-                              ? 'موعد'
+                              ? AppLocalizations.of(context).prodOrdDueDate
                               : HesabixDateUtils.formatApiDateForDisplay(
                                   _iso(_dueDate),
                                   isJalali,
@@ -371,8 +372,8 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
                   value: _priority,
-                  decoration: const InputDecoration(
-                    labelText: 'اولویت (۱ بالاترین)',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).prodFmPriority1IsHighest,
                     border: OutlineInputBorder(),
                   ),
                   items: List.generate(
@@ -386,15 +387,15 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                 TextFormField(
                   controller: _notesCtrl,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'یادداشت',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).loanFacilityFieldNotes,
                     border: OutlineInputBorder(),
                   ),
                 ),
                 if (!_isEdit) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'با ایجاد سفارش، مواد و خروجی‌ها از BOM تأییدشده به‌صورت چندسطحی snapshot می‌شوند.',
+                    AppLocalizations.of(context).prodFmCreatingTheOrderSnapshotsMaterialsAnd,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -408,7 +409,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
@@ -418,7 +419,7 @@ class _ProductionOrderFormDialogState extends State<ProductionOrderFormDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(_isEdit ? 'ذخیره' : 'ایجاد'),
+              : Text(_isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
         ),
       ],
     );

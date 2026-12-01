@@ -25,10 +25,10 @@ def link_deal_document(
     assert_document_in_business(db, business_id, int(document_id))
     document = db.get(Document, int(document_id))
     if document is None or int(document.business_id) != int(business_id):
-        raise ApiError("CRM_DOCUMENT_NOT_IN_BUSINESS", "سند متعلق به این کسب‌وکار نیست.", http_status=400)
+        raise ApiError("CRM_DOCUMENT_NOT_IN_BUSINESS", "CRM_DOCUMENT_NOT_IN_BUSINESS", http_status=400)
     resolved = role or ("proforma" if document.is_proforma else "invoice")
     if resolved not in DOCUMENT_ROLES:
-        raise ApiError("CRM_DEAL_DOCUMENT_ROLE_INVALID", "نقش سند نامعتبر است.", http_status=400)
+        raise ApiError("CRM_DEAL_DOCUMENT_ROLE_INVALID", "CRM_DEAL_DOCUMENT_ROLE_INVALID", http_status=400)
     existing = (
         db.query(CrmDealDocument)
         .filter(

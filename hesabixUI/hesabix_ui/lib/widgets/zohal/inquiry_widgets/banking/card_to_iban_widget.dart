@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -24,7 +25,7 @@ class CardToIbanWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره کارت بانکی خود را وارد کنید تا اطلاعات شبا استخراج شود:',
+        AppLocalizations.of(context).inqC2iEnterYourBankCardNumberTo,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -33,15 +34,15 @@ class CardToIbanWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: cardController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.cardNumber,
-          hintText: ZohalFieldLabels.cardNumberHint,
-          helperText: ZohalFieldLabels.cardNumberHelper,
+          labelText: ZohalFieldLabels.of(context).cardNumber,
+          hintText: ZohalFieldLabels.of(context).cardNumberHint,
+          helperText: ZohalFieldLabels.of(context).cardNumberHelper,
           prefixIcon: const Icon(Icons.credit_card),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.cardNumber(),
-        validator: ZohalValidators.validateCardNumber,
+        validator: (v) => ZohalValidators.validateCardNumber(v, AppLocalizations.of(context)),
       ),
     ];
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
 
 /// Visual SLA indicator for support tickets.
@@ -12,9 +13,9 @@ class SlaIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = SupportSemanticColors.of(context);
     final (color, label, icon) = switch (slaStatus) {
-      'breached' => (colors.slaBreached, 'نقض SLA', Icons.error_outline),
-      'warning' => (colors.slaWarning, 'نزدیک SLA', Icons.schedule),
-      _ => (colors.slaOk, 'در SLA', Icons.check_circle_outline),
+      'breached' => (colors.slaBreached, AppLocalizations.of(context).opTliSlaBreach, Icons.error_outline),
+      'warning' => (colors.slaWarning, AppLocalizations.of(context).opTliNearSla, Icons.schedule),
+      _ => (colors.slaOk, AppLocalizations.of(context).opTliWithinSla, Icons.check_circle_outline),
     };
     return Container(
       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 8, vertical: compact ? 2 : 4),
@@ -100,8 +101,8 @@ Color? slaRowBackgroundColor(BuildContext context, Map<String, dynamic> row) {
 
 String slaStatusLabel(String status) {
   return switch (status) {
-    'breached' => 'نقض SLA',
-    'warning' => 'نزدیک SLA',
-    _ => 'در SLA',
+    'breached' => AppLocalizations.of(context).opTliSlaBreach,
+    'warning' => AppLocalizations.of(context).opTliNearSla,
+    _ => AppLocalizations.of(context).opTliWithinSla,
   };
 }

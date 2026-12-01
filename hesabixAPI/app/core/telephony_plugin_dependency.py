@@ -36,9 +36,7 @@ def require_telephony_plugin_active(business_id_param: str = "business_id"):
 			except (TypeError, ValueError):
 				pass
 		if not business_id:
-			raise ApiError(
-				"INVALID_BUSINESS_ID",
-				"INVALID_BUSINESS_ID",
+			raise ApiError("INVALID_BUSINESS_ID", "INVALID_BUSINESS_ID",
 				http_status=400,
 			)
 		if not check_telephony_plugin_active(db, business_id):

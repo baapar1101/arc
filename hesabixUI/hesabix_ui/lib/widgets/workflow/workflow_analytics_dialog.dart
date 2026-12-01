@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../l10n/app_localizations.dart';
@@ -416,7 +417,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
           // Errors Chart (Pie Chart)
           if (errorsByType.isNotEmpty) ...[
             Text(
-              'توزیع خطاها',
+              AppLocalizations.of(context).wfAnErrorDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -431,7 +432,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
           
           // Errors List
           Text(
-            'جزئیات خطاها',
+            AppLocalizations.of(context).wfAnErrorDetails,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -450,13 +451,13 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
   }) {
     return Row(
       children: [
-        Text('بازه زمانی:', style: Theme.of(context).textTheme.bodyMedium),
+        Text(AppLocalizations.of(context).wfAnTimeRange, style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(width: 12),
         SegmentedButton<int>(
           segments: options.map((days) {
             return ButtonSegment<int>(
               value: days,
-              label: Text('$days روز'),
+              label: Text(AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${days}')),
             );
           }).toList(),
           selected: {value},
@@ -558,7 +559,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: lastOccurrence != null
-            ? Text('آخرین رخداد: ${_formatDateTime(lastOccurrence)}')
+            ? Text(AppLocalizations.of(context).wfAnLastOccurrenceP0('${_formatDateTime(lastOccurrence)}'))
             : null,
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

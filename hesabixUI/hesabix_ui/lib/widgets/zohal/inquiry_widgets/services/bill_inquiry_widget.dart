@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
@@ -28,7 +29,7 @@ class BillInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره موبایل $billType خود را وارد کنید:',
+        AppLocalizations.of(context).inqBillEnterYourP0MobileNumber('${billType}'),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -37,15 +38,15 @@ class BillInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: mobileController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.mobile,
-          hintText: ZohalFieldLabels.mobileHint,
-          helperText: ZohalFieldLabels.mobileHelper,
+          labelText: ZohalFieldLabels.of(context).mobile,
+          hintText: ZohalFieldLabels.of(context).mobileHint,
+          helperText: ZohalFieldLabels.of(context).mobileHelper,
           prefixIcon: const Icon(Icons.phone_android),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.phone,
         inputFormatters: ZohalInputFormatters.mobile(),
-        validator: ZohalValidators.validateMobile,
+        validator: (v) => ZohalValidators.validateMobile(v, AppLocalizations.of(context)),
       ),
     ];
   }
@@ -80,7 +81,7 @@ class FixedLineBillWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره تلفن ثابت خود را وارد کنید:',
+        AppLocalizations.of(context).inqBillEnterYourLandlineNumber,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -89,9 +90,9 @@ class FixedLineBillWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: phoneController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.phone,
-          hintText: ZohalFieldLabels.phoneHint,
-          helperText: ZohalFieldLabels.phoneHelper,
+          labelText: ZohalFieldLabels.of(context).phone,
+          hintText: ZohalFieldLabels.of(context).phoneHint,
+          helperText: ZohalFieldLabels.of(context).phoneHelper,
           prefixIcon: const Icon(Icons.phone),
           border: const OutlineInputBorder(),
         ),
@@ -102,11 +103,11 @@ class FixedLineBillWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'شماره تلفن الزامی است';
+            return AppLocalizations.of(context).inqBillPhoneNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length < 8 || cleaned.length > 11) {
-            return 'شماره تلفن معتبر نیست';
+            return AppLocalizations.of(context).inqBillPhoneNumberIsNotValid;
           }
           return null;
         },

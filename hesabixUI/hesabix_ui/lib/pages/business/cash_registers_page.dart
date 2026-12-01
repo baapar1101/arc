@@ -167,7 +167,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 					'currency_id',
 					t.currency,
 					width: ColumnWidth.medium,
-					formatter: (row) => _currencyNames[row.currencyId] ?? (t.localeName == 'fa' ? 'نامشخص' : 'Unknown'),
+					formatter: (row) => _currencyNames[row.currencyId] ?? (AppLocalizations.of(context).taxVatUnknown),
 				),
 				TextColumn(
 					'is_active',
@@ -183,19 +183,19 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 				),
 				TextColumn(
 					'payment_switch_number',
-					(t.localeName == 'fa') ? 'شماره سویچ پرداخت' : 'Payment Switch No.',
+					AppLocalizations.of(context).cash_registePaymentSwitchNumber,
 					width: ColumnWidth.large,
 					formatter: (row) => row.paymentSwitchNumber ?? '-',
 				),
 				TextColumn(
 					'payment_terminal_number',
-					(t.localeName == 'fa') ? 'شماره ترمینال' : 'Terminal No.',
+					AppLocalizations.of(context).cash_registeTerminalNumber,
 					width: ColumnWidth.large,
 					formatter: (row) => row.paymentTerminalNumber ?? '-',
 				),
 				TextColumn(
 					'merchant_id',
-					(t.localeName == 'fa') ? 'پذیرنده' : 'Merchant ID',
+					AppLocalizations.of(context).cash_registeMerchantId2,
 					width: ColumnWidth.large,
 					formatter: (row) => row.merchantId ?? '-',
 				),
@@ -207,7 +207,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 				),
 				CustomColumn(
 					'balance',
-					(t.localeName == 'fa') ? 'موجودی' : 'Balance',
+					AppLocalizations.of(context).inventory,
 					width: ColumnWidth.medium,
 					formatter: (row) {
 						if (row.balance == null) return '-';

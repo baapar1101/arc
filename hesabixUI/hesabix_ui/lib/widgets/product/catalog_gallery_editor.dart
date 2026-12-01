@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../config/app_config.dart';
 import '../../core/api_client.dart';
@@ -35,7 +36,7 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
 
   Future<void> _pickAndUpload() async {
     if (widget.fileIds.length >= widget.maxImages) {
-      SnackBarHelper.showError(context, message: 'حداکثر ${widget.maxImages} تصویر مجاز است');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).catGalAtMostP0ImagesAreAllowed('${widget.maxImages}'));
       return;
     }
     final result = await FilePicker.platform.pickFiles(
@@ -93,14 +94,14 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
       children: [
         Row(
           children: [
-            Text('گالری تصاویر', style: theme.textTheme.titleSmall),
+            Text(AppLocalizations.of(context).catGalImageGallery, style: theme.textTheme.titleSmall),
             const Spacer(),
             Text('${widget.fileIds.length}/${widget.maxImages}', style: theme.textTheme.bodySmall),
           ],
         ),
         const SizedBox(height: 8),
         Text(
-          'تصاویر تکمیلی برای صفحهٔ جزئیات کاتالوگ. تصویر اصلی کالا از تب «اطلاعات عمومی» است.',
+          AppLocalizations.of(context).catGalExtraImagesForTheCatalogDetails,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
@@ -123,7 +124,7 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
               icon: _uploading
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('افزودن تصویر'),
+              label: Text(AppLocalizations.of(context).addImage),
             ),
           ],
         ),

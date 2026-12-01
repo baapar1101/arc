@@ -55,10 +55,10 @@ def create_plugin_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = create_plugin(db, payload)
-	return success_response(data, request, "افزونه با موفقیت ایجاد شد")
+	return success_response(data, request, "PLUGIN_CREATED")
 
 
 @router.put(
@@ -74,17 +74,17 @@ def update_plugin_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if not ctx.is_superadmin():
 		plugin = get_marketplace_plugin_by_id(db, plugin_id)
 		if (
 			getattr(plugin, "code", None) == QUICK_SALES_PLUGIN_CODE
 			or str(payload.get("code") or "").strip() == QUICK_SALES_PLUGIN_CODE
 		):
-			raise ApiError("FORBIDDEN", "ویرایش افزونه فروش سریع به مدیر کل سیستم محدود است.", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = update_plugin(db, plugin_id, payload)
-	return success_response(data, request, "افزونه با موفقیت به‌روزرسانی شد")
+	return success_response(data, request, "PLUGIN_UPDATED")
 
 
 @router.delete(
@@ -99,10 +99,10 @@ def delete_plugin_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	result = delete_plugin(db, plugin_id)
-	return success_response(result, request, result.get("message", "عملیات با موفقیت انجام شد"))
+	return success_response(result, request, result.get("message", "OPERATION_OK"))
 
 
 @router.get(
@@ -117,7 +117,7 @@ def list_all_plugins_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = list_all_plugins(db, only_active=only_active)
 	return success_response(data, request)
@@ -134,7 +134,7 @@ def sync_default_plugins_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	result = sync_default_marketplace_plugins(db)
 	if not result.get("ok"):
@@ -143,7 +143,7 @@ def sync_default_plugins_endpoint(
 			str(result.get("message") or "همگام‌سازی افزونه‌ها انجام نشد"),
 			http_status=400,
 		)
-	return success_response(result, request, "لیست افزونه‌های پیش‌فرض به‌روزرسانی شد")
+	return success_response(result, request, "DEFAULT_PLUGINS_UPDATED")
 
 
 @router.post(
@@ -159,10 +159,10 @@ def create_plugin_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = create_plugin_plan(db, plugin_id, payload)
-	return success_response(data, request, "پلن با موفقیت ایجاد شد")
+	return success_response(data, request, "PLAN_CREATED")
 
 
 @router.put(
@@ -178,10 +178,10 @@ def update_plugin_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = update_plugin_plan(db, plan_id, payload)
-	return success_response(data, request, "پلن با موفقیت به‌روزرسانی شد")
+	return success_response(data, request, "PLAN_UPDATED")
 
 
 @router.delete(
@@ -196,10 +196,10 @@ def delete_plugin_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	result = delete_plugin_plan(db, plan_id)
-	return success_response(result, request, result.get("message", "عملیات با موفقیت انجام شد"))
+	return success_response(result, request, result.get("message", "OPERATION_OK"))
 
 
 @router.post(
@@ -213,8 +213,13 @@ def check_expired_licenses_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	result = check_and_update_expired_licenses(db)
-	return success_response(result, request, f"{result['updated_count']} لایسنس به‌روزرسانی شد")
+	return success_response(
+		result,
+		request,
+		"MARKETPLACE_LICENSES_UPDATED",
+		message_params={"n": result["updated_count"]},
+	)
 

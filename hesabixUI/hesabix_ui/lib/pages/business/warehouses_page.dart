@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/errors/api_error.dart';
 import '../../services/warehouse_service.dart';
@@ -38,7 +39,7 @@ class _WarehousesPageState extends State<WarehousesPage> {
         fromJson: (m) => Warehouse.fromJson(m),
         config: DataTableConfig<Warehouse>(
           endpoint: '/api/v1/warehouses/business/${widget.businessId}/query',
-          title: 'فهرست انبارها',
+          title: AppLocalizations.of(context).whPageWarehouseList,
           businessId: widget.businessId,
           persistTableFiltersPageId: ListFilterPageIds.warehousesTable,
           showBackButton: true,
@@ -56,7 +57,7 @@ class _WarehousesPageState extends State<WarehousesPage> {
           searchFields: const ['code', 'name', 'description', 'warehouse_keeper', 'phone', 'address', 'postal_code'],
           customHeaderActions: [
             Tooltip(
-              message: 'افزودن انبار',
+              message: AppLocalizations.of(context).addWarehouse,
               child: IconButton(
                 onPressed: _showCreateDialog,
                 icon: const Icon(Icons.add),
@@ -64,10 +65,10 @@ class _WarehousesPageState extends State<WarehousesPage> {
             ),
           ],
           columns: [
-            ActionColumn('actions', 'عملیات', actions: [
+            ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: [
               DataTableAction(
                 icon: Icons.account_tree_outlined,
-                label: 'چیدمان محل‌ها',
+                label: AppLocalizations.of(context).whPageLocationLayout,
                 onTap: (item) {
                   if (item is! Warehouse) return;
                   final id = item.id;
@@ -78,48 +79,48 @@ class _WarehousesPageState extends State<WarehousesPage> {
               ),
               DataTableAction(
                 icon: Icons.edit_outlined,
-                label: 'ویرایش',
+                label: AppLocalizations.of(context).reportTemplateEdit,
                 onTap: (item) {
                   if (item is Warehouse) _showEditDialog(item);
                 },
               ),
               DataTableAction(
                 icon: Icons.delete_outline,
-                label: 'حذف',
+                label: AppLocalizations.of(context).reportTemplateDelete,
                 onTap: (item) {
                   if (item is Warehouse) _delete(item);
                 },
                 isDestructive: true,
               ),
             ]),
-            TextColumn('code', 'کد',
+            TextColumn('code', AppLocalizations.of(context).code,
                 formatter: (item) => (item as Warehouse).code,
                 width: ColumnWidth.small),
-            TextColumn('name', 'نام',
+            TextColumn('name', AppLocalizations.of(context).firstName,
                 formatter: (item) => (item as Warehouse).name,
                 width: ColumnWidth.medium),
-            TextColumn('description', 'توضیحات',
+            TextColumn('description', AppLocalizations.of(context).reportTemplateFieldDescription,
                 formatter: (item) => (item as Warehouse).description ?? '',
                 width: ColumnWidth.large,
                 searchable: true),
-            TextColumn('warehouse_keeper', 'انباردار',
+            TextColumn('warehouse_keeper', AppLocalizations.of(context).whFrmWarehouseKeeper,
                 formatter: (item) => (item as Warehouse).warehouseKeeper ?? '-',
                 width: ColumnWidth.medium,
                 searchable: true),
-            TextColumn('phone', 'تلفن',
+            TextColumn('phone', AppLocalizations.of(context).userPhone,
                 formatter: (item) => (item as Warehouse).phone ?? '-',
                 width: ColumnWidth.small,
                 searchable: true),
-            TextColumn('address', 'آدرس',
+            TextColumn('address', AppLocalizations.of(context).address,
                 formatter: (item) => (item as Warehouse).address ?? '-',
                 width: ColumnWidth.large,
                 searchable: true),
-            TextColumn('postal_code', 'کد پستی',
+            TextColumn('postal_code', AppLocalizations.of(context).postalCode,
                 formatter: (item) => (item as Warehouse).postalCode ?? '-',
                 width: ColumnWidth.small,
                 searchable: true),
-            TextColumn('is_default', 'پیش‌فرض',
-                formatter: (item) => (item as Warehouse).isDefault ? 'بله' : 'خیر',
+            TextColumn('is_default', AppLocalizations.of(context).reportTemplateDefaultBadge,
+                formatter: (item) => (item as Warehouse).isDefault ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no,
                 sortable: false,
                 searchable: false,
                 width: ColumnWidth.small),
@@ -161,11 +162,11 @@ class _WarehousesPageState extends State<WarehousesPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف انبار'),
-        content: Text('آیا از حذف «${w.name}» مطمئن هستید؟'),
+        title: Text(AppLocalizations.of(context).whPageDeleteWarehouse),
+        content: Text(AppLocalizations.of(context).whPageDeleteP0('${w.name}')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
         ],
       ),
     );

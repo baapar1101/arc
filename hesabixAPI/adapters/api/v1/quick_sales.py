@@ -131,7 +131,7 @@ def _body_date(value: Any) -> date:
     try:
         return datetime.fromisoformat(str(value)).date()
     except Exception as exc:
-        raise ApiError("INVALID_DATE", "تاریخ اصلاح موجودی نامعتبر است", http_status=400) from exc
+        raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400) from exc
 
 
 @router.post(
@@ -150,19 +150,17 @@ def enqueue_quick_sale_invoice_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if os.getenv("HESABIX_BACKGROUND_JOBS_ENABLED", "true").strip().lower() in {"0", "false", "no", "off"}:
-		raise ApiError(
-			"QUICK_SALE_ASYNC_WORKER_DISABLED",
-			"ثبت غیرهم‌زمان فروش سریع موقتاً در دسترس نیست؛ دوباره تلاش کنید.",
+		raise ApiError("QUICK_SALE_ASYNC_WORKER_DISABLED", "QUICK_SALE_ASYNC_WORKER_DISABLED",
 			http_status=503,
 		)
 	job_payload = dict(payload)
 	extra = dict(job_payload.get("extra_info") or {})
 	extra.pop("_stock_override", None)
 	if extra.get("quick_sale") is not True or job_payload.get("invoice_type") != "invoice_sales":
-		raise ApiError("QUICK_SALE_ASYNC_ONLY", "این مسیر فقط برای فاکتور فروش سریع است", http_status=400)
+		raise ApiError("QUICK_SALE_ASYNC_ONLY", "QUICK_SALE_ASYNC_ONLY", http_status=400)
 	request_id = str(extra.get("quick_sale_request_id") or "").strip()
 	if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", request_id):
-		raise ApiError("QUICK_SALE_REQUEST_ID_REQUIRED", "شناسه یکتای درخواست فروش سریع نامعتبر است", http_status=400)
+		raise ApiError("QUICK_SALE_REQUEST_ID_REQUIRED", "QUICK_SALE_REQUEST_ID_REQUIRED", http_status=400)
 	job_payload["extra_info"] = extra
 
 	correction_token = job_payload.get("_quick_sale_stock_correction_token")
@@ -184,19 +182,19 @@ def enqueue_quick_sale_invoice_endpoint(
 			.first()
 		)
 		if not bool(settings_row and getattr(settings_row, "enable_stock_shortage_override", False)):
-			raise ApiError("STOCK_OVERRIDE_DISABLED", "ثبت فروش با موجودی منفی در تنظیمات فروش سریع فعال نیست", http_status=403)
+			raise ApiError("STOCK_OVERRIDE_DISABLED", "STOCK_OVERRIDE_DISABLED", http_status=403)
 		if not _can(ctx, db, business_id, "inventory", "negative_stock_override"):
-			raise ApiError("STOCK_OVERRIDE_FORBIDDEN", "مجوز ثبت یک‌باره موجودی منفی را ندارید", http_status=403)
+			raise ApiError("STOCK_OVERRIDE_FORBIDDEN", "STOCK_OVERRIDE_FORBIDDEN", http_status=403)
 		override = requested_override if isinstance(requested_override, dict) else {}
 		reason_code = str(override.get("reason_code") or "").strip()
 		reason_note = str(override.get("reason_note") or "").strip()
 		request_token = str(override.get("request_token") or "").strip()
 		if reason_code not in {"physical_stock_exists", "urgent_sale", "other"}:
-			raise ApiError("STOCK_OVERRIDE_REASON_REQUIRED", "علت ثبت موجودی منفی را انتخاب کنید", http_status=400)
+			raise ApiError("STOCK_OVERRIDE_REASON_REQUIRED", "STOCK_OVERRIDE_REASON_REQUIRED", http_status=400)
 		if reason_code == "other" and not reason_note:
-			raise ApiError("STOCK_OVERRIDE_NOTE_REQUIRED", "برای علت «سایر» توضیح وارد کنید", http_status=400)
+			raise ApiError("STOCK_OVERRIDE_NOTE_REQUIRED", "STOCK_OVERRIDE_NOTE_REQUIRED", http_status=400)
 		if not request_token or len(request_token) > 80:
-			raise ApiError("STOCK_OVERRIDE_TOKEN_REQUIRED", "شناسه درخواست نامعتبر است", http_status=400)
+			raise ApiError("STOCK_OVERRIDE_TOKEN_REQUIRED", "STOCK_OVERRIDE_TOKEN_REQUIRED", http_status=400)
 		extra["_stock_override"] = {
 			"authorized": True,
 			"authorized_by_user_id": ctx.get_user_id(),
@@ -250,7 +248,7 @@ def get_quick_sale_invoice_job_endpoint(
 				"invoice_id": int(invoice.id),
 				"invoice_code": invoice.code,
 			}, request, message="QUICK_SALE_INVOICE_STATUS")
-		raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "درخواست ثبت فروش سریع پیدا نشد", http_status=404)
+		raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "QUICK_SALE_JOB_NOT_FOUND", http_status=404)
 	return success_response(serialize_quick_sale_job(job), request, message="QUICK_SALE_INVOICE_STATUS")
 
 
@@ -420,9 +418,7 @@ def update_pinned_products_endpoint(
     from adapters.api.v1.products import _apply_pricing_visibility_for_user
 
     if "product_ids" not in payload:
-        raise ApiError(
-            "INVALID_PINNED_PRODUCTS",
-            "فهرست کالاهای ثابت باید آرایه باشد",
+        raise ApiError("INVALID_PINNED_PRODUCTS", "INVALID_PINNED_PRODUCTS",
             http_status=400,
         )
     data = set_quick_sales_pinned_products(
@@ -620,7 +616,7 @@ def list_stock_discrepancies_endpoint(
     ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
     if not _can(ctx, db, business_id, "inventory", "view"):
-        raise ApiError("FORBIDDEN", "دسترسی مشاهده موجودی را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.inventory_discrepancy_service import list_cases
 
     return success_response(list_cases(db, business_id, status), request)
@@ -639,17 +635,15 @@ def create_stock_correction_endpoint(
     if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", failed_request_id):
         raise ApiError(
             "STOCK_CORRECTION_REQUEST_TOKEN_REQUIRED",
-            "شناسه درخواست فروش دارای کسری الزامی است",
+            "STOCK_CORRECTION_REQUEST_TOKEN_REQUIRED",
             http_status=400,
         )
     if payload.get("confirm_unexplained_physical_surplus") is not True:
-        raise ApiError(
-            "PHYSICAL_SURPLUS_CONFIRMATION_REQUIRED",
-            "باید تأیید کنید که کالا واقعاً موجود است و منشأ ثبت‌نشده دیگری ندارد",
+        raise ApiError("PHYSICAL_SURPLUS_CONFIRMATION_REQUIRED", "PHYSICAL_SURPLUS_CONFIRMATION_REQUIRED",
             http_status=400,
         )
     if not _can(ctx, db, business_id, "goods_expense_income", "add"):
-        raise ApiError("FORBIDDEN", "مجوز ایجاد کالای درآمدشده را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.quick_sale_stock_correction_service import correct_failed_quick_sale
 
     result = correct_failed_quick_sale(
@@ -682,7 +676,7 @@ def resolve_stock_discrepancy_endpoint(
     ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
     if not _can(ctx, db, business_id, "goods_expense_income", "add"):
-        raise ApiError("FORBIDDEN", "مجوز ایجاد کالای درآمدشده را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.inventory_discrepancy_service import resolve_case_with_goods_income
 
     result = resolve_case_with_goods_income(

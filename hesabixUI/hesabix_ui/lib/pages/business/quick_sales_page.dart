@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
@@ -395,7 +396,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              '${pending.length} فروش قبلی هنوز در حال ثبت است؛ وضعیتشان پیگیری می‌شود.',
+              AppLocalizations.of(context).qsP0PreviousSalesAreStillBeing('${pending.length}'),
         );
         for (final job in pending) {
           final requestId = job['request_id']?.toString();
@@ -439,8 +440,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message: message == null || message.isEmpty
-              ? 'یکی از فروش‌های قبلی ثبت نشده است؛ سبد را بررسی و دوباره ثبت کنید.'
-              : 'یک فروش قبلی ثبت نشد: $message',
+              ? AppLocalizations.of(context).qsAPreviousSaleWasNotSaved
+              : AppLocalizations.of(context).qsAPreviousSaleWasNotSaved2('${message}'),
           isError: true,
         );
       }
@@ -461,8 +462,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message: invoiceCode == null || invoiceCode.isEmpty
-              ? 'ثبت فروش قبلی تکمیل شد.'
-              : 'ثبت فروش قبلی تکمیل شد ($invoiceCode).',
+              ? AppLocalizations.of(context).qsThePreviousSaleWasSaved
+              : AppLocalizations.of(context).qsThePreviousSaleWasSavedP0('${invoiceCode}'),
         );
       }
     } catch (_) {
@@ -877,7 +878,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری تنظیمات: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
         setState(() {
@@ -959,7 +960,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       _parkedStorageWarningShown = true;
       SnackBarHelper.show(
         context,
-        message: 'ذخیره محلی فروش‌های پارک‌شده انجام نشد.',
+        message: AppLocalizations.of(context).qsParkedSalesCouldNotBeSaved,
         isError: true,
       );
     }
@@ -1261,7 +1262,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            'سبد فروش نگه داشته شد؛ پس از اصلاح می‌توانید دوباره ثبت کنید.',
+            AppLocalizations.of(context).qsTheSaleCartWasKeptYou,
       );
     }
     return renewedSaleId;
@@ -1273,7 +1274,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            'این سبد هنوز در حال ثبت است؛ پس از پایان پردازش قابل انتخاب می‌شود.',
+            AppLocalizations.of(context).qsThisCartIsStillBeingSaved,
       );
       return;
     }
@@ -1315,7 +1316,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).qsCancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
@@ -1411,14 +1412,14 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         if (_deferredStockShortages.isNotEmpty)
           MaterialBanner(
             content: Text(
-              '${_deferredStockShortages.length} فروش با کسری موجودی منتظر بررسی است؛ سبدها محفوظ‌اند.',
+              AppLocalizations.of(context).qsP0SalesWithStockShortageAre('${_deferredStockShortages.length}'),
             ),
             actions: [
               TextButton(
                 onPressed: _isSaving || _reviewingStockShortage
                     ? null
                     : () => unawaited(_reviewDeferredStockShortage()),
-                child: const Text('بررسی کسری'),
+                child: Text(AppLocalizations.of(context).qsReviewShortage),
               ),
             ],
           ),
@@ -1700,7 +1701,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         overpaymentAmount: _changeAmount,
         currencyUnit: _paymentCurrencyUnit,
         decimalPlaces: _invoiceCurrencyDecimalPlaces,
-        customerName: _selectedCustomer?.name ?? 'مشتری ناشناس',
+        customerName: _selectedCustomer?.name ?? AppLocalizations.of(context).quickSalesParkedAnonymousCustomer,
         customerId: _selectedCustomer?.id,
         isAnonymousCustomer: _isAnonymousSelected,
         initialValue: _validChangeResolution,
@@ -1729,7 +1730,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         _defaultCurrencyId,
         _businessCurrenciesCache,
       ) ??
-      'ریال';
+      AppLocalizations.of(context).taxCurrencyRial;
 
   void _onPaymentsChanged(List<InvoiceTransaction> payments) {
     setState(() {
@@ -1939,8 +1940,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               notes.add(t.personShareSmsSent);
             } else {
               final error = smsResult?['error']?.toString() ?? '';
-              if (error.contains('قالب') ||
-                  error.contains('فعال') ||
+              if (error.contains(AppLocalizations.of(context).workflowTemplateDefault) ||
+                  error.contains(AppLocalizations.of(context).isActive) ||
                   error.contains('template')) {
                 notes.add(t.quickSalesShareNoTemplateHint);
               } else if (error.isNotEmpty) {
@@ -1978,8 +1979,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               notes.add(t.quickSalesShareEmailSent);
             } else {
               final error = emailResult?['error']?.toString() ?? '';
-              if (error.contains('قالب') ||
-                  error.contains('فعال') ||
+              if (error.contains(AppLocalizations.of(context).workflowTemplateDefault) ||
+                  error.contains(AppLocalizations.of(context).isActive) ||
                   error.contains('template')) {
                 notes.add(t.quickSalesShareNoTemplateHint);
               } else if (error.isNotEmpty) {
@@ -2030,7 +2031,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'خطا در افزودن محصول: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).qsErrorAddingProductP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -2213,7 +2214,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           });
           SnackBarHelper.show(
             context,
-            message: 'محصولی یافت نشد',
+            message: AppLocalizations.of(context).qsNoProductFound,
             isError: true,
           );
         }
@@ -2260,7 +2261,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'خطا در جستجو: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).qsSearchErrorP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -2280,7 +2281,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'مجوز افزودن کالا و خدمات را ندارید.',
+          message: AppLocalizations.of(context).qsYouDoNotHavePermissionTo,
           isError: true,
         );
       }
@@ -2333,7 +2334,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           } catch (e) {
             SnackBarHelper.show(
               context,
-              message: 'کالا ثبت شد اما خطا در افزودن به سبد: ${_errorText(e)}',
+              message: AppLocalizations.of(context).qsTheProductWasSavedButAdding('${_errorText(e)}'),
               isError: true,
             );
           }
@@ -2354,7 +2355,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'خطا در باز کردن دیالوگ افزودن کالا: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).qsErrorOpeningTheAddProductDialog('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -2413,7 +2414,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       }
     } catch (e) {
       // در صورت خطا، null برگردان تا از قیمت پایه استفاده شود
-      debugPrint('خطا در دریافت قیمت از لیست قیمت: $e');
+      debugPrint(AppLocalizations.of(context).qsPageErrorLoadingPriceFromPriceList('${e}'));
     }
 
     _priceListCache[productId] = null;
@@ -2440,7 +2441,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'در سبد کالاهای یونیک از انبار دیگری وجود دارد. ابتدا آن را حذف کنید یا انبار همان کالا را انتخاب کنید.',
+              AppLocalizations.of(context).qsTheCartHasUniqueItemsFrom,
           isError: true,
         );
         return;
@@ -2935,14 +2936,14 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('پاک کردن سبد'),
+        title: Text(AppLocalizations.of(context).qsClearCart),
         content: Text(
-          'آیا مطمئن هستید که می‌خواهید همه ${_cartItems.length} محصول را از سبد حذف کنید؟',
+          AppLocalizations.of(context).qsRemoveAllP0ProductsFromThe('${_cartItems.length}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('انصراف'),
+            child: Text(AppLocalizations.of(context).qsCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -2950,7 +2951,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: const Text('پاک کردن'),
+            child: Text(AppLocalizations.of(context).qsClear),
           ),
         ],
       ),
@@ -2964,7 +2965,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         _globalDiscountValueController.clear();
       });
       _barcodeFocus.requestFocus();
-      SnackBarHelper.show(context, message: 'سبد خرید پاک شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).qsCartCleared);
     }
   }
 
@@ -3049,7 +3050,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       builder: (dialogContext) => QuickSalesStockShortageDialog(
         shortages: shortages,
         saleLabel:
-            '${_selectedCustomer?.name ?? 'مشتری ناشناس'} — ${_cartItems.length} قلم',
+            AppLocalizations.of(context).qsP0P1Items('${_selectedCustomer?.name ?? AppLocalizations.of(context).qsUnknownCustomer}', '${_cartItems.length}'),
         workflowEnabled: _enableStockShortageOverride,
         canOverride: widget.authStore.hasBusinessPermission(
           'inventory',
@@ -3084,24 +3085,24 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           scrollable: true,
-          title: const Text('ثبت یک‌باره با موجودی منفی'),
+          title: Text(AppLocalizations.of(context).qsSubmitOnceWithNegativeStock),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 value: reason,
-                decoration: const InputDecoration(labelText: 'علت'),
-                items: const [
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).qsReason),
+                items: [
                   DropdownMenuItem(
                     value: 'physical_stock_exists',
-                    child: Text('کالا به‌صورت فیزیکی موجود است'),
+                    child: Text(AppLocalizations.of(context).qsTheItemIsPhysicallyInStock),
                   ),
                   DropdownMenuItem(
                     value: 'urgent_sale',
-                    child: Text('فروش فوری؛ اصلاح بعداً انجام می‌شود'),
+                    child: Text(AppLocalizations.of(context).qsUrgentSaleAdjustmentWillBeDone),
                   ),
-                  DropdownMenuItem(value: 'other', child: Text('سایر')),
+                  DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context).qsOther)),
                 ],
                 onChanged: (value) => setDialogState(
                   () => reason = value ?? 'physical_stock_exists',
@@ -3112,8 +3113,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 controller: note,
                 decoration: InputDecoration(
                   labelText: reason == 'other'
-                      ? 'توضیح (الزامی)'
-                      : 'توضیح (اختیاری)',
+                      ? AppLocalizations.of(context).qsNoteRequired
+                      : AppLocalizations.of(context).qsNoteOptional,
                 ),
                 maxLines: 2,
               ),
@@ -3122,7 +3123,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).qsCancel),
             ),
             FilledButton(
               onPressed: () {
@@ -3134,7 +3135,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       'qs-${widget.businessId}-${DateTime.now().microsecondsSinceEpoch}',
                 });
               },
-              child: const Text('تأیید و ثبت'),
+              child: Text(AppLocalizations.of(context).qsConfirmAndSubmit),
             ),
           ],
         ),
@@ -3180,7 +3181,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     });
     // اعتبارسنجی سبد خرید
     if (_cartItems.isEmpty) {
-      SnackBarHelper.show(context, message: 'سبد خرید خالی است', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).qsTheCartIsEmpty, isError: true);
       setState(() => _saveAction = _QuickSalesSaveAction.none);
       return;
     }
@@ -3190,7 +3191,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            'ارز پیش‌فرض تنظیم نشده است. لطفاً در تنظیمات فاکتور سریع تنظیم کنید.',
+            AppLocalizations.of(context).qsDefaultCurrencyIsNotSetSet,
         isError: true,
       );
       setState(() => _saveAction = _QuickSalesSaveAction.none);
@@ -3201,7 +3202,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (_enableWarehouseDocument && _defaultWarehouseId == null) {
       SnackBarHelper.show(
         context,
-        message: 'برای صدور حواله انبار، انتخاب انبار الزامی است',
+        message: AppLocalizations.of(context).qsSelectingAWarehouseIsRequiredTo,
         isError: true,
       );
       setState(() => _saveAction = _QuickSalesSaveAction.none);
@@ -3225,18 +3226,18 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('ثبت بدون دریافت'),
+          title: Text(AppLocalizations.of(context).qsSubmitWithoutReceipt),
           content: Text(
-            'هیچ پرداختی ثبت نشده است و مبلغ ${_formatNumber(_paymentTargetAmount)} $_paymentCurrencyUnit در حساب مشتری تسویه‌نشده می‌ماند. ادامه می‌دهید؟',
+            AppLocalizations.of(context).qsNoPaymentIsRecordedAndP0('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).qsCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('ثبت نسیه'),
+              child: Text(AppLocalizations.of(context).qsSubmitOnCredit),
             ),
           ],
         ),
@@ -3382,7 +3383,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'خطا: مشتری ناشناس تنظیم نشده است. لطفاً در تنظیمات فروش سریع یک مشتری پیش‌فرض انتخاب کنید.',
+              AppLocalizations.of(context).qsErrorAnonymousCustomerIsNotSet,
           isError: true,
         );
         setState(() {
@@ -3463,8 +3464,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message: errorMessage == null || errorMessage.isEmpty
-              ? 'ثبت قبلی این فروش ناموفق بود؛ سبد نگه داشته شد و می‌توانید دوباره تلاش کنید.'
-              : 'ثبت قبلی این فروش ناموفق بود: $errorMessage',
+              ? AppLocalizations.of(context).qsThePreviousSubmitForThisSale
+              : AppLocalizations.of(context).qsThePreviousSubmitForThisSale2('${errorMessage}'),
           isError: true,
         );
         if (appliedStockCorrectionToken == null) _markCurrentSaleRequestForRetry();
@@ -3475,7 +3476,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'درخواست فروش برای ثبت ارسال شد؛ می‌توانید فروش بعدی را شروع کنید.',
+              AppLocalizations.of(context).qsTheSaleWasSentForSaving,
         );
         unawaited(
           _watchQuickSaleInvoiceJob(
@@ -3499,7 +3500,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       _openBlankSaleAfterSuccessfulSave();
 
-      final successMsg = StringBuffer('فاکتور با موفقیت ثبت شد');
+      final successMsg = StringBuffer(AppLocalizations.of(context).invoiceCreatedSuccess);
       if (invoiceCode != null) successMsg.write(' ($invoiceCode)');
       SnackBarHelper.show(context, message: successMsg.toString());
 
@@ -3518,7 +3519,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       } else if (shouldPrint && resolvedInvoiceId == null) {
         SnackBarHelper.show(
           context,
-          message: 'فاکتور ثبت شد اما شناسه فاکتور برای چاپ در دسترس نیست',
+          message: AppLocalizations.of(context).qsTheInvoiceWasSavedButThe,
           isError: true,
         );
       }
@@ -3529,7 +3530,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           SnackBarHelper.show(
             context,
             message:
-                'اصلاح موجودی ثبت شد، اما فاکتور هنوز به علت کسری موجودی ثبت نشد. تاریخ فاکتور و گردش انبار را بررسی کنید؛ با تکرار ثبت، سند اصلاح جدید ساخته نمی‌شود.',
+                AppLocalizations.of(context).qsInventoryWasAdjustedButTheInvoice,
             isError: true,
           );
         } else if (shortages.isNotEmpty && stockOverride == null) {
@@ -3549,7 +3550,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               SnackBarHelper.show(
                 context,
                 message:
-                    'اصلاح موجودی انجام نشد: ${ErrorExtractor.forContext(correctionError, context)}',
+                    AppLocalizations.of(context).qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(correctionError, context)}'),
                 isError: true,
               );
             }
@@ -3562,20 +3563,20 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             return;
           }
         } else {
-          String errorMessage = 'خطا در ثبت فاکتور';
+          String errorMessage = AppLocalizations.of(context).qsPageErrorPostingInvoice;
           if (e.toString().contains('INSUFFICIENT_STOCK')) {
-            errorMessage = 'موجودی کافی برای برخی محصولات وجود ندارد';
+            errorMessage = AppLocalizations.of(context).qsPageStockIsNotEnoughForSome;
           } else if (e.toString().contains(
             'QUICK_SALE_CUSTOMER_BALANCE_CHANGED',
           )) {
             errorMessage =
-                'مانده حساب مشتری تغییر کرده است؛ مانده جدید را بررسی کنید';
+                AppLocalizations.of(context).qsPageTheCustomerBalanceHasChangedReview;
             unawaited(_refreshCustomerBalance());
           } else if (e.toString().contains('CURRENCY')) {
-            errorMessage = 'خطا در تنظیمات ارز';
+            errorMessage = AppLocalizations.of(context).qsPageCurrencySettingsError;
           } else {
             errorMessage =
-                'خطا در ثبت فاکتور: ${ErrorExtractor.forContext(e, context)}';
+                AppLocalizations.of(context).qsPageErrorPostingInvoiceP0('${ErrorExtractor.forContext(e, context)}');
           }
           SnackBarHelper.show(context, message: errorMessage, isError: true);
         }
@@ -3652,7 +3653,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            'اصلاح موجودی قبلی ثبت شده، اما فاکتور هنوز کسری دارد؛ موجودی و تاریخ گردش را بررسی کنید.',
+            AppLocalizations.of(context).qsAPreviousInventoryAdjustmentExistsBut,
         isError: true,
       );
     }
@@ -3689,7 +3690,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            'اصلاح موجودی انجام نشد: ${ErrorExtractor.forContext(error, context)}',
+            AppLocalizations.of(context).qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(error, context)}'),
         isError: true,
       );
     }
@@ -3733,13 +3734,13 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         if (invoiceId == null) {
           SnackBarHelper.show(
             context,
-            message: 'ثبت فروش تکمیل شد اما شناسهٔ فاکتور برنگشت.',
+            message: AppLocalizations.of(context).qsTheSaleWasSavedButNo,
             isError: true,
           );
           return;
         }
         _completeQueuedSale(requestId);
-        var message = 'فاکتور با موفقیت ثبت شد';
+        var message = AppLocalizations.of(context).invoiceCreatedSuccess;
         if (invoiceCode != null && invoiceCode.isNotEmpty) {
           message += ' ($invoiceCode)';
         }
@@ -3775,16 +3776,16 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           return;
         }
         final message = quickSalesStockShortageCodes.contains(errorCode)
-            ? 'فروش ثبت نشد؛ موجودی کافی نیست. لطفاً موجودی کالاها را بررسی کنید.'
+            ? AppLocalizations.of(context).qsPageSaleWasNotPostedStockIs
             : (job['error_message']?.toString().trim().isNotEmpty == true
                   ? job['error_message'].toString()
-                  : 'ثبت فروش ناموفق بود. لطفاً دوباره تلاش کنید.');
+                  : AppLocalizations.of(context).qsPageSaleFailedPleaseTryAgain);
         SnackBarHelper.show(context, message: message, isError: true);
         if (failedSaleId != null) {
           SnackBarHelper.show(
             context,
             message:
-                'سبد فروش نگه داشته شد؛ پس از اصلاح می‌توانید دوباره ثبت کنید.',
+                AppLocalizations.of(context).qsTheSaleCartWasKeptYou,
           );
         }
         return;
@@ -3802,7 +3803,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            'ثبت فروش هنوز در حال انجام است؛ وضعیت آن در سرور ذخیره شده است.',
+            AppLocalizations.of(context).qsTheSaleIsStillBeingSaved,
       );
     }
   }
@@ -3841,7 +3842,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       try {
         await _printInvoice(invoiceId: invoiceId, invoiceCode: invoiceCode);
       } catch (e) {
-        followUpNotes.add('خطا در چاپ: ${_errorText(e)}');
+        followUpNotes.add(AppLocalizations.of(context).qsPagePrintErrorP0('${_errorText(e)}'));
       }
     }
 
@@ -3902,7 +3903,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              'خطا در چاپ فاکتور: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).qsErrorPrintingInvoiceP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -4074,8 +4075,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           SnackBarHelper.show(
             context,
             message: _enableStockShortageOverride
-                ? 'هشدار کسری موجودی؛ هنگام ثبت درباره نحوه ادامه تصمیم می‌گیرید. موجودی: ${_formatNumber(stock)}'
-                : 'موجودی کافی نیست. موجودی: ${_formatNumber(stock)}',
+                ? AppLocalizations.of(context).qsStockShortageWarningYouWillChoose('${_formatNumber(stock)}')
+                : AppLocalizations.of(context).qsNotEnoughStockAvailableP0('${_formatNumber(stock)}'),
             isError: true,
           );
           if (!_enableStockShortageOverride) return;
@@ -4249,9 +4250,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       );
     }
     if (!_barcodeSuggestionsLoading && _barcodeSuggestions.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 90,
-        child: Center(child: Text('کالایی یافت نشد')),
+        child: Center(child: Text(AppLocalizations.of(context).qsNoItemFound)),
       );
     }
     return Column(
@@ -4311,8 +4312,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (code.isNotEmpty)
-                              Text('کد: $code', style: subStyle),
-                            if (gb != null) Text('بارکد: $gb', style: subStyle),
+                              Text(AppLocalizations.of(context).qsCodeP0('${code}'), style: subStyle),
+                            if (gb != null) Text(AppLocalizations.of(context).qsBarcodeP0('${gb}'), style: subStyle),
                           ],
                         )
                       : null,
@@ -4676,11 +4677,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           isRequired: false,
           enableQuickCreateOnSubmit: true,
           quickCreateHint: _settings?['quick_customer_group_id'] == null
-              ? 'مشتری جدید بدون گروه ثبت می‌شود؛ نام، موبایل یا هر دو را وارد کنید.'
-              : 'مشتری جدید در گروه پیش‌فرض فروش سریع ثبت می‌شود؛ نام، موبایل یا هر دو را وارد کنید.',
+              ? AppLocalizations.of(context).qsTheNewCustomerWillBeSaved
+              : AppLocalizations.of(context).qsTheNewCustomerWillBeSaved2,
           dense: dense,
-          label: 'مشتری',
-          hintText: 'مشتری ناشناس',
+          label: AppLocalizations.of(context).qsCustomer,
+          hintText: AppLocalizations.of(context).qsAnonymousCustomer,
         ),
         if (!_isAnonymousSelected) ...[
           const SizedBox(height: 6),
@@ -4699,7 +4700,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           color: cs.surfaceContainerLow,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: const Row(
+        child: Row(
           children: [
             SizedBox(
               width: 16,
@@ -4707,7 +4708,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 8),
-            Expanded(child: Text('در حال دریافت مانده حساب…')),
+            Expanded(child: Text(AppLocalizations.of(context).qsLoadingAccountBalance)),
           ],
         ),
       );
@@ -4723,12 +4724,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           children: [
             Expanded(
               child: Text(
-                'مانده حساب دریافت نشد',
+                AppLocalizations.of(context).qsAccountBalanceCouldNotBeLoaded,
                 style: TextStyle(color: cs.onErrorContainer),
               ),
             ),
             IconButton(
-              tooltip: 'تلاش دوباره',
+              tooltip: AppLocalizations.of(context).qsTryAgain,
               onPressed: () => unawaited(_refreshCustomerBalance()),
               icon: const Icon(Icons.refresh),
             ),
@@ -4764,12 +4765,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ),
         title: Text.rich(
           TextSpan(
-            text: 'مانده حساب: ',
+            text: AppLocalizations.of(context).qsAccountBalance,
             children: [
               TextSpan(
                 text: isSettled
-                    ? 'تسویه'
-                    : '${_formatNumber(balance.abs())} $_paymentCurrencyUnit — $status',
+                    ? AppLocalizations.of(context).qsSettle
+                    : '${_formatNumber(balance.abs())} $_paymentCurrencyUnit — ${personBalanceStatusLabel(status, AppLocalizations.of(context))}',
                 style: TextStyle(
                   color: statusColor,
                   fontWeight: FontWeight.w700,
@@ -4781,9 +4782,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         subtitle: Text(
           _applyCustomerBalance
               ? remainingCredit > _paymentEpsilon
-                    ? 'قابل تسویه: ${_formatNumber(_paymentTargetAmount)} $_paymentCurrencyUnit • اعتبار باقی‌مانده: ${_formatNumber(remainingCredit)}'
-                    : 'مبلغ قابل تسویه: ${_formatNumber(_paymentTargetAmount)} $_paymentCurrencyUnit'
-              : 'اعمال مانده در مبلغ قابل تسویه این فروش',
+                    ? AppLocalizations.of(context).qsPayableP0P1RemainingCreditP2('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}', '${_formatNumber(remainingCredit)}')
+                    : AppLocalizations.of(context).qsPageAmountToSettleP0P1('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}')
+              : AppLocalizations.of(context).qsPageApplyTheBalanceToTheAmount,
         ),
         value: _applyCustomerBalance,
         onChanged: isSettled || _isSaving
@@ -4806,8 +4807,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }) {
     final dateWidget = DateInputField(
       value: _documentDate,
-      labelText: 'تاریخ فاکتور',
-      hintText: 'انتخاب تاریخ',
+      labelText: AppLocalizations.of(context).qsInvoiceDate,
+      hintText: AppLocalizations.of(context).qsSelectDate,
       calendarController: widget.calendarController,
       isDense: true,
       contentPadding: const EdgeInsetsDirectional.only(
@@ -4834,8 +4835,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           (context, {required currentLength, required isFocused, maxLength}) =>
               null,
       decoration: InputDecoration(
-        labelText: 'شرح',
-        hintText: 'اختیاری',
+        labelText: AppLocalizations.of(context).qsDescription,
+        hintText: AppLocalizations.of(context).qsOptional,
         border: const OutlineInputBorder(),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
@@ -4865,7 +4866,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(bottom: 4),
                 title: Text(
-                  'شرح سند (اختیاری)',
+                  AppLocalizations.of(context).qsDocumentDescriptionOptional,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -4952,12 +4953,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ),
         if (item.discountValue > 0)
           Text(
-            'تخفیف: ${item.discountType == 'percent' ? '${item.discountValue}%' : _formatNumber(item.discountValue)}',
+            AppLocalizations.of(context).qsDiscountP0('${item.discountType == 'percent' ? '${item.discountValue}%' : _formatNumber(item.discountValue)}'),
             style: TextStyle(fontSize: compact ? 10 : 11, color: cs.error),
           ),
         if (item.taxRate > 0)
           Text(
-            'مالیات: ${item.taxRate}%',
+            AppLocalizations.of(context).qsTaxP0('${item.taxRate}'),
             style: TextStyle(
               fontSize: compact ? 10 : 11,
               color: cs.onSurface.withOpacity(0.6),
@@ -5019,14 +5020,14 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('فروش سریع')),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).qsQuickSales)),
         body: Column(
           children: [
             const LinearProgressIndicator(),
             Expanded(
               child: Center(
                 child: Text(
-                  'در حال بارگذاری تنظیمات فروش سریع...',
+                  AppLocalizations.of(context).qsLoadingQuickSalesSettings,
                   style: TextStyle(color: cs.onSurface.withOpacity(0.7)),
                 ),
               ),
@@ -5039,8 +5040,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       'invoice_sales',
       action: 'add',
     )) {
-      return const AccessDeniedPage(
-        message: 'دسترسی شما برای فروش سریع محدود شده است',
+      return AccessDeniedPage(
+        message: AppLocalizations.of(context).qsYourAccessToQuickSalesIs,
       );
     }
 
@@ -5055,9 +5056,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             ? (isCompactHeader
                   ? Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'فروش سریع',
+                            AppLocalizations.of(context).qsQuickSales,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -5082,10 +5083,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('فروش سریع'),
+                        Text(AppLocalizations.of(context).qsQuickSales),
                         if (_cartItems.isNotEmpty)
                           Text(
-                            '${_cartItems.length} قلم • ${_formatNumber(_totalAmount)}',
+                            AppLocalizations.of(context).qsP0ItemsP1('${_cartItems.length}', '${_formatNumber(_totalAmount)}'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -5098,7 +5099,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                     ))
             : Row(
                 children: [
-                  const Text('فروش سریع'),
+                  Text(AppLocalizations.of(context).qsQuickSales),
                   if (_cartItems.isNotEmpty) ...[
                     const SizedBox(width: 16),
                     Container(
@@ -5111,7 +5112,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '${_cartItems.length} قلم',
+                        AppLocalizations.of(context).qsP0Items('${_cartItems.length}'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -5144,7 +5145,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           if (_cartItems.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.clear_all),
-              tooltip: 'پاک کردن سبد (Ctrl+K)',
+              tooltip: AppLocalizations.of(context).qsClearCartCtrlK,
               onPressed: _clearCart,
             ),
           if (widget.authStore.hasBusinessPermission('settings', 'business') ||
@@ -5154,7 +5155,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               ))
             IconButton(
               icon: const Icon(Icons.settings),
-              tooltip: 'تنظیمات',
+              tooltip: AppLocalizations.of(context).qsSettings,
               onPressed: _isSaving
                   ? null
                   : () async {
@@ -5210,7 +5211,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                   onPressed: _loadingStocksBulk
                                       ? null
                                       : () => _refreshAllStocks(),
-                                  tooltip: 'به‌روزرسانی موجودی',
+                                  tooltip: AppLocalizations.of(context).qsUpdateInventory,
                                 ),
                               Expanded(
                                 child: _buildBarcodeSearchField(
@@ -5255,7 +5256,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                   onPressed: _loadingStocksBulk
                                       ? null
                                       : () => _refreshAllStocks(),
-                                  tooltip: 'به‌روزرسانی موجودی',
+                                  tooltip: AppLocalizations.of(context).qsUpdateInventory,
                                 ),
                               Expanded(
                                 child: _buildBarcodeSearchField(compact: false),
@@ -5283,7 +5284,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                'سبد خرید خالی است',
+                                AppLocalizations.of(context).qsTheCartIsEmpty,
                                 style: TextStyle(color: cs.outline),
                               ),
                             ],
@@ -5341,7 +5342,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: Text(
-                                                  'موجودی کافی نیست! موجودی: ${_formatNumber(_getCartStock(item) ?? 0)}، درخواست: ${_formatNumber(item.quantity)}',
+                                                  AppLocalizations.of(context).qsNotEnoughStockAvailableP0Requested('${_formatNumber(_getCartStock(item) ?? 0)}', '${_formatNumber(item.quantity)}'),
                                                   style: TextStyle(
                                                     fontSize: isCompact
                                                         ? 11
@@ -5372,7 +5373,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                 ),
                                                 const SizedBox(height: 4),
                                                 Text(
-                                                  'کد: ${item.productCode ?? '-'}',
+                                                  AppLocalizations.of(context).qsCodeP0('${item.productCode ?? '-'}'),
                                                   style: TextStyle(
                                                     color: cs.onSurface
                                                         .withOpacity(0.7),
@@ -5389,7 +5390,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                           top: 4,
                                                         ),
                                                     child: Text(
-                                                      'قیمت خرید: ${_formatNumber(item.basePurchasePriceMainUnit!)}',
+                                                      AppLocalizations.of(context).qsPurchasePriceP0('${_formatNumber(item.basePurchasePriceMainUnit!)}'),
                                                       style: TextStyle(
                                                         fontSize: 11,
                                                         color: cs.onSurface
@@ -5465,10 +5466,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                             ),
                                                             Text(
                                                               stock != null
-                                                                  ? 'موجودی: ${_formatNumber(stock)}'
+                                                                  ? AppLocalizations.of(context).qsStockP0('${_formatNumber(stock)}')
                                                                   : (isStockPending
-                                                                        ? 'در حال بررسی موجودی...'
-                                                                        : 'موجودی نامشخص'),
+                                                                        ? AppLocalizations.of(context).qsPageCheckingStock
+                                                                        : AppLocalizations.of(context).qsPageStockUnknown),
                                                               style: TextStyle(
                                                                 fontSize: 11,
                                                                 color:
@@ -5501,7 +5502,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                             ),
                                             onPressed: () =>
                                                 _editCartItem(index),
-                                            tooltip: 'ویرایش',
+                                            tooltip: AppLocalizations.of(context).qsEdit,
                                             visualDensity: isCompact
                                                 ? VisualDensity.compact
                                                 : VisualDensity.standard,
@@ -5513,7 +5514,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                             ),
                                             onPressed: () =>
                                                 _removeFromCart(index),
-                                            tooltip: 'حذف',
+                                            tooltip: AppLocalizations.of(context).qsDelete,
                                             visualDensity: isCompact
                                                 ? VisualDensity.compact
                                                 : VisualDensity.standard,
@@ -5609,10 +5610,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           color: cs.surface,
           child: TabBar(
             controller: _mobileTabController,
-            tabs: const [
-              Tab(icon: Icon(Icons.shopping_cart_outlined), text: 'اقلام'),
-              Tab(icon: Icon(Icons.description_outlined), text: 'اطلاعات سند'),
-              Tab(icon: Icon(Icons.payments_outlined), text: 'پرداخت و ثبت'),
+            tabs: [
+              Tab(icon: Icon(Icons.shopping_cart_outlined), text: AppLocalizations.of(context).qsItems),
+              Tab(icon: Icon(Icons.description_outlined), text: AppLocalizations.of(context).qsDocumentInfo),
+              Tab(icon: Icon(Icons.payments_outlined), text: AppLocalizations.of(context).qsPayAndSubmit),
             ],
           ),
         ),
@@ -5659,7 +5660,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       onPressed: _loadingStocksBulk
                           ? null
                           : () => _refreshAllStocks(),
-                      tooltip: 'به‌روزرسانی موجودی',
+                      tooltip: AppLocalizations.of(context).qsUpdateInventory,
                     ),
                   Expanded(child: _buildBarcodeSearchField(compact: isCompact)),
                 ],
@@ -5684,7 +5685,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'سبد خرید خالی است',
+                          AppLocalizations.of(context).qsTheCartIsEmpty,
                           style: TextStyle(color: cs.outline),
                         ),
                       ],
@@ -5733,7 +5734,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'موجودی کافی نیست! موجودی: ${_formatNumber(_getCartStock(item) ?? 0)}، درخواست: ${_formatNumber(item.quantity)}',
+                                            AppLocalizations.of(context).qsNotEnoughStockAvailableP0Requested('${_formatNumber(_getCartStock(item) ?? 0)}', '${_formatNumber(item.quantity)}'),
                                             style: TextStyle(
                                               fontSize: isCompact ? 11 : 12,
                                               color: cs.onErrorContainer,
@@ -5760,7 +5761,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            'کد: ${item.productCode ?? '-'}',
+                                            AppLocalizations.of(context).qsCodeP0('${item.productCode ?? '-'}'),
                                             style: TextStyle(
                                               color: cs.onSurface.withOpacity(
                                                 0.7,
@@ -5776,7 +5777,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                 top: 4,
                                               ),
                                               child: Text(
-                                                'قیمت خرید: ${_formatNumber(item.basePurchasePriceMainUnit!)}',
+                                                AppLocalizations.of(context).qsPurchasePriceP0('${_formatNumber(item.basePurchasePriceMainUnit!)}'),
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   color: cs.onSurface
@@ -5843,10 +5844,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                       const SizedBox(width: 4),
                                                       Text(
                                                         stock != null
-                                                            ? 'موجودی: ${_formatNumber(stock)}'
+                                                            ? AppLocalizations.of(context).qsStockP0('${_formatNumber(stock)}')
                                                             : (isStockPending
-                                                                  ? 'در حال بررسی موجودی...'
-                                                                  : 'موجودی نامشخص'),
+                                                                  ? AppLocalizations.of(context).qsPageCheckingStock
+                                                                  : AppLocalizations.of(context).qsPageStockUnknown),
                                                         style: TextStyle(
                                                           fontSize: 11,
                                                           color: insufficient
@@ -5873,7 +5874,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                     IconButton(
                                       icon: const Icon(Icons.edit, size: 20),
                                       onPressed: () => _editCartItem(index),
-                                      tooltip: 'ویرایش',
+                                      tooltip: AppLocalizations.of(context).qsEdit,
                                       visualDensity: isCompact
                                           ? VisualDensity.compact
                                           : VisualDensity.standard,
@@ -5881,7 +5882,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                     IconButton(
                                       icon: const Icon(Icons.delete, size: 20),
                                       onPressed: () => _removeFromCart(index),
-                                      tooltip: 'حذف',
+                                      tooltip: AppLocalizations.of(context).qsDelete,
                                       visualDensity: isCompact
                                           ? VisualDensity.compact
                                           : VisualDensity.standard,
@@ -5935,12 +5936,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.person_outline),
-                title: Text(_selectedCustomer?.name ?? 'مشتری ناشناس'),
+                title: Text(_selectedCustomer?.name ?? AppLocalizations.of(context).qsAnonymousCustomer),
                 trailing: TextButton(
                   onPressed: _isSaving
                       ? null
                       : () => _mobileTabController.animateTo(1),
-                  child: const Text('تغییر مشتری'),
+                  child: Text(AppLocalizations.of(context).qsChangeCustomer),
                 ),
               ),
               _buildCheckoutScrollBody(
@@ -5968,7 +5969,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             ? Icons.filter_alt
             : Icons.filter_alt_outlined,
       ),
-      tooltip: 'فیلتر دسته‌بندی',
+      tooltip: AppLocalizations.of(context).qsCategoryFilter,
       color: _selectedCategoryId != null
           ? cs.primary
           : cs.onSurface.withOpacity(0.6),
@@ -5984,10 +5985,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         focusNode: _barcodeFocus,
         enabled: !_barcodeSearching,
         decoration: InputDecoration(
-          labelText: compact ? 'جستجوی کالا' : 'بارکد / کد / نام محصول',
+          labelText: compact ? AppLocalizations.of(context).qsSearchProducts : AppLocalizations.of(context).qsBarcodeCodeProductName,
           hintText: compact
-              ? 'کد، نام یا بارکد'
-              : 'اسکن یا وارد کردن بارکد، کد یا نام',
+              ? AppLocalizations.of(context).qsCodeNameOrBarcode
+              : AppLocalizations.of(context).qsScanOrEnterBarcodeCodeOr,
           prefixIcon: compact ? null : Icon(Icons.qr_code_scanner),
           isDense: compact,
           border: const OutlineInputBorder(),
@@ -6013,7 +6014,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               if (_canCreateProducts)
                 IconButton(
                   icon: Icon(Icons.add),
-                  tooltip: 'افزودن کالای جدید',
+                  tooltip: AppLocalizations.of(context).qsAddNewProduct,
                   onPressed: () => _openAddProductDialog(),
                   visualDensity: compact
                       ? VisualDensity.compact
@@ -6022,7 +6023,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               if (_supportsCameraScanButton)
                 IconButton(
                   icon: const Icon(Icons.photo_camera_outlined),
-                  tooltip: 'اسکن بارکد یا QR با دوربین',
+                  tooltip: AppLocalizations.of(context).qsScanBarcodeOrQrWithCamera,
                   onPressed: _scanBarcodeWithCamera,
                   visualDensity: compact
                       ? VisualDensity.compact
@@ -6036,7 +6037,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                     Icons.add_circle,
                     color: SemanticColorResolver.positive(context),
                   ),
-                  tooltip: 'افزودن کالای جدید: $_lastFailedSearchQuery',
+                  tooltip: AppLocalizations.of(context).qsAddNewProductP0('${_lastFailedSearchQuery}'),
                   onPressed: () =>
                       _openAddProductDialog(presetName: _lastFailedSearchQuery),
                   visualDensity: compact
@@ -6046,7 +6047,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               IconButton(
                 icon: const Icon(Icons.search),
                 onPressed: () => _searchByBarcode(_barcodeController.text),
-                tooltip: 'جستجو',
+                tooltip: AppLocalizations.of(context).qsSearch,
                 visualDensity: compact
                     ? VisualDensity.compact
                     : VisualDensity.standard,
@@ -6157,7 +6158,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   String _getCategoryLabel(int categoryId) {
     final node = findCategoryNode(_categoryTree, categoryId);
-    return node?.label ?? 'دسته‌بندی';
+    return node?.label ?? AppLocalizations.of(context).category;
   }
 
   void _showCategoryFilter(BuildContext context) {
@@ -6181,7 +6182,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 Row(
                   children: [
                     Text(
-                      'انتخاب دسته‌بندی',
+                      AppLocalizations.of(context).qsSelectCategory,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -6242,7 +6243,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                     child: Row(
                       children: [
                         Text(
-                          'انتخاب دسته‌بندی',
+                          AppLocalizations.of(context).qsSelectCategory,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
@@ -6474,8 +6475,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             businessId: widget.businessId,
             selectedWarehouseId: _defaultWarehouseId,
             onChanged: _onWarehouseForInvoiceChanged,
-            label: 'انبار اقلام',
-            hintText: 'انتخاب انبار برای اقلام فاکتور',
+            label: AppLocalizations.of(context).qsItemWarehouse,
+            hintText: AppLocalizations.of(context).qsSelectWarehouseForInvoiceItems,
             isRequired: _enableWarehouseDocument,
             selectDefaultWhenUnset: true,
           ),
@@ -6498,7 +6499,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   Widget _buildCheckoutBreakdown(ColorScheme cs, AppLocalizations t) {
     return Column(
       children: [
-        _buildSummaryRow('تعداد اقلام', '${_cartItems.length}'),
+        _buildSummaryRow(AppLocalizations.of(context).qsPageItemCount, '${_cartItems.length}'),
         _buildSummaryRow(
           t.invoiceSummarySubtotal,
           _formatNumber(_subtotalAmount),
@@ -6623,7 +6624,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'پرداخت',
+          AppLocalizations.of(context).qsPayment,
           style: Theme.of(
             context,
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -6667,8 +6668,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 ),
                 title: Text(
                   _validChangeResolution == null
-                      ? 'تعیین تکلیف مبلغ اضافه‌دریافت'
-                      : 'برگشت ${_formatNumber(_validChangeResolution!.returnedAmount)} • بستانکاری ${_formatNumber(_validChangeResolution!.creditAmount)}',
+                      ? AppLocalizations.of(context).qsHandleOverpayment
+                      : AppLocalizations.of(context).qsRefundP0CreditP1('${_formatNumber(_validChangeResolution!.returnedAmount)}', '${_formatNumber(_validChangeResolution!.creditAmount)}'),
                   style: TextStyle(
                     color: cs.onErrorContainer,
                     fontWeight: FontWeight.w700,
@@ -6859,7 +6860,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                         ),
                       )
                     : const Icon(Icons.save, size: 20),
-                label: const Text('ثبت'),
+                label: Text(AppLocalizations.of(context).qsSubmit),
               ),
             ),
           ),
@@ -6873,7 +6874,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 icon: _saveAction == _QuickSalesSaveAction.saveAndPrint
                     ? saveSpinner()
                     : const Icon(Icons.print, size: 20),
-                label: const Text('ثبت و چاپ'),
+                label: Text(AppLocalizations.of(context).qsSubmitAndPrint),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: cs.primary,
                   foregroundColor: cs.onPrimary,
@@ -7046,7 +7047,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'ویرایش محصول',
+                          AppLocalizations.of(context).qsEditProduct,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -7081,8 +7082,8 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                     TextField(
                       controller: _quantityController,
                       decoration: InputDecoration(
-                        labelText: 'تعداد',
-                        hintText: 'مثال: 5',
+                        labelText: AppLocalizations.of(context).qsQuantity,
+                        hintText: AppLocalizations.of(context).qsExample5,
                         prefixIcon: const Icon(Icons.numbers),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -7114,9 +7115,9 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       decoration: InputDecoration(
-                        labelText: 'قیمت واحد',
+                        labelText: AppLocalizations.of(context).qsUnitPrice,
                         hintText: widget.allowEditUnitPrice
-                            ? 'مثال: 100,000'
+                            ? AppLocalizations.of(context).qsExample100000
                             : AppLocalizations.of(
                                 context,
                               ).unitPriceReadOnlyFieldHint,
@@ -7127,7 +7128,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                               ).unitPriceReadOnlyFieldHint,
                         helperMaxLines: 2,
                         prefixIcon: const Icon(Icons.attach_money),
-                        suffixText: 'ریال',
+                        suffixText: AppLocalizations.of(context).qsRial,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -7160,7 +7161,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                             DropdownButtonFormField<String>(
                               value: _discountType,
                               decoration: InputDecoration(
-                                labelText: 'نوع تخفیف',
+                                labelText: AppLocalizations.of(context).qsDiscountType,
                                 prefixIcon: const Icon(Icons.percent),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
@@ -7168,14 +7169,14 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                                 filled: true,
                                 fillColor: cs.surfaceContainerHighest,
                               ),
-                              items: const [
+                              items: [
                                 DropdownMenuItem(
                                   value: 'amount',
-                                  child: Text('مبلغی'),
+                                  child: Text(AppLocalizations.of(context).qsAmount),
                                 ),
                                 DropdownMenuItem(
                                   value: 'percent',
-                                  child: Text('درصدی'),
+                                  child: Text(AppLocalizations.of(context).qsPercent),
                                 ),
                               ],
                               onChanged: (value) {
@@ -7190,11 +7191,11 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           controller: _discountController,
                           decoration: InputDecoration(
                             labelText: _discountType == 'percent'
-                                ? 'درصد تخفیف'
-                                : 'مبلغ تخفیف',
+                                ? AppLocalizations.of(context).qsDiscountPercent
+                                : AppLocalizations.of(context).qsDiscountAmount,
                             hintText: _discountType == 'percent'
-                                ? 'مثال: 10'
-                                : 'مثال: 5,000',
+                                ? AppLocalizations.of(context).qsExample10
+                                : AppLocalizations.of(context).qsExample5000,
                             prefixIcon: Icon(
                               _discountType == 'percent'
                                   ? Icons.percent
@@ -7202,7 +7203,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                             ),
                             suffixText: _discountType == 'percent'
                                 ? '%'
-                                : 'ریال',
+                                : AppLocalizations.of(context).qsRial,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -7246,8 +7247,8 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                     TextField(
                       controller: _taxRateController,
                       decoration: InputDecoration(
-                        labelText: 'نرخ مالیات',
-                        hintText: 'مثال: 9',
+                        labelText: AppLocalizations.of(context).qsTaxRate,
+                        hintText: AppLocalizations.of(context).qsExample9,
                         prefixIcon: const Icon(Icons.receipt_long),
                         suffixText: '%',
                         border: OutlineInputBorder(
@@ -7291,7 +7292,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'خلاصه محاسبات',
+                                AppLocalizations.of(context).qsCalculationSummary,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -7302,7 +7303,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           ),
                           const SizedBox(height: 16),
                           _buildSummaryRow(
-                            'جمع کل',
+                            AppLocalizations.of(context).installmentsSummaryTotal,
                             formatWithThousands(
                               updatedItem.subtotal,
                               decimalPlaces: widget.currencyDecimalPlaces,
@@ -7312,7 +7313,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           if (updatedItem.discountValue > 0) ...[
                             const SizedBox(height: 8),
                             _buildSummaryRow(
-                              'تخفیف',
+                              AppLocalizations.of(context).publicProcurementDiscount,
                               '-${formatWithThousands(updatedItem.discountAmount, decimalPlaces: widget.currencyDecimalPlaces)}',
                               icon: Icons.discount,
                               isDiscount: true,
@@ -7321,7 +7322,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           if (updatedItem.taxRate > 0) ...[
                             const SizedBox(height: 8),
                             _buildSummaryRow(
-                              'مالیات',
+                              AppLocalizations.of(context).tax,
                               formatWithThousands(
                                 updatedItem.taxAmount,
                                 decimalPlaces: widget.currencyDecimalPlaces,
@@ -7331,7 +7332,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           ],
                           const Divider(height: 24),
                           _buildSummaryRow(
-                            'مبلغ نهایی',
+                            AppLocalizations.of(context).workflowFieldFinalAmount,
                             formatWithThousands(
                               updatedItem.total,
                               decimalPlaces: widget.currencyDecimalPlaces,
@@ -7362,7 +7363,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.cancel_outlined),
-                    label: const Text('انصراف'),
+                    label: Text(AppLocalizations.of(context).qsCancel),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -7376,7 +7377,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                       Navigator.of(context).pop(_buildUpdatedItem());
                     },
                     icon: const Icon(Icons.check),
-                    label: const Text('ذخیره تغییرات'),
+                    label: Text(AppLocalizations.of(context).qsSaveChanges),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: cs.primary,
                       foregroundColor: cs.onPrimary,
@@ -7486,7 +7487,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'چند نتیجه پیدا شد',
+                          AppLocalizations.of(context).qsMultipleResultsFound,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -7495,7 +7496,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'برای "$searchCode"',
+                          AppLocalizations.of(context).qsForP0('${searchCode}'),
                           style: TextStyle(
                             fontSize: 14,
                             color: cs.onPrimaryContainer.withOpacity(0.8),
@@ -7524,7 +7525,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                       instance['serial_number']?.toString() ?? '-';
                   final barcode = instance['barcode']?.toString() ?? '-';
                   final productName =
-                      instance['product_name']?.toString() ?? 'نامشخص';
+                      instance['product_name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
                   final warehouseName = instance['warehouse_name']?.toString();
 
                   return ListTile(
@@ -7533,10 +7534,10 @@ class _InstanceSelectionDialog extends StatelessWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (serialNumber != '-') Text('سریال: $serialNumber'),
-                        if (barcode != '-') Text('بارکد: $barcode'),
+                        if (serialNumber != '-') Text(AppLocalizations.of(context).qsSerialP0('${serialNumber}')),
+                        if (barcode != '-') Text(AppLocalizations.of(context).qsBarcodeP0('${barcode}')),
                         if (warehouseName != null)
-                          Text('انبار: $warehouseName'),
+                          Text(AppLocalizations.of(context).qsWarehouseP0('${warehouseName}')),
                       ],
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -7554,7 +7555,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('انصراف'),
+                  child: Text(AppLocalizations.of(context).qsCancel),
                 ),
               ),
             ),
@@ -7615,7 +7616,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'چند نتیجه پیدا شد',
+                          AppLocalizations.of(context).qsMultipleResultsFound,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -7624,7 +7625,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'برای "$searchCode"',
+                          AppLocalizations.of(context).qsForP0('${searchCode}'),
                           style: TextStyle(
                             fontSize: 14,
                             color: cs.onPrimaryContainer.withOpacity(0.8),
@@ -7647,7 +7648,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                 itemCount: products.length,
                 itemBuilder: (context, index) {
                   final product = products[index];
-                  final productName = product['name']?.toString() ?? 'نامشخص';
+                  final productName = product['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
                   final productCode = _quickSalesDisplayProductBusinessCode(
                     product,
                   );
@@ -7665,12 +7666,12 @@ class _ProductSelectionDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (productCode != null && productCode.isNotEmpty)
-                          Text('کد: $productCode'),
+                          Text(AppLocalizations.of(context).qsCodeP0('${productCode}')),
                         if (barcodeLine != null && barcodeLine.isNotEmpty)
-                          Text('بارکد: $barcodeLine'),
+                          Text(AppLocalizations.of(context).qsBarcodeP0('${barcodeLine}')),
                         if (salesPrice != null)
                           Text(
-                            'قیمت: ${_formatNumber(_toNum(salesPrice))} ریال',
+                            AppLocalizations.of(context).qsPriceP0Rial('${_formatNumber(_toNum(salesPrice))}'),
                             style: TextStyle(
                               color: cs.primary,
                               fontWeight: FontWeight.bold,
@@ -7693,7 +7694,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('انصراف'),
+                  child: Text(AppLocalizations.of(context).qsCancel),
                 ),
               ),
             ),

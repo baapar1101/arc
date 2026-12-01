@@ -37,7 +37,7 @@ async def get_ai_config(
 ) -> Dict[str, Any]:
     """دریافت تنظیمات AI (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند تنظیمات AI را مشاهده کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = AIConfigRepository(db)
     config = repo.get_active_config()
@@ -76,7 +76,7 @@ async def update_ai_config(
 ) -> Dict[str, Any]:
     """به‌روزرسانی تنظیمات AI (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند تنظیمات AI را تغییر دهد", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = AIConfigRepository(db)
     config = repo.get_active_config()
@@ -130,13 +130,13 @@ async def test_ai_connection(
 ) -> Dict[str, Any]:
     """تست اتصال به AI Provider (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند اتصال را تست کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = AIConfigRepository(db)
     config = repo.get_active_config()
     
     if not config or not config.is_active:
-        raise ApiError("CONFIG_NOT_FOUND", "تنظیمات AI فعالی وجود ندارد", http_status=400)
+        raise ApiError("CONFIG_NOT_FOUND", "CONFIG_NOT_FOUND", http_status=400)
     
     from app.services.ai.ai_provider_service import resolve_provider_connection
     from app.services.ai.ai_provider import create_provider
@@ -149,7 +149,7 @@ async def test_ai_connection(
     except ApiError:
         raise
     if not api_key:
-        raise ApiError("API_KEY_NOT_SET", "API Key در اعتبارنامه‌ها تنظیم نشده است", http_status=400)
+        raise ApiError("API_KEY_NOT_SET", "API_KEY_NOT_SET", http_status=400)
 
     try:
         provider = create_provider(
@@ -174,7 +174,7 @@ async def test_ai_connection(
         }, request)
     except Exception as e:
         logger.error(f"AI connection test failed: {e}", exc_info=True)
-        raise ApiError("CONNECTION_FAILED", f"خطا در اتصال: {str(e)}", http_status=400)
+        raise ApiError("CONNECTION_FAILED", "CONNECTION_FAILED", http_status=400)
 
 
 @router.get("/ops-metrics", summary="شمارندهٔ خطا و زبان تفکر AI این فرآیند")
@@ -184,7 +184,7 @@ async def get_ai_ops_metrics(
 ) -> Dict[str, Any]:
     """CHAT-14: reasoning_language_mismatch و tool_error بدون خواندن جلسه."""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند متریک AI را ببیند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.ai.ai_ops_metrics import metric_snapshot
 
     counters = metric_snapshot()

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 /// ویرایشگر HTML سبک برای «بررسی تخصصی» کاتالوگ.
 class CatalogHtmlEditor extends StatefulWidget {
   final String? initialValue;
   final ValueChanged<String?> onChanged;
-  final String label;
+  final String? label;
   final String? helperText;
   final int minLines;
 
-  const CatalogHtmlEditor({
+  CatalogHtmlEditor({
     super.key,
     this.initialValue,
     required this.onChanged,
-    this.label = 'بررسی تخصصی',
+    this.label,
     this.helperText,
     this.minLines = 8,
   });
@@ -88,24 +89,24 @@ class _CatalogHtmlEditorState extends State<CatalogHtmlEditor> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('درج لینک'),
+        title: Text(AppLocalizations.of(context).catHtmlInsertLink),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: labelCtrl,
-              decoration: const InputDecoration(labelText: 'متن نمایشی'),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).oaLinkLabel),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: urlCtrl,
-              decoration: const InputDecoration(labelText: 'آدرس (https://…)'),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).catLinkUrl),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('درج')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).oaInsert)),
         ],
       ),
     );
@@ -124,11 +125,11 @@ class _CatalogHtmlEditorState extends State<CatalogHtmlEditor> {
       children: [
         Row(
           children: [
-            Expanded(child: Text(widget.label, style: theme.textTheme.titleSmall)),
+            Expanded(child: Text((widget.label ?? AppLocalizations.of(context).psnExpertReview), style: theme.textTheme.titleSmall)),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('ویرایش'), icon: Icon(Icons.edit_outlined, size: 16)),
-                ButtonSegment(value: true, label: Text('پیش‌نمایش'), icon: Icon(Icons.visibility_outlined, size: 16)),
+              segments: [
+                ButtonSegment(value: false, label: Text(AppLocalizations.of(context).reportTemplateEdit), icon: Icon(Icons.edit_outlined, size: 16)),
+                ButtonSegment(value: true, label: Text(AppLocalizations.of(context).reportTemplatePreview), icon: Icon(Icons.visibility_outlined, size: 16)),
               ],
               selected: {_preview},
               onSelectionChanged: (s) => setState(() => _preview = s.first),
@@ -200,7 +201,7 @@ class _CatalogHtmlPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     if (html.trim().isEmpty) {
       return Text(
-        'پیش‌نمایشی برای نمایش وجود ندارد.',
+        AppLocalizations.of(context).catHtmlThereIsNothingToPreview,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

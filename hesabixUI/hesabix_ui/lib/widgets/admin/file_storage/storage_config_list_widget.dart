@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_card.dart';
 import '../../../core/api_client.dart';
@@ -46,7 +47,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
           _isLoading = false;
         });
       } else {
-        throw Exception(response.data?['message'] ?? 'خطا در دریافت تنظیمات ذخیره‌سازی');
+        throw Exception(response.data?['message'] ?? AppLocalizations.of(context).storCfgErrorLoadingStorageSettings);
       }
     } catch (e) {
       if (!mounted) return;
@@ -66,18 +67,18 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
       if (response.data != null && response.data['success'] == true) {
         final testResult = response.data['data']['test_result'];
         if (testResult['success'] == true) {
-          SnackBarHelper.showSuccess(context, message: 'اتصال موفقیت‌آمیز بود');
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storCfgConnectionSucceeded);
         } else {
-          SnackBarHelper.showError(context, message: 'اتصال ناموفق: ${testResult['error']}');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).storCfgConnectionFailedP0('${testResult['error']}'));
         }
       } else {
-        throw Exception(response.data?['message'] ?? 'خطا در تست اتصال');
+        throw Exception(response.data?['message'] ?? AppLocalizations.of(context).aAiSettingsPageConnectionTestFailed);
       }
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'اتصال ناموفق: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).storCfgConnectionFailedP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -86,16 +87,16 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('تأیید حذف'),
-        content: Text('آیا از حذف این پیکربندی اطمینان دارید؟'),
+        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
+        content: Text(AppLocalizations.of(context).storCfgDeleteThisConfiguration),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('لغو'),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -108,14 +109,14 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
         
         if (!mounted) return;
         if (response.data != null && response.data['success'] == true) {
-          SnackBarHelper.showSuccess(context, message: 'فایل حذف شد');
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).fileDeleted);
           
           // Refresh the list
           loadStorageConfigs();
         } else {
           final errorMessage = response.data?['error']?['message'] ?? 
                               response.data?['message'] ?? 
-                              'خطا در حذف تنظیمات';
+                              AppLocalizations.of(context).storCfgErrorDeletingSettings;
           throw Exception(errorMessage);
         }
       } catch (e) {
@@ -175,7 +176,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
         onSaved: () {
           loadStorageConfigs();
           // Show success message
-          SnackBarHelper.showSuccess(context, message: 'تنظیمات ذخیره‌سازی به‌روزرسانی شد');
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageConfigUpdated);
         },
       ),
     );
@@ -195,7 +196,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              'در حال بارگذاری...',
+              AppLocalizations.of(context).loading,
               style: theme.textTheme.bodyLarge,
             ),
           ],
@@ -215,7 +216,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              'خطا',
+              AppLocalizations.of(context).error,
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
@@ -230,7 +231,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ElevatedButton.icon(
               onPressed: loadStorageConfigs,
               icon: const Icon(Icons.refresh),
-              label: Text('تلاش مجدد'),
+              label: Text(AppLocalizations.of(context).loanFacilityRetry),
             ),
           ],
         ),
@@ -249,14 +250,14 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              'هیچ پیکربندی ذخیره‌سازی وجود ندارد',
+              AppLocalizations.of(context).storCfgThereIsNoStorageConfiguration,
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'اولین پیکربندی ذخیره‌سازی را ایجاد کنید',
+              AppLocalizations.of(context).storCfgCreateTheFirstStorageConfiguration,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
@@ -264,7 +265,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 24),
             Text(
-              'از دکمه + در پایین صفحه استفاده کنید',
+              AppLocalizations.of(context).storCfgUseTheButtonAtTheBottom,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 fontStyle: FontStyle.italic,
@@ -292,7 +293,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  'پیکربندی‌های ذخیره‌سازی',
+                  AppLocalizations.of(context).storageConfigurations,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.onSurface,
@@ -300,7 +301,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
                 ),
                 const Spacer(),
                 Text(
-                  '${_storageConfigs.length} پیکربندی',
+                  AppLocalizations.of(context).storCfgP0Configurations('${_storageConfigs.length}'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),

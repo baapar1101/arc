@@ -162,16 +162,12 @@ class TemplateRenderService:
             return template.render(**context)
         except TemplateSyntaxError as e:
             logger.error(f"Template syntax error: {e}")
-            raise ApiError(
-                "TEMPLATE_SYNTAX_ERROR",
-                f"خطای Syntax در قالب: {str(e)}",
+            raise ApiError("TEMPLATE_SYNTAX_ERROR", "TEMPLATE_SYNTAX_ERROR",
                 http_status=400
             )
         except UndefinedError as e:
             logger.error(f"Undefined variable in template: {e}")
-            raise ApiError(
-                "TEMPLATE_UNDEFINED_VARIABLE",
-                f"متغیر تعریف نشده در قالب: {str(e)}",
+            raise ApiError("TEMPLATE_UNDEFINED_VARIABLE", "TEMPLATE_UNDEFINED_VARIABLE",
                 http_status=400
             )
         except Exception as e:
@@ -270,9 +266,7 @@ class BusinessNotificationService:
         """
         try:
             if sms_count <= 0:
-                raise ApiError(
-                    "INVALID_SMS_COUNT",
-                    "تعداد پیامک باید بزرگتر از صفر باشد",
+                raise ApiError("INVALID_SMS_COUNT", "INVALID_SMS_COUNT",
                     http_status=400
                 )
             
@@ -303,9 +297,7 @@ class BusinessNotificationService:
             total_cost = Decimal(str(price_per_sms)) * Decimal(str(sms_count))
             
             if total_cost <= 0:
-                raise ApiError(
-                    "INVALID_COST",
-                    "هزینه محاسبه شده نامعتبر است",
+                raise ApiError("INVALID_COST", "INVALID_COST",
                     http_status=500
                 )
             
@@ -315,9 +307,7 @@ class BusinessNotificationService:
             raise
         except Exception as e:
             logger.error(f"خطا در محاسبه هزینه پیامک: {e}", exc_info=True)
-            raise ApiError(
-                "COST_CALCULATION_ERROR",
-                f"خطا در محاسبه هزینه: {str(e)}",
+            raise ApiError("COST_CALCULATION_ERROR", "COST_CALCULATION_ERROR",
                 http_status=500
             )
 
@@ -332,11 +322,9 @@ class BusinessNotificationService:
         """
         template = self.template_repo.get_by_id(template_id, business_id)
         if not template:
-            raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+            raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
         if template.channel != "sms":
-            raise ApiError(
-                "TEMPLATE_NOT_SMS",
-                "قالب انتخاب‌شده برای پیامک نیست",
+            raise ApiError("TEMPLATE_NOT_SMS", "TEMPLATE_NOT_SMS",
                 http_status=400,
             )
 
@@ -374,17 +362,13 @@ class BusinessNotificationService:
         """
         template = self.template_repo.get_by_id(template_id, business_id)
         if not template:
-            raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+            raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
         if template.channel != "sms":
-            raise ApiError(
-                "TEMPLATE_NOT_SMS",
-                "قالب انتخاب‌شده برای پیامک نیست",
+            raise ApiError("TEMPLATE_NOT_SMS", "TEMPLATE_NOT_SMS",
                 http_status=400,
             )
         if template.status != "approved" or not template.is_active:
-            raise ApiError(
-                "TEMPLATE_NOT_APPROVED",
-                "قالب تایید نشده یا غیرفعال است",
+            raise ApiError("TEMPLATE_NOT_APPROVED", "TEMPLATE_NOT_APPROVED",
                 http_status=400,
             )
 
@@ -394,16 +378,14 @@ class BusinessNotificationService:
             .first()
         )
         if not person:
-            raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+            raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 
         sms_destination: Optional[str] = None
         if recipient_mobile_override and str(recipient_mobile_override).strip():
             try:
                 sms_destination = normalize_phone_number(str(recipient_mobile_override).strip())
             except Exception as e:
-                raise ApiError(
-                    "INVALID_RECIPIENT_MOBILE",
-                    f"شماره موبایل مقصد معتبر نیست: {e}",
+                raise ApiError("INVALID_RECIPIENT_MOBILE", "INVALID_RECIPIENT_MOBILE",
                     http_status=400,
                 )
         elif person.mobile:
@@ -413,9 +395,7 @@ class BusinessNotificationService:
                 sms_destination = None
 
         if not sms_destination:
-            raise ApiError(
-                "NO_SMS_RECIPIENT",
-                "شماره موبایل در پرونده شخص ثبت نشده و شماره مقصد هم ارسال نشده است.",
+            raise ApiError("NO_SMS_RECIPIENT", "NO_SMS_RECIPIENT",
                 http_status=400,
             )
 
@@ -720,7 +700,7 @@ class BusinessNotificationService:
         # دریافت Person
         person = self.db.query(Person).filter(Person.id == person_id).first()
         if not person:
-            raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+            raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
         
         # نرمال‌سازی شماره override در صورت ارسال
         sms_destination = None
@@ -728,9 +708,7 @@ class BusinessNotificationService:
             try:
                 sms_destination = normalize_phone_number(recipient_mobile_override.strip())
             except Exception as e:
-                raise ApiError(
-                    "INVALID_RECIPIENT_MOBILE",
-                    f"شماره موبایل مقصد معتبر نیست: {e}",
+                raise ApiError("INVALID_RECIPIENT_MOBILE", "INVALID_RECIPIENT_MOBILE",
                     http_status=400
                 )
         elif person.mobile:
@@ -749,9 +727,7 @@ class BusinessNotificationService:
         channels_to_send = []
         if channel:
             if channel == "sms" and not sms_destination:
-                raise ApiError(
-                    "NO_SMS_RECIPIENT",
-                    "شماره موبایل در پرونده شخص ثبت نشده و شماره مقصد هم ارسال نشده است.",
+                raise ApiError("NO_SMS_RECIPIENT", "NO_SMS_RECIPIENT",
                     http_status=400
                 )
             channels_to_send = [channel]
@@ -1164,7 +1140,7 @@ class BusinessNotificationService:
         """
         template = self.template_repo.get_by_id(template_id, business_id)
         if not template:
-            raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+            raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
         
         try:
             rendered_body = self.template_renderer.render(template.body, sample_context)
@@ -1190,9 +1166,7 @@ class BusinessNotificationService:
             raise
         except Exception as e:
             logger.error(f"Error previewing template: {e}", exc_info=True)
-            raise ApiError(
-                "PREVIEW_ERROR",
-                f"خطا در پیش‌نمایش قالب: {str(e)}",
+            raise ApiError("PREVIEW_ERROR", "PREVIEW_ERROR",
                 http_status=500
             )
     

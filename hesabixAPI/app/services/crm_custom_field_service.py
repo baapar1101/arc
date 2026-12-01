@@ -65,14 +65,14 @@ def create_definition(
     sort_order: int = 0,
 ) -> CrmCustomFieldDefinition:
     if entity_type not in VALID_ENTITY_TYPES:
-        raise ApiError("CRM_CF_INVALID_ENTITY", "نوع موجودیت نامعتبر است.", http_status=400)
+        raise ApiError("CRM_CF_INVALID_ENTITY", "CRM_CF_INVALID_ENTITY", http_status=400)
     if field_type not in VALID_FIELD_TYPES:
-        raise ApiError("CRM_CF_INVALID_TYPE", "نوع فیلد نامعتبر است.", http_status=400)
+        raise ApiError("CRM_CF_INVALID_TYPE", "CRM_CF_INVALID_TYPE", http_status=400)
     field_key = (field_key or "").strip()
     if not field_key:
-        raise ApiError("CRM_CF_KEY_REQUIRED", "کلید فیلد الزامی است.", http_status=400)
+        raise ApiError("CRM_CF_KEY_REQUIRED", "CRM_CF_KEY_REQUIRED", http_status=400)
     if field_type == "select" and not options:
-        raise ApiError("CRM_CF_OPTIONS_REQUIRED", "برای نوع select گزینه‌ها الزامی است.", http_status=400)
+        raise ApiError("CRM_CF_OPTIONS_REQUIRED", "CRM_CF_OPTIONS_REQUIRED", http_status=400)
     dup = (
         db.query(CrmCustomFieldDefinition)
         .filter(
@@ -85,7 +85,7 @@ def create_definition(
         .first()
     )
     if dup:
-        raise ApiError("CRM_CF_EXISTS", f"فیلد سفارشی «{field_key}» از قبل وجود دارد.", http_status=400)
+        raise ApiError("CRM_CF_EXISTS", "CRM_CF_EXISTS", http_status=400)
     d = CrmCustomFieldDefinition(
         business_id=business_id,
         entity_type=entity_type,
@@ -119,7 +119,7 @@ def update_definition(
         .first()
     )
     if not d:
-        raise ApiError("NOT_FOUND", "فیلد سفارشی یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if label is not None:
         d.label = label
     if options is not None:
@@ -141,7 +141,7 @@ def delete_definition(db: Session, business_id: int, field_id: int) -> None:
         .first()
     )
     if not d:
-        raise ApiError("NOT_FOUND", "فیلد سفارشی یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     db.delete(d)
     db.flush()
 
@@ -154,7 +154,7 @@ def _coerce_value(field_type: str, value: Any, options: Optional[dict]) -> Any:
         try:
             return float(value)
         except (TypeError, ValueError):
-            raise ApiError("CRM_CF_INVALID_VALUE", "مقدار عددی نامعتبر است.", http_status=400)
+            raise ApiError("CRM_CF_INVALID_VALUE", "CRM_CF_INVALID_VALUE", http_status=400)
     if field_type == "boolean":
         return bool(value)
     if field_type == "date":
@@ -163,12 +163,12 @@ def _coerce_value(field_type: str, value: Any, options: Optional[dict]) -> Any:
         try:
             datetime.fromisoformat(s.replace("Z", "+00:00"))
         except ValueError:
-            raise ApiError("CRM_CF_INVALID_VALUE", "تاریخ نامعتبر است.", http_status=400)
+            raise ApiError("CRM_CF_INVALID_VALUE", "CRM_CF_INVALID_VALUE", http_status=400)
         return s
     if field_type == "select":
         choices = (options or {}).get("choices") or []
         if choices and value not in choices:
-            raise ApiError("CRM_CF_INVALID_CHOICE", f"گزینه «{value}» مجاز نیست.", http_status=400)
+            raise ApiError("CRM_CF_INVALID_CHOICE", "CRM_CF_INVALID_CHOICE", http_status=400)
         return value
     return str(value)
 
@@ -212,9 +212,7 @@ def validate_and_merge_custom_values(
         if d.is_required:
             val = current.get(d.field_key)
             if val is None or (isinstance(val, str) and not val.strip()):
-                raise ApiError(
-                    "CRM_CF_REQUIRED",
-                    f"فیلد سفارشی «{d.label}» الزامی است.",
+                raise ApiError("CRM_CF_REQUIRED", "CRM_CF_REQUIRED",
                     http_status=400,
                 )
 

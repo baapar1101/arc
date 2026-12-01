@@ -1,5 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/models/project_model.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// سرویس مدیریت پروژه‌ها
 class ProjectService {
@@ -19,7 +28,7 @@ class ProjectService {
         return items.map((item) => ProjectModel.fromJson(item as Map<String, dynamic>)).toList();
       }
 
-      throw Exception('خطا در دریافت لیست پروژه‌های فعال');
+      throw Exception(_svcL10n().projSvcErrorLoadingActiveProjects);
     } catch (e) {
       rethrow;
     }
@@ -82,7 +91,7 @@ class ProjectService {
         };
       }
 
-      throw Exception('خطا در دریافت لیست پروژه‌ها');
+      throw Exception(_svcL10n().projSvcErrorLoadingTheProjectList);
     } catch (e) {
       rethrow;
     }
@@ -103,7 +112,7 @@ class ProjectService {
         return response.data['data'] as Map<String, dynamic>;
       }
 
-      throw Exception(response.data['message'] as String? ?? 'خطا در ایجاد پروژه');
+      throw Exception(response.data['message'] as String? ?? _svcL10n().projSvcErrorCreatingTheProject);
     } catch (e) {
       rethrow;
     }
@@ -118,7 +127,7 @@ class ProjectService {
         return response.data['data'] as Map<String, dynamic>;
       }
 
-      throw Exception('خطا در دریافت اطلاعات پروژه');
+      throw Exception(_svcL10n().projSvcErrorLoadingProjectDetails);
     } catch (e) {
       rethrow;
     }
@@ -136,7 +145,7 @@ class ProjectService {
       );
 
       if (response.data['success'] != true) {
-        throw Exception(response.data['message'] as String? ?? 'خطا در به‌روزرسانی پروژه');
+        throw Exception(response.data['message'] as String? ?? _svcL10n().projSvcErrorUpdatingTheProject);
       }
     } catch (e) {
       rethrow;
@@ -152,7 +161,7 @@ class ProjectService {
       );
 
       if (response.data['success'] != true) {
-        throw Exception(response.data['message'] as String? ?? 'خطا در حذف پروژه');
+        throw Exception(response.data['message'] as String? ?? _svcL10n().projSvcErrorDeletingTheProject);
       }
     } catch (e) {
       rethrow;
@@ -184,7 +193,7 @@ class ProjectService {
         };
       }
 
-      throw Exception('خطا در دریافت اسناد پروژه');
+      throw Exception(_svcL10n().projSvcErrorLoadingProjectDocuments);
     } catch (e) {
       rethrow;
     }

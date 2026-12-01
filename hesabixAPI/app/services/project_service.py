@@ -62,36 +62,36 @@ def create_project(
 	# بررسی وجود کسب‌وکار
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	
 	# بررسی یکتا بودن کد
 	code = data.get('code')
 	if not code:
-		raise ApiError("PROJECT_CODE_REQUIRED", "کد پروژه الزامی است", http_status=400)
+		raise ApiError("PROJECT_CODE_REQUIRED", "PROJECT_CODE_REQUIRED", http_status=400)
 	
 	repo = ProjectRepository(db)
 	existing = repo.get_by_business_and_code(business_id, code)
 	if existing:
-		raise ApiError("PROJECT_CODE_EXISTS", "کد پروژه تکراری است", http_status=400)
+		raise ApiError("PROJECT_CODE_EXISTS", "PROJECT_CODE_EXISTS", http_status=400)
 	
 	# بررسی نام
 	name = data.get('name')
 	if not name:
-		raise ApiError("PROJECT_NAME_REQUIRED", "نام پروژه الزامی است", http_status=400)
+		raise ApiError("PROJECT_NAME_REQUIRED", "PROJECT_NAME_REQUIRED", http_status=400)
 	
 	# اعتبارسنجی ارز
 	currency_id = data.get('currency_id')
 	if currency_id:
 		currency = db.query(Currency).filter(Currency.id == currency_id).first()
 		if not currency:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 	
 	# اعتبارسنجی مدیر پروژه
 	manager_user_id = data.get('manager_user_id')
 	if manager_user_id:
 		manager = db.query(User).filter(User.id == manager_user_id).first()
 		if not manager:
-			raise ApiError("MANAGER_NOT_FOUND", "مدیر پروژه یافت نشد", http_status=404)
+			raise ApiError("MANAGER_NOT_FOUND", "MANAGER_NOT_FOUND", http_status=404)
 	
 	# اعتبارسنجی شخص
 	person_id = data.get('person_id')
@@ -100,7 +100,7 @@ def create_project(
 			and_(Person.id == person_id, Person.business_id == business_id)
 		).first()
 		if not person:
-			raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+			raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 	
 	# ایجاد پروژه
 	project = Project(
@@ -151,23 +151,23 @@ def update_project(
 	project = repo.get_by_id(project_id)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	# بررسی دسترسی
 	if project.business_id != business_id:
-		raise ApiError("ACCESS_DENIED", "دسترسی به این پروژه ندارید", http_status=403)
+		raise ApiError("ACCESS_DENIED", "ACCESS_DENIED", http_status=403)
 	
 	# بررسی یکتا بودن کد (در صورت تغییر)
 	if 'code' in data and data['code'] != project.code:
 		existing = repo.get_by_business_and_code(business_id, data['code'])
 		if existing:
-			raise ApiError("PROJECT_CODE_EXISTS", "کد پروژه تکراری است", http_status=400)
+			raise ApiError("PROJECT_CODE_EXISTS", "PROJECT_CODE_EXISTS", http_status=400)
 		project.code = data['code']
 	
 	# به‌روزرسانی فیلدها
 	if 'name' in data:
 		if not data['name']:
-			raise ApiError("PROJECT_NAME_REQUIRED", "نام پروژه الزامی است", http_status=400)
+			raise ApiError("PROJECT_NAME_REQUIRED", "PROJECT_NAME_REQUIRED", http_status=400)
 		project.name = data['name']
 	
 	if 'description' in data:
@@ -189,14 +189,14 @@ def update_project(
 		if data['currency_id']:
 			currency = db.query(Currency).filter(Currency.id == data['currency_id']).first()
 			if not currency:
-				raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+				raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 		project.currency_id = data['currency_id']
 	
 	if 'manager_user_id' in data:
 		if data['manager_user_id']:
 			manager = db.query(User).filter(User.id == data['manager_user_id']).first()
 			if not manager:
-				raise ApiError("MANAGER_NOT_FOUND", "مدیر پروژه یافت نشد", http_status=404)
+				raise ApiError("MANAGER_NOT_FOUND", "MANAGER_NOT_FOUND", http_status=404)
 		project.manager_user_id = data['manager_user_id']
 	
 	if 'person_id' in data:
@@ -205,7 +205,7 @@ def update_project(
 				and_(Person.id == data['person_id'], Person.business_id == business_id)
 			).first()
 			if not person:
-				raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+				raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 		project.person_id = data['person_id']
 	
 	if 'extra_info' in data:
@@ -241,11 +241,11 @@ def delete_project(
 	project = repo.get_by_id(project_id)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	# بررسی دسترسی
 	if project.business_id != business_id:
-		raise ApiError("ACCESS_DENIED", "دسترسی به این پروژه ندارید", http_status=403)
+		raise ApiError("ACCESS_DENIED", "ACCESS_DENIED", http_status=403)
 	
 	# بررسی وجود اسناد مرتبط
 	document_count = db.query(func.count(Document.id)).filter(
@@ -253,9 +253,7 @@ def delete_project(
 	).scalar()
 	
 	if document_count > 0 and hard_delete:
-		raise ApiError(
-			"PROJECT_HAS_DOCUMENTS",
-			f"این پروژه دارای {document_count} سند است و نمی‌توان آن را حذف کرد",
+		raise ApiError("PROJECT_HAS_DOCUMENTS", "PROJECT_HAS_DOCUMENTS",
 			http_status=400
 		)
 	

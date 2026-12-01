@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../services/hscript_report_service.dart';
 import '../../utils/error_extractor.dart';
@@ -103,14 +104,14 @@ class _VersionsSheetState extends State<_VersionsSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('بازگردانی نسخه'),
+        title: Text(AppLocalizations.of(context).hsVerRestoreVersion),
         content: Text(
-          'نسخه ${item['version_no']} روی گزارش فعلی اعمال شود؟\n'
-          'تاریخچه حفظ می‌شود و در صورت انتشار، گزارش به پیش‌نویس برمی‌گردد.',
+          AppLocalizations.of(context).hsVerApplyVersionP0ToTheCurrent('${item['version_no']}')
+          AppLocalizations.of(context).hsVerHistoryIsKeptAndIfPublished,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بازگردانی')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).workflowUndo)),
         ],
       ),
     );
@@ -147,10 +148,10 @@ class _VersionsSheetState extends State<_VersionsSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('تاریخچه نسخه‌ها', style: Theme.of(context).textTheme.titleLarge),
+                    child: Text(AppLocalizations.of(context).hsLeftVersionHistory, style: Theme.of(context).textTheme.titleLarge),
                   ),
                   IconButton(
-                    tooltip: 'بازنشانی',
+                    tooltip: AppLocalizations.of(context).reset,
                     onPressed: _busy ? null : _load,
                     icon: const Icon(Icons.refresh),
                   ),
@@ -164,7 +165,7 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                   : _items.isEmpty
                       ? Center(
                           child: Text(
-                            'هنوز نسخه‌ای ثبت نشده است.',
+                            AppLocalizations.of(context).hsVerNoVersionsAreRecordedYet,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         )
@@ -204,7 +205,7 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                                               Text(
                                                 item['changelog']?.toString().isNotEmpty == true
                                                     ? item['changelog'].toString()
-                                                    : 'نسخه ${item['version_no']}',
+                                                    : AppLocalizations.of(context).hsVerVersionP0('${item['version_no']}'),
                                               ),
                                               Text(
                                                 item['created_at']?.toString() ?? '',
@@ -217,11 +218,11 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                                         ),
                                         TextButton(
                                           onPressed: _busy || id == null ? null : () => _preview(id),
-                                          child: Text(expanded ? 'جزئیات' : 'مشاهده'),
+                                          child: Text(expanded ? AppLocalizations.of(context).crmNoteTabDetails : AppLocalizations.of(context).view),
                                         ),
                                         FilledButton.tonal(
                                           onPressed: _busy ? null : () => _restore(item),
-                                          child: const Text('بازگردانی'),
+                                          child: Text(AppLocalizations.of(context).workflowUndo),
                                         ),
                                       ],
                                     ),

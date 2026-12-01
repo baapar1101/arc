@@ -174,7 +174,7 @@ class OtpLoginForm extends StatelessWidget {
                     'sms': t.otpChannelSms,
                     'email': t.otpChannelEmail,
                     'telegram': t.otpChannelTelegram,
-                    'bale': 'بله',
+                    'bale': AppLocalizations.of(context).yes,
                   };
                   return OutlinedButton(
                     onPressed: loading || onChangeChannel == null

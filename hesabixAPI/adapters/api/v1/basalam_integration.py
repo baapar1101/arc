@@ -42,9 +42,7 @@ def basalam_observability_metrics_summary(
 ) -> Dict[str, Any]:
     """شمارندهٔ تجمیعی عملیات باسلام (Redis). نیازمند دسترسی مدیر سیستم یا سوپرادمین."""
     if not _ctx.has_app_permission("system_settings"):
-        raise ApiError(
-            "FORBIDDEN",
-            "برای مشاهدهٔ متریک‌های باسلام نیاز به دسترسی مدیر سیستم است.",
+        raise ApiError("FORBIDDEN", "FORBIDDEN",
             http_status=403,
         )
     return success_response(get_basalam_metrics_summary(), request)

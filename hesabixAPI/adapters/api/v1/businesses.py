@@ -225,17 +225,13 @@ async def import_business_from_backup(
     
     # بررسی فایل .hs60 - نمایش خطا
     if file_ext == "hs60":
-        raise ApiError(
-            "HS60_NOT_SUPPORTED",
-            "فرمت فایل .hs60 در حال حاضر پشتیبانی نمی‌شود. این قابلیت در آینده اضافه خواهد شد.",
+        raise ApiError("HS60_NOT_SUPPORTED", "HS60_NOT_SUPPORTED",
             http_status=400
         )
     
     # بررسی فایل .hbx
     if file_ext != "hbx":
-        raise ApiError(
-            "INVALID_FILE_FORMAT",
-            "فرمت فایل معتبر نیست. فقط فایل‌های .hbx پشتیبانی می‌شوند.",
+        raise ApiError("INVALID_FILE_FORMAT", "INVALID_FILE_FORMAT",
             http_status=400
         )
     
@@ -249,7 +245,7 @@ async def import_business_from_backup(
             file_bytes = await file.read()
         except Exception as e:
             logger.error(f"Error reading file: {e}")
-            raise ApiError("FILE_READ_ERROR", f"خطا در خواندن فایل: {str(e)}", http_status=400)
+            raise ApiError("FILE_READ_ERROR", "FILE_READ_ERROR", http_status=400)
         
         def task():
             # استفاده از get_db_session برای background task
@@ -264,13 +260,13 @@ async def import_business_from_backup(
                     try:
                         zf = zipfile.ZipFile(buf, mode="r")
                     except zipfile.BadZipFile:
-                        raise ApiError("INVALID_BACKUP", "فایل ZIP معتبر نیست", http_status=400)
+                        raise ApiError("INVALID_BACKUP", "INVALID_BACKUP", http_status=400)
                     
                     # خواندن metadata.json
                     try:
                         metadata = json.loads(zf.read("metadata.json").decode("utf-8"))
                     except KeyError:
-                        raise ApiError("INVALID_BACKUP", "metadata.json در فایل پشتیبان یافت نشد", http_status=400)
+                        raise ApiError("INVALID_BACKUP", "INVALID_BACKUP", http_status=400)
                     
                     jm.update(job_id, 20, "Reading business data")
                     
@@ -284,11 +280,11 @@ async def import_business_from_backup(
                                 business_rows.append(json.loads(raw.decode("utf-8")))
                         
                         if not business_rows:
-                            raise ApiError("INVALID_BACKUP", "اطلاعات کسب‌وکار در فایل پشتیبان یافت نشد", http_status=400)
+                            raise ApiError("INVALID_BACKUP", "INVALID_BACKUP", http_status=400)
                         
                         original_business = business_rows[0]
                     except KeyError:
-                        raise ApiError("INVALID_BACKUP", "tables/businesses.jsonl در فایل پشتیبان یافت نشد", http_status=400)
+                        raise ApiError("INVALID_BACKUP", "INVALID_BACKUP", http_status=400)
 
                     from app.services.business_backup_financial_policy import (
                         compute_backup_checksum,
@@ -483,10 +479,10 @@ async def import_business_from_backup(
                     raise
         
         background.add_task(task)
-        return success_response({"job_id": job_id}, request=request, message="ایمپورت کسب‌وکار شروع شد")
+        return success_response({"job_id": job_id}, request=request, message="BUSINESS_IMPORT_STARTED")
     else:
         # مسیر هم‌زمان (برای تست - توصیه نمی‌شود برای فایل‌های بزرگ)
-        raise ApiError("SYNC_DISABLED", "لطفاً از async_mode=true استفاده کنید", http_status=400)
+        raise ApiError("SYNC_DISABLED", "SYNC_DISABLED", http_status=400)
 
 
 @router.post(
@@ -507,13 +503,11 @@ def preview_import_from_legacy_api(
     assert_legacy_api_import_allowed(db)
     can_create, error_message = check_business_creation_permission(db, ctx.get_user_id())
     if not can_create:
-        raise ApiError(
-            "BUSINESS_CREATION_NOT_ALLOWED",
-            error_message or "شما اجازه ایجاد کسب و کار را ندارید",
+        raise ApiError("BUSINESS_CREATION_NOT_ALLOWED", "BUSINESS_CREATION_NOT_ALLOWED",
             http_status=403,
         )
     data = preview_legacy_import(payload.server_url, payload.api_key)
-    return success_response(format_datetime_fields(data, request), request, message="پیش‌نمایش انتقال")
+    return success_response(format_datetime_fields(data, request), request, message="TRANSFER_PREVIEW")
 
 
 @router.post(
@@ -537,16 +531,12 @@ async def import_business_from_legacy_api(
     assert_legacy_api_import_allowed(db)
     can_create, error_message = check_business_creation_permission(db, ctx.get_user_id())
     if not can_create:
-        raise ApiError(
-            "BUSINESS_CREATION_NOT_ALLOWED",
-            error_message or "شما اجازه ایجاد کسب و کار را ندارید",
+        raise ApiError("BUSINESS_CREATION_NOT_ALLOWED", "BUSINESS_CREATION_NOT_ALLOWED",
             http_status=403,
         )
 
     if not async_mode:
-        raise ApiError(
-            "SYNC_DISABLED",
-            "لطفاً از async_mode=true استفاده کنید",
+        raise ApiError("SYNC_DISABLED", "SYNC_DISABLED",
             http_status=400,
         )
 
@@ -606,7 +596,7 @@ async def import_business_from_legacy_api(
     return success_response(
         {"job_id": job_id},
         request=request,
-        message="انتقال از نسخه قدیم شروع شد",
+        message="LEGACY_IMPORT_STARTED",
     )
 
 
@@ -714,7 +704,7 @@ async def get_business_print_settings_endpoint(
     # بررسی وجود کسب‌وکار (require_business_permission_dep دسترسی را چک کرده است)
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
 
     data = get_business_print_settings(db, business_id)
     return success_response(data, request)
@@ -738,10 +728,10 @@ async def update_business_print_settings_endpoint(
     # بررسی وجود کسب‌وکار (require_business_permission_dep دسترسی را چک کرده است)
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
 
     updated = update_business_print_settings(db, business_id, payload or {})
-    return success_response(updated, request, "تنظیمات چاپ با موفقیت ذخیره شد")
+    return success_response(updated, request, "PRINT_SETTINGS_SAVED")
 
 
 @router.get(
@@ -759,7 +749,7 @@ async def get_business_invoice_share_settings_endpoint(
 ) -> dict:
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
     data = get_business_invoice_share_settings(db, business_id)
     return success_response(data, request)
 
@@ -780,7 +770,7 @@ async def update_business_invoice_share_settings_endpoint(
 ) -> dict:
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
     updated = update_business_invoice_share_settings(db, business_id, payload or {})
     return success_response(updated, request, message="INVOICE_SHARE_SETTINGS_UPDATED")
 
@@ -872,9 +862,9 @@ def get_business(
     business_repo = BusinessRepository(db)
     business = business_repo.get_by_id(business_id)
     if not business or getattr(business, "deleted_at", None) is not None:
-        raise ApiError("NOT_FOUND", "کسب و کار یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی غیرمجاز به این کسب و کار", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     formatted_data = format_datetime_fields(_business_to_dict(business), request)
     return success_response(formatted_data, request)
@@ -886,12 +876,12 @@ def get_business(
     response_model=SuccessResponse,
     responses={
         200: {
-            "description": "کسب و کار با موفقیت ویرایش شد",
+            "description": "BUSINESS_UPDATED",
             "content": {
                 "application/json": {
                     "example": {
                         "success": True,
-                        "message": "کسب و کار با موفقیت ویرایش شد",
+                        "message": "BUSINESS_UPDATED",
                         "data": {
                             "id": 1,
                             "name": "شرکت نمونه ویرایش شده",
@@ -929,10 +919,10 @@ def update_business_info(
     business = update_business(db, business_id, business_data, owner_id)
     
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
     
     formatted_data = format_datetime_fields(business, request)
-    return success_response(formatted_data, request, "کسب و کار با موفقیت ویرایش شد")
+    return success_response(formatted_data, request, "BUSINESS_UPDATED")
 
 
 @router.get("/{business_id}/delete-info",
@@ -950,7 +940,7 @@ def get_business_delete_info_endpoint(
     """دریافت اطلاعات مرتبط با حذف کسب و کار"""
     owner_id = ctx.get_user_id()
     info = get_business_delete_info(db, business_id, owner_id)
-    return success_response(info, request, "اطلاعات حذف کسب و کار")
+    return success_response(info, request, "BUSINESS_DELETE_INFO")
 
 
 @router.delete("/{business_id}", 
@@ -1062,7 +1052,7 @@ def delete_business_info(
     response_model=SuccessResponse,
     responses={
         200: {
-            "description": "کسب و کار با موفقیت بازیابی شد"
+            "description": "BUSINESS_RESTORED"
         },
         400: {
             "description": "کسب و کار حذف نشده است"
@@ -1112,7 +1102,7 @@ def restore_business_endpoint(
     return success_response(
         result,
         request,
-        "کسب و کار با موفقیت بازیابی شد"
+        "BUSINESS_RESTORED"
     )
 
 
@@ -1134,7 +1124,7 @@ async def upload_business_logo(
     # بررسی وجود کسب‌وکار
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
 
     storage = FileStorageService(db)
     
@@ -1204,7 +1194,7 @@ async def get_business_logo(
 ):
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business or not getattr(business, "logo_file_id", None):
-        raise HTTPException(status_code=404, detail="لوگوی کسب و کار تنظیم نشده است")
+        raise HTTPException(status_code=404, detail="BUSINESS_LOGO_NOT_SET")
 
     storage = FileStorageService(db)
     file_data = await storage.download_file(UUID(str(business.logo_file_id)))
@@ -1235,7 +1225,7 @@ async def upload_business_stamp(
     # بررسی وجود کسب‌وکار
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise HTTPException(status_code=404, detail="کسب و کار یافت نشد")
+        raise HTTPException(status_code=404, detail="BUSINESS_NOT_FOUND")
 
     storage = FileStorageService(db)
     
@@ -1305,7 +1295,7 @@ async def get_business_stamp(
 ):
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business or not getattr(business, "stamp_file_id", None):
-        raise HTTPException(status_code=404, detail="مهر/امضای کسب و کار تنظیم نشده است")
+        raise HTTPException(status_code=404, detail="BUSINESS_STAMP_NOT_SET")
 
     storage = FileStorageService(db)
     file_data = await storage.download_file(UUID(str(business.stamp_file_id)))
@@ -1380,16 +1370,16 @@ def add_business_currency_endpoint(
     """اضافه کردن ارز جانبی به کسب‌وکار"""
     currency_id = body.get("currency_id")
     if not currency_id:
-        raise HTTPException(status_code=400, detail="currency_id الزامی است")
+        raise HTTPException(status_code=400, detail="CURRENCY_ID_REQUIRED")
     
     try:
         currency_id = int(currency_id)
     except (ValueError, TypeError):
-        raise HTTPException(status_code=400, detail="currency_id باید یک عدد صحیح باشد")
+        raise HTTPException(status_code=400, detail="CURRENCY_ID_MUST_BE_INT")
     
     owner_id = ctx.get_user_id()
     currency_data = add_business_currency(db, business_id, currency_id, owner_id)
-    return success_response(currency_data, request, "ارز با موفقیت اضافه شد")
+    return success_response(currency_data, request, "CURRENCY_ADDED")
 
 
 @router.delete(
@@ -1410,7 +1400,7 @@ def remove_business_currency_endpoint(
     """حذف ارز جانبی از کسب‌وکار"""
     owner_id = ctx.get_user_id()
     remove_business_currency(db, business_id, currency_id, owner_id)
-    return success_response({"ok": True}, request, "ارز با موفقیت حذف شد")
+    return success_response({"ok": True}, request, "CURRENCY_DELETED")
 
 
 @router.get(

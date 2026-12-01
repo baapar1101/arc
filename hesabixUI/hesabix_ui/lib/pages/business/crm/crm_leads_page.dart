@@ -196,7 +196,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
       });
       SnackBarHelper.show(
         context,
-        message: 'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -253,27 +253,27 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('ذخیره نما'),
+          title: Text(AppLocalizations.of(context).crmLdSaveView),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'نام نما'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).crmLdViewName),
               ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('مشترک با تیم'),
+                title: Text(AppLocalizations.of(context).crmLdSharedWithTeam),
                 value: shared,
                 onChanged: (v) => setLocal(() => shared = v),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('انصراف')),
-            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('ذخیره')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).cancel)),
+            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context).save)),
           ],
         ),
       ),
@@ -290,7 +290,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
         isShared: shared,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'نما ذخیره شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdViewSaved);
       await _loadSavedViews();
     } catch (e) {
       if (!mounted) return;
@@ -358,7 +358,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
       );
       final data = result is Map<String, dynamic> ? result : <String, dynamic>{};
       final items = data['items'] is List ? (data['items'] as List).cast<Map<String, dynamic>>() : <Map<String, dynamic>>[];
-      final headers = ['کد', 'نام', 'شرکت', 'موبایل', 'ایمیل', 'منبع', 'مرحله', 'تخصیص به', 'یادآوری بعدی', 'تاریخ ایجاد'];
+      final headers = [AppLocalizations.of(context).code, AppLocalizations.of(context).firstName, AppLocalizations.of(context).company, AppLocalizations.of(context).mobile, AppLocalizations.of(context).email, AppLocalizations.of(context).aAiPromptsAdminPageSource, AppLocalizations.of(context).step, AppLocalizations.of(context).crmWebChatAssignTo, AppLocalizations.of(context).crmLdNextReminder, AppLocalizations.of(context).ticketCreatedAt];
       final sb = StringBuffer();
       sb.writeln('\uFEFF${headers.map(_csvEscape).join(',')}');
       for (final e in items) {
@@ -387,13 +387,13 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
       BytesExportService.showFeedback(
         context,
         exportResult,
-        successOverride: 'فایل leads.csv ذخیره شد',
+        successOverride: AppLocalizations.of(context).crmLdLeadsCsvWasSaved,
       );
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: 'خطا در صادرات: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).crmLdExportErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -402,18 +402,18 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
 
     return _withWorkspaceShortcuts(Scaffold(
       appBar: AppBar(
-        title: const Text('سرنخ‌ها'),
+        title: Text(AppLocalizations.of(context).crmMenuLeads),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, icon: Icon(Icons.list), label: Text('لیست')),
-              ButtonSegment(value: true, icon: Icon(Icons.view_kanban), label: Text('کانبان')),
+            segments: [
+              ButtonSegment(value: false, icon: Icon(Icons.list), label: Text(AppLocalizations.of(context).dashList)),
+              ButtonSegment(value: true, icon: Icon(Icons.view_kanban), label: Text(AppLocalizations.of(context).crmLdKanban)),
             ],
             selected: {_kanbanView},
             onSelectionChanged: (v) {
@@ -426,19 +426,19 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
           const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.manage_search),
-            tooltip: 'جست‌وجوی CRM (Ctrl+K)',
+            tooltip: AppLocalizations.of(context).crmLdCrmSearchCtrlK,
             onPressed: _openGlobalSearch,
           ),
           IconButton(
             icon: const Icon(Icons.download),
             onPressed: _exportCsv,
-            tooltip: 'صادرات CSV',
+            tooltip: AppLocalizations.of(context).crmLdExportCsv,
           ),
           if (widget.authStore.hasBusinessPermission('crm', 'write'))
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _processDefs.isEmpty ? null : _onAdd,
-              tooltip: 'سرنخ جدید',
+              tooltip: AppLocalizations.of(context).crmLdNewLead,
             ),
         ],
       ),
@@ -455,9 +455,9 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                     Expanded(
                       child: TextField(
                         controller: _searchController,
-                        decoration: const InputDecoration(
-                          labelText: 'جستجو',
-                          hintText: 'نام، شرکت، موبایل، ایمیل',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).searchInNameEmail,
+                          hintText: AppLocalizations.of(context).crmLdNameCompanyMobileEmail,
                           prefixIcon: Icon(Icons.search),
                           border: OutlineInputBorder(),
                           isDense: true,
@@ -478,7 +478,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                           _load(resetPage: true);
                         });
                       },
-                      child: const Text('جستجو'),
+                      child: Text(AppLocalizations.of(context).searchInNameEmail),
                     ),
                     if (_searchQuery.isNotEmpty)
                       IconButton(
@@ -490,7 +490,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                             _load(resetPage: true);
                           });
                         },
-                        tooltip: 'پاک کردن',
+                        tooltip: AppLocalizations.of(context).clear,
                       ),
                   ],
                 ),
@@ -512,9 +512,9 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                   Expanded(
                     child: DropdownButtonFormField<int?>(
                       value: _filterProcessDefinitionId,
-                      decoration: const InputDecoration(labelText: 'فانل سرنخ'),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmLdLeadFunnel),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('همه')),
+                        DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
                         ..._processDefs.map((p) => DropdownMenuItem<int?>(
                               value: p['id'] as int?,
                               child: Text(p['name']?.toString() ?? ''),
@@ -540,9 +540,9 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                     Expanded(
                       child: DropdownButtonFormField<int?>(
                         value: _filterStageId,
-                        decoration: const InputDecoration(labelText: 'مرحله'),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).step),
                         items: [
-                          const DropdownMenuItem(value: null, child: Text('همه')),
+                          DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
                           ..._stages.map((s) => DropdownMenuItem<int?>(
                                 value: s['id'] as int?,
                                 child: Text(s['name']?.toString() ?? ''),
@@ -560,9 +560,9 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                     Expanded(
                       child: DropdownButtonFormField<int?>(
                         value: _filterAssignedToUserId,
-                        decoration: const InputDecoration(labelText: 'تخصیص به', isDense: true),
+                        decoration: InputDecoration(labelText: AppLocalizations.of(context).crmWebChatAssignTo, isDense: true),
                         items: [
-                          const DropdownMenuItem(value: null, child: Text('همه')),
+                          DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
                           ..._filterUsers.map((u) => DropdownMenuItem<int?>(
                                 value: (u['id'] as num?)?.toInt(),
                                 child: Text(u['name']?.toString() ?? ''),
@@ -598,7 +598,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                             if (mounted) setState(() => _filtersInSheet = false);
                           },
                           icon: const Icon(Icons.tune),
-                          label: const Text('فیلتر فانل'),
+                          label: Text(AppLocalizations.of(context).crmLdFunnelFilter),
                         ),
                       );
                     },
@@ -619,7 +619,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                             TextButton.icon(
                               onPressed: () => _load(resetPage: true),
                               icon: const Icon(Icons.refresh),
-                              label: const Text('تلاش مجدد'),
+                              label: Text(AppLocalizations.of(context).loanFacilityRetry),
                             ),
                           ],
                         ),
@@ -633,14 +633,14 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                 const SizedBox(height: 16),
                                 Text(
                                   _kanbanView && _filterProcessDefinitionId == null
-                                      ? 'برای مشاهده نمای کانبان، ابتدا یک فانل سرنخ انتخاب کنید.'
-                                      : 'هنوز سرنخی ثبت نشده است.',
+                                      ? AppLocalizations.of(context).crmLdSelectALeadFunnelFirstTo
+                                      : AppLocalizations.of(context).crmLdNoLeadHasBeenRecordedYet,
                                 ),
                                 if (_processDefs.isEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Text(
-                                      'ابتدا از منوی «فرایندها و مراحل قیف» یک فرایند از نوع فانل سرنخ تعریف کنید.',
+                                      AppLocalizations.of(context).crmLdFirstDefineALeadFunnelProcess,
                                       textAlign: TextAlign.center,
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
@@ -650,7 +650,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                   FilledButton.icon(
                                     onPressed: _onAdd,
                                     icon: const Icon(Icons.add),
-                                    label: const Text('افزودن سرنخ'),
+                                    label: Text(AppLocalizations.of(context).crmLdAddLead),
                                   ),
                                 ],
                               ],
@@ -704,7 +704,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                           ),
                                         if (isConverted)
                                           Chip(
-                                            label: Text(personName ?? 'تبدیل شده', style: TextStyle(fontSize: 12)),
+                                            label: Text(personName ?? AppLocalizations.of(context).crmLdConverted, style: TextStyle(fontSize: 12)),
                                             visualDensity: VisualDensity.compact,
                                             backgroundColor: SemanticColorResolver.positive(context).withValues(alpha: 0.12),
                                           ),
@@ -716,7 +716,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                         if (subtitleLine.isNotEmpty) Text(subtitleLine),
                                         if (slaOverdue)
                                           Text(
-                                            'مهلت SLA گذشته است',
+                                            AppLocalizations.of(context).crmLdSlaDeadlineHasPassed,
                                             style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
                                           ),
                                       ],
@@ -729,9 +729,9 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                               if (v == 'delete' && id != null) _onDelete(id, name);
                                             },
                                             itemBuilder: (_) => [
-                                              const PopupMenuItem(value: 'edit', child: Text('مشاهده / ویرایش')),
-                                              if (!isConverted) const PopupMenuItem(value: 'convert', child: Text('تبدیل به مشتری')),
-                                              const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                              PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).crmLdViewEdit)),
+                                              if (!isConverted) PopupMenuItem(value: 'convert', child: Text(AppLocalizations.of(context).crmConvertLeadTitle)),
+                                              PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
                                             ],
                                           )
                                         : null,
@@ -748,7 +748,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
           ? FloatingActionButton(
               onPressed: _onAdd,
               child: const Icon(Icons.add),
-              tooltip: 'سرنخ جدید',
+              tooltip: AppLocalizations.of(context).crmLdNewLead,
             )
           : null,
     ));
@@ -762,7 +762,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
           children: [
             Icon(Icons.view_kanban, size: 64, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 16),
-            const Text('برای مشاهده نمای کانبان، یک فانل سرنخ انتخاب کنید.'),
+            Text(AppLocalizations.of(context).crmLdSelectALeadFunnelToSee),
           ],
         ),
       );
@@ -876,7 +876,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                   TextButton.icon(
                                     onPressed: () => _onAdd(stageId: sid),
                                     icon: const Icon(Icons.add, size: 18),
-                                    label: const Text('افزودن'),
+                                    label: Text(AppLocalizations.of(context).add),
                                   ),
                               ],
                             ),
@@ -902,12 +902,12 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
     try {
       await _crmService.updateLead(businessId: widget.businessId, leadId: id, stageId: stageId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مرحله سرنخ به‌روز شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdLeadStageUpdated);
       await _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
       setState(() => lead['stage_id'] = prev);
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -959,11 +959,11 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
         createDeal: createDeal?.isNotEmpty == true ? createDeal : null,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'سرنخ به مشتری تبدیل شد${createDeal != null ? ' و فرصت فروش ایجاد شد' : ''}');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdLeadWasConvertedToACustomer('${createDeal != null ? AppLocalizations.of(context).crmLeadDealCreatedSuffix : ''}'));
       _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -978,11 +978,11 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
     try {
       await _crmService.deleteLead(businessId: widget.businessId, leadId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'سرنخ حذف شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdLeadDeleted);
       _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }

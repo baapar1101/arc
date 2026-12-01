@@ -1,3 +1,6 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
@@ -6,6 +9,13 @@ import 'package:local_auth_android/local_auth_android.dart';
 import '../core/biometric_platform.dart';
 export 'biometric_auth_service_stub.dart';
 import 'biometric_auth_service_stub.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 BiometricAuthService createBiometricAuthService() => _BiometricAuthServiceIo();
 
@@ -57,16 +67,16 @@ class _BiometricAuthServiceIo implements BiometricAuthService {
         ),
         authMessages: const <AuthMessages>[
           AndroidAuthMessages(
-            signInTitle: 'احراز هویت بیومتریک',
-            cancelButton: 'لغو',
-            biometricHint: 'اثر انگشت خود را روی سنسور قرار دهید',
-            biometricNotRecognized: 'شناسایی نشد. دوباره تلاش کنید.',
-            biometricSuccess: 'موفق',
-            biometricRequiredTitle: 'اثر انگشت',
-            deviceCredentialsRequiredTitle: 'رمز دستگاه',
-            deviceCredentialsSetupDescription: 'رمز یا اثر انگشت دستگاه را در تنظیمات فعال کنید',
-            goToSettingsButton: 'تنظیمات',
-            goToSettingsDescription: 'احراز هویت بیومتریک در تنظیمات دستگاه فعال نیست.',
+            signInTitle: _svcL10n().bioAuthBiometricAuthentication,
+            cancelButton: _svcL10n().bioAuthCancel,
+            biometricHint: _svcL10n().bioAuthPlaceYourFingerOnTheSensor,
+            biometricNotRecognized: _svcL10n().bioAuthNotRecognizedTryAgain,
+            biometricSuccess: _svcL10n().bioAuthSuccess,
+            biometricRequiredTitle: _svcL10n().bioAuthFingerprint,
+            deviceCredentialsRequiredTitle: _svcL10n().bioAuthDevicePin,
+            deviceCredentialsSetupDescription: _svcL10n().bioAuthEnableTheDevicePinOrFingerprint,
+            goToSettingsButton: _svcL10n().bioAuthSettings,
+            goToSettingsDescription: _svcL10n().bioAuthBiometricAuthenticationIsNotEnabledIn,
           ),
         ],
       );

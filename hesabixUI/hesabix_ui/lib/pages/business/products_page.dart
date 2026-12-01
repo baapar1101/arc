@@ -279,13 +279,13 @@ class _ProductsPageState extends State<ProductsPage> {
   String _instanceStatusFa(String? s) {
     switch (s) {
       case 'available':
-        return 'موجود';
+        return AppLocalizations.of(context).storageFilesAvailable2;
       case 'sold':
-        return 'فروخته‌شده';
+        return AppLocalizations.of(context).prodPgSold;
       case 'warranty':
-        return 'گارانتی';
+        return AppLocalizations.of(context).warranty;
       case 'defective':
-        return 'معیوب';
+        return AppLocalizations.of(context).prodPgDefective;
       default:
         return s ?? '-';
     }
@@ -293,7 +293,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
   Future<void> _bulkPrintUniqueProductLabels() async {
     if (!widget.authStore.hasBusinessPermission('inventory', 'read')) {
-      SnackBarHelper.showError(context, message: 'برای چاپ برچسب واحدهای یونیک، دسترسی مشاهده انبار لازم است.');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgWarehouseViewAccessIsRequiredTo);
       return;
     }
     final t = AppLocalizations.of(context);
@@ -311,7 +311,7 @@ class _ProductsPageState extends State<ProductsPage> {
         }
       }
       if (uniqueRows.isEmpty) {
-        SnackBarHelper.showError(context, message: 'در انتخاب شما کالای یونیکی وجود ندارد.');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgYourSelectionHasNoUniqueItems);
         return;
       }
       if (!mounted) return;
@@ -340,7 +340,7 @@ class _ProductsPageState extends State<ProductsPage> {
           final m = Map<String, dynamic>.from(e as Map);
           final widRaw = m['warehouse_id'];
           final wId = widRaw is int ? widRaw : int.tryParse(widRaw?.toString() ?? '');
-          final wLine = wId != null ? 'انبار: ${whMap[wId] ?? '#$wId'}' : 'انبار: -';
+          final wLine = wId != null ? AppLocalizations.of(context).qsWarehouseP0('${whMap[wId] ?? '#$wId'}') : AppLocalizations.of(context).prodPgWarehouse;
           final serial = m['serial_number']?.toString() ?? '';
           final bcRaw = m['barcode']?.toString();
           labels.add(
@@ -359,7 +359,7 @@ class _ProductsPageState extends State<ProductsPage> {
       if (labels.isEmpty) {
         SnackBarHelper.showError(
           context,
-          message: 'برای کالاهای یونیک انتخاب‌شده، واحدی ثبت نشده است.',
+          message: AppLocalizations.of(context).prodPgNoUnitsAreRecordedForThe,
         );
         return;
       }
@@ -445,7 +445,7 @@ class _ProductsPageState extends State<ProductsPage> {
       final rows = <LabelPrintJobRow>[];
       if (uniqueMode) {
         if (!widget.authStore.hasBusinessPermission('inventory', 'read')) {
-          SnackBarHelper.showError(context, message: 'برای چاپ برچسب واحدهای یونیک، دسترسی مشاهده انبار لازم است.');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgWarehouseViewAccessIsRequiredTo);
           return;
         }
         final ws = WarehouseService();
@@ -813,7 +813,7 @@ class _ProductsPageState extends State<ProductsPage> {
     
     final inventoryItems = [
       _InfoTileData(label: t.inventoryControl, value: trackingLabel, icon: Icons.inventory_2_outlined),
-      _InfoTileData(label: 'انبار پیش‌فرض', value: defaultWarehouseDisplay, icon: Icons.warehouse_outlined),
+      _InfoTileData(label: AppLocalizations.of(context).prInvDefaultWarehouse, value: defaultWarehouseDisplay, icon: Icons.warehouse_outlined),
       _InfoTileData(label: t.reorderPoint, value: _formatNumber(product['reorder_point']), icon: Icons.low_priority),
       _InfoTileData(label: t.minOrderQty, value: _formatNumber(product['min_order_qty']), icon: Icons.numbers),
     ];
@@ -833,7 +833,7 @@ class _ProductsPageState extends State<ProductsPage> {
               final generalFooter = <Widget>[
                 if (measurements != null) ...[
                   SizedBox(height: sectionGap),
-                  Text('مشخصات فیزیکی', style: theme.textTheme.labelLarge),
+                  Text(AppLocalizations.of(context).prodPgPhysicalSpecifications, style: theme.textTheme.labelLarge),
                   const SizedBox(height: 8),
                   FutureBuilder<List<_InfoTileData>>(
                     future: measurements,
@@ -843,7 +843,7 @@ class _ProductsPageState extends State<ProductsPage> {
                         return _buildInfoGrid(theme, items, context);
                       }
                       if (snapshot.hasError) {
-                        return const Text('مشخصات فیزیکی کالا دریافت نشد.');
+                        return Text(AppLocalizations.of(context).prodPgTheItemPhysicalSpecificationsCouldNot);
                       }
                       return const LinearProgressIndicator();
                     },
@@ -995,7 +995,7 @@ class _ProductsPageState extends State<ProductsPage> {
     final productId = product['id'];
     if (productId == null) {
       if (mounted) {
-        SnackBarHelper.showError(dialogContext, message: 'برای الصاق فایل، ابتدا کالا باید ذخیره شود');
+        SnackBarHelper.showError(dialogContext, message: AppLocalizations.of(context).prodPgSaveTheItemBeforeAttachingA);
       }
       return;
     }
@@ -1020,7 +1020,7 @@ class _ProductsPageState extends State<ProductsPage> {
         contextId: productId.toString(),
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(dialogContext, message: 'فایل با موفقیت الصاق شد');
+      SnackBarHelper.showSuccess(dialogContext, message: AppLocalizations.of(context).docDlgFileAttachedSuccessfully);
       refreshKey.refresh();
     } on DioException catch (e) {
       if (!mounted) return;
@@ -1029,10 +1029,10 @@ class _ProductsPageState extends State<ProductsPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         dialogContext,
-        message: 'خطا در آپلود فایل: ${ErrorExtractor.extractErrorMessage(
+        message: AppLocalizations.of(context).docDlgErrorUploadingFileP0('${ErrorExtractor.extractErrorMessage(
           e,
           AppLocalizations.of(dialogContext),
-        )}',
+        )}'),
       );
     } finally {
       onUploadingChanged(false);
@@ -1048,7 +1048,7 @@ class _ProductsPageState extends State<ProductsPage> {
         await _showStorageLimitDialog(context, Map<String, dynamic>.from(error));
         return;
       }
-      String message = 'خطا در آپلود فایل';
+      String message = AppLocalizations.of(context).errorExtractorFileUpload;
       if (data['message'] is String) {
         message = data['message'] as String;
       } else if (error is Map && error['message'] is String) {
@@ -1080,9 +1080,9 @@ class _ProductsPageState extends State<ProductsPage> {
             children: [
               Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.warning(context)),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'محدودیت ذخیره‌سازی',
+                  AppLocalizations.of(context).docDlgStorageLimit,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -1094,7 +1094,7 @@ class _ProductsPageState extends State<ProductsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  error['message'] as String? ?? 'حجم فایل از محدودیت ذخیره‌سازی تجاوز می‌کند',
+                  error['message'] as String? ?? AppLocalizations.of(context).docDlgTheFileExceedsTheStorageLimit,
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 20),
@@ -1108,18 +1108,18 @@ class _ProductsPageState extends State<ProductsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildStorageInfoRow(theme, 'محدودیت کل', '${totalLimit.toStringAsFixed(3)} GB'),
-                      _buildStorageInfoRow(theme, 'استفاده شده', '${currentUsage.toStringAsFixed(3)} GB'),
-                      _buildStorageInfoRow(theme, 'فضای باقی‌مانده', '${available.toStringAsFixed(3)} GB'),
+                      _buildStorageInfoRow(theme, AppLocalizations.of(context).prodPgTotalLimit, '${totalLimit.toStringAsFixed(3)} GB'),
+                      _buildStorageInfoRow(theme, AppLocalizations.of(context).warrantyUsed, '${currentUsage.toStringAsFixed(3)} GB'),
+                      _buildStorageInfoRow(theme, AppLocalizations.of(context).prodPgRemainingSpace, '${available.toStringAsFixed(3)} GB'),
                       const Divider(height: 24),
-                      _buildStorageInfoRow(theme, 'حجم مورد نیاز', '${required.toStringAsFixed(3)} GB', highlight: true),
-                      _buildStorageInfoRow(theme, 'کمبود فضا', '${overUsage.toStringAsFixed(3)} GB', highlight: true, isError: true),
+                      _buildStorageInfoRow(theme, AppLocalizations.of(context).perDetRequiredSize, '${required.toStringAsFixed(3)} GB', highlight: true),
+                      _buildStorageInfoRow(theme, AppLocalizations.of(context).prodPgNotEnoughSpace, '${overUsage.toStringAsFixed(3)} GB', highlight: true, isError: true),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'برای آپلود فایل، پلن ذخیره‌سازی را ارتقا دهید یا فایل کوچکتری انتخاب کنید.',
+                  AppLocalizations.of(context).prodPgUpgradeTheStoragePlanOrChoose,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
                   ),
@@ -1130,7 +1130,7 @@ class _ProductsPageState extends State<ProductsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('متوجه شدم'),
+              child: Text(AppLocalizations.of(context).gotIt),
             ),
             FilledButton.icon(
               onPressed: () {
@@ -1138,7 +1138,7 @@ class _ProductsPageState extends State<ProductsPage> {
                 ctx.go('/business/${widget.businessId}/storage-files');
               },
               icon: const Icon(Icons.storage_outlined),
-              label: const Text('مدیریت ذخیره‌سازی'),
+              label: Text(AppLocalizations.of(context).storageManagement),
             ),
           ],
         );
@@ -1202,8 +1202,8 @@ class _ProductsPageState extends State<ProductsPage> {
       final display = unit.format(product[field.apiKey] as String?);
       final prefix = display.approximate ? '≈ ' : '';
       return _InfoTileData(
-        label: field.label,
-        value: display.value.isEmpty ? '' : '$prefix${display.value} ${unit.label}',
+        label: field.localizedLabel(AppLocalizations.of(context)),
+        value: display.value.isEmpty ? '' : '$prefix${display.value} ${unit.localizedLabel(AppLocalizations.of(context))}',
         icon: switch (field) {
           ProductMeasurement.length => Icons.straighten,
           ProductMeasurement.width => Icons.swap_horiz,
@@ -1227,7 +1227,7 @@ class _ProductsPageState extends State<ProductsPage> {
     final parsedProductId = productId is int
         ? productId
         : (productId is num ? productId.toInt() : int.tryParse(productId?.toString() ?? ''));
-    late final measurements = parsedProductId != null && product['item_type'] == 'کالا'
+    late final measurements = parsedProductId != null && product['item_type'] == AppLocalizations.of(context).product
         ? _loadProductMeasurements(parsedProductId)
         : null;
     
@@ -1257,7 +1257,7 @@ class _ProductsPageState extends State<ProductsPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'برای الصاق فایل، ابتدا کالا باید ذخیره شود.',
+                      AppLocalizations.of(context).prodPgSaveTheItemBeforeAttachingA2,
                       style: theme.textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -1271,7 +1271,7 @@ class _ProductsPageState extends State<ProductsPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'فایل‌ها و مستندات مرتبط با کالا',
+                      AppLocalizations.of(context).prodPgFilesAndDocumentsRelatedToThe,
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
@@ -1306,7 +1306,7 @@ class _ProductsPageState extends State<ProductsPage> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.upload_file),
-                          label: const Text('افزودن فایل'),
+                          label: Text(AppLocalizations.of(context).docDlgAddFile),
                         ),
                       ),
                     ],
@@ -1362,9 +1362,9 @@ class _ProductsPageState extends State<ProductsPage> {
                                   text: t.productGeneralInfo,
                                 ),
                                 if (tabRules.showInstancesTab)
-                                  const Tab(
+                                  Tab(
                                     icon: Icon(Icons.qr_code_2_outlined),
-                                    text: 'سریال و بارکد',
+                                    text: AppLocalizations.of(context).prodPgSerialAndBarcode,
                                   ),
                                 Tab(
                                   icon: const Icon(Icons.warehouse_outlined),
@@ -1472,7 +1472,7 @@ class _ProductsPageState extends State<ProductsPage> {
                           const Icon(Icons.broken_image, size: 48, color: Colors.grey),
                           const SizedBox(height: 16),
                           Text(
-                            'خطا در بارگذاری تصویر',
+                            AppLocalizations.of(context).prodPgErrorLoadingTheImage,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],
@@ -1638,7 +1638,7 @@ class _ProductsPageState extends State<ProductsPage> {
           columns: [
             CustomColumn(
               'image',
-              'عکس',
+              AppLocalizations.of(context).prodPgPhoto,
               width: ColumnWidth.small,
               sortable: false,
               searchable: false,
@@ -1737,7 +1737,7 @@ class _ProductsPageState extends State<ProductsPage> {
             ),
             TextColumn(
               'default_warehouse_name',
-              'انبار پیش‌فرض',
+              AppLocalizations.of(context).prInvDefaultWarehouse,
               width: ColumnWidth.medium,
               formatter: (row) {
                 final warehouseName = row['default_warehouse_name'] as String?;
@@ -1754,7 +1754,7 @@ class _ProductsPageState extends State<ProductsPage> {
             // موجودی انبارداری (فیزیکی)
             NumberColumn(
               'inventory_stock_warehouse',
-              'موجودی انبارداری',
+              AppLocalizations.of(context).inventoryStockPhysical,
               width: ColumnWidth.medium,
               decimalPlaces: 0,
               sortable: false,
@@ -1777,7 +1777,7 @@ class _ProductsPageState extends State<ProductsPage> {
             // موجودی حسابداری (مالی)
             NumberColumn(
               'inventory_stock_accounting',
-              'موجودی حسابداری',
+              AppLocalizations.of(context).prodPgAccountingStock,
               width: ColumnWidth.medium,
               decimalPlaces: 0,
               sortable: false,
@@ -1800,7 +1800,7 @@ class _ProductsPageState extends State<ProductsPage> {
             // شارژ انبار
             CustomColumn(
               'warehouse_recharge',
-              'نیاز به شارژ انبار',
+              AppLocalizations.of(context).prodPgNeedsRestocking,
               width: ColumnWidth.small,
               sortable: false,
               searchable: false,
@@ -1946,7 +1946,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       if (!context.mounted) return;
                       SnackBarHelper.showError(
                         context,
-                        message: '${AppLocalizations.of(context).error}: شناسه کالا نامعتبر است',
+                        message: AppLocalizations.of(context).prodPgP0InvalidProductId('${AppLocalizations.of(context).error}'),
                       );
                       return;
                     }
@@ -1989,7 +1989,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       : (rawId is num ? rawId.toInt() : int.tryParse(rawId?.toString() ?? ''));
                   if (productId == null) {
                     if (!context.mounted) return;
-                    SnackBarHelper.showError(context, message: '${t.error}: شناسه کالا نامعتبر است');
+                    SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgP0InvalidProductId('${t.error}'));
                     return;
                   }
                   try {
@@ -2082,7 +2082,7 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             if (widget.authStore.hasBusinessPermission('inventory', 'read'))
               Tooltip(
-                message: 'چاپ برچسب کالاهای یونیک انتخاب‌شده',
+                message: AppLocalizations.of(context).prodPgPrintLabelsForSelectedUniqueItems,
                 child: IconButton(
                   onPressed: _bulkPrintUniqueProductLabels,
                   icon: const Icon(Icons.qr_code_2_outlined),
@@ -2236,7 +2236,7 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             if (widget.authStore.hasBusinessPermission('products', 'export'))
               Tooltip(
-                message: 'گزارش قیمت کالا — خروجی PDF و اکسل (جدا از خروجی سادهٔ جدول)',
+                message: AppLocalizations.of(context).prodPgProductPriceReportPdfAndExcel,
                 child: IconButton(
                   onPressed: _showProductPriceReportExportDialog,
                   icon: const Icon(Icons.request_quote_outlined),
@@ -2456,7 +2456,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
     if (_reportMode == 'price_lists_only' && _selectedListIds.isEmpty) {
       SnackBarHelper.showError(
         context,
-        message: 'برای این نوع گزارش، حداقل یک لیست قیمت انتخاب کنید.',
+        message: AppLocalizations.of(context).prodPgSelectAtLeastOnePriceList,
       );
       return false;
     }
@@ -2532,7 +2532,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
         children: [
           Icon(Icons.request_quote_outlined, color: theme.colorScheme.primary),
           const SizedBox(width: 10),
-          const Expanded(child: Text('گزارش قیمت کالا — خروجی PDF و اکسل')),
+          Expanded(child: Text(AppLocalizations.of(context).prodPgProductPriceReportPdfAndExcel2)),
         ],
       ),
       content: SizedBox(
@@ -2543,23 +2543,23 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('نوع گزارش', style: theme.textTheme.titleSmall),
+                  Text(AppLocalizations.of(context).fixedAssetsReportKind, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: _reportMode,
                     decoration: InputDecoration(border: OutlineInputBorder()),
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: 'base_only',
-                        child: Text('فقط قیمت‌های پایه خرید/فروش'),
+                        child: Text(AppLocalizations.of(context).prodPgBasePurchaseSalesPricesOnly),
                       ),
                       DropdownMenuItem(
                         value: 'price_lists_only',
-                        child: Text('فقط لیست‌های قیمت'),
+                        child: Text(AppLocalizations.of(context).bulkPriceUpdateScopePriceLists),
                       ),
                       DropdownMenuItem(
                         value: 'base_plus_price_lists',
-                        child: Text('قیمت پایه به‌همراه لیست‌های قیمت'),
+                        child: Text(AppLocalizations.of(context).prodPgBasePricesPlusPriceLists),
                       ),
                     ],
                     onChanged: _exporting
@@ -2571,7 +2571,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                   ),
                   const SizedBox(height: 16),
                   if (_needsPriceLists()) ...[
-                    Text('لیست‌های قیمت', style: theme.textTheme.titleSmall),
+                    Text(AppLocalizations.of(context).priceLists, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 8),
                     if (_listsLoading)
                       const Center(
@@ -2582,7 +2582,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                       )
                     else if (_priceListRows.isEmpty)
                       Text(
-                        'لیست قیمتی ثبت نشده است.',
+                        AppLocalizations.of(context).prodPgNoPriceListIsRecorded,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       )
                     else
@@ -2599,7 +2599,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                                     : (rawId is num ? rawId.toInt() : int.tryParse('$rawId') ?? -1);
                                 if (id < 0) return const SizedBox.shrink();
                                 final nm = '${row['name'] ?? ''}'.trim();
-                                final name = nm.isEmpty ? 'لیست #$id' : nm;
+                                final name = nm.isEmpty ? AppLocalizations.of(context).prodPgListP0('${id}') : nm;
                                 return CheckboxListTile(
                                   dense: true,
                                   title: Text(name),
@@ -2622,10 +2622,10 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                       ),
                     const SizedBox(height: 16),
                   ],
-                  Text('محدودهٔ خروجی', style: theme.textTheme.titleSmall),
+                  Text(AppLocalizations.of(context).prodPgExportScope, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 4),
                   RadioListTile<bool>(
-                    title: const Text('همهٔ ردیف‌های مطابق با فیلتر فعلی (تا سقف بارگذاری)'),
+                    title: Text(AppLocalizations.of(context).prodPgAllRowsMatchingTheCurrentFilter),
                     value: false,
                     groupValue: _selectedRowsOnly,
                     onChanged: _exporting
@@ -2633,7 +2633,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                         : (_) => setState(() => _selectedRowsOnly = false),
                   ),
                   RadioListTile<bool>(
-                    title: const Text('فقط ردیف‌های انتخاب‌شده در جدول'),
+                    title: Text(AppLocalizations.of(context).prodPgOnlyTheRowsSelectedInThe),
                     value: true,
                     groupValue: _selectedRowsOnly,
                     onChanged: _exporting
@@ -2645,13 +2645,13 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     controller: _limitController,
                     enabled: !_exporting,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'حداکثر تعداد ردیف در گزارش (اختیاری، حداکثر ۱۰٬۰۰۰)',
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).prodPgMaximumRowsInTheReportOptional,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text('قالب PDF', style: theme.textTheme.titleSmall),
+                  Text(AppLocalizations.of(context).prodPgPdfTemplate, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   if (_templatesLoading)
                     const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
@@ -2659,9 +2659,9 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     value: _pdfTemplateId,
                     decoration: InputDecoration(border: OutlineInputBorder()),
                     items: [
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('پیش‌فرض سیستم'),
+                        child: Text(AppLocalizations.of(context).prodPgSystemDefault),
                       ),
                       for (final tpl in _templates)
                         DropdownMenuItem<int?>(
@@ -2677,7 +2677,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'قالب انتشار‌یافته‌ای برای این نوع نیست؛ PDF با قالب پیش‌فرض سرور ساخته می‌شود.',
+                        AppLocalizations.of(context).prodPgNoPublishedTemplateForThisType,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                     ),
@@ -2704,7 +2704,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
         OutlinedButton.icon(
           onPressed: _exporting ? null : () => _export('excel'),
           icon: Icon(Icons.table_chart_outlined),
-          label: Text('اکسل'),
+          label: Text(AppLocalizations.of(context).prodPgExcel),
         ),
         FilledButton.icon(
           onPressed: _exporting ? null : () => _export('pdf'),
@@ -2791,7 +2791,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
         });
         SnackBarHelper.showError(
         context,
-        message: 'خطا در بارگذاری موجودی: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).prodPgErrorLoadingStockP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -2832,7 +2832,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'برای نمایش موجودی، ابتدا کالا باید ذخیره شود.',
+            AppLocalizations.of(context).prodSaveFirstToShowStock,
             style: theme.textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -3031,7 +3031,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
                               ),
                               DataColumn(
                                 label: Text(
-                                  'واحد',
+                                  AppLocalizations.of(context).unit,
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),

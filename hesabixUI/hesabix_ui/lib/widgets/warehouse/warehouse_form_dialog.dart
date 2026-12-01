@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../models/warehouse_model.dart';
 import '../../services/warehouse_service.dart';
@@ -163,7 +164,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       }
 
       if (mounted) {
-        final msg = widget.warehouse == null ? 'انبار با موفقیت ایجاد شد' : 'انبار با موفقیت به‌روزرسانی شد';
+        final msg = widget.warehouse == null ? AppLocalizations.of(context).whFrmTheWarehouseWasCreated : AppLocalizations.of(context).whFrmTheWarehouseWasUpdated;
         // SnackBarHelper با navigatorKey/overlay کار می‌کند و روی دیالوگ/باتم‌شیت هم نمایش داده می‌شود.
         SnackBarHelper.showSuccess(context, message: msg);
         Navigator.of(context).pop(true);
@@ -172,16 +173,16 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
     } catch (e) {
       if (mounted) {
         final errorStr = e.toString();
-        if (errorStr.contains('DUPLICATE_WAREHOUSE_CODE') || errorStr.contains('تکراری')) {
+        if (errorStr.contains('DUPLICATE_WAREHOUSE_CODE') || errorStr.contains(AppLocalizations.of(context).whFrmDuplicate)) {
           setState(() {
-            _errorMessage = 'کد انبار تکراری است. لطفاً کد دیگری انتخاب کنید.';
+            _errorMessage = AppLocalizations.of(context).whFrmThatWarehouseCodeIsAlreadyUsed;
           });
         } else {
           setState(() {
-            _errorMessage = 'خطا: ${ErrorExtractor.userMessage(e)}';
+            _errorMessage = AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.userMessage(e)}');
           });
         }
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -259,7 +260,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  isEditing ? 'ویرایش انبار' : 'افزودن انبار',
+                  isEditing ? AppLocalizations.of(context).whFrmEditWarehouse : AppLocalizations.of(context).addWarehouse,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: theme.colorScheme.onPrimary,
                     fontWeight: FontWeight.bold,
@@ -339,7 +340,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
             children: [
               TextButton(
                 onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               const SizedBox(width: 12),
               FilledButton(
@@ -350,7 +351,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('ذخیره'),
+                    : Text(AppLocalizations.of(context).save),
               ),
             ],
           ),
@@ -370,7 +371,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'کد انبار',
+                  AppLocalizations.of(context).warehouseCode,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -388,8 +389,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                             }
                           });
                         },
-                  title: const Text('تولید خودکار کد'),
-                  subtitle: const Text('کد به صورت خودکار تولید می‌شود'),
+                  title: Text(AppLocalizations.of(context).whFrmGenerateCodeAutomatically),
+                  subtitle: Text(AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically),
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
@@ -402,8 +403,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               controller: _codeController,
               enabled: !_autoGenerateCode || widget.warehouse != null,
               decoration: InputDecoration(
-                labelText: 'کد',
-                hintText: _autoGenerateCode ? 'کد به صورت خودکار تولید می‌شود' : 'کد انبار را وارد کنید',
+                labelText: AppLocalizations.of(context).code,
+                hintText: _autoGenerateCode ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).whFrmEnterTheWarehouseCode,
                 prefixIcon: const Icon(Icons.qr_code),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -417,7 +418,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               ],
               validator: (value) {
                 if (!_autoGenerateCode && (value == null || value.trim().isEmpty)) {
-                  return 'لطفاً کد انبار را وارد کنید';
+                  return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseCode;
                 }
                 return null;
               },
@@ -431,7 +432,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'کد انبار',
+          AppLocalizations.of(context).warehouseCode,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -453,8 +454,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                           }
                         });
                       },
-                title: const Text('تولید خودکار کد'),
-                subtitle: const Text('کد به صورت خودکار تولید می‌شود'),
+                title: Text(AppLocalizations.of(context).whFrmGenerateCodeAutomatically),
+                subtitle: Text(AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -466,8 +467,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
           controller: _codeController,
           enabled: !_autoGenerateCode || widget.warehouse != null,
           decoration: InputDecoration(
-            labelText: 'کد',
-            hintText: _autoGenerateCode ? 'کد به صورت خودکار تولید می‌شود' : 'کد انبار را وارد کنید',
+            labelText: AppLocalizations.of(context).code,
+            hintText: _autoGenerateCode ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).whFrmEnterTheWarehouseCode,
             prefixIcon: const Icon(Icons.qr_code),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -481,7 +482,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
           ],
           validator: (value) {
             if (!_autoGenerateCode && (value == null || value.trim().isEmpty)) {
-              return 'لطفاً کد انبار را وارد کنید';
+              return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseCode;
             }
             return null;
           },
@@ -496,7 +497,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'اطلاعات پایه',
+            AppLocalizations.of(context).adminStorageFormSectionBasic,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -509,7 +510,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
-                    labelText: 'نام انبار *',
+                    labelText: AppLocalizations.of(context).whFrmWarehouseName,
                     prefixIcon: const Icon(Icons.warehouse),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -517,7 +518,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'لطفاً نام انبار را وارد کنید';
+                      return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseName;
                     }
                     return null;
                   },
@@ -528,7 +529,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _descriptionController,
                   decoration: InputDecoration(
-                    labelText: 'توضیحات',
+                    labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
                     prefixIcon: const Icon(Icons.description),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -547,7 +548,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'اطلاعات پایه',
+          AppLocalizations.of(context).adminStorageFormSectionBasic,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -556,7 +557,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _nameController,
           decoration: InputDecoration(
-            labelText: 'نام انبار *',
+            labelText: AppLocalizations.of(context).whFrmWarehouseName,
             prefixIcon: const Icon(Icons.warehouse),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -564,7 +565,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'لطفاً نام انبار را وارد کنید';
+              return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseName;
             }
             return null;
           },
@@ -573,7 +574,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _descriptionController,
           decoration: InputDecoration(
-            labelText: 'توضیحات',
+            labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
             prefixIcon: const Icon(Icons.description),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -591,7 +592,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'اطلاعات تماس',
+            AppLocalizations.of(context).businessContactInfo,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -604,7 +605,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _warehouseKeeperController,
                   decoration: InputDecoration(
-                    labelText: 'انباردار',
+                    labelText: AppLocalizations.of(context).whFrmWarehouseKeeper,
                     prefixIcon: const Icon(Icons.person),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -617,7 +618,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _phoneController,
                   decoration: InputDecoration(
-                    labelText: 'تلفن',
+                    labelText: AppLocalizations.of(context).userPhone,
                     prefixIcon: const Icon(Icons.phone),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -641,7 +642,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _addressController,
                   decoration: InputDecoration(
-                    labelText: 'آدرس',
+                    labelText: AppLocalizations.of(context).address,
                     prefixIcon: const Icon(Icons.location_on),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -655,7 +656,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _postalCodeController,
                   decoration: InputDecoration(
-                    labelText: 'کد پستی',
+                    labelText: AppLocalizations.of(context).postalCode,
                     prefixIcon: const Icon(Icons.markunread_mailbox),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -678,7 +679,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'اطلاعات تماس',
+          AppLocalizations.of(context).businessContactInfo,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -687,7 +688,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _warehouseKeeperController,
           decoration: InputDecoration(
-            labelText: 'انباردار',
+            labelText: AppLocalizations.of(context).whFrmWarehouseKeeper,
             prefixIcon: const Icon(Icons.person),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -698,7 +699,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _phoneController,
           decoration: InputDecoration(
-            labelText: 'تلفن',
+            labelText: AppLocalizations.of(context).userPhone,
             prefixIcon: const Icon(Icons.phone),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -713,7 +714,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _addressController,
           decoration: InputDecoration(
-            labelText: 'آدرس',
+            labelText: AppLocalizations.of(context).address,
             prefixIcon: const Icon(Icons.location_on),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -725,7 +726,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _postalCodeController,
           decoration: InputDecoration(
-            labelText: 'کد پستی',
+            labelText: AppLocalizations.of(context).postalCode,
             prefixIcon: const Icon(Icons.markunread_mailbox),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -746,7 +747,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'تنظیمات',
+          AppLocalizations.of(context).settings,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -765,8 +766,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 _isDefault = value ?? false;
               });
             },
-            title: const Text('انبار پیش‌فرض'),
-            subtitle: const Text('این انبار به عنوان انبار پیش‌فرض انتخاب می‌شود'),
+            title: Text(AppLocalizations.of(context).prInvDefaultWarehouse),
+            subtitle: Text(AppLocalizations.of(context).whFrmThisWarehouseWillBeTheDefault),
             controlAffinity: ListTileControlAffinity.leading,
           ),
         ),

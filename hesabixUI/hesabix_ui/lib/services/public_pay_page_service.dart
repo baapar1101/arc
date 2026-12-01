@@ -1,5 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class PublicPayPageService {
   PublicPayPageService({ApiClient? apiClient})
@@ -20,7 +29,7 @@ class PublicPayPageService {
       }
       throw DioException(
         requestOptions: response.requestOptions,
-        error: body?['error'] ?? {'message': 'خطا در دریافت صفحه پرداخت'},
+        error: body?['error'] ?? {'message': _svcL10n().pubPayErrorLoadingThePaymentPage},
         response: response,
       );
     } on DioException {
@@ -53,7 +62,7 @@ class PublicPayPageService {
     }
     throw DioException(
       requestOptions: response.requestOptions,
-      error: body?['error'] ?? {'message': 'خطا در شروع پرداخت'},
+      error: body?['error'] ?? {'message': _svcL10n().pubPayErrorStartingPayment},
       response: response,
     );
   }

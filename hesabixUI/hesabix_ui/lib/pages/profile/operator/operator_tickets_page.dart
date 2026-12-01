@@ -183,7 +183,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
 
   Future<void> _assignToMe() async {
     if (_selectedRows.isEmpty || _currentUserId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لطفاً حداقل یک تیکت انتخاب کنید')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).opTktPleaseSelectAtLeastOneTicket)));
       return;
     }
     try {
@@ -196,7 +196,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: '${result['updated_count']} تیکت به شما تخصیص داده شد',
+          message: AppLocalizations.of(context).opTktP0TicketsWereAssignedToYou('${result['updated_count']}'),
         );
       }
     } catch (e) {
@@ -211,12 +211,12 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
 
   Future<void> _markResolved() async {
     if (_selectedRows.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لطفاً حداقل یک تیکت انتخاب کنید')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).opTktPleaseSelectAtLeastOneTicket)));
       return;
     }
     if (_statuses.isEmpty) return;
     final resolvedStatus = _statuses.firstWhere(
-      (s) => s.name.toLowerCase().contains('حل') || s.name.toLowerCase().contains('resolved'),
+      (s) => s.name.toLowerCase().contains(AppLocalizations.of(context).opTktResolve) || s.name.toLowerCase().contains('resolved'),
       orElse: () => _statuses.firstWhere((s) => s.isFinal, orElse: () => _statuses.last),
     );
     try {
@@ -233,7 +233,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: '${result['updated_count']} تیکت حل‌شده شد',
+          message: AppLocalizations.of(context).opTktP0TicketsWereResolved('${result['updated_count']}'),
         );
       }
     } catch (e) {
@@ -301,8 +301,8 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تأیید حذف'),
-        content: const Text('آیا مطمئن هستید که می‌خواهید این تیکت را حذف کنید؟'),
+        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
+        content: Text(AppLocalizations.of(context).opTktDeleteThisTicket),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),
@@ -443,7 +443,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: _selectionMode ? 'لغو انتخاب' : 'انتخاب چندتایی',
+                  tooltip: _selectionMode ? AppLocalizations.of(context).documentCancelSelection : AppLocalizations.of(context).opTktMultiSelect,
                   icon: Icon(
                     _selectionMode ? Icons.checklist_rtl : Icons.checklist,
                     size: 20,
@@ -455,21 +455,19 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                   }),
                 ),
                 IconButton(
-                  tooltip: 'دستورات سریع (Ctrl+K)',
+                  tooltip: AppLocalizations.of(context).operatorQuickCommandsCtrlK,
                   icon: const Icon(Icons.bolt_outlined, size: 20),
                   visualDensity: VisualDensity.compact,
                   onPressed: _showCommandPalette,
                 ),
                 IconButton(
-                  tooltip: Localizations.localeOf(context).languageCode == 'en'
-                      ? 'Support MCP'
-                      : 'اتصال MCP پشتیبانی',
+                  tooltip: AppLocalizations.of(context).aSupportMcpConnectionsPageSupportMcp,
                   icon: const Icon(Icons.smart_toy_outlined, size: 20),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => context.push('/user/profile/operator/mcp-connections'),
                 ),
                 IconButton(
-                  tooltip: 'بروزرسانی',
+                  tooltip: AppLocalizations.of(context).refresh,
                   icon: const Icon(Icons.refresh, size: 20),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _bumpRefresh(immediate: true),
@@ -500,7 +498,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: PopupMenuButton<OperatorInboxView>(
-                      tooltip: 'فیلترهای بیشتر',
+                      tooltip: AppLocalizations.of(context).opTktMoreFilters,
                       initialValue: secondarySelected ? _inboxView : null,
                       onSelected: (view) => _safeSetState(() => _inboxView = view),
                       itemBuilder: (context) => _kSecondaryInboxViews
@@ -523,7 +521,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                           size: 14,
                         ),
                         label: Text(
-                          secondarySelected ? _inboxView.label : 'بیشتر',
+                          secondarySelected ? _inboxView.label : AppLocalizations.of(context).loanFacilityLoadMore,
                           style: const TextStyle(fontSize: 11),
                         ),
                         visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
@@ -548,7 +546,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                 child: Row(
                   children: [
                     Text(
-                      '${_selectedRows.length} انتخاب‌شده',
+                      AppLocalizations.of(context).opTktP0Selected('${_selectedRows.length}'),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -558,7 +556,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                     FilledButton.tonalIcon(
                       onPressed: _assignToMe,
                       icon: const Icon(Icons.person_add_outlined, size: 16),
-                      label: const Text('تخصیص به من'),
+                      label: Text(AppLocalizations.of(context).opTktAssignToMe),
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -568,7 +566,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                     FilledButton.tonalIcon(
                       onPressed: _markResolved,
                       icon: const Icon(Icons.check_circle_outline, size: 16),
-                      label: const Text('حل‌شده'),
+                      label: Text(AppLocalizations.of(context).crmWebChatStatusResolved),
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -579,7 +577,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                       FilledButton.tonalIcon(
                         onPressed: () => _deleteTicket(_selectedRows.first),
                         icon: const Icon(Icons.delete_outline, size: 16),
-                        label: const Text('حذف'),
+                        label: Text(AppLocalizations.of(context).reportTemplateDelete),
                         style: FilledButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -592,7 +590,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                         _selectedRows.clear();
                         _selectionMode = false;
                       }),
-                      child: const Text('لغو'),
+                      child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
                     ),
                   ],
                 ),
@@ -613,10 +611,10 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
           children: [
             Icon(Icons.inbox_outlined, size: 44, color: theme.colorScheme.outlineVariant),
             const SizedBox(height: 10),
-            Text('تیکتی انتخاب نشده', style: theme.textTheme.titleSmall),
+            Text(AppLocalizations.of(context).opTktNoTicketSelected, style: theme.textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(
-              'از لیست یک تیکت را انتخاب کنید',
+              AppLocalizations.of(context).opTktSelectATicketFromTheList,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],

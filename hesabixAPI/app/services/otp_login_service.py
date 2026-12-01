@@ -291,10 +291,10 @@ class OtpLoginService:
 				logger.info(f"send_login_otp - fallback to normalize_phone_number: {normalized_fallback}")
 			except ValueError as e:
 				logger.warning(f"send_login_otp - normalize_phone_number failed: {e}")
-				raise ApiError("INVALID_IDENTIFIER", "شناسه باید یک ایمیل یا شماره موبایل معتبر باشد", http_status=400)
+				raise ApiError("INVALID_IDENTIFIER", "INVALID_IDENTIFIER", http_status=400)
 		
 		if kind == "invalid" or (kind == "mobile" and mobile is None):
-			raise ApiError("INVALID_IDENTIFIER", "شناسه باید یک ایمیل یا شماره موبایل معتبر باشد", http_status=400)
+			raise ApiError("INVALID_IDENTIFIER", "INVALID_IDENTIFIER", http_status=400)
 		
 		# دریافت کاربر (برای بررسی telegram_chat_id و email)
 		# توجه: mobile ممکن است در فرمت E164 باشد (+989...) یا در فرمت 09183282405
@@ -394,18 +394,18 @@ class OtpLoginService:
 			hours=1
 		)
 		if recent_count >= 3:
-			raise ApiError("RATE_LIMIT_EXCEEDED", "حداکثر 3 درخواست ورود با OTP در ساعت امکان‌پذیر است. لطفاً بعداً تلاش کنید", http_status=429)
+			raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED", http_status=429)
 		
 		otp_session: OtpLoginSession
 		if session_id:
 			otp_session = self.otp_login_repo.get_by_session_id(session_id)
 			if not otp_session:
-				raise ApiError("SESSION_NOT_FOUND", "Session یافت نشد یا منقضی شده است", http_status=404)
+				raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 			if otp_session.last_otp_sent_at:
 				time_since_last = (datetime.utcnow() - otp_session.last_otp_sent_at).total_seconds()
 				if time_since_last < 30:
 					remaining = int(30 - time_since_last)
-					raise ApiError("RATE_LIMIT_EXCEEDED", f"لطفاً {remaining} ثانیه صبر کنید قبل از ارسال مجدد", http_status=429)
+					raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED", http_status=429)
 		
 		# تولید OTP
 		otp_code = generate_otp()
@@ -528,16 +528,16 @@ class OtpLoginService:
 			ApiError: در صورت خطا
 		"""
 		if not otp_code or len(otp_code) != 6 or not otp_code.isdigit():
-			raise ApiError("INVALID_OTP_FORMAT", "کد تایید باید 6 رقم باشد", http_status=400)
+			raise ApiError("INVALID_OTP_FORMAT", "INVALID_OTP_FORMAT", http_status=400)
 		
 		# دریافت session
 		session = self.otp_login_repo.get_by_session_id(session_id)
 		if not session:
-			raise ApiError("SESSION_NOT_FOUND", "Session یافت نشد یا منقضی شده است", http_status=404)
+			raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 		
 		# بررسی تعداد تلاش‌ها (حداکثر 5 تلاش)
 		if session.attempts >= 5:
-			raise ApiError("OTP_ATTEMPTS_EXCEEDED", "تعداد تلاش‌های مجاز به پایان رسیده است. لطفاً کد جدید دریافت کنید", http_status=429)
+			raise ApiError("OTP_ATTEMPTS_EXCEEDED", "OTP_ATTEMPTS_EXCEEDED", http_status=429)
 		
 		# Hash کردن OTP و مقایسه
 		otp_hash = _hash_otp(otp_code)
@@ -545,7 +545,7 @@ class OtpLoginService:
 			# افزایش تعداد تلاش‌های ناموفق
 			self.otp_login_repo.increment_attempts(session)
 			remaining = 5 - session.attempts - 1
-			raise ApiError("INVALID_OTP", f"کد تایید اشتباه است. {remaining} تلاش باقی مانده است", http_status=400)
+			raise ApiError("INVALID_OTP", "INVALID_OTP", http_status=400)
 		
 		# دریافت کاربر از identifier (mobile یا email)
 		# توجه: session.mobile در فرمت 09183282405 ذخیره شده است
@@ -562,10 +562,10 @@ class OtpLoginService:
 			user = self.user_repo.get_by_email(session.email)
 		
 		if not user:
-			raise ApiError("USER_NOT_FOUND", "کاربری با این شناسه یافت نشد", http_status=404)
+			raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 		
 		if not user.is_active:
-			raise ApiError("ACCOUNT_DISABLED", "حساب کاربری شما غیرفعال شده است", http_status=403)
+			raise ApiError("ACCOUNT_DISABLED", "ACCOUNT_DISABLED", http_status=403)
 		
 		# تایید موفق - ایجاد API Key
 		api_key, key_hash = generate_api_key()

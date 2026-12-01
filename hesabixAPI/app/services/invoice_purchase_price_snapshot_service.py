@@ -39,15 +39,11 @@ def _missing_cost_for_line(line: Any, policy: str) -> tuple[Decimal, str]:
         raw = info.get("cost_price")
         if raw is not None:
             return Decimal(str(raw)), "line_cost_price"
-        raise ApiError(
-            "PURCHASE_PRICE_AND_LINE_COST_REQUIRED",
-            "قیمت خرید محصول و بهای ثبت‌شده روی ردیف هر دو نامشخص هستند",
+        raise ApiError("PURCHASE_PRICE_AND_LINE_COST_REQUIRED", "PURCHASE_PRICE_AND_LINE_COST_REQUIRED",
             http_status=409,
         )
     if normalized == POLICY_BLOCK:
-        raise ApiError(
-            "PURCHASE_PRICE_REQUIRED",
-            "برای محاسبه سود، قیمت خرید محصول باید تعیین شود",
+        raise ApiError("PURCHASE_PRICE_REQUIRED", "PURCHASE_PRICE_REQUIRED",
             http_status=409,
         )
     return Decimal(0), "zero_cost_policy"
@@ -114,9 +110,7 @@ def _snapshot_value_for_line(
     factor = Decimal(str(raw_factor if raw_factor is not None else 1))
     if is_secondary_line_unit(product, line_unit):
         if factor <= 0:
-            raise ApiError(
-                "INVALID_UNIT_CONVERSION",
-                "ضریب تبدیل واحد محصول باید بزرگ‌تر از صفر باشد",
+            raise ApiError("INVALID_UNIT_CONVERSION", "INVALID_UNIT_CONVERSION",
                 http_status=409,
             )
     else:
@@ -149,9 +143,7 @@ def stamp_document_purchase_price_snapshots(
     if not business or str(business.invoice_profit_calculation_basis or "purchase_price") != "purchase_price":
         return 0
     if business.default_currency_id is None:
-        raise ApiError(
-            "BASE_CURRENCY_REQUIRED",
-            "برای ثبت snapshot قیمت خرید، ارز پایه کسب‌وکار باید تعیین شده باشد",
+        raise ApiError("BASE_CURRENCY_REQUIRED", "BASE_CURRENCY_REQUIRED",
             http_status=409,
         )
     policy = normalize_missing_purchase_price_policy(
@@ -179,7 +171,7 @@ def stamp_document_purchase_price_snapshots(
             continue
         product = products.get(int(line.product_id))
         if product is None:
-            raise ApiError("PRODUCT_NOT_FOUND", "محصول ردیف فاکتور یافت نشد", http_status=409)
+            raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=409)
         catalog_main, catalog_source = resolve_catalog_purchase_price_main_base(
             db,
             int(document.business_id),
@@ -215,18 +207,14 @@ def purchase_price_unit_cost_base_from_snapshot(
     if raw is not None:
         snapshot_currency_id = getattr(line, "purchase_price_snapshot_currency_id", None)
         if expected_base_currency_id is not None and snapshot_currency_id is None:
-            raise ApiError(
-                "PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISSING",
-                "ارز snapshot قیمت خرید ثبت نشده است",
+            raise ApiError("PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISSING", "PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISSING",
                 http_status=409,
             )
         if (
             expected_base_currency_id is not None
             and int(snapshot_currency_id) != int(expected_base_currency_id)
         ):
-            raise ApiError(
-                "PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISMATCH",
-                "ارز snapshot قیمت خرید با ارز پایه فعلی کسب‌وکار یکسان نیست",
+            raise ApiError("PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISMATCH", "PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISMATCH",
                 http_status=409,
             )
         return Decimal(str(raw))

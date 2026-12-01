@@ -137,7 +137,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
     // Localized auto titles always include a date with `/`.
     // Also treat legacy Persian prefix as auto.
     return trimmed.contains('/') &&
-        (trimmed.startsWith('سال مالی منتهی به') ||
+        (trimmed.startsWith(AppLocalizations.of(context).fySetFiscalYearEnding) ||
             trimmed.toLowerCase().startsWith('fiscal year ending'));
   }
 

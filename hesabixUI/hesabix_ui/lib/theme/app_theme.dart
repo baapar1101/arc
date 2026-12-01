@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/locale_support.dart';
 import 'components.dart';
 import 'tokens/color_schemes.dart';
 import 'tokens/extensions.dart';
@@ -12,11 +13,17 @@ class AppTheme {
     required AppThemeDefinition themeDef,
   }) {
     final scheme = AppColorTokens.schemeForTheme(themeDef, dark: isDark);
-    final isFa = locale.languageCode.toLowerCase() == 'fa';
+    final arabicScript = AppLocale.usesArabicScript(locale);
+    final persianFamily = AppLocale.isPersianFamily(locale);
 
-    final textTheme = isFa ? faTextTheme(isDark: isDark) : enTextTheme(isDark: isDark);
-    final primaryFont = isFa ? AppFonts.faPrimary : AppFonts.enPrimary;
-    final fontFallback = isFa ? AppFonts.faFallback : AppFonts.enFallback;
+    final textTheme =
+        arabicScript ? faTextTheme(isDark: isDark) : enTextTheme(isDark: isDark);
+    final primaryFont = persianFamily
+        ? AppFonts.faPrimary
+        : (arabicScript ? AppFonts.arabicScriptPrimary : AppFonts.enPrimary);
+    final fontFallback = persianFamily
+        ? AppFonts.faFallback
+        : (arabicScript ? AppFonts.arabicScriptFallback : AppFonts.enFallback);
     const spacing = AppSpacing();
     const radii = AppRadii();
     const shellNav = AppShellNavMetrics();

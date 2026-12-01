@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../models/person_model.dart';
 import '../../services/person_service.dart';
+import '../../utils/currency_display_utils.dart';
 import '../../utils/number_formatters.dart';
 
 /// مانده و وضعیت مالی شخص؛ برای نمایش فشرده زیر نام داخل همان فیلد انتخاب (بدون عنوان اضافه).
@@ -56,27 +58,17 @@ class _PersonFinancialBalanceBannerState extends State<PersonFinancialBalanceBan
 
   Color _statusColor(BuildContext context, String? status) {
     final scheme = Theme.of(context).colorScheme;
-    switch (status) {
-      case 'بدهکار':
+    switch (personBalanceStatusCode(status)) {
+      case 'debtor':
         return scheme.error;
-      case 'بستانکار':
+      case 'creditor':
         return scheme.tertiary;
-      case 'بالانس':
+      case 'settled':
         return scheme.primary;
-      case 'بدون تراکنش':
+      case 'no_transaction':
         return scheme.onSurfaceVariant;
       default:
         return scheme.onSurfaceVariant;
-    }
-  }
-
-  /// برچسب کوتاه برای نمایش (مثلاً «بالانس» → «تراز»)
-  static String statusDisplayLabel(String apiStatus) {
-    switch (apiStatus) {
-      case 'بالانس':
-        return 'تسویه';
-      default:
-        return apiStatus;
     }
   }
 
@@ -130,7 +122,10 @@ class _PersonFinancialBalanceBannerState extends State<PersonFinancialBalanceBan
         }
 
         final statusColor = _statusColor(context, status);
-        final statusLabel = statusDisplayLabel(status);
+        final statusLabel = personBalanceStatusLabel(
+          status,
+          AppLocalizations.of(context),
+        );
         final amountText = formatWithThousands((balance).abs());
 
         return Text.rich(

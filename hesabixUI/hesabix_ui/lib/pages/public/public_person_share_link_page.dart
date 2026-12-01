@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import '../../config/app_config.dart';
@@ -47,20 +48,20 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
     final c = item.credit ?? 0.0;
     final cur = _formatCurrencySuffix(item.currencyCode);
     if (d > 0 && c <= 0) {
-      return 'بدهکار: ${formatter.format(d)}$cur';
+      return AppLocalizations.of(context).pubPersonDebitP0P1('${formatter.format(d)}', '${cur}');
     }
     if (c > 0 && d <= 0) {
-      return 'بستانکار: ${formatter.format(c)}$cur';
+      return AppLocalizations.of(context).pubPersonCreditP0P1('${formatter.format(c)}', '${cur}');
     }
     if (d > 0 && c > 0) {
       final net = d - c;
       if (net > 0) {
-        return 'بدهکار: ${formatter.format(net)}$cur';
+        return AppLocalizations.of(context).pubPersonDebitP0P1('${formatter.format(net)}', '${cur}');
       }
       if (net < 0) {
-        return 'بستانکار: ${formatter.format(-net)}$cur';
+        return AppLocalizations.of(context).pubPersonCreditP0P1('${formatter.format(-net)}', '${cur}');
       }
-      return 'بالانس$cur';
+      return AppLocalizations.of(context).pubPersonBalancedP0('${cur}');
     }
     if (d == 0 && c == 0) {
       return '—$cur';
@@ -124,10 +125,10 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
     if (_loading) {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
+        children: [
           CircularProgressIndicator(),
           SizedBox(height: 16),
-          Text('در حال بارگذاری اطلاعات...'),
+          Text(AppLocalizations.of(context).pubShareLoading),
         ],
       );
     }
@@ -147,7 +148,7 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
           FilledButton.icon(
             onPressed: _fetch,
             icon: const Icon(Icons.refresh),
-            label: const Text('تلاش مجدد'),
+            label: Text(AppLocalizations.of(context).loanFacilityRetry),
           ),
         ],
       );
@@ -175,7 +176,7 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
           Align(
             alignment: Alignment.center,
             child: Text(
-              'این صفحه فقط برای مشاهده اطلاعات کارت حساب صادر شده توسط کسب‌وکار بالا است.',
+              AppLocalizations.of(context).pubPersonThisPageOnlyShowsTheAccount,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
               textAlign: TextAlign.center,
             ),
@@ -189,9 +190,9 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment<bool>(value: true, label: Text('شمسی'), icon: Icon(Icons.calendar_month, size: 18)),
-          ButtonSegment<bool>(value: false, label: Text('میلادی'), icon: Icon(Icons.event, size: 18)),
+        segments: [
+          ButtonSegment<bool>(value: true, label: Text(AppLocalizations.of(context).jalali), icon: Icon(Icons.calendar_month, size: 18)),
+          ButtonSegment<bool>(value: false, label: Text(AppLocalizations.of(context).gregorian), icon: Icon(Icons.event, size: 18)),
         ],
         selected: {_useJalaliCalendar},
         onSelectionChanged: (set) {
@@ -213,12 +214,12 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              data.person.aliasName ?? data.person.companyName ?? 'مشتری',
+              data.person.aliasName ?? data.person.companyName ?? AppLocalizations.of(context).personTypeCustomer,
               style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(
-              data.business.name ?? 'کسب‌وکار',
+              data.business.name ?? AppLocalizations.of(context).mobileLauncherBusinessFallback,
               style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
             ),
             const SizedBox(height: 12),
@@ -232,7 +233,7 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
               ),
             if (status != null) ...[
               const SizedBox(height: 4),
-              Text('وضعیت لینک: $status', style: theme.textTheme.bodySmall),
+              Text(AppLocalizations.of(context).pubPersonLinkStatusP0('${status}'), style: theme.textTheme.bodySmall),
             ],
           ],
         ),
@@ -273,9 +274,9 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
               ),
               const SizedBox(height: 14),
             ],
-            Text('اطلاعات کسب‌وکار', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(AppLocalizations.of(context).aiToolGetBusinessInfo, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
-            _businessInfoRow(theme, Icons.business, business.name ?? 'نامشخص'),
+            _businessInfoRow(theme, Icons.business, business.name ?? AppLocalizations.of(context).taxVatUnknown),
             if ((business.address ?? '').isNotEmpty)
               _businessInfoRow(theme, Icons.location_on_outlined, business.address!),
             if ((business.phone ?? '').isNotEmpty)
@@ -306,13 +307,14 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
   Widget _buildSummaryCards(ThemeData theme, PublicPersonSharePayload data, NumberFormat formatter) {
     final summary = data.summary;
     final balance = summary.balance ?? 0;
-    final statusText = personBalanceStatusLabel(summary.status);
+    final l10n = AppLocalizations.of(context);
+    final statusText = personBalanceStatusLabel(summary.status, l10n);
     Color balanceColor;
-    switch (statusText) {
-      case 'بستانکار':
+    switch (personBalanceStatusCode(summary.status)) {
+      case 'creditor':
         balanceColor = SemanticColorResolver.positive(context);
         break;
-      case 'بدهکار':
+      case 'debtor':
         balanceColor = theme.colorScheme.error;
         break;
       default:
@@ -325,25 +327,25 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
       children: [
         _summaryCard(
           theme: theme,
-          title: 'مانده',
-          value: formatPersonNetBalanceDisplay(balance: balance, status: summary.status),
+          title: AppLocalizations.of(context).installmentsTableRemaining,
+          value: formatPersonNetBalanceDisplay(balance: balance, l10n: l10n, status: summary.status),
           color: balanceColor,
         ),
         _summaryCard(
           theme: theme,
-          title: 'وضعیت حساب',
-          value: statusText.isEmpty ? 'نامشخص' : statusText,
+          title: AppLocalizations.of(context).pubPersonAccountStatus,
+          value: statusText.isEmpty ? AppLocalizations.of(context).taxVatUnknown : statusText,
           color: theme.colorScheme.onSurface,
         ),
         _summaryCard(
           theme: theme,
-          title: 'جمع بستانکار',
+          title: AppLocalizations.of(context).totalsCredit,
           value: formatter.format(summary.totalCredit ?? 0),
           color: SemanticColorResolver.positive(context),
         ),
         _summaryCard(
           theme: theme,
-          title: 'جمع بدهکار',
+          title: AppLocalizations.of(context).totalsDebit,
           value: formatter.format(summary.totalDebit ?? 0),
           color: theme.colorScheme.error,
         ),
@@ -391,14 +393,14 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
           children: [
             Row(
               children: [
-                Text('تراکنش‌های کارت حساب', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text(AppLocalizations.of(context).pubPersonAccountCardTransactions, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const Spacer(),
                 IconButton(onPressed: _fetch, icon: const Icon(Icons.refresh)),
               ],
             ),
             const SizedBox(height: 16),
             if (items.isEmpty)
-              Text('اطلاعاتی برای نمایش وجود ندارد.', style: theme.textTheme.bodyMedium)
+              Text(AppLocalizations.of(context).docDlgNothingToDisplay, style: theme.textTheme.bodyMedium)
             else
               ListView.separated(
                 shrinkWrap: true,
@@ -422,10 +424,10 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
                     );
                   }
                   if (item.quantity != null) {
-                    subtitleParts.add('تعداد: ${formatter.format(item.quantity)}');
+                    subtitleParts.add(AppLocalizations.of(context).dashCountP0('${formatter.format(item.quantity)}'));
                   }
                   if (item.unitPrice != null) {
-                    subtitleParts.add('فی: ${formatter.format(item.unitPrice)}');
+                    subtitleParts.add(AppLocalizations.of(context).pubPersonUnitPriceP0('${formatter.format(item.unitPrice)}'));
                   }
                   final subtitleText = subtitleParts.join(' • ');
                   final desc = item.description?.trim();
@@ -458,7 +460,7 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
-                              'سند: ${item.documentCode}',
+                              AppLocalizations.of(context).pubPersonDocumentP0('${item.documentCode}'),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.outline,
                               ),
@@ -499,10 +501,10 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('فهرست فاکتورها', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(AppLocalizations.of(context).pubPersonInvoices, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             if (items.isEmpty)
-              Text('فاکتوری برای نمایش وجود ندارد.', style: theme.textTheme.bodyMedium)
+              Text(AppLocalizations.of(context).pubPersonNoInvoicesToShow, style: theme.textTheme.bodyMedium)
             else
               ListView.separated(
                 shrinkWrap: true,
@@ -548,8 +550,8 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('مبلغ: $amount', style: theme.textTheme.bodySmall),
-                          Text('وضعیت: ${item.status ?? '-'}', style: theme.textTheme.bodySmall),
+                          Text(AppLocalizations.of(context).docDetailsAmountP0('${amount}'), style: theme.textTheme.bodySmall),
+                          Text(AppLocalizations.of(context).personDlgStatusP0('${item.status ?? '-'}'), style: theme.textTheme.bodySmall),
                         ],
                       ),
                     ),
@@ -591,7 +593,7 @@ class _PublicPersonShareLinkPageState extends State<PublicPersonShareLinkPage> {
       final message = ErrorExtractor.forContext(e, context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('خطا در دریافت جزئیات: $message'),
+          content: Text(AppLocalizations.of(context).aBusinessActivityLogsAdminCouldNotLoadDetailsP0('${message}')),
           backgroundColor: theme.colorScheme.error,
         ),
       );
@@ -705,7 +707,7 @@ class _InvoiceDetailsDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'جزئیات فاکتور',
+                    AppLocalizations.of(context).aiToolGetInvoiceDetails,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -713,7 +715,7 @@ class _InvoiceDetailsDialog extends StatelessWidget {
                   if (details.code != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'شماره فاکتور: ${details.code}',
+                      AppLocalizations.of(context).pubPersonInvoiceNumberP0('${details.code}'),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
@@ -740,7 +742,7 @@ class _InvoiceDetailsDialog extends StatelessWidget {
           children: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('بستن'),
+              child: Text(AppLocalizations.of(context).close),
             ),
           ],
         ),
@@ -752,23 +754,23 @@ class _InvoiceDetailsDialog extends StatelessWidget {
     return [
       _buildInfoSection(
         theme,
-        'اطلاعات کلی',
+        AppLocalizations.of(context).productGeneralInfo,
         [
-          _buildInfoRow('نوع فاکتور', details.documentType ?? '-'),
-          _buildInfoRow('تاریخ فاکتور', details.formattedDate(jalali: useJalali)),
+          _buildInfoRow(AppLocalizations.of(context).workflowConfigFieldInvoiceType, details.documentType ?? '-'),
+          _buildInfoRow(AppLocalizations.of(context).workflowFieldInvoiceDate, details.formattedDate(jalali: useJalali)),
           _buildInfoRow(
-            'ارز فاکتور',
-            _currencyLabel.isEmpty ? 'نامشخص' : _currencyLabel,
+            AppLocalizations.of(context).invTxInvoiceCurrency,
+            _currencyLabel.isEmpty ? AppLocalizations.of(context).taxVatUnknown : _currencyLabel,
           ),
           if (details.description != null)
-            _buildInfoRow('توضیحات', details.description!),
+            _buildInfoRow(AppLocalizations.of(context).reportTemplateFieldDescription, details.description!),
         ],
       ),
       const SizedBox(height: 16),
       if (details.productLines.isNotEmpty) ...[
         _buildInfoSection(
           theme,
-          'کالاها',
+          AppLocalizations.of(context).docDlgItems,
           [
             LayoutBuilder(
               builder: (context, constraints) {
@@ -793,12 +795,12 @@ class _InvoiceDetailsDialog extends StatelessWidget {
                             color: theme.colorScheme.surfaceContainerHighest,
                           ),
                           children: [
-                            _buildTableCell(theme, 'نام کالا', isHeader: true),
-                            _buildTableCell(theme, 'تعداد', isHeader: true),
-                            _buildTableCell(theme, 'فی', isHeader: true),
-                            _buildTableCell(theme, 'تخفیف', isHeader: true),
-                            _buildTableCell(theme, 'مالیات', isHeader: true),
-                            _buildTableCell(theme, 'جمع ردیف', isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).productName, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).quantity, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).docDetailsUnitPrice, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).publicProcurementDiscount, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).tax, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).pubPersonLineTotal, isHeader: true),
                           ],
                         ),
                         ...details.productLines.map((line) {
@@ -833,7 +835,7 @@ class _InvoiceDetailsDialog extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'برای برخی ردیف‌ها جزئیات قیمت در سند ذخیره نشده است.',
+                  AppLocalizations.of(context).pubPersonPriceDetailsAreMissingForSome,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                 ),
               ),
@@ -844,7 +846,7 @@ class _InvoiceDetailsDialog extends StatelessWidget {
       if (details.accountLines.isNotEmpty) ...[
         _buildInfoSection(
           theme,
-          'سطرهای حساب (خلاصه)',
+          AppLocalizations.of(context).pubPersonAccountLinesSummary,
           [
             LayoutBuilder(
               builder: (context, constraints) {
@@ -866,9 +868,9 @@ class _InvoiceDetailsDialog extends StatelessWidget {
                             color: theme.colorScheme.surfaceContainerHighest,
                           ),
                           children: [
-                            _buildTableCell(theme, 'حساب', isHeader: true),
-                            _buildTableCell(theme, 'بدهکار', isHeader: true),
-                            _buildTableCell(theme, 'بستانکار', isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).ledgerAccount, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).debit, isHeader: true),
+                            _buildTableCell(theme, AppLocalizations.of(context).credit, isHeader: true),
                           ],
                         ),
                         ...details.accountLines.map(
@@ -908,27 +910,27 @@ class _InvoiceDetailsDialog extends StatelessWidget {
       ],
       _buildInfoSection(
         theme,
-        'خلاصه مالی',
+        AppLocalizations.of(context).aiToolGetFinancialSummary,
         [
           _buildInfoRow(
-            'جمع قبل از تخفیف',
+            AppLocalizations.of(context).pubPersonTotalBeforeDiscount,
             _amountWithCurrency(formatter, details.subtotal),
           ),
           if (details.discountAmount > 0)
             _buildInfoRow(
-              'تخفیف',
+              AppLocalizations.of(context).publicProcurementDiscount,
               _amountWithCurrency(formatter, details.discountAmount, negativePrefix: true),
               color: theme.colorScheme.error,
             ),
           if (details.taxAmount > 0)
             _buildInfoRow(
-              'مالیات',
+              AppLocalizations.of(context).tax,
               _amountWithCurrency(formatter, details.taxAmount),
               color: theme.colorScheme.primary,
             ),
           const Divider(),
           _buildInfoRow(
-            'جمع کل نهایی',
+            AppLocalizations.of(context).pubPersonGrandTotal,
             _amountWithCurrency(formatter, details.total),
             isBold: true,
             color: theme.colorScheme.primary,

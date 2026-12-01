@@ -114,9 +114,9 @@ def persist_gateway_verify_on_tx(
 def _get_gateway_or_error(db: Session, gateway_id: int) -> PaymentGateway:
 	gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first()
 	if not gw:
-		raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد", http_status=404)
+		raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
 	if not gw.is_active:
-		raise ApiError("GATEWAY_DISABLED", "درگاه پرداخت غیرفعال است", http_status=400)
+		raise ApiError("GATEWAY_DISABLED", "GATEWAY_DISABLED", http_status=400)
 	return gw
 
 
@@ -132,7 +132,7 @@ def initiate_payment(db: Session, business_id: int, tx_id: int, amount: float, g
 	elif provider == "bitpay":
 		return _initiate_bitpay(db, gw, cfg, business_id, tx_id, amount)
 	else:
-		raise ApiError("UNSUPPORTED_PROVIDER", f"درگاه '{gw.provider}' پشتیبانی نمی‌شود", http_status=400)
+		raise ApiError("UNSUPPORTED_PROVIDER", "UNSUPPORTED_PROVIDER", http_status=400)
 
 
 def verify_payment_callback(db: Session, provider: str, params: Dict[str, Any]) -> Dict[str, Any]:
@@ -151,7 +151,7 @@ def verify_payment_callback(db: Session, provider: str, params: Dict[str, Any]) 
 	elif provider_l == "bitpay":
 		return _verify_bitpay(db, params)
 	else:
-		raise ApiError("UNSUPPORTED_PROVIDER", f"درگاه '{provider}' پشتیبانی نمی‌شود", http_status=400)
+		raise ApiError("UNSUPPORTED_PROVIDER", "UNSUPPORTED_PROVIDER", http_status=400)
 
 
 # --------------------------
@@ -166,7 +166,7 @@ def _initiate_zarinpal(db: Session, gw: PaymentGateway, cfg: Dict[str, Any], bus
 	merchant_id = str(cfg.get("merchant_id") or "").strip()
 	callback_url = str(cfg.get("callback_url") or "").strip()
 	if not merchant_id or not callback_url:
-		raise ApiError("INVALID_CONFIG", "merchant_id و callback_url الزامی هستند", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	description = str(cfg.get("description") or "Wallet top-up")
 	# Prefer v4 endpoint; fallback to legacy WebGate if needed
 	v4_domain = "https://sandbox.zarinpal.com" if gw.is_sandbox else "https://api.zarinpal.com"
@@ -224,7 +224,7 @@ def _initiate_zarinpal(db: Session, gw: PaymentGateway, cfg: Dict[str, Any], bus
 		authority = authority or f"TEST-AUTH-{tx_id}"
 
 	if not authority:
-		raise ApiError("GATEWAY_INIT_FAILED", "امکان ایجاد تراکنش در زرین‌پال نیست", http_status=502)
+		raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502)
 
 	payment_url = f"{startpay_base}/{authority}"
 	# persist ref/url on tx.extra_info
@@ -340,7 +340,7 @@ def _initiate_parsian(db: Session, gw: PaymentGateway, cfg: Dict[str, Any], busi
 	login_account = resolve_login_account(cfg)
 	callback_url = str(cfg.get("callback_url") or "").strip()
 	if not login_account or not callback_url:
-		raise ApiError("INVALID_CONFIG", "شناسه پذیرنده (PIN) و callback_url الزامی هستند", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	cb_url = callback_url
 	try:
 		from urllib.parse import urlencode, urlparse, parse_qsl, urlunparse
@@ -490,21 +490,17 @@ def _initiate_bitpay(db: Session, gw: PaymentGateway, cfg: Dict[str, Any], busin
 	api_key = str(cfg.get("api") or "").strip()
 	callback_url = str(cfg.get("callback_url") or "").strip()
 	if not api_key or not callback_url:
-		raise ApiError("INVALID_CONFIG", "api و callback_url الزامی هستند", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	if len(api_key) != 52:
-		raise ApiError("INVALID_CONFIG", "API key باید 52 کاراکتر باشد", http_status=400)
+		raise ApiError("INVALID_CONFIG", "INVALID_CONFIG", http_status=400)
 	unit = _bitpay_amount_unit(cfg)
 	wire_amount = _bitpay_wire_amount(amount, cfg)
 	if wire_amount < _BITPAY_WIRE_MIN[unit]:
-		raise ApiError(
-			"INVALID_AMOUNT",
-			"حداقل مبلغ پرداخت ۵۰٬۰۰۰ ریال (۵٬۰۰۰ تومان) است",
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT",
 			http_status=400,
 		)
 	if wire_amount > _BITPAY_WIRE_MAX[unit]:
-		raise ApiError(
-			"AMOUNT_TOO_LARGE",
-			"حداکثر مبلغ هر تراکنش در بیت‌پی ۵۰۰٬۰۰۰٬۰۰۰ ریال (۵۰٬۰۰۰٬۰۰۰ تومان) است",
+		raise ApiError("AMOUNT_TOO_LARGE", "AMOUNT_TOO_LARGE",
 			http_status=400,
 		)
 	# تعیین URL بر اساس sandbox

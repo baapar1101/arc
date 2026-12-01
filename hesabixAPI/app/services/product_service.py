@@ -315,9 +315,7 @@ def _allocate_unique_product_code(db: Session, business_id: int, candidate: str,
                 cand = cand[:max_len]
             if not _exists(cand):
                 return cand
-        raise ApiError(
-            "PRODUCT_CODE_ALLOCATION_FAILED",
-            "تخصیص کد یکتا برای کالا ناموفق بود؛ لطفاً دوباره تلاش کنید.",
+        raise ApiError("PRODUCT_CODE_ALLOCATION_FAILED", "PRODUCT_CODE_ALLOCATION_FAILED",
             http_status=500,
         )
 
@@ -329,9 +327,7 @@ def _allocate_unique_product_code(db: Session, business_id: int, candidate: str,
             cand = f"P{n:06d}"[:max_len]
             if not _exists(cand):
                 return cand
-        raise ApiError(
-            "PRODUCT_CODE_ALLOCATION_FAILED",
-            "تخصیص کد یکتا برای کالا ناموفق بود؛ لطفاً دوباره تلاش کنید.",
+        raise ApiError("PRODUCT_CODE_ALLOCATION_FAILED", "PRODUCT_CODE_ALLOCATION_FAILED",
             http_status=500,
         )
 
@@ -340,9 +336,7 @@ def _allocate_unique_product_code(db: Session, business_id: int, candidate: str,
         cand = f"{base}-{i}"[:max_len]
         if not _exists(cand):
             return cand
-    raise ApiError(
-        "PRODUCT_CODE_ALLOCATION_FAILED",
-        "تخصیص کد یکتا برای کالا ناموفق بود؛ لطفاً دوباره تلاش کنید.",
+    raise ApiError("PRODUCT_CODE_ALLOCATION_FAILED", "PRODUCT_CODE_ALLOCATION_FAILED",
         http_status=500,
     )
 
@@ -357,9 +351,7 @@ def _validate_tax(payload: ProductCreateRequest | ProductUpdateRequest) -> None:
 def _expiry_create_kwargs(payload: ProductCreateRequest) -> Dict[str, Any]:
     track_expiry = bool(getattr(payload, "track_expiry", False))
     if track_expiry and not bool(getattr(payload, "track_inventory", False)):
-        raise ApiError(
-            "EXPIRY_REQUIRES_INVENTORY",
-            "ردیابی تاریخ انقضا فقط برای کالاهای با کنترل موجودی فعال می‌شود",
+        raise ApiError("EXPIRY_REQUIRES_INVENTORY", "EXPIRY_REQUIRES_INVENTORY",
             http_status=422,
         )
     return {
@@ -400,9 +392,7 @@ def _expiry_update_kwargs(payload: ProductUpdateRequest, fields_set: set, existi
         else bool(getattr(existing, "track_expiry", False))
     )
     if track_exp and not track_inv:
-        raise ApiError(
-            "EXPIRY_REQUIRES_INVENTORY",
-            "ردیابی تاریخ انقضا فقط برای کالاهای با کنترل موجودی فعال می‌شود",
+        raise ApiError("EXPIRY_REQUIRES_INVENTORY", "EXPIRY_REQUIRES_INVENTORY",
             http_status=422,
         )
     return kw
@@ -415,14 +405,14 @@ def _validate_item_type_inventory(payload: ProductCreateRequest | ProductUpdateR
         # برای خدمات، track_inventory باید false باشد
         track_inventory = getattr(payload, 'track_inventory', None)
         if track_inventory is True:
-            raise ApiError("INVALID_INVENTORY_FOR_SERVICE", "برای خدمات نمی‌توان کنترل موجودی را فعال کرد", http_status=400)
+            raise ApiError("INVALID_INVENTORY_FOR_SERVICE", "INVALID_INVENTORY_FOR_SERVICE", http_status=400)
         # برای خدمات، default_warehouse_id باید null باشد
         # اما به جای validation، در update_product آن را null می‌کنیم
 
 
 def _validate_units(main_unit: Optional[str], secondary_unit: Optional[str], factor: Optional[Decimal]) -> None:
     if secondary_unit and not factor:
-        raise ApiError("INVALID_UNIT_FACTOR", "برای واحد فرعی تعیین ضریب تبدیل الزامی است", http_status=400)
+        raise ApiError("INVALID_UNIT_FACTOR", "INVALID_UNIT_FACTOR", http_status=400)
 def _validate_unit_string(unit: Optional[str]) -> Optional[str]:
     """Validate and clean unit string"""
     if unit is None:
@@ -431,7 +421,7 @@ def _validate_unit_string(unit: Optional[str]) -> Optional[str]:
     if not cleaned:
         return None
     if len(cleaned) > 32:
-        raise ApiError("INVALID_UNIT_LENGTH", "واحد شمارش نمی‌تواند بیش از 32 کاراکتر باشد", http_status=400)
+        raise ApiError("INVALID_UNIT_LENGTH", "INVALID_UNIT_LENGTH", http_status=400)
     return cleaned
 
 
@@ -524,7 +514,7 @@ def create_product(
                     if not prevalidated_code_uniqueness:
                         dup = db.query(Product).filter(and_(Product.business_id == business_id, Product.code == code)).first()
                         if dup:
-                            raise ApiError("DUPLICATE_PRODUCT_CODE", "کد کالا/خدمت تکراری است", http_status=400)
+                            raise ApiError("DUPLICATE_PRODUCT_CODE", "DUPLICATE_PRODUCT_CODE", http_status=400)
             
             # اگر کد خالی است یا برابر نام کالا است، کد خودکار تولید کن
             if not code:
@@ -652,16 +642,12 @@ def create_product(
             if auto_commit:
                 db.rollback()
             else:
-                raise ApiError(
-                    "PRODUCT_IMPORT_WRITE_CONFLICT",
-                    "تداخل هم‌زمان هنگام ثبت کالا رخ داد؛ ایمپورت دوباره بررسی شود",
+                raise ApiError("PRODUCT_IMPORT_WRITE_CONFLICT", "PRODUCT_IMPORT_WRITE_CONFLICT",
                     http_status=409,
                 ) from e
             err_txt = str(getattr(e, "orig", e)).lower()
             if "uq_product_general_barcode_business_token" in err_txt or "product_general_barcode_aliases" in err_txt:
-                raise ApiError(
-                    "DUPLICATE_GENERAL_BARCODE",
-                    "بارکد عمومی تکراری است یا قبلاً برای کالای دیگری ثبت شده است",
+                raise ApiError("DUPLICATE_GENERAL_BARCODE", "DUPLICATE_GENERAL_BARCODE",
                     http_status=409,
                 )
             retry_count += 1
@@ -669,19 +655,15 @@ def create_product(
             
             # اگر کد دستی بود و تکراری است، بلافاصله خطا بده
             if manual_code:
-                raise ApiError("DUPLICATE_PRODUCT_CODE", "کد کالا/خدمت تکراری است", http_status=400)
+                raise ApiError("DUPLICATE_PRODUCT_CODE", "DUPLICATE_PRODUCT_CODE", http_status=400)
             
             # اگر کد خودکار بود و تکراری شد، دوباره تلاش کن
             if retry_count >= max_retries:
                 if manual_code:
-                    raise ApiError(
-                        "DUPLICATE_PRODUCT_CODE",
-                        "کد کالا/خدمت تکراری است",
+                    raise ApiError("DUPLICATE_PRODUCT_CODE", "DUPLICATE_PRODUCT_CODE",
                         http_status=400,
                     )
-                raise ApiError(
-                    "PRODUCT_CREATE_RETRY_EXHAUSTED",
-                    "ثبت کالا پس از چند تلاش ناموفق بود؛ لطفاً دوباره تلاش کنید.",
+                raise ApiError("PRODUCT_CREATE_RETRY_EXHAUSTED", "PRODUCT_CREATE_RETRY_EXHAUSTED",
                     http_status=503,
                 )
             
@@ -854,7 +836,7 @@ def update_product(
             if code_value != obj.code and not prevalidated_code_uniqueness:  # اگر کد تغییر کرده
                 dup = db.query(Product).filter(and_(Product.business_id == business_id, Product.code == code_value, Product.id != product_id)).first()
                 if dup:
-                    raise ApiError("DUPLICATE_PRODUCT_CODE", "کد کالا/خدمت تکراری است", http_status=400)
+                    raise ApiError("DUPLICATE_PRODUCT_CODE", "DUPLICATE_PRODUCT_CODE", http_status=400)
 
     _validate_tax(payload)
     # از فیلدهای explicitly-set برای تشخیص پاک‌سازی (None) استفاده کن
@@ -915,9 +897,7 @@ def update_product(
         from app.services.product_variant_service import is_variant_inventory_product, list_dimensions, list_variants
 
         if is_variant_inventory_product(obj) or list_dimensions(db, business_id, product_id) or list_variants(db, business_id, product_id):
-            raise ApiError(
-                "VARIANT_UNIQUE_NOT_SUPPORTED",
-                "کالای دارای تفکیک موجودی ویژگی را نمی‌توان به حالت یونیک تبدیل کرد",
+            raise ApiError("VARIANT_UNIQUE_NOT_SUPPORTED", "VARIANT_UNIQUE_NOT_SUPPORTED",
                 http_status=422,
             )
 
@@ -944,9 +924,7 @@ def update_product(
         if total_stock > 0:
             # اگر موجودی داریم، باید هشدار بدهیم یا instance ها را ایجاد کنیم
             # در اینجا فقط هشدار می‌دهیم و از کاربر می‌خواهیم که از endpoint تبدیل استفاده کند
-            raise ApiError(
-                "CONVERSION_REQUIRES_INSTANCES",
-                f"برای تبدیل کالا به حالت یونیک، باید برای {int(total_stock)} واحد موجودی instance ایجاد شود. لطفاً از endpoint تبدیل استفاده کنید: POST /api/v1/product-instances/business/{business_id}/product/{product_id}/convert-to-unique",
+            raise ApiError("CONVERSION_REQUIRES_INSTANCES", "CONVERSION_REQUIRES_INSTANCES",
                 http_status=400
             )
 
@@ -1092,9 +1070,7 @@ def update_product(
             db.commit()
         except IntegrityError:
             db.rollback()
-            raise ApiError(
-                "GENERAL_BARCODE_CONFLICT",
-                "بارکد عمومی تکراری است یا با دادهٔ دیگر در تداخل است",
+            raise ApiError("GENERAL_BARCODE_CONFLICT", "GENERAL_BARCODE_CONFLICT",
                 http_status=409,
             )
         db.refresh(updated)
@@ -1155,7 +1131,7 @@ def preview_bulk_default_warehouse_update(
             and_(Warehouse.business_id == business_id, Warehouse.id == int(payload.default_warehouse_id))
         ).first()
         if not wh:
-            raise ApiError("WAREHOUSE_NOT_FOUND", "انبار انتخاب‌شده یافت نشد", http_status=404)
+            raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 
     # Load products
     rows = (
@@ -1254,7 +1230,7 @@ def apply_bulk_default_warehouse_update(
             and_(Warehouse.business_id == business_id, Warehouse.id == int(payload.default_warehouse_id))
         ).first()
         if not wh:
-            raise ApiError("WAREHOUSE_NOT_FOUND", "انبار انتخاب‌شده یافت نشد", http_status=404)
+            raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 
     rows = (
         db.query(Product)

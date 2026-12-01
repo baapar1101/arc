@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -49,7 +50,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
       final res = await _api.post<Map<String, dynamic>>('/api/v1/admin/ai/skills/seed-official');
       final created = res.data?['data']?['created'] ?? 0;
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, '$created مهارت رسمی اضافه شد', '$created official skills added'));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiSkillsAdminPageP0OfficialSkillsAdded('${created}'));
       await _load();
     } catch (e) {
       if (mounted) {
@@ -65,7 +66,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
     try {
       await _api.post('/api/v1/admin/ai/skills/packages/$packageId/approve');
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, 'مهارت تأیید و منتشر شد', 'Skill approved and published'));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiSkillsAdminPageSkillApprovedAndPublished);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -81,18 +82,18 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'رد مهارت', 'Reject skill')),
+        title: Text(AppLocalizations.of(context).aAiSkillsAdminPageRejectSkill),
         content: TextField(
           controller: reasonCtrl,
           decoration: InputDecoration(
             isDense: true,
-            labelText: adminTx(context, 'دلیل (اختیاری)', 'Reason (optional)'),
+            labelText: AppLocalizations.of(context).aAiSkillsAdminPageReasonOptional,
           ),
           maxLines: 3,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(adminTx(context, 'رد', 'Reject'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).firewallActionDeny)),
         ],
       ),
     );
@@ -104,7 +105,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
         data: {'reason': reasonCtrl.text.trim()},
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, 'مهارت رد شد', 'Skill rejected'));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiSkillsAdminPageSkillRejected);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -120,16 +121,16 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'بررسی مهارت‌ها', 'Skill review')),
+        title: Text(AppLocalizations.of(context).aAiSkillsAdminPageSkillReview),
         actions: [
           IconButton(
             onPressed: _busy ? null : _seedOfficial,
-            tooltip: adminTx(context, 'افزودن مهارت‌های رسمی', 'Add official skills'),
+            tooltip: AppLocalizations.of(context).aAiSkillsAdminPageAddOfficialSkills,
             icon: const Icon(Icons.cloud_download_outlined, size: 20),
           ),
           IconButton(
             onPressed: _busy ? null : _load,
-            tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+            tooltip: AppLocalizations.of(context).workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
           ),
         ],
@@ -137,7 +138,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _items.isEmpty
-              ? Center(child: Text(adminTx(context, 'مهارتی در انتظار تأیید نیست', 'No skills waiting for review')))
+              ? Center(child: Text(AppLocalizations.of(context).aAiSkillsAdminPageNoSkillsWaitingForReview))
               : ListView.separated(
                   padding: context.settingsHub.pagePadding,
                   itemCount: _items.length,
@@ -166,10 +167,10 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
                         children: [
                           Text(item['description']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
                           if (item['price_amount'] != null)
-                            Text('${adminTx(context, 'قیمت', 'Price')}: ${item['price_amount']}'),
+                            Text('${AppLocalizations.of(context).price}: ${item['price_amount']}'),
                           if (moderation != null)
                             Text(
-                              '${adminTx(context, 'بررسی', 'Review')}: ${moderation['decision']} (${adminTx(context, 'هرزنامه', 'Spam')}: ${moderation['spam_score']})',
+                              '${AppLocalizations.of(context).aAiSkillsAdminPageReview}: ${moderation['decision']} (${AppLocalizations.of(context).aAiSkillsAdminPageSpam}: ${moderation['spam_score']})',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                         ],
@@ -181,12 +182,12 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  tooltip: adminTx(context, 'تأیید', 'Approve'),
+                                  tooltip: AppLocalizations.of(context).businessConfirmation,
                                   icon: Icon(Icons.check_circle_outline, color: SemanticColorResolver.positive(context)),
                                   onPressed: _busy ? null : () => _approve(packageId),
                                 ),
                                 IconButton(
-                                  tooltip: adminTx(context, 'رد', 'Reject'),
+                                  tooltip: AppLocalizations.of(context).firewallActionDeny,
                                   icon: Icon(Icons.cancel_outlined, color: SemanticColorResolver.negative(context)),
                                   onPressed: _busy ? null : () => _reject(packageId),
                                 ),

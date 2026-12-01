@@ -246,8 +246,9 @@ def rate_limit(
 				)
 				
 				if not allowed:
+					code = error_message if error_message.startswith("RATE_LIMIT_") else "RATE_LIMIT_EXCEEDED"
 					raise ApiError(
-						"RATE_LIMIT_EXCEEDED",
+						code,
 						error_message,
 						http_status=429,
 						headers={

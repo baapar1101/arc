@@ -19,7 +19,7 @@ from app.core.responses import ApiError
 def _normalize_kind(kind: Optional[str]) -> str:
 	k = (kind or "zone").strip().lower()
 	if k not in ALLOWED_LOCATION_KINDS:
-		raise ApiError("VALIDATION_ERROR", f"نوع محل نامعتبر است: {kind}", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	return k
 
 
@@ -30,7 +30,7 @@ def _assert_warehouse(db: Session, business_id: int, warehouse_id: int) -> Wareh
 		.first()
 	)
 	if not wh:
-		raise ApiError("NOT_FOUND", "انبار یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return wh
 
 
@@ -112,7 +112,7 @@ def create_location(
 	_assert_warehouse(db, business_id, warehouse_id)
 	name = (payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "نام محل الزامی است", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	parent_id = payload.get("parent_id")
 	if parent_id is not None:
@@ -129,7 +129,7 @@ def create_location(
 			.first()
 		)
 		if not parent:
-			raise ApiError("VALIDATION_ERROR", "محل والد یافت نشد", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	auto_generate = bool(payload.get("auto_generate_code", False))
 	kind = _normalize_kind(payload.get("location_kind"))
@@ -175,15 +175,13 @@ def create_location(
 				if "uq_warehouse_locations_wh_code" in msg or "Duplicate entry" in msg:
 					continue
 				raise
-		raise ApiError(
-			"DOCUMENT_CODE_RACE",
-			"تولید کد محل پس از چند تلاش ناموفق بود. دوباره تلاش کنید.",
+		raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE",
 			http_status=409,
 		)
 
 	code = (payload.get("code") or "").strip()
 	if not code:
-		raise ApiError("VALIDATION_ERROR", "کد محل الزامی است", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	dup = (
 		db.query(WarehouseLocation)
@@ -191,7 +189,7 @@ def create_location(
 		.first()
 	)
 	if dup:
-		raise ApiError("DUPLICATE_CODE", "این کد محل در همین انبار قبلاً ثبت شده است", http_status=409)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 
 	now = datetime.utcnow()
 	loc = WarehouseLocation(
@@ -239,7 +237,7 @@ def update_location(
 	if payload.get("code") is not None:
 		new_code = (payload["code"] or "").strip()
 		if not new_code:
-			raise ApiError("VALIDATION_ERROR", "کد محل نمی‌تواند خالی باشد", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		exists = (
 			db.query(WarehouseLocation)
 			.filter(
@@ -252,13 +250,13 @@ def update_location(
 			.first()
 		)
 		if exists:
-			raise ApiError("DUPLICATE_CODE", "این کد محل در همین انبار قبلاً ثبت شده است", http_status=409)
+			raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 		loc.code = new_code
 
 	if payload.get("name") is not None:
 		loc.name = (payload["name"] or "").strip()
 		if not loc.name:
-			raise ApiError("VALIDATION_ERROR", "نام محل نمی‌تواند خالی باشد", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	if "parent_id" in payload:
 		new_parent = payload.get("parent_id")
@@ -267,7 +265,7 @@ def update_location(
 		else:
 			pid = int(new_parent)
 			if pid == location_id:
-				raise ApiError("VALIDATION_ERROR", "محل نمی‌تواند والد خودش باشد", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			parent = (
 				db.query(WarehouseLocation)
 				.filter(
@@ -280,14 +278,14 @@ def update_location(
 				.first()
 			)
 			if not parent:
-				raise ApiError("VALIDATION_ERROR", "محل والد یافت نشد", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			desc = {location_id}
 			cur = pid
 			for _ in range(500):
 				if cur is None:
 					break
 				if cur in desc:
-					raise ApiError("VALIDATION_ERROR", "ایجاد حلقه در سلسله‌مراتب مجاز نیست", http_status=400)
+					raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 				row = db.query(WarehouseLocation).filter(WarehouseLocation.id == cur).first()
 				if not row:
 					break
@@ -347,7 +345,7 @@ def delete_location(db: Session, business_id: int, warehouse_id: int, location_i
 		.count()
 	)
 	if child_count > 0:
-		raise ApiError("HAS_CHILDREN", "ابتدا زیرمجموعه‌های این محل را حذف یا منتقل کنید", http_status=409)
+		raise ApiError("HAS_CHILDREN", "HAS_CHILDREN", http_status=409)
 
 	db.delete(loc)
 	db.commit()
@@ -357,7 +355,7 @@ def delete_location(db: Session, business_id: int, warehouse_id: int, location_i
 def _assert_product(db: Session, business_id: int, product_id: int) -> Product:
 	p = db.query(Product).filter(and_(Product.id == product_id, Product.business_id == business_id)).first()
 	if not p:
-		raise ApiError("NOT_FOUND", "کالا یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return p
 
 
@@ -432,13 +430,13 @@ def create_placement(db: Session, business_id: int, warehouse_id: int, payload: 
 		.first()
 	)
 	if not loc:
-		raise ApiError("NOT_FOUND", "محل انبار یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	qty = payload.get("quantity")
 	try:
 		qty_dec = Decimal(str(qty if qty is not None else 0))
 	except Exception:
-		raise ApiError("VALIDATION_ERROR", "مقدار نامعتبر است", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	exists = (
 		db.query(WarehouseProductPlacement)
@@ -452,7 +450,7 @@ def create_placement(db: Session, business_id: int, warehouse_id: int, payload: 
 		.first()
 	)
 	if exists:
-		raise ApiError("DUPLICATE", "این کالا در همین محل قبلاً ثبت شده؛ از ویرایش استفاده کنید", http_status=409)
+		raise ApiError("DUPLICATE", "DUPLICATE", http_status=409)
 
 	now = datetime.utcnow()
 	pl = WarehouseProductPlacement(
@@ -529,7 +527,7 @@ def update_placement(
 			.first()
 		)
 		if not loc:
-			raise ApiError("NOT_FOUND", "محل انبار یافت نشد", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		if new_loc_id != pl.warehouse_location_id:
 			dup = (
 				db.query(WarehouseProductPlacement)
@@ -544,14 +542,14 @@ def update_placement(
 				.first()
 			)
 			if dup:
-				raise ApiError("DUPLICATE", "این کالا در مقصد قبلاً ثبت شده است", http_status=409)
+				raise ApiError("DUPLICATE", "DUPLICATE", http_status=409)
 		pl.warehouse_location_id = new_loc_id
 
 	if payload.get("quantity") is not None:
 		try:
 			pl.quantity = Decimal(str(payload["quantity"]))
 		except Exception:
-			raise ApiError("VALIDATION_ERROR", "مقدار نامعتبر است", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	if "notes" in payload:
 		pl.notes = payload.get("notes")

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/error_extractor.dart';
 import 'package:flutter/services.dart';
@@ -179,22 +180,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                 sourceOutputId = await showDialog<String>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('شاخه شرط'),
-                    content: const Text(
-                      'این اتصال به شاخه برست یا نادرست نود شرط متصل می‌شود:',
+                    title: Text(AppLocalizations.of(context).wfCanvConditionBranch),
+                    content: Text(
+                      AppLocalizations.of(context).wfCanvThisConnectionAttachesToTheTrue,
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text('انصراف'),
+                        child: Text(AppLocalizations.of(context).cancel),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop('false'),
-                        child: const Text('نادرست'),
+                        child: Text(AppLocalizations.of(context).wfCanvFalse),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.of(ctx).pop('true'),
-                        child: const Text('برست'),
+                        child: Text(AppLocalizations.of(context).wfCanvTrue),
                       ),
                     ],
                   ),
@@ -208,23 +209,23 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                 sourceOutputId = await showDialog<String>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('خروجی حلقه'),
-                    content: const Text(
-                      '«هر تکرار»: نودهای داخل حلقه (برای هر آیتم اجرا می‌شوند).\n'
-                      '«پس از پایان»: نودهایی که بعد از اتمام همهٔ تکرارها اجرا شوند (مثلاً گزارش نهایی).',
+                    title: Text(AppLocalizations.of(context).wfCanvLoopOutput),
+                    content: Text(
+                      AppLocalizations.of(context).wfCanvEachIterationNodesInsideTheLoop
+                      AppLocalizations.of(context).wfCanvAfterFinishNodesThatRunAfter,
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text('انصراف'),
+                        child: Text(AppLocalizations.of(context).cancel),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.of(ctx).pop('each'),
-                        child: const Text('هر تکرار'),
+                        child: Text(AppLocalizations.of(context).wfCanvEachIteration),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.of(ctx).pop('done'),
-                        child: const Text('پس از پایان'),
+                        child: Text(AppLocalizations.of(context).wfCanvAfterFinish),
                       ),
                     ],
                   ),
@@ -357,7 +358,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                             final position = WorkflowConstants.getNodeCenter(validPosition);
                             await widget.onNodeLongPress!.call(node, position);
                           } catch (e) {
-                            debugPrint('خطا در onLongPress: $e');
+                            debugPrint(AppLocalizations.of(context).wfCanvErrorInOnlongpressP0('${e}'));
                           }
                         }
                       },
@@ -390,22 +391,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                             sourceOutputId = await showDialog<String>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                title: const Text('شاخه شرط'),
-                                content: const Text(
-                                  'این اتصال به شاخه برست یا نادرست نود شرط متصل می‌شود:',
+                                title: Text(AppLocalizations.of(context).wfCanvConditionBranch),
+                                content: Text(
+                                  AppLocalizations.of(context).wfCanvThisConnectionAttachesToTheTrue,
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.of(ctx).pop(),
-                                    child: const Text('انصراف'),
+                                    child: Text(AppLocalizations.of(context).cancel),
                                   ),
                                   TextButton(
                                     onPressed: () => Navigator.of(ctx).pop('false'),
-                                    child: const Text('نادرست'),
+                                    child: Text(AppLocalizations.of(context).wfCanvFalse),
                                   ),
                                   FilledButton(
                                     onPressed: () => Navigator.of(ctx).pop('true'),
-                                    child: const Text('برست'),
+                                    child: Text(AppLocalizations.of(context).wfCanvTrue),
                                   ),
                                 ],
                               ),
@@ -429,13 +430,13 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                             setState(() {}); // Force rebuild
                           }
                         } catch (e) {
-                          debugPrint('خطا در onConnectionDragUpdate: $e');
+                          debugPrint(AppLocalizations.of(context).wfCanvErrorInOnconnectiondragupdateP0('${e}'));
                         }
                       },
                       onConnectionDragEnd: _handleConnectionDragEnd,
                   );
                 } catch (e, stackTrace) {
-                  debugPrint('خطا در ساخت widget برای node ${node.id}: $e');
+                  debugPrint(AppLocalizations.of(context).wfCanvErrorBuildingWidgetForNodeP0('${node.id}', '${e}'));
                   // برگرداندن یک placeholder widget برای جلوگیری از crash
                   return SizedBox(
                     key: ValueKey('error_${node.id}'),
@@ -450,7 +451,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
       ),
     );
     } catch (e, stackTrace) {
-      debugPrint('خطا در ساخت WorkflowCanvas: $e');
+      debugPrint(AppLocalizations.of(context).wfCanvErrorBuildingWorkflowcanvasP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       // برگرداندن یک widget خطا برای جلوگیری از صفحه سفید
       return Center(
@@ -509,7 +510,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
         }
       }
     } catch (e) {
-      debugPrint('خطا در _findNodeAtPosition: $e');
+      debugPrint(AppLocalizations.of(context).wfCanvErrorInFindnodeatpositionP0('${e}'));
     }
     return null;
   }
@@ -532,22 +533,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
         sourceOutputId = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('شاخه شرط'),
-            content: const Text(
-              'این اتصال به شاخه برست یا نادرست نود شرط متصل می‌شود:',
+            title: Text(AppLocalizations.of(context).wfCanvConditionBranch),
+            content: Text(
+              AppLocalizations.of(context).wfCanvThisConnectionAttachesToTheTrue,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop('false'),
-                child: const Text('نادرست'),
+                child: Text(AppLocalizations.of(context).wfCanvFalse),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop('true'),
-                child: const Text('برست'),
+                child: Text(AppLocalizations.of(context).wfCanvTrue),
               ),
             ],
           ),

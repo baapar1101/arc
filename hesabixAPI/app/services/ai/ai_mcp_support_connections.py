@@ -27,7 +27,7 @@ SUPPORT_CONNECTION_TTL_DAYS = 90
 
 def _require_support_operator(ctx: AuthContext) -> None:
     if not (ctx.is_superadmin() or ctx.can_access_support_operator()):
-        raise ApiError("FORBIDDEN", "فقط اپراتور پشتیبانی و مدیر سیستم به این بخش دسترسی دارند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def _support_rows(db: Session) -> Any:
@@ -91,9 +91,7 @@ def create_support_connection(
         .count()
     )
     if active >= SUPPORT_CONNECTION_LIMIT_PER_USER:
-        raise ApiError(
-            "MCP_CONNECTION_LIMIT",
-            f"حداکثر {SUPPORT_CONNECTION_LIMIT_PER_USER} اتصال فعال MCP پشتیبانی برای هر اپراتور مجاز است",
+        raise ApiError("MCP_CONNECTION_LIMIT", "MCP_CONNECTION_LIMIT",
             http_status=409,
         )
     label = (name or "اتصال MCP پشتیبانی").strip()[:100] or "اتصال MCP پشتیبانی"
@@ -130,9 +128,9 @@ def revoke_support_connection(db: Session, ctx: AuthContext, connection_id: int)
     _require_support_operator(ctx)
     row = _support_rows(db).filter(ApiKey.id == connection_id).first()
     if not row:
-        raise ApiError("NOT_FOUND", "اتصال MCP پشتیبانی یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if not (ctx.is_superadmin() or row.user_id == ctx.get_user_id()):
-        raise ApiError("FORBIDDEN", "لغو این اتصال مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     if row.revoked_at is None:
         row.revoked_at = datetime.utcnow()
         db.add(row)

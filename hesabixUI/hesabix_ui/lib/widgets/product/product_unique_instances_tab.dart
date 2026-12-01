@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/warehouse_model.dart';
@@ -42,13 +43,13 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
   static String _statusLabel(String? s) {
     switch (s) {
       case 'available':
-        return 'موجود';
+        return AppLocalizations.of(context).storageFilesAvailable2;
       case 'sold':
-        return 'فروخته‌شده';
+        return AppLocalizations.of(context).prodPgSold;
       case 'warranty':
-        return 'گارانتی';
+        return AppLocalizations.of(context).warranty;
       case 'defective':
-        return 'معیوب';
+        return AppLocalizations.of(context).prodPgDefective;
       default:
         return s ?? '-';
     }
@@ -115,7 +116,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
       productCode: code,
       serialNumber: serial,
       instanceBarcode: (bc != null && bc.isNotEmpty) ? bc : null,
-      warehouseLabel: 'انبار: ${_warehouseLine(row)}',
+      warehouseLabel: AppLocalizations.of(context).qsWarehouseP0('${_warehouseLine(row)}'),
       status: st,
     );
   }
@@ -130,7 +131,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
 
   Future<void> _printSelected() async {
     if (_selected.isEmpty) {
-      SnackBarHelper.showError(context, message: 'حداقل یک ردیف را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).uniqInstSelectAtLeastOneRow);
       return;
     }
     final list = _rows
@@ -147,7 +148,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
   Future<void> _copy(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'در کلیپ‌بورد کپی شد');
+    SnackBarHelper.show(context, message: AppLocalizations.of(context).reportTemplateCopied);
   }
 
   @override
@@ -168,7 +169,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
               FilledButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: const Text('تلاش مجدد'),
+                label: Text(AppLocalizations.of(context).loanFacilityRetry),
               ),
             ],
           ),
@@ -181,7 +182,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'هنوز واحد یونیکی برای این کالا ثبت نشده است.',
+            AppLocalizations.of(context).uniqInstNoUniqueUnitsAreRecordedFor,
             style: theme.textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
@@ -202,15 +203,15 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
               OutlinedButton.icon(
                 onPressed: _selected.isEmpty ? null : _printSelected,
                 icon: const Icon(Icons.print_outlined),
-                label: Text('چاپ انتخاب‌شده (${_selected.length})'),
+                label: Text(AppLocalizations.of(context).uniqInstPrintSelectedP0('${_selected.length}')),
               ),
               FilledButton.icon(
                 onPressed: _printAll,
                 icon: const Icon(Icons.print),
-                label: const Text('چاپ همه'),
+                label: Text(AppLocalizations.of(context).uniqInstPrintAll),
               ),
               IconButton(
-                tooltip: 'بارگذاری مجدد',
+                tooltip: AppLocalizations.of(context).reload,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
               ),
@@ -247,11 +248,11 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                       },
                     ),
                   ),
-                  const DataColumn(label: Text('سریال')),
-                  const DataColumn(label: Text('بارکد')),
-                  const DataColumn(label: Text('انبار')),
-                  const DataColumn(label: Text('وضعیت')),
-                  const DataColumn(label: Text('عملیات')),
+                  DataColumn(label: Text(AppLocalizations.of(context).repairShopSerial)),
+                  DataColumn(label: Text(AppLocalizations.of(context).barcode)),
+                  DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
+                  DataColumn(label: Text(AppLocalizations.of(context).loanFacilitySummaryStatus)),
+                  DataColumn(label: Text(AppLocalizations.of(context).reportTemplateRowActions)),
                 ],
                 rows: _rows.map((row) {
                   final id = _parseId(row['id']);
@@ -285,7 +286,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                             IconButton(
                               icon: const Icon(Icons.copy, size: 18),
                               onPressed: serial.isEmpty ? null : () => _copy(serial),
-                              tooltip: 'کپی سریال',
+                              tooltip: AppLocalizations.of(context).uniqInstCopySerial,
                             ),
                           ],
                         ),
@@ -299,7 +300,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                               IconButton(
                                 icon: const Icon(Icons.copy, size: 18),
                                 onPressed: () => _copy(bc),
-                                tooltip: 'کپی بارکد',
+                                tooltip: AppLocalizations.of(context).uniqInstCopyBarcode,
                               ),
                           ],
                         ),
@@ -309,7 +310,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                       DataCell(
                         IconButton(
                           icon: const Icon(Icons.print_outlined),
-                          tooltip: 'چاپ این واحد',
+                          tooltip: AppLocalizations.of(context).uniqInstPrintThisUnit,
                           onPressed: () => _printOne(row),
                         ),
                       ),

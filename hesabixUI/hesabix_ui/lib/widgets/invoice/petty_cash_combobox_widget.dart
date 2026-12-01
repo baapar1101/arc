@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/petty_cash_service.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -19,20 +20,20 @@ class PettyCashComboboxWidget extends StatefulWidget {
   final int businessId;
   final String? selectedPettyCashId;
   final ValueChanged<PettyCashOption?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
   final int? filterCurrencyId;
   /// نمایش به‌صورت [TextFormField] outline فشرده (هم‌ارتفاع با فیلدهای فرم).
   final bool dense;
 
-  const PettyCashComboboxWidget({
+  PettyCashComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedPettyCashId,
-    this.label = 'تنخواه‌گردان',
-    this.hintText = 'جست‌وجو و انتخاب تنخواه‌گردان',
+    this.label,
+    this.hintText,
     this.isRequired = false,
     this.filterCurrencyId,
     this.dense = false,
@@ -100,9 +101,9 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
       if (selected.name.isNotEmpty) {
         return currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name;
       }
-      return widget.hintText;
+      return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash);
     }
-    return widget.hintText;
+    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash);
   }
 
   void _syncDenseDisplayText() {
@@ -189,7 +190,7 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
         final balanceValue = balance is num ? balance.toDouble() : (balance != null ? double.tryParse(balance.toString()) : null);
         return PettyCashOption(
           '${m['id']}',
-          (m['name']?.toString() ?? 'نامشخص'),
+          (m['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown),
           currencyId: currencyId is int ? currencyId : int.tryParse('${currencyId ?? ''}'),
           balance: balanceValue,
         );
@@ -226,7 +227,7 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
       SnackBarHelper.showError(
       context,
       message:
-          'خطا در دریافت لیست تنخواه‌گردان‌ها: ${ErrorExtractor.forContext(e, context)}',
+          AppLocalizations.of(context).pettyCmbErrorLoadingPettyCashFundsP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
@@ -260,8 +261,8 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _PettyCashPickerBottomSheet(
-            label: widget.label,
-            hintText: widget.hintText,
+            label: (widget.label ?? AppLocalizations.of(context).xferPgPettyCash),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -291,8 +292,8 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
     final text = (widget.selectedPettyCashId != null && widget.selectedPettyCashId!.isNotEmpty)
         ? (selected.name.isNotEmpty
             ? (currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name)
-            : widget.hintText)
-        : widget.hintText;
+            : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash))
+        : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash);
 
     if (widget.dense) {
       return TextFormField(
@@ -302,14 +303,14 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
         validator: widget.isRequired
             ? (_) {
                 if (widget.selectedPettyCashId == null || widget.selectedPettyCashId!.isEmpty) {
-                  return 'انتخاب ${widget.label} الزامی است';
+                  return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).xferPgPettyCash)}');
                 }
                 return null;
               }
             : null,
         decoration: InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).xferPgPettyCash),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -352,8 +353,8 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
 }
 
 class _PettyCashPickerBottomSheet extends StatelessWidget {
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final List<PettyCashOption> items;
   final TextEditingController searchController;
   final bool isLoading;
@@ -403,7 +404,7 @@ class _PettyCashPickerBottomSheet extends StatelessWidget {
                 IconButton(
                   onPressed: onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: 'افزودن تنخواه گردان جدید',
+                  tooltip: AppLocalizations.of(context).pettyCmbAddPettyCash,
                   color: colorScheme.primary,
                 ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -452,7 +453,7 @@ class _PettyCashPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.wallet, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? 'تنخواه‌گردانی با این مشخصات یافت نشد' : 'تنخواه‌گردانی ثبت نشده است',
+                              hasSearched ? AppLocalizations.of(context).pettyCmbNoPettyCashFundMatchedThese : AppLocalizations.of(context).pettyCmbNoPettyCashFundsAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],

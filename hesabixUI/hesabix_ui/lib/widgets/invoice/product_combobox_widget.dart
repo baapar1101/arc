@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import '../../services/product_service.dart';
 import '../../services/category_service.dart';
@@ -69,9 +70,9 @@ class _ProductSearchSuggestionTile extends StatelessWidget {
         : _pickerFormatMoney(item['base_sales_price']);
     final trackInventory = item['track_inventory'] == true;
     final String metricsLine;
-    final purchaseSeg = showPurchaseInMetrics ? 'خرید $purchaseStr · ' : '';
+    final purchaseSeg = showPurchaseInMetrics ? AppLocalizations.of(context).prodCmbPurchaseP0('${purchaseStr}') : '';
     if (!trackInventory) {
-      metricsLine = '${purchaseSeg}فروش $salesStr · بدون موجودی انباردیاری';
+      metricsLine = AppLocalizations.of(context).prodCmbP0SalesP1NoWarehouseStock('${purchaseSeg}', '${salesStr}');
     } else {
       final sellable = item['inventory_stock_sellable'];
       final wh = item['track_expiry'] == true && sellable != null
@@ -80,9 +81,9 @@ class _ProductSearchSuggestionTile extends StatelessWidget {
       final acc = item['inventory_stock_accounting'];
       final hasLoaded = wh != null || acc != null;
       final stockPart = !hasLoaded
-          ? 'موجودی: —'
-          : 'موجودی انبار ${_pickerFormatQty(wh ?? acc ?? 0)} · حساب ${_pickerFormatQty(acc ?? wh ?? 0)}';
-      metricsLine = '${purchaseSeg}فروش $salesStr · $stockPart';
+          ? AppLocalizations.of(context).prodCmbStock
+          : AppLocalizations.of(context).prodCmbWarehouseStockP0AccountP1('${_pickerFormatQty(wh ?? acc ?? 0)}', '${_pickerFormatQty(acc ?? wh ?? 0)}');
+      metricsLine = AppLocalizations.of(context).prodCmbP0SalesP1P2('${purchaseSeg}', '${salesStr}', '${stockPart}');
     }
     final barcodeLine = showGeneralBarcodeLine
         ? productPrimaryBarcodeForSearchDisplay(item)
@@ -148,7 +149,7 @@ class _ProductSearchSuggestionTile extends StatelessWidget {
                   if (barcodeLine != null && barcodeLine.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'بارکد: $barcodeLine',
+                      AppLocalizations.of(context).qsBarcodeP0('${barcodeLine}'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                         height: 1.2,
@@ -224,7 +225,7 @@ Widget _buildProductSuggestionsScrollArea({
               ),
               const SizedBox(height: 12),
               Text(
-                'کالایی یافت نشد',
+                AppLocalizations.of(context).qsNoItemFound,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.72),
                 ),
@@ -324,20 +325,20 @@ class ProductComboboxWidget extends StatefulWidget {
   final int businessId;
   final Map<String, dynamic>? selectedProduct;
   final ValueChanged<Map<String, dynamic>?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final AuthStore? authStore;
   final ValueChanged<List<Map<String, dynamic>>>? onProductsLoaded;
   final bool productsOnly;
   final bool loadPickerDataOnInit;
 
-  const ProductComboboxWidget({
+  ProductComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedProduct,
-    this.label = 'کالا/خدمت',
-    this.hintText = 'جست‌وجو و انتخاب کالا/خدمت',
+    this.label,
+    this.hintText,
     this.authStore,
     this.onProductsLoaded,
     this.productsOnly = false,
@@ -350,8 +351,8 @@ class ProductComboboxWidget extends StatefulWidget {
 
 class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
   List<Map<String, dynamic>>? get _typeFilters => widget.productsOnly
-      ? const [
-          {'property': 'item_type', 'operator': '=', 'value': 'کالا'},
+      ? [
+          {'property': 'item_type', 'operator': '=', 'value': AppLocalizations.of(context).product},
           {'property': 'is_active', 'operator': '=', 'value': true},
         ]
       : null;
@@ -590,7 +591,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
       } catch (e) {
         debugPrint('Error loading product info: $e');
         if (mounted) {
-          _setFieldQuiet('کالا #$productId');
+          _setFieldQuiet(AppLocalizations.of(context).invLeftProductP0('${productId}'));
         }
       }
     } else {
@@ -1233,8 +1234,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
         isScrollControlled: true,
         builder: (ctx) {
           return _ProductPickerBottomSheet(
-            label: widget.label,
-            hintText: widget.hintText,
+            label: (widget.label ?? AppLocalizations.of(context).productsAndServices),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
             pickerStateNotifier: _pickerStateNotifier,
             scrollController: _scrollController,
             searchController: _searchCtrl,
@@ -1270,8 +1271,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
         context: context,
         builder: (ctx) {
           return _ProductPickerDialog(
-            label: widget.label,
-            hintText: widget.hintText,
+            label: (widget.label ?? AppLocalizations.of(context).productsAndServices),
+            hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
             pickerStateNotifier: _pickerStateNotifier,
             scrollController: _scrollController,
             searchController: _searchCtrl,
@@ -1316,9 +1317,9 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
       displayTooltip = _pickerProductDisplayLine(
         Map<String, dynamic>.from(widget.selectedProduct!),
       );
-      if (displayTooltip.isEmpty) displayTooltip = widget.hintText;
+      if (displayTooltip.isEmpty) displayTooltip = (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct);
     } else {
-      displayTooltip = widget.hintText;
+      displayTooltip = (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct);
     }
 
     if (isMobileUi) {
@@ -1361,7 +1362,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                 ),
                 if (_canCreateProducts) ...[
                   Tooltip(
-                    message: 'افزودن کالای جدید',
+                    message: AppLocalizations.of(context).qsAddNewProduct,
                     child: IconButton(
                       visualDensity: VisualDensity.compact,
                       icon: Icon(
@@ -1427,8 +1428,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                 maxLines: 1,
                 decoration: InputDecoration(
                   isDense: false,
-                  hintText: widget.hintText,
-                  labelText: widget.label,
+                  hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
+                  labelText: (widget.label ?? AppLocalizations.of(context).productsAndServices),
                   floatingLabelBehavior: FloatingLabelBehavior.auto,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -1468,7 +1469,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                       if (_canCreateProducts)
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          tooltip: 'افزودن کالای جدید',
+                          tooltip: AppLocalizations.of(context).qsAddNewProduct,
                           icon: Icon(Icons.add, color: colorScheme.primary),
                           onPressed: _addNewProductFromField,
                           padding: EdgeInsets.zero,
@@ -1479,7 +1480,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                         ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        tooltip: 'انتخاب پیشرفته (دسته‌ها و افزودن)',
+                        tooltip: AppLocalizations.of(context).prodCmbAdvancedSelectionCategoriesAndAdd,
                         icon: Icon(
                           Icons.manage_search_rounded,
                           color: colorScheme.primary,
@@ -1511,8 +1512,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
 }
 
 class _ProductPickerBottomSheet extends StatefulWidget {
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final ValueNotifier<_ProductPickerState> pickerStateNotifier;
   final ScrollController scrollController;
   final TextEditingController searchController;
@@ -1565,7 +1566,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
 
   String _getCategoryLabel(int categoryId) {
     final node = findCategoryNode(widget.categoryTree, categoryId);
-    return node?.label ?? 'دسته‌بندی';
+    return node?.label ?? AppLocalizations.of(context).category;
   }
 
   void _showCategoryFilter(BuildContext context) {
@@ -1581,7 +1582,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
               Row(
                 children: [
                   Text(
-                    'انتخاب دسته‌بندی',
+                    AppLocalizations.of(context).qsSelectCategory,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -1628,7 +1629,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
             Row(
               children: [
                 Text(
-                  widget.label,
+                  (widget.label ?? AppLocalizations.of(context).productsAndServices),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -1638,7 +1639,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
                   IconButton(
                     onPressed: () => widget.onAddNewProduct!(context),
                     icon: const Icon(Icons.add),
-                    tooltip: 'افزودن کالا/خدمت جدید',
+                    tooltip: AppLocalizations.of(context).prodCmbAddProductService,
                     color: colorScheme.primary,
                   ),
                 IconButton(
@@ -1679,7 +1680,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
                             ? Icons.filter_alt
                             : Icons.filter_alt_outlined,
                       ),
-                      tooltip: 'فیلتر دسته‌بندی',
+                      tooltip: AppLocalizations.of(context).qsCategoryFilter,
                       color: widget.selectedCategoryId != null
                           ? colorScheme.primary
                           : colorScheme.onSurface.withValues(alpha: 0.6),
@@ -1690,7 +1691,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
                     controller: widget.searchController,
                     focusNode: _searchFocus,
                     decoration: InputDecoration(
-                      hintText: widget.hintText,
+                      hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -1748,8 +1749,8 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
 
 /// Dialog برای انتخاب محصول در دسکتاپ با split view (درخت دسته‌بندی + لیست محصولات)
 class _ProductPickerDialog extends StatelessWidget {
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final ValueNotifier<_ProductPickerState> pickerStateNotifier;
   final ScrollController scrollController;
   final TextEditingController searchController;
@@ -1819,7 +1820,7 @@ class _ProductPickerDialog extends StatelessWidget {
                     IconButton(
                       onPressed: () => onAddNewProduct!(context),
                       icon: const Icon(Icons.add),
-                      tooltip: 'افزودن کالا/خدمت جدید',
+                      tooltip: AppLocalizations.of(context).prodCmbAddProductService,
                       color: colorScheme.primary,
                     ),
                   IconButton(onPressed: onClose, icon: const Icon(Icons.close)),
@@ -1875,7 +1876,7 @@ class _ProductPickerDialog extends StatelessWidget {
                               const Icon(Icons.category, size: 20),
                               const SizedBox(width: 8),
                               Text(
-                                'دسته‌بندی‌ها',
+                                AppLocalizations.of(context).categories,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),

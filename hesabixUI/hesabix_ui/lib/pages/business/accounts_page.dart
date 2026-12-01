@@ -242,7 +242,7 @@ class _AccountsPageState extends State<AccountsPage> {
 												if (s != null) codeCtrl.text = s;
 											},
 											icon: const Icon(Icons.auto_fix_high, size: 18),
-											label: const Text('پیشنهاد کد'),
+											label: Text(AppLocalizations.of(context).acctPgSuggestCode),
 										),
 									]),
 									const SizedBox(height: 10),
@@ -253,15 +253,15 @@ class _AccountsPageState extends State<AccountsPage> {
 									const SizedBox(height: 10),
 									DropdownButtonFormField<String>(
 										initialValue: selectedType,
-										items: const [
-											DropdownMenuItem(value: 'bank', child: Text('بانک')),
-											DropdownMenuItem(value: 'cash_register', child: Text('صندوق')),
-											DropdownMenuItem(value: 'petty_cash', child: Text('تنخواه')),
-											DropdownMenuItem(value: 'check', child: Text('چک')),
-											DropdownMenuItem(value: 'person', child: Text('شخص')),
-											DropdownMenuItem(value: 'product', child: Text('کالا')),
-											DropdownMenuItem(value: 'service', child: Text('خدمت')),
-											DropdownMenuItem(value: 'accounting_document', child: Text('سند حسابداری')),
+										items: [
+											DropdownMenuItem(value: 'bank', child: Text(AppLocalizations.of(context).accountTypeBank)),
+											DropdownMenuItem(value: 'cash_register', child: Text(AppLocalizations.of(context).cashBox)),
+											DropdownMenuItem(value: 'petty_cash', child: Text(AppLocalizations.of(context).fixedAssetsCounterpartyPetty)),
+											DropdownMenuItem(value: 'check', child: Text(AppLocalizations.of(context).checks)),
+											DropdownMenuItem(value: 'person', child: Text(AppLocalizations.of(context).person)),
+											DropdownMenuItem(value: 'product', child: Text(AppLocalizations.of(context).product)),
+											DropdownMenuItem(value: 'service', child: Text(AppLocalizations.of(context).serviceType)),
+											DropdownMenuItem(value: 'accounting_document', child: Text(AppLocalizations.of(context).accountTypeAccountingDocument)),
 										],
 										onChanged: (v) { selectedType = v; },
 										decoration: InputDecoration(labelText: t.type, prefixIcon: const Icon(Icons.category)),
@@ -291,7 +291,7 @@ class _AccountsPageState extends State<AccountsPage> {
 												if (s != null) codeCtrl.text = s;
 											}
 										},
-										decoration: const InputDecoration(labelText: 'حساب والد', prefixIcon: Icon(Icons.account_tree)),
+										decoration: InputDecoration(labelText: AppLocalizations.of(context).acctPgParentAccount, prefixIcon: Icon(Icons.account_tree)),
 									),
 								],
 							),
@@ -328,7 +328,7 @@ class _AccountsPageState extends State<AccountsPage> {
 									if (!ctx.mounted) return;
          SnackBarHelper.show(
          ctx,
-         message: 'خطا در ایجاد حساب: ${ErrorExtractor.forContext(e, ctx)}',
+         message: AppLocalizations.of(context).acctPgErrorCreatingAccountP0('${ErrorExtractor.forContext(e, ctx)}'),
        );
 								}
 							},
@@ -451,16 +451,16 @@ class _AccountsPageState extends State<AccountsPage> {
 											final bool canAddChild = widget.authStore.canWriteSection('accounting') && ((node.businessId == null && node.hasChildren) || isOwned);
 											final List<PopupMenuEntry<String>> items = <PopupMenuEntry<String>>[];
 											if (canAddChild) {
-												items.add(const PopupMenuItem<String>(value: 'add_child', child: Text('افزودن ریز حساب')));
+												items.add(PopupMenuItem<String>(value: 'add_child', child: Text(AppLocalizations.of(context).acctPgAddSubAccount)));
 											}
 											if (canEdit) {
-												items.add(const PopupMenuItem<String>(value: 'edit', child: Text('ویرایش')));
+												items.add(PopupMenuItem<String>(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)));
 											}
 											if (canDelete) {
-												items.add(const PopupMenuItem<String>(value: 'delete', child: Text('حذف')));
+												items.add(PopupMenuItem<String>(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)));
 											}
 											if (items.isEmpty) {
-												return [const PopupMenuItem<String>(value: 'noop', enabled: false, child: Text('غیرقابل ویرایش'))];
+												return [PopupMenuItem<String>(value: 'noop', enabled: false, child: Text(AppLocalizations.of(context).acctPgNotEditable))];
 											}
 											return items;
 										},
@@ -494,15 +494,15 @@ class _AccountsPageState extends State<AccountsPage> {
 								TextField(controller: nameCtrl, decoration: InputDecoration(labelText: t.title)),
 								DropdownButtonFormField<String>(
 									initialValue: selectedType,
-									items: const [
-										DropdownMenuItem(value: 'bank', child: Text('بانک')),
-										DropdownMenuItem(value: 'cash_register', child: Text('صندوق')),
-										DropdownMenuItem(value: 'petty_cash', child: Text('تنخواه')),
-										DropdownMenuItem(value: 'check', child: Text('چک')),
-										DropdownMenuItem(value: 'person', child: Text('شخص')),
-										DropdownMenuItem(value: 'product', child: Text('کالا')),
-										DropdownMenuItem(value: 'service', child: Text('خدمت')),
-										DropdownMenuItem(value: 'accounting_document', child: Text('سند حسابداری')),
+									items: [
+										DropdownMenuItem(value: 'bank', child: Text(AppLocalizations.of(context).accountTypeBank)),
+										DropdownMenuItem(value: 'cash_register', child: Text(AppLocalizations.of(context).cashBox)),
+										DropdownMenuItem(value: 'petty_cash', child: Text(AppLocalizations.of(context).fixedAssetsCounterpartyPetty)),
+										DropdownMenuItem(value: 'check', child: Text(AppLocalizations.of(context).checks)),
+										DropdownMenuItem(value: 'person', child: Text(AppLocalizations.of(context).person)),
+										DropdownMenuItem(value: 'product', child: Text(AppLocalizations.of(context).product)),
+										DropdownMenuItem(value: 'service', child: Text(AppLocalizations.of(context).serviceType)),
+										DropdownMenuItem(value: 'accounting_document', child: Text(AppLocalizations.of(context).accountTypeAccountingDocument)),
 									],
 									onChanged: (v) { selectedType = v; },
 									decoration: InputDecoration(labelText: t.type),
@@ -510,14 +510,14 @@ class _AccountsPageState extends State<AccountsPage> {
 								DropdownButtonFormField<String>(
 									initialValue: selectedParentId,
 									items: [
-										DropdownMenuItem<String>(value: null, child: Text('بدون والد')),
+										DropdownMenuItem<String>(value: null, child: Text(AppLocalizations.of(context).acctPgNoParent)),
 										...parents.where((p) {
 											final bid = p['business_id'];
 											return (bid == null || bid.isEmpty) || bid == widget.businessId.toString();
 										}).map((p) => DropdownMenuItem<String>(value: p["id"], child: Text(p["title"]!))).toList(),
 									],
 									onChanged: (v) { selectedParentId = v; },
-									decoration: const InputDecoration(labelText: 'حساب والد'),
+									decoration: InputDecoration(labelText: AppLocalizations.of(context).acctPgParentAccount),
 								),
 							],
 						),
@@ -546,7 +546,7 @@ class _AccountsPageState extends State<AccountsPage> {
 									if (!ctx.mounted) return;
          SnackBarHelper.show(
          ctx,
-         message: 'خطا در ویرایش حساب: ${ErrorExtractor.forContext(e, ctx)}',
+         message: AppLocalizations.of(context).acctPgErrorEditingAccountP0('${ErrorExtractor.forContext(e, ctx)}'),
        );
 								}
 							},
@@ -573,7 +573,7 @@ class _AccountsPageState extends State<AccountsPage> {
 			context: context,
 			builder: (ctx) => AlertDialog(
 				title: Text(t.delete),
-				content: const Text('آیا مطمئن هستید؟'),
+				content: Text(AppLocalizations.of(context).acctPgAreYouSure),
 				actions: [
 					TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
 					FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(t.delete)),
@@ -595,7 +595,7 @@ class _AccountsPageState extends State<AccountsPage> {
 				if (!ctx.mounted) return;
     SnackBarHelper.show(
     ctx,
-    message: 'خطا در حذف حساب: ${ErrorExtractor.forContext(e, ctx)}',
+    message: AppLocalizations.of(context).acctPgErrorDeletingAccountP0('${ErrorExtractor.forContext(e, ctx)}'),
   );
 			}
 		}
@@ -603,30 +603,6 @@ class _AccountsPageState extends State<AccountsPage> {
 
 	String _localizedAccountType(AppLocalizations t, String? value) {
 		if (value == null || value.isEmpty) return '-';
-		final ln = t.localeName;
-		if (ln.startsWith('fa')) {
-			switch (value) {
-				case 'bank':
-					return t.accountTypeBank;
-				case 'cash_register':
-					return t.accountTypeCashRegister;
-				case 'petty_cash':
-					return t.accountTypePettyCash;
-				case 'check':
-					return t.accountTypeCheck;
-				case 'person':
-					return t.accountTypePerson;
-				case 'product':
-					return t.accountTypeProduct;
-				case 'service':
-					return t.accountTypeService;
-				case 'accounting_document':
-					return t.accountTypeAccountingDocument;
-				default:
-					return value;
-			}
-		}
-		// English and other locales: humanize
 		String humanize(String v) {
 			return v
 				.split('_')
@@ -675,7 +651,7 @@ class _AccountsPageState extends State<AccountsPage> {
 									child: TextField(
 										controller: _searchController,
 										decoration: InputDecoration(
-											hintText: 'جستجو در کد و نام حساب...',
+											hintText: AppLocalizations.of(context).acctPgSearchAccountCodeAndName,
 											prefixIcon: const Icon(Icons.search),
 											border: OutlineInputBorder(
 												borderRadius: BorderRadius.circular(8),
@@ -778,7 +754,7 @@ class _AccountsPageState extends State<AccountsPage> {
 						Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
 						const SizedBox(height: 16),
 						Text(
-							'نتیجه‌ای یافت نشد',
+							AppLocalizations.of(context).businessesHubNoSearchResults,
 							style: TextStyle(fontSize: 16, color: Colors.grey[600]),
 						),
 					],
@@ -827,13 +803,13 @@ class _AccountsPageState extends State<AccountsPage> {
 														final bool canDelete = isOwned && !node.hasChildren;
 														final List<PopupMenuEntry<String>> items = <PopupMenuEntry<String>>[];
 														if (canEdit) {
-															items.add(const PopupMenuItem<String>(value: 'edit', child: Text('ویرایش')));
+															items.add(PopupMenuItem<String>(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)));
 														}
 														if (canDelete) {
-															items.add(const PopupMenuItem<String>(value: 'delete', child: Text('حذف')));
+															items.add(PopupMenuItem<String>(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)));
 														}
 														if (items.isEmpty) {
-															return [const PopupMenuItem<String>(value: 'noop', enabled: false, child: Text('غیرقابل ویرایش'))];
+															return [PopupMenuItem<String>(value: 'noop', enabled: false, child: Text(AppLocalizations.of(context).acctPgNotEditable))];
 														}
 														return items;
 													},

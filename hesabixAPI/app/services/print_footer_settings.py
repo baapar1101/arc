@@ -1,3 +1,4 @@
+from app.core.i18n import apply_format, get_translator
 """پاورقی PDF مشترک از تنظیمات عمومی چاپ (business_print_settings.document_type=all)."""
 
 from __future__ import annotations
@@ -45,11 +46,11 @@ def build_print_meta_footer_line(
         cal = "jalali" if calendar_type == "jalali" else "gregorian"
         printed_at_str = format_generated_at_for_pdf(business_id, cal)
         if printed_at_str:
-            footer_label = "زمان چاپ" if is_fa else "Printed at"
+            footer_label = tr.t("UI_PRINTED_AT", default="Printed at")
             parts.append(f"{footer_label}: {printed_at_str}")
     name = (preparer_name or "").strip()
     if show_p and name:
-        preparer_label = "تهیه‌کننده" if is_fa else "Prepared by"
+        preparer_label = tr.t("UI_PREPARED_BY", default="Prepared by")
         parts.append(f"{preparer_label}: {name}")
     return " | ".join(parts)
 
@@ -67,10 +68,10 @@ def build_generated_at_pdf_footer(
     parts: list[str] = []
     ts = (formatted_generated_at or "").strip()
     if show_t and ts:
-        parts.append(f"تولید شده در {ts}" if is_fa else f"Generated at {ts}")
+        parts.append(apply_format(tr.t("UI_GENERATED_AT_TS", default="Generated at {ts}"), ts=ts))
     name = (preparer_name or "").strip()
     if show_p and name:
-        pl = "تهیه‌کننده" if is_fa else "Prepared by"
+        pl = tr.t("UI_PREPARED_BY", default="Prepared by")
         parts.append(f"{pl}: {name}")
     return " | ".join(parts)
 
@@ -96,7 +97,7 @@ def build_report_title_and_time_footer(
     head = " • ".join(core_parts) if core_parts else ""
     name = (preparer_name or "").strip()
     if show_p and name:
-        pl = "تهیه‌کننده" if is_fa else "Prepared by"
+        pl = tr.t("UI_PREPARED_BY", default="Prepared by")
         return f"{head} | {pl}: {name}" if head else f"{pl}: {name}"
     return head
 

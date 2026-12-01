@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../models/invoice_type_model.dart';
 import 'invoice_form_layout.dart';
 
@@ -21,15 +22,15 @@ class InvoiceTypeCombobox extends StatefulWidget {
   /// بدون آیکون prefix برای چیدمان فشرده.
   final bool compact;
 
-  const InvoiceTypeCombobox({
+  InvoiceTypeCombobox({
     super.key,
     this.selectedType,
     required this.onTypeChanged,
     this.isDraft = false,
     required this.onDraftChanged,
     this.isRequired = true,
-    this.label = 'نوع فاکتور',
-    this.hintText = 'انتخاب نوع فاکتور',
+    this.label,
+    this.hintText,
     this.enableTypeChange = true,
     this.enableDraftToggle = true,
     this.allowedTypes,
@@ -102,8 +103,8 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? AppLocalizations.of(context).workflowConfigFieldInvoiceType),
+          hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoSelectInvoiceType),
           prefixIcon: widget.compact
               ? null
               : (_selectedType != null
@@ -117,8 +118,8 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
                       margin: const EdgeInsets.only(right: 8),
                       child: Tooltip(
                         message: _isDraft
-                            ? 'حالت پیش‌نویس فعال است'
-                            : 'فعال کردن حالت پیش‌نویس',
+                            ? AppLocalizations.of(context).invTypDraftModeIsOn
+                            : AppLocalizations.of(context).invTypEnableDraftMode,
                         child: Switch(
                           value: _isDraft,
                           onChanged: widget.enableDraftToggle
@@ -170,7 +171,7 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  type.label,
+                  type.localizedLabel(AppLocalizations.of(context)),
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -180,7 +181,7 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
       }).toList(),
       validator: (value) {
         if (widget.isRequired && value == null) {
-          return 'انتخاب ${widget.label} الزامی است';
+          return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).workflowConfigFieldInvoiceType)}');
         }
         return null;
       },

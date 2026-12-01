@@ -70,7 +70,7 @@ def create_facility_endpoint(
 	payload = dict(body or {})
 	user_id = ctx.get_user_id()
 	if not user_id:
-		raise ApiError("UNAUTHORIZED", "User required", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	created = create_facility(db, business_id, user_id, payload)
 	return success_response(data=format_datetime_fields(created, request), request=request, message="LOAN_FACILITY_CREATED")
 
@@ -150,7 +150,7 @@ def schedule_facility_endpoint(
 	payload = dict(body or {})
 	uid = ctx.get_user_id()
 	if not uid:
-		raise ApiError("UNAUTHORIZED", "User required", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	row = regenerate_schedule(db, facility_id, payload, int(uid))
 	return success_response(data=format_datetime_fields(row, request), request=request, message="LOAN_FACILITY_SCHEDULED")
 
@@ -176,7 +176,7 @@ def pay_installment_endpoint(
 		raise ApiError("LOAN_FACILITY_NOT_FOUND", "Facility not found", http_status=404)
 	user_id = ctx.get_user_id()
 	if not user_id:
-		raise ApiError("UNAUTHORIZED", "User required", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	res = record_payment(db, business_id, user_id, facility_id, installment_id, dict(body or {}))
 	return success_response(data=format_datetime_fields(res, request), request=request, message="LOAN_PAYMENT_RECORDED")
 

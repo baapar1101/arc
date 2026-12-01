@@ -38,28 +38,28 @@
     {% for slip in payslips %}
     <div class="payslip-page">
       <div class="section-card">
-        <div class="title">{{ 'فیش حقوق' if is_fa else 'Payslip' }}</div>
+        <div class="title">{{ tr.t("UI_PAYSLIP", default="Payslip") }}</div>
         <div class="grid-2">
           <div>
-            <div class="meta">{{ 'کسب‌وکار' if is_fa else 'Business' }}: {{ business_name or '-' }}</div>
-            <div class="meta">{{ 'سند' if is_fa else 'Run' }}: {{ run.title or run.code or '-' }}</div>
-            <div class="meta">{{ 'کد سند' if is_fa else 'Code' }}: {{ run.code or '-' }}</div>
+            <div class="meta">{{ tr.t("UI_BUSINESS", default="Business") }}: {{ business_name or '-' }}</div>
+            <div class="meta">{{ tr.t("UI_RUN", default="Run") }}: {{ run.title or run.code or '-' }}</div>
+            <div class="meta">{{ tr.t("UI_CODE_2", default="Code") }}: {{ run.code or '-' }}</div>
             {% if period.title %}
-            <div class="meta">{{ 'دوره' if is_fa else 'Period' }}: {{ period.title }}</div>
+            <div class="meta">{{ tr.t("UI_PERIOD", default="Period") }}: {{ period.title }}</div>
             {% endif %}
             {% if period.start_date %}
-            <div class="meta">{{ 'از' if is_fa else 'From' }}: {{ period.start_date }}</div>
+            <div class="meta">{{ tr.t("UI_FROM", default="From") }}: {{ period.start_date }}</div>
             {% endif %}
             {% if period.end_date %}
-            <div class="meta">{{ 'تا' if is_fa else 'To' }}: {{ period.end_date }}</div>
+            <div class="meta">{{ tr.t("UI_TO", default="To") }}: {{ period.end_date }}</div>
             {% endif %}
           </div>
           <div>
-            <div class="meta">{{ 'تاریخ' if is_fa else 'Date' }}: {{ run.run_date or '-' }}</div>
-            <div class="meta">{{ 'پرسنل' if is_fa else 'Employee' }}: {{ slip.person_name or '-' }}</div>
-            <div class="meta">{{ 'کد پرسنلی' if is_fa else 'Code' }}: {{ slip.employee_code or '-' }}</div>
+            <div class="meta">{{ tr.t("UI_DATE", default="Date") }}: {{ run.run_date or '-' }}</div>
+            <div class="meta">{{ tr.t("UI_EMPLOYEE", default="Employee") }}: {{ slip.person_name or '-' }}</div>
+            <div class="meta">{{ tr.t("UI_CODE_3", default="Code") }}: {{ slip.employee_code or '-' }}</div>
             {% if slip.job_title %}
-            <div class="meta">{{ 'سمت' if is_fa else 'Job' }}: {{ slip.job_title }}</div>
+            <div class="meta">{{ tr.t("UI_JOB", default="Job") }}: {{ slip.job_title }}</div>
             {% endif %}
           </div>
         </div>
@@ -67,12 +67,12 @@
 
       {% if slip.earnings %}
       <div class="section-card">
-        <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ 'مزایا' if is_fa else 'Earnings' }}</div>
+        <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ tr.t("UI_EARNINGS", default="Earnings") }}</div>
         <table>
           <thead>
             <tr>
-              <th>{{ 'عنوان' if is_fa else 'Item' }}</th>
-              <th>{{ 'مبلغ' if is_fa else 'Amount' }}</th>
+              <th>{{ tr.t("UI_ITEM", default="Item") }}</th>
+              <th>{{ tr.t("UI_AMOUNT", default="Amount") }}</th>
             </tr>
           </thead>
           <tbody>
@@ -89,12 +89,12 @@
 
       {% if slip.deductions %}
       <div class="section-card">
-        <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ 'کسورات' if is_fa else 'Deductions' }}</div>
+        <div class="meta" style="font-weight:bold; margin-bottom:6px;">{{ tr.t("UI_DEDUCTIONS", default="Deductions") }}</div>
         <table>
           <thead>
             <tr>
-              <th>{{ 'عنوان' if is_fa else 'Item' }}</th>
-              <th>{{ 'مبلغ' if is_fa else 'Amount' }}</th>
+              <th>{{ tr.t("UI_ITEM", default="Item") }}</th>
+              <th>{{ tr.t("UI_AMOUNT", default="Amount") }}</th>
             </tr>
           </thead>
           <tbody>
@@ -113,15 +113,15 @@
         <table>
           <tbody>
             <tr class="summary-row">
-              <td>{{ 'ناخالص' if is_fa else 'Gross' }}</td>
+              <td>{{ tr.t("UI_GROSS", default="Gross") }}</td>
               <td class="amount">{{ fmtamt(slip.gross_amount) }}</td>
             </tr>
             <tr class="summary-row">
-              <td>{{ 'کسورات' if is_fa else 'Deductions' }}</td>
+              <td>{{ tr.t("UI_DEDUCTIONS", default="Deductions") }}</td>
               <td class="amount">{{ fmtamt(slip.deduction_amount) }}</td>
             </tr>
             <tr class="summary-row">
-              <td>{{ 'خالص پرداختی' if is_fa else 'Net pay' }}</td>
+              <td>{{ tr.t("UI_NET_PAY", default="Net pay") }}</td>
               <td class="amount">{{ fmtamt(slip.net_amount) }}</td>
             </tr>
           </tbody>

@@ -55,16 +55,14 @@ def _load_product(db: Session, business_id: int, product_id: int) -> Product:
         .first()
     )
     if not product:
-        raise ApiError("PRODUCT_NOT_FOUND", "کالا یافت نشد", http_status=404)
+        raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
     return product
 
 
 def _assert_bulk_product(product: Product) -> None:
     mode = str(product.inventory_mode or "bulk")
     if mode == "unique":
-        raise ApiError(
-            "VARIANT_UNIQUE_NOT_SUPPORTED",
-            "تفکیک موجودی ویژگی برای کالای یونیک در این نسخه پشتیبانی نمی‌شود",
+        raise ApiError("VARIANT_UNIQUE_NOT_SUPPORTED", "VARIANT_UNIQUE_NOT_SUPPORTED",
             http_status=422,
         )
 
@@ -128,15 +126,11 @@ def replace_dimensions(
     product = _load_product(db, business_id, product_id)
     _assert_bulk_product(product)
     if product_has_variant_movement(db, business_id, product_id):
-        raise ApiError(
-            "VARIANT_DIMENSION_IN_USE",
-            "پس از گردش Variantدار، حذف یا جایگزینی ابعاد مجاز نیست",
+        raise ApiError("VARIANT_DIMENSION_IN_USE", "VARIANT_DIMENSION_IN_USE",
             http_status=409,
         )
     if len(dimensions) > MAX_VARIANT_DIMENSIONS:
-        raise ApiError(
-            "VARIANT_DIMENSION_LIMIT",
-            f"در نسخه اول حداکثر {MAX_VARIANT_DIMENSIONS} ویژگی انباری مجاز است",
+        raise ApiError("VARIANT_DIMENSION_LIMIT", "VARIANT_DIMENSION_LIMIT",
             http_status=422,
         )
 
@@ -146,9 +140,9 @@ def replace_dimensions(
         try:
             attribute_id = int(item.get("attribute_id"))
         except (TypeError, ValueError):
-            raise ApiError("INVALID_ATTRIBUTE", "شناسه ویژگی نامعتبر است", http_status=422)
+            raise ApiError("INVALID_ATTRIBUTE", "INVALID_ATTRIBUTE", http_status=422)
         if attribute_id in seen_attr:
-            raise ApiError("VARIANT_DIMENSION_DUPLICATE", "ویژگی تکراری در ابعاد کالا مجاز نیست", http_status=409)
+            raise ApiError("VARIANT_DIMENSION_DUPLICATE", "VARIANT_DIMENSION_DUPLICATE", http_status=409)
         seen_attr.add(attribute_id)
         link = (
             db.query(ProductAttributeLink)
@@ -159,9 +153,7 @@ def replace_dimensions(
             .first()
         )
         if not link:
-            raise ApiError(
-                "VARIANT_ATTRIBUTE_NOT_LINKED",
-                "ویژگی انباری باید از ویژگی‌های همین کالا انتخاب شود",
+            raise ApiError("VARIANT_ATTRIBUTE_NOT_LINKED", "VARIANT_ATTRIBUTE_NOT_LINKED",
                 http_status=422,
             )
         attr = (
@@ -173,11 +165,9 @@ def replace_dimensions(
             .first()
         )
         if not attr:
-            raise ApiError("ATTRIBUTE_NOT_FOUND", "ویژگی یافت نشد", http_status=404)
+            raise ApiError("ATTRIBUTE_NOT_FOUND", "ATTRIBUTE_NOT_FOUND", http_status=404)
         if (attr.data_type or "text") != "select":
-            raise ApiError(
-                "VARIANT_ATTRIBUTE_NOT_SELECT",
-                "فقط ویژگی از نوع فهرست انتخابی می‌تواند موجودی را تفکیک کند",
+            raise ApiError("VARIANT_ATTRIBUTE_NOT_SELECT", "VARIANT_ATTRIBUTE_NOT_SELECT",
                 http_status=422,
             )
         ensure_options_for_attribute(db, attr)
@@ -268,7 +258,7 @@ def _assert_barcode_available(
     if exclude_variant_id is not None:
         q = q.filter(ProductVariant.id != int(exclude_variant_id))
     if q.first():
-        raise ApiError("DUPLICATE_VARIANT_BARCODE", "این بارکد قبلاً برای ترکیب دیگری ثبت شده است", http_status=409)
+        raise ApiError("DUPLICATE_VARIANT_BARCODE", "DUPLICATE_VARIANT_BARCODE", http_status=409)
 
 
 def _validate_attribute_values(
@@ -279,9 +269,7 @@ def _validate_attribute_values(
 ) -> List[tuple[int, int]]:
     dims = list_dimensions(db, business_id, product_id)
     if not dims:
-        raise ApiError(
-            "VARIANT_DIMENSION_REQUIRED",
-            "ابتدا ویژگی‌های اثرگذار بر موجودی این کالا را انتخاب کنید",
+        raise ApiError("VARIANT_DIMENSION_REQUIRED", "VARIANT_DIMENSION_REQUIRED",
             http_status=422,
         )
     required_attrs = {int(d.attribute_id) for d in dims if d.is_required}
@@ -293,11 +281,11 @@ def _validate_attribute_values(
             attribute_id = int(item.get("attribute_id"))
             option_id = int(item.get("option_id"))
         except (TypeError, ValueError):
-            raise ApiError("INVALID_VARIANT_VALUE", "شناسه ویژگی یا گزینه نامعتبر است", http_status=422)
+            raise ApiError("INVALID_VARIANT_VALUE", "INVALID_VARIANT_VALUE", http_status=422)
         if attribute_id not in dim_attrs:
-            raise ApiError("VARIANT_ATTRIBUTE_NOT_DIMENSION", "این ویژگی بعد انباری کالا نیست", http_status=422)
+            raise ApiError("VARIANT_ATTRIBUTE_NOT_DIMENSION", "VARIANT_ATTRIBUTE_NOT_DIMENSION", http_status=422)
         if attribute_id in seen:
-            raise ApiError("VARIANT_VALUE_DUPLICATE", "برای هر ویژگی فقط یک گزینه مجاز است", http_status=422)
+            raise ApiError("VARIANT_VALUE_DUPLICATE", "VARIANT_VALUE_DUPLICATE", http_status=422)
         seen.add(attribute_id)
         option = get_option(
             db,
@@ -306,19 +294,17 @@ def _validate_attribute_values(
             option_id=option_id,
         )
         if not option or not option.is_active:
-            raise ApiError("VARIANT_OPTION_NOT_FOUND", "گزینه ویژگی یافت نشد یا غیرفعال است", http_status=422)
+            raise ApiError("VARIANT_OPTION_NOT_FOUND", "VARIANT_OPTION_NOT_FOUND", http_status=422)
         pairs.append((attribute_id, option_id))
     missing = required_attrs - seen
     if missing:
-        raise ApiError(
-            "VARIANT_VALUE_INCOMPLETE",
-            "ترکیب باید برای همه ابعاد الزامی مقدار داشته باشد",
+        raise ApiError("VARIANT_VALUE_INCOMPLETE", "VARIANT_VALUE_INCOMPLETE",
             http_status=422,
             details={"missing_attribute_ids": sorted(missing)},
         )
     extra = seen - dim_attrs
     if extra:
-        raise ApiError("VARIANT_ATTRIBUTE_NOT_DIMENSION", "ویژگی اضافه‌ای در ترکیب ارسال شده است", http_status=422)
+        raise ApiError("VARIANT_ATTRIBUTE_NOT_DIMENSION", "VARIANT_ATTRIBUTE_NOT_DIMENSION", http_status=422)
     return pairs
 
 
@@ -340,9 +326,7 @@ def create_variant(
         or 0
     )
     if int(count) >= MAX_VARIANTS_PER_PRODUCT:
-        raise ApiError(
-            "VARIANT_LIMIT",
-            f"سقف تعداد ترکیب برای هر کالا {MAX_VARIANTS_PER_PRODUCT} است",
+        raise ApiError("VARIANT_LIMIT", "VARIANT_LIMIT",
             http_status=422,
         )
     pairs = _validate_attribute_values(db, business_id, product_id, payload.get("attribute_values") or [])
@@ -356,7 +340,7 @@ def create_variant(
         .first()
     )
     if existing:
-        raise ApiError("VARIANT_COMBINATION_DUPLICATE", "این ترکیب قبلاً ساخته شده است", http_status=409)
+        raise ApiError("VARIANT_COMBINATION_DUPLICATE", "VARIANT_COMBINATION_DUPLICATE", http_status=409)
 
     code = (payload.get("code") or "").strip() or None
     barcode = (payload.get("barcode") or "").strip() or None
@@ -383,7 +367,7 @@ def create_variant(
         db.flush()
     except IntegrityError:
         db.rollback()
-        raise ApiError("VARIANT_COMBINATION_DUPLICATE", "این ترکیب قبلاً ساخته شده است", http_status=409)
+        raise ApiError("VARIANT_COMBINATION_DUPLICATE", "VARIANT_COMBINATION_DUPLICATE", http_status=409)
     for attr_id, option_id in pairs:
         db.add(
             ProductVariantValue(
@@ -422,7 +406,7 @@ def get_variant(db: Session, business_id: int, product_id: int, variant_id: int)
         .first()
     )
     if not variant:
-        raise ApiError("VARIANT_NOT_FOUND", "ترکیب کالا یافت نشد", http_status=404)
+        raise ApiError("VARIANT_NOT_FOUND", "VARIANT_NOT_FOUND", http_status=404)
     return variant
 
 
@@ -436,12 +420,10 @@ def update_variant(
     variant = get_variant(db, business_id, product_id, variant_id)
     expected_version = payload.get("row_version")
     if expected_version is not None and int(variant.row_version or 1) != int(expected_version):
-        raise ApiError("VARIANT_VERSION_CONFLICT", "ترکیب توسط کاربر دیگری تغییر کرده است", http_status=409)
+        raise ApiError("VARIANT_VERSION_CONFLICT", "VARIANT_VERSION_CONFLICT", http_status=409)
     if "attribute_values" in payload and payload.get("attribute_values") is not None:
         if product_has_variant_movement(db, business_id, product_id):
-            raise ApiError(
-                "VARIANT_IMMUTABLE_COMBINATION",
-                "پس از گردش، ترکیب ویژگی‌ها قابل تغییر نیست",
+            raise ApiError("VARIANT_IMMUTABLE_COMBINATION", "VARIANT_IMMUTABLE_COMBINATION",
                 http_status=409,
             )
         pairs = _validate_attribute_values(db, business_id, product_id, payload.get("attribute_values") or [])
@@ -456,7 +438,7 @@ def update_variant(
             .first()
         )
         if dup:
-            raise ApiError("VARIANT_COMBINATION_DUPLICATE", "این ترکیب قبلاً ساخته شده است", http_status=409)
+            raise ApiError("VARIANT_COMBINATION_DUPLICATE", "VARIANT_COMBINATION_DUPLICATE", http_status=409)
         db.query(ProductVariantValue).filter(ProductVariantValue.variant_id == int(variant.id)).delete(
             synchronize_session=False
         )
@@ -500,7 +482,7 @@ def update_variant(
     try:
         db.flush()
     except IntegrityError:
-        raise ApiError("VARIANT_COMBINATION_DUPLICATE", "این ترکیب قبلاً ساخته شده است", http_status=409)
+        raise ApiError("VARIANT_COMBINATION_DUPLICATE", "VARIANT_COMBINATION_DUPLICATE", http_status=409)
     return _serialize_variant(db, variant)
 
 
@@ -522,7 +504,7 @@ def resolve_variant(
 ) -> ProductVariant:
     variant = get_variant(db, business_id, product_id, variant_id)
     if require_active and not variant.is_active:
-        raise ApiError("VARIANT_INACTIVE", "این ترکیب غیرفعال است و برای گردش جدید قابل انتخاب نیست", http_status=422)
+        raise ApiError("VARIANT_INACTIVE", "VARIANT_INACTIVE", http_status=422)
     return variant
 
 
@@ -559,9 +541,7 @@ def assert_attribute_ids_keep_dimensions(
     required = {int(d.attribute_id) for d in dims}
     incoming = set(int(x) for x in (attribute_ids or []))
     if not required.issubset(incoming):
-        raise ApiError(
-            "VARIANT_DIMENSION_IN_USE",
-            "ویژگی اثرگذار بر موجودی را نمی‌توان از کالا حذف کرد",
+        raise ApiError("VARIANT_DIMENSION_IN_USE", "VARIANT_DIMENSION_IN_USE",
             http_status=409,
         )
 
@@ -583,7 +563,7 @@ def resolve_barcode_token(db: Session, business_id: int, token: str) -> Dict[str
 
     raw = (token or "").strip()
     if not raw:
-        raise ApiError("BARCODE_REQUIRED", "بارکد الزامی است", http_status=422)
+        raise ApiError("BARCODE_REQUIRED", "BARCODE_REQUIRED", http_status=422)
     key = raw.lower()
 
     instance = (
@@ -643,7 +623,7 @@ def resolve_barcode_token(db: Session, business_id: int, token: str) -> Dict[str
             "instance_id": None,
             "product": {"id": int(product.id), "name": product.name, "code": product.code},
         }
-    raise ApiError("BARCODE_NOT_FOUND", "بارکد یافت نشد", http_status=404)
+    raise ApiError("BARCODE_NOT_FOUND", "BARCODE_NOT_FOUND", http_status=404)
 
 
 def list_variant_balances(

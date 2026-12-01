@@ -100,7 +100,8 @@ def resolve_calendar_type_for_request(request, is_fa: bool = False) -> str:
 			return get_calendar_type_from_header(cal_header)
 	except Exception:
 		pass
-	return "jalali" if is_fa else "gregorian"
+	# تقویم از زبان جداست؛ بدون هدر/state پیش‌فرض میلادی است.
+	return "gregorian"
 
 
 def _trim_seconds_display(s: str) -> str:

@@ -408,11 +408,6 @@ String _formatInputAmount(dynamic value, {int? decimalPlaces}) {
   return formatNumberForInput(n, decimalPlaces: decimalPlaces);
 }
 
-String _uiText(BuildContext context, {required String fa, required String en}) {
-  final locale = Localizations.localeOf(context).languageCode.toLowerCase();
-  return locale.startsWith('fa') ? fa : en;
-}
-
 /// نمایش تاریخ API (میلادی `YYYY-MM-DD`) مطابق تقویم انتخاب‌شده در اپ.
 String _formatLoanFacilityDateLabel(CalendarController calendar, dynamic apiValue) {
   if (apiValue == null) return '—';
@@ -1118,7 +1113,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${_uiText(dlgCtx, fa: 'مانده قابل پرداخت', en: 'Remaining payable')}: ${_formatMoneyLine(remainingTotal, currencyId: currencyId, bizCurrencies: _bizCurrencies, decimalPlaces: moneyDp)}',
+                    '${dt.loanRemainingPayable}: ${_formatMoneyLine(remainingTotal, currencyId: currencyId, bizCurrencies: _bizCurrencies, decimalPlaces: moneyDp)}',
                     style: Theme.of(dlgCtx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),
@@ -1642,21 +1637,21 @@ class _RegenerateScheduleDialogState extends State<_RegenerateScheduleDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _uiText(context, fa: 'پیش‌نمایش اقساط', en: 'Installment preview'),
+                        AppLocalizations.of(context).loanInstallmentPreview,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${_uiText(context, fa: 'قسط اول', en: 'First installment')}: ${_formatMoneyLine(preview.firstInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${AppLocalizations.of(context).loanFirstInstallment}: ${_formatMoneyLine(preview.firstInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                       Text(
-                        '${_uiText(context, fa: 'قسط آخر', en: 'Last installment')}: ${_formatMoneyLine(preview.lastInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${AppLocalizations.of(context).loanLastInstallment}: ${_formatMoneyLine(preview.lastInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                       Text(
-                        '${_uiText(context, fa: 'جمع بهره', en: 'Total interest')}: ${_formatMoneyLine(preview.totalInterest, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${AppLocalizations.of(context).loanTotalInterest}: ${_formatMoneyLine(preview.totalInterest, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                       Text(
-                        '${_uiText(context, fa: 'جمع بازپرداخت', en: 'Total repayment')}: ${_formatMoneyLine(preview.totalRepayment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${AppLocalizations.of(context).loanTotalRepayment}: ${_formatMoneyLine(preview.totalRepayment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                     ],
                   ),

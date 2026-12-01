@@ -198,23 +198,23 @@ class _FxRevaluationSettingsPageState extends State<FxRevaluationSettingsPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: _rateDisplayUnit,
-                  decoration: const InputDecoration(
-                    labelText: 'واحد نمایش نرخ (فقط UI)',
-                    helperText: 'نرخ ذخیره‌شده همیشه نسبت به ارز پایه است؛ این فقط برچسب نمایش را تغییر می‌دهد',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).fxSetRateDisplayUnitUiOnly,
+                    helperText: AppLocalizations.of(context).fxSetTheStoredRateIsAlwaysAgainst,
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: 'as_base',
-                      child: Text('همان ارز پایه کسب‌وکار'),
+                      child: Text(AppLocalizations.of(context).fxSetSameAsTheBusinessBaseCurrency),
                     ),
                     DropdownMenuItem(
                       value: 'irr',
-                      child: Text('نمایش به‌صورت ریال'),
+                      child: Text(AppLocalizations.of(context).fxSetShowAsRial),
                     ),
                     DropdownMenuItem(
                       value: 'toman',
-                      child: Text('نمایش به‌صورت تومان'),
+                      child: Text(AppLocalizations.of(context).fxSetShowAsToman),
                     ),
                   ],
                   onChanged: _canEdit

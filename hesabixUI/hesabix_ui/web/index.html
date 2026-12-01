@@ -32,16 +32,23 @@
           if (!raw) continue;
           var v = parseStored(raw);
           var s = String(v != null ? v : raw).trim();
-          var code = s.split('-')[0].toLowerCase().replace(/^["']|["']$/g, '');
-          if (code === 'en') return 'en';
-          if (code === 'fa') return 'fa';
+          var tag = s.replace(/_/g, '-').replace(/^["']|["']$/g, '');
+          var parts = tag.split('-');
+          var code = (parts[0] || '').toLowerCase();
+          var region = (parts[1] || '').toUpperCase();
+          var known = { en: 1, fa: 1, ps: 1, ar: 1, tr: 1, ckb: 1, prs: 1 };
+          if (!known[code]) continue;
+          if (code === 'prs' || (code === 'fa' && region === 'AF')) return 'fa-AF';
+          return code;
         }
         return 'fa';
       }
       var loc = langFromStorage();
       var html = document.documentElement;
-      html.setAttribute('lang', loc === 'en' ? 'en' : 'fa');
-      html.setAttribute('dir', loc === 'en' ? 'ltr' : 'rtl');
+      var lang = loc === 'fa-AF' ? 'fa-AF' : loc;
+      var rtl = !(loc === 'en' || loc === 'tr');
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', rtl ? 'rtl' : 'ltr');
     })();
   </script>
   <!-- Purge legacy Flutter service workers once per deploy (old SW + cache can mismatch CanvasKit). -->

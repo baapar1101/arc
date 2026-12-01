@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/auth_store.dart';
@@ -71,12 +72,12 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text('هزینه و درآمد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                        Text(AppLocalizations.of(context).expenseAndIncome, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 12),
                         SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment<String>(value: 'expense', label: Text('هزینه')),
-                            ButtonSegment<String>(value: 'income', label: Text('درآمد')),
+                          segments: [
+                            ButtonSegment<String>(value: 'expense', label: Text(AppLocalizations.of(context).documentTypeExpense)),
+                            ButtonSegment<String>(value: 'income', label: Text(AppLocalizations.of(context).documentTypeIncome)),
                           ],
                           selected: {_docType},
                           onSelectionChanged: (s) => setState(() => _docType = s.first),
@@ -86,29 +87,29 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                           value: _docDate,
                           calendarController: widget.calendarController,
                           onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                          labelText: 'تاریخ سند',
-                          hintText: 'انتخاب تاریخ',
+                          labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+                          hintText: AppLocalizations.of(context).selectDate,
                         ),
                         const SizedBox(height: 12),
                         CurrencyPickerWidget(
                           businessId: widget.businessId,
                           selectedCurrencyId: _currencyId,
                           onChanged: (currencyId) => setState(() => _currencyId = currencyId),
-                          label: 'ارز',
-                          hintText: 'انتخاب ارز',
+                          label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                          hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                         ),
                       ],
                     );
                   } else {
                     return Row(
                       children: [
-                        const Expanded(
-                          child: Text('هزینه و درآمد', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                        Expanded(
+                          child: Text(AppLocalizations.of(context).expenseAndIncome, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
                         ),
                         SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment<String>(value: 'expense', label: Text('هزینه')),
-                            ButtonSegment<String>(value: 'income', label: Text('درآمد')),
+                          segments: [
+                            ButtonSegment<String>(value: 'expense', label: Text(AppLocalizations.of(context).documentTypeExpense)),
+                            ButtonSegment<String>(value: 'income', label: Text(AppLocalizations.of(context).documentTypeIncome)),
                           ],
                           selected: {_docType},
                           onSelectionChanged: (s) => setState(() => _docType = s.first),
@@ -120,8 +121,8 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                             value: _docDate,
                             calendarController: widget.calendarController,
                             onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                            labelText: 'تاریخ سند',
-                            hintText: 'انتخاب تاریخ',
+                            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+                            hintText: AppLocalizations.of(context).selectDate,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -131,8 +132,8 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                             businessId: widget.businessId,
                             selectedCurrencyId: _currencyId,
                             onChanged: (currencyId) => setState(() => _currencyId = currencyId),
-                            label: 'ارز',
-                            hintText: 'انتخاب ارز',
+                            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
                           ),
                         ),
                       ],
@@ -147,9 +148,9 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                 businessId: widget.businessId,
                 scope: FrequentDescriptionScope.expenseIncome,
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'توضیحات کلی سند',
-                  hintText: 'توضیحات اختیاری...',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context).rpDocumentDescription,
+                  hintText: AppLocalizations.of(context).rpOptionalDescription,
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 2,
@@ -256,9 +257,9 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            _chip(context, 'جمع اقلام', _sumItems()),
-                            _chip(context, 'جمع طرف‌حساب', _sumTxs()),
-                            _chip(context, 'اختلاف', (_docType == 'income' ? _sumTxs() - _sumItems() : _sumItems() - _sumTxs()), isError: _sumItems() != _sumTxs()),
+                            _chip(context, AppLocalizations.of(context).stV3ItemsTotal, _sumItems()),
+                            _chip(context, AppLocalizations.of(context).expIncPersonTotal, _sumTxs()),
+                            _chip(context, AppLocalizations.of(context).rpDifference, (_docType == 'income' ? _sumTxs() - _sumItems() : _sumItems() - _sumTxs()), isError: _sumItems() != _sumTxs()),
                           ],
                         ),
                         Padding(
@@ -268,9 +269,9 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
                       ],
                     ),
                   ),
-                  TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+                  TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).cancel)),
                   const SizedBox(width: 8),
-                  FilledButton.icon(onPressed: _canSave ? _save : null, icon: const Icon(Icons.save), label: const Text('ثبت')),
+                  FilledButton.icon(onPressed: _canSave ? _save : null, icon: const Icon(Icons.save), label: Text(AppLocalizations.of(context).submit)),
                 ],
               ),
             ),
@@ -290,7 +291,7 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
     if (_txLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق اقلام، حداقل یک ردیف طرف‌حساب لازم است',
+        message: AppLocalizations.of(context).expIncAtLeastOnePersonRowIs,
       );
       return;
     }
@@ -301,7 +302,7 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر طرف‌حساب پس از تعدیل منفی می‌شود.',
+        message: AppLocalizations.of(context).expIncFTheLastCounterpartyRowAmountWould,
       );
       return;
     }
@@ -314,7 +315,7 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
     if (_itemLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق طرف‌حساب، حداقل یک ردیف اقلام لازم است',
+        message: AppLocalizations.of(context).expIncAtLeastOneItemRowIs,
       );
       return;
     }
@@ -325,7 +326,7 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر اقلام پس از تعدیل منفی می‌شود.',
+        message: AppLocalizations.of(context).expIncFTheLastItemRowAmountWould,
       );
       return;
     }
@@ -355,12 +356,12 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
         OutlinedButton.icon(
           onPressed: canMatchItems ? _onBalanceFavoringItemsColumn : null,
           icon: const Icon(Icons.receipt_long, size: 18),
-          label: const Text('مطابق اقلام'),
+          label: Text(AppLocalizations.of(context).expIncMatchItems),
         ),
         OutlinedButton.icon(
           onPressed: canMatchTx ? _onBalanceFavoringCounterpartiesColumn : null,
           icon: const Icon(Icons.payments, size: 18),
-          label: const Text('مطابق طرف‌حساب'),
+          label: Text(AppLocalizations.of(context).expIncMatchPerson),
         ),
       ],
     );
@@ -392,11 +393,11 @@ class _ExpenseIncomePageState extends State<ExpenseIncomePage> {
       );
       if (!mounted) return;
       Navigator.pop(context); // loading
-      SnackBarHelper.showSuccess(context, message: 'سند با موفقیت ثبت شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).expIncDocumentPosted);
     } catch (e) {
       if (!mounted) return;
       Navigator.pop(context); // loading
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 }
@@ -417,7 +418,7 @@ class _ItemsPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: Text('اقلام هزینه/درآمد')),
+              Expanded(child: Text(AppLocalizations.of(context).expIncExpenseIncomeItems)),
               IconButton(
                 onPressed: () {
                   final newLines = List<_ItemLine>.from(lines);
@@ -431,7 +432,7 @@ class _ItemsPanel extends StatelessWidget {
           const SizedBox(height: 8),
           Expanded(
             child: lines.isEmpty
-                ? const Center(child: Text('موردی ثبت نشده'))
+                ? Center(child: Text(AppLocalizations.of(context).expIncNoItemsYet))
                 : ListView.separated(
                     itemCount: lines.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -503,8 +504,8 @@ class _ItemTileState extends State<_ItemTile> {
                     selectedAccount: widget.line.account,
                     documentTypeFilter: widget.documentType,
                     onChanged: (acc) => widget.onChanged(widget.line.copyWith(account: acc)),
-                    label: 'حساب *',
-                    hintText: 'انتخاب حساب هزینه/درآمد',
+                    label: AppLocalizations.of(context).docDlgAccount2,
+                    hintText: AppLocalizations.of(context).expIncSelectExpenseIncomeAccount,
                     isRequired: true,
                   ),
                 ),
@@ -513,7 +514,7 @@ class _ItemTileState extends State<_ItemTile> {
                   width: 180,
                   child: TextFormField(
                     controller: _amountController,
-                    decoration: const InputDecoration(labelText: 'مبلغ', hintText: '1,000,000'),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilityAmount, hintText: '1,000,000'),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       EnglishDigitsFormatter(),
@@ -532,7 +533,7 @@ class _ItemTileState extends State<_ItemTile> {
             const SizedBox(height: 8),
             TextFormField(
               controller: _descController,
-              decoration: const InputDecoration(labelText: 'توضیحات'),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription),
               onChanged: (v) => widget.onChanged(widget.line.copyWith(description: v.trim().isEmpty ? null : v.trim())),
             ),
           ],

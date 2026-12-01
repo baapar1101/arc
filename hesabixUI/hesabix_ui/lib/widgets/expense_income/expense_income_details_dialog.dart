@@ -96,14 +96,14 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'جزئیات سند ${doc.documentTypeName}',
+                  AppLocalizations.of(context).rpDocumentDetailsP0('${doc.documentTypeName}'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'کد سند: ${doc.code}',
+                  AppLocalizations.of(context).rpDocumentCodeP0('${doc.code}'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
@@ -114,7 +114,7 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
           IconButton(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.close),
-            tooltip: 'بستن',
+            tooltip: AppLocalizations.of(context).close,
           ),
         ],
       ),
@@ -129,18 +129,18 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'اطلاعات کلی سند',
+              AppLocalizations.of(context).rpDocumentOverview,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
-            _buildInfoRow('نوع سند', doc.documentTypeName),
-            _buildInfoRow('تاریخ سند', HesabixDateUtils.formatForDisplay(doc.documentDate, widget.calendarController.isJalali)),
-            _buildInfoRow('تاریخ ثبت', HesabixDateUtils.formatForDisplay(doc.registeredAt, widget.calendarController.isJalali)),
-            _buildInfoRow('ارز', doc.currencyCode ?? 'نامشخص'),
-            _buildInfoRow('ایجادکننده', doc.createdByName ?? 'نامشخص'),
-            _buildInfoRow('مبلغ کل', '${formatWithThousands(doc.totalAmount)} ریال'),
+            _buildInfoRow(AppLocalizations.of(context).documentType, doc.documentTypeName),
+            _buildInfoRow(AppLocalizations.of(context).yearEndSplitBasisDocumentDate, HesabixDateUtils.formatForDisplay(doc.documentDate, widget.calendarController.isJalali)),
+            _buildInfoRow(AppLocalizations.of(context).registrationDate, HesabixDateUtils.formatForDisplay(doc.registeredAt, widget.calendarController.isJalali)),
+            _buildInfoRow(AppLocalizations.of(context).loanFacilitySummaryCurrency, doc.currencyCode ?? AppLocalizations.of(context).taxVatUnknown),
+            _buildInfoRow(AppLocalizations.of(context).docDlgCreatedBy, doc.createdByName ?? AppLocalizations.of(context).taxVatUnknown),
+            _buildInfoRow(AppLocalizations.of(context).totalAmount, AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${formatWithThousands(doc.totalAmount)}')),
             if (doc.description != null && doc.description!.isNotEmpty)
-              _buildInfoRow('توضیحات', doc.description!),
+              _buildInfoRow(AppLocalizations.of(context).reportTemplateFieldDescription, doc.description!),
           ],
         ),
       ),
@@ -181,12 +181,12 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'خطوط حساب‌ها (${doc.itemLinesCount})',
+              AppLocalizations.of(context).rpAccountLinesP0('${doc.itemLinesCount}'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             if (doc.itemLines.isEmpty)
-              const Text('هیچ خط حسابی یافت نشد')
+              Text(AppLocalizations.of(context).rpNoAccountLinesFound)
             else
               ...doc.itemLines.map((line) => _buildItemLineItem(line)),
           ],
@@ -216,7 +216,7 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
                   ),
                 ),
                 Text(
-                  'کد: ${line.accountCode}',
+                  AppLocalizations.of(context).rpCodeP0('${line.accountCode}'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 if (line.description != null && line.description!.isNotEmpty)
@@ -228,7 +228,7 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
             ),
           ),
           Text(
-            '${formatWithThousands(line.amount)} ریال',
+            AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${formatWithThousands(line.amount)}'),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w500,
             ),
@@ -246,12 +246,12 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'خطوط طرف‌حساب‌ها (${doc.counterpartyLinesCount})',
+              AppLocalizations.of(context).eiDetPersonLinesP0('${doc.counterpartyLinesCount}'),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             if (doc.counterpartyLines.isEmpty)
-              const Text('هیچ خط طرف‌حسابی یافت نشد')
+              Text(AppLocalizations.of(context).eiDetNoPersonLinesFound)
             else
               ...doc.counterpartyLines.map((line) => _buildCounterpartyLineItem(line)),
           ],
@@ -278,17 +278,17 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      line.displayName,
+                      line.localizedDisplayName(AppLocalizations.of(context)),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     Text(
-                      'نوع: ${line.transactionTypeName}',
+                      AppLocalizations.of(context).rpTypeP0('${line.transactionTypeName}'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     Text(
-                      'تاریخ: ${HesabixDateUtils.formatForDisplay(line.transactionDate, widget.calendarController.isJalali)}',
+                      AppLocalizations.of(context).rpDateP0('${HesabixDateUtils.formatForDisplay(line.transactionDate, widget.calendarController.isJalali)}'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -298,14 +298,14 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${formatWithThousands(line.amount)} ریال',
+                    AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${formatWithThousands(line.amount)}'),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   if (line.commission != null && line.commission! > 0)
                     Text(
-                      'کارمزد: ${formatWithThousands(line.commission!)} ریال',
+                      AppLocalizations.of(context).eiDetFeeP0Rial('${formatWithThousands(line.commission!)}'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -353,7 +353,7 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.picture_as_pdf),
-            label: Text(_isGeneratingPdf ? 'در حال تولید...' : 'خروجی PDF'),
+            label: Text(_isGeneratingPdf ? AppLocalizations.of(context).generating : AppLocalizations.of(context).exportToPdf),
           ),
         ],
       ),
@@ -383,7 +383,7 @@ class _ExpenseIncomeDetailsDialogState extends State<ExpenseIncomeDetailsDialog>
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: 'خطا در تولید PDF: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).docDlgErrorGeneratingPdfP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {

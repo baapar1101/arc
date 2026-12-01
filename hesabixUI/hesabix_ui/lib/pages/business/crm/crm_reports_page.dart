@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -96,7 +97,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: 'بارگذاری فهرست فرایندها ناموفق بود: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).crmRepLoadingTheProcessListFailedP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -154,32 +155,32 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده گزارشات CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmRepYouDoNotHavePermissionTo);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('گزارشات CRM'),
+        title: Text(AppLocalizations.of(context).crmRepCrmReports),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loading ? null : _bootstrap,
-            tooltip: 'بروزرسانی',
+            tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'خلاصه'),
-            Tab(text: 'پایپلاین'),
-            Tab(text: 'قیف سرنخ'),
-            Tab(text: 'منابع'),
-            Tab(text: 'عملکرد کارمندان'),
-            Tab(text: 'روند فروش'),
-            Tab(text: 'دلایل برد'),
-            Tab(text: 'دلایل باخت'),
+          tabs: [
+            Tab(text: AppLocalizations.of(context).aZohalStatisticsPageSummary),
+            Tab(text: AppLocalizations.of(context).crmRepPipeline),
+            Tab(text: AppLocalizations.of(context).crmRepLeadFunnel),
+            Tab(text: AppLocalizations.of(context).aiCitationSourcesLabel),
+            Tab(text: AppLocalizations.of(context).crmRepStaffPerformance),
+            Tab(text: AppLocalizations.of(context).crmRepSalesTrend),
+            Tab(text: AppLocalizations.of(context).crmRepWinReasons),
+            Tab(text: AppLocalizations.of(context).crmRepLossReasons),
           ],
         ),
       ),
@@ -195,7 +196,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                         child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       ),
                       const SizedBox(height: 16),
-                      FilledButton.icon(onPressed: _bootstrap, icon: const Icon(Icons.refresh), label: const Text('تلاش مجدد')),
+                      FilledButton.icon(onPressed: _bootstrap, icon: const Icon(Icons.refresh), label: Text(AppLocalizations.of(context).loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -226,7 +227,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
           children: [
             Icon(isWon ? Icons.emoji_events_outlined : Icons.sentiment_dissatisfied_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 16),
-            const Text('داده‌ای موجود نیست.'),
+            Text(AppLocalizations.of(context).crmRepNoDataIsAvailable),
           ],
         ),
       );
@@ -272,15 +273,15 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minWidth: box.maxWidth),
                     child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('دلیل')),
-                        DataColumn(label: Text('تعداد')),
-                        DataColumn(label: Text('مبلغ (ریال)')),
+                      columns: [
+                        DataColumn(label: Text(AppLocalizations.of(context).reportsBasalamColumnReason)),
+                        DataColumn(label: Text(AppLocalizations.of(context).quantity)),
+                        DataColumn(label: Text(AppLocalizations.of(context).crmConvertAmountLabel)),
                       ],
                       rows: data.map<DataRow>((e) {
                         final amt = (e['total_amount'] as num?) ?? 0;
                         return DataRow(cells: [
-                          DataCell(Text(e['reason_name']?.toString() ?? e['reason_code']?.toString() ?? 'نامشخص')),
+                          DataCell(Text(e['reason_name']?.toString() ?? e['reason_code']?.toString() ?? AppLocalizations.of(context).taxVatUnknown)),
                           DataCell(Text('${e['count'] ?? 0}')),
                           DataCell(Text(formatter.format(amt))),
                         ]);
@@ -300,13 +301,13 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
     final s = _summary ?? {};
     final formatter = NumberFormat('#,##0');
     final items = <(String, String, IconData)>[
-      ('سرنخ‌ها', '${s['total_leads'] ?? 0}', Icons.contact_phone),
-      ('تبدیل شده', '${s['converted_leads'] ?? 0}', Icons.person_add),
-      ('نرخ تبدیل', '${s['conversion_rate'] ?? 0}%', Icons.percent),
-      ('فرصت فروش', '${s['total_deals'] ?? 0}', Icons.trending_up),
-      ('بسته شده', '${s['closed_deals'] ?? 0}', Icons.check_circle),
-      ('مبلغ کل', formatter.format((s['total_deals_amount'] as num?) ?? 0), Icons.account_balance_wallet),
-      ('پیش‌بینی درآمد (موزون)', formatter.format((_weightedForecast['weighted_total'] as num?) ?? 0), Icons.insights),
+      (AppLocalizations.of(context).crmMenuLeads, '${s['total_leads'] ?? 0}', Icons.contact_phone),
+      (AppLocalizations.of(context).crmRepConverted, '${s['converted_leads'] ?? 0}', Icons.person_add),
+      (AppLocalizations.of(context).crmRepConversionRate, '${s['conversion_rate'] ?? 0}%', Icons.percent),
+      (AppLocalizations.of(context).oaLinkDeal, '${s['total_deals'] ?? 0}', Icons.trending_up),
+      (AppLocalizations.of(context).crmRepClosed, '${s['closed_deals'] ?? 0}', Icons.check_circle),
+      (AppLocalizations.of(context).totalAmount, formatter.format((s['total_deals_amount'] as num?) ?? 0), Icons.account_balance_wallet),
+      (AppLocalizations.of(context).crmRepRevenueForecastWeighted, formatter.format((_weightedForecast['weighted_total'] as num?) ?? 0), Icons.insights),
     ];
 
     return SingleChildScrollView(
@@ -394,7 +395,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                               HesabixDateUtils.parseFromAPI(_pipelineFromDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
-                          : 'از',
+                          : AppLocalizations.of(context).ofText,
                     ),
                   );
                   final toBtn = TextButton(
@@ -419,7 +420,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                               HesabixDateUtils.parseFromAPI(_pipelineToDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
-                          : 'تا',
+                          : AppLocalizations.of(context).to,
                     ),
                   );
                   final clearBtn = (_pipelineFromDate != null || _pipelineToDate != null)
@@ -429,7 +430,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                             _pipelineToDate = null;
                             _loadAll();
                           }),
-                          child: const Text('پاک کردن'),
+                          child: Text(AppLocalizations.of(context).clear),
                         )
                       : null;
                   if (narrow) {
@@ -437,7 +438,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'بازه تاریخ (بر اساس ایجاد فرصت):',
+                          AppLocalizations.of(context).crmRepDateRangeByOpportunityCreated,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
@@ -459,7 +460,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                     children: [
                       Flexible(
                         child: Text(
-                          'بازه تاریخ (بر اساس ایجاد فرصت):',
+                          AppLocalizations.of(context).crmRepDateRangeByOpportunityCreated,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
@@ -474,7 +475,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
             ),
           ),
           if (_pipelineData.isEmpty)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('داده‌ای موجود نیست.')))
+            Padding(padding: EdgeInsets.all(24), child: Center(child: Text(AppLocalizations.of(context).crmRepNoDataIsAvailable)))
           else
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -531,10 +532,10 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                         child: ConstrainedBox(
                           constraints: BoxConstraints(minWidth: box.maxWidth),
                           child: DataTable(
-                            columns: const [
-                              DataColumn(label: Text('مرحله')),
-                              DataColumn(label: Text('تعداد')),
-                              DataColumn(label: Text('مبلغ (ریال)')),
+                            columns: [
+                              DataColumn(label: Text(AppLocalizations.of(context).step)),
+                              DataColumn(label: Text(AppLocalizations.of(context).quantity)),
+                              DataColumn(label: Text(AppLocalizations.of(context).crmConvertAmountLabel)),
                             ],
                             rows: _pipelineData.map<DataRow>((e) {
                               final amt = (e['total_amount'] as num?) ?? 0;
@@ -592,7 +593,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                               HesabixDateUtils.parseFromAPI(_leadFunnelFromDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
-                          : 'از',
+                          : AppLocalizations.of(context).ofText,
                     ),
                   );
                   final toBtn = TextButton(
@@ -617,7 +618,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                               HesabixDateUtils.parseFromAPI(_leadFunnelToDate),
                               ApiClient.getCalendarController()?.isJalali ?? true,
                             )
-                          : 'تا',
+                          : AppLocalizations.of(context).to,
                     ),
                   );
                   final clearBtn = (_leadFunnelFromDate != null || _leadFunnelToDate != null)
@@ -627,7 +628,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                             _leadFunnelToDate = null;
                             _loadAll();
                           }),
-                          child: const Text('پاک کردن'),
+                          child: Text(AppLocalizations.of(context).clear),
                         )
                       : null;
                   if (narrow) {
@@ -635,7 +636,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'بازه تاریخ (بر اساس ایجاد سرنخ):',
+                          AppLocalizations.of(context).crmRepDateRangeByLeadCreated,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
@@ -656,7 +657,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                     children: [
                       Flexible(
                         child: Text(
-                          'بازه تاریخ (بر اساس ایجاد سرنخ):',
+                          AppLocalizations.of(context).crmRepDateRangeByLeadCreated,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
@@ -671,7 +672,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
             ),
           ),
           if (_leadFunnelData.isEmpty)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('داده‌ای موجود نیست.')))
+            Padding(padding: EdgeInsets.all(24), child: Center(child: Text(AppLocalizations.of(context).crmRepNoDataIsAvailable)))
           else
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -728,7 +729,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                         child: ConstrainedBox(
                           constraints: BoxConstraints(minWidth: box.maxWidth),
                           child: DataTable(
-                            columns: const [DataColumn(label: Text('مرحله')), DataColumn(label: Text('تعداد سرنخ'))],
+                            columns: [DataColumn(label: Text(AppLocalizations.of(context).step)), DataColumn(label: Text(AppLocalizations.of(context).crmRepLeadCount))],
                             rows: _leadFunnelData.map<DataRow>((e) => DataRow(cells: [
                               DataCell(Text(e['stage_name']?.toString() ?? '')),
                               DataCell(Text('${e['lead_count'] ?? 0}')),
@@ -748,7 +749,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
 
   Widget _buildLeadSourcesTab() {
     if (_leadSourcesData.isEmpty) {
-      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.source, size: 64, color: Theme.of(context).colorScheme.outline), const SizedBox(height: 16), const Text('داده‌ای موجود نیست.')]));
+      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.source, size: 64, color: Theme.of(context).colorScheme.outline), const SizedBox(height: 16), Text(AppLocalizations.of(context).crmRepNoDataIsAvailable)]));
     }
     final total = _leadSourcesData.fold<int>(0, (s, e) => s + ((e['count'] as num?)?.toInt() ?? 0));
     return SingleChildScrollView(
@@ -790,16 +791,16 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minWidth: box.maxWidth),
                     child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('منبع')),
-                        DataColumn(label: Text('تعداد')),
-                        DataColumn(label: Text('درصد')),
+                      columns: [
+                        DataColumn(label: Text(AppLocalizations.of(context).aAiPromptsAdminPageSource)),
+                        DataColumn(label: Text(AppLocalizations.of(context).quantity)),
+                        DataColumn(label: Text(AppLocalizations.of(context).percent)),
                       ],
                       rows: _leadSourcesData.map<DataRow>((e) {
                         final cnt = (e['count'] as num?) ?? 0;
                         final pct = total > 0 ? (cnt / total * 100).toStringAsFixed(1) : '0';
                         return DataRow(cells: [
-                          DataCell(Text(e['source_code']?.toString() ?? 'نامشخص')),
+                          DataCell(Text(e['source_code']?.toString() ?? AppLocalizations.of(context).taxVatUnknown)),
                           DataCell(Text('$cnt')),
                           DataCell(Text('$pct%')),
                         ]);
@@ -822,7 +823,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
 
   Widget _buildEmployeePerformanceTab() {
     if (_employeeData.isEmpty) {
-      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.people, size: 64, color: Theme.of(context).colorScheme.outline), const SizedBox(height: 16), const Text('داده‌ای موجود نیست.')]));
+      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.people, size: 64, color: Theme.of(context).colorScheme.outline), const SizedBox(height: 16), Text(AppLocalizations.of(context).crmRepNoDataIsAvailable)]));
     }
     final formatter = NumberFormat('#,##0');
     return SingleChildScrollView(
@@ -842,7 +843,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                     children: [
                       Icon(Icons.info_outline, color: Theme.of(context).colorScheme.primary),
                       const SizedBox(width: 8),
-                      const Expanded(child: Text('فقط عملکرد شما نمایش داده می‌شود. برای مشاهده عملکرد همه کارمندان، دسترسی «گزارش عملکرد کارمندان (همه تیم)» لازم است.')),
+                      Expanded(child: Text(AppLocalizations.of(context).crmRepOnlyYourPerformanceIsShownViewing)),
                     ],
                   ),
                 ),
@@ -857,15 +858,15 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minWidth: box.maxWidth),
                     child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('کارمند')),
-                        DataColumn(label: Text('سرنخ')),
-                        DataColumn(label: Text('تبدیل شده')),
-                        DataColumn(label: Text('نرخ تبدیل')),
-                        DataColumn(label: Text('فرصت')),
-                        DataColumn(label: Text('بسته شده')),
-                        DataColumn(label: Text('مبلغ کل')),
-                        DataColumn(label: Text('فعالیت')),
+                      columns: [
+                        DataColumn(label: Text(AppLocalizations.of(context).personTypeEmployee)),
+                        DataColumn(label: Text(AppLocalizations.of(context).crmEntLeftLead)),
+                        DataColumn(label: Text(AppLocalizations.of(context).crmRepConverted)),
+                        DataColumn(label: Text(AppLocalizations.of(context).crmRepConversionRate)),
+                        DataColumn(label: Text(AppLocalizations.of(context).crmEntLeftOpportunity)),
+                        DataColumn(label: Text(AppLocalizations.of(context).crmRepClosed)),
+                        DataColumn(label: Text(AppLocalizations.of(context).totalAmount)),
+                        DataColumn(label: Text(AppLocalizations.of(context).rptLeftActivity)),
                       ],
                       rows: _employeeData.map<DataRow>((e) => DataRow(cells: [
                         DataCell(Text(e['user_name']?.toString() ?? '')),
@@ -890,7 +891,7 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
 
   Widget _buildSalesTrendTab() {
     if (_salesTrendData.isEmpty) {
-      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.show_chart, size: 64, color: Theme.of(context).colorScheme.outline), const SizedBox(height: 16), const Text('داده‌ای موجود نیست.')]));
+      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.show_chart, size: 64, color: Theme.of(context).colorScheme.outline), const SizedBox(height: 16), Text(AppLocalizations.of(context).crmRepNoDataIsAvailable)]));
     }
     final maxAmt = _salesTrendData.fold<double>(0, (s, e) {
       final a = ((e['amount'] as num?) ?? 0).toDouble();
@@ -953,10 +954,10 @@ class _CrmReportsPageState extends State<CrmReportsPage> with SingleTickerProvid
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minWidth: box.maxWidth),
                     child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('بازه')),
-                        DataColumn(label: Text('تعداد')),
-                        DataColumn(label: Text('مبلغ')),
+                      columns: [
+                        DataColumn(label: Text(AppLocalizations.of(context).firewallReportsPeriod)),
+                        DataColumn(label: Text(AppLocalizations.of(context).quantity)),
+                        DataColumn(label: Text(AppLocalizations.of(context).loanFacilityAmount)),
                       ],
                       rows: _salesTrendData.map<DataRow>((e) => DataRow(cells: [
                             DataCell(Text(e['period']?.toString() ?? '')),

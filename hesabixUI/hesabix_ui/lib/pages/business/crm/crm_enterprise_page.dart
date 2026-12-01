@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -198,17 +199,17 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       final id = contact['id'];
       if (id is int) ids.add(id);
     }
-    await _saveOrganizationContacts(org, ids.toList(), 'مخاطبان سازمان به‌روز شد', clearPending: true);
+    await _saveOrganizationContacts(org, ids.toList(), AppLocalizations.of(context).crmEntLeftOrganizationContactsUpdated, clearPending: true);
   }
 
   Future<void> _removeOrganizationContact(Map<String, dynamic> org, int personId) async {
     final ids = _extraContactIds(org).where((id) => id != personId).toList();
-    await _saveOrganizationContacts(org, ids, 'مخاطب از سازمان برداشته شد');
+    await _saveOrganizationContacts(org, ids, AppLocalizations.of(context).crmEntLeftContactRemovedFromTheOrganization);
   }
 
   Future<void> _createOrganization() async {
     if (_orgName.text.trim().isEmpty || _billingPersonId == null) {
-      SnackBarHelper.showWarning(context, message: 'نام سازمان و شخص صورتحساب لازم است');
+      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftOrganizationNameAndBillingPersonAre);
       return;
     }
     try {
@@ -221,7 +222,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       _orgName.clear();
       _contacts.clear();
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سازمان ثبت شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftOrganizationSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -233,7 +234,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     final amount = double.tryParse(_quotaAmount.text.replaceAll(',', ''));
     final currencyId = _selectedCurrencyId;
     if (_quotaUserId == null || amount == null || currencyId == null || _periodStart.text.trim().isEmpty || _periodEnd.text.trim().isEmpty) {
-      SnackBarHelper.showWarning(context, message: 'کاربر، دوره، مبلغ و ارز سهمیه را کامل کنید');
+      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftCompleteTheUserPeriodAmountAnd);
       return;
     }
     try {
@@ -246,7 +247,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
         currencyId: currencyId,
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سهمیه ثبت شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftQuotaSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -256,13 +257,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Future<void> _setManager() async {
     if (_managerId == null || _memberId == null) {
-      SnackBarHelper.showWarning(context, message: 'مدیر و عضو را انتخاب کنید');
+      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftSelectTheManagerAndMember);
       return;
     }
     try {
       await _crm.setManager(businessId: widget.businessId, managerUserId: _managerId!, memberUserId: _memberId!);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'ارتباط مدیر ذخیره شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftManagerRelationshipSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -272,7 +273,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Future<void> _createQueue() async {
     if (_queueName.text.trim().isEmpty || _queueMembers.isEmpty) {
-      SnackBarHelper.showWarning(context, message: 'نام صف و حداقل یک عضو لازم است');
+      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftQueueNameAndAtLeastOne);
       return;
     }
     try {
@@ -280,7 +281,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       _queueName.clear();
       _queueMembers.clear();
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'صف سرنخ ساخته شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftLeadQueueCreated);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -295,7 +296,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       setState(() => _aclEnabled = value);
       SnackBarHelper.showSuccess(
         context,
-        message: value ? 'مجوز سطح رکورد فعال شد' : 'مجوز سطح رکورد خاموش شد',
+        message: value ? AppLocalizations.of(context).crmEntLeftRecordLevelPermissionEnabled : AppLocalizations.of(context).crmEntLeftRecordLevelPermissionTurnedOff,
       );
     } catch (e) {
       if (!mounted) return;
@@ -306,14 +307,14 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
     }
     final canWrite = widget.authStore.hasBusinessPermission('crm', 'write');
     return Scaffold(
       appBar: AppBar(
-        title: const Text('سازمان فروش'),
+        title: Text(AppLocalizations.of(context).crmMenuEnterprise),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: 'بروزرسانی')],
+        actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh)],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -325,11 +326,11 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                     children: [
                       CrmSectionCard(
-                        title: 'مجوز سطح رکورد',
-                        subtitle: 'تا وقتی خاموش است، فهرست‌های فعلی مثل قبل دیده می‌شوند. با روشن شدن، هر کاربر فقط رکورد خودش، ساخته‌شده توسط خودش، زیرمجموعه و صف بدون مسئول را می‌بیند.',
+                        title: AppLocalizations.of(context).crmEntLeftRecordLevelPermission,
+                        subtitle: AppLocalizations.of(context).crmEntLeftWhileOffListsLookAsThey,
                         child: SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('اعمال مجوز روی سرنخ و فرصت'),
+                          title: Text(AppLocalizations.of(context).crmEntLeftApplyPermissionToLeadsAndOpportunities),
                           value: _aclEnabled,
                           onChanged: canWrite ? _toggleAcl : null,
                         ),
@@ -358,17 +359,17 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     final rows = _rollup['open_by_currency'];
     final items = rows is List ? rows : const [];
     return CrmSectionCard(
-      title: 'جمع تیم شما',
-      subtitle: 'فرصت‌های باز شما و زیرمجموعه‌ها، جدا برای هر ارز',
+      title: AppLocalizations.of(context).crmEntLeftYourTeamTotal,
+      subtitle: AppLocalizations.of(context).crmEntLeftYourOpenOpportunitiesAndThoseOf,
       child: items.isEmpty
-          ? const Text('فرصت بازی برای این تیم ثبت نشده است.')
+          ? Text(AppLocalizations.of(context).crmEntLeftNoOpenOpportunityIsRecordedFor)
           : Column(
               children: [
                 for (final row in items.whereType<Map>())
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(_currencyLabel(row['currency_id'])),
-                    subtitle: Text('${row['deal_count']} فرصت'),
+                    subtitle: Text(AppLocalizations.of(context).crmEntLeftP0Opportunities('${row['deal_count']}')),
                     trailing: Text('${row['amount']}'),
                   ),
               ],
@@ -378,12 +379,12 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _organizationCard(bool canWrite) {
     return CrmSectionCard(
-      title: 'سازمان‌ها',
-      subtitle: 'شخص صورتحساب طرف‌حساب حسابداری است. فرصت فقط به همان شخص یا مخاطبان سازمان وصل می‌شود.',
+      title: AppLocalizations.of(context).crmEntLeftOrganizations,
+      subtitle: AppLocalizations.of(context).crmEntLeftTheBillingPersonIsTheAccounting,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_organizations.isEmpty) const Text('هنوز سازمانی ثبت نشده است.'),
+          if (_organizations.isEmpty) Text(AppLocalizations.of(context).crmEntLeftNoOrganizationIsRecordedYet),
           for (final org in _organizations) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -396,16 +397,16 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         child: Text(org['name']?.toString() ?? '', style: Theme.of(context).textTheme.titleSmall),
                       ),
                       if (canWrite && _contacts.isNotEmpty)
-                        TextButton(onPressed: () => _addContactsToOrganization(org), child: const Text('افزودن مخاطب')),
+                        TextButton(onPressed: () => _addContactsToOrganization(org), child: Text(AppLocalizations.of(context).crmEntLeftAddContact)),
                       if (canWrite)
                         IconButton(
-                          tooltip: 'حذف سازمان',
+                          tooltip: AppLocalizations.of(context).crmEntLeftDeleteOrganization,
                           icon: const Icon(Icons.close),
                           onPressed: () => _deleteOrganization(org),
                         ),
                     ],
                   ),
-                  Text('شخص صورتحساب: ${org['billing_person_name'] ?? org['billing_person_id'] ?? ''}'),
+                  Text(AppLocalizations.of(context).crmEntLeftBillingPersonP0('${org['billing_person_name'] ?? org['billing_person_id'] ?? ''}')),
                   if (org['contacts'] is List && (org['contacts'] as List).isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Wrap(
@@ -427,13 +428,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
             ),
           ],
           if (canWrite) ...[
-            TextField(controller: _orgName, decoration: const InputDecoration(labelText: 'نام سازمان')),
+            TextField(controller: _orgName, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftOrganizationName)),
             TextField(
               controller: _personSearch,
-              decoration: const InputDecoration(labelText: 'جست‌وجوی شخص'),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftSearchPerson),
               onChanged: _searchPersons,
             ),
-            if (_billingPersonName != null) Text('شخص صورتحساب: $_billingPersonName'),
+            if (_billingPersonName != null) Text(AppLocalizations.of(context).crmEntLeftBillingPersonP0('${_billingPersonName}')),
             if (_contacts.isNotEmpty)
               Wrap(
                 spacing: 8,
@@ -459,7 +460,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         _billingPersonName = _personLabel(person);
                         _personHits = [];
                       }),
-                      child: const Text('صورتحساب'),
+                      child: Text(AppLocalizations.of(context).crmEntLeftBilling),
                     ),
                     TextButton(
                       onPressed: () => setState(() {
@@ -469,13 +470,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         }
                         _personHits = [];
                       }),
-                      child: const Text('مخاطب'),
+                      child: Text(AppLocalizations.of(context).clubAudience),
                     ),
                   ],
                 ),
               ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _createOrganization, child: const Text('ثبت سازمان')),
+            FilledButton(onPressed: _createOrganization, child: Text(AppLocalizations.of(context).crmEntLeftSaveOrganization)),
           ],
         ],
       ),
@@ -484,23 +485,23 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _quotaCard(bool canWrite) {
     return CrmSectionCard(
-      title: 'سهمیه',
-      subtitle: 'تحقق فقط از فرصت‌های برده‌شده همان کاربر و همان ارز در دوره حساب می‌شود.',
+      title: AppLocalizations.of(context).crmEntLeftQuota,
+      subtitle: AppLocalizations.of(context).crmEntLeftAttainmentIsCountedOnlyFromWon,
       child: Column(
         children: [
-          if (_quotas.isEmpty) const Align(alignment: AlignmentDirectional.centerStart, child: Text('سهمیه‌ای ثبت نشده است.')),
+          if (_quotas.isEmpty) Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftNoQuotaIsRecorded)),
           for (final quota in _quotas)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${_memberName(quota['user_id'])} · ${_currencyLabel(quota['currency_id'])}'),
-              subtitle: Text('${_displayDate(quota['period_start']?.toString() ?? '')} تا ${_displayDate(quota['period_end']?.toString() ?? '')}'),
+              subtitle: Text(AppLocalizations.of(context).crmEntLeftP0ToP1('${_displayDate(quota['period_start']?.toString() ?? '')}', '${_displayDate(quota['period_end']?.toString() ?? '')}')),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(quota['percent'] == null ? 'بدون هدف' : '${quota['percent']}٪'),
+                  Text(quota['percent'] == null ? AppLocalizations.of(context).crmEntLeftNoTarget : AppLocalizations.of(context).crmEntLeftP0('${quota['percent']}')),
                   if (canWrite)
                     IconButton(
-                      tooltip: 'حذف سهمیه',
+                      tooltip: AppLocalizations.of(context).crmEntLeftDeleteQuota,
                       icon: const Icon(Icons.close),
                       onPressed: () => _deleteQuota(quota),
                     ),
@@ -508,16 +509,16 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
               ),
             ),
           if (canWrite) ...[
-            _userDropdown('کاربر سهمیه', _quotaUserId, (value) => setState(() => _quotaUserId = value)),
-            _periodButton('شروع دوره', _periodStart),
-            _periodButton('پایان دوره', _periodEnd),
-            TextField(controller: _quotaAmount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'مبلغ هدف')),
+            _userDropdown(AppLocalizations.of(context).crmEntLeftQuotaUser, _quotaUserId, (value) => setState(() => _quotaUserId = value)),
+            _periodButton(AppLocalizations.of(context).crmEntLeftPeriodStart, _periodStart),
+            _periodButton(AppLocalizations.of(context).crmEntLeftPeriodEnd, _periodEnd),
+            TextField(controller: _quotaAmount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: AppLocalizations.of(context).distributionTargetAmount)),
             if (_currencies.isEmpty)
-              const Align(alignment: AlignmentDirectional.centerStart, child: Text('ارز فعالی برای این کسب‌وکار پیدا نشد.'))
+              Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftNoActiveCurrencyWasFoundFor))
             else
               DropdownButtonFormField<int>(
                 value: _selectedCurrencyId,
-                decoration: const InputDecoration(labelText: 'ارز'),
+                decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency),
                 items: [
                   for (final currency in _currencies)
                     if ((currency['id'] as num?) != null)
@@ -529,7 +530,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                 onChanged: (value) => setState(() => _selectedCurrencyId = value),
               ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _createQuota, child: const Text('ثبت سهمیه')),
+            FilledButton(onPressed: _createQuota, child: Text(AppLocalizations.of(context).crmEntLeftSaveQuota)),
           ],
         ],
       ),
@@ -538,30 +539,30 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _managerCard(bool canWrite) {
     return CrmSectionCard(
-      title: 'ساختار مدیر',
-      subtitle: 'هر عضو یک مدیر دارد. چرخه پذیرفته نمی‌شود.',
+      title: AppLocalizations.of(context).crmEntLeftManagerStructure,
+      subtitle: AppLocalizations.of(context).crmEntLeftEachMemberHasOneManagerCycles,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_managerLinks.isEmpty) const Text('ارتباط مدیری ثبت نشده است.'),
+          if (_managerLinks.isEmpty) Text(AppLocalizations.of(context).crmEntLeftNoManagerRelationshipIsRecorded),
           for (final link in _managerLinks)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${_memberName(link['member_user_id'])}'),
-              subtitle: Text('مدیر: ${_memberName(link['manager_user_id'])}'),
+              subtitle: Text(AppLocalizations.of(context).crmEntLeftManagerP0('${_memberName(link['manager_user_id'])}')),
               trailing: canWrite
                   ? IconButton(
-                      tooltip: 'حذف ارتباط',
+                      tooltip: AppLocalizations.of(context).crmEntLeftRemoveRelationship,
                       icon: const Icon(Icons.close),
                       onPressed: () => _deleteManagerLink(link),
                     )
                   : null,
             ),
           if (canWrite) ...[
-            _userDropdown('مدیر', _managerId, (value) => setState(() => _managerId = value)),
-            _userDropdown('عضو', _memberId, (value) => setState(() => _memberId = value)),
+            _userDropdown(AppLocalizations.of(context).admin, _managerId, (value) => setState(() => _managerId = value)),
+            _userDropdown(AppLocalizations.of(context).member, _memberId, (value) => setState(() => _memberId = value)),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _setManager, child: const Text('ذخیره ارتباط')),
+            FilledButton(onPressed: _setManager, child: Text(AppLocalizations.of(context).crmEntLeftSaveRelationship)),
           ],
         ],
       ),
@@ -570,27 +571,27 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _queueCard(bool canWrite) {
     return CrmSectionCard(
-      title: 'صف‌های سرنخ',
-      subtitle: 'عضو صف می‌تواند سرنخ بدون مسئول را بردارد. اگر دیگری زودتر برداشته باشد، درخواست رد می‌شود.',
+      title: AppLocalizations.of(context).crmEntLeftLeadQueues,
+      subtitle: AppLocalizations.of(context).crmEntLeftAQueueMemberCanTakeAn,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_queues.isEmpty) const Text('صفی ساخته نشده است.'),
+          if (_queues.isEmpty) Text(AppLocalizations.of(context).crmEntLeftNoQueueHasBeenCreated),
           for (final queue in _queues)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(queue['name']?.toString() ?? ''),
-              subtitle: Text('اعضا: ${((queue['member_ids'] as List?) ?? const []).map(_memberName).join('، ')}'),
+              subtitle: Text(AppLocalizations.of(context).crmEntLeftMembersP0('${((queue['member_ids'] as List?) ?? const []).map(_memberName).join('، ')}')),
               trailing: canWrite
                   ? IconButton(
-                      tooltip: 'حذف صف',
+                      tooltip: AppLocalizations.of(context).crmEntLeftDeleteQueue,
                       icon: const Icon(Icons.close),
                       onPressed: () => _deleteQueue(queue),
                     )
                   : null,
             ),
           if (canWrite) ...[
-            TextField(controller: _queueName, decoration: const InputDecoration(labelText: 'نام صف')),
+            TextField(controller: _queueName, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftQueueName)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -610,7 +611,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
               ],
             ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _createQueue, child: const Text('ساخت صف')),
+            FilledButton(onPressed: _createQueue, child: Text(AppLocalizations.of(context).crmEntLeftCreateQueue)),
           ],
         ],
       ),
@@ -619,22 +620,22 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _assignmentCard(bool canWrite) {
     return CrmSectionCard(
-      title: 'گذاشتن سرنخ در صف',
-      subtitle: 'با گذاشتن در صف، مسئول فعلی برداشته می‌شود تا اعضای صف بتوانند آن را بردارند.',
+      title: AppLocalizations.of(context).crmEntLeftPutLeadInQueue,
+      subtitle: AppLocalizations.of(context).crmEntLeftPuttingItInTheQueueClears,
       child: canWrite
           ? Column(
               children: [
                 TextField(
                   controller: _leadSearch,
-                  decoration: const InputDecoration(labelText: 'جست‌وجوی سرنخ'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftSearchLead),
                   onChanged: _searchLeads,
                 ),
-                if (_selectedLeadName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text('سرنخ: $_selectedLeadName')),
+                if (_selectedLeadName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftLeadP0('${_selectedLeadName}'))),
                 for (final lead in _leadHits)
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(lead['name']?.toString() ?? 'سرنخ'),
+                    title: Text(lead['name']?.toString() ?? AppLocalizations.of(context).crmEntLeftLead),
                     subtitle: Text(lead['code']?.toString() ?? ''),
                     onTap: () => setState(() {
                       _selectedLeadId = (lead['id'] as num?)?.toInt();
@@ -645,7 +646,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                   ),
                 DropdownButtonFormField<int>(
                   value: _assignQueueId,
-                  decoration: const InputDecoration(labelText: 'صف'),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftQueue),
                   items: [
                     for (final queue in _queues)
                       DropdownMenuItem(value: queue['id'] as int?, child: Text(queue['name']?.toString() ?? '')),
@@ -656,60 +657,60 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                 if (_selectedLeadId != null)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(onPressed: () => _clearLeadQueue(_selectedLeadId!), child: const Text('برداشتن از صف')),
+                    child: TextButton(onPressed: () => _clearLeadQueue(_selectedLeadId!), child: Text(AppLocalizations.of(context).crmEntLeftTakeFromQueue)),
                   ),
                 FilledButton(
                   onPressed: () async {
                     final leadId = _selectedLeadId;
                     if (leadId == null || _assignQueueId == null) {
-                      SnackBarHelper.showWarning(context, message: 'سرنخ و صف را مشخص کنید');
+                      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftSpecifyTheLeadAndQueue);
                       return;
                     }
                     try {
                       await _crm.assignLeadQueue(businessId: widget.businessId, leadId: leadId, queueId: _assignQueueId);
                       if (!mounted) return;
-                      SnackBarHelper.showSuccess(context, message: 'سرنخ به صف رفت');
+                      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftLeadMovedToTheQueue);
                     } catch (e) {
                       if (!mounted) return;
                       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                     }
                   },
-                  child: const Text('انتقال به صف'),
+                  child: Text(AppLocalizations.of(context).crmEntLeftMoveToQueue),
                 ),
               ],
             )
-          : const Text('برای انتقال سرنخ به مجوز ویرایش CRM نیاز است.'),
+          : Text(AppLocalizations.of(context).crmEntLeftMovingALeadRequiresCrmEdit),
     );
   }
 
   Widget _aclCard(bool canWrite) {
     return CrmSectionCard(
-      title: 'دسترسی یک رکورد',
-      subtitle: 'این دسترسی فقط وقتی مجوز سطح رکورد روشن است اثر دارد. دیدن، رکورد را نشان می‌دهد و ویرایش اجازه تغییر می‌دهد.',
+      title: AppLocalizations.of(context).crmEntLeftSingleRecordAccess,
+      subtitle: AppLocalizations.of(context).crmEntLeftThisAccessAppliesOnlyWhenRecord,
       child: canWrite
           ? Column(
               children: [
                 if (_recordGrants.isEmpty)
-                  const Align(alignment: AlignmentDirectional.centerStart, child: Text('دسترسی جداگانه‌ای ثبت نشده است.'))
+                  Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftNoSeparateAccessIsRecorded))
                 else
                   for (final grant in _recordGrants)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
-                      title: Text('${grant['entity_type'] == 'deal' ? 'فرصت' : 'سرنخ'} ${grant['entity_label'] ?? ''}'),
-                      subtitle: Text('${_memberName(grant['user_id'])} · ${grant['access'] == 'edit' ? 'ویرایش' : 'دیدن'}'),
+                      title: Text('${grant['entity_type'] == 'deal' ? AppLocalizations.of(context).crmEntLeftOpportunity : AppLocalizations.of(context).crmEntLeftLead} ${grant['entity_label'] ?? ''}'),
+                      subtitle: Text('${_memberName(grant['user_id'])} · ${grant['access'] == 'edit' ? AppLocalizations.of(context).edit : AppLocalizations.of(context).crmEntLeftView}'),
                       trailing: IconButton(
-                        tooltip: 'برداشتن دسترسی',
+                        tooltip: AppLocalizations.of(context).crmEntLeftRemoveAccess,
                         icon: const Icon(Icons.close),
                         onPressed: () => _revokeGrant(grant),
                       ),
                     ),
                 DropdownButtonFormField<String>(
                   value: _aclEntityType,
-                  decoration: const InputDecoration(labelText: 'نوع'),
-                  items: const [
-                    DropdownMenuItem(value: 'lead', child: Text('سرنخ')),
-                    DropdownMenuItem(value: 'deal', child: Text('فرصت')),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).categoryType),
+                  items: [
+                    DropdownMenuItem(value: 'lead', child: Text(AppLocalizations.of(context).crmEntLeftLead)),
+                    DropdownMenuItem(value: 'deal', child: Text(AppLocalizations.of(context).crmEntLeftOpportunity)),
                   ],
                   onChanged: (value) => setState(() {
                     _aclEntityType = value ?? 'lead';
@@ -721,15 +722,15 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                 ),
                 TextField(
                   controller: _recordSearch,
-                  decoration: InputDecoration(labelText: _aclEntityType == 'deal' ? 'جست‌وجوی فرصت' : 'جست‌وجوی سرنخ'),
+                  decoration: InputDecoration(labelText: _aclEntityType == 'deal' ? AppLocalizations.of(context).crmEntLeftSearchOpportunity : AppLocalizations.of(context).crmEntLeftSearchLead),
                   onChanged: _searchRecords,
                 ),
-                if (_selectedRecordName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text('رکورد: $_selectedRecordName')),
+                if (_selectedRecordName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftRecordP0('${_selectedRecordName}'))),
                 for (final record in _recordHits)
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text((record['name'] ?? record['title'])?.toString() ?? 'رکورد'),
+                    title: Text((record['name'] ?? record['title'])?.toString() ?? AppLocalizations.of(context).records),
                     onTap: () => setState(() {
                       _selectedRecordId = (record['id'] as num?)?.toInt();
                       _selectedRecordName = (record['name'] ?? record['title'])?.toString();
@@ -737,13 +738,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                       _recordSearch.clear();
                     }),
                   ),
-                _userDropdown('کاربر', _aclUserId, (value) => setState(() => _aclUserId = value)),
+                _userDropdown(AppLocalizations.of(context).user, _aclUserId, (value) => setState(() => _aclUserId = value)),
                 DropdownButtonFormField<String>(
                   value: _aclAccess,
-                  decoration: const InputDecoration(labelText: 'سطح'),
-                  items: const [
-                    DropdownMenuItem(value: 'view', child: Text('دیدن')),
-                    DropdownMenuItem(value: 'edit', child: Text('ویرایش')),
+                  decoration: InputDecoration(labelText: AppLocalizations.of(context).aAnnouncementsAdminPageNothingHereYet),
+                  items: [
+                    DropdownMenuItem(value: 'view', child: Text(AppLocalizations.of(context).crmEntLeftView)),
+                    DropdownMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
                   ],
                   onChanged: (value) => setState(() => _aclAccess = value ?? 'view'),
                 ),
@@ -752,7 +753,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                   onPressed: () async {
                     final entityId = _selectedRecordId;
                     if (entityId == null || _aclUserId == null) {
-                      SnackBarHelper.showWarning(context, message: 'رکورد و کاربر را مشخص کنید');
+                      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftSpecifyTheRecordAndUser);
                       return;
                     }
                     try {
@@ -764,18 +765,18 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         access: _aclAccess,
                       );
                       if (!mounted) return;
-                      SnackBarHelper.showSuccess(context, message: 'دسترسی ذخیره شد');
+                      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftAccessSaved);
                       await _load();
                     } catch (e) {
                       if (!mounted) return;
                       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                     }
                   },
-                  child: const Text('ذخیره دسترسی'),
+                  child: Text(AppLocalizations.of(context).aiMcpSaveAccess),
                 ),
               ],
             )
-          : const Text('برای دادن دسترسی به مجوز ویرایش CRM نیاز است.'),
+          : Text(AppLocalizations.of(context).crmEntLeftGrantingAccessRequiresCrmEditPermission),
     );
   }
 
@@ -785,7 +786,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteQuota(businessId: widget.businessId, quotaId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سهمیه حذف شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftQuotaDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -799,7 +800,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteOrganization(businessId: widget.businessId, organizationId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سازمان حذف شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftOrganizationDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -813,7 +814,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteLeadQueue(businessId: widget.businessId, queueId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'صف حذف شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftQueueDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -825,7 +826,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.assignLeadQueue(businessId: widget.businessId, leadId: leadId, queueId: null);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'سرنخ از صف برداشته شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftLeadTakenFromTheQueue);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -838,7 +839,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteManagerLink(businessId: widget.businessId, linkId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'ارتباط مدیر حذف شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftManagerRelationshipRemoved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -852,7 +853,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.revokeRecordAccess(businessId: widget.businessId, aclId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'دسترسی برداشته شد');
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftAccessRemoved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -884,10 +885,10 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     final numeric = id is num ? id.toInt() : int.tryParse('$id');
     for (final currency in _currencies) {
       if ((currency['id'] as num?)?.toInt() == numeric) {
-        return currency['code']?.toString() ?? currency['title']?.toString() ?? 'ارز $numeric';
+        return currency['code']?.toString() ?? currency['title']?.toString() ?? AppLocalizations.of(context).crmEntLeftCurrencyP0('${numeric}');
       }
     }
-    return 'ارز $id';
+    return AppLocalizations.of(context).crmEntLeftCurrencyP0('${id}');
   }
 
   String _memberName(dynamic id) {
@@ -895,7 +896,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     for (final user in _members) {
       if (user.userId == numeric) return user.userName;
     }
-    return 'کاربر $id';
+    return AppLocalizations.of(context).whDocPageUserP0('${id}');
   }
 
   DateTime? _parseApiDate(String raw) {
@@ -931,7 +932,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       initialDate: _parseApiDate(controller.text) ?? now,
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 3),
-      helpText: 'دوره سهمیه',
+      helpText: AppLocalizations.of(context).crmEntLeftQuotaPeriod,
     );
     if (picked == null) return;
     setState(() => controller.text = HesabixDateUtils.formatForApiDate(picked));
@@ -977,6 +978,6 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   String _personLabel(Map<String, dynamic> person) {
     final name = person['alias_name'] ?? person['name'] ?? person['company_name'];
-    return '${name ?? 'شخص'} (${person['id']})';
+    return '${name ?? AppLocalizations.of(context).person} (${person['id']})';
   }
 }

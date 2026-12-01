@@ -69,7 +69,7 @@ class PasswordResetOtpService:
 		# تشخیص نوع identifier (email یا mobile)
 		kind, email, mobile = _detect_identifier(identifier)
 		if kind == "invalid":
-			raise ApiError("INVALID_IDENTIFIER", "شناسه باید یک ایمیل یا شماره موبایل معتبر باشد", http_status=400)
+			raise ApiError("INVALID_IDENTIFIER", "INVALID_IDENTIFIER", http_status=400)
 		
 		# دریافت کاربر
 		user = self.user_repo.get_by_email(email) if email else self.user_repo.get_by_mobile(mobile)  # type: ignore[arg-type]
@@ -94,13 +94,13 @@ class PasswordResetOtpService:
 		
 		# بررسی اینکه SMS Provider پیکربندی شده باشد
 		if not self.sms_provider.is_configured():
-			raise ApiError("SMS_NOT_CONFIGURED", "سرویس پیامک پیکربندی نشده است. لطفاً با مدیر سیستم تماس بگیرید", http_status=503)
+			raise ApiError("SMS_NOT_CONFIGURED", "SMS_NOT_CONFIGURED", http_status=503)
 		
 		# سهمیه ۳/۲۴ساعت + جلوگیری از race
 		acquire_sms_rate_lock(self.db, f"pwd_reset_otp_user:{user.id}")
 		recent_resets = self.password_reset_repo.count_recent_by_user(user.id, hours=24)
 		if recent_resets >= 3:
-			raise ApiError("RATE_LIMIT_EXCEEDED", "حداکثر 3 درخواست بازیابی رمز عبور در 24 ساعت امکان‌پذیر است. لطفاً بعداً تلاش کنید", http_status=429)
+			raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED", http_status=429)
 		
 		# تولید OTP (پس از اطمینان از سهمیه)
 		otp_code = generate_otp()
@@ -127,7 +127,7 @@ class PasswordResetOtpService:
 			logger = structlog.get_logger()
 			logger.error("sms_reset_password_send_failed", user_id=user.id, mobile=normalized_mobile)
 			# در صورت خطا در ارسال SMS، خطا برمی‌گردانیم
-			raise ApiError("SMS_SEND_FAILED", "خطا در ارسال پیامک. لطفاً بعداً تلاش کنید یا با پشتیبانی تماس بگیرید", http_status=500)
+			raise ApiError("SMS_SEND_FAILED", "SMS_SEND_FAILED", http_status=500)
 		
 		return otp_code  # فقط برای تست - در production نباید برگردانده شود
 	
@@ -150,18 +150,18 @@ class PasswordResetOtpService:
 		from secrets import token_urlsafe
 		
 		if not otp_code or len(otp_code) != 6 or not otp_code.isdigit():
-			raise ApiError("INVALID_OTP_FORMAT", "کد تایید باید 6 رقم باشد", http_status=400)
+			raise ApiError("INVALID_OTP_FORMAT", "INVALID_OTP_FORMAT", http_status=400)
 		
 		# تشخیص نوع identifier
 		kind, email, mobile = _detect_identifier(identifier)
 		if kind == "invalid":
-			raise ApiError("INVALID_IDENTIFIER", "شناسه باید یک ایمیل یا شماره موبایل معتبر باشد", http_status=400)
+			raise ApiError("INVALID_IDENTIFIER", "INVALID_IDENTIFIER", http_status=400)
 		
 		# دریافت کاربر
 		user = self.user_repo.get_by_email(email) if email else self.user_repo.get_by_mobile(mobile)  # type: ignore[arg-type]
 		if not user:
 			# برای امنیت، همان خطا را می‌دهیم
-			raise ApiError("INVALID_OTP", "کد تایید نامعتبر است", http_status=400)
+			raise ApiError("INVALID_OTP", "INVALID_OTP", http_status=400)
 		
 		# Hash کردن OTP
 		otp_hash = _hash_otp(otp_code)
@@ -169,15 +169,15 @@ class PasswordResetOtpService:
 		# دریافت آخرین token reset برای کاربر
 		pr = self.password_reset_repo.get_by_user_and_hash(user.id, otp_hash)
 		if not pr:
-			raise ApiError("INVALID_OTP", "کد تایید نامعتبر است", http_status=400)
+			raise ApiError("INVALID_OTP", "INVALID_OTP", http_status=400)
 		
 		# بررسی انقضا
 		if pr.expires_at < datetime.utcnow():
-			raise ApiError("OTP_EXPIRED", "کد تایید منقضی شده است. لطفاً کد جدید دریافت کنید", http_status=400)
+			raise ApiError("OTP_EXPIRED", "OTP_EXPIRED", http_status=400)
 		
 		# بررسی استفاده شده
 		if pr.used_at is not None:
-			raise ApiError("OTP_ALREADY_USED", "این کد قبلاً استفاده شده است. لطفاً کد جدید دریافت کنید", http_status=400)
+			raise ApiError("OTP_ALREADY_USED", "OTP_ALREADY_USED", http_status=400)
 		
 		# تایید موفق - ایجاد یک reset token جدید برای استفاده در reset_password
 		# این token برای امنیت بیشتر است

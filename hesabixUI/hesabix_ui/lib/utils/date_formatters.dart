@@ -1,5 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../core/api_client.dart';
 import '../core/date_utils.dart';
+
+AppLocalizations _dateL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// Utility functions for formatting dates from server responses
 class DateFormatters {
@@ -11,7 +20,7 @@ class DateFormatters {
     
     // Get calendar controller to check user's calendar preference
     final calendarController = ApiClient.getCalendarController();
-    final isJalali = calendarController?.isJalali ?? true; // Default to Jalali
+    final isJalali = calendarController?.isJalali ?? false;
     
     // If it's a Map (formatted object), extract the formatted field
     if (dateData is Map<String, dynamic>) {
@@ -64,7 +73,7 @@ class DateFormatters {
     
     // Get calendar controller to check user's calendar preference
     final calendarController = ApiClient.getCalendarController();
-    final isJalali = calendarController?.isJalali ?? true; // Default to Jalali
+    final isJalali = calendarController?.isJalali ?? false;
     
     // If it's a Map (formatted object), extract the formatted field
     if (dateData is Map<String, dynamic>) {
@@ -148,20 +157,20 @@ class DateFormatters {
     if (difference.inDays == 0) {
       if (difference.inHours == 0) {
         if (difference.inMinutes == 0) {
-          return 'همین الان';
+          return _dateL10n().justNow;
         }
-        return '${difference.inMinutes} دقیقه پیش';
+        return _dateL10n().minutesAgo(difference.inMinutes);
       }
-      return '${difference.inHours} ساعت پیش';
+      return _dateL10n().hoursAgo(difference.inHours);
     }
     if (difference.inDays == 1) {
-      return 'دیروز';
+      return _dateL10n().sessionsYesterday;
     }
     if (difference.inDays < relativeDaysThreshold) {
-      return '${difference.inDays} روز پیش';
+      return _dateL10n().daysAgo(difference.inDays);
     }
 
-    final isJalali = ApiClient.getCalendarController()?.isJalali ?? true;
+    final isJalali = ApiClient.getCalendarController()?.isJalali ?? false;
     return HesabixDateUtils.formatDateTime(date, isJalali);
   }
 
@@ -172,7 +181,7 @@ class DateFormatters {
     
     // Get calendar controller to check user's calendar preference
     final calendarController = ApiClient.getCalendarController();
-    final isJalali = calendarController?.isJalali ?? true; // Default to Jalali
+    final isJalali = calendarController?.isJalali ?? false;
     
     // If it's a Map (formatted object), extract the date_only field
     if (dateData is Map<String, dynamic>) {

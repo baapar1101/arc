@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../utils/error_extractor.dart';
@@ -478,7 +479,7 @@ class WorkflowNodeWidget extends StatelessWidget {
         color: SemanticColorResolver.negative(context).withValues(alpha: 0.2),
         child: Center(
           child: Text(
-            'خطا: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
             style: TextStyle(color: SemanticColorResolver.negative(context), fontSize: 10),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,

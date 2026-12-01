@@ -529,7 +529,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
       }
     }
     
-    String errorMessage = 'خطا در ایجاد پشتیبان';
+    String errorMessage = AppLocalizations.of(context).bakPageErrorCreatingBackup;
     if (response?.data is Map) {
       final data = response!.data as Map<String, dynamic>;
       if (data.containsKey('message')) {
@@ -580,7 +580,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                isNoPlan ? 'پکیج ذخیره‌سازی فعال نیست' : 'محدودیت ذخیره‌سازی',
+                isNoPlan ? AppLocalizations.of(context).bakPageStoragePackageIsNotActive : AppLocalizations.of(context).docDlgStorageLimit,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -594,8 +594,8 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
               Text(
                 error['message'] as String? ?? 
                 (isNoPlan 
-                  ? 'هیچ پکیج ذخیره‌سازی فعالی برای این کسب‌وکار وجود ندارد. لطفاً ابتدا یک پکیج ذخیره‌سازی فعال کنید.'
-                  : 'حجم فایل از محدودیت ذخیره‌سازی تجاوز می‌کند'),
+                  ? AppLocalizations.of(context).bakPageThisBusinessHasNoActiveStorage
+                  : AppLocalizations.of(context).docDlgTheFileExceedsTheStorageLimit),
                 style: theme.textTheme.bodyLarge,
               ),
               if (!isNoPlan) ...[
@@ -609,18 +609,18 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildStorageInfoRow('محدودیت کل:', '${totalLimit.toStringAsFixed(3)} GB', theme),
-                      _buildStorageInfoRow('استفاده شده:', '${currentUsage.toStringAsFixed(3)} GB', theme),
-                      _buildStorageInfoRow('موجود:', '${available.toStringAsFixed(3)} GB', theme),
+                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
+                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
+                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
                       const Divider(height: 24),
-                      _buildStorageInfoRow('حجم مورد نیاز:', '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
-                      _buildStorageInfoRow('حجم اضافی:', '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
+                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
+                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'برای ایجاد پشتیبان، لطفاً پلن ذخیره‌سازی خود را ارتقا دهید.',
+                  AppLocalizations.of(context).bakPageUpgradeYourStoragePlanToCreate,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
@@ -641,7 +641,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
               context.go('/business/${widget.businessId}/storage-files');
             },
             icon: const Icon(Icons.storage_outlined),
-            label: const Text('مشاهده پلن‌ها'),
+            label: Text(AppLocalizations.of(context).storageFilesViewPlans),
           ),
         ],
       ),

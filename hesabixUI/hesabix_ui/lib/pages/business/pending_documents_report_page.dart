@@ -56,7 +56,7 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
       persistTableFiltersPageId: ListFilterPageIds.pendingDocumentsReportTable,
       reportModuleKey: 'pending_documents',
       reportSubtype: 'list',
-      title: 'گزارش حواله‌های در انتظار تایید',
+      title: AppLocalizations.of(context).pendDocPendingTransferReport,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -68,13 +68,13 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
       columns: [
         TextColumn(
           'code',
-          'کد حواله',
+          AppLocalizations.of(context).warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -84,29 +84,29 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
         ),
         TextColumn(
           'doc_type',
-          'نوع حواله',
+          AppLocalizations.of(context).warehouseDocumentType,
           width: ColumnWidth.medium,
           formatter: (row) {
             final type = (row as Map<String, dynamic>)['doc_type']?.toString() ?? '';
             final typeNames = {
-              'receipt': 'ورود',
-              'issue': 'خروج',
-              'transfer': 'انتقال',
-              'adjustment': 'تعدیل',
-              'production_in': 'ورود تولید',
-              'production_out': 'خروج تولید',
+              'receipt': AppLocalizations.of(context).login,
+              'issue': AppLocalizations.of(context).logout,
+              'transfer': AppLocalizations.of(context).transfers,
+              'adjustment': AppLocalizations.of(context).docTypeAdjustment,
+              'production_in': AppLocalizations.of(context).docTypeProductionIn,
+              'production_out': AppLocalizations.of(context).docTypeProductionOut,
             };
             return typeNames[type] ?? type;
           },
         ),
         NumberColumn(
           'items_count',
-          'تعداد اقلام',
+          AppLocalizations.of(context).qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'days_pending',
-          'روز انتظار',
+          AppLocalizations.of(context).pendDocDaysWaiting,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['days_pending']),
         ),
       ],
@@ -125,7 +125,7 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش حواله‌های در انتظار تایید'),
+        title: Text(AppLocalizations.of(context).pendDocPendingTransferReport),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -161,8 +161,8 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                 ],

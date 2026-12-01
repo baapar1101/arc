@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/calendar_controller.dart';
@@ -705,7 +706,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
       await _refreshVisits(detectActiveOnly: true);
     } catch (e) {
       final err = ErrorExtractor.forContext(e, context);
-      if (err.contains('GEOFENCE') || err.contains('فاصله')) {
+      if (err.contains('GEOFENCE') || err.contains(AppLocalizations.of(context).spacer)) {
         if (!_canManage) {
           if (mounted) {
             SnackBarHelper.showError(context, message: '$err\n${t.distributionGeofenceOverrideManageOnly}');

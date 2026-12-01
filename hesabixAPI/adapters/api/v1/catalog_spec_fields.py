@@ -131,7 +131,7 @@ def get_business_catalog_spec_field(
 ) -> Dict[str, Any]:
 	data = get_catalog_spec_field(db, business_id, field_id)
 	if not data:
-		raise ApiError("NOT_FOUND", "فیلد مشخصات یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(data=format_datetime_fields(data, request), request=request)
 
 
@@ -159,7 +159,7 @@ def update_business_catalog_spec_field(
 ) -> Dict[str, Any]:
 	result = update_catalog_spec_field(db, business_id, field_id, payload)
 	if not result:
-		raise ApiError("NOT_FOUND", "فیلد مشخصات یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(
 		data=format_datetime_fields(result["data"], request),
 		request=request,
@@ -190,5 +190,5 @@ def delete_business_catalog_spec_field(
 ) -> Dict[str, Any]:
 	ok = delete_catalog_spec_field(db, business_id, field_id)
 	if not ok:
-		raise ApiError("NOT_FOUND", "فیلد مشخصات یافت نشد", http_status=404)
-	return success_response(data={"deleted": True}, request=request, message="فیلد مشخصات حذف شد")
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
+	return success_response(data={"deleted": True}, request=request, message="SPEC_FIELD_DELETED")

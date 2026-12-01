@@ -69,29 +69,6 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
   
   String _localizedAccountType(AppLocalizations t, String? value) {
     if (value == null || value.isEmpty) return '-';
-    final ln = t.localeName;
-    if (ln.startsWith('fa')) {
-      switch (value) {
-        case 'bank':
-          return t.accountTypeBank;
-        case 'cash_register':
-          return t.accountTypeCashRegister;
-        case 'petty_cash':
-          return t.accountTypePettyCash;
-        case 'check':
-          return t.accountTypeCheck;
-        case 'person':
-          return t.accountTypePerson;
-        case 'product':
-          return t.accountTypeProduct;
-        case 'service':
-          return t.accountTypeService;
-        case 'accounting_document':
-          return t.accountTypeAccountingDocument;
-        default:
-          return value;
-      }
-    }
     String humanize(String v) {
       return v
           .split('_')
@@ -524,7 +501,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                             ? IconButton(
                                 icon: const Icon(Icons.visibility, size: 20),
                                 onPressed: () => _selectAccount(accountIdInt),
-                                tooltip: 'مشاهده جزئیات',
+                                tooltip: AppLocalizations.of(context).acctRevViewDetails,
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -553,7 +530,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: const Text('گزارش مرور حساب‌ها'),
+        title: Text(AppLocalizations.of(context).acctRevAccountReviewReport),
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.download),
@@ -616,7 +593,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           value: _selectedFiscalYearId,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: 'سال مالی',
+                            labelText: AppLocalizations.of(context).acctRevFiscalYear,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
@@ -676,7 +653,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           value: _selectedCurrencyId,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: 'ارز',
+                            labelText: AppLocalizations.of(context).acctRevCurrency,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
@@ -684,7 +661,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                             const DropdownMenuItem<int>(
                               value: null,
                               child: Text(
-                                'همه ارزها (معادل پایه)',
+                                AppLocalizations.of(context).acctRevAllCurrenciesBaseEquivalent,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
@@ -721,14 +698,14 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           value: _selectedAccountType,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: 'نوع حساب',
+                            labelText: AppLocalizations.of(context).acctRevAccountType,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
                             const DropdownMenuItem<String>(
                               value: null,
-                              child: Text('همه انواع'),
+                              child: Text(AppLocalizations.of(context).acctRevAllTypes),
                             ),
                             ..._accountTypes.map((type) {
                               final t = AppLocalizations.of(context);
@@ -755,7 +732,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                       SizedBox(
                         width: 200,
                         child: CheckboxListTile(
-                          title: const Text('شامل حساب‌های با مانده صفر'),
+                          title: Text(AppLocalizations.of(context).acctRevIncludeZeroBalanceAccounts),
                           value: _includeZeroBalance,
                           onChanged: (value) {
                             setState(() {
@@ -788,7 +765,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          _summary!['balance_error']?.toString() ?? 'تراز حساب‌ها برقرار نیست',
+                          _summary!['balance_error']?.toString() ?? AppLocalizations.of(context).acctRevAccountsAreNotInBalance,
                           style: TextStyle(
                             color: cs.onErrorContainer,
                             fontWeight: FontWeight.bold,
@@ -816,7 +793,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جمع مانده ابتدای دوره (بدهکار)',
+                              AppLocalizations.of(context).acctRevOpeningBalanceTotalDebit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -844,7 +821,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جمع مانده ابتدای دوره (بستانکار)',
+                              AppLocalizations.of(context).acctRevOpeningBalanceTotalCredit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -872,7 +849,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جمع بدهکار دوره',
+                              AppLocalizations.of(context).acctRevPeriodDebitTotal,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -900,7 +877,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جمع بستانکار دوره',
+                              AppLocalizations.of(context).acctRevPeriodCreditTotal,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -928,7 +905,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جمع مانده انتهای دوره (بدهکار)',
+                              AppLocalizations.of(context).acctRevClosingBalanceTotalDebit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -956,7 +933,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'جمع مانده انتهای دوره (بستانکار)',
+                              AppLocalizations.of(context).acctRevClosingBalanceTotalCredit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -1004,63 +981,63 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                     width: 100,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('کد', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevCode, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 200,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('نام', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevName, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 120,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('نوع', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevType, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('ابتدای دوره (بدهکار)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevOpeningDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('ابتدای دوره (بستانکار)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevOpeningCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 120,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('بدهکار دوره', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevPeriodDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 120,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('بستانکار دوره', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevPeriodCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('انتهای دوره (بدهکار)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevClosingDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text('انتهای دوره (بستانکار)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(AppLocalizations.of(context).acctRevClosingCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   const SizedBox(width: 40), // action space
@@ -1075,9 +1052,9 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           child: _loading
                               ? const Center(child: CircularProgressIndicator())
                               : _error != null
-                                  ? Center(child: Text('خطا: $_error', style: TextStyle(color: cs.error)))
+                                  ? Center(child: Text(AppLocalizations.of(context).acctRevErrorP0('$_error'), style: TextStyle(color: cs.error)))
                                   : _accounts.isEmpty
-                                      ? const Center(child: Text('هیچ حسابی یافت نشد'))
+                                      ? Center(child: Text(AppLocalizations.of(context).acctRevNoAccountsFound))
                                       : SingleChildScrollView(
                                           scrollDirection: Axis.horizontal,
                                           child: SingleChildScrollView(
@@ -1106,7 +1083,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'جزئیات تراکنش‌های حساب انتخاب شده',
+                                    AppLocalizations.of(context).acctRevSelectedAccountTransactionDetails,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: cs.onPrimaryContainer,
@@ -1129,7 +1106,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           // Details Table
                           Expanded(
                             child: _accountDetails.isEmpty
-                                ? const Center(child: Text('هیچ تراکنشی یافت نشد'))
+                                ? Center(child: Text(AppLocalizations.of(context).acctRevNoTransactionsFound))
                                 : Column(
                                     children: [
                                       Expanded(
@@ -1138,15 +1115,15 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                           child: SingleChildScrollView(
                                             child: DataTable(
                                               columnSpacing: 16,
-                                              columns: const [
-                                                DataColumn(label: Text('تاریخ')),
-                                                DataColumn(label: Text('نوع سند')),
-                                                DataColumn(label: Text('شماره سند')),
-                                                DataColumn(label: Text('شرح')),
-                                                DataColumn(label: Text('طرف حساب')),
-                                                DataColumn(label: Text('بدهکار', textAlign: TextAlign.center)),
-                                                DataColumn(label: Text('بستانکار', textAlign: TextAlign.center)),
-                                                DataColumn(label: Text('مانده', textAlign: TextAlign.center)),
+                                              columns: [
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDate)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDocumentType)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDocumentNumber)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDescription)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevCounterparty)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDebit, textAlign: TextAlign.center)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevCredit, textAlign: TextAlign.center)),
+                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevBalance, textAlign: TextAlign.center)),
                                               ],
                                               rows: _accountDetails.map((detail) {
                                                 return DataRow(
@@ -1201,10 +1178,10 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                                         _fetchData(fetchDetails: true, page: currentPage - 1);
                                                       }
                                                     : null,
-                                                tooltip: 'صفحه قبل',
+                                                tooltip: AppLocalizations.of(context).acctRevPreviousPage,
                                               ),
                                               Text(
-                                                'صفحه ${_pagination!['page']} از ${_pagination!['total_pages']}',
+                                                AppLocalizations.of(context).acctRevPageP0OfP1('${_pagination!['page']}', '${_pagination!['total_pages']}'),
                                                 style: TextStyle(fontSize: 12),
                                               ),
                                               IconButton(
@@ -1215,7 +1192,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                                         _fetchData(fetchDetails: true, page: currentPage + 1);
                                                       }
                                                     : null,
-                                                tooltip: 'صفحه بعد',
+                                                tooltip: AppLocalizations.of(context).acctRevNextPage,
                                               ),
                                             ],
                                           ),

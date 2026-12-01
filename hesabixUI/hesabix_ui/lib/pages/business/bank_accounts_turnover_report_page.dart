@@ -140,47 +140,47 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           formatter: (item) => _formatDate((item as Map<String, dynamic>)['document_date']),
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          AppLocalizations.of(context).documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          AppLocalizations.of(context).docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'bank_account_code',
-          'کد حساب',
+          AppLocalizations.of(context).pnlPerAccountCode,
           formatter: (item) => (item as Map<String, dynamic>)['bank_account_code']?.toString() ?? '',
         ),
         TextColumn(
           'bank_account_name',
-          'نام حساب',
+          AppLocalizations.of(context).pnlPerAccountName,
           formatter: (item) => (item as Map<String, dynamic>)['bank_account_name']?.toString() ?? '',
         ),
         NumberColumn(
           'deposit',
-          'واریز',
+          AppLocalizations.of(context).smsBankDeposit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['deposit']),
         ),
         NumberColumn(
           'withdrawal',
-          'برداشت',
+          AppLocalizations.of(context).smsBankWithdrawal,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['withdrawal']),
         ),
         NumberColumn(
           'balance',
-          'مانده',
+          AppLocalizations.of(context).installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -192,9 +192,9 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       pdfEndpoint: '/api/v1/bank-accounts/businesses/${widget.businessId}/reports/bank-accounts-turnover/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'deposit': 'جمع واریز',
-        'withdrawal': 'جمع برداشت',
-        'balance': 'موجودی فعلی',
+        'deposit': AppLocalizations.of(context).cashPtTotalDeposit,
+        'withdrawal': AppLocalizations.of(context).cashPtTotalWithdrawal,
+        'balance': AppLocalizations.of(context).workflowFieldCurrentQuantity,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -273,7 +273,7 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
                       items: [
                         const DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                         final id = c['id'] as int?;
@@ -303,16 +303,16 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
                     child: DropdownButtonFormField<List<int>>(
                       value: _selectedBankAccountIds?.isEmpty == false ? _selectedBankAccountIds : null,
                       decoration: InputDecoration(
-                        labelText: 'حساب‌های بانکی',
+                        labelText: AppLocalizations.of(context).bankAccounts,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
-                      hint: const Text('همه حساب‌ها'),
+                      hint: Text(AppLocalizations.of(context).bankTurnAllAccounts),
                       items: [
                         const DropdownMenuItem<List<int>>(
                           value: null,
-                          child: Text('همه حساب‌ها'),
+                          child: Text(AppLocalizations.of(context).bankTurnAllAccounts),
                         ),
                         ..._bankAccounts.map<DropdownMenuItem<List<int>>>((ba) {
                           final id = ba['id'] as int?;

@@ -155,7 +155,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return HesabixDateUtils.formatApiDateForDisplay(
@@ -168,12 +168,12 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
         ),
         TextColumn(
           'document_code',
-          'کد سند',
+          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'person_name',
-          'نام شخص',
+          AppLocalizations.of(context).pplTxPersonName,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return m['person_name']?.toString() ?? 
@@ -184,13 +184,13 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          AppLocalizations.of(context).documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         if (isComprehensive)
           TextColumn(
             'product_name',
-            'کالا/خدمت',
+            AppLocalizations.of(context).productsAndServices,
             formatter: (item) {
               final m = item as Map<String, dynamic>;
               final name = m['product_name']?.toString();
@@ -203,33 +203,33 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
         if (isComprehensive)
           NumberColumn(
             'quantity',
-            'تعداد',
+            AppLocalizations.of(context).quantity,
             formatter: (item) => _formatOptionalNumber((item as Map<String, dynamic>)['quantity']),
           ),
         if (isComprehensive)
           NumberColumn(
             'unit_price',
-            'فی',
+            AppLocalizations.of(context).docDetailsUnitPrice,
             formatter: (item) => _formatOptionalNumber((item as Map<String, dynamic>)['unit_price']),
           ),
         NumberColumn(
           'debit',
-          'بدهکار',
+          AppLocalizations.of(context).debit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['debit']),
         ),
         NumberColumn(
           'credit',
-          'بستانکار',
+          AppLocalizations.of(context).credit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['credit']),
         ),
         NumberColumn(
           'running_balance',
-          'تراز متحرک',
+          AppLocalizations.of(context).pplTxRunningBalance,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['running_balance']),
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -241,8 +241,8 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
       pdfEndpoint: '/api/v1/persons/businesses/${widget.businessId}/reports/people-transactions/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'debit': 'جمع بدهکار',
-        'credit': 'جمع بستانکار',
+        'debit': AppLocalizations.of(context).totalsDebit,
+        'credit': AppLocalizations.of(context).totalsCredit,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -284,7 +284,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -311,7 +311,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -326,7 +326,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -344,14 +344,14 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<int?>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'واحد پول',
+                        labelText: AppLocalizations.of(context).currency,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(
+                        DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                         final code = curr['code']?.toString() ?? '';
@@ -388,9 +388,9 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                         });
                         _refreshData();
                       },
-                      label: 'شخص',
-                      hintText: 'همه اشخاص',
-                      searchHint: 'جست‌وجو در اشخاص...',
+                      label: AppLocalizations.of(context).person,
+                      hintText: AppLocalizations.of(context).documentAllPersons,
+                      searchHint: AppLocalizations.of(context).documentSearchPersons,
                     ),
                   ),
                   
@@ -400,86 +400,86 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<String>(
                       value: _selectedDocumentType,
                       decoration: InputDecoration(
-                        labelText: 'نوع سند',
+                        labelText: AppLocalizations.of(context).documentType,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem<String>(
                           value: null,
-                          child: Text('همه'),
+                          child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_sales',
-                          child: Text('فروش'),
+                          child: Text(AppLocalizations.of(context).sales),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_sales_return',
-                          child: Text('برگشت از فروش'),
+                          child: Text(AppLocalizations.of(context).invoiceTypeSalesReturn),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_purchase',
-                          child: Text('خرید'),
+                          child: Text(AppLocalizations.of(context).buy),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_purchase_return',
-                          child: Text('برگشت از خرید'),
+                          child: Text(AppLocalizations.of(context).invoiceTypePurchaseReturn),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_direct_consumption',
-                          child: Text('مصرف مستقیم'),
+                          child: Text(AppLocalizations.of(context).invoiceTypeDirectConsumption),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_production',
-                          child: Text('تولید'),
+                          child: Text(AppLocalizations.of(context).invoiceTypeProduction),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_waste',
-                          child: Text('ضایعات'),
+                          child: Text(AppLocalizations.of(context).invoiceTypeWaste),
                         ),
                         DropdownMenuItem<String>(
                           value: 'inventory_transfer',
-                          child: Text('انتقال موجودی'),
+                          child: Text(AppLocalizations.of(context).pplTxBalanceTransfer),
                         ),
                         DropdownMenuItem<String>(
                           value: 'production',
-                          child: Text('تولید'),
+                          child: Text(AppLocalizations.of(context).invoiceTypeProduction),
                         ),
                         DropdownMenuItem<String>(
                           value: 'opening_balance',
-                          child: Text('موجودی اولیه'),
+                          child: Text(AppLocalizations.of(context).documentTypeOpeningBalance),
                         ),
                         DropdownMenuItem<String>(
                           value: 'expense',
-                          child: Text('هزینه'),
+                          child: Text(AppLocalizations.of(context).documentTypeExpense),
                         ),
                         DropdownMenuItem<String>(
                           value: 'income',
-                          child: Text('درآمد'),
+                          child: Text(AppLocalizations.of(context).documentTypeIncome),
                         ),
                         DropdownMenuItem<String>(
                           value: 'receipt',
-                          child: Text('دریافت'),
+                          child: Text(AppLocalizations.of(context).repairShopReceived),
                         ),
                         DropdownMenuItem<String>(
                           value: 'payment',
-                          child: Text('پرداخت'),
+                          child: Text(AppLocalizations.of(context).installmentsTablePaid),
                         ),
                         DropdownMenuItem<String>(
                           value: 'transfer',
-                          child: Text('انتقال'),
+                          child: Text(AppLocalizations.of(context).transfers),
                         ),
                         DropdownMenuItem<String>(
                           value: 'manual',
-                          child: Text('سند دستی'),
+                          child: Text(AppLocalizations.of(context).documentTypeManual),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice',
-                          child: Text('فاکتور'),
+                          child: Text(AppLocalizations.of(context).invoice),
                         ),
                         DropdownMenuItem<String>(
                           value: 'check',
-                          child: Text('چک'),
+                          child: Text(AppLocalizations.of(context).checks),
                         ),
                       ],
                       onChanged: (value) {
@@ -495,19 +495,19 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     width: 260,
                     child: DropdownButtonFormField<String>(
                       value: _detailLevel,
-                      decoration: const InputDecoration(
-                        labelText: 'سطح جزئیات',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).pplTxDetailLevel,
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem<String>(
                           value: 'comprehensive',
-                          child: Text('معین جامع (ریز اقلام)'),
+                          child: Text(AppLocalizations.of(context).pplTxFullLedgerLineItems),
                         ),
                         DropdownMenuItem<String>(
                           value: 'summary',
-                          child: Text('خلاصه (مبلغ کل سند)'),
+                          child: Text(AppLocalizations.of(context).pplTxSummaryDocumentTotal),
                         ),
                       ],
                       onChanged: (value) {

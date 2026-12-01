@@ -1,4 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../core/date_utils.dart';
+
+AppLocalizations _eiL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// مدل سند هزینه/درآمد
 class ExpenseIncomeDocument {
@@ -55,9 +65,11 @@ class ExpenseIncomeDocument {
   }
 
   /// اطلاعات طرف‌حساب‌ها
-  String? get counterpartyInfo {
+  String? get counterpartyInfo => counterpartyInfoFor(_eiL10n());
+
+  String? counterpartyInfoFor(AppLocalizations t) {
     if (counterpartyLines.isEmpty) return null;
-    return counterpartyLines.map((line) => line.displayName).join(', ');
+    return counterpartyLines.map((line) => line.localizedDisplayName(t)).join(', ');
   }
 
   factory ExpenseIncomeDocument.fromJson(Map<String, dynamic> json) {
@@ -96,7 +108,7 @@ class ExpenseIncomeDocument {
             id: (m['id'] as int?) ?? 0,
             accountId: (m['account_id'] as int?) ?? 0,
             accountCode: (m['account_code'] as String?) ?? '',
-            accountName: (m['account_name'] as String?) ?? 'حساب',
+            accountName: (m['account_name'] as String?) ?? _eiL10n().expIncSvcAccount,
             amount: amount,
             description: m['description'] as String?,
           );
@@ -173,7 +185,7 @@ class ExpenseIncomeDocument {
       code: (json['code'] as String?) ?? '',
       documentType: docType,
       documentTypeName: (json['document_type_name'] as String?) ??
-          (docType == 'income' ? 'درآمد' : 'هزینه'),
+          (docType == 'income' ? _eiL10n().expIncSvcIncome : _eiL10n().expIncSvcExpense),
       documentDate: docDate,
       currencyId: (json['currency_id'] as int?) ?? 0,
       currencyCode: json['currency_code'] as String?,
@@ -308,25 +320,31 @@ class CounterpartyLine {
   });
 
   /// نام نمایشی طرف‌حساب
-  String get displayName {
+  String get displayName => localizedDisplayName(_eiL10n());
+
+  String localizedDisplayName(AppLocalizations t) {
     switch (transactionType) {
       case 'bank':
-        return bankAccountName ?? 'حساب بانکی';
+        return bankAccountName ?? t.expIncSvcBank;
       case 'cash_register':
-        return cashRegisterName ?? 'صندوق';
+        return cashRegisterName ?? t.expIncSvcCashRegister;
       case 'petty_cash':
-        return pettyCashName ?? 'تنخواهگردان';
+        return pettyCashName ?? t.expIncSvcPettyCash;
       case 'check':
-        return checkNumber != null ? 'چک $checkNumber' : 'چک';
+        return checkNumber != null
+            ? '${t.expIncSvcCheck} $checkNumber'
+            : t.expIncSvcCheck;
       case 'check_expense':
-        return checkNumber != null ? 'خرج چک $checkNumber' : 'خرج چک';
+        return checkNumber != null
+            ? '${t.expIncSvcCheckExpenditure} $checkNumber'
+            : t.expIncSvcCheckExpenditure;
       case 'person':
-        return personName ?? 'شخص';
+        return personName ?? t.expIncSvcPerson;
       case 'account':
         if (personName != null && personName!.trim().isNotEmpty) {
-          return '${accountName ?? 'حساب'} — $personName';
+          return '${accountName ?? t.expIncSvcAccount} — $personName';
         }
-        return accountName ?? 'حساب';
+        return accountName ?? t.expIncSvcAccount;
       default:
         return transactionTypeName;
     }
@@ -386,21 +404,22 @@ class CounterpartyLine {
   }
 
   static String _getTransactionTypeName(String type) {
+    final t = _eiL10n();
     switch (type) {
       case 'bank':
-        return 'بانک';
+        return t.expIncSvcBank;
       case 'cash_register':
-        return 'صندوق';
+        return t.expIncSvcCashRegister;
       case 'petty_cash':
-        return 'تنخواهگردان';
+        return t.expIncSvcPettyCash;
       case 'check':
-        return 'چک';
+        return t.expIncSvcCheck;
       case 'check_expense':
-        return 'خرج چک';
+        return t.expIncSvcCheckExpenditure;
       case 'person':
-        return 'شخص';
+        return t.expIncSvcPerson;
       case 'account':
-        return 'حساب';
+        return t.expIncSvcAccount;
       default:
         return type;
     }
@@ -418,9 +437,29 @@ enum TransactionType {
   account('account', 'حساب');
 
   const TransactionType(this.value, this.displayName);
-  
+
   final String value;
+  /// Stored/API fallback. Use [localizedLabel] for UI.
   final String displayName;
+
+  String localizedLabel(AppLocalizations t) {
+    switch (this) {
+      case TransactionType.bank:
+        return t.expIncSvcBank;
+      case TransactionType.cashRegister:
+        return t.expIncSvcCashRegister;
+      case TransactionType.pettyCash:
+        return t.expIncSvcPettyCash;
+      case TransactionType.check:
+        return t.expIncSvcCheck;
+      case TransactionType.checkExpense:
+        return t.expIncSvcCheckExpenditure;
+      case TransactionType.person:
+        return t.expIncSvcPerson;
+      case TransactionType.account:
+        return t.expIncSvcAccount;
+    }
+  }
 
   static TransactionType? fromValue(String value) {
     for (final type in TransactionType.values) {

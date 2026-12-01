@@ -129,15 +129,11 @@ def validate_backup_owner(
         metadata, db=db, backup_business_row=backup_business_row
     )
     if owner_id is None:
-        raise ApiError(
-            "BACKUP_LEGACY_NOT_ALLOWED",
-            "این فایل پشتیبان قدیمی است و مالک آن مشخص نیست. لطفاً نسخه پشتیبان جدید (.hbx) بگیرید و دوباره تلاش کنید.",
+        raise ApiError("BACKUP_LEGACY_NOT_ALLOWED", "BACKUP_LEGACY_NOT_ALLOWED",
             http_status=400,
         )
     if int(owner_id) != int(importing_user_id):
-        raise ApiError(
-            "BACKUP_OWNER_MISMATCH",
-            "این فایل پشتیبان متعلق به کاربر دیگری است و قابل بازیابی نیست.",
+        raise ApiError("BACKUP_OWNER_MISMATCH", "BACKUP_OWNER_MISMATCH",
             http_status=403,
         )
 
@@ -216,9 +212,7 @@ def assert_backup_import_allowed(
     if existing:
         from app.core.responses import ApiError
 
-        raise ApiError(
-            "BACKUP_ALREADY_IMPORTED",
-            "این فایل پشتیبان قبلاً برای ایجاد کسب‌وکار جدید استفاده شده است.",
+        raise ApiError("BACKUP_ALREADY_IMPORTED", "BACKUP_ALREADY_IMPORTED",
             http_status=409,
             details={"previous_target_business_id": existing.target_business_id},
         )
@@ -253,9 +247,7 @@ def register_backup_import(
         db.rollback()
         from app.core.responses import ApiError
 
-        raise ApiError(
-            "BACKUP_ALREADY_IMPORTED",
-            "این فایل پشتیبان قبلاً برای ایجاد کسب‌وکار جدید استفاده شده است.",
+        raise ApiError("BACKUP_ALREADY_IMPORTED", "BACKUP_ALREADY_IMPORTED",
             http_status=409,
         )
 

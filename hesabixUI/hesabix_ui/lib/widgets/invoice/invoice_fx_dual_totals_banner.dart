@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../widgets/multi_currency_gate.dart';
 import '../../utils/number_formatters.dart';
@@ -52,7 +53,7 @@ class InvoiceFxDualTotalsBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'جمع و معادل پایه',
+                        AppLocalizations.of(context).invFxTotalAndBaseEquivalent,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -72,7 +73,7 @@ class InvoiceFxDualTotalsBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'نرخ: ${formatWithThousands(rate, decimalPlaces: baseDecimalPlaces > 0 ? 4 : 0)}'
+                        AppLocalizations.of(context).invFxRateP0('${formatWithThousands(rate, decimalPlaces: baseDecimalPlaces > 0 ? 4 : 0)}')
                         ' ($baseCurrencyLabel / $foreignCurrencyLabel)',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,

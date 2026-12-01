@@ -226,7 +226,7 @@ class _BusinessShellState extends State<BusinessShell> {
       case 'payroll':
         return t.payrollMenu;
       case 'procurement':
-        return t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement';
+        return t.procurementMenu;
       case 'advanced-production':
         return t.advancedProductionMenu;
       case 'office-automation':
@@ -1511,7 +1511,7 @@ class _BusinessShellState extends State<BusinessShell> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'خطا در بارگذاری اطلاعات کسب و کار یا دسترسی‌ها.',
+                  t.bizShellLoadError,
                   style: Theme.of(context).textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -1527,7 +1527,7 @@ class _BusinessShellState extends State<BusinessShell> {
                     _loadBusinessInfo();
                   },
                   icon: const Icon(Icons.refresh),
-                  label: const Text('تلاش مجدد برای بارگذاری'),
+                  label: Text(t.bizShellRetryLoad),
                 ),
               ],
             ),
@@ -1548,7 +1548,7 @@ class _BusinessShellState extends State<BusinessShell> {
               const CircularProgressIndicator(),
               const SizedBox(height: 16),
               Text(
-                'در حال بارگذاری اطلاعات کسب و کار و دسترسی‌ها...',
+                t.bizShellLoadingInfo,
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -2220,7 +2220,7 @@ class _BusinessShellState extends State<BusinessShell> {
       ),
       _MenuItem(
         key: 'procurement',
-        label: t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement',
+        label: t.procurementMenu,
         icon: Icons.shopping_cart_outlined,
         selectedIcon: Icons.shopping_cart,
         path: _bu('procurement'),
@@ -3650,14 +3650,14 @@ class _BusinessShellState extends State<BusinessShell> {
       if (initialLines.isEmpty) {
         SnackBarHelper.showInfo(
           context,
-          message: 'هیچ کالایی برای این فاکتور ثبت نشده است',
+          message: AppLocalizations.of(context).bizShellNoInvoiceItems,
         );
         return;
       }
       if (!quantities.hasAnyRemaining) {
         SnackBarHelper.showInfo(
           context,
-          message: 'همه اقلام این فاکتور قبلاً حواله شده‌اند',
+          message: AppLocalizations.of(context).bizShellInvoiceAlreadyTransferred,
         );
         return;
       }
@@ -3682,7 +3682,9 @@ class _BusinessShellState extends State<BusinessShell> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در دریافت فاکتور: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).bizShellInvoiceLoadErrorP0(
+          ErrorExtractor.forContext(e, context),
+        ),
       );
     } finally {
       dismissLoader();

@@ -11,7 +11,7 @@ from adapters.api.v1.schemas import QueryInfo
 from adapters.api.v1.list_query_common import KardexListQueryBody, kardex_list_query_to_dict
 from app.services.kardex_service import list_kardex_lines
 from app.services.pdf.template_renderer import render_template
-from app.core.i18n import negotiate_locale
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator, apply_format
 from adapters.db.models.business import Business
 from app.core.cache import get_cache
 
@@ -133,6 +133,7 @@ async def export_kardex_excel_endpoint(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == "fa")
+    tr = get_translator(locale)
 
     wb = Workbook()
     ws = wb.active
@@ -202,27 +203,27 @@ async def export_kardex_excel_endpoint(
         headers = [c.get("label") or c.get("key") for c in export_columns if c.get("key")]
     else:
         # Default columns (labels localized)
-        display_unit = result_meta.get("display_currency_code") or ("ارز پایه" if is_fa else "base currency")
-        base_unit = result_meta.get("base_currency_code") or ("ارز پایه" if is_fa else "base currency")
+        display_unit = result_meta.get("display_currency_code") or (tr.t("UI_BASE_CURRENCY", default="base currency"))
+        base_unit = result_meta.get("base_currency_code") or (tr.t("UI_BASE_CURRENCY", default="base currency"))
         headers = [
-            ("document_date", "تاریخ سند" if is_fa else "Date"),
-            ("document_code", "کد سند" if is_fa else "Code"),
-            ("document_type_name", "نوع سند" if is_fa else "Type"),
-            ("warehouse_name", "انبار" if is_fa else "Warehouse"),
-            ("movement", "جهت" if is_fa else "Movement"),
-            ("description", "شرح" if is_fa else "Description"),
-            ("debit", f"بدهکار ({display_unit})" if is_fa else f"Debit ({display_unit})"),
-            ("credit", f"بستانکار ({display_unit})" if is_fa else f"Credit ({display_unit})"),
+            ("document_date", tr.t("UI_DATE", default="Date")),
+            ("document_code", tr.t("UI_CODE", default="Code")),
+            ("document_type_name", tr.t("UI_TYPE", default="Type")),
+            ("warehouse_name", tr.t("UI_WAREHOUSE", default="Warehouse")),
+            ("movement", tr.t("UI_MOVEMENT", default="Movement")),
+            ("description", tr.t("UI_DESCRIPTION", default="Description")),
+            ("debit", apply_format(tr.t("UI_DEBIT_DISPLAY_UNIT", default="Debit ({display_unit})"), display_unit=display_unit)),
+            ("credit", apply_format(tr.t("UI_CREDIT_DISPLAY_UNIT", default="Credit ({display_unit})"), display_unit=display_unit)),
             *([
-                ("debit_base", f"بدهکار ({base_unit})" if is_fa else f"Debit ({base_unit})"),
-                ("credit_base", f"بستانکار ({base_unit})" if is_fa else f"Credit ({base_unit})"),
+                ("debit_base", apply_format(tr.t("UI_DEBIT_BASE_UNIT", default="Debit ({base_unit})"), base_unit=base_unit)),
+                ("credit_base", apply_format(tr.t("UI_CREDIT_BASE_UNIT", default="Credit ({base_unit})"), base_unit=base_unit)),
             ] if result_meta.get("multi_currency") else []),
-            ("quantity", "تعداد" if is_fa else "Qty"),
+            ("quantity", tr.t("UI_QTY", default="Qty")),
         ]
         if bool(query_dict.get("include_running_balance", False)):
             headers += [
-                ("running_amount", "مانده مبلغ" if is_fa else "Running Amount"),
-                ("running_quantity", "مانده تعداد" if is_fa else "Running Qty"),
+                ("running_amount", tr.t("UI_RUNNING_AMOUNT", default="Running Amount")),
+                ("running_quantity", tr.t("UI_RUNNING_QTY", default="Running Qty")),
             ]
         keys = [k for k, _ in headers]
         headers = [h for _, h in headers]
@@ -758,6 +759,7 @@ async def export_kardex_pdf_endpoint(
         # Locale و جهت
         locale = negotiate_locale(request.headers.get("Accept-Language"))
         is_fa = (locale == "fa")
+        tr = get_translator(locale)
         calendar_type = getattr(request.state, "calendar_type", "jalali")
         # Load font data URIs early so templates (base.html) can use them
         try:
@@ -783,7 +785,7 @@ async def export_kardex_pdf_endpoint(
         try:
             from app.services.print_footer_settings import build_report_title_and_time_footer
 
-            _kt = "گزارش کاردکس" if is_fa else "Kardex Report"
+            _kt = tr.t("UI_KARDEX_REPORT", default="Kardex Report")
             _pn = ""
             try:
                 _pn = ctx.get_user_name() or ""
@@ -798,7 +800,7 @@ async def export_kardex_pdf_endpoint(
                 is_fa=is_fa,
             )
         except Exception:
-            kardex_lines_footer = f"{'گزارش کاردکس' if is_fa else 'Kardex Report'} • {generated_at}"
+            kardex_lines_footer = f"{tr.t("UI_KARDEX_REPORT", default="Kardex Report")} • {generated_at}"
         # پارامترهای صفحه از کوئری (اختیاری)
         try:
             qp = request.query_params
@@ -811,10 +813,11 @@ async def export_kardex_pdf_endpoint(
             disposition = "attachment"
         # کانتکست مشترک
         template_context = {
-            "title_text": "گزارش کاردکس" if is_fa else "Kardex Report",
+            "title_text": tr.t("UI_KARDEX_REPORT", default="Kardex Report"),
             "business_name": business_name,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "locale": locale,
             "paper_size": paper_size,
             "orientation": orientation,
@@ -860,22 +863,22 @@ async def export_kardex_pdf_endpoint(
             kardex_lines_footer = build_report_title_and_time_footer(
                 db,
                 business_id,
-                title="گزارش کاردکس" if is_fa else "Kardex Report",
+                title=tr.t("UI_KARDEX_REPORT", default="Kardex Report"),
                 time_part=gen_at,
                 preparer_name=ctx.get_user_name() or None,
                 is_fa=is_fa,
             )
         except Exception:
-            kardex_lines_footer = f"{'گزارش کاردکس' if is_fa else 'Kardex Report'} • {gen_at}"
+            kardex_lines_footer = f"{tr.t("UI_KARDEX_REPORT", default="Kardex Report")} • {gen_at}"
 
     # Inject Persian fonts (YekanBakhFaNum/Vazirmatn) for PDF rendering (CSS fallback)
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"@font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}\n"
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"@font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}\n"
     
-    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if locale in ARABIC_SCRIPT_LOCALES else "Arial, sans-serif"
     
     html = f"""
     <html>
@@ -890,7 +893,7 @@ async def export_kardex_pdf_endpoint(
         </style>
       </head>
       <body>
-        <h3>{'گزارش کاردکس' if is_fa else 'Kardex Report'}</h3>
+        <h3>{tr.t("UI_KARDEX_REPORT", default="Kardex Report")}</h3>
         {(
           "<div style='margin:6px 0 10px 0; font-size:11px; color:#555'>" +
           "".join([f'''<span style="display:inline-block;border:1px solid #e5e7eb;border-radius:999px;padding:3px 8px;margin:2px 4px;background:#fff"><b>{escape(str(f.get('label')))}:</b> {escape(str(f.get('value')))}</span>''' for f in (filters_summary or [])]) +
@@ -900,18 +903,18 @@ async def export_kardex_pdf_endpoint(
           <thead>
             <tr>
               <th>#</th>
-              <th>تاریخ سند</th>
-              <th>کد سند</th>
-              <th>نوع سند</th>
-              <th>انبار</th>
-              <th>جهت حرکت</th>
-              <th>شرح</th>
-              <th>{'بدهکار' if is_fa else 'Debit'} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
-              <th>{'بستانکار' if is_fa else 'Credit'} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
-              {((f"<th>بدهکار ({escape(str(result_meta.get('base_currency_code') or 'ارز پایه'))})</th><th>بستانکار ({escape(str(result_meta.get('base_currency_code') or 'ارز پایه'))})</th>") if is_fa else (f"<th>Debit ({escape(str(result_meta.get('base_currency_code') or 'base currency'))})</th><th>Credit ({escape(str(result_meta.get('base_currency_code') or 'base currency'))})</th>")) if result_meta.get('multi_currency') else ''}
-              <th>تعداد</th>
-              <th>مانده مبلغ</th>
-              <th>مانده تعداد</th>
+              <th>{tr.t("UI_DOCUMENT_DATE", default="Document date")}</th>
+              <th>{tr.t("UI_DOCUMENT_CODE", default="Document code")}</th>
+              <th>{tr.t("UI_DOCUMENT_TYPE", default="Document type")}</th>
+              <th>{tr.t("UI_WAREHOUSE", default="Warehouse")}</th>
+              <th>{tr.t("UI_MOVEMENT", default="Movement")}</th>
+              <th>{tr.t("UI_DESCRIPTION", default="Description")}</th>
+              <th>{tr.t("UI_DEBIT", default="Debit")} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
+              <th>{tr.t("UI_CREDIT", default="Credit")} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
+              {(f"<th>{tr.t('UI_DEBIT', default='Debit')} ({escape(str(result_meta.get('base_currency_code') or tr.t('UI_BASE_CURRENCY', default='base currency')))})</th><th>{tr.t('UI_CREDIT', default='Credit')} ({escape(str(result_meta.get('base_currency_code') or tr.t('UI_BASE_CURRENCY', default='base currency')))})</th>" if result_meta.get('multi_currency') else '')}
+              <th>{tr.t("UI_QTY", default="Qty")}</th>
+              <th>{tr.t("UI_AMOUNT_BALANCE", default="Amount balance")}</th>
+              <th>{tr.t("UI_QTY_BALANCE", default="Qty balance")}</th>
             </tr>
           </thead>
           <tbody>
@@ -926,10 +929,11 @@ async def export_kardex_pdf_endpoint(
     if not resolved_html:
         try:
             final_html = render_template("pdf/kardex/list.html", {
-                "title_text": "گزارش کاردکس" if is_fa else "Kardex Report",
+                "title_text": tr.t("UI_KARDEX_REPORT", default="Kardex Report"),
                 "business_name": business_name,
                 "generated_at": generated_at if 'generated_at' in locals() else datetime.datetime.now().strftime("%Y/%m/%d %H:%M"),
                 "is_fa": is_fa,
+                "tr": tr,
                 "locale": locale,
                 "paper_size": paper_size or "A4",
                 "orientation": orientation or "landscape",

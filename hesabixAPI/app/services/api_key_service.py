@@ -73,9 +73,9 @@ def update_api_key(db: Session, user_id: int, key_id: int, name: str | None = No
 	from app.core.responses import ApiError
 	obj = db.get(ApiKey, key_id)
 	if not obj or obj.user_id != user_id or obj.key_type != "personal":
-		raise ApiError("NOT_FOUND", "Key not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if obj.revoked_at is not None:
-		raise ApiError("BAD_REQUEST", "Cannot update revoked key", http_status=400)
+		raise ApiError("BAD_REQUEST", "BAD_REQUEST", http_status=400)
 	
 	if name is not None:
 		obj.name = name
@@ -100,7 +100,7 @@ def revoke_key(db: Session, user_id: int, key_id: int) -> None:
 	obj = db.get(ApiKey, key_id)
 	if not obj or obj.user_id != user_id:
 		from app.core.responses import ApiError
-		raise ApiError("NOT_FOUND", "Key not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	
 	# ذخیره اطلاعات قبل از حذف برای لاگ
 	key_name = obj.name

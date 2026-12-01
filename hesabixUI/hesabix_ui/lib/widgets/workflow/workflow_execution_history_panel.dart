@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:intl/intl.dart';
 import '../../l10n/app_localizations.dart';
@@ -184,12 +185,12 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                       ),
                     );
                   },
-                  tooltip: 'آمار و تحلیل',
+                  tooltip: AppLocalizations.of(context).workflowAnalyticsTitle,
                 ),
                 IconButton(
                   icon: const Icon(Icons.refresh),
                   onPressed: _loadExecutions,
-                  tooltip: 'به‌روزرسانی',
+                  tooltip: AppLocalizations.of(context).refresh,
                 ),
               ],
             ),
@@ -210,7 +211,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'هیچ اجرایی یافت نشد',
+                              AppLocalizations.of(context).wfHistNoRunsFound,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -260,17 +261,17 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
     Color statusColor;
     IconData statusIcon;
     switch (status) {
-      case 'تکمیل شده':
+      case AppLocalizations.of(context).woocommerceOrderStatusCompleted:
       case 'completed':
         statusColor = SemanticColorResolver.positive(context);
         statusIcon = Icons.check_circle;
         break;
-      case 'ناموفق':
+      case AppLocalizations.of(context).statusFailed:
       case 'failed':
         statusColor = SemanticColorResolver.negative(context);
         statusIcon = Icons.error;
         break;
-      case 'در حال اجرا':
+      case AppLocalizations.of(context).aiSubagentStatusRunning:
       case 'running':
         statusColor = SemanticColorResolver.info(context);
         statusIcon = Icons.sync;
@@ -366,7 +367,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
           child: Row(
             children: [
               Text(
-                'جزئیات اجرا',
+                AppLocalizations.of(context).aSystemScriptsPageRun,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -387,7 +388,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                     );
                   }
                 },
-                tooltip: 'مشاهده Timeline',
+                tooltip: AppLocalizations.of(context).wfHistViewTimeline,
               ),
               IconButton(
                 icon: const Icon(Icons.close, size: 18),
@@ -397,7 +398,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                     _logs = [];
                   });
                 },
-                tooltip: 'بستن',
+                tooltip: AppLocalizations.of(context).close,
               ),
             ],
           ),
@@ -409,17 +410,17 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDetailRow('وضعیت', _selectedExecution!['status']?.toString() ?? ''),
+                _buildDetailRow(AppLocalizations.of(context).loanFacilitySummaryStatus, _selectedExecution!['status']?.toString() ?? ''),
                 SizedBox(height: 8),
                 if (_selectedExecution!['started_at'] != null)
                   _buildDetailRow(
-                    'شروع',
+                    AppLocalizations.of(context).workflowConfigFieldStart,
                     _formatDate(_selectedExecution!['started_at']?.toString()),
                   ),
                 if (_selectedExecution!['completed_at'] != null) ...[
                   const SizedBox(height: 8),
                   _buildDetailRow(
-                    'پایان',
+                    AppLocalizations.of(context).workflowConfigFieldEnd,
                     _formatDate(_selectedExecution!['completed_at']?.toString()),
                   ),
                 ],
@@ -453,7 +454,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                 Row(
                   children: [
                     Text(
-                      'لاگ‌های اجرا',
+                      AppLocalizations.of(context).wfHistRunLogs,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -477,7 +478,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'لاگی یافت نشد',
+                      AppLocalizations.of(context).workflowNoLogs,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

@@ -67,7 +67,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
       persistTableFiltersPageId: ListFilterPageIds.warehouseDocumentsSummaryReportTable,
       reportModuleKey: 'warehouse_documents_summary',
       reportSubtype: 'list',
-      title: 'گزارش خلاصه حواله‌های انبار',
+      title: AppLocalizations.of(context).reportsWarehouseDocumentsSummaryTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -79,13 +79,13 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
       columns: [
         TextColumn(
           'code',
-          'کد حواله',
+          AppLocalizations.of(context).warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -95,29 +95,29 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
         ),
         TextColumn(
           'doc_type',
-          'نوع حواله',
+          AppLocalizations.of(context).warehouseDocumentType,
           width: ColumnWidth.medium,
           formatter: (row) {
             final type = (row as Map<String, dynamic>)['doc_type']?.toString() ?? '';
             final typeNames = {
-              'receipt': 'ورود',
-              'issue': 'خروج',
-              'transfer': 'انتقال',
-              'adjustment': 'تعدیل',
-              'production_in': 'ورود تولید',
-              'production_out': 'خروج تولید',
+              'receipt': AppLocalizations.of(context).login,
+              'issue': AppLocalizations.of(context).logout,
+              'transfer': AppLocalizations.of(context).transfers,
+              'adjustment': AppLocalizations.of(context).docTypeAdjustment,
+              'production_in': AppLocalizations.of(context).docTypeProductionIn,
+              'production_out': AppLocalizations.of(context).docTypeProductionOut,
             };
             return typeNames[type] ?? type;
           },
         ),
         NumberColumn(
           'items_count',
-          'تعداد اقلام',
+          AppLocalizations.of(context).qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'total_quantity',
-          'مقدار کل',
+          AppLocalizations.of(context).whSumTotalQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity']),
         ),
       ],
@@ -136,7 +136,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش خلاصه حواله‌های انبار'),
+        title: Text(AppLocalizations.of(context).reportsWarehouseDocumentsSummaryTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -164,7 +164,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -178,7 +178,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -200,8 +200,8 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                 ],

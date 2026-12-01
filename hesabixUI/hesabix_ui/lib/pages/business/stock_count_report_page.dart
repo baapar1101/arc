@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
@@ -98,7 +99,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
           endpoint: '/api/v1/warehouse-docs/business/${widget.businessId}/search',
           businessId: widget.businessId,
           persistTableFiltersPageId: ListFilterPageIds.stockCountReportTable,
-          title: 'گزارش انبار گردانی',
+          title: AppLocalizations.of(context).stkCntStockCountReport,
           showBackButton: true,
           onBack: () {
             if (!mounted) return;
@@ -123,10 +124,10 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             'doc_type': ['adjustment'],
           },
           columns: [
-            ActionColumn('actions', 'عملیات', actions: [
+            ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: [
               DataTableAction(
                 icon: Icons.visibility,
-                label: 'مشاهده',
+                label: AppLocalizations.of(context).view,
                 onTap: (item) {
                   if (item is WarehouseDocument && item.id != null) {
                     context.go('/business/${widget.businessId}/warehouse-docs/${item.id}');
@@ -136,13 +137,13 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ]),
             TextColumn(
               'code',
-              'کد حواله',
+              AppLocalizations.of(context).warehouseDocumentCode,
               formatter: (item) => (item as WarehouseDocument).code,
               width: ColumnWidth.small,
             ),
             TextColumn(
               'stock_count_code',
-              'کد انبار گردانی',
+              AppLocalizations.of(context).stCntStockCountCode,
               formatter: (item) {
                 final doc = (item as WarehouseDocument).toJson();
                 return _getStockCountCode(doc);
@@ -151,7 +152,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'stock_count_date',
-              'تاریخ انبار گردانی',
+              AppLocalizations.of(context).stkCntStockCountDate,
               formatter: (item) {
                 final doc = (item as WarehouseDocument).toJson();
                 return _getStockCountDate(doc);
@@ -160,7 +161,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'document_date',
-              'تاریخ حواله',
+              AppLocalizations.of(context).warehouseDocumentDate,
               formatter: (item) {
                 final doc = item as WarehouseDocument;
                 if (doc.documentDate != null) {
@@ -173,31 +174,31 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'status',
-              'وضعیت',
+              AppLocalizations.of(context).loanFacilitySummaryStatus,
               formatter: (item) {
                 final status = (item as WarehouseDocument).status;
                 switch (status) {
                   case 'draft':
-                    return 'پیش‌نویس';
+                    return AppLocalizations.of(context).reportTemplateStatusDraft;
                   case 'posted':
-                    return 'پست شده';
+                    return AppLocalizations.of(context).statusPosted;
                   case 'cancelled':
-                    return 'لغو شده';
+                    return AppLocalizations.of(context).statusCanceled;
                   default:
                     return status;
                 }
               },
               width: ColumnWidth.small,
               filterType: ColumnFilterType.multiSelect,
-              filterOptions: const [
-                FilterOption(value: 'draft', label: 'پیش‌نویس'),
-                FilterOption(value: 'posted', label: 'پست شده'),
-                FilterOption(value: 'cancelled', label: 'لغو شده'),
+              filterOptions: [
+                FilterOption(value: 'draft', label: AppLocalizations.of(context).reportTemplateStatusDraft),
+                FilterOption(value: 'posted', label: AppLocalizations.of(context).statusPosted),
+                FilterOption(value: 'cancelled', label: AppLocalizations.of(context).statusCanceled),
               ],
             ),
             TextColumn(
               'total_quantity',
-              'تعداد کل',
+              AppLocalizations.of(context).stkCntTotalCount,
               formatter: (item) {
                 final qty = (item as WarehouseDocument).totalQuantity;
                 if (qty != null) {
@@ -209,7 +210,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'notes',
-              'یادداشت',
+              AppLocalizations.of(context).loanFacilityFieldNotes,
               formatter: (item) {
                 final doc = (item as WarehouseDocument).toJson();
                 final notes = _getNotes(doc);

@@ -47,7 +47,7 @@ _FONT_MEDIA_TYPES = {
 def public_pay_page_font(font_name: str):
 	path = pay_page_font_path(font_name)
 	if path is None:
-		raise HTTPException(status_code=404, detail="فونت یافت نشد")
+		raise HTTPException(status_code=404, detail="FONT_NOT_FOUND")
 	return FileResponse(
 		path,
 		media_type=_FONT_MEDIA_TYPES.get(path.suffix.lower(), "application/octet-stream"),
@@ -391,7 +391,7 @@ def _handle_html_submit(
 			request=request,
 			username=canonical,
 			payload=payload,
-			error_message="برای ادامه، تأیید کنید که کسب‌وکار را بررسی کرده‌اید.",
+			error_message="CONFIRM_BUSINESS_REVIEWED",
 			form_amount=amount,
 			form_name=name,
 			form_mobile=mobile,
@@ -404,7 +404,7 @@ def _handle_html_submit(
 			request=request,
 			username=canonical,
 			payload=payload,
-			error_message="دریافت آنلاین فعلاً غیرفعال است",
+			error_message="ONLINE_RECEIPT_DISABLED",
 			form_amount=amount,
 			form_name=name,
 			form_mobile=mobile,
@@ -442,7 +442,7 @@ def _handle_html_submit(
 			request=request,
 			username=canonical,
 			payload=payload,
-			error_message="خطا در ایجاد لینک پرداخت",
+			error_message="PAY_LINK_CREATE_FAILED",
 			form_amount=amount,
 			form_name=name,
 			form_mobile=mobile,
@@ -630,7 +630,7 @@ def public_pay_receipt_pdf(username: str, token: str, request: Request, db: Sess
 	try:
 		pdf = render_public_pay_receipt_pdf(ctx)
 	except Exception as exc:
-		raise HTTPException(status_code=502, detail="ساخت PDF رسید انجام نشد") from exc
+		raise HTTPException(status_code=502, detail="RECEIPT_PDF_FAILED") from exc
 	return Response(
 		content=pdf,
 		media_type="application/pdf",
@@ -683,15 +683,15 @@ def public_pay_page_get(
 async def public_pay_page_logo(username: str, db: Session = Depends(get_db)):
 	file_uuid = business_logo_file_id_for_pay_page(db, username)
 	if not file_uuid:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	storage = FileStorageService(db)
 	try:
 		file_data = await storage.download_file(file_uuid)
 	except Exception:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	content = file_data.get("content") or b""
 	if not content:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	filename = file_data.get("filename") or "logo"
 	return StreamingResponse(
 		io.BytesIO(content),

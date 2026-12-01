@@ -265,7 +265,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         });
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری برچسب‌های فاکتور: $e');
+      debugPrint(AppLocalizations.of(context).invLstErrorLoadingInvoiceTagsP0('${e}'));
       if (mounted) setState(() => _loadingInvoiceTags = false);
     }
   }
@@ -290,7 +290,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           setState(() {
             _projectFilterOptions = projects.map((p) => FilterOption(
               value: p['id'].toString(),
-              label: p['name'] ?? 'پروژه ${p['id']}',
+              label: p['name'] ?? AppLocalizations.of(context).rpProjectP0('${p['id']}'),
               description: p['code'],
             )).toList();
             _loadingProjects = false;
@@ -298,7 +298,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         }
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری پروژه‌ها: $e');
+      debugPrint(AppLocalizations.of(context).expIncCouldNotLoadProjectsP0('${e}'));
       if (mounted) setState(() => _loadingProjects = false);
     }
   }
@@ -442,7 +442,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
             IconButton.filledTonal(
               onPressed: () => _openMobileFiltersSheet(t),
               icon: const Icon(Icons.tune),
-              tooltip: 'فیلترها',
+              tooltip: AppLocalizations.of(context).filters,
             ),
             if (_hasExternalFiltersActive()) ...[
               const SizedBox(width: 8),
@@ -479,7 +479,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
               FilledButton.tonalIcon(
                 onPressed: () => setState(() => _showDesktopFilters = !_showDesktopFilters),
                 icon: Icon(_showDesktopFilters ? Icons.expand_less : Icons.tune),
-                label: Text(_showDesktopFilters ? 'بستن فیلترها' : 'فیلترها'),
+                label: Text(_showDesktopFilters ? AppLocalizations.of(context).rpCloseFilters : AppLocalizations.of(context).filters),
               ),
               if (_hasExternalFiltersActive()) ...[
                 const SizedBox(width: 8),
@@ -596,7 +596,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           .cast<String?>()
           .firstWhere((e) => e != null && e!.isNotEmpty, orElse: () => null);
       chips.add(Chip(
-        label: Text(label ?? 'پروژه: $_selectedProjectId'),
+        label: Text(label ?? AppLocalizations.of(context).rpProjectP02('${_selectedProjectId}')),
         avatar: const Icon(Icons.folder_open, size: 16),
       ));
     }
@@ -622,7 +622,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
     }
 
     if (_selectedTagIds.isNotEmpty) {
-      final label = _tagMatch == 'all' ? 'برچسب: همه' : 'برچسب: هرکدام';
+      final label = _tagMatch == 'all' ? AppLocalizations.of(context).invLstTagAll : AppLocalizations.of(context).invLstTagAny;
       chips.add(Chip(
         label: Text('$label (${_selectedTagIds.length})'),
         avatar: const Icon(Icons.label, size: 16),
@@ -668,7 +668,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 children: [
                   Row(
                     children: [
-                      Text('فیلترها', style: Theme.of(context).textTheme.titleMedium),
+                      Text(AppLocalizations.of(context).filters, style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
                         onPressed: () {
@@ -835,7 +835,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 authStore: widget.authStore,
                 calendarController: widget.calendarController,
                 allowNull: true,
-                labelText: 'پروژه',
+                labelText: AppLocalizations.of(context).documentProject,
               ),
             ),
           ],
@@ -939,13 +939,13 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
-          child: Text('فیلتر برچسب', style: Theme.of(context).textTheme.titleSmall),
+          child: Text(AppLocalizations.of(context).invLstTagFilter, style: Theme.of(context).textTheme.titleSmall),
         ),
         const SizedBox(height: 6),
         SegmentedButton<String>(
-          segments: const [
-            ButtonSegment<String>(value: 'any', label: Text('هرکدام'), icon: Icon(Icons.filter_alt_outlined)),
-            ButtonSegment<String>(value: 'all', label: Text('همه با هم'), icon: Icon(Icons.join_inner)),
+          segments: [
+            ButtonSegment<String>(value: 'any', label: Text(AppLocalizations.of(context).matchModeAny), icon: Icon(Icons.filter_alt_outlined)),
+            ButtonSegment<String>(value: 'all', label: Text(AppLocalizations.of(context).invLstAllTogether), icon: Icon(Icons.join_inner)),
           ],
           selected: {tagMatch},
           onSelectionChanged: (set) => onTagMatchChanged(set.first),
@@ -991,7 +991,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       authStore: widget.authStore, // برای بررسی دسترسی به ایجاد پروژه
       calendarController: widget.calendarController, // برای دیالوگ ایجاد پروژه
       allowNull: true,
-      labelText: 'پروژه',
+      labelText: AppLocalizations.of(context).documentProject,
     );
   }
 
@@ -1018,7 +1018,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         columns: [
           CustomColumn(
             'summary',
-            'فاکتور',
+            AppLocalizations.of(context).invoice,
             sortable: false,
             searchable: false,
             width: ColumnWidth.extraLarge,
@@ -1057,15 +1057,15 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         errorMessage: t.errorLoadingInvoices,
         customHeaderActions: [
           Tooltip(
-            message: 'ایمپورت فاکتورها از فایل Excel',
+            message: AppLocalizations.of(context).invLstImportInvoicesFromAnExcelFile,
             child: IconButton(
               onPressed: _onImport,
               icon: const Icon(Icons.upload_file),
-              tooltip: 'ایمپورت از اکسل',
+              tooltip: AppLocalizations.of(context).importFromExcel,
             ),
           ),
         ],
-        footerTotals: { 'total_amount': 'جمع مبلغ این صفحه' },
+        footerTotals: { 'total_amount': AppLocalizations.of(context).invLstThisPageTotal },
         expandBodyHeightToFitRows: true,
         onAllFiltersCleared: _onDataTableAllFiltersCleared,
       );
@@ -1222,7 +1222,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         // طرف حساب
         TextColumn(
           'counterparty',
-          'طرف حساب',
+          AppLocalizations.of(context).fixedAssetsCounterparty,
           width: ColumnWidth.medium,
           formatter: (item) {
             final it = item as InvoiceListItem;
@@ -1255,26 +1255,26 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           'total_amount',
           t.totalAmount,
           width: ColumnWidth.large,
-          formatter: (item) => item.totalAmount != null ? '${formatWithThousands(item.totalAmount!, decimalPlaces: 2)} ${item.currencyCode ?? 'ریال'}' : '-',
+          formatter: (item) => item.totalAmount != null ? '${formatWithThousands(item.totalAmount!, decimalPlaces: 2)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}' : '-',
         ),
         // مبلغ پرداخت‌شده فاکتور
         TextColumn(
           'paid_amount',
           t.invoicePaidAmount,
           width: ColumnWidth.large,
-          formatter: (item) => item.paidAmount != null ? '${formatWithThousands(item.paidAmount!, decimalPlaces: 2)} ${item.currencyCode ?? 'ریال'}' : '-',
+          formatter: (item) => item.paidAmount != null ? '${formatWithThousands(item.paidAmount!, decimalPlaces: 2)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}' : '-',
         ),
         // مبلغ باقی‌مانده فاکتور
         TextColumn(
           'remaining_amount',
           t.invoiceRemainingAmount,
           width: ColumnWidth.large,
-          formatter: (item) => item.remainingAmount != null ? '${formatWithThousands(item.remainingAmount!, decimalPlaces: 2)} ${item.currencyCode ?? 'ریال'}' : '-',
+          formatter: (item) => item.remainingAmount != null ? '${formatWithThousands(item.remainingAmount!, decimalPlaces: 2)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}' : '-',
         ),
         // سود
         CustomColumn(
           'total_profit',
-          'سود',
+          AppLocalizations.of(context).installmentsTableInterest,
           sortable: true,
           searchable: false,
           width: ColumnWidth.medium,
@@ -1345,7 +1345,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         // پروژه
         TextColumn(
           'project_name',
-          'پروژه',
+          AppLocalizations.of(context).documentProject,
           width: ColumnWidth.medium,
           formatter: (item) => item.projectName ?? '-',
           searchable: true,
@@ -1354,7 +1354,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         ),
         CustomColumn(
           'tags_display',
-          'برچسب‌ها',
+          AppLocalizations.of(context).pubShareTags,
           width: ColumnWidth.large,
           sortable: false,
           searchable: false,
@@ -1434,7 +1434,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       customHeaderActions: [
         if (widget.authStore.canWriteSection('invoices'))
           Tooltip(
-            message: 'حذف انتخاب‌شده‌ها',
+            message: AppLocalizations.of(context).deleteSelected,
             child: FilledButton.icon(
               onPressed: _selectedCount > 0 ? _onBulkDelete : null,
               style: FilledButton.styleFrom(
@@ -1442,46 +1442,46 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
               ),
               icon: const Icon(Icons.delete_forever),
-              label: Text('حذف ($_selectedCount)'),
+              label: Text(AppLocalizations.of(context).rpDeleteP0('${_selectedCount}')),
             ),
           ),
         if (widget.authStore.hasBusinessPermission('inventory', 'write')) ...[
           Tooltip(
-            message: 'ایجاد پیش‌نویس حواله انبار برای فاکتورهای انتخاب‌شده (موجودی باقی‌مانده)',
+            message: AppLocalizations.of(context).invLstCreateWarehouseTransferDraftsForThe,
             child: FilledButton.tonalIcon(
               onPressed: _selectedCount > 0 ? _onBulkCreateWarehouseDraft : null,
               icon: const Icon(Icons.add_box_outlined),
-              label: Text('پیش‌نویس حواله ($_selectedCount)'),
+              label: Text(AppLocalizations.of(context).invLstTransferDraftP0('${_selectedCount}')),
             ),
           ),
           Tooltip(
-            message: 'قطعی کردن پیش‌نویس حواله‌ها؛ در دیالوگ، نسبت به حواله‌های قبلاً صادرشده سیاست انتخاب کنید',
+            message: AppLocalizations.of(context).invLstPostTransferDraftsInTheDialog,
             child: FilledButton.tonalIcon(
               onPressed: _selectedCount > 0 ? _onBulkPostWarehouseDocuments : null,
               icon: const Icon(Icons.check_circle_outline),
-              label: Text('صدور حواله ($_selectedCount)'),
+              label: Text(AppLocalizations.of(context).invLstIssueTransferP0('${_selectedCount}')),
             ),
           ),
           Tooltip(
-            message: 'حذف پیش‌نویس‌ها یا لغو حواله‌های قطعی مرتبط با فاکتور (در صورت وجود حواله وابسته ابتدا آن را لغو کنید)',
+            message: AppLocalizations.of(context).invLstDeleteDraftsOrCancelPostedTransfers,
             child: FilledButton.tonalIcon(
               onPressed: _selectedCount > 0 ? _onBulkRemoveInvoiceWarehouseDocuments : null,
               icon: const Icon(Icons.inventory_2_outlined),
-              label: Text('حذف حواله‌های مرتبط ($_selectedCount)'),
+              label: Text(AppLocalizations.of(context).invLstDeleteRelatedTransfersP0('${_selectedCount}')),
             ),
           ),
         ],
         Tooltip(
-          message: 'ایمپورت فاکتورها از فایل Excel',
+          message: AppLocalizations.of(context).invLstImportInvoicesFromAnExcelFile,
           child: IconButton(
             onPressed: _onImport,
             icon: const Icon(Icons.upload_file),
-            tooltip: 'ایمپورت از اکسل',
+            tooltip: AppLocalizations.of(context).importFromExcel,
           ),
         ),
       ],
       footerTotals: {
-        'total_amount': 'جمع مبلغ این صفحه',
+        'total_amount': AppLocalizations.of(context).invLstThisPageTotal,
         'paid_amount': t.invoicePaidAmount,
         'remaining_amount': t.invoiceRemainingAmount,
       },
@@ -1495,13 +1495,13 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
     final t = AppLocalizations.of(context);
 
     final amount = invoice.totalAmount != null
-        ? '${formatWithThousands(invoice.totalAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? 'ریال'}'
+        ? '${formatWithThousands(invoice.totalAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? AppLocalizations.of(context).invTxRial}'
         : '-';
     final paidStr = invoice.paidAmount != null
-        ? '${formatWithThousands(invoice.paidAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? 'ریال'}'
+        ? '${formatWithThousands(invoice.paidAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? AppLocalizations.of(context).invTxRial}'
         : null;
     final remainingStr = invoice.remainingAmount != null
-        ? '${formatWithThousands(invoice.remainingAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? 'ریال'}'
+        ? '${formatWithThousands(invoice.remainingAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? AppLocalizations.of(context).invTxRial}'
         : null;
     final dateText = HesabixDateUtils.formatForDisplay(invoice.documentDate, widget.calendarController.isJalali);
     final typeText = (invoice.documentTypeName).trim().isNotEmpty ? invoice.documentTypeName : _invoiceTypeLabel(t, invoice.documentType);
@@ -1809,18 +1809,18 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: const Text('تأیید حذف گروهی'),
+          title: Text(AppLocalizations.of(context).documentConfirmBulkDeleteTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('تعداد فاکتورهای انتخاب‌شده: ${ids.length}'),
+              Text(AppLocalizations.of(context).invLstSelectedInvoicesP0('${ids.length}')),
               const SizedBox(height: 8),
-              const Text('این عملیات غیرقابل بازگشت است. ادامه می‌دهید؟'),
+              Text(AppLocalizations.of(context).rpThisActionCannotBeUndoneContinue),
               if (codes.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'نمونه کدها: ${codes.take(5).join(', ')}${codes.length > 5 ? ' ...' : ''}',
+                  AppLocalizations.of(context).rpSampleCodesP0P1('${codes.take(5).join(', ')}', '${codes.length > 5 ? ' ...' : ''}'),
                 ),
               ],
             ],
@@ -1828,11 +1828,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('حذف'),
+              child: Text(AppLocalizations.of(context).reportTemplateDelete),
             ),
           ],
         );
@@ -1870,7 +1870,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       if (deleted.isNotEmpty) {
         SnackBarHelper.showSuccess(
           context,
-          message: '${deleted.length} فاکتور با موفقیت حذف شد',
+          message: AppLocalizations.of(context).invLstP0InvoicesWereDeleted('${deleted.length}'),
         );
       }
       if (skippedList.isNotEmpty) {
@@ -1880,11 +1880,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         }).join('؛ ');
         SnackBarHelper.showWarning(
           context,
-          message: '${skippedList.length} فاکتور حذف نشد: $sample',
+          message: AppLocalizations.of(context).invLstP0InvoicesWereNotDeletedP1('${skippedList.length}', '${sample}'),
         );
       }
       if (deleted.isEmpty && skippedList.isEmpty) {
-        SnackBarHelper.show(context, message: 'عملیات انجام شد.');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).invLstTheOperationCompleted);
       }
 
       if (mounted) {
@@ -1925,20 +1925,19 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setLocal) {
           return AlertDialog(
-            title: const Text('صدور گروهی حواله انبار'),
+            title: Text(AppLocalizations.of(context).invLstBulkWarehouseTransfer),
             content: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'برای هر فاکتور، در صورت وجود حوالهٔ قطعی از قبل، یکی از سیاست‌ها اعمال می‌شود. '
-                    'گزینهٔ سوم همان قوانین امن «حذف حواله‌های مرتبط» را اجرا می‌کند، سپس پیش‌نویس تازه می‌سازد و قطعی می‌کند.',
+                    '${AppLocalizations.of(context).invLstIfAPostedTransferAlreadyExists}${AppLocalizations.of(context).invLstTheThirdOptionRunsTheSame}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
                   RadioListTile<String>(
-                    title: const Text('رد فاکتور اگر حواله قطعی دارد'),
-                    subtitle: const Text('آن فاکتور در صدور گروهی نادیده گرفته می‌شود'),
+                    title: Text(AppLocalizations.of(context).invLstSkipTheInvoiceIfItHas),
+                    subtitle: Text(AppLocalizations.of(context).invLstThatInvoiceIsIgnoredInThe),
                     value: 'skip',
                     groupValue: policy,
                     onChanged: (v) {
@@ -1946,8 +1945,8 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                     },
                   ),
                   RadioListTile<String>(
-                    title: const Text('فقط پیش‌نویس‌ها را قطعی کن'),
-                    subtitle: const Text('حواله‌های قطعی قبلی دست نمی‌خورند'),
+                    title: Text(AppLocalizations.of(context).invLstPostDraftsOnly),
+                    subtitle: Text(AppLocalizations.of(context).invLstPreviousPostedTransfersAreLeftUnchanged),
                     value: 'post_drafts_only',
                     groupValue: policy,
                     onChanged: (v) {
@@ -1955,8 +1954,8 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                     },
                   ),
                   RadioListTile<String>(
-                    title: const Text('حذف امن همه حواله‌های قبلی، سپس پیش‌نویس جدید و صدور'),
-                    subtitle: const Text('در صورت مانع انبار، همان فاکتور خطا می‌گیرد و بقیه مستقل‌اند'),
+                    title: Text(AppLocalizations.of(context).invLstSafelyDeleteAllPreviousTransfersThen),
+                    subtitle: Text(AppLocalizations.of(context).invLstAWarehouseBlockErrorsOnlyThat),
                     value: 'remove_all_then_create_and_post',
                     groupValue: policy,
                     onChanged: (v) {
@@ -1969,11 +1968,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('انصراف'),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, policy),
-                child: const Text('ادامه'),
+                child: Text(AppLocalizations.of(context).authContinue),
               ),
             ],
           );
@@ -1983,7 +1982,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
     if (chosen == null || !mounted) return;
 
     await _confirmAndRunBulkWarehouse(
-      title: 'صدور گروهی حواله',
+      title: AppLocalizations.of(context).invLstBulkIssueTransfers,
       confirmMessage: '',
       operation: 'post_drafts',
       existingPostedPolicy: chosen,
@@ -2012,11 +2011,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('ادامه'),
+              child: Text(AppLocalizations.of(context).authContinue),
             ),
           ],
         ),
@@ -2066,7 +2065,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         context: context,
         useRootNavigator: true,
         builder: (ctx) => AlertDialog(
-          title: const Text('نتیجه عملیات انبار (به‌ازای هر فاکتور)'),
+          title: Text(AppLocalizations.of(context).invLstWarehouseResultPerInvoice),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -2074,7 +2073,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'موفق: $okCount — ناموفق/رد شده: $failCount',
+                    AppLocalizations.of(context).invLstSucceededP0FailedSkippedP1('${okCount}', '${failCount}'),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 12),
@@ -2089,11 +2088,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                     final hint = m['hint']?.toString();
                     final postedWh = m['posted_warehouse_document_ids'];
                     final lines = <String>[
-                      if (code != null && code.isNotEmpty) 'کد فاکتور: $code',
-                      if (codeErr != null && codeErr.isNotEmpty) 'کد خطا: $codeErr',
+                      if (code != null && code.isNotEmpty) AppLocalizations.of(context).invLstInvoiceCodeP0('${code}'),
+                      if (codeErr != null && codeErr.isNotEmpty) AppLocalizations.of(context).invLstErrorCodeP0('${codeErr}'),
                       if (msg != null && msg.isNotEmpty) msg,
-                      if (postedWh != null && success) 'حواله‌های صادرشده: $postedWh',
-                      if (blockWh != null && blockWh.isNotEmpty) 'حواله: $blockWh',
+                      if (postedWh != null && success) AppLocalizations.of(context).invLstIssuedTransfersP0('${postedWh}'),
+                      if (blockWh != null && blockWh.isNotEmpty) AppLocalizations.of(context).invLstTransferP0('${blockWh}'),
                       if (hint != null && hint.isNotEmpty) hint,
                     ];
                     return Padding(
@@ -2108,7 +2107,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                           success ? Icons.check_circle : Icons.warning_amber_rounded,
                           color: success ? SemanticColorResolver.positive(context) : Colors.deepOrange,
                         ),
-                        title: Text('شناسه فاکتور: ${id ?? "-"}'),
+                        title: Text(AppLocalizations.of(context).invLstInvoiceIdP0('${id ?? "-"}')),
                         subtitle: Text(lines.where((e) => e.isNotEmpty).join('\n')),
                       ),
                     );
@@ -2120,7 +2119,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('بستن'),
+              child: Text(AppLocalizations.of(context).close),
             ),
           ],
         ),
@@ -2130,27 +2129,25 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       rootNav.pop();
       SnackBarHelper.showError(
         context,
-        message: 'خطا در عملیات انبار: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).invLstWarehouseErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
 
   Future<void> _onBulkCreateWarehouseDraft() async {
     await _confirmAndRunBulkWarehouse(
-      title: 'ثبت پیش‌نویس حواله انبار',
+      title: AppLocalizations.of(context).invLstSaveWarehouseTransferDrafts,
       confirmMessage:
-          'برای هر فاکتور انتخاب‌شده، در صورت وجود کالای قابل رهگیری و ماندهٔ قابل ثبت، یک یا چند حوالهٔ پیش‌نویس ایجاد می‌شود.\n'
-          'اگر برای یک فاکتور خطا رخ دهد، بقیهٔ فاکتورها همچنان پردازش می‌شوند.',
+          '${AppLocalizations.of(context).invLstForEachSelectedInvoiceDraftTransfers}${AppLocalizations.of(context).invLstIfOneInvoiceErrorsTheOthers}',
       operation: 'create_draft',
     );
   }
 
   Future<void> _onBulkRemoveInvoiceWarehouseDocuments() async {
     await _confirmAndRunBulkWarehouse(
-      title: 'حذف / لغو حواله‌های مرتبط با فاکتور',
+      title: AppLocalizations.of(context).invLstDeleteCancelTransfersLinkedToThe,
       confirmMessage:
-          'پیش‌نویس‌ها حذف می‌شوند. برای حواله‌های قطعی، ابتدا حوالهٔ معکوس ساخته و ثبت می‌شود.\n'
-          'اگر به‌خاطر حواله‌های بعدی (مثلاً انتقال) امکان لغو نباشد، آن فاکتور رد می‌شود و پیام راهنما نمایش داده می‌شود؛ بقیهٔ فاکتورها مستقل پردازش می‌شوند.',
+          '${AppLocalizations.of(context).invLstDraftsAreDeletedPostedTransfersAre}${AppLocalizations.of(context).invLstIfLaterTransfersForExampleA}',
       operation: 'remove_linked',
     );
   }
@@ -2169,7 +2166,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در دریافت اطلاعات: ${ErrorExtractor.forContext(e, context)}',
+        message: AppLocalizations.of(context).yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
       );
       return;
     }
@@ -2220,13 +2217,13 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 ...nonZeroPayments.take(3).map((p) => Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    '• ${p['code']} (${p['type'] == 'receipt' ? 'دریافت' : 'پرداخت'}): ${formatWithThousands(p['amount'] ?? 0)}',
+                    '• ${p['code']} (${p['type'] == 'receipt' ? AppLocalizations.of(context).docTypeReceipt : AppLocalizations.of(context).docTypePayment}): ${formatWithThousands(p['amount'] ?? 0)}',
                     style: TextStyle(fontSize: 12),
                   ),
                 )),
                 if (nonZeroPayments.length > 3)
                   Text(
-                    'و ${nonZeroPayments.length - 3} سند دیگر...',
+                    AppLocalizations.of(context).invLstAndP0MoreDocuments('${nonZeroPayments.length - 3}'),
                     style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
                   ),
               ],

@@ -32,13 +32,11 @@ def seed_sample_data_for_new_business(db: Session, business_id: int, owner_id: i
 
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
     currency_id = business.default_currency_id
     if not currency_id:
-        raise ApiError(
-            "BUSINESS_DEFAULT_CURRENCY_REQUIRED",
-            "برای ثبت دادهٔ نمونه، ارز پیش‌فرض کسب‌وکار الزامی است",
+        raise ApiError("BUSINESS_DEFAULT_CURRENCY_REQUIRED", "BUSINESS_DEFAULT_CURRENCY_REQUIRED",
             http_status=400,
         )
 
@@ -77,7 +75,7 @@ def seed_sample_data_for_new_business(db: Session, business_id: int, owner_id: i
     pg_row = create_person_group(db, business_id, pg_req)
     group_id_raw = pg_row.get("id")
     if not group_id_raw:
-        raise ApiError("SAMPLE_SEED_FAILED", "ایجاد گروه اشخاص ناموفق بود", http_status=500)
+        raise ApiError("SAMPLE_SEED_FAILED", "SAMPLE_SEED_FAILED", http_status=500)
     group_id = int(group_id_raw)
 
     for label in ("مشتری 1", "مشتری 2"):

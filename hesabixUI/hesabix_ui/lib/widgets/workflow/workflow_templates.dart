@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../l10n/app_localizations.dart';
 
 /// کلاس برای مدیریت Workflow Templates
@@ -88,7 +89,7 @@ class WorkflowTemplates {
             {
               'id': 'action_1',
               'type': 'action',
-              'label': 'ارسال ایمیل',
+              'label': AppLocalizations.of(context).workflowSendEmailActionName,
               'key': 'send_email',
               'position': {'x': 100, 'y': 250},
               'config': {
@@ -148,7 +149,7 @@ class WorkflowTemplates {
               'config': {
                 'action_type': 'create_notification',
                 'event_key': 'inventory.low',
-                'title': 'هشدار موجودی کم',
+                'title': AppLocalizations.of(context).workflowTemplateInventoryLowName,
                 'message': 'موجودی محصول \$trigger_1.product_name به \$trigger_1.current_quantity رسیده است.',
                 'channels': ['inapp', 'email'],
                 'priority': 'high',
@@ -212,7 +213,7 @@ class WorkflowTemplates {
             {
               'id': 'trigger_1',
               'type': 'trigger',
-              'label': 'ایجاد شخص',
+              'label': AppLocalizations.of(context).aiToolCreatePerson,
               'key': 'person.created',
               'position': {'x': 100, 'y': 100},
               'config': {
@@ -252,7 +253,7 @@ class WorkflowTemplates {
             {
               'id': 'trigger_1',
               'type': 'trigger',
-              'label': 'سرنخ جدید',
+              'label': AppLocalizations.of(context).crmLdNewLead,
               'key': 'crm.lead.created',
               'position': {'x': 100, 'y': 100},
               'config': {
@@ -436,42 +437,42 @@ class WorkflowTemplates {
   }
 
   static const Map<String, String> _fallbackNames = {
-    'invoice_sales_notification': 'اطلاع‌رسانی فاکتور فروش',
-    'inventory_low_alert': 'هشدار موجودی کم',
-    'receipt_payment_log': 'ثبت لاگ دریافت/پرداخت',
-    'person_welcome': 'خوش‌آمدگویی شخص جدید',
-    'crm_new_lead_notify': 'اعلان سرنخ جدید',
-    'crm_deal_won_log': 'ثبت لاگ بستن معامله موفق',
-    'receipt_payment_updated_notify': 'اعلان ویرایش دریافت/پرداخت',
+    'invoice_sales_notification': AppLocalizations.of(context).workflowTemplateInvoiceSalesName,
+    'inventory_low_alert': AppLocalizations.of(context).workflowTemplateInventoryLowName,
+    'receipt_payment_log': AppLocalizations.of(context).workflowTemplateReceiptPaymentName,
+    'person_welcome': AppLocalizations.of(context).workflowTemplatePersonWelcomeName,
+    'crm_new_lead_notify': AppLocalizations.of(context).workflowTemplateCrmNewLeadNotifyName,
+    'crm_deal_won_log': AppLocalizations.of(context).workflowTemplateCrmDealWonLogName,
+    'receipt_payment_updated_notify': AppLocalizations.of(context).workflowTemplateReceiptUpdatedNotifyName,
     'invoice_amount_branch': 'فاکتور فروش: شاخه مبلغ',
   };
   static const Map<String, String> _fallbackDescs = {
-    'invoice_sales_notification': 'بعد از ایجاد فاکتور فروش، ایمیل و تلگرام ارسال می‌شود',
-    'inventory_low_alert': 'زمانی که موجودی محصول کم شود، notification ارسال می‌شود',
-    'receipt_payment_log': 'بعد از ثبت دریافت/پرداخت، لاگ ثبت می‌شود',
-    'person_welcome': 'بعد از ایجاد شخص جدید، پیام خوش‌آمدگویی ارسال می‌شود',
-    'crm_new_lead_notify': 'با ایجاد سرنخ، یک اعلان درون‌برنامه ثبت می‌شود',
-    'crm_deal_won_log': 'فقط معاملات برنده؛ یک رکورد لاگ اطلاعات ثبت می‌شود',
+    'invoice_sales_notification': AppLocalizations.of(context).workflowTemplateInvoiceSalesDesc,
+    'inventory_low_alert': AppLocalizations.of(context).workflowTemplateInventoryLowDesc,
+    'receipt_payment_log': AppLocalizations.of(context).workflowTemplateReceiptPaymentDesc,
+    'person_welcome': AppLocalizations.of(context).workflowTemplatePersonWelcomeDesc,
+    'crm_new_lead_notify': AppLocalizations.of(context).workflowTemplateCrmNewLeadNotifyDesc,
+    'crm_deal_won_log': AppLocalizations.of(context).workflowTemplateCrmDealWonLogDesc,
     'receipt_payment_updated_notify': 'بعد از ویرایش دریافت/پرداخت اعلان درون‌برنامه',
     'invoice_amount_branch': 'با شرط ساده: مبلغ بالا یا پایین',
   };
   static const Map<String, String> _fallbackCategories = {
-    'invoice_sales_notification': 'فاکتور',
-    'inventory_low_alert': 'موجودی',
-    'receipt_payment_log': 'مالی',
-    'person_welcome': 'اشخاص',
+    'invoice_sales_notification': AppLocalizations.of(context).invoice,
+    'inventory_low_alert': AppLocalizations.of(context).inventory,
+    'receipt_payment_log': AppLocalizations.of(context).workflowCategoryFinancial,
+    'person_welcome': AppLocalizations.of(context).people,
     'crm_new_lead_notify': 'CRM',
     'crm_deal_won_log': 'CRM',
-    'receipt_payment_updated_notify': 'مالی',
-    'invoice_amount_branch': 'فاکتور',
+    'receipt_payment_updated_notify': AppLocalizations.of(context).workflowCategoryFinancial,
+    'invoice_amount_branch': AppLocalizations.of(context).invoice,
   };
 
   /// دریافت لیست templateهای موجود (fallback - ترجیحاً getLocalizedTemplates استفاده شود)
   static List<WorkflowTemplate> getTemplates() {
     return _buildTemplates(
-      (id) => _fallbackNames[id] ?? 'قالب',
+      (id) => _fallbackNames[id] ?? AppLocalizations.of(context).workflowTemplateDefault,
       (id) => _fallbackDescs[id] ?? '',
-      (id) => _fallbackCategories[id] ?? 'قالب',
+      (id) => _fallbackCategories[id] ?? AppLocalizations.of(context).workflowTemplateDefault,
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../services/hscript_report_service.dart';
 import '../../utils/error_extractor.dart';
@@ -78,16 +79,16 @@ class _RecipesSheetState extends State<_RecipesSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('دستورپخت‌های آماده', style: Theme.of(context).textTheme.titleLarge),
+                  Text(AppLocalizations.of(context).hsRecReadyMadeRecipes, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    'یک الگو را انتخاب کنید تا در ادیتور قرار بگیرد.',
+                    AppLocalizations.of(context).hsRecSelectATemplateToInsertIt,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 12),
                   TextField(
-                    decoration: const InputDecoration(
-                      hintText: 'جستجو…',
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context).hsRecSearch,
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                       isDense: true,
@@ -101,7 +102,7 @@ class _RecipesSheetState extends State<_RecipesSheet> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : filtered.isEmpty
-                      ? Center(child: Text('موردی یافت نشد', style: TextStyle(color: cs.onSurfaceVariant)))
+                      ? Center(child: Text(AppLocalizations.of(context).pnlPerNoItemsFound, style: TextStyle(color: cs.onSurfaceVariant)))
                       : ListView.separated(
                           controller: controller,
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -127,14 +128,14 @@ class _RecipesSheetState extends State<_RecipesSheet> {
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              item['title']?.toString() ?? 'بدون عنوان',
+                                              item['title']?.toString() ?? AppLocalizations.of(context).aiKnowledgeUntitled,
                                               style: Theme.of(context).textTheme.titleMedium,
                                             ),
                                           ),
                                           if (code.isNotEmpty)
                                             TextButton(
                                               onPressed: () => Navigator.pop(context, code),
-                                              child: const Text('اعمال'),
+                                              child: Text(AppLocalizations.of(context).loanFacilityRegenerateApply),
                                             ),
                                         ],
                                       ),

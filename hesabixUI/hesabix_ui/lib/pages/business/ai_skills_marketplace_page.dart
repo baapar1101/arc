@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -106,9 +107,9 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
 
   String _priceLabel(Map<String, dynamic> item) {
     final price = item['price_amount'];
-    if (price == null || (price is num && price <= 0)) return 'رایگان';
-    if (item['is_purchased'] == true) return 'خریداری شده';
-    return 'قیمت: $price';
+    if (price == null || (price is num && price <= 0)) return AppLocalizations.of(context).free;
+    if (item['is_purchased'] == true) return AppLocalizations.of(context).pluginMarketplacePlanPurchased;
+    return AppLocalizations.of(context).aiMktPriceP0('${price}');
   }
 
   Future<void> _installPackage(Map<String, dynamic> item) async {
@@ -152,7 +153,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
     try {
       await _aiService.installSkill(businessId: widget.businessId, packageId: packageId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مهارت نصب شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiMktSkillInstalled);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -175,7 +176,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
         anthropicSkillId: skillId,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مهارت Anthropic نصب شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillAnthropicSkillInstalled);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -223,7 +224,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
         action: OutlinedButton.icon(
           onPressed: _busy ? null : _load,
           icon: const Icon(Icons.refresh_rounded),
-          label: const Text('بارگذاری دوباره'),
+          label: Text(AppLocalizations.of(context).crmSeqReload),
         ),
       );
     }
@@ -243,10 +244,10 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
 
   Widget _buildAnthropicList() {
     if (_anthropicItems.isEmpty) {
-      return const AIEmptyState(
+      return AIEmptyState(
         icon: Icons.auto_awesome_outlined,
-        title: 'مهارتی در کاتالوگ Anthropic نیست',
-        subtitle: 'بعداً دوباره بررسی کنید یا از مارکت‌پلیس جامعه استفاده کنید.',
+        title: AppLocalizations.of(context).aiMktNoSkillIsInTheAnthropic,
+        subtitle: AppLocalizations.of(context).aiMktCheckAgainLaterOrUseThe,
       );
     }
 
@@ -259,7 +260,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
                 item['anthropic_skill_id']?.toString() ??
                 '',
             description: item['description']?.toString() ?? '',
-            priceLabel: 'رایگان',
+            priceLabel: AppLocalizations.of(context).free,
             busy: _busy,
             leadingIcon: Icons.auto_awesome_outlined,
             onInstall: () {
@@ -278,12 +279,12 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مارکت‌پلیس مهارت‌های AI'),
+        title: Text(AppLocalizations.of(context).aiMktAiSkillsMarketplace),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            const Tab(text: 'جامعه'),
+            Tab(text: AppLocalizations.of(context).aiMktCommunity),
             Tab(text: BrandConfig.displayName()),
             const Tab(text: 'Anthropic'),
           ],
@@ -305,7 +306,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'جستجوی مهارت…',
+                    hintText: AppLocalizations.of(context).aiMktSearchSkills,
                     prefixIcon: const Icon(Icons.search_rounded),
                     isDense: true,
                     filled: true,
@@ -326,16 +327,16 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
                         _buildPackageList(
                           _marketItems,
                           isOfficial: false,
-                          emptyTitle: 'مهارتی یافت نشد',
+                          emptyTitle: AppLocalizations.of(context).aiMktNoSkillFound,
                           emptySubtitle:
-                              'عبارت جستجو را تغییر دهید یا بعداً دوباره امتحان کنید.',
+                              AppLocalizations.of(context).aiMktChangeTheSearchTermOrTry,
                         ),
                         _buildPackageList(
                           _officialItems,
                           isOfficial: true,
-                          emptyTitle: 'مهارت رسمی یافت نشد',
+                          emptyTitle: AppLocalizations.of(context).aiMktNoOfficialSkillFound,
                           emptySubtitle: BrandConfig.rebrand(
-                            'مهارت‌های رسمی حسابیکس به‌زودی اینجا نمایش داده می‌شوند.',
+                            AppLocalizations.of(context).aiMktOfficialHesabixSkillsWillAppearHere,
                           ),
                         ),
                         _buildAnthropicList(),

@@ -107,7 +107,7 @@ def get_warehouse_endpoint(
 ) -> Dict[str, Any]:
     item = get_warehouse(db, business_id, warehouse_id)
     if not item:
-        raise ApiError("NOT_FOUND", "Warehouse not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields({"item": item}, request), request=request)
 
 
@@ -128,7 +128,7 @@ def update_warehouse_endpoint(
 ) -> Dict[str, Any]:
     result = update_warehouse(db, business_id, warehouse_id, payload)
     if not result:
-        raise ApiError("NOT_FOUND", "Warehouse not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields(result["data"], request), request=request, message=result.get("message"))
 
 

@@ -34,7 +34,7 @@ def create_email_verification_token(db: Session, user_id: int, email: str, base_
 	user_repo = UserRepository(db)
 	user = db.get(User, user_id)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	
 	# ایجاد token
 	token = token_urlsafe(32)
@@ -170,20 +170,20 @@ def verify_email_token(db: Session, token: str) -> User:
 	# یافتن token
 	verification_token = verification_repo.get_by_hash(token_hash)
 	if not verification_token:
-		raise ApiError("INVALID_TOKEN", "Token نامعتبر یا استفاده شده است", http_status=400)
+		raise ApiError("INVALID_TOKEN", "INVALID_TOKEN", http_status=400)
 	
 	# بررسی انقضا
 	if verification_token.expires_at < datetime.utcnow():
-		raise ApiError("TOKEN_EXPIRED", "Token منقضی شده است", http_status=400)
+		raise ApiError("TOKEN_EXPIRED", "TOKEN_EXPIRED", http_status=400)
 	
 	# یافتن کاربر
 	user = db.get(User, verification_token.user_id)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	
 	# بررسی تطابق ایمیل
 	if user.email != verification_token.email:
-		raise ApiError("EMAIL_MISMATCH", "ایمیل کاربر تغییر کرده است", http_status=400)
+		raise ApiError("EMAIL_MISMATCH", "EMAIL_MISMATCH", http_status=400)
 	
 	# تایید ایمیل
 	user.email_verified = True
@@ -232,18 +232,18 @@ def resend_verification_email(db: Session, user_id: int, base_url: str | None = 
 	"""
 	# بررسی rate limiting
 	if not can_resend_verification(db, user_id):
-		raise ApiError("RATE_LIMIT_EXCEEDED", "شما بیش از حد مجاز درخواست ارسال مجدد داده‌اید. لطفاً یک ساعت صبر کنید.", http_status=429)
+		raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED", http_status=429)
 	
 	# یافتن کاربر
 	user = db.get(User, user_id)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	
 	if not user.email:
-		raise ApiError("EMAIL_NOT_SET", "ایمیل کاربر تنظیم نشده است", http_status=400)
+		raise ApiError("EMAIL_NOT_SET", "EMAIL_NOT_SET", http_status=400)
 	
 	if user.email_verified:
-		raise ApiError("EMAIL_ALREADY_VERIFIED", "ایمیل کاربر قبلاً تایید شده است", http_status=400)
+		raise ApiError("EMAIL_ALREADY_VERIFIED", "EMAIL_ALREADY_VERIFIED", http_status=400)
 	
 	# ایجاد و ارسال token جدید
 	create_email_verification_token(db, user_id, user.email, base_url)

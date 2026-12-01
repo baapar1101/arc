@@ -340,7 +340,7 @@ class _CustomerClubSettingsPageState extends State<CustomerClubSettingsPage> {
                       TextField(
                         controller: _referralPointsCtl,
                         decoration: InputDecoration(
-                          labelText: Localizations.localeOf(context).languageCode == 'fa' ? 'امتیاز معرفی دوستان (برای دعوت‌کننده و عضو جدید)' : 'Referral points (inviter and new member)',
+                          labelText: t.customerClubReferralPointsLabel,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
@@ -349,7 +349,7 @@ class _CustomerClubSettingsPageState extends State<CustomerClubSettingsPage> {
                       TextField(
                         controller: _surveyPointsCtl,
                         decoration: InputDecoration(
-                          labelText: Localizations.localeOf(context).languageCode == 'fa' ? 'امتیاز ثبت نظر/نظرسنجی' : 'Points for survey responses',
+                          labelText: t.customerClubSurveyPointsLabel,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/locale_support.dart';
+
 /// تعریف یک تم رنگی سراسری برنامه.
 @immutable
 class AppThemeDefinition {
@@ -29,7 +31,7 @@ class AppThemeDefinition {
   });
 
   String labelFor(Locale locale) =>
-      locale.languageCode.toLowerCase() == 'fa' ? labelFa : labelEn;
+      AppLocale.isPersianFamily(locale) ? labelFa : labelEn;
 }
 
 /// شناسه تم پیش‌فرض سخت‌کد (Classic Blue فعلی سیستم).

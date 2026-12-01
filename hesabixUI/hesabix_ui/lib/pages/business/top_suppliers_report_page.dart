@@ -139,38 +139,38 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
       columns: [
         TextColumn(
           'person_code',
-          'کد',
+          AppLocalizations.of(context).code,
           width: ColumnWidth.small,
           formatter: (row) => row['person_code']?.toString() ?? '',
         ),
         TextColumn(
           'person_name',
-          'نام تامین‌کننده',
+          AppLocalizations.of(context).topSupSupplierName,
           width: ColumnWidth.medium,
           formatter: (row) => row['person_name']?.toString() ?? '',
         ),
         NumberColumn(
           'invoice_count',
-          'تعداد فاکتور',
+          AppLocalizations.of(context).monthSalesInvoiceCount,
           width: ColumnWidth.small,
           formatter: (row) => _formatNumber(row['invoice_count']),
         ),
         NumberColumn(
           'total_purchases',
-          'جمع خرید',
+          AppLocalizations.of(context).topSupTotalPurchases,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_purchases']),
         ),
         DateColumn(
           'last_purchase_date',
-          'آخرین تاریخ خرید',
+          AppLocalizations.of(context).topSupLastPurchaseDate,
           width: ColumnWidth.medium,
           formatter: (row) => _formatDate(row['last_purchase_date']),
         ),
       ],
       footerTotals: {
-        'invoice_count': 'جمع تعداد',
-        'total_purchases': 'جمع خرید',
+        'invoice_count': AppLocalizations.of(context).totalsQuantity,
+        'total_purchases': AppLocalizations.of(context).topSupTotalPurchases,
       },
       defaultPageSize: 50,
       defaultSortBy: 'total_purchases',
@@ -219,7 +219,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -228,7 +228,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه سال‌های مالی'),
+                          child: Text(AppLocalizations.of(context).monthSalesAllFiscalYears),
                         ),
                         ..._fiscalYears.map((fy) {
                           final id = fy['id'] as int?;
@@ -258,7 +258,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'واحد پول',
+                        labelText: AppLocalizations.of(context).currency,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -267,7 +267,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                           final id = curr['id'] as int?;
@@ -297,7 +297,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -313,7 +313,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -331,8 +331,8 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                     child: TextFormField(
                       initialValue: _limit?.toString(),
                       decoration: InputDecoration(
-                        labelText: 'تعداد برتر',
-                        hintText: 'مثلاً 10',
+                        labelText: AppLocalizations.of(context).topSupTopCount,
+                        hintText: AppLocalizations.of(context).topSupEG10,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),

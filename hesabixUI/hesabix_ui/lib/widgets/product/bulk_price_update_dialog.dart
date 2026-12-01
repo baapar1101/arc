@@ -465,15 +465,15 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SegmentedButton<BulkPriceUpdateType>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: BulkPriceUpdateType.percentage,
-              label: Text('درصدی'),
+              label: Text(AppLocalizations.of(context).percentage),
               icon: Icon(Icons.percent),
             ),
             ButtonSegment(
               value: BulkPriceUpdateType.amount,
-              label: Text('مقداری'),
+              label: Text(AppLocalizations.of(context).dashAmount),
               icon: Icon(Icons.numbers),
             ),
           ],
@@ -486,15 +486,15 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
         ),
         const SizedBox(height: 12),
         SegmentedButton<BulkPriceUpdateDirection>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: BulkPriceUpdateDirection.increase,
-              label: Text('افزایش'),
+              label: Text(AppLocalizations.of(context).increase),
               icon: Icon(Icons.trending_up),
             ),
             ButtonSegment(
               value: BulkPriceUpdateDirection.decrease,
-              label: Text('کاهش'),
+              label: Text(AppLocalizations.of(context).decrease),
               icon: Icon(Icons.trending_down),
             ),
           ],
@@ -580,10 +580,10 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
         TextFormField(
           controller: _valueController,
           decoration: InputDecoration(
-            labelText: 'مبلغ/درصد',
+            labelText: AppLocalizations.of(context).bulkPriceAmountPercent,
             helperText: _updateType == BulkPriceUpdateType.percentage
-                ? 'مثلاً 10؛ درصد اعمال می‌شود'
-                : 'مثلاً 1,000,000؛ مبلغ اعمال می‌شود',
+                ? AppLocalizations.of(context).bulkPriceEG10PercentIsApplied
+                : AppLocalizations.of(context).bulkPriceEG1000000Amount,
             helperMaxLines: 2,
             suffixText: _updateType == BulkPriceUpdateType.percentage ? '%' : null,
             border: const OutlineInputBorder(),
@@ -602,20 +602,20 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
                 ],
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'مقدار تغییر ضروری است';
+              return AppLocalizations.of(context).bulkPriceChangeAmountIsRequired;
             }
             
             // برای درصد، مستقیماً پارس کن
             if (_updateType == BulkPriceUpdateType.percentage) {
               final parsed = double.tryParse(value.replaceAll(',', ''));
               if (parsed == null) {
-                return 'مقدار نامعتبر';
+                return AppLocalizations.of(context).bulkPriceInvalidValue;
               }
               if (parsed < 0) {
-                return 'مقدار نمیتواند منفی باشد';
+                return AppLocalizations.of(context).bulkPriceValueCannotBeNegative;
               }
               if (parsed == 0) {
-                return 'مقدار تغییر باید بزرگتر از صفر باشد';
+                return AppLocalizations.of(context).bulkPriceChangeAmountMustBeGreaterThan;
               }
               return null;
             }
@@ -624,13 +624,13 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
             final cleanValue = value.replaceAll(',', '');
             final parsed = double.tryParse(cleanValue);
             if (parsed == null) {
-              return 'مقدار نامعتبر';
+              return AppLocalizations.of(context).bulkPriceInvalidValue;
             }
             if (parsed < 0) {
-              return 'مقدار نمیتواند منفی باشد';
+              return AppLocalizations.of(context).bulkPriceValueCannotBeNegative;
             }
             if (parsed == 0) {
-              return 'مقدار تغییر باید بزرگتر از صفر باشد';
+              return AppLocalizations.of(context).bulkPriceChangeAmountMustBeGreaterThan;
             }
             return null;
           },
@@ -701,13 +701,13 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('دسته‌بندی'),
+        Text(AppLocalizations.of(context).category),
         const SizedBox(height: 4),
         CategoryPickerField(
           businessId: widget.businessId,
           categoriesTree: _categories,
           initialValue: _selectedCategoryIds.isNotEmpty ? _selectedCategoryIds.first : null,
-          label: 'انتخاب دسته‌بندی',
+          label: AppLocalizations.of(context).qsSelectCategory,
           onChanged: (value) {
             setState(() {
               _selectedCategoryIds = value != null ? [value] : [];
@@ -722,18 +722,18 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('ارز'),
+        Text(AppLocalizations.of(context).loanFacilitySummaryCurrency),
         const SizedBox(height: 4),
         DropdownButtonFormField<int?>(
           initialValue: _selectedCurrencyIds.isNotEmpty ? _selectedCurrencyIds.first : null,
           items: [
-            const DropdownMenuItem<int?>(
+            DropdownMenuItem<int?>(
               value: null,
-              child: Text('همه ارزها'),
+              child: Text(AppLocalizations.of(context).allCurrencies),
             ),
             ..._currencies.map((currency) => DropdownMenuItem<int>(
               value: currency['id'] as int,
-              child: Text('${currency['title'] ?? 'بدون نام'} (${currency['code'] ?? 'بدون کد'})'),
+              child: Text('${currency['title'] ?? AppLocalizations.of(context).unnamed} (${currency['code'] ?? AppLocalizations.of(context).noCode})'),
             )),
           ],
           onChanged: (value) {
@@ -801,22 +801,22 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('نوع آیتم'),
+        Text(AppLocalizations.of(context).itemTypeLabel),
         const SizedBox(height: 4),
         DropdownButtonFormField<String?>(
           initialValue: _selectedItemTypes.isNotEmpty ? _selectedItemTypes.first : null,
-          items: const [
+          items: [
             DropdownMenuItem<String?>(
               value: null,
-              child: Text('همه انواع'),
+              child: Text(AppLocalizations.of(context).allTypes),
             ),
             DropdownMenuItem<String>(
-              value: 'کالا',
-              child: Text('کالا'),
+              value: AppLocalizations.of(context).product,
+              child: Text(AppLocalizations.of(context).product),
             ),
             DropdownMenuItem<String>(
-              value: 'خدمت',
-              child: Text('خدمت'),
+              value: AppLocalizations.of(context).serviceType,
+              child: Text(AppLocalizations.of(context).serviceType),
             ),
           ],
           onChanged: (value) {
@@ -837,8 +837,8 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       children: [
         CheckboxListTile(
-          title: const Text('فقط کالاهای با موجودی'),
-          subtitle: const Text('فقط کالاهایی که موجودی آن‌ها کنترل می‌شود'),
+          title: Text(AppLocalizations.of(context).productsWithInventoryOnly),
+          subtitle: Text(AppLocalizations.of(context).productsWithInventoryOnlySubtitle),
           value: _onlyProductsWithInventory,
           onChanged: (value) {
             setState(() => _onlyProductsWithInventory = value ?? false);
@@ -846,8 +846,8 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
           controlAffinity: ListTileControlAffinity.leading,
         ),
         CheckboxListTile(
-          title: const Text('فقط کالاهای با قیمت پایه'),
-          subtitle: const Text('فقط کالاهایی که قیمت پایه دارند'),
+          title: Text(AppLocalizations.of(context).productsWithBasePriceOnly),
+          subtitle: Text(AppLocalizations.of(context).productsWithBasePriceOnlySubtitle),
           value: _onlyProductsWithBasePrice,
           onChanged: (value) {
             setState(() => _onlyProductsWithBasePrice = value ?? true);
@@ -1128,7 +1128,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
           }
         }
         if (messages.isNotEmpty) {
-          return 'لطفاً موارد زیر را اصلاح کنید:\n- ${messages.join('\n- ')}';
+          return AppLocalizations.of(context).bulkPricePleaseFixTheFollowingP0('${messages.join('\n- ')}');
         }
       }
       return apiError?.message ?? t.operationFailed;
@@ -1153,29 +1153,29 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
   String? _bulkPriceFieldLabel(String? field) {
     switch (field) {
       case 'update_type':
-        return 'نوع تغییر';
+        return AppLocalizations.of(context).bulkPriceChangeType;
       case 'direction':
-        return 'جهت تغییر';
+        return AppLocalizations.of(context).bulkPriceChangeDirection;
       case 'target':
-        return 'هدف تغییر';
+        return AppLocalizations.of(context).changeTarget;
       case 'value':
-        return 'مقدار تغییر';
+        return AppLocalizations.of(context).changeAmount;
       case 'product_ids':
-        return 'کالاهای انتخاب‌شده';
+        return AppLocalizations.of(context).bulkPriceSelectedProducts;
       case 'category_ids':
-        return 'دسته‌بندی';
+        return AppLocalizations.of(context).category;
       case 'currency_ids':
-        return 'ارز';
+        return AppLocalizations.of(context).loanFacilitySummaryCurrency;
       case 'price_list_ids':
-        return 'لیست قیمت';
+        return AppLocalizations.of(context).bulkPriceUpdatePreviewListChanges;
       case 'item_types':
-        return 'نوع آیتم';
+        return AppLocalizations.of(context).itemTypeLabel;
       case 'only_products_with_inventory':
-        return 'فقط کالاهای با موجودی';
+        return AppLocalizations.of(context).productsWithInventoryOnly;
       case 'only_products_with_base_price':
-        return 'فقط کالاهای با قیمت پایه';
+        return AppLocalizations.of(context).productsWithBasePriceOnly;
       case 'update_scope':
-        return 'محدوده اعمال';
+        return AppLocalizations.of(context).bulkPriceUpdateApplyScopeTitle;
     }
     return null;
   }

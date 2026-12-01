@@ -84,9 +84,9 @@ String pluginCategoryLabel(AppLocalizations t, String? category) {
     case 'accounting':
       return t.pluginMarketplaceCategoryAccounting;
     case 'hr_payroll':
-      return t.localeName.startsWith('fa') ? 'منابع انسانی و حقوق' : 'HR & Payroll';
+      return t.pluginMarketplaceCategoryHrPayroll;
     case 'reporting':
-      return t.localeName.startsWith('fa') ? 'گزارش‌گیری' : 'Reporting';
+      return t.pluginMarketplaceCategoryReporting;
     default:
       return category ?? t.pluginMarketplaceCategoryAll;
   }

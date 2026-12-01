@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -74,7 +75,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در بارگذاری سفارش‌ها: ${ErrorExtractor.forContext(e, context)}',
+            AppLocalizations.of(context).prodOrdPgErrorLoadingOrdersP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -100,27 +101,27 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('برنامهٔ مواد سفارش‌های فعال'),
+          title: Text(AppLocalizations.of(context).prodOrdPgMaterialsPlanForActiveOrders),
           content: SizedBox(
             width: 1050,
             child: rows.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
-                      'برای سفارش‌های آزادشده یا در حال اجرا نیازی ثبت نشده است.',
+                      AppLocalizations.of(context).prodOrdPgNoRequirementsAreRecordedForReleased,
                     ),
                   )
                 : SingleChildScrollView(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
-                        columns: const [
-                          DataColumn(label: Text('ماده')),
-                          DataColumn(label: Text('انبار')),
-                          DataColumn(label: Text('نیاز باقی‌مانده')),
-                          DataColumn(label: Text('رزروشده')),
-                          DataColumn(label: Text('موجودی فیزیکی')),
-                          DataColumn(label: Text('کسری تأمین')),
-                          DataColumn(label: Text('پیشنهاد')),
+                        columns: [
+                          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionRoleMaterial)),
+                          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
+                          DataColumn(label: Text(AppLocalizations.of(context).prodOrdPgRemainingNeed)),
+                          DataColumn(label: Text(AppLocalizations.of(context).prodOrdPgReserved)),
+                          DataColumn(label: Text(AppLocalizations.of(context).stCntPhysicalStock)),
+                          DataColumn(label: Text(AppLocalizations.of(context).prodOrdPgSupplyShortfall)),
+                          DataColumn(label: Text(AppLocalizations.of(context).procBid)),
                         ],
                         rows: rows.map((row) {
                           final shortage =
@@ -172,9 +173,9 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                               ),
                               DataCell(
                                 Text(switch (action) {
-                                  'manufacture' => 'تولید',
-                                  'purchase' => 'خرید',
-                                  _ => 'کافی',
+                                  'manufacture' => AppLocalizations.of(context).invoiceTypeProduction,
+                                  'purchase' => AppLocalizations.of(context).buy,
+                                  _ => AppLocalizations.of(context).prodOrdPgEnough,
                                 }),
                               ),
                             ],
@@ -187,7 +188,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('بستن'),
+              child: Text(AppLocalizations.of(context).close),
             ),
           ],
         ),
@@ -208,13 +209,13 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       lotCode = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('ردیابی بچ/لات تولید'),
+          title: Text(AppLocalizations.of(context).prodOrdPgProductionBatchLotTracking),
           content: TextField(
             controller: controller,
             autofocus: true,
             maxLength: 64,
-            decoration: const InputDecoration(
-              labelText: 'کد بچ/لات',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context).prodOrdPgBatchLotCode,
               border: OutlineInputBorder(),
             ),
             onSubmitted: (value) =>
@@ -223,12 +224,12 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () =>
                   Navigator.of(dialogContext).pop(controller.text.trim()),
-              child: const Text('جست‌وجو'),
+              child: Text(AppLocalizations.of(context).prodOrdPgSearch),
             ),
           ],
         ),
@@ -250,11 +251,11 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text('نتیجهٔ ردیابی: $lotCode'),
+          title: Text(AppLocalizations.of(context).prodOrdPgTrackingResultP0('${lotCode}')),
           content: SizedBox(
             width: 620,
             child: orders.isEmpty
-                ? const Center(child: Text('سفارشی با این کد بچ/لات پیدا نشد.'))
+                ? Center(child: Text(AppLocalizations.of(context).prodOrdPgNoOrderWasFoundWithThis))
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: orders.length,
@@ -266,8 +267,8 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                           '${order.code} · ${order.productName ?? '#${order.productId}'}',
                         ),
                         subtitle: Text(
-                          '${productionOrderStatusLabel(order.status)} · '
-                          '${formatWithThousands(order.producedQuantity)} از '
+                          '${productionOrderStatusLabel(order.status, AppLocalizations.of(context))} · '
+                          AppLocalizations.of(context).prodOrdPgP0Of('${formatWithThousands(order.producedQuantity)}')
                           '${formatWithThousands(order.plannedQuantity)}',
                         ),
                         trailing: const Icon(Icons.chevron_left),
@@ -282,7 +283,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('بستن'),
+              child: Text(AppLocalizations.of(context).close),
             ),
           ],
         ),
@@ -345,13 +346,13 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
     final actions = <DataTableAction>[
       DataTableAction(
         icon: Icons.visibility,
-        label: 'مشاهده',
+        label: AppLocalizations.of(context).view,
         onTap: (item) => _openDetails(_asOrder(item)),
       ),
       if (_canWrite)
         DataTableAction(
           icon: Icons.lock_open,
-          label: 'آزادسازی',
+          label: AppLocalizations.of(context).prodOrdPgRelease,
           onTap: (item) {
             final o = _asOrder(item);
             _runAction(
@@ -361,7 +362,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              'سفارش آزادسازی شد',
+              AppLocalizations.of(context).prodOrdPgOrderReleased,
             );
           },
           enabled: (item) => _asOrder(item).isDraft,
@@ -369,7 +370,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       if (_canWrite)
         DataTableAction(
           icon: Icons.play_arrow,
-          label: 'شروع',
+          label: AppLocalizations.of(context).workflowConfigFieldStart,
           onTap: (item) {
             final o = _asOrder(item);
             _runAction(
@@ -379,7 +380,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              'سفارش شروع شد',
+              AppLocalizations.of(context).prodOrdOrderStarted,
             );
           },
           enabled: (item) => _asOrder(item).isReleased,
@@ -387,7 +388,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       if (_canWrite)
         DataTableAction(
           icon: Icons.check_circle_outline,
-          label: 'تکمیل',
+          label: AppLocalizations.of(context).prodOrdComplete,
           onTap: (item) {
             final o = _asOrder(item);
             _runAction(
@@ -397,7 +398,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              'سفارش تکمیل شد',
+              AppLocalizations.of(context).prodOrdOrderCompleted,
             );
           },
           enabled: (item) {
@@ -411,7 +412,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       if (_canWrite)
         DataTableAction(
           icon: Icons.cancel_outlined,
-          label: 'لغو',
+          label: AppLocalizations.of(context).aiVoiceAdminCancel,
           isDestructive: true,
           onTap: (item) {
             final o = _asOrder(item);
@@ -422,7 +423,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              'سفارش لغو شد',
+              AppLocalizations.of(context).repairShopOrderCancelled,
             );
           },
           enabled: (item) {
@@ -436,7 +437,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
     return DataTableConfig<ProductionOrder>(
       endpoint: 'local_production_orders',
       tableId: 'production_orders_table',
-      title: 'سفارش‌های تولید',
+      title: AppLocalizations.of(context).productionOrdersMenu,
       showSearch: false,
       showFilters: false,
       showColumnSearch: false,
@@ -446,16 +447,16 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       enableGlobalSearch: false,
       enableHorizontalScroll: true,
       columns: [
-        ActionColumn('actions', 'عملیات', actions: actions),
+        ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: actions),
         TextColumn(
           'code',
-          'کد',
+          AppLocalizations.of(context).code,
           formatter: (item) => _asOrder(item).code,
           width: ColumnWidth.medium,
         ),
         CustomColumn(
           'status',
-          'وضعیت',
+          AppLocalizations.of(context).loanFacilitySummaryStatus,
           sortable: false,
           searchable: false,
           width: ColumnWidth.medium,
@@ -463,7 +464,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
             final o = _asOrder(item);
             final color = _statusColor(o.status);
             return Chip(
-              label: Text(productionOrderStatusLabel(o.status)),
+              label: Text(productionOrderStatusLabel(o.status, AppLocalizations.of(context))),
               backgroundColor: color?.withValues(alpha: 0.12),
               labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
               visualDensity: VisualDensity.compact,
@@ -472,7 +473,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
         ),
         TextColumn(
           'product',
-          'کالا',
+          AppLocalizations.of(context).product,
           formatter: (item) {
             final o = _asOrder(item);
             return o.productName ?? '#${o.productId}';
@@ -481,27 +482,27 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
         ),
         NumberColumn(
           'planned',
-          'برنامه',
+          AppLocalizations.of(context).advancedProductionColPlanned,
           formatter: (item) =>
               formatWithThousands(_asOrder(item).plannedQuantity),
           width: ColumnWidth.small,
         ),
         NumberColumn(
           'produced',
-          'تولیدشده',
+          AppLocalizations.of(context).advancedProductionColProduced,
           formatter: (item) =>
               formatWithThousands(_asOrder(item).producedQuantity),
           width: ColumnWidth.small,
         ),
         TextColumn(
           'priority',
-          'اولویت',
+          AppLocalizations.of(context).priority,
           formatter: (item) => '${_asOrder(item).priority}',
           width: ColumnWidth.small,
         ),
         DateColumn(
           'due_date',
-          'موعد',
+          AppLocalizations.of(context).prodOrdDueDate,
           formatter: (item) => HesabixDateUtils.formatApiDateForDisplay(
             _asOrder(item).dueDate,
             isJalali,
@@ -520,22 +521,22 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
   @override
   Widget build(BuildContext context) {
     if (!_canRead) {
-      return const Scaffold(
-        body: Center(child: Text('دسترسی مشاهده موجودی/تولید را ندارید')),
+      return Scaffold(
+        body: Center(child: Text(AppLocalizations.of(context).prodOrdPgYouDoNotHavePermissionTo)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('سفارش‌های تولید'),
+        title: Text(AppLocalizations.of(context).productionOrdersMenu),
         actions: [
           IconButton(
-            tooltip: 'ردیابی بچ/لات',
+            tooltip: AppLocalizations.of(context).prodOrdPgBatchLotTracking,
             onPressed: _loading ? null : _openLotTrace,
             icon: const Icon(Icons.qr_code_2),
           ),
           IconButton(
-            tooltip: 'برنامهٔ مواد',
+            tooltip: AppLocalizations.of(context).prodOrdPgMaterialsPlan,
             onPressed: _loading ? null : _openMaterialPlan,
             icon: const Icon(Icons.inventory_2_outlined),
           ),
@@ -549,7 +550,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
               child: FilledButton.icon(
                 onPressed: _openCreate,
                 icon: const Icon(Icons.add),
-                label: const Text('سفارش جدید'),
+                label: Text(AppLocalizations.of(context).repairShopNewOrder),
               ),
             ),
         ],
@@ -570,32 +571,32 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                       width: 220,
                       child: DropdownButtonFormField<String?>(
                         value: _statusFilter,
-                        decoration: const InputDecoration(
-                          labelText: 'وضعیت',
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
-                        items: const [
-                          DropdownMenuItem(value: null, child: Text('همه')),
+                        items: [
+                          DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
                           DropdownMenuItem(
                             value: 'draft',
-                            child: Text('پیش‌نویس'),
+                            child: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
                           ),
                           DropdownMenuItem(
                             value: 'released',
-                            child: Text('آزادسازی‌شده'),
+                            child: Text(AppLocalizations.of(context).prodOrdPgReleased),
                           ),
                           DropdownMenuItem(
                             value: 'in_progress',
-                            child: Text('در حال اجرا'),
+                            child: Text(AppLocalizations.of(context).aiSubagentStatusRunning),
                           ),
                           DropdownMenuItem(
                             value: 'completed',
-                            child: Text('تکمیل‌شده'),
+                            child: Text(AppLocalizations.of(context).oaProviderCompleted),
                           ),
                           DropdownMenuItem(
                             value: 'cancelled',
-                            child: Text('لغوشده'),
+                            child: Text(AppLocalizations.of(context).distributionStatusCancelled),
                           ),
                         ],
                         onChanged: (v) {
@@ -607,7 +608,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                         },
                       ),
                     ),
-                    Text('مجموع: $_total'),
+                    Text(AppLocalizations.of(context).prodOrdPgTotalP0('${_total}')),
                   ],
                 ),
               ),

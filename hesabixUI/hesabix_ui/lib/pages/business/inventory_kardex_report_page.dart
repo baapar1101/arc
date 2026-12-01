@@ -178,7 +178,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return _formatDate(m['document_date']);
@@ -186,57 +186,57 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          AppLocalizations.of(context).documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          AppLocalizations.of(context).docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_code',
-          'کد کالا',
+          AppLocalizations.of(context).barcodeBindingProductCode,
           formatter: (item) => (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          AppLocalizations.of(context).productName,
           formatter: (item) => (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         NumberColumn(
           'quantity_in',
-          'ورود',
+          AppLocalizations.of(context).login,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['quantity_in']),
         ),
         NumberColumn(
           'quantity_out',
-          'خروج',
+          AppLocalizations.of(context).logout,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['quantity_out']),
         ),
         NumberColumn(
           'balance',
-          'مانده',
+          AppLocalizations.of(context).installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         NumberColumn(
           'unit_price',
-          'قیمت واحد',
+          AppLocalizations.of(context).unitPrice,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['unit_price']),
         ),
         NumberColumn(
           'total_amount',
-          'مبلغ کل',
+          AppLocalizations.of(context).totalAmount,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['total_amount']),
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          AppLocalizations.of(context).advancedProductionColWarehouse,
           formatter: (item) => (item as Map<String, dynamic>)['warehouse_name']?.toString() ?? '',
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          AppLocalizations.of(context).reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -286,7 +286,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -345,7 +345,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedWarehouseId,
                       decoration: InputDecoration(
-                        labelText: 'انبار',
+                        labelText: AppLocalizations.of(context).advancedProductionColWarehouse,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -353,7 +353,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه انبارها'),
+                          child: Text(AppLocalizations.of(context).invStockAllWarehouses),
                         ),
                         ..._warehouses.map((wh) {
                           return DropdownMenuItem<int>(
@@ -382,7 +382,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                       businessId: widget.businessId,
                       categoriesTree: _categories,
                       initialValue: _selectedCategoryId,
-                      label: 'دسته‌بندی',
+                      label: AppLocalizations.of(context).category,
                       onChanged: (value) {
                         setState(() {
                           _selectedCategoryId = value;
@@ -399,7 +399,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'کالا',
+                          AppLocalizations.of(context).product,
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                         const SizedBox(height: 8),
@@ -412,7 +412,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                             });
                             _refreshData();
                           },
-                          hintText: 'همه کالاها',
+                          hintText: AppLocalizations.of(context).warrAllItems,
                         ),
                       ],
                     ),

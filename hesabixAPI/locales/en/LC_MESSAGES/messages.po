@@ -19,7 +19,7 @@ msgid "HTTP_ERROR"
 msgstr "Request failed"
 
 msgid "VALIDATION_ERROR"
-msgstr "Validation error"
+msgstr "Validation Error"
 # Banking / Bank Accounts
 msgid "BANK_ACCOUNTS_LIST_FETCHED"
 msgstr "Bank accounts list retrieved successfully"
@@ -28,7 +28,7 @@ msgid "BANK_ACCOUNT_CREATED"
 msgstr "Bank account created successfully"
 
 msgid "BANK_ACCOUNT_DETAILS"
-msgstr "Bank account details"
+msgstr "Bank Account Details"
 
 msgid "BANK_ACCOUNT_UPDATED"
 msgstr "Bank account updated successfully"
@@ -37,7 +37,7 @@ msgid "BANK_ACCOUNT_DELETED"
 msgstr "Bank account deleted successfully"
 
 msgid "BANK_ACCOUNT_NOT_FOUND"
-msgstr "Bank account not found"
+msgstr "Bank Account Not Found"
 
 msgid "NO_VALID_IDS_FOR_DELETE"
 msgstr "No valid IDs submitted for deletion"
@@ -46,10 +46,10 @@ msgid "BANK_ACCOUNTS_BULK_DELETE_DONE"
 msgstr "Bulk delete completed for bank accounts"
 
 msgid "INVALID_BANK_ACCOUNT_CODE"
-msgstr "Invalid bank account code"
+msgstr "Invalid Bank Account Code"
 
 msgid "DUPLICATE_BANK_ACCOUNT_CODE"
-msgstr "Duplicate bank account code"
+msgstr "Duplicate Bank Account Code"
 
 msgid "BULK_DELETE_FAILED"
 msgstr "Bulk delete failed for bank accounts"
@@ -62,7 +62,7 @@ msgid "CASH_REGISTER_CREATED"
 msgstr "Cash register created successfully"
 
 msgid "CASH_REGISTER_DETAILS"
-msgstr "Cash register details"
+msgstr "Cash Register Details"
 
 msgid "CASH_REGISTER_UPDATED"
 msgstr "Cash register updated successfully"
@@ -71,7 +71,7 @@ msgid "CASH_REGISTER_DELETED"
 msgstr "Cash register deleted successfully"
 
 msgid "CASH_REGISTER_NOT_FOUND"
-msgstr "Cash register not found"
+msgstr "Cash Register Not Found"
 
 msgid "CASH_REGISTERS_BULK_DELETE_DONE"
 msgstr "Bulk delete completed for cash registers"
@@ -87,6 +87,12 @@ msgstr "String is too short"
 
 msgid "STRING_TOO_LONG"
 msgstr "String is too long"
+
+msgid "STRING_TOO_SHORT_MIN"
+msgstr "Minimum {min} characters"
+
+msgid "STRING_TOO_LONG_MAX"
+msgstr "Maximum {max} characters"
 
 msgid "FIELD_REQUIRED"
 msgstr "Field is required"
@@ -301,7 +307,7 @@ msgid "PETTY_CASH_CREATED"
 msgstr "Petty cash created successfully"
 
 msgid "PETTY_CASH_DETAILS"
-msgstr "Petty cash details"
+msgstr "Petty Cash Details"
 
 msgid "PETTY_CASH_UPDATED"
 msgstr "Petty cash updated successfully"
@@ -310,16 +316,16 @@ msgid "PETTY_CASH_DELETED"
 msgstr "Petty cash deleted successfully"
 
 msgid "PETTY_CASH_NOT_FOUND"
-msgstr "Petty cash not found"
+msgstr "Petty Cash Not Found"
 
 msgid "PETTY_CASH_BULK_DELETE_DONE"
 msgstr "Bulk delete completed for petty cash"
 
 msgid "INVALID_PETTY_CASH_CODE"
-msgstr "Invalid petty cash code"
+msgstr "Invalid Petty Cash Code"
 
 msgid "DUPLICATE_PETTY_CASH_CODE"
-msgstr "Duplicate petty cash code"
+msgstr "Duplicate Petty Cash Code"
 
 msgid "activeFilters"
 msgstr "Active Filters"
@@ -415,7 +421,7 @@ msgstr "Receipt/Payment deleted successfully"
 
 # Common errors for receipts/payments
 msgid "DOCUMENT_NOT_FOUND"
-msgstr "Document not found"
+msgstr "Document Not Found"
 
 msgid "FORBIDDEN"
 msgstr "Access denied"
@@ -453,10 +459,10 @@ msgid "PLUGIN_NOT_ACTIVE"
 msgstr "The required plugin is not active for this business"
 
 msgid "WARRANTY_CODE_NOT_FOUND"
-msgstr "Warranty code not found"
+msgstr "Warranty Code Not Found"
 
 msgid "INVALID_WARRANTY_SERIAL"
-msgstr "Invalid warranty serial"
+msgstr "Invalid Warranty Serial"
 
 msgid "WARRANTY_ALREADY_ACTIVATED"
 msgstr "This warranty has already been activated"
@@ -474,7 +480,7 @@ msgid "PRODUCT_SERIAL_REQUIRED"
 msgstr "Product serial is required"
 
 msgid "PRODUCT_SERIAL_NOT_FOUND"
-msgstr "Product serial not found"
+msgstr "Product Serial Not Found"
 
 msgid "LINK_NOT_FOUND"
 msgstr "Tracking link not found"
@@ -486,7 +492,7 @@ msgid "LINK_INACTIVE"
 msgstr "Tracking link is inactive"
 
 msgid "WARRANTY_NOT_FOUND"
-msgstr "Warranty not found"
+msgstr "Warranty Not Found"
 
 msgid "DUPLICATE_CODE"
 msgstr "Code already exists"
@@ -918,10 +924,10 @@ msgstr "Could not leave the business. Please try again."
 
 # Repair shop
 msgid "REPAIR_ORDER_NOT_FOUND"
-msgstr "Repair order not found"
+msgstr "Repair Order Not Found"
 
 msgid "TECHNICIAN_NOT_FOUND"
-msgstr "Technician not found"
+msgstr "Technician Not Found"
 
 msgid "NO_ACTIVE_FISCAL_YEAR"
 msgstr "No active fiscal year found"
@@ -930,7 +936,7 @@ msgid "PERSON_ID_REQUIRED"
 msgstr "Person ID is required"
 
 msgid "PERSON_NOT_FOUND"
-msgstr "Person not found"
+msgstr "Person Not Found"
 
 msgid "CODE_ALREADY_EXISTS"
 msgstr "Technician code already exists"
@@ -942,16 +948,16 @@ msgid "CUSTOMER_REQUIRED"
 msgstr "Customer is required"
 
 msgid "CUSTOMER_NOT_FOUND"
-msgstr "Customer not found"
+msgstr "Customer Not Found"
 
 msgid "PRODUCT_NOT_FOUND"
-msgstr "Product not found"
+msgstr "Product Not Found"
 
 msgid "PRODUCT_NAME_REQUIRED"
 msgstr "Product name is required"
 
 msgid "BUSINESS_NOT_FOUND"
-msgstr "Business not found"
+msgstr "Business Not Found"
 
 msgid "NO_DEFAULT_CURRENCY"
 msgstr "Default currency is not set for this business"
@@ -972,28 +978,28 @@ msgid "FILE_REQUIRED"
 msgstr "File ID is required"
 
 msgid "INVALID_ATTACHMENT_TYPE"
-msgstr "Invalid attachment type"
+msgstr "Invalid Attachment Type"
 
 msgid "ATTACHMENT_NOT_FOUND"
-msgstr "Attachment not found"
+msgstr "Attachment Not Found"
 
 msgid "INVALID_STATUS"
-msgstr "Invalid status"
+msgstr "Invalid Status"
 
 msgid "PARTS_REQUIRED"
 msgstr "At least one part is required"
 
 msgid "INVALID_PART_DATA"
-msgstr "Invalid part data"
+msgstr "Invalid Part Data"
 
 msgid "WAREHOUSE_REQUIRED"
 msgstr "A warehouse is required for inventory-tracked parts"
 
 msgid "INSUFFICIENT_STOCK"
-msgstr "Insufficient stock"
+msgstr "Insufficient Stock"
 
 msgid "PART_NOT_FOUND"
-msgstr "Part not found"
+msgstr "Part Not Found"
 
 msgid "INVALID_STATUS_FOR_COMPLETE"
 msgstr "A delivered or cancelled order cannot be completed"
@@ -1029,13 +1035,13 @@ msgid "INVALID_PARAMETERS"
 msgstr "Required parameters were not found"
 
 msgid "INVALID_DATE"
-msgstr "Invalid date"
+msgstr "Invalid Date"
 
 msgid "TECHNICIAN_DEACTIVATED"
-msgstr "Technician deactivated"
+msgstr "Technician Deactivated"
 
 msgid "REPAIR_ORDER_CANCELLED"
-msgstr "Repair order cancelled"
+msgstr "Repair Order Cancelled"
 
 msgid "REPAIR_INVOICE_CREATED"
 msgstr "Repair invoice registered and accounting documents created."
@@ -1093,7 +1099,7 @@ msgid "USER_AND_EXTENSION_REQUIRED"
 msgstr "User and extension are required"
 
 msgid "INVALID_ENDPOINT_MODE"
-msgstr "Invalid endpoint mode"
+msgstr "Invalid Endpoint Mode"
 
 msgid "INVALID_ENDPOINT_MODE_VALUES"
 msgstr "endpoint_mode must be relay, direct, or desk"
@@ -1111,10 +1117,10 @@ msgid "BUSINESS_AND_PBX_REQUIRED"
 msgstr "business_id and pbx_id are required"
 
 msgid "INVALID_COMMAND_TYPE"
-msgstr "Invalid command type"
+msgstr "Invalid Command Type"
 
 msgid "INVALID_RECORDING_ACCESS_MODE"
-msgstr "Invalid recording access mode"
+msgstr "Invalid Recording Access Mode"
 
 msgid "INVALID_DTMF"
 msgstr "Invalid DTMF digit"
@@ -1207,7 +1213,7 @@ msgid "CONNECTOR_AUTH_FAILED"
 msgstr "Connector authentication failed"
 
 msgid "INVALID_CONNECTOR_TOKEN"
-msgstr "Invalid connector token"
+msgstr "Invalid Connector Token"
 
 msgid "MISSING_AUTHORIZATION"
 msgstr "Missing Authorization header"
@@ -1219,7 +1225,7 @@ msgid "RATE_LIMITED"
 msgstr "Connector event rate exceeded"
 
 msgid "EVENT_PROCESSING_FAILED"
-msgstr "Event processing failed"
+msgstr "Event Processing Failed"
 
 msgid "TELEPHONY_PLUGIN_NOT_ACTIVE"
 msgstr "The Asterisk/Issabel telephony add-on is not active for this business"
@@ -2048,3 +2054,5470 @@ msgstr "Sales amount"
 
 msgid "AP_COL_BREAK_EVEN_QUANTITY"
 msgstr "Break-even quantity"
+msgid "TEMPLATE_NOT_FOUND"
+msgstr "Template Not Found"
+msgid "NO_ACTIVE_SHARE_LINK"
+msgstr "No active link to revoke"
+msgid "FONT_NOT_FOUND"
+msgstr "Font Not Found"
+msgid "LOGO_NOT_FOUND"
+msgstr "Logo Not Found"
+msgid "RECEIPT_PDF_FAILED"
+msgstr "Receipt PDF could not be created"
+msgid "ACCOUNT_NOT_FOUND"
+msgstr "Account Not Found"
+msgid "TICKET_NOT_FOUND"
+msgstr "Ticket Not Found"
+msgid "USER_NOT_FOUND"
+msgstr "User Not Found"
+msgid "INVALID_PERSON_IMPORT_MATCH_BY"
+msgstr "Invalid match_by (code, national_id, or email)"
+msgid "INVALID_PERSON_IMPORT_CONFLICT_POLICY"
+msgstr "Invalid conflict_policy (insert, update, or upsert)"
+msgid "INVALID_XLSX_FILE_FORMAT"
+msgstr "Invalid file format. Only xlsx is supported"
+msgid "FILE_TOO_SMALL_OR_EMPTY"
+msgstr "File is too small or empty"
+msgid "INVALID_EXCEL_FILE"
+msgstr "Invalid file format. Not a valid Excel file"
+msgid "CORRUPT_EXCEL_FILE"
+msgstr "Excel file is corrupt or invalid"
+msgid "BUSINESS_LOGO_NOT_SET"
+msgstr "Business logo is not set"
+msgid "BUSINESS_STAMP_NOT_SET"
+msgstr "Business stamp/signature is not set"
+msgid "CURRENCY_ID_REQUIRED"
+msgstr "currency_id is required"
+msgid "CURRENCY_ID_MUST_BE_INT"
+msgstr "currency_id must be an integer"
+msgid "CSAT_ONLY_FOR_CLOSED_TICKETS"
+msgstr "CSAT is only allowed for closed tickets"
+msgid "USER_IS_NOT_SUPPORT_OPERATOR"
+msgstr "The specified user is not a support operator"
+msgid "SCORE_AND_TIME_CANNOT_BE_NEGATIVE"
+msgstr "Score And Time Cannot Be Negative"
+msgid "HERO_MODE_USES_OUT_OF_RANGE"
+msgstr "Hero mode uses must be between 0 and 3"
+msgid "DIFFICULTY_MUST_BE_AT_LEAST_1"
+msgstr "Difficulty cannot be less than 1"
+msgid "NO_SCORE_FOUND"
+msgstr "No Score Found"
+msgid "CANNOT_CHANGE_OWN_PERMISSIONS"
+msgstr "You cannot change your own permissions"
+msgid "EVENT_TYPE_NOT_FOUND"
+msgstr "Event Type Not Found"
+msgid "AT_LEAST_ONE_FIELD_REQUIRED"
+msgstr "At least one field is required to update"
+msgid "CHANNEL_MUST_BE_SMS_OR_EMAIL"
+msgstr "Channel Must Be Sms Or Email"
+msgid "DEFAULT_SMS_TEMPLATE_MISSING"
+msgstr "Default SMS template is not defined"
+msgid "DEFAULT_EMAIL_TEMPLATE_MISSING"
+msgstr "Default email template is not defined"
+msgid "FILE_TOO_LARGE_MAX_MB"
+msgstr "File is too large (max {mb} MB)"
+msgid "FILE_READ_FAILED"
+msgstr "Cannot read file: {error}"
+msgid "TOO_MANY_DATA_ROWS"
+msgstr "Data rows exceed the limit ({max})"
+msgid "FILE_PROCESS_ERROR"
+msgstr "Error processing file: {error}"
+msgid "FILE_EMPTY"
+msgstr "File is empty"
+msgid "PERSON_IMPORT_RESULT"
+msgstr "Person Import Result"
+msgid "INVALID_NOTIFICATION_CHANNEL"
+msgstr "Invalid channel. Allowed values: telegram, bale, email, sms, inapp"
+msgid "INVALID_NOTIFICATION_LOCALE"
+msgstr "Invalid locale. Allowed values: fa, fa-AF, ps, en, ar, tr, ckb"
+msgid "TEMPLATE_ALREADY_EXISTS"
+msgstr "A template with this event, channel, and locale already exists"
+msgid "TEMPLATE_SYNTAX_ERROR"
+msgstr "Template error: {error}"
+msgid "TEMPLATE_RENDER_ERROR"
+msgstr "Render error: {error}"
+msgid "TEMPLATE_FIELD_ERROR"
+msgstr "Error in {field}: {error}"
+msgid "SOME_TICKETS_NOT_FOUND"
+msgstr "Some tickets were not found. {found} of {total} tickets exist"
+msgid "TICKETS_ASSIGNED_COUNT"
+msgstr "{count} tickets assigned successfully"
+msgid "TICKETS_STATUS_UPDATED_COUNT"
+msgstr "Status updated for {count} tickets"
+msgid "INTERNAL_SERVER_ERROR"
+msgstr "An internal server error occurred. Please contact support."
+msgid "SERIALIZATION_ERROR"
+msgstr "Failed to serialize the response. Details are recorded in the server log."
+msgid "EMPTY_MESSAGE"
+msgstr "Message text or an attachment is required"
+
+msgid "ACCESS_DENIED"
+msgstr "Access Denied"
+
+msgid "ACCOUNT_CODE_REQUIRED"
+msgstr "Account Code Required"
+
+msgid "ACCOUNT_IDS_REQUIRED"
+msgstr "Account Ids Required"
+
+msgid "ACCOUNT_KIND_MISMATCH"
+msgstr "Account Kind Mismatch"
+
+msgid "ACCRUAL_ALREADY_POSTED"
+msgstr "Accrual Already Posted"
+
+msgid "ACCRUAL_REQUIRED"
+msgstr "Accrual Required"
+
+msgid "AI_INVALID_MAX_TOKENS"
+msgstr "Ai Invalid Max Tokens"
+
+msgid "AI_NOT_CONFIGURED"
+msgstr "Ai Not Configured"
+
+msgid "AI_PROVIDER_BILLING"
+msgstr "Ai Provider Billing"
+
+msgid "ALREADY_AWARDED"
+msgstr "Already Awarded"
+
+msgid "ALREADY_CANCELLED"
+msgstr "Already Cancelled"
+
+msgid "ALREADY_CAPITALIZED"
+msgstr "Already Capitalized"
+
+msgid "ALREADY_COMPLETED"
+msgstr "Already Completed"
+
+msgid "ALREADY_DELETED"
+msgstr "Already Deleted"
+
+msgid "ALREADY_DISPOSED"
+msgstr "Already Disposed"
+
+msgid "ALREADY_IN_QUEUE"
+msgstr "Already In Queue"
+
+msgid "ALREADY_PAID"
+msgstr "Already Paid"
+
+msgid "AMOUNT_EXCEEDS_REMAINING"
+msgstr "Amount Exceeds Remaining"
+
+msgid "AMOUNT_REQUIRED"
+msgstr "Amount Required"
+
+msgid "AMOUNT_TOO_LARGE"
+msgstr "Amount Too Large"
+
+msgid "AMOUNT_TOO_SMALL"
+msgstr "Amount Too Small"
+
+msgid "ANONYMOUS_CUSTOMER_FAILED"
+msgstr "Anonymous Customer Failed"
+
+msgid "ANONYMOUS_CUSTOMER_NOT_SET"
+msgstr "Anonymous Customer Not Set"
+
+msgid "ANTHROPIC_SKILL_ID_REQUIRED"
+msgstr "Anthropic Skill Id Required"
+
+msgid "API_BASE_URL_REQUIRED"
+msgstr "Api Base Url Required"
+
+msgid "API_KEY_NOT_SET"
+msgstr "Api Key Not Set"
+
+msgid "API_KEY_REQUIRED"
+msgstr "Api Key Required"
+
+msgid "APPROVAL_NOT_FOUND"
+msgstr "Approval Not Found"
+
+msgid "APP_NAME_REQUIRED"
+msgstr "App Name Required"
+
+msgid "APP_VERSION_REQUIRED"
+msgstr "App Version Required"
+
+msgid "ASSET_CAPITALIZED_VIA_INVOICE"
+msgstr "Asset Capitalized Via Invoice"
+
+msgid "ASSET_CODE_EXISTS"
+msgstr "Asset Code Exists"
+
+msgid "ASSET_DISPOSED"
+msgstr "Asset Disposed"
+
+msgid "ASSET_LOCKED"
+msgstr "Asset Locked"
+
+msgid "ASSET_NOT_CAPITALIZED"
+msgstr "Asset Not Capitalized"
+
+msgid "ASSET_NOT_DRAFT"
+msgstr "Asset Not Draft"
+
+msgid "ASSET_NOT_FOUND"
+msgstr "Asset Not Found"
+
+msgid "AS_OF_INVALID"
+msgstr "As Of Invalid"
+
+msgid "ATTRIBUTE_NOT_FOUND"
+msgstr "Attribute Not Found"
+
+msgid "AUDIO_TOO_LONG"
+msgstr "Audio Too Long"
+
+msgid "AWARD_REASON_REQUIRED"
+msgstr "Award Reason Required"
+
+msgid "BACKUP_ALREADY_IMPORTED"
+msgstr "Backup Already Imported"
+
+msgid "BACKUP_LEGACY_NOT_ALLOWED"
+msgstr "Backup Legacy Not Allowed"
+
+msgid "BACKUP_OWNER_MISMATCH"
+msgstr "Backup Owner Mismatch"
+
+msgid "BAD_BUCKET"
+msgstr "Bad Bucket"
+
+msgid "BAD_RANGE"
+msgstr "Bad Range"
+
+msgid "BAD_REQUEST"
+msgstr "Bad Request"
+
+msgid "BALE_BOT_TOKEN_MISSING"
+msgstr "Bale Bot Token Missing"
+
+msgid "BALE_WEBHOOK_SECRET_MISSING"
+msgstr "Bale Webhook Secret Missing"
+
+msgid "BANK_ACCOUNT_INACTIVE"
+msgstr "Bank Account Inactive"
+
+msgid "BANK_ACCOUNT_REQUIRED"
+msgstr "Bank Account Required"
+
+msgid "BANK_NOT_FOUND"
+msgstr "Bank Not Found"
+
+msgid "BANK_REQUIRED"
+msgstr "Bank Required"
+
+msgid "BARCODE_REQUIRED"
+msgstr "Barcode Required"
+
+msgid "BASE_CURRENCY_REQUIRED"
+msgstr "Base Currency Required"
+
+msgid "BIDS_LOCKED"
+msgstr "Bids Locked"
+
+msgid "BID_INCOMPLETE"
+msgstr "Bid Incomplete"
+
+msgid "BID_LINES_MISMATCH"
+msgstr "Bid Lines Mismatch"
+
+msgid "BID_LOCKED"
+msgstr "Bid Locked"
+
+msgid "BID_NOT_FOUND"
+msgstr "Bid Not Found"
+
+msgid "BOM_EXPIRED"
+msgstr "Bom Expired"
+
+msgid "BOM_MATERIAL_REQUIRED"
+msgstr "Bom Material Required"
+
+msgid "BOM_NOT_APPROVED"
+msgstr "Bom Not Approved"
+
+msgid "BOM_NOT_EFFECTIVE"
+msgstr "Bom Not Effective"
+
+msgid "BOM_NOT_FOUND"
+msgstr "Bom Not Found"
+
+msgid "BOM_OUTPUT_REQUIRED"
+msgstr "Bom Output Required"
+
+msgid "BOM_PRIMARY_OUTPUT_REQUIRED"
+msgstr "Bom Primary Output Required"
+
+msgid "BOM_REQUIRED"
+msgstr "Bom Required"
+
+msgid "BRANDING_LOGO_NOT_FOUND"
+msgstr "Branding Logo Not Found"
+
+msgid "BUDGET_EXCEEDED"
+msgstr "Budget Exceeded"
+
+msgid "BUDGET_NOT_FOUND"
+msgstr "Budget Not Found"
+
+msgid "BUDGET_REQUIRED"
+msgstr "Budget Required"
+
+msgid "BUNDLE_INACTIVE"
+msgstr "Bundle Inactive"
+
+msgid "BUNDLE_NOT_FOUND"
+msgstr "Bundle Not Found"
+
+msgid "BUNDLE_PRODUCTS_ONLY"
+msgstr "Bundle Products Only"
+
+msgid "BUNDLE_PRODUCT_INACTIVE"
+msgstr "Bundle Product Inactive"
+
+msgid "BUNDLE_PRODUCT_NOT_FOUND"
+msgstr "Bundle Product Not Found"
+
+msgid "BUSINESS_CURRENCY"
+msgstr "Business Currency"
+
+msgid "BUSINESS_CURRENCY_NOT_FOUND"
+msgstr "Business Currency Not Found"
+
+msgid "BUSINESS_DEFAULT_CURRENCY_REQUIRED"
+msgstr "Business Default Currency Required"
+
+msgid "BUSINESS_ID_REQUIRED"
+msgstr "Business Id Required"
+
+msgid "BUSINESS_MISMATCH"
+msgstr "Business Mismatch"
+
+msgid "BUSINESS_REQUIRED"
+msgstr "Business Required"
+
+msgid "BYOK_KEY_DECRYPT_FAILED"
+msgstr "Byok Key Decrypt Failed"
+
+msgid "BYOK_NOT_CONFIGURED"
+msgstr "Byok Not Configured"
+
+msgid "BYOK_NO_MODELS"
+msgstr "Byok No Models"
+
+msgid "BYOK_PLAN_REQUIRED"
+msgstr "Byok Plan Required"
+
+msgid "CANCEL_REVERSAL_NOT_POSTABLE"
+msgstr "Cancel Reversal Not Postable"
+
+msgid "CANNOT_ADD_DEFAULT_AS_SECONDARY"
+msgstr "Cannot Add Default As Secondary"
+
+msgid "CANNOT_CHANGE_DEFAULT_CURRENCY"
+msgstr "Cannot Change Default Currency"
+
+msgid "CANNOT_DELETE_DEFAULT_CURRENCY"
+msgstr "Cannot Delete Default Currency"
+
+msgid "CANNOT_EDIT_APPROVED"
+msgstr "Cannot Edit Approved"
+
+msgid "CANNOT_SET_DEFAULT_CURRENCY_AFTER_DOCUMENTS"
+msgstr "Cannot Set Default Currency After Documents"
+
+msgid "CANNOT_SUSPEND_SELF"
+msgstr "Cannot Suspend Self"
+
+msgid "CANNOT_VOID_PAID"
+msgstr "Cannot Void Paid"
+
+msgid "CAPITAL_INVOICE_LOCKED"
+msgstr "Capital Invoice Locked"
+
+msgid "CAPITAL_INVOICE_TYPE_LOCKED"
+msgstr "Capital Invoice Type Locked"
+
+msgid "CAPITAL_LINE_ONLY_ON_PURCHASE"
+msgstr "Capital Line Only On Purchase"
+
+msgid "CAPITAL_PURCHASE_RETURN_FORBIDDEN"
+msgstr "Capital Purchase Return Forbidden"
+
+msgid "CASH_REGISTER_REQUIRED"
+msgstr "Cash Register Required"
+
+msgid "CATEGORY_HAS_ITEMS"
+msgstr "Category Has Items"
+
+msgid "CATEGORY_NOT_FOUND"
+msgstr "Category Not Found"
+
+msgid "CHARGE_NOT_FOUND"
+msgstr "Charge Not Found"
+
+msgid "CHECKS_NOT_FOUND"
+msgstr "Checks Not Found"
+
+msgid "CHECK_ALREADY_LINKED"
+msgstr "Check Already Linked"
+
+msgid "CHECK_AMOUNT_MISMATCH"
+msgstr "Check Amount Mismatch"
+
+msgid "CHECK_CURRENCY_MISMATCH"
+msgstr "Check Currency Mismatch"
+
+msgid "CHECK_HAS_ACCOUNTING_DOCUMENTS"
+msgstr "Check Has Accounting Documents"
+
+msgid "CHECK_ID_INVALID"
+msgstr "Check Id Invalid"
+
+msgid "CHECK_ID_REQUIRED"
+msgstr "Check Id Required"
+
+msgid "CHECK_NOT_FOUND"
+msgstr "Check Not Found"
+
+msgid "CHECK_NOT_IN_CURRENT_FISCAL_YEAR"
+msgstr "Check Not In Current Fiscal Year"
+
+msgid "CHECK_STATUS_INVALID"
+msgstr "Check Status Invalid"
+
+msgid "CHECK_TYPE_MISMATCH"
+msgstr "Check Type Mismatch"
+
+msgid "CLASS_INACTIVE"
+msgstr "Class Inactive"
+
+msgid "CLASS_NOT_DEPRECIABLE"
+msgstr "Class Not Depreciable"
+
+msgid "CLASS_NOT_FOUND"
+msgstr "Class Not Found"
+
+msgid "CLOUD_AUDIO_DISABLED"
+msgstr "Cloud Audio Disabled"
+
+msgid "CODE_CONFLICT"
+msgstr "Code Conflict"
+
+msgid "CODE_EXISTS"
+msgstr "Code Exists"
+
+msgid "CODE_REQUIRED"
+msgstr "Code Required"
+
+msgid "CODE_RESERVATION_ALREADY_USED"
+msgstr "Code Reservation Already Used"
+
+msgid "CODE_RESERVATION_EXPIRED"
+msgstr "Code Reservation Expired"
+
+msgid "CODE_RESERVATION_MISMATCH"
+msgstr "Code Reservation Mismatch"
+
+msgid "CODE_RESERVATION_NOT_FOUND"
+msgstr "Code Reservation Not Found"
+
+msgid "CONFIG_NOT_FOUND"
+msgstr "Config Not Found"
+
+msgid "CONFIRMATION_REQUIRED"
+msgstr "Confirmation Required"
+
+msgid "CONFIRM_REQUIRED"
+msgstr "Confirm Required"
+
+msgid "CONFLICT"
+msgstr "Conflict"
+
+msgid "CONNECTOR_HOST_BLOCKED"
+msgstr "Connector Host Blocked"
+
+msgid "CONNECTOR_TIMEOUT"
+msgstr "Connector Timeout"
+
+msgid "CONTRACT_CEILING_EXCEEDED"
+msgstr "Contract Ceiling Exceeded"
+
+msgid "CONTRACT_DATES_INVALID"
+msgstr "Contract Dates Invalid"
+
+msgid "CONTRACT_EXPIRED"
+msgstr "Contract Expired"
+
+msgid "CONTRACT_INACTIVE"
+msgstr "Contract Inactive"
+
+msgid "CONTRACT_LINE_NOT_FOUND"
+msgstr "Contract Line Not Found"
+
+msgid "CONTRACT_NOT_DRAFT"
+msgstr "Contract Not Draft"
+
+msgid "CONTRACT_NOT_FOUND"
+msgstr "Contract Not Found"
+
+msgid "CONTRACT_NOT_STARTED"
+msgstr "Contract Not Started"
+
+msgid "CONTRACT_QTY_EXCEEDED"
+msgstr "Contract Qty Exceeded"
+
+msgid "COST_CENTER_EXISTS"
+msgstr "Cost Center Exists"
+
+msgid "COST_CENTER_NOT_FOUND"
+msgstr "Cost Center Not Found"
+
+msgid "COST_CENTER_REQUIRED"
+msgstr "Cost Center Required"
+
+msgid "COUNTERPARTY_REQUIRED"
+msgstr "Counterparty Required"
+
+msgid "CREATE_SHARE_LINK_FAILED"
+msgstr "Create Share Link Failed"
+
+msgid "CRM_ACL_INVALID"
+msgstr "Crm Acl Invalid"
+
+msgid "CRM_ACTIVITY_INVALID_STATUS"
+msgstr "Crm Activity Invalid Status"
+
+msgid "CRM_ACTIVITY_PERSON_OR_LEAD"
+msgstr "Crm Activity Person Or Lead"
+
+msgid "CRM_ASSIGNEE_CONFLICT"
+msgstr "Crm Assignee Conflict"
+
+msgid "CRM_CF_INVALID_ENTITY"
+msgstr "Crm Cf Invalid Entity"
+
+msgid "CRM_CF_INVALID_TYPE"
+msgstr "Crm Cf Invalid Type"
+
+msgid "CRM_CF_INVALID_VALUE"
+msgstr "Crm Cf Invalid Value"
+
+msgid "CRM_CF_KEY_REQUIRED"
+msgstr "Crm Cf Key Required"
+
+msgid "CRM_CF_OPTIONS_REQUIRED"
+msgstr "Crm Cf Options Required"
+
+msgid "CRM_CHAT_ASSIGNEE_INVALID"
+msgstr "Crm Chat Assignee Invalid"
+
+msgid "CRM_CHAT_BULK_DELETE_CONFIRMATION_REQUIRED"
+msgstr "Crm Chat Bulk Delete Confirmation Required"
+
+msgid "CRM_CHAT_FILE_MISSING_ON_STORAGE"
+msgstr "Crm Chat File Missing On Storage"
+
+msgid "CRM_CHAT_LINK_CONFLICT"
+msgstr "Crm Chat Link Conflict"
+
+msgid "CRM_CHAT_ORIGINS_REQUIRED"
+msgstr "Crm Chat Origins Required"
+
+msgid "CRM_CLOSE_DATE_CONFLICT"
+msgstr "Crm Close Date Conflict"
+
+msgid "CRM_CLOSE_REASON_INVALID"
+msgstr "Crm Close Reason Invalid"
+
+msgid "CRM_CLOSE_REASON_INVALID_TYPE"
+msgstr "Crm Close Reason Invalid Type"
+
+msgid "CRM_CONVERT_FAILED"
+msgstr "Crm Convert Failed"
+
+msgid "CRM_CURRENCY_NOT_IN_BUSINESS"
+msgstr "Crm Currency Not In Business"
+
+msgid "CRM_DEAL_ALREADY_INVOICED"
+msgstr "Crm Deal Already Invoiced"
+
+msgid "CRM_DEAL_DOCUMENT_ROLE_INVALID"
+msgstr "Crm Deal Document Role Invalid"
+
+msgid "CRM_DEAL_LINE_INVALID"
+msgstr "Crm Deal Line Invalid"
+
+msgid "CRM_DEAL_LOST_REASON_INVALID"
+msgstr "Crm Deal Lost Reason Invalid"
+
+msgid "CRM_DEAL_LOST_REASON_REQUIRED"
+msgstr "Crm Deal Lost Reason Required"
+
+msgid "CRM_DEAL_NO_CURRENCY"
+msgstr "Crm Deal No Currency"
+
+msgid "CRM_DEAL_NO_INVOICEABLE_LINES"
+msgstr "Crm Deal No Invoiceable Lines"
+
+msgid "CRM_DEAL_WON_REASON_INVALID"
+msgstr "Crm Deal Won Reason Invalid"
+
+msgid "CRM_DEAL_WON_REASON_REQUIRED"
+msgstr "Crm Deal Won Reason Required"
+
+msgid "CRM_DOCUMENT_NOT_IN_BUSINESS"
+msgstr "Crm Document Not In Business"
+
+msgid "CRM_FOLLOW_UP_CONFLICT"
+msgstr "Crm Follow Up Conflict"
+
+msgid "CRM_FORECAST_CATEGORY_INVALID"
+msgstr "Crm Forecast Category Invalid"
+
+msgid "CRM_INVOICE_PERMISSION_REQUIRED"
+msgstr "Crm Invoice Permission Required"
+
+msgid "CRM_LEAD_ALREADY_CONVERTED"
+msgstr "Crm Lead Already Converted"
+
+msgid "CRM_LEAD_DUPLICATE"
+msgstr "Crm Lead Duplicate"
+
+msgid "CRM_MANAGER_CYCLE"
+msgstr "Crm Manager Cycle"
+
+msgid "CRM_ORG_CONTACT_IN_USE"
+msgstr "Crm Org Contact In Use"
+
+msgid "CRM_ORG_IN_USE"
+msgstr "Crm Org In Use"
+
+msgid "CRM_ORG_PERSON_MISMATCH"
+msgstr "Crm Org Person Mismatch"
+
+msgid "CRM_PERSON_NOT_IN_BUSINESS"
+msgstr "Crm Person Not In Business"
+
+msgid "CRM_PROCESS_IN_USE"
+msgstr "Crm Process In Use"
+
+msgid "CRM_QUEUE_ALREADY_CLAIMED"
+msgstr "Crm Queue Already Claimed"
+
+msgid "CRM_QUEUE_FORBIDDEN"
+msgstr "Crm Queue Forbidden"
+
+msgid "CRM_QUEUE_IN_USE"
+msgstr "Crm Queue In Use"
+
+msgid "CRM_QUEUE_LEAD_NOT_FOUND"
+msgstr "Crm Queue Lead Not Found"
+
+msgid "CRM_QUOTA_AMOUNT_INVALID"
+msgstr "Crm Quota Amount Invalid"
+
+msgid "CRM_QUOTA_PERIOD_INVALID"
+msgstr "Crm Quota Period Invalid"
+
+msgid "CRM_RECORD_FORBIDDEN"
+msgstr "Crm Record Forbidden"
+
+msgid "CRM_SAVED_VIEW_ENTITY_INVALID"
+msgstr "Crm Saved View Entity Invalid"
+
+msgid "CRM_SAVED_VIEW_EXISTS"
+msgstr "Crm Saved View Exists"
+
+msgid "CRM_SAVED_VIEW_FILTERS_INVALID"
+msgstr "Crm Saved View Filters Invalid"
+
+msgid "CRM_SAVED_VIEW_FORBIDDEN"
+msgstr "Crm Saved View Forbidden"
+
+msgid "CRM_SAVED_VIEW_LIMIT"
+msgstr "Crm Saved View Limit"
+
+msgid "CRM_SAVED_VIEW_NAME_INVALID"
+msgstr "Crm Saved View Name Invalid"
+
+msgid "CRM_SAVED_VIEW_NOT_FOUND"
+msgstr "Crm Saved View Not Found"
+
+msgid "CRM_SEQ_INVALID_ENTITY"
+msgstr "Crm Seq Invalid Entity"
+
+msgid "CRM_SEQ_NOT_FOUND"
+msgstr "Crm Seq Not Found"
+
+msgid "CRM_STAGE_IN_USE"
+msgstr "Crm Stage In Use"
+
+msgid "CRM_TAG_NAME_REQUIRED"
+msgstr "Crm Tag Name Required"
+
+msgid "CRM_USER_NOT_IN_BUSINESS"
+msgstr "Crm User Not In Business"
+
+msgid "CRM_WAREHOUSE_NOT_IN_BUSINESS"
+msgstr "Crm Warehouse Not In Business"
+
+msgid "CRM_WON_REASON_REQUIRED"
+msgstr "Crm Won Reason Required"
+
+msgid "CURRENCY_ALREADY_ADDED"
+msgstr "Currency Already Added"
+
+msgid "CURRENCY_CODE_REQUIRED"
+msgstr "Currency Code Required"
+
+msgid "CURRENCY_DUPLICATE"
+msgstr "Currency Duplicate"
+
+msgid "CURRENCY_ID_INVALID"
+msgstr "Currency Id Invalid"
+
+msgid "CURRENCY_INVALID"
+msgstr "Currency Invalid"
+
+msgid "CURRENCY_IN_USE"
+msgstr "Currency In Use"
+
+msgid "CURRENCY_IS_BASE"
+msgstr "Currency Is Base"
+
+msgid "CURRENCY_NOT_ALLOWED"
+msgstr "Currency Not Allowed"
+
+msgid "CURRENCY_NOT_FOUND"
+msgstr "Currency Not Found"
+
+msgid "CURRENCY_NOT_SET"
+msgstr "Currency Not Set"
+
+msgid "CURRENCY_REQUIRED"
+msgstr "Currency Required"
+
+msgid "CUSTODIAN_REQUIRED"
+msgstr "Custodian Required"
+
+msgid "CUSTOMER_CREATE_FAILED"
+msgstr "Customer Create Failed"
+
+msgid "CUSTOMER_QUICK_ENTRY_REQUIRED"
+msgstr "Customer Quick Entry Required"
+
+msgid "DATABASE_ERROR"
+msgstr "Database Error"
+
+msgid "DATABASE_TIMEOUT"
+msgstr "Database Timeout"
+
+msgid "DATE_OUTSIDE_FISCAL_YEAR"
+msgstr "Date Outside Fiscal Year"
+
+msgid "DATE_OUT_OF_RANGE"
+msgstr "Date Out Of Range"
+
+msgid "DATE_REQUIRED"
+msgstr "Date Required"
+
+msgid "DEADLINE_PASSED"
+msgstr "Deadline Passed"
+
+msgid "DECLINING_RATE_REQUIRED"
+msgstr "Declining Rate Required"
+
+msgid "DELEGATION_EXPIRED"
+msgstr "Delegation Expired"
+
+msgid "DELEGATION_SELF"
+msgstr "Delegation Self"
+
+msgid "DELETE_ERROR"
+msgstr "Delete Error"
+
+msgid "DEPRECIATION_ALREADY_POSTED"
+msgstr "Depreciation Already Posted"
+
+msgid "DETAILS_TOO_SHORT"
+msgstr "Details Too Short"
+
+msgid "DIRECT_PO_DISABLED"
+msgstr "Direct Po Disabled"
+
+msgid "DISCOUNT_EXCEEDS_BID"
+msgstr "Discount Exceeds Bid"
+
+msgid "DISCOUNT_EXCEEDS_LINE"
+msgstr "Discount Exceeds Line"
+
+msgid "DISCOUNT_EXCEEDS_ORDER"
+msgstr "Discount Exceeds Order"
+
+msgid "DISPOSAL_BEFORE_DEPRECIATION"
+msgstr "Disposal Before Depreciation"
+
+msgid "DISTRIBUTION_PLUGIN_NOT_ACTIVE"
+msgstr "Distribution Plugin Not Active"
+
+msgid "DOCUMENT_CODE_RACE"
+msgstr "Document Code Race"
+
+msgid "DOCUMENT_DATE_REQUIRED"
+msgstr "Document Date Required"
+
+msgid "DOCUMENT_TYPE_REQUIRED"
+msgstr "Document Type Required"
+
+msgid "DRAFT_RUNS_EXIST"
+msgstr "Draft Runs Exist"
+
+msgid "DRAFT_RUN_OPEN"
+msgstr "Draft Run Open"
+
+msgid "DUPLICATE"
+msgstr "Duplicate"
+
+msgid "DUPLICATE_ATTRIBUTE_TITLE"
+msgstr "Duplicate Attribute Title"
+
+msgid "DUPLICATE_BUNDLE_NAME"
+msgstr "Duplicate Bundle Name"
+
+msgid "DUPLICATE_BUNDLE_PRODUCT"
+msgstr "Duplicate Bundle Product"
+
+msgid "DUPLICATE_BUY_RISK"
+msgstr "Duplicate Buy Risk"
+
+msgid "DUPLICATE_CATALOG_SPEC_FIELD"
+msgstr "Duplicate Catalog Spec Field"
+
+msgid "DUPLICATE_DOCUMENT_CODE"
+msgstr "Duplicate Document Code"
+
+msgid "DUPLICATE_GENERAL_BARCODE"
+msgstr "Duplicate General Barcode"
+
+msgid "DUPLICATE_MODEL_CODE"
+msgstr "Duplicate Model Code"
+
+msgid "DUPLICATE_NAME"
+msgstr "Duplicate Name"
+
+msgid "DUPLICATE_OPENING_BALANCE_BANK"
+msgstr "Duplicate Opening Balance Bank"
+
+msgid "DUPLICATE_OPENING_BALANCE_CASH_REGISTER"
+msgstr "Duplicate Opening Balance Cash Register"
+
+msgid "DUPLICATE_OPENING_BALANCE_PERSON"
+msgstr "Duplicate Opening Balance Person"
+
+msgid "DUPLICATE_OPENING_BALANCE_PETTY_CASH"
+msgstr "Duplicate Opening Balance Petty Cash"
+
+msgid "DUPLICATE_OPENING_BALANCE_PRODUCT_WAREHOUSE"
+msgstr "Duplicate Opening Balance Product Warehouse"
+
+msgid "DUPLICATE_PERSON_CODE"
+msgstr "Duplicate Person Code"
+
+msgid "DUPLICATE_PERSON_GROUP_CODE"
+msgstr "Duplicate Person Group Code"
+
+msgid "DUPLICATE_PLAN_CODE"
+msgstr "Duplicate Plan Code"
+
+msgid "DUPLICATE_PRICE_LIST_NAME"
+msgstr "Duplicate Price List Name"
+
+msgid "DUPLICATE_PRODUCT_CODE"
+msgstr "Duplicate Product Code"
+
+msgid "DUPLICATE_WAREHOUSE_CODE"
+msgstr "Duplicate Warehouse Code"
+
+msgid "EFFECTIVE_AT_INVALID"
+msgstr "Effective At Invalid"
+
+msgid "EFFECTIVE_AT_REQUIRED"
+msgstr "Effective At Required"
+
+msgid "EMAIL_ALREADY_VERIFIED"
+msgstr "Email Already Verified"
+
+msgid "EMAIL_MISMATCH"
+msgstr "Email Mismatch"
+
+msgid "EMAIL_NOT_SET"
+msgstr "Email Not Set"
+
+msgid "EMAIL_REQUIRED"
+msgstr "Email Required"
+
+msgid "EMAIL_SEND_FAILED"
+msgstr "Email Send Failed"
+
+msgid "EMPLOYEE_EXISTS"
+msgstr "Employee Exists"
+
+msgid "EMPLOYEE_REQUIRED"
+msgstr "Employee Required"
+
+msgid "EMPTY_AUDIO"
+msgstr "Empty Audio"
+
+msgid "EMPTY_FILE"
+msgstr "Empty File"
+
+msgid "EMPTY_SCRIPT"
+msgstr "Empty Script"
+
+msgid "ENCODING_ERROR"
+msgstr "Encoding Error"
+
+msgid "ENVELOPE_BEFORE_DEADLINE"
+msgstr "Envelope Before Deadline"
+
+msgid "EQUITY_ACCOUNT_NOT_FOUND"
+msgstr "Equity Account Not Found"
+
+msgid "EQUITY_ACCOUNT_REQUIRED"
+msgstr "Equity Account Required"
+
+msgid "EVENT_AWARDED"
+msgstr "Event Awarded"
+
+msgid "EVENT_CLOSED"
+msgstr "Event Closed"
+
+msgid "EVENT_NOT_FOUND"
+msgstr "Event Not Found"
+
+msgid "EXECUTION_NOT_FOUND"
+msgstr "Execution Not Found"
+
+msgid "EXPIRED_INSTANCE_BLOCKED"
+msgstr "Expired Instance Blocked"
+
+msgid "EXPIRED_LOT_BLOCKED"
+msgstr "Expired Lot Blocked"
+
+msgid "EXPIRY_NOT_ENABLED"
+msgstr "Expiry Not Enabled"
+
+msgid "EXPIRY_REQUIRES_INVENTORY"
+msgstr "Expiry Requires Inventory"
+
+msgid "FANAVA_ACCOUNT_CREDENTIALS_MISSING"
+msgstr "Fanava Account Credentials Missing"
+
+msgid "FANAVA_ACCOUNT_NOT_CONNECTED"
+msgstr "Fanava Account Not Connected"
+
+msgid "FANAVA_ACCOUNT_NOT_FOUND"
+msgstr "Fanava Account Not Found"
+
+msgid "FANAVA_BROKER_CODE_MISSING"
+msgstr "Fanava Broker Code Missing"
+
+msgid "FANAVA_CONSENT_REQUIRED"
+msgstr "Fanava Consent Required"
+
+msgid "FANAVA_ENROLLMENT_DATA_MISSING"
+msgstr "Fanava Enrollment Data Missing"
+
+msgid "FANAVA_INVALID_BIRTH_DATE"
+msgstr "Fanava Invalid Birth Date"
+
+msgid "FANAVA_INVALID_NATIONAL_CODE"
+msgstr "Fanava Invalid National Code"
+
+msgid "FANAVA_INVALID_PHONE"
+msgstr "Fanava Invalid Phone"
+
+msgid "FANAVA_INVOICE_DELETE_NOT_ALLOWED"
+msgstr "Fanava Invoice Delete Not Allowed"
+
+msgid "FANAVA_INVOICE_ID_MISSING"
+msgstr "Fanava Invoice Id Missing"
+
+msgid "FANAVA_INVOICE_NOT_READY_FOR_INQUIRY"
+msgstr "Fanava Invoice Not Ready For Inquiry"
+
+msgid "FANAVA_REAUTH_FAILED"
+msgstr "Fanava Reauth Failed"
+
+msgid "FANAVA_REGISTRATION_IN_PROGRESS"
+msgstr "Fanava Registration In Progress"
+
+msgid "FANAVA_RESULT_UNKNOWN"
+msgstr "Fanava Result Unknown"
+
+msgid "FANAVA_SANDBOX_UNAVAILABLE"
+msgstr "Fanava Sandbox Unavailable"
+
+msgid "FILE_NOT_FOUND"
+msgstr "File Not Found"
+
+msgid "FILE_STORAGE_EMPTY_CONTENT"
+msgstr "File Storage Empty Content"
+
+msgid "FILE_TOO_LARGE"
+msgstr "File Too Large"
+
+msgid "FILE_UPLOAD_ERROR"
+msgstr "File Upload Error"
+
+msgid "FILTER_REQUIRED"
+msgstr "Filter Required"
+
+msgid "FINANCIAL_SEALED"
+msgstr "Financial Sealed"
+
+msgid "FISCAL_YEAR_ALREADY_CLOSED"
+msgstr "Fiscal Year Already Closed"
+
+msgid "FISCAL_YEAR_NOT_CURRENT"
+msgstr "Fiscal Year Not Current"
+
+msgid "FISCAL_YEAR_NOT_FOUND"
+msgstr "Fiscal Year Not Found"
+
+msgid "FISCAL_YEAR_REQUIRED"
+msgstr "Fiscal Year Required"
+
+msgid "FIXED_ASSETS_DISABLED"
+msgstr "Fixed Assets Disabled"
+
+msgid "FIXED_ASSETS_PLUGIN_NOT_ACTIVE"
+msgstr "Fixed Assets Plugin Not Active"
+
+msgid "FIXED_ASSET_CLASS_REQUIRED"
+msgstr "Fixed Asset Class Required"
+
+msgid "FREE_PLAN_ALREADY_ACTIVE"
+msgstr "Free Plan Already Active"
+
+msgid "FTP_NOT_CONFIGURED"
+msgstr "Ftp Not Configured"
+
+msgid "FTP_PASSWORD_REQUIRED"
+msgstr "Ftp Password Required"
+
+msgid "FTP_TEST_INVALID"
+msgstr "Ftp Test Invalid"
+
+msgid "FX_API_KEY_MISSING"
+msgstr "Fx Api Key Missing"
+
+msgid "FX_APPLY_ITEMS_REQUIRED"
+msgstr "Fx Apply Items Required"
+
+msgid "FX_AUTO_INTERVAL_INVALID"
+msgstr "Fx Auto Interval Invalid"
+
+msgid "FX_AUTO_MIN_CHANGE_INVALID"
+msgstr "Fx Auto Min Change Invalid"
+
+msgid "FX_AUTO_MODE_INVALID"
+msgstr "Fx Auto Mode Invalid"
+
+msgid "FX_AUTO_NO_ACTOR"
+msgstr "Fx Auto No Actor"
+
+msgid "FX_AUTO_RULES_INVALID"
+msgstr "Fx Auto Rules Invalid"
+
+msgid "FX_AUTO_STALE_INVALID"
+msgstr "Fx Auto Stale Invalid"
+
+msgid "FX_AUTO_TIMES_INVALID"
+msgstr "Fx Auto Times Invalid"
+
+msgid "FX_AUTO_TIMES_REQUIRED"
+msgstr "Fx Auto Times Required"
+
+msgid "FX_BASE_STAMP_ERROR"
+msgstr "Fx Base Stamp Error"
+
+msgid "FX_BULK_ITEMS_REQUIRED"
+msgstr "Fx Bulk Items Required"
+
+msgid "FX_CONFIG_INVALID"
+msgstr "Fx Config Invalid"
+
+msgid "FX_INTERVAL_INVALID"
+msgstr "Fx Interval Invalid"
+
+msgid "FX_OFFSET_DIR_INVALID"
+msgstr "Fx Offset Dir Invalid"
+
+msgid "FX_OFFSET_TYPE_INVALID"
+msgstr "Fx Offset Type Invalid"
+
+msgid "FX_PROVIDER_BAD_RESPONSE"
+msgstr "Fx Provider Bad Response"
+
+msgid "FX_PROVIDER_NOT_FOUND"
+msgstr "Fx Provider Not Found"
+
+msgid "GATEWAY_CHECK_FAILED"
+msgstr "Gateway Check Failed"
+
+msgid "GATEWAY_DISABLED"
+msgstr "Gateway Disabled"
+
+msgid "GATEWAY_INIT_FAILED"
+msgstr "Gateway Init Failed"
+
+msgid "GATEWAY_NOT_CONFIGURED"
+msgstr "Gateway Not Configured"
+
+msgid "GATEWAY_NOT_FOUND"
+msgstr "Gateway Not Found"
+
+msgid "GATEWAY_NOT_LINKED"
+msgstr "Gateway Not Linked"
+
+msgid "GENERAL_BARCODE_CONFLICT"
+msgstr "General Barcode Conflict"
+
+msgid "GENERAL_BARCODE_CONFLICTS_WITH_UNIQUE_INSTANCE"
+msgstr "General Barcode Conflicts With Unique Instance"
+
+msgid "GENERAL_BARCODE_TOTAL_TOO_LONG"
+msgstr "General Barcode Total Too Long"
+
+msgid "GIT_URL_REQUIRED"
+msgstr "Git Url Required"
+
+msgid "GLOBAL_DISCOUNT_BASIS_ZERO"
+msgstr "Global Discount Basis Zero"
+
+msgid "GLOBAL_DISCOUNT_ERROR"
+msgstr "Global Discount Error"
+
+msgid "GOODS_INCOME_POST_PERMISSION_REQUIRED"
+msgstr "Goods Income Post Permission Required"
+
+msgid "GUARANTEE_TARGET_MISMATCH"
+msgstr "Guarantee Target Mismatch"
+
+msgid "GUARANTEE_TARGET_REQUIRED"
+msgstr "Guarantee Target Required"
+
+msgid "HAS_CHILDREN"
+msgstr "Has Children"
+
+msgid "HS60_NOT_SUPPORTED"
+msgstr "Hs60 Not Supported"
+
+msgid "HSCRIPT_ASYNC_NOT_ALLOWED"
+msgstr "Hscript Async Not Allowed"
+
+msgid "HSCRIPT_EXCEL_NOT_ALLOWED"
+msgstr "Hscript Excel Not Allowed"
+
+msgid "HSCRIPT_PDF_NOT_ALLOWED"
+msgstr "Hscript Pdf Not Allowed"
+
+msgid "HSCRIPT_PLUGIN_NOT_ACTIVE"
+msgstr "Hscript Plugin Not Active"
+
+msgid "HSCRIPT_RATE_LIMIT"
+msgstr "Hscript Rate Limit"
+
+msgid "HSCRIPT_REPORT_NOT_FOUND"
+msgstr "Hscript Report Not Found"
+
+msgid "HSCRIPT_REPORT_NOT_PUBLISHED"
+msgstr "Hscript Report Not Published"
+
+msgid "HSCRIPT_RUN_FAILED"
+msgstr "Hscript Run Failed"
+
+msgid "HSCRIPT_SCHEDULE_NOT_FOUND"
+msgstr "Hscript Schedule Not Found"
+
+msgid "HSCRIPT_SYNTAX_ERROR"
+msgstr "Hscript Syntax Error"
+
+msgid "HSCRIPT_VERSION_NOT_FOUND"
+msgstr "Hscript Version Not Found"
+
+msgid "IMPORT_WRITE_CONFLICT"
+msgstr "Import Write Conflict"
+
+msgid "INCONSISTENT_LINE_TOTAL"
+msgstr "Inconsistent Line Total"
+
+msgid "INSTALLMENT_ALLOCATIONS_REQUIRED"
+msgstr "Installment Allocations Required"
+
+msgid "INSTALLMENT_ALLOCATION_INVALID"
+msgstr "Installment Allocation Invalid"
+
+msgid "INSTALLMENT_CURRENCY_MISMATCH"
+msgstr "Installment Currency Mismatch"
+
+msgid "INSTALLMENT_INVOICE_INVALID"
+msgstr "Installment Invoice Invalid"
+
+msgid "INSTALLMENT_INVOICE_NOT_FOUND"
+msgstr "Installment Invoice Not Found"
+
+msgid "INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT"
+msgstr "Installment Not Allowed For Payment"
+
+msgid "INSTALLMENT_OVERPAY_PER_SEQ"
+msgstr "Installment Overpay Per Seq"
+
+msgid "INSTALLMENT_OVER_PERSON_LINES"
+msgstr "Installment Over Person Lines"
+
+msgid "INSTALLMENT_PERSON_MISMATCH"
+msgstr "Installment Person Mismatch"
+
+msgid "INSTALLMENT_PERSON_REQUIRED"
+msgstr "Installment Person Required"
+
+msgid "INSTALLMENT_PLAN_NOT_FOUND"
+msgstr "Installment Plan Not Found"
+
+msgid "INSTALLMENT_SEQ_NOT_FOUND"
+msgstr "Installment Seq Not Found"
+
+msgid "INSTANCE_DATES_REQUIRED"
+msgstr "Instance Dates Required"
+
+msgid "INSTANCE_QTY_MISMATCH"
+msgstr "Instance Qty Mismatch"
+
+msgid "INSTANCE_REQUIRED"
+msgstr "Instance Required"
+
+msgid "INSUFFICIENT_CHECKS"
+msgstr "Insufficient Checks"
+
+msgid "INSUFFICIENT_FUNDS"
+msgstr "Insufficient Funds"
+
+msgid "INSUFFICIENT_LOT"
+msgstr "Insufficient Lot"
+
+msgid "INSUFFICIENT_PHYSICAL_STOCK"
+msgstr "Insufficient Physical Stock"
+
+msgid "INSUFFICIENT_PLACEMENT_QTY"
+msgstr "Insufficient Placement Qty"
+
+msgid "INSUFFICIENT_UNIQUE"
+msgstr "Insufficient Unique"
+
+msgid "INSUFFICIENT_WALLET_FUNDS"
+msgstr "Insufficient Wallet Funds"
+
+msgid "INTERNAL_ERROR"
+msgstr "Internal Error"
+
+msgid "INVALID_ACCESS_TOKEN"
+msgstr "Invalid Access Token"
+
+msgid "INVALID_ACCOUNTING_IDLE_FACTOR"
+msgstr "Invalid Accounting Idle Factor"
+
+msgid "INVALID_ACCOUNT_IDS"
+msgstr "Invalid Account Ids"
+
+msgid "INVALID_ACQUISITION_KIND"
+msgstr "Invalid Acquisition Kind"
+
+msgid "INVALID_AMOUNT"
+msgstr "Invalid Amount"
+
+msgid "INVALID_AMOUNT_RANGE"
+msgstr "Invalid Amount Range"
+
+msgid "INVALID_API_BASE_URL"
+msgstr "Invalid Api Base Url"
+
+msgid "INVALID_API_KEY"
+msgstr "Invalid Api Key"
+
+msgid "INVALID_ATTACHMENTS"
+msgstr "Invalid Attachments"
+
+msgid "INVALID_ATTRIBUTE"
+msgstr "Invalid Attribute"
+
+msgid "INVALID_AUDIO"
+msgstr "Invalid Audio"
+
+msgid "INVALID_BACKUP"
+msgstr "Invalid Backup"
+
+msgid "INVALID_BODY"
+msgstr "Invalid Body"
+
+msgid "INVALID_BOM_DATE"
+msgstr "Invalid Bom Date"
+
+msgid "INVALID_BOM_ITEM"
+msgstr "Invalid Bom Item"
+
+msgid "INVALID_BOM_OPERATION"
+msgstr "Invalid Bom Operation"
+
+msgid "INVALID_BOM_OUTPUT"
+msgstr "Invalid Bom Output"
+
+msgid "INVALID_BROKER_CODE"
+msgstr "Invalid Broker Code"
+
+msgid "INVALID_CAPTCHA_LENGTH"
+msgstr "Invalid Captcha Length"
+
+msgid "INVALID_CAPTCHA_MAX_ATTEMPTS"
+msgstr "Invalid Captcha Max Attempts"
+
+msgid "INVALID_CAPTCHA_MODE"
+msgstr "Invalid Captcha Mode"
+
+msgid "INVALID_CAPTCHA_RATE"
+msgstr "Invalid Captcha Rate"
+
+msgid "INVALID_CAPTCHA_RATE_WINDOW"
+msgstr "Invalid Captcha Rate Window"
+
+msgid "INVALID_CAPTCHA_TTL"
+msgstr "Invalid Captcha Ttl"
+
+msgid "INVALID_CATALOG_GALLERY"
+msgstr "Invalid Catalog Gallery"
+
+msgid "INVALID_CATALOG_SPECIFICATIONS"
+msgstr "Invalid Catalog Specifications"
+
+msgid "INVALID_CLIENT_ID"
+msgstr "Invalid Client Id"
+
+msgid "INVALID_CLOSING_END_DATE"
+msgstr "Invalid Closing End Date"
+
+msgid "INVALID_CODE"
+msgstr "Invalid Code"
+
+msgid "INVALID_COMMISSION_DATE"
+msgstr "Invalid Commission Date"
+
+msgid "INVALID_CONFIG"
+msgstr "Invalid Config"
+
+msgid "INVALID_CONTRACT_DURATION"
+msgstr "Invalid Contract Duration"
+
+msgid "INVALID_CONVENTION"
+msgstr "Invalid Convention"
+
+msgid "INVALID_COST"
+msgstr "Invalid Cost"
+
+msgid "INVALID_CRON"
+msgstr "Invalid Cron"
+
+msgid "INVALID_CURRENCY"
+msgstr "Invalid Currency"
+
+msgid "INVALID_CUSTOMER_MOBILE"
+msgstr "Invalid Customer Mobile"
+
+msgid "INVALID_DAYS"
+msgstr "Invalid Days"
+
+msgid "INVALID_DECISION"
+msgstr "Invalid Decision"
+
+msgid "INVALID_DEFAULT_MODEL"
+msgstr "Invalid Default Model"
+
+msgid "INVALID_DELIVERY"
+msgstr "Invalid Delivery"
+
+msgid "INVALID_DESTINATION_AMOUNT"
+msgstr "Invalid Destination Amount"
+
+msgid "INVALID_DISPOSAL_DATE"
+msgstr "Invalid Disposal Date"
+
+msgid "INVALID_DISPOSAL_KIND"
+msgstr "Invalid Disposal Kind"
+
+msgid "INVALID_DOCUMENT_CODE"
+msgstr "Invalid Document Code"
+
+msgid "INVALID_DOCUMENT_DATE"
+msgstr "Invalid Document Date"
+
+msgid "INVALID_DOCUMENT_TYPE"
+msgstr "Invalid Document Type"
+
+msgid "INVALID_DOC_KIND"
+msgstr "Invalid Doc Kind"
+
+msgid "INVALID_DOC_TYPE"
+msgstr "Invalid Doc Type"
+
+msgid "INVALID_EVENT_TYPE"
+msgstr "Invalid Event Type"
+
+msgid "INVALID_EXPENDITURE_KIND"
+msgstr "Invalid Expenditure Kind"
+
+msgid "INVALID_EXTRA_SETTINGS"
+msgstr "Invalid Extra Settings"
+
+msgid "INVALID_FEE_PERCENT"
+msgstr "Invalid Fee Percent"
+
+msgid "INVALID_FILE"
+msgstr "Invalid File"
+
+msgid "INVALID_FILE_FORMAT"
+msgstr "Invalid File Format"
+
+msgid "INVALID_FILE_TYPE"
+msgstr "Invalid File Type"
+
+msgid "INVALID_FIREWALL_AUTO_BAN_DURATION"
+msgstr "Invalid Firewall Auto Ban Duration"
+
+msgid "INVALID_FORGOT_RATE"
+msgstr "Invalid Forgot Rate"
+
+msgid "INVALID_FORGOT_WINDOW"
+msgstr "Invalid Forgot Window"
+
+msgid "INVALID_FORMAT"
+msgstr "Invalid Format"
+
+msgid "INVALID_FX_RATE"
+msgstr "Invalid Fx Rate"
+
+msgid "INVALID_GATEWAY"
+msgstr "Invalid Gateway"
+
+msgid "INVALID_GATEWAY_ID"
+msgstr "Invalid Gateway Id"
+
+msgid "INVALID_HOST"
+msgstr "Invalid Host"
+
+msgid "INVALID_IDLE_FROM"
+msgstr "Invalid Idle From"
+
+msgid "INVALID_IDLE_MONTHS"
+msgstr "Invalid Idle Months"
+
+msgid "INVALID_IMPORT_MODE"
+msgstr "Invalid Import Mode"
+
+msgid "INVALID_INAPP_ALERT_MODE"
+msgstr "Invalid Inapp Alert Mode"
+
+msgid "INVALID_INAPP_SOUND_ID"
+msgstr "Invalid Inapp Sound Id"
+
+msgid "INVALID_INPUT"
+msgstr "Invalid Input"
+
+msgid "INVALID_INSTALLMENT_PLAN"
+msgstr "Invalid Installment Plan"
+
+msgid "INVALID_INTRO"
+msgstr "Invalid Intro"
+
+msgid "INVALID_INVENTORY_FOR_SERVICE"
+msgstr "Invalid Inventory For Service"
+
+msgid "INVALID_INVOICE_ADJUSTMENTS"
+msgstr "Invalid Invoice Adjustments"
+
+msgid "INVALID_INVOICE_ALLOCATION"
+msgstr "Invalid Invoice Allocation"
+
+msgid "INVALID_INVOICE_TYPE"
+msgstr "Invalid Invoice Type"
+
+msgid "INVALID_ITEM_KIND"
+msgstr "Invalid Item Kind"
+
+msgid "INVALID_LANGUAGE"
+msgstr "Invalid Language"
+
+msgid "INVALID_LIMIT"
+msgstr "Invalid Limit"
+
+msgid "INVALID_LINE"
+msgstr "Invalid Line"
+
+msgid "INVALID_LINE_ATTRIBUTES"
+msgstr "Invalid Line Attributes"
+
+msgid "INVALID_LINE_UNIT"
+msgstr "Invalid Line Unit"
+
+msgid "INVALID_LOCATION"
+msgstr "Invalid Location"
+
+msgid "INVALID_LOGIN_BACKOFF_FAILS"
+msgstr "Invalid Login Backoff Fails"
+
+msgid "INVALID_LOGIN_BACKOFF_SEC"
+msgstr "Invalid Login Backoff Sec"
+
+msgid "INVALID_LOGIN_BACKOFF_WINDOW"
+msgstr "Invalid Login Backoff Window"
+
+msgid "INVALID_LOGIN_RATE"
+msgstr "Invalid Login Rate"
+
+msgid "INVALID_LOGIN_RATE_LONG"
+msgstr "Invalid Login Rate Long"
+
+msgid "INVALID_LOGIN_RATE_WINDOW"
+msgstr "Invalid Login Rate Window"
+
+msgid "INVALID_LOGIN_RATE_WINDOW_LONG"
+msgstr "Invalid Login Rate Window Long"
+
+msgid "INVALID_LOT_ALLOCATION"
+msgstr "Invalid Lot Allocation"
+
+msgid "INVALID_LOT_DATE"
+msgstr "Invalid Lot Date"
+
+msgid "INVALID_MAX_FILE_SIZE"
+msgstr "Invalid Max File Size"
+
+msgid "INVALID_MAX_USERS"
+msgstr "Invalid Max Users"
+
+msgid "INVALID_MCP_OAUTH_SESSION_DAYS"
+msgstr "Invalid Mcp Oauth Session Days"
+
+msgid "INVALID_MESSAGE"
+msgstr "Invalid Message"
+
+msgid "INVALID_MESSAGES"
+msgstr "Invalid Messages"
+
+msgid "INVALID_METHOD"
+msgstr "Invalid Method"
+
+msgid "INVALID_MODELS"
+msgstr "Invalid Models"
+
+msgid "INVALID_MOVEMENT"
+msgstr "Invalid Movement"
+
+msgid "INVALID_NAME"
+msgstr "Invalid Name"
+
+msgid "INVALID_NET_AMOUNT"
+msgstr "Invalid Net Amount"
+
+msgid "INVALID_OPENING_ACCUM"
+msgstr "Invalid Opening Accum"
+
+msgid "INVALID_OPENING_BALANCE"
+msgstr "Invalid Opening Balance"
+
+msgid "INVALID_OPENING_BALANCE_AMOUNT"
+msgstr "Invalid Opening Balance Amount"
+
+msgid "INVALID_OPENING_BALANCE_COST"
+msgstr "Invalid Opening Balance Cost"
+
+msgid "INVALID_OPENING_BALANCE_QUANTITY"
+msgstr "Invalid Opening Balance Quantity"
+
+msgid "INVALID_OPENING_BALANCE_TYPE"
+msgstr "Invalid Opening Balance Type"
+
+msgid "INVALID_OPERATION"
+msgstr "Invalid Operation"
+
+msgid "INVALID_OPERATOR"
+msgstr "Invalid Operator"
+
+msgid "INVALID_OPTIONS"
+msgstr "Invalid Options"
+
+msgid "INVALID_OTP"
+msgstr "Invalid Otp"
+
+msgid "INVALID_OTP_FORMAT"
+msgstr "Invalid Otp Format"
+
+msgid "INVALID_OUTPUT_FORMAT"
+msgstr "Invalid Output Format"
+
+msgid "INVALID_PAGINATION"
+msgstr "Invalid Pagination"
+
+msgid "INVALID_PAPER_SIZE"
+msgstr "Invalid Paper Size"
+
+msgid "INVALID_PARENT"
+msgstr "Invalid Parent"
+
+msgid "INVALID_PASSWORD"
+msgstr "Invalid Password"
+
+msgid "INVALID_PAYER_NAME"
+msgstr "Invalid Payer Name"
+
+msgid "INVALID_PAYLOAD"
+msgstr "Invalid Payload"
+
+msgid "INVALID_PAYMENT_RATE"
+msgstr "Invalid Payment Rate"
+
+msgid "INVALID_PAY_PAGE_PUBLIC_BASE_URL"
+msgstr "Invalid Pay Page Public Base Url"
+
+msgid "INVALID_PERIOD"
+msgstr "Invalid Period"
+
+msgid "INVALID_PERSON"
+msgstr "Invalid Person"
+
+msgid "INVALID_PINNED_PRODUCTS"
+msgstr "Invalid Pinned Products"
+
+msgid "INVALID_PLAN_TYPE"
+msgstr "Invalid Plan Type"
+
+msgid "INVALID_POLICIES"
+msgstr "Invalid Policies"
+
+msgid "INVALID_PREFIX"
+msgstr "Invalid Prefix"
+
+msgid "INVALID_PRICE"
+msgstr "Invalid Price"
+
+msgid "INVALID_PRODUCTION_DATES"
+msgstr "Invalid Production Dates"
+
+msgid "INVALID_PRODUCTION_INVOICE"
+msgstr "Invalid Production Invoice"
+
+msgid "INVALID_PRODUCTION_OPERATIONS_COST"
+msgstr "Invalid Production Operations Cost"
+
+msgid "INVALID_PRODUCTION_ORDER"
+msgstr "Invalid Production Order"
+
+msgid "INVALID_PRODUCTION_ORDER_CLOSE_REASON"
+msgstr "Invalid Production Order Close Reason"
+
+msgid "INVALID_PRODUCTION_ORDER_LINK"
+msgstr "Invalid Production Order Link"
+
+msgid "INVALID_PRODUCTION_ORDER_TRANSITION"
+msgstr "Invalid Production Order Transition"
+
+msgid "INVALID_PRODUCTION_QUANTITY"
+msgstr "Invalid Production Quantity"
+
+msgid "INVALID_PRODUCTION_WAREHOUSE"
+msgstr "Invalid Production Warehouse"
+
+msgid "INVALID_PRODUCT_ID"
+msgstr "Invalid Product Id"
+
+msgid "INVALID_PRODUCT_IDS"
+msgstr "Invalid Product Ids"
+
+msgid "INVALID_PRODUCT_SUPPLIER"
+msgstr "Invalid Product Supplier"
+
+msgid "INVALID_PRODUCT_SUPPLIER_PERSON"
+msgstr "Invalid Product Supplier Person"
+
+msgid "INVALID_PRODUCT_SUPPLIER_SOCIAL"
+msgstr "Invalid Product Supplier Social"
+
+msgid "INVALID_PROVIDER_URL"
+msgstr "Invalid Provider Url"
+
+msgid "INVALID_PR_OTP_RATE"
+msgstr "Invalid Pr Otp Rate"
+
+msgid "INVALID_PR_OTP_WINDOW"
+msgstr "Invalid Pr Otp Window"
+
+msgid "INVALID_PUBLIC_APP_URL"
+msgstr "Invalid Public App Url"
+
+msgid "INVALID_QC"
+msgstr "Invalid Qc"
+
+msgid "INVALID_QTY"
+msgstr "Invalid Qty"
+
+msgid "INVALID_QUANTITY"
+msgstr "Invalid Quantity"
+
+msgid "INVALID_QUICK_SALE_LINE_AMOUNT"
+msgstr "Invalid Quick Sale Line Amount"
+
+msgid "INVALID_QUICK_SALE_LINE_DISCOUNT"
+msgstr "Invalid Quick Sale Line Discount"
+
+msgid "INVALID_RATING"
+msgstr "Invalid Rating"
+
+msgid "INVALID_REASON"
+msgstr "Invalid Reason"
+
+msgid "INVALID_REASONING_EFFORT"
+msgstr "Invalid Reasoning Effort"
+
+msgid "INVALID_REDIS_DB"
+msgstr "Invalid Redis Db"
+
+msgid "INVALID_REDIS_PORT"
+msgstr "Invalid Redis Port"
+
+msgid "INVALID_REFUND_AMOUNT"
+msgstr "Invalid Refund Amount"
+
+msgid "INVALID_REGISTER_RATE"
+msgstr "Invalid Register Rate"
+
+msgid "INVALID_REGISTER_WINDOW"
+msgstr "Invalid Register Window"
+
+msgid "INVALID_REPORT"
+msgstr "Invalid Report"
+
+msgid "INVALID_REQUEST"
+msgstr "Invalid Request"
+
+msgid "INVALID_RESET_RATE"
+msgstr "Invalid Reset Rate"
+
+msgid "INVALID_RESET_WINDOW"
+msgstr "Invalid Reset Window"
+
+msgid "INVALID_RESOLUTION_QUANTITY"
+msgstr "Invalid Resolution Quantity"
+
+msgid "INVALID_RETENTION_DAYS"
+msgstr "Invalid Retention Days"
+
+msgid "INVALID_RETURN_QTY"
+msgstr "Invalid Return Qty"
+
+msgid "INVALID_SALVAGE"
+msgstr "Invalid Salvage"
+
+msgid "INVALID_SCHEDULE"
+msgstr "Invalid Schedule"
+
+msgid "INVALID_SCHEDULE_MODE"
+msgstr "Invalid Schedule Mode"
+
+msgid "INVALID_SCRAP_QUANTITY"
+msgstr "Invalid Scrap Quantity"
+
+msgid "INVALID_SEARCH_FILTER"
+msgstr "Invalid Search Filter"
+
+msgid "INVALID_SESSION_TIMEOUT"
+msgstr "Invalid Session Timeout"
+
+msgid "INVALID_SETTLES_AMOUNT"
+msgstr "Invalid Settles Amount"
+
+msgid "INVALID_SHARE_COUNT"
+msgstr "Invalid Share Count"
+
+msgid "INVALID_SHARE_KIND"
+msgstr "Invalid Share Kind"
+
+msgid "INVALID_SHARE_PERCENT"
+msgstr "Invalid Share Percent"
+
+msgid "INVALID_SIGNATURE"
+msgstr "Invalid Signature"
+
+msgid "INVALID_SIMPLE_REPEAT"
+msgstr "Invalid Simple Repeat"
+
+msgid "INVALID_SLUG"
+msgstr "Invalid Slug"
+
+msgid "INVALID_SMS_COUNT"
+msgstr "Invalid Sms Count"
+
+msgid "INVALID_SMS_DEST_RATE"
+msgstr "Invalid Sms Dest Rate"
+
+msgid "INVALID_SMS_DEST_WINDOW"
+msgstr "Invalid Sms Dest Window"
+
+msgid "INVALID_SPEC"
+msgstr "Invalid Spec"
+
+msgid "INVALID_START_DATE"
+msgstr "Invalid Start Date"
+
+msgid "INVALID_STATE"
+msgstr "Invalid State"
+
+msgid "INVALID_STOCK_CORRECTION_LINES"
+msgstr "Invalid Stock Correction Lines"
+
+msgid "INVALID_STOCK_CORRECTION_REQUEST_TOKEN"
+msgstr "Invalid Stock Correction Request Token"
+
+msgid "INVALID_STORE_URL"
+msgstr "Invalid Store Url"
+
+msgid "INVALID_SUPPLIER_STATUS"
+msgstr "Invalid Supplier Status"
+
+msgid "INVALID_SUPPORT_BILLING_MODE"
+msgstr "Invalid Support Billing Mode"
+
+msgid "INVALID_TAG_IDS"
+msgstr "Invalid Tag Ids"
+
+msgid "INVALID_TAX_IDLE_FACTOR"
+msgstr "Invalid Tax Idle Factor"
+
+msgid "INVALID_TAX_PROVIDER"
+msgstr "Invalid Tax Provider"
+
+msgid "INVALID_THEME"
+msgstr "Invalid Theme"
+
+msgid "INVALID_THEME_ID"
+msgstr "Invalid Theme Id"
+
+msgid "INVALID_THRESHOLD"
+msgstr "Invalid Threshold"
+
+msgid "INVALID_TIMEZONE"
+msgstr "Invalid Timezone"
+
+msgid "INVALID_TITLE"
+msgstr "Invalid Title"
+
+msgid "INVALID_TOKEN"
+msgstr "Invalid Token"
+
+msgid "INVALID_TOKEN_COUNT"
+msgstr "Invalid Token Count"
+
+msgid "INVALID_TRIAL_DAYS"
+msgstr "Invalid Trial Days"
+
+msgid "INVALID_TX"
+msgstr "Invalid Tx"
+
+msgid "INVALID_TX_ID"
+msgstr "Invalid Tx Id"
+
+msgid "INVALID_TX_TYPE"
+msgstr "Invalid Tx Type"
+
+msgid "INVALID_UNIT"
+msgstr "Invalid Unit"
+
+msgid "INVALID_UNIT_CONVERSION"
+msgstr "Invalid Unit Conversion"
+
+msgid "INVALID_UNIT_FACTOR"
+msgstr "Invalid Unit Factor"
+
+msgid "INVALID_UNIT_LENGTH"
+msgstr "Invalid Unit Length"
+
+msgid "INVALID_URL"
+msgstr "Invalid Url"
+
+msgid "INVALID_USERNAME"
+msgstr "Invalid Username"
+
+msgid "INVALID_VARIANT_ALLOCATION"
+msgstr "Invalid Variant Allocation"
+
+msgid "INVALID_VARIANT_VALUE"
+msgstr "Invalid Variant Value"
+
+msgid "INVALID_VERSION"
+msgstr "Invalid Version"
+
+msgid "INVALID_VOICE_KIND"
+msgstr "Invalid Voice Kind"
+
+msgid "INVALID_WAREHOUSES"
+msgstr "Invalid Warehouses"
+
+msgid "INVALID_WAREHOUSE_DOCUMENT_TYPE"
+msgstr "Invalid Warehouse Document Type"
+
+msgid "INVALID_WAREHOUSE_LOCATION"
+msgstr "Invalid Warehouse Location"
+
+msgid "INVALID_WARN_PERCENT"
+msgstr "Invalid Warn Percent"
+
+msgid "INVALID_WASTAGE_PERCENT"
+msgstr "Invalid Wastage Percent"
+
+msgid "INVALID_WOO_CREATE_KEY"
+msgstr "Invalid Woo Create Key"
+
+msgid "INVALID_YIELD_PERCENT"
+msgstr "Invalid Yield Percent"
+
+msgid "INVENTORY_ACCOUNT_NOT_FOUND"
+msgstr "Inventory Account Not Found"
+
+msgid "INVENTORY_ACCOUNT_REQUIRED"
+msgstr "Inventory Account Required"
+
+msgid "INVENTORY_DISCREPANCY_ALREADY_RESOLVED"
+msgstr "Inventory Discrepancy Already Resolved"
+
+msgid "INVENTORY_DISCREPANCY_NOT_FOUND"
+msgstr "Inventory Discrepancy Not Found"
+
+msgid "INVENTORY_RESOLUTION_LINE_MISMATCH"
+msgstr "Inventory Resolution Line Mismatch"
+
+msgid "INVITE_NOT_FOUND"
+msgstr "Invite Not Found"
+
+msgid "INVOICE_ACCESS_DENIED"
+msgstr "Invoice Access Denied"
+
+msgid "INVOICE_ADJUSTMENTS_NOT_ALLOWED"
+msgstr "Invoice Adjustments Not Allowed"
+
+msgid "INVOICE_ALLOCATION_CURRENCY_REQUIRED"
+msgstr "Invoice Allocation Currency Required"
+
+msgid "INVOICE_ALREADY_SETTLED"
+msgstr "Invoice Already Settled"
+
+msgid "INVOICE_DEFAULT_WAREHOUSE_INVALID"
+msgstr "Invoice Default Warehouse Invalid"
+
+msgid "INVOICE_DEFAULT_WAREHOUSE_NOT_SET"
+msgstr "Invoice Default Warehouse Not Set"
+
+msgid "INVOICE_FX_RATE_REQUIRED_FOR_COGS"
+msgstr "Invoice Fx Rate Required For Cogs"
+
+msgid "INVOICE_FX_RATE_REQUIRED_FOR_PROFIT"
+msgstr "Invoice Fx Rate Required For Profit"
+
+msgid "INVOICE_NOTICE_INVALID"
+msgstr "Invoice Notice Invalid"
+
+msgid "INVOICE_NOT_FOUND"
+msgstr "Invoice Not Found"
+
+msgid "ITEMS_REQUIRED"
+msgstr "Items Required"
+
+msgid "JOB_ENQUEUE_FAILED"
+msgstr "Job Enqueue Failed"
+
+msgid "LEGACY_API_KEY_REQUIRED"
+msgstr "Legacy Api Key Required"
+
+msgid "LEGACY_API_UNAUTHORIZED"
+msgstr "Legacy Api Unauthorized"
+
+msgid "LEGACY_ARCHIVE_EMPTY"
+msgstr "Legacy Archive Empty"
+
+msgid "LEGACY_ARCHIVE_INVALID"
+msgstr "Legacy Archive Invalid"
+
+msgid "LEGACY_ARCHIVE_TOO_LARGE"
+msgstr "Legacy Archive Too Large"
+
+msgid "LEGACY_DOC_CODE_REQUIRED"
+msgstr "Legacy Doc Code Required"
+
+msgid "LEGACY_DOC_NO_BANK"
+msgstr "Legacy Doc No Bank"
+
+msgid "LEGACY_DOC_NO_COUNTERPARTY"
+msgstr "Legacy Doc No Counterparty"
+
+msgid "LEGACY_DOC_NO_EXPENSE_LINES"
+msgstr "Legacy Doc No Expense Lines"
+
+msgid "LEGACY_DOC_NO_LINES"
+msgstr "Legacy Doc No Lines"
+
+msgid "LEGACY_DOC_NO_PERSON"
+msgstr "Legacy Doc No Person"
+
+msgid "LEGACY_INVALID_RESPONSE"
+msgstr "Legacy Invalid Response"
+
+msgid "LEGACY_INVALID_SERVER_URL"
+msgstr "Legacy Invalid Server Url"
+
+msgid "LEGACY_NO_BUSINESS"
+msgstr "Legacy No Business"
+
+msgid "LEGACY_NO_FISCAL_YEAR"
+msgstr "Legacy No Fiscal Year"
+
+msgid "LEGACY_OB_NO_LINES"
+msgstr "Legacy Ob No Lines"
+
+msgid "LEGACY_OPENING_VARIANT_UNRESOLVED"
+msgstr "Legacy Opening Variant Unresolved"
+
+msgid "LIMIT_REACHED"
+msgstr "Limit Reached"
+
+msgid "LINES_REQUIRED"
+msgstr "Lines Required"
+
+msgid "LINE_DESCRIPTION_REQUIRED"
+msgstr "Line Description Required"
+
+msgid "LINE_NOT_FOUND"
+msgstr "Line Not Found"
+
+msgid "LINK_TARGET_NOT_FOUND"
+msgstr "Link Target Not Found"
+
+msgid "LOCATION_CODE_EXISTS"
+msgstr "Location Code Exists"
+
+msgid "LOCATION_NOT_FOUND"
+msgstr "Location Not Found"
+
+msgid "LOCATION_REQUIRED"
+msgstr "Location Required"
+
+msgid "LOG_NOT_FOUND"
+msgstr "Log Not Found"
+
+msgid "LOT_ALLOCATION_MISMATCH"
+msgstr "Lot Allocation Mismatch"
+
+msgid "LOT_CODE_REQUIRED"
+msgstr "Lot Code Required"
+
+msgid "LOT_DATE_REQUIRED"
+msgstr "Lot Date Required"
+
+msgid "LOT_NOT_FOUND"
+msgstr "Lot Not Found"
+
+msgid "LOT_REQUIRED"
+msgstr "Lot Required"
+
+msgid "LOT_UNIQUE_NOT_SUPPORTED"
+msgstr "Lot Unique Not Supported"
+
+msgid "MANAGER_NOT_FOUND"
+msgstr "Manager Not Found"
+
+msgid "MATCH_PRICE_BLOCKED"
+msgstr "Match Price Blocked"
+
+msgid "MATCH_QTY_BLOCKED"
+msgstr "Match Qty Blocked"
+
+msgid "MCP_CONNECTION_LIMIT"
+msgstr "Mcp Connection Limit"
+
+msgid "MESSAGES_REQUIRED"
+msgstr "Messages Required"
+
+msgid "MESSAGE_NOT_FOUND"
+msgstr "Message Not Found"
+
+msgid "MINUTES_REQUIRED"
+msgstr "Minutes Required"
+
+msgid "MISSING_COLUMNS"
+msgstr "Missing Columns"
+
+msgid "MIXED_CURRENCIES"
+msgstr "Mixed Currencies"
+
+msgid "MOADIAN_PLUGIN_NOT_ACTIVE"
+msgstr "Moadian Plugin Not Active"
+
+msgid "MOBILE_ALREADY_VERIFIED"
+msgstr "Mobile Already Verified"
+
+msgid "MOBILE_REQUIRED_FOR_SMS"
+msgstr "Mobile Required For Sms"
+
+msgid "MODEL_NOT_ALLOWED"
+msgstr "Model Not Allowed"
+
+msgid "MODEL_NOT_FOUND"
+msgstr "Model Not Found"
+
+msgid "MOTAMED_ASA_ACCOUNT_NOT_CONNECTED"
+msgstr "Motamed Asa Account Not Connected"
+
+msgid "MOTAMED_ASA_ACCOUNT_NOT_FOUND"
+msgstr "Motamed Asa Account Not Found"
+
+msgid "MOTAMED_ASA_ALREADY_CONNECTED"
+msgstr "Motamed Asa Already Connected"
+
+msgid "MOTAMED_ASA_CONSENT_REQUIRED"
+msgstr "Motamed Asa Consent Required"
+
+msgid "MOTAMED_ASA_CREDENTIALS_INVALID"
+msgstr "Motamed Asa Credentials Invalid"
+
+msgid "MOTAMED_ASA_NOTHING_TO_CORRECT"
+msgstr "Motamed Asa Nothing To Correct"
+
+msgid "MOTAMED_ASA_PAYMENTS_NOT_APPLICABLE"
+msgstr "Motamed Asa Payments Not Applicable"
+
+msgid "MOTAMED_ASA_REFERENCE_NOT_REGISTERED"
+msgstr "Motamed Asa Reference Not Registered"
+
+msgid "MOTAMED_ASA_REFERENCE_OTHER_PROVIDER"
+msgstr "Motamed Asa Reference Other Provider"
+
+msgid "MOTAMED_ASA_RESULT_UNKNOWN"
+msgstr "Motamed Asa Result Unknown"
+
+msgid "MOTAMED_ASA_RETURN_REJECTED"
+msgstr "Motamed Asa Return Rejected"
+
+msgid "MOVEMENT_NOT_FOUND"
+msgstr "Movement Not Found"
+
+msgid "MOVEMENT_NOT_RESUBMITTABLE"
+msgstr "Movement Not Resubmittable"
+
+msgid "MULTIPLE_PRODUCTION_ORDERS"
+msgstr "Multiple Production Orders"
+
+msgid "MULTIPLE_PRODUCTION_ORDER_LINKS"
+msgstr "Multiple Production Order Links"
+
+msgid "MULTI_CURRENCY_REQUIRED"
+msgstr "Multi Currency Required"
+
+msgid "NAME_REQUIRED"
+msgstr "Name Required"
+
+msgid "NEGATIVE_ORDER_TOTAL"
+msgstr "Negative Order Total"
+
+msgid "NON_RIAL_CURRENCY"
+msgstr "Non Rial Currency"
+
+msgid "NOTE_REQUIRED"
+msgstr "Note Required"
+
+msgid "NOTIFY_REQUIRED"
+msgstr "Notify Required"
+
+msgid "NOT_A_SUPPLIER"
+msgstr "Not A Supplier"
+
+msgid "NOT_A_TENDER"
+msgstr "Not A Tender"
+
+msgid "NOT_CANCELLABLE"
+msgstr "Not Cancellable"
+
+msgid "NOT_DELETABLE"
+msgstr "Not Deletable"
+
+msgid "NOT_DELETED"
+msgstr "Not Deleted"
+
+msgid "NOT_EDITABLE"
+msgstr "Not Editable"
+
+msgid "NOT_FOUND"
+msgstr "Not Found"
+
+msgid "NOT_POSTABLE"
+msgstr "Not Postable"
+
+msgid "NOT_THE_APPROVER"
+msgstr "Not The Approver"
+
+msgid "NO_ACCOUNTING_LINES"
+msgstr "No Accounting Lines"
+
+msgid "NO_ACTIVE_GATEWAY"
+msgstr "No Active Gateway"
+
+msgid "NO_ACTIVE_STORAGE_PLAN"
+msgstr "No Active Storage Plan"
+
+msgid "NO_ACTIVE_SUBSCRIPTION"
+msgstr "No Active Subscription"
+
+msgid "NO_AI_MODEL"
+msgstr "No Ai Model"
+
+msgid "NO_DATA"
+msgstr "No Data"
+
+msgid "NO_DEPRECIATION_AMOUNT"
+msgstr "No Depreciation Amount"
+
+msgid "NO_DEPRECIATION_LINES"
+msgstr "No Depreciation Lines"
+
+msgid "NO_DIFFERENCES"
+msgstr "No Differences"
+
+msgid "NO_DOCUMENTS_FOUND"
+msgstr "No Documents Found"
+
+msgid "NO_EMPLOYEES"
+msgstr "No Employees"
+
+msgid "NO_FILES_FOUND"
+msgstr "No Files Found"
+
+msgid "NO_FX_ADJUSTMENTS"
+msgstr "No Fx Adjustments"
+
+msgid "NO_GL_LINES"
+msgstr "No Gl Lines"
+
+msgid "NO_IDENTIFIER"
+msgstr "No Identifier"
+
+msgid "NO_LINES"
+msgstr "No Lines"
+
+msgid "NO_LINES_FOR_MOVEMENT"
+msgstr "No Lines For Movement"
+
+msgid "NO_MOBILE"
+msgstr "No Mobile"
+
+msgid "NO_PAYROLL_AMOUNTS"
+msgstr "No Payroll Amounts"
+
+msgid "NO_PAYROLL_ITEMS"
+msgstr "No Payroll Items"
+
+msgid "NO_PENDING_APPROVAL"
+msgstr "No Pending Approval"
+
+msgid "NO_PLAN_AVAILABLE"
+msgstr "No Plan Available"
+
+msgid "NO_POSITIVE_LINES"
+msgstr "No Positive Lines"
+
+msgid "NO_SMS_RECIPIENT"
+msgstr "No Sms Recipient"
+
+msgid "NO_USER_MESSAGE"
+msgstr "No User Message"
+
+msgid "ONLINE_PAYMENT_DISABLED"
+msgstr "Online Payment Disabled"
+
+msgid "ONLINE_PAYMENT_NOT_SUPPORTED"
+msgstr "Online Payment Not Supported"
+
+msgid "OPENING_ACCOUNT_REQUIRED"
+msgstr "Opening Account Required"
+
+msgid "OPENING_ACCUM_NOT_ALLOWED"
+msgstr "Opening Accum Not Allowed"
+
+msgid "OPENING_BALANCE_CREATION_FAILED"
+msgstr "Opening Balance Creation Failed"
+
+msgid "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR"
+msgstr "Opening Balance Date Outside Fiscal Year"
+
+msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
+msgstr "Opening Balance Not For Service"
+
+msgid "OPENING_BALANCE_NOT_FOUND"
+msgstr "Opening Balance Not Found"
+
+msgid "OPENING_BALANCE_PERMISSION_REQUIRED"
+msgstr "Opening Balance Permission Required"
+
+msgid "OPENING_BALANCE_POSTED"
+msgstr "Opening Balance Posted"
+
+msgid "OPENING_BALANCE_REQUIRES_TRACK_INVENTORY"
+msgstr "Opening Balance Requires Track Inventory"
+
+msgid "OPENING_BALANCE_UNPOST_BLOCKED"
+msgstr "Opening Balance Unpost Blocked"
+
+msgid "OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS"
+msgstr "Opening Balance Warehouse History Exists"
+
+msgid "OPENING_VARIANT_COST_AMBIGUOUS"
+msgstr "Opening Variant Cost Ambiguous"
+
+msgid "OPENING_VARIANT_LINK_INVALID"
+msgstr "Opening Variant Link Invalid"
+
+msgid "OPEN_MATCH_EXCEPTION"
+msgstr "Open Match Exception"
+
+msgid "OPS_EDIT_FORBIDDEN"
+msgstr "Ops Edit Forbidden"
+
+msgid "ORDER_HAS_RECEIPTS"
+msgstr "Order Has Receipts"
+
+msgid "ORDER_LINE_NOT_FOUND"
+msgstr "Order Line Not Found"
+
+msgid "ORDER_LOCKED"
+msgstr "Order Locked"
+
+msgid "ORDER_NOT_APPROVED"
+msgstr "Order Not Approved"
+
+msgid "ORDER_NOT_BILLABLE"
+msgstr "Order Not Billable"
+
+msgid "ORDER_NOT_CANCELLABLE"
+msgstr "Order Not Cancellable"
+
+msgid "ORDER_NOT_CLOSABLE"
+msgstr "Order Not Closable"
+
+msgid "ORDER_NOT_FOUND"
+msgstr "Order Not Found"
+
+msgid "ORDER_NOT_OPEN"
+msgstr "Order Not Open"
+
+msgid "ORDER_NOT_PREPAYABLE"
+msgstr "Order Not Prepayable"
+
+msgid "ORDER_NOT_RECEIVABLE"
+msgstr "Order Not Receivable"
+
+msgid "ORDER_NOT_RETURNABLE"
+msgstr "Order Not Returnable"
+
+msgid "ORDER_NOT_SENT"
+msgstr "Order Not Sent"
+
+msgid "ORDER_NOT_SUBMITTABLE"
+msgstr "Order Not Submittable"
+
+msgid "ORDER_SOURCE_PATH"
+msgstr "Order Source Path"
+
+msgid "OTP_ALREADY_USED"
+msgstr "Otp Already Used"
+
+msgid "OTP_ATTEMPTS_EXCEEDED"
+msgstr "Otp Attempts Exceeded"
+
+msgid "OTP_EXPIRED"
+msgstr "Otp Expired"
+
+msgid "OTP_NOT_FOUND"
+msgstr "Otp Not Found"
+
+msgid "OTP_VERIFICATION_FAILED"
+msgstr "Otp Verification Failed"
+
+msgid "OVER_RECEIPT"
+msgstr "Over Receipt"
+
+msgid "PACKAGE_ID_REQUIRED"
+msgstr "Package Id Required"
+
+msgid "PARENT_NOT_FOUND"
+msgstr "Parent Not Found"
+
+msgid "PASSWORD_REQUIRED"
+msgstr "Password Required"
+
+msgid "PAYMENT_ACCOUNT_NOT_FOUND"
+msgstr "Payment Account Not Found"
+
+msgid "PAYMENT_ACCOUNT_REQUIRED"
+msgstr "Payment Account Required"
+
+msgid "PAYMENT_ALREADY_POSTED"
+msgstr "Payment Already Posted"
+
+msgid "PAYMENT_AMOUNT_UNKNOWN"
+msgstr "Payment Amount Unknown"
+
+msgid "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID"
+msgstr "Payment Button Default Shortcuts Invalid"
+
+msgid "PAYMENT_BUTTON_DEFAULT_SHORTCUT_DUPLICATE_BUTTON"
+msgstr "Payment Button Default Shortcut Duplicate Button"
+
+msgid "PAYMENT_BUTTON_LIMIT"
+msgstr "Payment Button Limit"
+
+msgid "PAYMENT_BUTTON_NOT_FOUND"
+msgstr "Payment Button Not Found"
+
+msgid "PAYMENT_BUTTON_ORDER_INVALID"
+msgstr "Payment Button Order Invalid"
+
+msgid "PAYMENT_BUTTON_SCOPE_INVALID"
+msgstr "Payment Button Scope Invalid"
+
+msgid "PAYMENT_BUTTON_SHORTCUTS_INVALID"
+msgstr "Payment Button Shortcuts Invalid"
+
+msgid "PAYMENT_BUTTON_SHORTCUT_CONFLICT"
+msgstr "Payment Button Shortcut Conflict"
+
+msgid "PAYMENT_BUTTON_SHORTCUT_INVALID"
+msgstr "Payment Button Shortcut Invalid"
+
+msgid "PAYMENT_BUTTON_SHORTCUT_MODE_INVALID"
+msgstr "Payment Button Shortcut Mode Invalid"
+
+msgid "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID"
+msgstr "Payment Button Shortcut Platform Invalid"
+
+msgid "PAYMENT_BUTTON_SHORTCUT_REQUIRED"
+msgstr "Payment Button Shortcut Required"
+
+msgid "PAYMENT_BUTTON_SHORTCUT_RESERVED"
+msgstr "Payment Button Shortcut Reserved"
+
+msgid "PAYMENT_BUTTON_TARGET_NOT_FOUND"
+msgstr "Payment Button Target Not Found"
+
+msgid "PAYMENT_BUTTON_TARGET_REQUIRED"
+msgstr "Payment Button Target Required"
+
+msgid "PAYMENT_BUTTON_TARGET_TYPE_INVALID"
+msgstr "Payment Button Target Type Invalid"
+
+msgid "PAYMENT_CURRENCY_MISMATCH"
+msgstr "Payment Currency Mismatch"
+
+msgid "PAYMENT_DOCUMENT_REQUIRED"
+msgstr "Payment Document Required"
+
+msgid "PAYMENT_LINES_REQUIRED"
+msgstr "Payment Lines Required"
+
+msgid "PAYMENT_PENDING"
+msgstr "Payment Pending"
+
+msgid "PAYMENT_PERSON_SAME_AS_CUSTOMER"
+msgstr "Payment Person Same As Customer"
+
+msgid "PAYMENT_SUPPLIER_MISMATCH"
+msgstr "Payment Supplier Mismatch"
+
+msgid "PAYOUT_NOT_FOUND"
+msgstr "Payout Not Found"
+
+msgid "PAYROLL_DISABLED"
+msgstr "Payroll Disabled"
+
+msgid "PAYROLL_PLUGIN_NOT_ACTIVE"
+msgstr "Payroll Plugin Not Active"
+
+msgid "PAYROLL_SETTINGS_INIT_FAILED"
+msgstr "Payroll Settings Init Failed"
+
+msgid "PAY_LINK_ALREADY_PAID"
+msgstr "Pay Link Already Paid"
+
+msgid "PAY_LINK_CANCELLED"
+msgstr "Pay Link Cancelled"
+
+msgid "PAY_LINK_EXPIRED"
+msgstr "Pay Link Expired"
+
+msgid "PAY_LINK_INVALID"
+msgstr "Pay Link Invalid"
+
+msgid "PAY_LINK_NOT_FOUND"
+msgstr "Pay Link Not Found"
+
+msgid "PAY_LINK_NOT_OPEN"
+msgstr "Pay Link Not Open"
+
+msgid "PAY_PAGE_DISABLED"
+msgstr "Pay Page Disabled"
+
+msgid "PAY_PAGE_NOT_FOUND"
+msgstr "Pay Page Not Found"
+
+msgid "PDF_GENERATION_ERROR"
+msgstr "Pdf Generation Error"
+
+msgid "PDF_NOT_SUPPORTED"
+msgstr "Pdf Not Supported"
+
+msgid "PERIOD_ALREADY_CLOSED"
+msgstr "Period Already Closed"
+
+msgid "PERIOD_ALREADY_OPEN"
+msgstr "Period Already Open"
+
+msgid "PERIOD_CLOSED"
+msgstr "Period Closed"
+
+msgid "PERIOD_EXISTS"
+msgstr "Period Exists"
+
+msgid "PERIOD_NOT_FOUND"
+msgstr "Period Not Found"
+
+msgid "PERSON_GROUP_INACTIVE"
+msgstr "Person Group Inactive"
+
+msgid "PERSON_GROUP_NOT_ASSIGNABLE"
+msgstr "Person Group Not Assignable"
+
+msgid "PERSON_GROUP_NOT_FOUND"
+msgstr "Person Group Not Found"
+
+msgid "PERSON_GROUP_PARENT_NOT_SUPPORTED"
+msgstr "Person Group Parent Not Supported"
+
+msgid "PERSON_NOT_EMPLOYEE"
+msgstr "Person Not Employee"
+
+msgid "PERSON_NOT_FOUND_OR_WRONG_BUSINESS"
+msgstr "Person Not Found Or Wrong Business"
+
+msgid "PERSON_OPENING_BALANCE_NOT_ALLOWED"
+msgstr "Person Opening Balance Not Allowed"
+
+msgid "PERSON_REQUIRED"
+msgstr "Person Required"
+
+msgid "PERSON_TYPE_REQUIRED"
+msgstr "Person Type Required"
+
+msgid "PETTY_CASH_REQUIRED"
+msgstr "Petty Cash Required"
+
+msgid "PHYSICAL_SURPLUS_CONFIRMATION_REQUIRED"
+msgstr "Physical Surplus Confirmation Required"
+
+msgid "PLAN_NOT_FOUND"
+msgstr "Plan Not Found"
+
+msgid "PLUGIN_ALREADY_ACTIVE"
+msgstr "Plugin Already Active"
+
+msgid "PLUGIN_NOT_FOR_SALE"
+msgstr "Plugin Not For Sale"
+
+msgid "POLICY_NOT_FOUND"
+msgstr "Policy Not Found"
+
+msgid "POSTAL_LABEL_CONTEXT"
+msgstr "Postal Label Context"
+
+msgid "POST_FAILED"
+msgstr "Post Failed"
+
+msgid "PREPAYMENT_EXCEEDS_ORDER"
+msgstr "Prepayment Exceeds Order"
+
+msgid "PREPAYMENT_EXCEEDS_PAYMENT"
+msgstr "Prepayment Exceeds Payment"
+
+msgid "PRICE_LIST_NOT_FOUND"
+msgstr "Price List Not Found"
+
+msgid "PRICE_LIST_PERMISSION_REQUIRED"
+msgstr "Price List Permission Required"
+
+msgid "PRICE_LIST_REQUIRED"
+msgstr "Price List Required"
+
+msgid "PRICE_NOT_CONFIGURED"
+msgstr "Price Not Configured"
+
+msgid "PRINT_TEMPLATE_NOT_FOUND"
+msgstr "Print Template Not Found"
+
+msgid "PRIVATE_API_BASE_URL_BLOCKED"
+msgstr "Private Api Base Url Blocked"
+
+msgid "PROCUREMENT_PLUGIN_NOT_ACTIVE"
+msgstr "Procurement Plugin Not Active"
+
+msgid "PRODUCTION_COSTING_REFRESH_FAILED"
+msgstr "Production Costing Refresh Failed"
+
+msgid "PRODUCTION_ISSUE_REVERSAL_MISMATCH"
+msgstr "Production Issue Reversal Mismatch"
+
+msgid "PRODUCTION_MATERIAL_LOT_LOCKED"
+msgstr "Production Material Lot Locked"
+
+msgid "PRODUCTION_MATERIAL_SHORTAGE"
+msgstr "Production Material Shortage"
+
+msgid "PRODUCTION_MATERIAL_WAREHOUSE_MISMATCH"
+msgstr "Production Material Warehouse Mismatch"
+
+msgid "PRODUCTION_MATERIAL_WAREHOUSE_REQUIRED"
+msgstr "Production Material Warehouse Required"
+
+msgid "PRODUCTION_ORDER_BOM_MISMATCH"
+msgstr "Production Order Bom Mismatch"
+
+msgid "PRODUCTION_ORDER_DOCUMENT_NOT_REVERSIBLE"
+msgstr "Production Order Document Not Reversible"
+
+msgid "PRODUCTION_ORDER_HAS_ISSUED_MATERIALS"
+msgstr "Production Order Has Issued Materials"
+
+msgid "PRODUCTION_ORDER_HAS_OUTPUT"
+msgstr "Production Order Has Output"
+
+msgid "PRODUCTION_ORDER_INCOMPLETE"
+msgstr "Production Order Incomplete"
+
+msgid "PRODUCTION_ORDER_LINE_MISMATCH"
+msgstr "Production Order Line Mismatch"
+
+msgid "PRODUCTION_ORDER_LOTS_LOCKED"
+msgstr "Production Order Lots Locked"
+
+msgid "PRODUCTION_ORDER_NOT_EDITABLE"
+msgstr "Production Order Not Editable"
+
+msgid "PRODUCTION_ORDER_NOT_FOUND"
+msgstr "Production Order Not Found"
+
+msgid "PRODUCTION_ORDER_NOT_IN_PROGRESS"
+msgstr "Production Order Not In Progress"
+
+msgid "PRODUCTION_ORDER_PRODUCT_MISSING"
+msgstr "Production Order Product Missing"
+
+msgid "PRODUCTION_ORDER_SHORT_CLOSE_REQUIRES_REASON"
+msgstr "Production Order Short Close Requires Reason"
+
+msgid "PRODUCTION_ORDER_VERSION_CONFLICT"
+msgstr "Production Order Version Conflict"
+
+msgid "PRODUCTION_OUTPUT_LOT_LOCKED"
+msgstr "Production Output Lot Locked"
+
+msgid "PRODUCTION_OUTPUT_REQUIRED"
+msgstr "Production Output Required"
+
+msgid "PRODUCTION_OUTPUT_WAREHOUSE_MISMATCH"
+msgstr "Production Output Warehouse Mismatch"
+
+msgid "PRODUCTION_RECEIPT_REVERSAL_MISMATCH"
+msgstr "Production Receipt Reversal Mismatch"
+
+msgid "PRODUCT_CODE_ALLOCATION_FAILED"
+msgstr "Product Code Allocation Failed"
+
+msgid "PRODUCT_CREATE_RETRY_EXHAUSTED"
+msgstr "Product Create Retry Exhausted"
+
+msgid "PRODUCT_IMPORT_WRITE_CONFLICT"
+msgstr "Product Import Write Conflict"
+
+msgid "PRODUCT_INACTIVE"
+msgstr "Product Inactive"
+
+msgid "PRODUCT_REQUIRED_FOR_INVOICE"
+msgstr "Product Required For Invoice"
+
+msgid "PROFORMA_INVOICE"
+msgstr "Proforma Invoice"
+
+msgid "PROFORMA_NOT_PAYABLE"
+msgstr "Proforma Not Payable"
+
+msgid "PROJECT_CODE_EXISTS"
+msgstr "Project Code Exists"
+
+msgid "PROJECT_CODE_REQUIRED"
+msgstr "Project Code Required"
+
+msgid "PROJECT_NAME_REQUIRED"
+msgstr "Project Name Required"
+
+msgid "PROMPT_NOT_FOUND"
+msgstr "Prompt Not Found"
+
+msgid "PUBLIC_APP_URL_REQUIRED"
+msgstr "Public App Url Required"
+
+msgid "PURCHASE_PRICE_AND_LINE_COST_REQUIRED"
+msgstr "Purchase Price And Line Cost Required"
+
+msgid "PURCHASE_PRICE_REQUIRED"
+msgstr "Purchase Price Required"
+
+msgid "PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISMATCH"
+msgstr "Purchase Price Snapshot Currency Mismatch"
+
+msgid "PURCHASE_PRICE_SNAPSHOT_CURRENCY_MISSING"
+msgstr "Purchase Price Snapshot Currency Missing"
+
+msgid "QUEUE_ITEM_NOT_FOUND"
+msgstr "Queue Item Not Found"
+
+msgid "QUICK_SALE_ANONYMOUS_BALANCE_NOT_ALLOWED"
+msgstr "Quick Sale Anonymous Balance Not Allowed"
+
+msgid "QUICK_SALE_ASYNC_ONLY"
+msgstr "Quick Sale Async Only"
+
+msgid "QUICK_SALE_ASYNC_WORKER_DISABLED"
+msgstr "Quick Sale Async Worker Disabled"
+
+msgid "QUICK_SALE_CHANGE_AMOUNT_MISMATCH"
+msgstr "Quick Sale Change Amount Mismatch"
+
+msgid "QUICK_SALE_CHANGE_ANONYMOUS_CREDIT_NOT_ALLOWED"
+msgstr "Quick Sale Change Anonymous Credit Not Allowed"
+
+msgid "QUICK_SALE_CHANGE_BANK_NOT_FOUND"
+msgstr "Quick Sale Change Bank Not Found"
+
+msgid "QUICK_SALE_CHANGE_CASH_REGISTER_NOT_FOUND"
+msgstr "Quick Sale Change Cash Register Not Found"
+
+msgid "QUICK_SALE_CHANGE_COMMISSION_NOT_ALLOWED"
+msgstr "Quick Sale Change Commission Not Allowed"
+
+msgid "QUICK_SALE_CHANGE_CONFIRMATION_REQUIRED"
+msgstr "Quick Sale Change Confirmation Required"
+
+msgid "QUICK_SALE_CHANGE_CREATE_FAILED"
+msgstr "Quick Sale Change Create Failed"
+
+msgid "QUICK_SALE_CHANGE_CREDIT_INVALID"
+msgstr "Quick Sale Change Credit Invalid"
+
+msgid "QUICK_SALE_CHANGE_CURRENCY_MISMATCH"
+msgstr "Quick Sale Change Currency Mismatch"
+
+msgid "QUICK_SALE_CHANGE_PERSON_NOT_FOUND"
+msgstr "Quick Sale Change Person Not Found"
+
+msgid "QUICK_SALE_CHANGE_RESOLUTION_MISMATCH"
+msgstr "Quick Sale Change Resolution Mismatch"
+
+msgid "QUICK_SALE_CHANGE_SOURCE_INVALID"
+msgstr "Quick Sale Change Source Invalid"
+
+msgid "QUICK_SALE_CHANGE_SOURCE_IS_CUSTOMER"
+msgstr "Quick Sale Change Source Is Customer"
+
+msgid "QUICK_SALE_CHANGE_TOO_MANY_ALLOCATIONS"
+msgstr "Quick Sale Change Too Many Allocations"
+
+msgid "QUICK_SALE_CUSTOMER_BALANCE_CHANGED"
+msgstr "Quick Sale Customer Balance Changed"
+
+msgid "QUICK_SALE_CUSTOMER_BALANCE_INVALID"
+msgstr "Quick Sale Customer Balance Invalid"
+
+msgid "QUICK_SALE_CUSTOMER_BALANCE_MISMATCH"
+msgstr "Quick Sale Customer Balance Mismatch"
+
+msgid "QUICK_SALE_INVOICE_TYPE_INVALID"
+msgstr "Quick Sale Invoice Type Invalid"
+
+msgid "QUICK_SALE_JOB_NOT_FOUND"
+msgstr "Quick Sale Job Not Found"
+
+msgid "QUICK_SALE_REQUEST_ID_CONFLICT"
+msgstr "Quick Sale Request Id Conflict"
+
+msgid "QUICK_SALE_REQUEST_ID_REQUIRED"
+msgstr "Quick Sale Request Id Required"
+
+msgid "RATE_INVALID"
+msgstr "Rate Invalid"
+
+msgid "RATE_LIMIT_EXCEEDED"
+msgstr "Rate Limit Exceeded"
+
+msgid "RATE_NOT_FOUND"
+msgstr "Rate Not Found"
+
+msgid "RATE_REQUIRED"
+msgstr "Rate Required"
+
+msgid "RATING_REQUIRED"
+msgstr "Rating Required"
+
+msgid "RECEIPT_CREATE_FAILED"
+msgstr "Receipt Create Failed"
+
+msgid "RECEIPT_NOT_FOUND"
+msgstr "Receipt Not Found"
+
+msgid "RECEIPT_PAYMENT_CREATE_FAILED"
+msgstr "Receipt Payment Create Failed"
+
+msgid "RECONCILIATION_NOT_FOUND"
+msgstr "Reconciliation Not Found"
+
+msgid "REDIS_HOST_REQUIRED"
+msgstr "Redis Host Required"
+
+msgid "REFERENCE_INVOICE_NOT_FOUND"
+msgstr "Reference Invoice Not Found"
+
+msgid "REGISTRATION_DISABLED"
+msgstr "Registration Disabled"
+
+msgid "REMAINING_LIFE_REQUIRED"
+msgstr "Remaining Life Required"
+
+msgid "REPORT_NOT_FOUND"
+msgstr "Report Not Found"
+
+msgid "REPORT_RATE_LIMIT"
+msgstr "Report Rate Limit"
+
+msgid "REQUISITION_ALREADY_ORDERED"
+msgstr "Requisition Already Ordered"
+
+msgid "REQUISITION_IN_SOURCING"
+msgstr "Requisition In Sourcing"
+
+msgid "REQUISITION_LINES_LOCKED"
+msgstr "Requisition Lines Locked"
+
+msgid "REQUISITION_LINE_MISMATCH"
+msgstr "Requisition Line Mismatch"
+
+msgid "REQUISITION_LOCKED"
+msgstr "Requisition Locked"
+
+msgid "REQUISITION_NOT_APPROVED"
+msgstr "Requisition Not Approved"
+
+msgid "REQUISITION_NOT_FOUND"
+msgstr "Requisition Not Found"
+
+msgid "REQUISITION_NOT_SUBMITTABLE"
+msgstr "Requisition Not Submittable"
+
+msgid "RESTORE_EXPIRED"
+msgstr "Restore Expired"
+
+msgid "RUN_HAS_ACCOUNTING"
+msgstr "Run Has Accounting"
+
+msgid "RUN_NOT_DRAFT"
+msgstr "Run Not Draft"
+
+msgid "RUN_NOT_FOUND"
+msgstr "Run Not Found"
+
+msgid "RUN_NOT_RESUMABLE"
+msgstr "Run Not Resumable"
+
+msgid "SAMPLE_SEED_FAILED"
+msgstr "Sample Seed Failed"
+
+msgid "SECRET_ENCRYPTION_FAILED"
+msgstr "Secret Encryption Failed"
+
+msgid "SERVICE_CONTROL_UNAVAILABLE"
+msgstr "Service Control Unavailable"
+
+msgid "SERVICE_DISABLED"
+msgstr "Service Disabled"
+
+msgid "SERVICE_LOGS_UNAVAILABLE"
+msgstr "Service Logs Unavailable"
+
+msgid "SERVICE_NOT_FOUND"
+msgstr "Service Not Found"
+
+msgid "SESSION_NOT_FOUND"
+msgstr "Session Not Found"
+
+msgid "SESSION_REQUIRED"
+msgstr "Session Required"
+
+msgid "SETTLEMENT_DATE_REQUIRED"
+msgstr "Settlement Date Required"
+
+msgid "SHARE_EXPIRED"
+msgstr "Share Expired"
+
+msgid "SHARE_EXPIRY_INVALID"
+msgstr "Share Expiry Invalid"
+
+msgid "SHARE_LINK_INVALID"
+msgstr "Share Link Invalid"
+
+msgid "SHARE_LINK_NOT_FOUND"
+msgstr "Share Link Not Found"
+
+msgid "SHARE_REVOKED"
+msgstr "Share Revoked"
+
+msgid "SIGNATURE_NOT_SET"
+msgstr "Signature Not Set"
+
+msgid "SKILL_PACKAGE_NOT_FOUND"
+msgstr "Skill Package Not Found"
+
+msgid "SLUG_EXISTS"
+msgstr "Slug Exists"
+
+msgid "SMS_NOT_CONFIGURED"
+msgstr "Sms Not Configured"
+
+msgid "SMS_SEND_FAILED"
+msgstr "Sms Send Failed"
+
+msgid "STATUS_NOT_FOUND"
+msgstr "Status Not Found"
+
+msgid "STOCK_CORRECTION_REQUEST_TOKEN_REQUIRED"
+msgstr "Stock Correction Request Token Required"
+
+msgid "STOCK_CORRECTION_REQUEST_TOKEN_REUSED"
+msgstr "Stock Correction Request Token Reused"
+
+msgid "STOCK_OVERRIDE_DISABLED"
+msgstr "Stock Override Disabled"
+
+msgid "STOCK_OVERRIDE_FORBIDDEN"
+msgstr "Stock Override Forbidden"
+
+msgid "STOCK_OVERRIDE_NOTE_REQUIRED"
+msgstr "Stock Override Note Required"
+
+msgid "STOCK_OVERRIDE_QUICK_SALE_ONLY"
+msgstr "Stock Override Quick Sale Only"
+
+msgid "STOCK_OVERRIDE_REASON_REQUIRED"
+msgstr "Stock Override Reason Required"
+
+msgid "STOCK_OVERRIDE_TOKEN_REQUIRED"
+msgstr "Stock Override Token Required"
+
+msgid "STORAGE_BACKEND_NOT_SUPPORTED"
+msgstr "Storage Backend Not Supported"
+
+msgid "STORAGE_CONFIG_REQUIRED"
+msgstr "Storage Config Required"
+
+msgid "STREAM_REQUIRED"
+msgstr "Stream Required"
+
+msgid "SUBAGENT_NOT_FOUND"
+msgstr "Subagent Not Found"
+
+msgid "SUBAGENT_SESSION_MISMATCH"
+msgstr "Subagent Session Mismatch"
+
+msgid "SUBSCRIPTION_INACTIVE"
+msgstr "Subscription Inactive"
+
+msgid "SUBSCRIPTION_NOT_FOUND"
+msgstr "Subscription Not Found"
+
+msgid "SUGGESTION_NOT_FOUND"
+msgstr "Suggestion Not Found"
+
+msgid "SUPPLIER_BLOCKED"
+msgstr "Supplier Blocked"
+
+msgid "SUPPLIER_NOT_APPROVED"
+msgstr "Supplier Not Approved"
+
+msgid "SUPPLIER_NOT_FOUND"
+msgstr "Supplier Not Found"
+
+msgid "SYNC_DISABLED"
+msgstr "Sync Disabled"
+
+msgid "SYSTEM_CATEGORY_LOCKED"
+msgstr "System Category Locked"
+
+msgid "SYSTEM_ITEM_LOCKED"
+msgstr "System Item Locked"
+
+msgid "SYSTEM_USER_NOT_FOUND"
+msgstr "System User Not Found"
+
+msgid "TAG_NAME_DUPLICATE"
+msgstr "Tag Name Duplicate"
+
+msgid "TAG_NOT_FOUND"
+msgstr "Tag Not Found"
+
+msgid "TARGET_BUSINESS_REQUIRED"
+msgstr "Target Business Required"
+
+msgid "TAX_CANCELLED_IN_MODIAN"
+msgstr "Tax Cancelled In Modian"
+
+msgid "TAX_CERTIFICATE_REQUIRED"
+msgstr "Tax Certificate Required"
+
+msgid "TAX_CSR_NAME_REQUIRED"
+msgstr "Tax Csr Name Required"
+
+msgid "TAX_EDIT_LOCKED"
+msgstr "Tax Edit Locked"
+
+msgid "TAX_INVALID_NATIONAL_ID"
+msgstr "Tax Invalid National Id"
+
+msgid "TAX_KEY_CERT_MISMATCH"
+msgstr "Tax Key Cert Mismatch"
+
+msgid "TAX_KEY_PUBLIC_MISMATCH"
+msgstr "Tax Key Public Mismatch"
+
+msgid "TAX_LOGIN_FAILED"
+msgstr "Tax Login Failed"
+
+msgid "TAX_NETWORK_ERROR"
+msgstr "Tax Network Error"
+
+msgid "TAX_PROVIDER_NOT_CONFIGURED"
+msgstr "Tax Provider Not Configured"
+
+msgid "TAX_PROVIDER_UNSUPPORTED"
+msgstr "Tax Provider Unsupported"
+
+msgid "TAX_REFERENCE_INVOICE_MISSING"
+msgstr "Tax Reference Invoice Missing"
+
+msgid "TAX_REFERENCE_REQUIRED"
+msgstr "Tax Reference Required"
+
+msgid "TAX_SERVER_PUBLIC_KEY_MISSING"
+msgstr "Tax Server Public Key Missing"
+
+msgid "TAX_SETTINGS_INCOMPLETE"
+msgstr "Tax Settings Incomplete"
+
+msgid "TAX_SETTINGS_NOT_CONFIGURED"
+msgstr "Tax Settings Not Configured"
+
+msgid "TAX_SETTINGS_UNSAVED"
+msgstr "Tax Settings Unsaved"
+
+msgid "TAX_SUBMISSION_FAILED"
+msgstr "Tax Submission Failed"
+
+msgid "TAX_TRACKING_CODE_MISSING"
+msgstr "Tax Tracking Code Missing"
+
+msgid "TAX_VALIDATION_FAILED"
+msgstr "Tax Validation Failed"
+
+msgid "TAX_WORKSPACE_INVOICE"
+msgstr "Tax Workspace Invoice"
+
+msgid "TAX_WORKSPACE_TYPE_RESTRICTED"
+msgstr "Tax Workspace Type Restricted"
+
+msgid "TECHNICAL_FIRST"
+msgstr "Technical First"
+
+msgid "TECHNICAL_SCORE_INVALID"
+msgstr "Technical Score Invalid"
+
+msgid "TECHNICAL_SCORE_REQUIRED"
+msgstr "Technical Score Required"
+
+msgid "TECHNICAL_SEALED"
+msgstr "Technical Sealed"
+
+msgid "TELEGRAM_BOT_TOKEN_MISSING"
+msgstr "Telegram Bot Token Missing"
+
+msgid "TELEGRAM_WEBHOOK_SECRET_MISSING"
+msgstr "Telegram Webhook Secret Missing"
+
+msgid "TEMPLATE_NOT_APPROVED"
+msgstr "Template Not Approved"
+
+msgid "TEMPLATE_NOT_SMS"
+msgstr "Template Not Sms"
+
+msgid "TEXT_EMPTY"
+msgstr "Text Empty"
+
+msgid "TEXT_REQUIRED"
+msgstr "Text Required"
+
+msgid "TEXT_TOO_LONG"
+msgstr "Text Too Long"
+
+msgid "TICKETS_NOT_FOUND"
+msgstr "Tickets Not Found"
+
+msgid "TICKET_ALREADY_CLOSED"
+msgstr "Ticket Already Closed"
+
+msgid "TICKET_ALREADY_OPEN"
+msgstr "Ticket Already Open"
+
+msgid "TICKET_CLOSED"
+msgstr "Ticket Closed"
+
+msgid "TICKET_IDS_REQUIRED"
+msgstr "Ticket Ids Required"
+
+msgid "TIMEOUT"
+msgstr "Timeout"
+
+msgid "TITLE_REQUIRED"
+msgstr "Title Required"
+
+msgid "TOKEN_EXPIRED"
+msgstr "Token Expired"
+
+msgid "TOKEN_GENERATE_FAILED"
+msgstr "Token Generate Failed"
+
+msgid "TOO_MANY_INVOICES"
+msgstr "Too Many Invoices"
+
+msgid "TOO_MANY_PRODUCT_IDS"
+msgstr "Too Many Product Ids"
+
+msgid "TRACKING_REQUIRED"
+msgstr "Tracking Required"
+
+msgid "TRANSFER_CURRENCY_MISMATCH"
+msgstr "Transfer Currency Mismatch"
+
+msgid "TRANSFER_LOT_MISMATCH"
+msgstr "Transfer Lot Mismatch"
+
+msgid "TRANSFER_SAME_BUDGET"
+msgstr "Transfer Same Budget"
+
+msgid "TRIAL_ALREADY_USED"
+msgstr "Trial Already Used"
+
+msgid "TRIAL_NOT_ALLOWED"
+msgstr "Trial Not Allowed"
+
+msgid "TX_NOT_FOUND"
+msgstr "Tx Not Found"
+
+msgid "TX_NOT_REFUNDABLE"
+msgstr "Tx Not Refundable"
+
+msgid "UNAUTHORIZED"
+msgstr "Unauthorized"
+
+msgid "UNBALANCED_DOCUMENT"
+msgstr "Unbalanced Document"
+
+msgid "UNBALANCED_LEDGER"
+msgstr "Unbalanced Ledger"
+
+msgid "UNIQUE_STOCK_OVERRIDE_FORBIDDEN"
+msgstr "Unique Stock Override Forbidden"
+
+msgid "UNPOST_FAILED"
+msgstr "Unpost Failed"
+
+msgid "UNSUPPORTED_FILE_TYPE"
+msgstr "Unsupported File Type"
+
+msgid "UNSUPPORTED_PROVIDER"
+msgstr "Unsupported Provider"
+
+msgid "USEFUL_LIFE_REQUIRED"
+msgstr "Useful Life Required"
+
+msgid "USERNAME_REQUIRED"
+msgstr "Username Required"
+
+msgid "USERNAME_RESERVED"
+msgstr "Username Reserved"
+
+msgid "USERNAME_TAKEN"
+msgstr "Username Taken"
+
+msgid "VAN_OVER_CAPACITY"
+msgstr "Van Over Capacity"
+
+msgid "VARIANT_ALLOCATION_HISTORY_CONFLICT"
+msgstr "Variant Allocation History Conflict"
+
+msgid "VARIANT_ATTRIBUTE_NOT_DIMENSION"
+msgstr "Variant Attribute Not Dimension"
+
+msgid "VARIANT_ATTRIBUTE_NOT_LINKED"
+msgstr "Variant Attribute Not Linked"
+
+msgid "VARIANT_ATTRIBUTE_NOT_SELECT"
+msgstr "Variant Attribute Not Select"
+
+msgid "VARIANT_BUSINESS_MISMATCH"
+msgstr "Variant Business Mismatch"
+
+msgid "VARIANT_DIMENSION_DUPLICATE"
+msgstr "Variant Dimension Duplicate"
+
+msgid "VARIANT_DIMENSION_REQUIRED"
+msgstr "Variant Dimension Required"
+
+msgid "VARIANT_IMMUTABLE_COMBINATION"
+msgstr "Variant Immutable Combination"
+
+msgid "VARIANT_NOT_FOUND"
+msgstr "Variant Not Found"
+
+msgid "VARIANT_OPTION_NOT_FOUND"
+msgstr "Variant Option Not Found"
+
+msgid "VARIANT_VALUE_DUPLICATE"
+msgstr "Variant Value Duplicate"
+
+msgid "VARIANT_VALUE_INCOMPLETE"
+msgstr "Variant Value Incomplete"
+
+msgid "VARIANT_VERSION_CONFLICT"
+msgstr "Variant Version Conflict"
+
+msgid "VERIFICATION_REQUIRED"
+msgstr "Verification Required"
+
+msgid "VOICE_DISABLED"
+msgstr "Voice Disabled"
+
+msgid "VOICE_SESSION_LIMIT"
+msgstr "Voice Session Limit"
+
+msgid "WALLET_CURRENCY_NOT_SET"
+msgstr "Wallet Currency Not Set"
+
+msgid "WAREHOUSES_REQUIRED"
+msgstr "Warehouses Required"
+
+msgid "WAREHOUSE_CODE_CONFLICT"
+msgstr "Warehouse Code Conflict"
+
+msgid "WAREHOUSE_DELETE_CONFLICT"
+msgstr "Warehouse Delete Conflict"
+
+msgid "WAREHOUSE_HAS_LINE_MOVEMENTS"
+msgstr "Warehouse Has Line Movements"
+
+msgid "WAREHOUSE_HAS_WAREHOUSE_DOCUMENTS"
+msgstr "Warehouse Has Warehouse Documents"
+
+msgid "WAREHOUSE_NOT_FOUND"
+msgstr "Warehouse Not Found"
+
+msgid "WAREHOUSE_SYNC_FAILED"
+msgstr "Warehouse Sync Failed"
+
+msgid "WARRANTY_CODE_ACTIVE"
+msgstr "Warranty Code Active"
+
+msgid "WINNER_NOT_RESPONDED"
+msgstr "Winner Not Responded"
+
+msgid "WOOCOMMERCE_BRIDGE_BAD_JSON"
+msgstr "Woocommerce Bridge Bad Json"
+
+msgid "WOOCOMMERCE_BRIDGE_BAD_SHAPE"
+msgstr "Woocommerce Bridge Bad Shape"
+
+msgid "WOOCOMMERCE_BRIDGE_FORBIDDEN"
+msgstr "Woocommerce Bridge Forbidden"
+
+msgid "WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN"
+msgstr "Woocommerce Bridge Host Forbidden"
+
+msgid "WOOCOMMERCE_BRIDGE_NOT_CONFIGURED"
+msgstr "Woocommerce Bridge Not Configured"
+
+msgid "WOOCOMMERCE_BRIDGE_RATE_LIMIT"
+msgstr "Woocommerce Bridge Rate Limit"
+
+msgid "WOOCOMMERCE_BRIDGE_UNAUTHORIZED"
+msgstr "Woocommerce Bridge Unauthorized"
+
+msgid "WOOCOMMERCE_LICENSE_NOT_FOUND"
+msgstr "Woocommerce License Not Found"
+
+msgid "WOOCOMMERCE_PLUGIN_NOT_ACTIVE"
+msgstr "Woocommerce Plugin Not Active"
+
+msgid "WOOCOMMERCE_PLUGIN_NOT_REGISTERED"
+msgstr "Woocommerce Plugin Not Registered"
+
+msgid "WOOCOMMERCE_TOKEN_ENCRYPT_FAILED"
+msgstr "Woocommerce Token Encrypt Failed"
+
+msgid "WOO_CREATE_KEY_REUSED"
+msgstr "Woo Create Key Reused"
+
+msgid "WOO_POSTED_ISSUE_REWRITE_REQUIRED"
+msgstr "Woo Posted Issue Rewrite Required"
+
+msgid "WOO_POSTED_ISSUE_SOURCE_AMBIGUOUS"
+msgstr "Woo Posted Issue Source Ambiguous"
+
+msgid "WOO_PROFORMA_SOURCE_AMBIGUOUS"
+msgstr "Woo Proforma Source Ambiguous"
+
+msgid "WOO_RETURN_EXCEEDS_ISSUE"
+msgstr "Woo Return Exceeds Issue"
+
+msgid "WOO_RETURN_SOURCE_AMBIGUOUS"
+msgstr "Woo Return Source Ambiguous"
+
+msgid "WOO_RETURN_STOCK_REWRITE_REQUIRED"
+msgstr "Woo Return Stock Rewrite Required"
+
+msgid "WORKFLOW_CONTEXT_INVALID"
+msgstr "Workflow Context Invalid"
+
+msgid "WORKFLOW_DATA_INVALID"
+msgstr "Workflow Data Invalid"
+
+msgid "WORKFLOW_DATA_REQUIRED"
+msgstr "Workflow Data Required"
+
+msgid "WORKFLOW_ID_REQUIRED"
+msgstr "Workflow Id Required"
+
+msgid "WORKFLOW_MARKETPLACE_INSTALL_DB"
+msgstr "Workflow Marketplace Install Db"
+
+msgid "WORKFLOW_MARKETPLACE_INSTALL_RESPONSE"
+msgstr "Workflow Marketplace Install Response"
+
+msgid "WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND"
+msgstr "Workflow Marketplace Package Not Found"
+
+msgid "WORKFLOW_NAME_REQUIRED"
+msgstr "Workflow Name Required"
+
+msgid "WORKFLOW_NOT_ACTIVE"
+msgstr "Workflow Not Active"
+
+msgid "WORKFLOW_NOT_FOUND"
+msgstr "Workflow Not Found"
+
+msgid "WORKFLOW_NOT_TWO_STEP"
+msgstr "Workflow Not Two Step"
+
+msgid "WORKFLOW_SMS_CONFIG"
+msgstr "Workflow Sms Config"
+
+msgid "WORKFLOW_WEBHOOK_DISABLED"
+msgstr "Workflow Webhook Disabled"
+
+msgid "WORKFLOW_WEBHOOK_NOT_FOUND"
+msgstr "Workflow Webhook Not Found"
+
+msgid "WRONG_LINK"
+msgstr "Wrong Link"
+
+msgid "ZERO_AMOUNT"
+msgstr "Zero Amount"
+
+msgid "ZOHAL_API_KEY_NOT_SET"
+msgstr "Zohal Api Key Not Set"
+
+msgid "ZOHAL_API_KEY_REQUIRED"
+msgstr "Zohal Api Key Required"
+
+msgid "ZOHAL_API_TIMEOUT"
+msgstr "Zohal Api Timeout"
+
+msgid "ZOHAL_BASE_URL_REQUIRED"
+msgstr "Zohal Base Url Required"
+
+msgid "ZOHAL_SERVICE_UNAVAILABLE"
+msgstr "Zohal Service Unavailable"
+
+msgid "ACCOUNT_NOT_LEAF"
+msgstr "Account Not Leaf"
+
+msgid "ADJUSTMENT_ACCOUNT_NOT_FOUND"
+msgstr "Adjustment Account Not Found"
+
+msgid "ADJUSTMENT_ACCOUNT_REQUIRED"
+msgstr "Adjustment Account Required"
+
+msgid "AI_PROVIDER_ERROR"
+msgstr "Ai Provider Error"
+
+msgid "AI_SERVICE_ERROR"
+msgstr "Ai Service Error"
+
+msgid "AMBIGUOUS_CURRENCY"
+msgstr "Ambiguous Currency"
+
+msgid "AMBIGUOUS_PRICE_LIST"
+msgstr "Ambiguous Price List"
+
+msgid "BACKUP_FAILED"
+msgstr "Backup Failed"
+
+msgid "BOM_CREATE_FAILED"
+msgstr "Bom Create Failed"
+
+msgid "BOM_MAX_DEPTH"
+msgstr "Bom Max Depth"
+
+msgid "BOM_OUTPUT_UOM_NOT_CONVERTIBLE"
+msgstr "Bom Output Uom Not Convertible"
+
+msgid "BOM_PRODUCT_NOT_FOUND"
+msgstr "Bom Product Not Found"
+
+msgid "BOM_UOM_NOT_CONVERTIBLE"
+msgstr "Bom Uom Not Convertible"
+
+msgid "BOM_UPDATE_FAILED"
+msgstr "Bom Update Failed"
+
+msgid "BULK_LIMIT"
+msgstr "Bulk Limit"
+
+msgid "BULK_TOO_LARGE"
+msgstr "Bulk Too Large"
+
+msgid "BYOK_TEST_FAILED"
+msgstr "Byok Test Failed"
+
+msgid "CATALOG_GALLERY_TOO_LARGE"
+msgstr "Catalog Gallery Too Large"
+
+msgid "CATALOG_REQUIRED_SPECS_MISSING"
+msgstr "Catalog Required Specs Missing"
+
+msgid "CHECK_TYPE_MISMATCH_WITH_INVOICE"
+msgstr "Check Type Mismatch With Invoice"
+
+msgid "CIRCULAR_BOM"
+msgstr "Circular Bom"
+
+msgid "CIRCULAR_DEPENDENCY"
+msgstr "Circular Dependency"
+
+msgid "CLOSING_FAILED"
+msgstr "Closing Failed"
+
+msgid "CONNECTION_FAILED"
+msgstr "Connection Failed"
+
+msgid "CONNECTOR_ERROR"
+msgstr "Connector Error"
+
+msgid "CONNECTOR_NOT_FOUND"
+msgstr "Connector Not Found"
+
+msgid "CONVERSION_REQUIRES_INSTANCES"
+msgstr "Conversion Requires Instances"
+
+msgid "COST_CALCULATION_ERROR"
+msgstr "Cost Calculation Error"
+
+msgid "CREDIT_AUTO_BLOCKED"
+msgstr "Credit Auto Blocked"
+
+msgid "CREDIT_LIMIT_EXCEEDED"
+msgstr "Credit Limit Exceeded"
+
+msgid "CRM_ACTIVITY_CODE_EXISTS"
+msgstr "Crm Activity Code Exists"
+
+msgid "CRM_CF_EXISTS"
+msgstr "Crm Cf Exists"
+
+msgid "CRM_CF_INVALID_CHOICE"
+msgstr "Crm Cf Invalid Choice"
+
+msgid "CRM_CF_REQUIRED"
+msgstr "Crm Cf Required"
+
+msgid "CRM_CLOSE_REASON_EXISTS"
+msgstr "Crm Close Reason Exists"
+
+msgid "CRM_DEAL_CODE_EXISTS"
+msgstr "Crm Deal Code Exists"
+
+msgid "CRM_DEAL_INVOICE_FAILED"
+msgstr "Crm Deal Invoice Failed"
+
+msgid "CRM_DEAL_LINE_PRODUCT_NOT_FOUND"
+msgstr "Crm Deal Line Product Not Found"
+
+msgid "CRM_LEAD_CODE_EXISTS"
+msgstr "Crm Lead Code Exists"
+
+msgid "CRM_PROCESS_CODE_EXISTS"
+msgstr "Crm Process Code Exists"
+
+msgid "CRM_STAGE_CODE_EXISTS"
+msgstr "Crm Stage Code Exists"
+
+msgid "CRM_TAG_EXISTS"
+msgstr "Crm Tag Exists"
+
+msgid "CRM_TAG_NOT_FOUND"
+msgstr "Crm Tag Not Found"
+
+msgid "DUPLICATE_BARCODE"
+msgstr "Duplicate Barcode"
+
+msgid "DUPLICATE_INSTANCE"
+msgstr "Duplicate Instance"
+
+msgid "DUPLICATE_VERSION"
+msgstr "Duplicate Version"
+
+msgid "EGRESS_BLOCKED"
+msgstr "Egress Blocked"
+
+msgid "EMPLOYEE_NOT_FOUND"
+msgstr "Employee Not Found"
+
+msgid "FILE_READ_ERROR"
+msgstr "File Read Error"
+
+msgid "FISCAL_YEAR_CLOSED"
+msgstr "Fiscal Year Closed"
+
+msgid "FISCAL_YEAR_RANGE_OVERLAP"
+msgstr "Fiscal Year Range Overlap"
+
+msgid "FX_ACCOUNT_MISSING"
+msgstr "Fx Account Missing"
+
+msgid "FX_BASE_UNSUPPORTED"
+msgstr "Fx Base Unsupported"
+
+msgid "FX_GLOBAL_RATE_NOT_FOUND"
+msgstr "Fx Global Rate Not Found"
+
+msgid "FX_OFFSET_TOO_LARGE"
+msgstr "Fx Offset Too Large"
+
+msgid "FX_PRICE_INVALID"
+msgstr "Fx Price Invalid"
+
+msgid "FX_PROVIDER_NETWORK"
+msgstr "Fx Provider Network"
+
+msgid "FX_PROVIDER_NOT_IMPLEMENTED"
+msgstr "Fx Provider Not Implemented"
+
+msgid "FX_RATE_REQUIRED"
+msgstr "Fx Rate Required"
+
+msgid "GENERAL_BARCODE_TOKEN_TOO_LONG"
+msgstr "General Barcode Token Too Long"
+
+msgid "GENERAL_BARCODE_TOO_MANY"
+msgstr "General Barcode Too Many"
+
+msgid "HSCRIPT_REPORT_LIMIT"
+msgstr "Hscript Report Limit"
+
+msgid "HSCRIPT_SCHEDULE_LIMIT"
+msgstr "Hscript Schedule Limit"
+
+msgid "IMPORT_ERROR"
+msgstr "Import Error"
+
+msgid "INSTANCE_COUNT_EXCEEDS_QUANTITY"
+msgstr "Instance Count Exceeds Quantity"
+
+msgid "INSTANCE_COUNT_MISMATCH"
+msgstr "Instance Count Mismatch"
+
+msgid "INSTANCE_IDS_REQUIRED"
+msgstr "Instance Ids Required"
+
+msgid "INSTANCE_NOT_AVAILABLE"
+msgstr "Instance Not Available"
+
+msgid "INSTANCE_NOT_FOUND"
+msgstr "Instance Not Found"
+
+msgid "INSTANCE_NOT_RESTORABLE"
+msgstr "Instance Not Restorable"
+
+msgid "INSTANCE_WRONG_WAREHOUSE"
+msgstr "Instance Wrong Warehouse"
+
+msgid "INSUFFICIENT_BALANCE"
+msgstr "Insufficient Balance"
+
+msgid "INSUFFICIENT_SELLABLE_LOT"
+msgstr "Insufficient Sellable Lot"
+
+msgid "INSUFFICIENT_VAN_LOT"
+msgstr "Insufficient Van Lot"
+
+msgid "INVALID_ADJUSTMENT_AMOUNT"
+msgstr "Invalid Adjustment Amount"
+
+msgid "INVALID_ADJUSTMENT_KIND"
+msgstr "Invalid Adjustment Kind"
+
+msgid "INVALID_ADJUSTMENT_TAX"
+msgstr "Invalid Adjustment Tax"
+
+msgid "INVALID_BOM_WASTAGE"
+msgstr "Invalid Bom Wastage"
+
+msgid "INVALID_BOM_YIELD"
+msgstr "Invalid Bom Yield"
+
+msgid "INVALID_CALCULATION_TYPE"
+msgstr "Invalid Calculation Type"
+
+msgid "INVALID_CHECK_STATUS"
+msgstr "Invalid Check Status"
+
+msgid "INVALID_CUSTOM_ATTRIBUTES"
+msgstr "Invalid Custom Attributes"
+
+msgid "INVALID_DUE_DATE"
+msgstr "Invalid Due Date"
+
+msgid "INVALID_EMPLOYMENT_TYPE"
+msgstr "Invalid Employment Type"
+
+msgid "INVALID_INSTANCE_DATA"
+msgstr "Invalid Instance Data"
+
+msgid "INVALID_INSTANCE_ID"
+msgstr "Invalid Instance Id"
+
+msgid "INVALID_INVOICE_STATUS"
+msgstr "Invalid Invoice Status"
+
+msgid "INVALID_MESSAGE_FORMAT"
+msgstr "Invalid Message Format"
+
+msgid "INVALID_NOTE"
+msgstr "Invalid Note"
+
+msgid "INVALID_POLICY"
+msgstr "Invalid Policy"
+
+msgid "INVALID_POLICY_TYPE"
+msgstr "Invalid Policy Type"
+
+msgid "INVALID_PRODUCT"
+msgstr "Invalid Product"
+
+msgid "INVALID_PRODUCTION_LINE"
+msgstr "Invalid Production Line"
+
+msgid "INVALID_PROFIT_DISTRIBUTION"
+msgstr "Invalid Profit Distribution"
+
+msgid "INVALID_PROVIDER"
+msgstr "Invalid Provider"
+
+msgid "INVALID_RECIPIENT_MOBILE"
+msgstr "Invalid Recipient Mobile"
+
+msgid "INVALID_REQUIREMENT"
+msgstr "Invalid Requirement"
+
+msgid "INVALID_ROLE_OR_TYPE"
+msgstr "Invalid Role Or Type"
+
+msgid "INVALID_SERVICE"
+msgstr "Invalid Service"
+
+msgid "INVALID_TEMPLATE"
+msgstr "Invalid Template"
+
+msgid "INVALID_UNIT_COST"
+msgstr "Invalid Unit Cost"
+
+msgid "INVALID_WARRANTY_STATUS"
+msgstr "Invalid Warranty Status"
+
+msgid "INVOICE_UNIT_PRICE_LOCKED"
+msgstr "Invoice Unit Price Locked"
+
+msgid "LEGACY_API_ERROR"
+msgstr "Legacy Api Error"
+
+msgid "LEGACY_API_NOT_FOUND"
+msgstr "Legacy Api Not Found"
+
+msgid "LEGACY_IMPORT_MESSAGE_TOO_LONG"
+msgstr "Legacy Import Message Too Long"
+
+msgid "LINE_ID_REQUIRED"
+msgstr "Line Id Required"
+
+msgid "LOGIN_BACKOFF"
+msgstr "Login Backoff"
+
+msgid "LOGIN_FAILED"
+msgstr "Login Failed"
+
+msgid "MAX_USERS_REACHED"
+msgstr "Max Users Reached"
+
+msgid "MESSAGE_TOO_LONG"
+msgstr "Message Too Long"
+
+msgid "MISSING_BOM_OUTPUTS"
+msgstr "Missing Bom Outputs"
+
+msgid "MISSING_PRIORITY"
+msgstr "Missing Priority"
+
+msgid "MISSING_TITLE"
+msgstr "Missing Title"
+
+msgid "MODEL_NOT_AVAILABLE"
+msgstr "Model Not Available"
+
+msgid "MOTAMED_ASA_PAYMENT_INVALID"
+msgstr "Motamed Asa Payment Invalid"
+
+msgid "NEGATIVE_NET_NOT_ALLOWED"
+msgstr "Negative Net Not Allowed"
+
+msgid "NOT_UNIQUE_PRODUCT"
+msgstr "Not Unique Product"
+
+msgid "OTP_SEND_FAILED"
+msgstr "Otp Send Failed"
+
+msgid "PAYROLL_CHART_ACCOUNT_NOT_FOUND"
+msgstr "Payroll Chart Account Not Found"
+
+msgid "PDF_PARSE_ERROR"
+msgstr "Pdf Parse Error"
+
+msgid "PERSON_GROUP_NOT_EMPTY"
+msgstr "Person Group Not Empty"
+
+msgid "PINNED_PRODUCTS_LIMIT"
+msgstr "Pinned Products Limit"
+
+msgid "PREVIEW_ERROR"
+msgstr "Preview Error"
+
+msgid "PREVIEW_FAILED"
+msgstr "Preview Failed"
+
+msgid "PRODUCTION_COST_ALLOCATION_FAILED"
+msgstr "Production Cost Allocation Failed"
+
+msgid "PRODUCTION_COST_MISMATCH"
+msgstr "Production Cost Mismatch"
+
+msgid "PRODUCTION_COST_ROW_NOT_FOUND"
+msgstr "Production Cost Row Not Found"
+
+msgid "PRODUCTION_MATERIAL_NOT_FOUND"
+msgstr "Production Material Not Found"
+
+msgid "PRODUCTION_MATERIAL_NOT_PLANNED"
+msgstr "Production Material Not Planned"
+
+msgid "PRODUCTION_MATERIAL_OVER_ISSUE"
+msgstr "Production Material Over Issue"
+
+msgid "PRODUCTION_ORDER_LINE_OVER_REPORT"
+msgstr "Production Order Line Over Report"
+
+msgid "PRODUCTION_OUTPUT_NOT_FOUND"
+msgstr "Production Output Not Found"
+
+msgid "PRODUCTION_OUTPUT_NOT_PLANNED"
+msgstr "Production Output Not Planned"
+
+msgid "PRODUCTION_OUTPUT_OVER_REPORT"
+msgstr "Production Output Over Report"
+
+msgid "PRODUCT_NOT_TRACKED"
+msgstr "Product Not Tracked"
+
+msgid "PRODUCT_REQUIRED"
+msgstr "Product Required"
+
+msgid "PRODUCT_TAX_CODE_MISSING"
+msgstr "Product Tax Code Missing"
+
+msgid "PROJECT_HAS_DOCUMENTS"
+msgstr "Project Has Documents"
+
+msgid "PROVIDER_CREDENTIAL_NOT_FOUND"
+msgstr "Provider Credential Not Found"
+
+msgid "PROVIDER_NOT_ALLOWED"
+msgstr "Provider Not Allowed"
+
+msgid "QUANTITY_EXCEEDS_REMAINING"
+msgstr "Quantity Exceeds Remaining"
+
+msgid "QUICK_SALE_CHANGE_ALLOCATION_INVALID"
+msgstr "Quick Sale Change Allocation Invalid"
+
+msgid "QUOTA_EXCEEDED"
+msgstr "Quota Exceeded"
+
+msgid "RUN_NOT_EDITABLE"
+msgstr "Run Not Editable"
+
+msgid "SECRET_DECRYPTION_FAILED"
+msgstr "Secret Decryption Failed"
+
+msgid "SERIAL_REQUIRED"
+msgstr "Serial Required"
+
+msgid "SUPPLIER_DOCUMENT_EXPIRED"
+msgstr "Supplier Document Expired"
+
+msgid "SUPPORT_MESSAGE_TOO_LONG"
+msgstr "Support Message Too Long"
+
+msgid "SYSTEM_TAG_PROTECTED"
+msgstr "System Tag Protected"
+
+msgid "TASK_NOT_FOUND"
+msgstr "Task Not Found"
+
+msgid "TAX_CONNECTION_FAILED"
+msgstr "Tax Connection Failed"
+
+msgid "TAX_ENCRYPTION_FAILED"
+msgstr "Tax Encryption Failed"
+
+msgid "TAX_SERVER_INFO_FAILED"
+msgstr "Tax Server Info Failed"
+
+msgid "TAX_SIGNATURE_FAILED"
+msgstr "Tax Signature Failed"
+
+msgid "TEMPLATE_COMPILE_ERROR"
+msgstr "Template Compile Error"
+
+msgid "TEMPLATE_UNDEFINED_VARIABLE"
+msgstr "Template Undefined Variable"
+
+msgid "TEMPLATE_VARIABLE_ERROR"
+msgstr "Template Variable Error"
+
+msgid "TEMP_FILE_ERROR"
+msgstr "Temp File Error"
+
+msgid "TOO_MANY_ATTACHMENTS"
+msgstr "Too Many Attachments"
+
+msgid "TOO_MANY_ITEMS"
+msgstr "Too Many Items"
+
+msgid "TOO_MANY_MODELS"
+msgstr "Too Many Models"
+
+msgid "TOO_MANY_ROWS"
+msgstr "Too Many Rows"
+
+msgid "UNBALANCED_AMOUNTS"
+msgstr "Unbalanced Amounts"
+
+msgid "UNBALANCED_CLOSING_DOCUMENT"
+msgstr "Unbalanced Closing Document"
+
+msgid "UNBALANCED_PAYROLL_ENTRY"
+msgstr "Unbalanced Payroll Entry"
+
+msgid "UNIQUE_OPENING_BALANCE_REQUIRES_INSTANCES"
+msgstr "Unique Opening Balance Requires Instances"
+
+msgid "UNIQUE_RETURN_INSTANCES_REQUIRED"
+msgstr "Unique Return Instances Required"
+
+msgid "UNIT_COST_CHANGE_FORBIDDEN"
+msgstr "Unit Cost Change Forbidden"
+
+msgid "VARIANT_LIMIT"
+msgstr "Variant Limit"
+
+msgid "VOICE_PROVIDER_UNSUPPORTED"
+msgstr "Voice Provider Unsupported"
+
+msgid "WOOCOMMERCE_BRIDGE_HOST_UNRESOLVED"
+msgstr "Woocommerce Bridge Host Unresolved"
+
+msgid "WOOCOMMERCE_BRIDGE_HTTP"
+msgstr "Woocommerce Bridge Http"
+
+msgid "WOOCOMMERCE_BRIDGE_NETWORK"
+msgstr "Woocommerce Bridge Network"
+
+msgid "WORKFLOW_WEBHOOK_TIMEOUT"
+msgstr "Workflow Webhook Timeout"
+
+msgid "ZERO_COST"
+msgstr "Zero Cost"
+
+msgid "ZOHAL_API_ERROR"
+msgstr "Zohal Api Error"
+msgid "DIGIPAY_PERSON_ALIAS"
+msgstr "DigiPay"
+msgid "OA_COPIES_LABEL"
+msgstr "Copies"
+msgid "PRINT_DISCOUNT_TOTAL"
+msgstr "Discount (total)"
+msgid "PRINT_LINE_DISCOUNT"
+msgstr "Line discount"
+msgid "PRINT_INVOICE_DISCOUNT"
+msgstr "Invoice discount"
+msgid "PRINT_DISCOUNT"
+msgstr "Discount"
+msgid "SHARE_INVOICE_TITLE"
+msgstr "Invoice"
+msgid "SHARE_STATUS_PAID"
+msgstr "Paid"
+msgid "SHARE_STATUS_PARTIAL"
+msgstr "Partial"
+msgid "SHARE_STATUS_OVERDUE"
+msgstr "Overdue"
+msgid "SHARE_STATUS_PENDING"
+msgstr "Pending"
+msgid "SHARE_TYPE_SALES"
+msgstr "Sales"
+msgid "SHARE_TYPE_SALES_RETURN"
+msgstr "Sales Return"
+msgid "SHARE_TYPE_PURCHASE"
+msgstr "Purchase"
+msgid "SHARE_TYPE_PURCHASE_RETURN"
+msgstr "Purchase Return"
+msgid "SHARE_TYPE_DIRECT_CONSUMPTION"
+msgstr "Direct Consumption"
+msgid "SHARE_TYPE_PRODUCTION"
+msgstr "Production"
+msgid "SHARE_TYPE_WASTE"
+msgstr "Waste"
+msgid "SHARE_KIND_ADDITION"
+msgstr "Addition"
+msgid "SHARE_KIND_DEDUCTION"
+msgstr "Deduction"
+msgid "DIGIPAY_PAY_SUCCESS"
+msgstr "Payment successful"
+msgid "DIGIPAY_PAY_FAILED"
+msgstr "Payment failed"
+msgid "DIGIPAY_TRACKING_CODE"
+msgstr "Tracking code"
+msgid "DIGIPAY_CLOSE_WINDOW"
+msgstr "You can close this window and return to Hesabix."
+msgid "UI_FISCAL_YEAR"
+msgstr "Fiscal year"
+msgid "UI_DUE_FROM"
+msgstr "Due from"
+msgid "UI_DUE_TO"
+msgstr "Due to"
+msgid "UI_STATUS"
+msgstr "Status"
+msgid "UI_PERSON"
+msgstr "Person"
+msgid "UI_INSTALLMENTS_REPORT"
+msgstr "Installments report"
+msgid "UI_LEGAL_ENTITY"
+msgstr "Legal entity"
+msgid "UI_NATURAL_PERSON"
+msgstr "Natural person"
+msgid "UI_NO_TRANSACTIONS"
+msgstr "No transactions"
+msgid "UI_CREDITOR"
+msgstr "Creditor"
+msgid "UI_DEBTOR"
+msgstr "Debtor"
+msgid "UI_BALANCED"
+msgstr "Balanced"
+msgid "UI_BANK"
+msgstr "Bank"
+msgid "UI_CASH"
+msgstr "Cash"
+msgid "UI_PETTY_CASH"
+msgstr "Petty cash"
+msgid "UI_CHECK"
+msgstr "Check"
+msgid "UI_WALLET"
+msgstr "Wallet"
+msgid "UI_CHECK_CHECK_NUMBER"
+msgstr "Check {check_number}"
+msgid "UI_PRINTED_AT"
+msgstr "Printed at"
+msgid "UI_PREPARED_BY"
+msgstr "Prepared by"
+msgid "UI_INVOICE_TYPE"
+msgstr "Invoice type"
+msgid "UI_CODE"
+msgstr "Code"
+msgid "UI_COUNTERPARTY"
+msgstr "Counterparty"
+msgid "UI_TAGS"
+msgstr "Tags"
+msgid "UI_DOCUMENT_DATE"
+msgstr "Document date"
+msgid "UI_TOTAL_AMOUNT"
+msgstr "Total amount"
+msgid "UI_CURRENCY"
+msgstr "Currency"
+msgid "UI_CREATED_BY"
+msgstr "Created by"
+msgid "UI_PROFORMA"
+msgstr "Proforma"
+msgid "UI_REGISTERED_AT"
+msgstr "Registered at"
+msgid "UI_INVOICES_LIST"
+msgstr "Invoices List"
+msgid "UI_BUSINESS"
+msgstr "Business"
+msgid "UI_GENERATED_DATE"
+msgstr "Generated Date"
+msgid "UI_GENERATED_AT_NOW"
+msgstr "Generated at {now}"
+msgid "UI_ROWS"
+msgstr "Rows"
+msgid "UI_TOTAL_OF_AMOUNTS"
+msgstr "Total of amounts"
+msgid "UI_TOTAL_DISCOUNT"
+msgstr "Total discount"
+msgid "UI_TOTAL_TAX"
+msgstr "Total tax"
+msgid "UI_PRODUCTS_LIST_REPORT"
+msgstr "Products List Report"
+msgid "UI_BUSINESS_NAME"
+msgstr "Business Name"
+msgid "UI_REPORT_DATE"
+msgstr "Report Date"
+msgid "UI_GENERATED_BY_HESABIX"
+msgstr "Generated by Hesabix"
+msgid "UI_PAGE"
+msgstr "Page "
+msgid "UI_OF"
+msgstr " of "
+msgid "UI_PRODUCT_CODE"
+msgstr "Product Code"
+msgid "UI_PRODUCT_NAME"
+msgstr "Product Name"
+msgid "UI_UNIT"
+msgstr "Unit"
+msgid "UI_CATEGORY"
+msgstr "Category"
+msgid "UI_OPENING_BALANCE"
+msgstr "Opening Balance"
+msgid "UI_TOTAL_IN"
+msgstr "Total In"
+msgid "UI_TOTAL_OUT"
+msgstr "Total Out"
+msgid "UI_CLOSING_BALANCE"
+msgstr "Closing Balance"
+msgid "UI_FROM"
+msgstr "From"
+msgid "UI_TO"
+msgstr "To"
+msgid "UI_SEARCH"
+msgstr "Search"
+msgid "UI_ITEM_MOVEMENTS"
+msgstr "Item movements"
+msgid "UI_PRODUCT_CODE_2"
+msgstr "Product Code"
+msgid "UI_PRODUCT_NAME_2"
+msgstr "Product Name"
+msgid "UI_WAREHOUSE_CODE"
+msgstr "Warehouse Code"
+msgid "UI_WAREHOUSE_NAME"
+msgstr "Warehouse Name"
+msgid "UI_QUANTITY"
+msgstr "Quantity"
+msgid "UI_TRACK_INVENTORY"
+msgstr "Track inventory"
+msgid "UI_AS_OF_DATE"
+msgstr "As of date"
+msgid "UI_TRACKING"
+msgstr "Tracking"
+msgid "UI_ON"
+msgstr "On"
+msgid "UI_OFF"
+msgstr "Off"
+msgid "UI_FILTER"
+msgstr "Filter"
+msgid "UI_NEGATIVE_ONLY"
+msgstr "Negative only"
+msgid "UI_NO_MOVEMENTS"
+msgstr "No movements"
+msgid "UI_INCLUDE_ZERO"
+msgstr "Include zero"
+msgid "UI_YES"
+msgstr "Yes"
+msgid "UI_INVENTORY_STOCK_REPORT"
+msgstr "Inventory Stock Report"
+msgid "UI_DOCUMENT_TYPE"
+msgstr "Document Type"
+msgid "UI_DOCUMENT_CODE"
+msgstr "Document Code"
+msgid "UI_QUANTITY_IN"
+msgstr "Quantity In"
+msgid "UI_QUANTITY_OUT"
+msgstr "Quantity Out"
+msgid "UI_BALANCE"
+msgstr "Balance"
+msgid "UI_UNIT_PRICE"
+msgstr "Unit Price"
+msgid "UI_WAREHOUSE"
+msgstr "Warehouse"
+msgid "UI_DESCRIPTION"
+msgstr "Description"
+msgid "UI_INVENTORY_KARDEX_REPORT"
+msgstr "Inventory Kardex Report"
+msgid "UI_TOTAL_QUANTITY"
+msgstr "Total Quantity"
+msgid "UI_TOTAL_AMOUNT_2"
+msgstr "Total Amount"
+msgid "UI_AVERAGE_PRICE"
+msgstr "Average Price"
+msgid "UI_LAST_SALE_DATE"
+msgstr "Last Sale Date"
+msgid "UI_PERSONS_LIST_REPORT"
+msgstr "Persons List Report"
+msgid "UI_NAME"
+msgstr "Name"
+msgid "UI_DEBIT"
+msgstr "Debit"
+msgid "UI_CREDIT"
+msgstr "Credit"
+msgid "UI_LAST_TRANSACTION_DATE"
+msgstr "Last Transaction Date"
+msgid "UI_DEBTORS_REPORT"
+msgstr "Debtors Report"
+msgid "UI_CREDITORS_REPORT"
+msgstr "Creditors Report"
+msgid "UI_DATE"
+msgstr "Date"
+msgid "UI_PERSON_NAME"
+msgstr "Person Name"
+msgid "UI_PRODUCT_SERVICE"
+msgstr "Product/Service"
+msgid "UI_RUNNING_BALANCE"
+msgstr "Running Balance"
+msgid "UI_PEOPLE_TRANSACTIONS_REPORT"
+msgstr "People Transactions Report"
+msgid "UI_DOCUMENTS_LIST"
+msgstr "Documents List"
+msgid "UI_DOCUMENT"
+msgstr "Document"
+msgid "UI_SUPPLIER_CODE"
+msgstr "Supplier Code"
+msgid "UI_SUPPLIER_NAME"
+msgstr "Supplier Name"
+msgid "UI_INVOICE_COUNT"
+msgstr "Invoice Count"
+msgid "UI_TOTAL_PURCHASES"
+msgstr "Total Purchases"
+msgid "UI_LAST_PURCHASE_DATE"
+msgstr "Last Purchase Date"
+msgid "UI_TOP_SUPPLIERS_REPORT"
+msgstr "Top Suppliers Report"
+msgid "UI_TOTAL_GROSS"
+msgstr "Total Gross"
+msgid "UI_TOTAL_NET"
+msgstr "Total Net"
+msgid "UI_DAILY_PURCHASES_REPORT"
+msgstr "Daily Purchases Report"
+msgid "UI_PERIOD"
+msgstr "Period"
+msgid "UI_ACCOUNT_TYPE"
+msgstr "Account Type"
+msgid "UI_INCLUDE_ZERO_BALANCE"
+msgstr "Include Zero Balance"
+msgid "UI_PROJECT"
+msgstr "Project"
+msgid "UI_TRIAL_BALANCE_REPORT"
+msgstr "Trial Balance Report"
+msgid "UI_ACCOUNTS"
+msgstr "Accounts"
+msgid "UI_INCLUDE_PROFORMA"
+msgstr "Include Proforma"
+msgid "UI_GENERAL_LEDGER_REPORT"
+msgstr "General Ledger Report"
+msgid "UI_ACCOUNTS_REVIEW_REPORT"
+msgstr "Accounts Review Report"
+msgid "UI_GENERAL_ACCOUNT_CODE"
+msgstr "General Account Code"
+msgid "UI_GENERAL_ACCOUNT_NAME"
+msgstr "General Account Name"
+msgid "UI_SUBSIDIARY_ACCOUNT_CODE"
+msgstr "Subsidiary Account Code"
+msgid "UI_SUBSIDIARY_ACCOUNT_NAME"
+msgstr "Subsidiary Account Name"
+msgid "UI_DEBIT_ACCOUNT_CODE"
+msgstr "Debit Account Code"
+msgid "UI_DEBIT_ACCOUNT_NAME"
+msgstr "Debit Account Name"
+msgid "UI_DEBIT_AMOUNT"
+msgstr "Debit Amount"
+msgid "UI_CREDIT_ACCOUNT_CODE"
+msgstr "Credit Account Code"
+msgid "UI_CREDIT_ACCOUNT_NAME"
+msgstr "Credit Account Name"
+msgid "UI_CREDIT_AMOUNT"
+msgstr "Credit Amount"
+msgid "UI_COUNTERPART"
+msgstr "Counterpart"
+msgid "UI_JOURNAL_LEDGER"
+msgstr "Journal Ledger"
+msgid "UI_TOTAL"
+msgstr "Total"
+msgid "UI_DEBIT_ACCOUNT"
+msgstr "Debit Account"
+msgid "UI_CREDIT_ACCOUNT"
+msgstr "Credit Account"
+msgid "UI_JOURNAL_LEDGER_REPORT"
+msgstr "Journal Ledger Report"
+msgid "UI_ITEMS_COUNT"
+msgstr "Items Count"
+msgid "UI_CURRENT_STOCK"
+msgstr "Current Stock"
+msgid "UI_DAYS_WITHOUT_MOVEMENT"
+msgstr "Days Without Movement"
+msgid "UI_MIN_STOCK"
+msgstr "Min Stock"
+msgid "UI_DIFFERENCE"
+msgstr "Difference"
+msgid "UI_FROM_WAREHOUSE"
+msgstr "From Warehouse"
+msgid "UI_TO_WAREHOUSE"
+msgstr "To Warehouse"
+msgid "UI_INCREASE"
+msgstr "Increase"
+msgid "UI_DECREASE"
+msgstr "Decrease"
+msgid "UI_NET_ADJUSTMENT"
+msgstr "Net Adjustment"
+msgid "UI_TOTAL_DOCUMENTS"
+msgstr "Total Documents"
+msgid "UI_TOTAL_ITEMS"
+msgstr "Total Items"
+msgid "UI_NET"
+msgstr "Net"
+msgid "UI_MOVEMENT"
+msgstr "Movement"
+msgid "UI_QUANTITY_2"
+msgstr "Quantity"
+msgid "UI_COST_PRICE"
+msgstr "Cost Price"
+msgid "UI_VALUE"
+msgstr "Value"
+msgid "UI_DAYS_PENDING"
+msgstr "Days Pending"
+msgid "UI_AVERAGE_STOCK"
+msgstr "Average Stock"
+msgid "UI_TURNOVER_RATE"
+msgstr "Turnover Rate"
+msgid "UI_LOT"
+msgstr "Lot"
+msgid "UI_MANUFACTURING_DATE"
+msgstr "Manufacturing Date"
+msgid "UI_EXPIRY_DATE"
+msgstr "Expiry Date"
+msgid "UI_QTY_MAIN"
+msgstr "Qty Main"
+msgid "UI_QTY_SECONDARY"
+msgstr "Qty Secondary"
+msgid "UI_REMAINING_DAYS"
+msgstr "Remaining Days"
+msgid "UI_DOC_TYPE_NAME_DOCUMENT"
+msgstr "{doc_type_name} Document"
+msgid "UI_GENERATED_AT_GENERATED_AT"
+msgstr "Generated at {generated_at}"
+msgid "UI_TRANSFERS_LIST"
+msgstr "Transfers List"
+msgid "UI_RECEIPTS_PAYMENTS_LIST"
+msgstr "Receipts & Payments List"
+msgid "UI_BANK_ACCOUNTS_LIST_REPORT"
+msgstr "Bank Accounts List Report"
+msgid "UI_ACCOUNT_CODE"
+msgstr "Account Code"
+msgid "UI_ACCOUNT_NAME"
+msgstr "Account Name"
+msgid "UI_DEPOSIT"
+msgstr "Deposit"
+msgid "UI_WITHDRAWAL"
+msgstr "Withdrawal"
+msgid "UI_CASH_REGISTERS_REPORT"
+msgstr "Cash Registers Report"
+msgid "UI_TYPE"
+msgstr "Type"
+msgid "UI_CASH_REGISTER"
+msgstr "Cash Register"
+msgid "UI_PETTY_CASH_REPORT"
+msgstr "Petty Cash Report"
+msgid "UI_EXPENSE_INCOME_LIST"
+msgstr "Expense/Income List"
+msgid "UI_EXPENSE_INCOME"
+msgstr "Expense/Income"
+msgid "UI_BASE_CURRENCY"
+msgstr "base currency"
+msgid "UI_DEBIT_DISPLAY_UNIT"
+msgstr "Debit ({display_unit})"
+msgid "UI_CREDIT_DISPLAY_UNIT"
+msgstr "Credit ({display_unit})"
+msgid "UI_DEBIT_BASE_UNIT"
+msgstr "Debit ({base_unit})"
+msgid "UI_CREDIT_BASE_UNIT"
+msgstr "Credit ({base_unit})"
+msgid "UI_QTY"
+msgstr "Qty"
+msgid "UI_RUNNING_AMOUNT"
+msgstr "Running Amount"
+msgid "UI_RUNNING_QTY"
+msgstr "Running Qty"
+msgid "UI_KARDEX_REPORT"
+msgstr "Kardex Report"
+msgid "UI_PAYSLIP"
+msgstr "Payslip"
+msgid "UI_SUMMARY"
+msgstr "Summary"
+msgid "UI_OPERATING_OTHER_INCOME"
+msgstr "Operating Other Income"
+msgid "UI_NON_OPERATING_INCOME"
+msgstr "Non-Operating Income"
+msgid "UI_COGS"
+msgstr "COGS"
+msgid "UI_OPERATING_EXPENSES"
+msgstr "Operating Expenses"
+msgid "UI_NON_OPERATING_EXPENSES"
+msgstr "Non-Operating Expenses"
+msgid "UI_INCOME_TAX"
+msgstr "Income Tax"
+msgid "UI_PNL_STATEMENT"
+msgstr "PnL Statement"
+msgid "UI_ACCOUNT"
+msgstr "Account"
+msgid "UI_AMOUNT"
+msgstr "Amount"
+msgid "UI_TOTAL_REVENUE"
+msgstr "Total Revenue"
+msgid "UI_PROFIT_BEFORE_TAX"
+msgstr "Profit Before Tax"
+msgid "UI_NET_AFTER_TAX"
+msgstr "Net After Tax"
+msgid "UI_PRIOR"
+msgstr "Prior"
+msgid "UI_CHANGE"
+msgstr "Change"
+msgid "UI_LEVEL"
+msgstr "Level"
+msgid "UI_TB_COLUMNS"
+msgstr "TB Columns"
+msgid "UI_OPEN_DR"
+msgstr "Open Dr"
+msgid "UI_OPEN_CR"
+msgstr "Open Cr"
+msgid "UI_PERIOD_DR"
+msgstr "Period Dr"
+msgid "UI_PERIOD_CR"
+msgstr "Period Cr"
+msgid "UI_CLOSE_DR"
+msgstr "Close Dr"
+msgid "UI_CLOSE_CR"
+msgstr "Close Cr"
+msgid "UI_CODE_2"
+msgstr "Code"
+msgid "UI_FINANCIAL_REPORTS_PACKAGE"
+msgstr "Financial Reports Package"
+msgid "UI_TRIAL_BALANCE_P_L_BALANCE_SHEET"
+msgstr "Trial Balance · P&L · Balance Sheet"
+msgid "UI_TRIAL_BALANCE"
+msgstr "Trial Balance"
+msgid "UI_TOTAL_ASSETS"
+msgstr "Total Assets"
+msgid "UI_TOTAL_LIABILITIES"
+msgstr "Total Liabilities"
+msgid "UI_NET_PROFIT"
+msgstr "Net Profit"
+msgid "UI_BS_EQUATION"
+msgstr "BS Equation"
+msgid "UI_1_TRIAL_BALANCE"
+msgstr "1. Trial Balance"
+msgid "UI_2_INCOME_STATEMENT"
+msgstr "2. Income Statement"
+msgid "UI_3_BALANCE_SHEET"
+msgstr "3. Balance Sheet"
+msgid "UI_TOTALS"
+msgstr "Totals"
+msgid "UI_OVERVIEW"
+msgstr "Overview"
+msgid "UI_EQUITY"
+msgstr "Equity"
+msgid "UI_TRIAL_BALANCE_2"
+msgstr "Trial Balance"
+msgid "UI_P_L"
+msgstr "P&L"
+msgid "UI_BALANCE_SHEET"
+msgstr "Balance Sheet"
+msgid "UI_AS_OF"
+msgstr "As of"
+msgid "UI_EQUATION"
+msgstr "Equation"
+msgid "UI_REPORT"
+msgstr "Report"
+msgid "UI_GENERATED_AT_TS"
+msgstr "Generated at {ts}"
+msgid "UI_ACCOUNTING"
+msgstr "Accounting"
+msgid "UI_PRODUCT"
+msgstr "Product"
+msgid "UI_ACCT_OTHER"
+msgstr "Other"
+msgid "UI_ACCT_RECEIVABLE"
+msgstr "Accounts Receivable"
+msgid "UI_NOTES_RECEIVABLE"
+msgstr "Notes Receivable"
+msgid "UI_NOTES_IN_COLLECTION"
+msgstr "Notes in Collection"
+msgid "UI_INVENTORY"
+msgstr "Inventory"
+msgid "UI_INPUT_VAT"
+msgstr "Input VAT"
+msgid "UI_ACCT_PAYABLE"
+msgstr "Accounts Payable"
+msgid "UI_NOTES_PAYABLE"
+msgstr "Notes Payable"
+msgid "UI_OUTPUT_VAT"
+msgstr "Output VAT"
+msgid "UI_INCOME_TAX_PAYABLE"
+msgstr "Income Tax Payable"
+msgid "UI_INITIAL_CAPITAL"
+msgstr "Initial Capital"
+msgid "UI_CAPITAL_CHANGE"
+msgstr "Capital Increase/Decrease"
+msgid "UI_LEGAL_RESERVE"
+msgstr "Legal Reserve"
+msgid "UI_DRAWINGS"
+msgstr "Drawings"
+msgid "UI_PROFIT_LOSS_SHARE"
+msgstr "Profit/Loss Share"
+msgid "UI_RETAINED_EARNINGS"
+msgstr "Retained Earnings"
+msgid "UI_PURCHASE_RETURNS"
+msgstr "Purchase Returns"
+msgid "UI_PURCHASE_DISCOUNTS"
+msgstr "Purchase Discounts"
+msgid "UI_GOODS_SALES"
+msgstr "Goods Sales"
+msgid "UI_SALES_RETURNS"
+msgstr "Sales Returns"
+msgid "UI_SALES_DISCOUNTS"
+msgstr "Sales Discounts"
+msgid "UI_SERVICE_REVENUE"
+msgstr "Service Revenue"
+msgid "UI_SERVICE_PURCHASE_RETURNS"
+msgstr "Service Purchase Returns"
+msgid "UI_INVENTORY_SURPLUS_INCOME"
+msgstr "Inventory Surplus Income"
+msgid "UI_FREIGHT_INCOME"
+msgstr "Freight Income"
+msgid "UI_SERVICE_SALES_RETURNS"
+msgstr "Service Sales Returns"
+msgid "UI_SERVICE_PURCHASES"
+msgstr "Service Purchases"
+msgid "UI_FREIGHT_EXPENSE"
+msgstr "Freight Expense"
+msgid "UI_INVENTORY_SHORTAGE"
+msgstr "Inventory Shortage/Waste"
+msgid "UI_BANK_FEES"
+msgstr "Bank Fees"
+msgid "UI_INVENTORY_VARIANCE"
+msgstr "Inventory Variance Control"
+msgid "UI_INCOME_SUMMARY"
+msgstr "Income Summary"
+msgid "UI_FX_GAIN"
+msgstr "FX Gain"
+msgid "UI_FX_LOSS"
+msgstr "FX Loss"
+msgid "UI_INSTALLMENT_SALES_PROFIT"
+msgstr "Installment Sales Profit"
+msgid "UI_UNEARNED_INSTALLMENT_PROFIT"
+msgstr "Unearned Installment Profit"
+msgid "UI_INCOME_TAX_PROVISION"
+msgstr "Provision for Income Tax"
+msgid "UI_WIP_INVENTORY"
+msgstr "Work in Process Inventory"
+msgid "UI_SALARIES_PAYABLE"
+msgstr "Salaries Payable"
+msgid "UI_MOH_PAYABLE"
+msgstr "Manufacturing Overhead Payable"
+msgid "UI_OPENING_DEBIT"
+msgstr "Opening Debit"
+msgid "UI_OPENING_CREDIT"
+msgstr "Opening Credit"
+msgid "UI_PERIOD_DEBIT"
+msgstr "Period Debit"
+msgid "UI_PERIOD_CREDIT"
+msgstr "Period Credit"
+msgid "UI_CLOSING_DEBIT"
+msgstr "Closing Debit"
+msgid "UI_CLOSING_CREDIT"
+msgstr "Closing Credit"
+msgid "UI_NO"
+msgstr "No"
+msgid "EXPORT_MAX_10000_RECORDS"
+msgstr "Export is limited to 10,000 records"
+msgid "DOC_TYPE_INVOICE_SALES"
+msgstr "Sales invoice"
+msgid "DOC_TYPE_INVOICE_SALES_RETURN"
+msgstr "Sales return"
+msgid "DOC_TYPE_INVOICE_PURCHASE"
+msgstr "Purchase invoice"
+msgid "DOC_TYPE_INVOICE_PURCHASE_RETURN"
+msgstr "Purchase return"
+msgid "DOC_TYPE_INVOICE_PRODUCTION"
+msgstr "Production invoice"
+msgid "DOC_TYPE_DIRECT_CONSUMPTION"
+msgstr "Direct consumption"
+msgid "DOC_TYPE_WASTE"
+msgstr "Waste"
+msgid "DOC_TYPE_RECEIPT"
+msgstr "Receipt"
+msgid "DOC_TYPE_PAYMENT"
+msgstr "Payment"
+msgid "DOC_TYPE_TRANSFER"
+msgstr "Transfer"
+msgid "DOC_TYPE_EXPENSE"
+msgstr "Expense"
+msgid "DOC_TYPE_INCOME"
+msgstr "Income"
+msgid "DOC_TYPE_EXPENSE_INCOME"
+msgstr "Income/Expense"
+msgid "DOC_TYPE_OPENING_BALANCE"
+msgstr "Opening balance"
+msgid "DOC_TYPE_MANUAL"
+msgstr "Manual document"
+msgid "DOC_TYPE_LOAN_FACILITY"
+msgstr "Received loan facility"
+msgid "DOC_TYPE_FA_ACQUISITION"
+msgstr "Fixed asset acquisition"
+msgid "DOC_TYPE_FA_DEPRECIATION"
+msgstr "Fixed asset depreciation"
+msgid "DOC_TYPE_FA_DISPOSAL"
+msgstr "Fixed asset disposal"
+msgid "DOC_TYPE_FA_SUBSEQUENT"
+msgstr "Subsequent fixed-asset cost"
+msgid "DOC_TYPE_CHECK_ENDORSE"
+msgstr "Check endorsement"
+msgid "DOC_TYPE_CHECK_CLEAR"
+msgstr "Check collection"
+msgid "DOC_TYPE_CHECK_PAY"
+msgstr "Check payment"
+msgid "DOC_TYPE_CHECK_RETURN"
+msgstr "Check return"
+msgid "DOC_TYPE_CHECK_BOUNCE"
+msgstr "Bounced check"
+msgid "DOC_TYPE_CHECK_DEPOSIT"
+msgstr "Check deposit"
+msgid "DOC_TYPE_CHECK_DELETE"
+msgstr "Check deletion"
+msgid "MSG_BANK_ACCOUNTS_TURNOVER_REPORT_RETRIEVED_SUCCESSF_FFD46B"
+msgstr "Bank accounts turnover report retrieved successfully"
+msgid "MSG_CASH_AND_PETTY_CASH_TURNOVER_REPORT_RETRIEVED_SU_22F802"
+msgstr "Cash and petty cash turnover report retrieved successfully"
+msgid "MSG_DAILY_SALES_REPORT_RETRIEVED_SUCCESSFULLY_7795A4"
+msgstr "Daily sales report retrieved successfully"
+msgid "MSG_MONTHLY_SALES_REPORT_RETRIEVED_SUCCESSFULLY_8AD3ED"
+msgstr "Monthly sales report retrieved successfully"
+msgid "MSG_TOP_CUSTOMERS_REPORT_RETRIEVED_SUCCESSFULLY_E69BD8"
+msgstr "Top customers report retrieved successfully"
+msgid "MSG_TOP_SUPPLIERS_REPORT_RETRIEVED_SUCCESSFULLY_70F608"
+msgstr "Top suppliers report retrieved successfully"
+msgid "MSG_DAILY_PURCHASES_REPORT_RETRIEVED_SUCCESSFULLY_BD6DD8"
+msgstr "Daily purchases report retrieved successfully"
+msgid "MSG_MATERIALS_CONSUMPTION_REPORT_RETRIEVED_SUCCESSFU_D9522E"
+msgstr "Materials consumption report retrieved successfully"
+msgid "MSG_PRODUCTION_REPORT_RETRIEVED_SUCCESSFULLY_637F58"
+msgstr "Production report retrieved successfully"
+msgid "MSG_TRIAL_BALANCE_REPORT_RETRIEVED_SUCCESSFULLY_96A201"
+msgstr "Trial balance report retrieved successfully"
+msgid "MSG_GENERAL_LEDGER_REPORT_RETRIEVED_SUCCESSFULLY_2BBC99"
+msgstr "General ledger report retrieved successfully"
+msgid "MSG_PNL_PERIOD_REPORT_RETRIEVED_SUCCESSFULLY_A73FA7"
+msgstr "PnL Period report retrieved successfully"
+msgid "MSG_BALANCE_SHEET_REPORT_RETRIEVED_SUCCESSFULLY_9546CA"
+msgstr "Balance sheet report retrieved successfully"
+msgid "MSG_PNL_CUMULATIVE_REPORT_RETRIEVED_SUCCESSFULLY_706B46"
+msgstr "PnL Cumulative report retrieved successfully"
+msgid "MSG_ACCOUNTS_REVIEW_REPORT_RETRIEVED_SUCCESSFULLY_E428CC"
+msgstr "Accounts review report retrieved successfully"
+msgid "MSG_JOURNAL_LEDGER_REPORT_RETRIEVED_SUCCESSFULLY_71ACF2"
+msgstr "Journal ledger report retrieved successfully"
+msgid "MSG_PEOPLE_TRANSACTIONS_REPORT_RETRIEVED_SUCCESSFULL_B9636E"
+msgstr "People transactions report retrieved successfully"
+msgid "MSG_PEOPLE_TRANSACTIONS_REPORT_E1C73D"
+msgstr "People Transactions Report"
+msgid "MSG_ITEM_MOVEMENTS_REPORT_RETRIEVED_SUCCESSFULLY_E06EFD"
+msgstr "Item movements report retrieved successfully"
+msgid "MSG_SALES_BY_PRODUCT_REPORT_RETRIEVED_SUCCESSFULLY_BC22A8"
+msgstr "Sales by product report retrieved successfully"
+msgid "MSG_INVENTORY_KARDEX_REPORT_RETRIEVED_SUCCESSFULLY_892DEE"
+msgstr "Inventory kardex report retrieved successfully"
+msgid "MSG_INVENTORY_STOCK_REPORT_RETRIEVED_SUCCESSFULLY_D87688"
+msgstr "Inventory stock report retrieved successfully"
+msgid "UI_DISTRIBUTION_DAILY_PLAN_UNAME_PLAN_DATE_ISOFORMAT"
+msgstr "Distribution daily plan — {uname} — {plan_date_isoformat__}"
+msgid "UI_VISITOR"
+msgstr "Visitor"
+msgid "UI_STOPS"
+msgstr "Stops"
+msgid "UI_VAN_LOADING_LIST_VAN_CODE_VAN_NAME"
+msgstr "Van loading list — {van_code} {van_name}"
+msgid "UI_VAN"
+msgstr "Van"
+msgid "UI_SKUS"
+msgstr "SKUs"
+msgid "UI_DAILY_SETTLEMENT_UNAME_ROW_SETTLEMENT_DATE_ISOFORMAT"
+msgstr "Daily settlement — {uname} — {row_settlement_date_isoformat__}"
+msgid "UI_EXPECTED"
+msgstr "Expected"
+msgid "UI_CHEQUE"
+msgstr "Cheque"
+msgid "UI_CARD"
+msgstr "Card"
+msgid "UI_OTHER"
+msgstr "Other"
+msgid "UI_EXPENSES"
+msgstr "Expenses"
+msgid "UI_VARIANCE"
+msgstr "Variance"
+msgid "UI_DISTRIBUTION_DAILY_PLAN"
+msgstr "Distribution daily plan — {uname} — {date}"
+msgid "UI_VAN_LOADING_LIST"
+msgstr "Van loading list — {code} {name}"
+msgid "UI_DAILY_SETTLEMENT"
+msgstr "Daily settlement — {uname} — {date}"
+msgid "DIST_SETTLEMENT_PDF_FORBIDDEN"
+msgstr "You do not have access to this teammate's settlement PDF."
+msgid "LISTCOL_DATE"
+msgstr "Date"
+msgid "LISTCOL_INVOICES"
+msgstr "Invoices"
+msgid "LISTCOL_GROSS"
+msgstr "Gross"
+msgid "LISTCOL_DISCOUNT"
+msgstr "Discount"
+msgid "LISTCOL_TAX"
+msgstr "Tax"
+msgid "LISTCOL_NET"
+msgstr "Net"
+msgid "LISTCOL_MONTH"
+msgstr "Month"
+msgid "LISTCOL_CUSTOMER_CODE"
+msgstr "Customer Code"
+msgid "LISTCOL_CUSTOMER_NAME"
+msgstr "Customer Name"
+msgid "LISTCOL_TOTAL_SALES"
+msgstr "Total Sales"
+msgid "LISTCOL_LAST_SALE"
+msgstr "Last Sale"
+msgid "LISTCOL_SUPPLIER_CODE"
+msgstr "Supplier Code"
+msgid "LISTCOL_SUPPLIER_NAME"
+msgstr "Supplier Name"
+msgid "LISTCOL_TOTAL_PURCHASES"
+msgstr "Total Purchases"
+msgid "LISTCOL_LAST_PURCHASE"
+msgstr "Last Purchase"
+msgid "LISTCOL_DOC_NO"
+msgstr "Doc No."
+msgid "LISTCOL_PRODUCT_CODE"
+msgstr "Product Code"
+msgid "LISTCOL_PRODUCT_NAME"
+msgstr "Product Name"
+msgid "LISTCOL_WAREHOUSE"
+msgstr "Warehouse"
+msgid "LISTCOL_QTY"
+msgstr "Qty"
+msgid "LISTCOL_UNIT_PRICE"
+msgstr "Unit Price"
+msgid "LISTCOL_AMOUNT"
+msgstr "Amount"
+msgid "LISTCOL_ORDER"
+msgstr "Order"
+msgid "LISTCOL_ROUTE_CODE"
+msgstr "Route code"
+msgid "LISTCOL_ROUTE"
+msgstr "Route"
+msgid "LISTCOL_CUSTOMER"
+msgstr "Customer"
+msgid "LISTCOL_ID"
+msgstr "ID"
+msgid "LISTCOL_PRODUCT_ID"
+msgstr "Product ID"
+msgid "LISTCOL_PRODUCT"
+msgstr "Product"
+msgid "LISTCOL_VISIT"
+msgstr "Visit"
+msgid "LISTCOL_STATUS"
+msgstr "Status"
+msgid "LISTCOL_OUTCOME"
+msgstr "Outcome"
+msgid "LISTCOL_DOC"
+msgstr "Doc"
+msgid "LISTCOL_DOCUMENT_TYPE"
+msgstr "Document Type"
+msgid "LISTCOL_DOCUMENT_CODE"
+msgstr "Document Code"
+msgid "LISTCOL_ACCOUNT_CODE"
+msgstr "Account Code"
+msgid "LISTCOL_ACCOUNT_NAME"
+msgstr "Account Name"
+msgid "LISTCOL_DEPOSIT"
+msgstr "Deposit"
+msgid "LISTCOL_WITHDRAWAL"
+msgstr "Withdrawal"
+msgid "LISTCOL_BALANCE"
+msgstr "Balance"
+msgid "LISTCOL_DESCRIPTION"
+msgstr "Description"
+msgid "LISTCOL_TYPE"
+msgstr "Type"
+msgid "LISTCOL_CODE"
+msgstr "Code"
+msgid "LISTCOL_NAME"
+msgstr "Name"
+msgid "LISTCOL_UNIT"
+msgstr "Unit"
+msgid "LISTCOL_CATEGORY"
+msgstr "Category"
+msgid "LISTCOL_TOTAL_QUANTITY"
+msgstr "Total Quantity"
+msgid "LISTCOL_TOTAL_AMOUNT"
+msgstr "Total Amount"
+msgid "LISTCOL_AVERAGE_PRICE"
+msgstr "Average Price"
+msgid "LISTCOL_LAST_SALE_DATE"
+msgstr "Last Sale Date"
+msgid "POSTAL_WAREHOUSE_DOOR"
+msgstr "Warehouse door"
+msgid "POSTAL_POST_REGULAR"
+msgstr "Regular post"
+msgid "POSTAL_POST_EXPRESS"
+msgstr "Express post"
+msgid "POSTAL_FREIGHT"
+msgstr "Freight"
+msgid "POSTAL_BUS"
+msgstr "Bus"
+msgid "POSTAL_TIPAX"
+msgstr "Tipax"
+msgid "POSTAL_COURIER"
+msgstr "Courier"
+msgid "POSTAL_DIR_IN"
+msgstr "Inbound"
+msgid "POSTAL_DIR_OUT"
+msgstr "Outbound"
+msgid "POSTAL_DIR_OTHER"
+msgstr "Other"
+msgid "POSTAL_LABEL_TITLE"
+msgstr "Postal consignment label"
+msgid "POSTAL_SENDER"
+msgstr "Sender"
+msgid "POSTAL_RECIPIENT"
+msgstr "Recipient"
+msgid "UI_LABEL"
+msgstr "Label"
+msgid "UI_CURRENT"
+msgstr "Current"
+msgid "UI_METRIC"
+msgstr "Metric"
+msgid "LISTCOL_TOTAL_OPERATING_REVENUE"
+msgstr "Total Operating Revenue"
+msgid "LISTCOL_GROSS_PROFIT"
+msgstr "Gross Profit"
+msgid "LISTCOL_OPERATING_PROFIT"
+msgstr "Operating Profit"
+msgid "LISTCOL_NON_OPERATING_INCOME"
+msgstr "Non-Operating Income"
+msgid "LISTCOL_NON_OPERATING_EXPENSE"
+msgstr "Non-Operating Expense"
+msgid "LISTCOL_PROFIT_BEFORE_TAX"
+msgstr "Profit Before Tax"
+msgid "LISTCOL_INCOME_TAX"
+msgstr "Income Tax"
+msgid "LISTCOL_NET_AFTER_TAX"
+msgstr "Net After Tax"
+msgid "LISTCOL_TOTAL_ASSETS"
+msgstr "Total Assets"
+msgid "LISTCOL_TOTAL_LIABILITIES"
+msgstr "Total Liabilities"
+msgid "LISTCOL_CURRENT_PERIOD_PROFIT"
+msgstr "Current Period Profit"
+msgid "LISTCOL_TOTAL_EQUITY"
+msgstr "Total Equity"
+msgid "LISTCOL_TOTAL_LIAB_EQUITY"
+msgstr "Total Liab. & Equity"
+msgid "LISTCOL_EQUATION_DIFFERENCE"
+msgstr "Equation Difference"
+msgid "UI_AMOUNT_BALANCE"
+msgstr "Amount balance"
+msgid "UI_QTY_BALANCE"
+msgstr "Qty balance"
+msgid "reference_invoice_id is invalid."
+msgstr "reference_invoice_id is invalid."
+msgid "reference_invoice_id is required."
+msgstr "reference_invoice_id is required."
+msgid "An invoice list or tracking code is required."
+msgstr "An invoice list or tracking code is required."
+msgid "The file format is not valid. Only xlsx is supported"
+msgstr "The file format is not valid. Only xlsx is supported"
+msgid "The Excel file is not valid or is empty"
+msgstr "The Excel file is not valid or is empty"
+msgid "The Excel file is damaged or its format is not valid"
+msgstr "The Excel file is damaged or its format is not valid"
+msgid "invoice_ids must be a list"
+msgstr "invoice_ids must be a list"
+msgid "DIGIPAY_LABEL_USERNAME"
+msgstr "username"
+msgid "DIGIPAY_LABEL_PASSWORD"
+msgstr "password"
+msgid "DIGIPAY_LABEL_CLIENT_ID"
+msgstr "client id"
+msgid "DIGIPAY_LABEL_CLIENT_SECRET"
+msgstr "client secret"
+msgid "NO_POLICY"
+msgstr "No monetization policy is defined for this business"
+msgid "DOC_POLICY_FREE"
+msgstr "Document creation is free for this business"
+msgid "DOC_POLICY_SUBSCRIPTION"
+msgstr "The document is covered by an active subscription"
+msgid "DOC_POLICY_VOLUME"
+msgstr "This document will be billed at the end of the volume period"
+msgid "POLICY_NOT_COVERED"
+msgstr "No active policy allows this document to be created"
+msgid "DOC_POLICY_PER_DOC_FREE"
+msgstr "This policy does not charge per document"
+msgid "DOC_POLICY_PER_DOC_INVOICE"
+msgstr "The document fee will be invoiced later"
+msgid "DOC_POLICY_PER_DOC_WALLET"
+msgstr "The document fee will be charged to the wallet"
+msgid "POLICY_DENIED"
+msgstr "The document cannot be created"
+msgid "FANAVA_SAVE_RESULT_UNKNOWN"
+msgstr "Fanava invoice update result is unknown; inquire before sending."
+msgid "FANAVA_SAVE_STATUS_UNKNOWN"
+msgstr "Fanava save status is unknown; inquire and do not save again."
+msgid "FANAVA_SEND_RESULT_UNKNOWN"
+msgstr "Fanava has not confirmed the send yet; inquire before retrying."
+msgid "FANAVA_BROKER_CREDENTIALS_MISSING"
+msgstr "Fanava broker credentials are not configured."
+msgid "FANAVA_USER_TOKEN_MISSING"
+msgstr "Fanava user token is missing."
+msgid "FANAVA_TIMEOUT"
+msgstr "No response from Fanava; inquire about the operation status."
+msgid "FANAVA_NETWORK_ERROR"
+msgstr "Could not connect to Fanava."
+msgid "FANAVA_LOGIN_TOKEN_MISSING"
+msgstr "Fanava did not return a login token."
+msgid "FANAVA_REGISTER_INVALID_RESPONSE"
+msgstr "Fanava registration response is invalid."
+msgid "FANAVA_SAVE_INVOICE_ID_MISSING"
+msgstr "Fanava save response did not include an invoice id."
+msgid "MOTAMED_ASA_TIMEOUT"
+msgstr "No response from Motamed Asa; inquire about the operation status."
+msgid "MOTAMED_ASA_NETWORK_ERROR"
+msgstr "Could not connect to Motamed Asa."
+msgid "MOTAMED_ASA_UNAUTHORIZED"
+msgstr "Access to Motamed Asa was not authorized."
+msgid "MOTAMED_ASA_TOKEN_MISSING"
+msgstr "Motamed Asa did not return an access token."
+msgid "MOTAMED_ASA_ONBOARDING_INVALID_RESPONSE"
+msgstr "Motamed Asa onboarding response is invalid."
+msgid "MOTAMED_ASA_INVOICE_INVALID_RESPONSE"
+msgstr "Motamed Asa invoice response is invalid."
+msgid "MOTAMED_ASA_INQUIRY_REJECTED"
+msgstr "Motamed Asa rejected the invoice inquiry."
+msgid "MOTAMED_ASA_INVOICE_REJECTED"
+msgstr "Motamed Asa rejected the request."
+msgid "MOTAMED_ASA_TAX_SYSTEM_REJECTED"
+msgstr "The tax authority rejected the invoice."
+msgid "TAX_REJECTED_BY_MOADIAN"
+msgstr "Rejected by the tax authority"
+msgid "MOTAMED_ASA_ENVIRONMENT_MISMATCH_SANDBOX"
+msgstr "This invoice was sent to Motamed Asa in sandbox; send, edit, cancel, and payment registration only work in that environment. Turn sandbox mode on."
+msgid "MOTAMED_ASA_ENVIRONMENT_MISMATCH_LIVE"
+msgstr "This invoice is registered in the live tax system; send, edit, cancel, and payment registration cannot run in sandbox. Turn sandbox mode off."
+msgid "MOTAMED_ASA_REFERENCE_SANDBOX"
+msgstr "The reference invoice is registered in sandbox; its sales return can only be sent with sandbox on."
+msgid "MOTAMED_ASA_REFERENCE_LIVE"
+msgstr "The reference invoice is registered in the live tax system; its sales return cannot be sent in sandbox."
+msgid "FANAVA_HTTP_ERROR"
+msgstr "Fanava request failed ({status})."
+msgid "MOTAMED_ASA_HTTP_ERROR"
+msgstr "Motamed Asa request failed ({status})."
+msgid "DOC_MONET_PERIODS_FINALIZED"
+msgstr "Periods were finalized"
+msgid "PERSONS_LIST_OK"
+msgstr "Person list loaded"
+msgid "SHARE_LINK_CREATED"
+msgstr "Share link created"
+msgid "PLAN_CREATED"
+msgstr "Plan created"
+msgid "PLAN_UPDATED"
+msgstr "Plan updated"
+msgid "MOBILE_UPDATED"
+msgstr "Mobile number updated"
+msgid "EMAIL_UPDATED"
+msgstr "Email updated"
+msgid "TRANSFER_PREVIEW"
+msgstr "Transfer preview"
+msgid "CASHFLOW_REPORT_OK"
+msgstr "Cash-flow report loaded"
+msgid "FX_REPORT_OK"
+msgstr "FX report loaded"
+msgid "SETTINGS_UPDATED"
+msgstr "Settings updated"
+msgid "SETTINGS_CREATED"
+msgstr "Settings created"
+msgid "PERSON_DETAILS_OK"
+msgstr "Person details loaded"
+msgid "PERSON_CURRENCY_BALANCES_OK"
+msgstr "Balances by currency loaded"
+msgid "PERSON_DELETED"
+msgstr "Person deleted"
+msgid "SHARE_LINK_REVOKED"
+msgstr "Share link revoked"
+msgid "PERSONS_SUMMARY_OK"
+msgstr "People summary loaded"
+msgid "DEBTORS_REPORT_OK"
+msgstr "Debtors report loaded"
+msgid "PERSON_FX_BALANCE_REPORT_OK"
+msgstr "People FX balance report loaded"
+msgid "CREDITORS_REPORT_OK"
+msgstr "Creditors report loaded"
+msgid "GROUP_CREATED"
+msgstr "Group created"
+msgid "GROUP_UPDATED"
+msgstr "Group updated"
+msgid "GROUP_DELETED"
+msgstr "Group deleted"
+msgid "SCORE_SAVED"
+msgstr "Score saved"
+msgid "ACCOUNT_CARD_OK"
+msgstr "Account card loaded"
+msgid "INVOICE_DETAILS_OK"
+msgstr "Invoice details loaded"
+msgid "INVOICE_INFO_OK"
+msgstr "Invoice information loaded"
+msgid "SEED_DONE"
+msgstr "Seed completed"
+msgid "GIFT_BALANCE_ADDED"
+msgstr "Gift balance added"
+msgid "INVOICE_PAID"
+msgstr "The bill was paid"
+msgid "PRINT_SETTINGS_SAVED"
+msgstr "Print settings saved"
+msgid "BUSINESS_UPDATED"
+msgstr "Business updated"
+msgid "BUSINESS_DELETE_INFO"
+msgstr "Business deletion information"
+msgid "BUSINESS_RESTORED"
+msgstr "Business restored"
+msgid "CURRENCY_ADDED"
+msgstr "Currency added"
+msgid "BUSINESS_IMPORT_STARTED"
+msgstr "Business import started"
+msgid "LEGACY_IMPORT_STARTED"
+msgstr "Legacy import started"
+msgid "BUSINESS_DELETED_NO_RESTORE"
+msgstr "Business deleted. There is no recovery window."
+msgid "BUSINESS_DELETED_RESTORE_30"
+msgstr "Business deleted. You have 30 days to restore it."
+msgid "SPEC_FIELD_DELETED"
+msgstr "Specification field deleted"
+msgid "TRIAL_STARTED"
+msgstr "Trial started"
+msgid "BANK_TX_NOT_CONFIRMED"
+msgstr "The bank did not confirm the transaction."
+msgid "PRODUCT_DELETED"
+msgstr "Product deleted"
+msgid "PRODUCT_USAGE_CHECKED"
+msgstr "Product usage was checked"
+msgid "CONFIRM_BUSINESS_REVIEWED"
+msgstr "Confirm that you have reviewed the business to continue."
+msgid "ONLINE_RECEIPT_DISABLED"
+msgstr "Online receipt is currently disabled"
+msgid "PAY_LINK_CREATE_FAILED"
+msgstr "Could not create the payment link"
+msgid "IMPORT_STARTED_BACKGROUND"
+msgstr "Import started in the background"
+msgid "SCENARIO_CREATED"
+msgstr "Scenario created"
+msgid "EVAL_DONE"
+msgstr "Evaluation completed"
+msgid "SCHEDULE_SAVED"
+msgstr "Schedule saved"
+msgid "EVAL_RAN"
+msgstr "Evaluation ran"
+msgid "MODEL_CREATED"
+msgstr "Model created"
+msgid "MODEL_UPDATED"
+msgstr "Model updated"
+msgid "PROMPT_RESTORED_DEFAULT"
+msgstr "Prompt restored to default"
+msgid "CUSTOM_PROMPT_DELETED"
+msgstr "Custom prompt deleted"
+msgid "CREDENTIAL_SAVED"
+msgstr "Credential saved"
+msgid "SYNC_DONE"
+msgstr "Sync completed"
+msgid "VOICE_POLICY_SAVED"
+msgstr "Voice policy saved"
+msgid "ITEM_DELETED"
+msgstr "Item deleted"
+msgid "ADDED_TO_MEMORY"
+msgstr "Added to memory"
+msgid "DOCUMENT_DELETED"
+msgstr "Document deleted"
+msgid "KB_REINDEXED"
+msgstr "Knowledge base reindexed"
+msgid "CONNECTOR_DELETED"
+msgstr "Connector deleted"
+msgid "FEEDBACK_SAVED"
+msgstr "Feedback saved"
+msgid "ATTACHMENT_DELETED"
+msgstr "Attachment deleted"
+msgid "CHAT_DELETED"
+msgstr "Conversation deleted"
+msgid "SUBSCRIPTION_CANCELLED"
+msgstr "Subscription cancelled"
+msgid "INSUFFICIENT_WALLET"
+msgstr "Wallet balance is not enough"
+msgid "FILE_UPLOADED"
+msgstr "File uploaded"
+msgid "LINK_UPDATED"
+msgstr "Link updated"
+msgid "PLUGIN_CREATED"
+msgstr "Plugin created"
+msgid "PLUGIN_UPDATED"
+msgstr "Plugin updated"
+msgid "OPERATION_OK"
+msgstr "The operation completed"
+msgid "DEFAULT_PLUGINS_UPDATED"
+msgstr "Default plugin list updated"
+msgid "EMAIL_VERIFIED"
+msgstr "Your email was verified."
+msgid "SUBSCRIPTION_CREATED"
+msgstr "Subscription created"
+msgid "NO_SUBSCRIPTION_TO_CANCEL"
+msgstr "No active subscription to cancel"
+msgid "VOICE_MODEL_DISABLED"
+msgstr "Voice model disabled"
+msgid "PLAN_DISABLED"
+msgstr "Plan disabled"
+msgid "MODEL_DISABLED"
+msgstr "Model disabled"
+msgid "DELETED"
+msgstr "Deleted"
+msgid "DEFAULT_SCENARIOS_READY"
+msgstr "Default scenarios are ready"
+msgid "CURRENCY_DELETED"
+msgstr "Currency deleted"
+msgid "API_KEY_UPDATED"
+msgstr "API key updated"
+msgid "SESSION_DELETED"
+msgstr "Session deleted"
+msgid "PACKAGE_ACTIVATED"
+msgstr "Package activated"
+msgid "BILL_PAID"
+msgstr "The bill was paid"
+msgid "DOCUMENT_PROCESSED"
+msgstr "Document processed"
+msgid "PROMPT_DELETED"
+msgstr "Prompt deleted"
+msgid "VOICE_SETTINGS_SAVED"
+msgstr "Voice settings saved"
+msgid "PROVIDER_SETTINGS_SAVED"
+msgstr "Provider settings saved"
+msgid "CONNECTION_OK"
+msgstr "Connected"
+msgid "SETTINGS_DELETED"
+msgstr "Settings deleted"
+msgid "FANAVA_READ_CONNECTION_OK"
+msgstr "Fanava read connection succeeded."
+msgid "MOTAMED_ASA_CONNECTION_OK"
+msgstr "Hesabix is connected to Motamed Asa."
+msgid "SUPPORT_PLAN_CREATED"
+msgstr "Support plan created"
+msgid "SUPPORT_PLAN_UPDATED"
+msgstr "Support plan updated"
+msgid "INVOICE_VOIDED"
+msgstr "The invoice was voided"
+msgid "PLAN_CREATED_OK"
+msgstr "Plan created"
+msgid "PLAN_UPDATED_OK"
+msgstr "Plan updated"
+msgid "POLICY_SAVED"
+msgstr "Policy saved"
+msgid "POLICY_UPDATED"
+msgstr "Policy updated"
+msgid "POLICY_DELETED"
+msgstr "Policy deleted"
+msgid "PLAN_ACTIVATED_FOR_BUSINESS"
+msgstr "Plan activated for the business"
+msgid "DEFAULT_POLICIES_UPDATED"
+msgstr "Default policies updated"
+msgid "USER_SUSPENDED"
+msgstr "User suspended"
+msgid "USER_ACTIVATED"
+msgstr "User activated"
+msgid "PURCHASE_REQUESTED"
+msgstr "Purchase request submitted"
+msgid "RETRY_PAYMENT_CREATED"
+msgstr "Retry payment created"
+msgid "API_KEY_CREATED_SAVE_ONCE"
+msgstr "API key created. Save it now; it is shown only once."
+msgid "NOTHING_TO_UPDATE"
+msgstr "Nothing was sent to update"
+msgid "RATE_LIMIT_CAPTCHA"
+msgstr "Too many captcha requests. Please wait a moment."
+msgid "RATE_LIMIT_REGISTER"
+msgstr "Too many registration requests. Please try again later."
+msgid "RATE_LIMIT_LOGIN_ATTEMPTS"
+msgstr "Too many sign-in attempts. Please wait a moment."
+msgid "RATE_LIMIT_LOGIN_REQUESTS"
+msgstr "Too many sign-in requests. Please wait a moment."
+msgid "RATE_LIMIT_PASSWORD_RESET"
+msgstr "Too many password-reset requests. Please try again later."
+msgid "RATE_LIMIT_PASSWORD_RESET_CONFIRM"
+msgstr "Too many password-reset confirmations. Please try again later."
+msgid "RATE_LIMIT_PASSWORD_RESET_WAIT"
+msgstr "Too many password-reset requests. Please try again in a few minutes."
+msgid "RATE_LIMIT_RECOVERY_CODE"
+msgstr "Too many recovery-code attempts. Please try again later."
+msgid "RATE_LIMIT_MOBILE_VERIFY"
+msgstr "Too many mobile verification-code requests. Please try again later."
+msgid "RATE_LIMIT_RESEND_CODE"
+msgstr "Too many resend-code requests. Please try again later."
+msgid "RATE_LIMIT_GENERIC"
+msgstr "Too many requests. Please wait a moment."
+msgid "RATE_LIMIT_LOGIN_CHANNEL"
+msgstr "Too many login-channel requests. Please try again in a few minutes."
+msgid "RATE_LIMIT_LOGIN_CODE"
+msgstr "Too many login-code requests. Please try again in a few minutes."
+msgid "RATE_LIMIT_LOGIN_CODE_VERIFY"
+msgstr "Too many login-code verification attempts. Please try again later."
+msgid "RATE_LIMIT_OPEN_LINK"
+msgstr "Too many link-open attempts. Please try again later."
+msgid "RATE_LIMIT_OAUTH_CLIENT"
+msgstr "Too many OAuth client registrations."
+msgid "RATE_LIMIT_OAUTH"
+msgstr "Too many OAuth requests."
+msgid "RATE_LIMIT_OAUTH_LOGIN"
+msgstr "Too many OAuth sign-in requests."
+msgid "RATE_LIMIT_OAUTH_TOOLS"
+msgstr "Too many tool-list requests."
+msgid "RATE_LIMIT_OAUTH_CONSENT"
+msgstr "Too many OAuth consent requests."
+msgid "RATE_LIMIT_OAUTH_TOKEN"
+msgstr "Too many token requests."
+msgid "RATE_LIMIT_OAUTH_REVOKE"
+msgstr "Too many OAuth revoke requests."
+msgid "SUPPORT_PAYMENT_FAILED"
+msgstr "Support subscription payment failed"
+msgid "STORAGE_SHARES_REVOKED"
+msgstr "{n} links revoked"
+msgid "MARKETPLACE_LICENSES_UPDATED"
+msgstr "{n} licenses updated"
+msgid "NOTIF_ABANDONED_ROWS"
+msgstr "{n} rows moved to abandoned"
+msgid "UI_RANGE"
+msgstr "Range"
+msgid "UI_GENERATED"
+msgstr "Generated"
+msgid "UI_DRAFT"
+msgstr "DRAFT"
+msgid "UI_ACCOUNTING_DOCUMENT"
+msgstr "Accounting Document"
+msgid "UI_DATE_2"
+msgstr "Date"
+msgid "UI_DRAFT_2"
+msgstr "Draft"
+msgid "UI_FINAL"
+msgstr "Final"
+msgid "UI_INSTALLMENT_SUMMARY"
+msgstr "Installment Summary"
+msgid "UI_DUE_DATE"
+msgstr "Due date"
+msgid "UI_PRINCIPAL"
+msgstr "Principal"
+msgid "UI_INTEREST"
+msgstr "Interest"
+msgid "UI_REMAINING"
+msgstr "Remaining"
+msgid "UI_DESCRIPTION_2"
+msgstr "Description:"
+msgid "UI_LINES"
+msgstr "Lines"
+msgid "UI_TOTAL_DEBIT"
+msgstr "Total debit"
+msgid "UI_TOTAL_CREDIT"
+msgstr "Total credit"
+msgid "UI_WARNING_DOCUMENT_IS_NOT_BALANCED"
+msgstr "Warning: document is not balanced."
+msgid "UI_SIGNATURES"
+msgstr "Signatures"
+msgid "UI_APPROVED_BY"
+msgstr "Approved by"
+msgid "UI_FINANCE_MANAGER"
+msgstr "Finance manager"
+msgid "UI_EXPENSE_INCOME_ACCOUNTS"
+msgstr "Expense/Income Accounts"
+msgid "UI_NOTE"
+msgstr "Note"
+msgid "UI_NO_ACCOUNTS"
+msgstr "No accounts"
+msgid "UI_COUNTERPARTIES"
+msgstr "Counterparties"
+msgid "UI_TYPE_2"
+msgstr "Type"
+msgid "UI_DETAILS"
+msgstr "Details"
+msgid "UI_TXN_DATE"
+msgstr "Txn Date"
+msgid "UI_COMMISSION"
+msgstr "Commission"
+msgid "UI_NO_COUNTERPARTIES"
+msgstr "No counterparties"
+msgid "UI_FILTERS"
+msgstr "Filters"
+msgid "UI_COUNT"
+msgstr "Count"
+msgid "UI_PAID"
+msgstr "Paid"
+msgid "UI_LATE_FEE"
+msgstr "Late fee"
+msgid "UI_STATUSES"
+msgstr "Statuses"
+msgid "UI_SEQ"
+msgstr "Seq"
+msgid "UI_PRINCIPAL_2"
+msgstr "Principal"
+msgid "UI_INTEREST_2"
+msgstr "Interest"
+msgid "UI_TOTAL_2"
+msgstr "Total"
+msgid "UI_PAID_2"
+msgstr "Paid"
+msgid "UI_LATE_FEE_2"
+msgstr "Late fee"
+msgid "UI_OVERDUE_DAYS"
+msgstr "Overdue days"
+msgid "UI_IN"
+msgstr "In"
+msgid "UI_OUT"
+msgstr "Out"
+msgid "UI_TRACKED"
+msgstr "Tracked"
+msgid "UI_PROFORMA_2"
+msgstr "Proforma"
+msgid "UI_SELLER"
+msgstr "Seller"
+msgid "UI_NATIONAL_ID"
+msgstr "National ID"
+msgid "UI_ECONOMIC_ID"
+msgstr "Economic ID"
+msgid "UI_REG"
+msgstr "Reg."
+msgid "UI_POSTAL"
+msgstr "Postal"
+msgid "UI_BUYER"
+msgstr "Buyer"
+msgid "UI_INVOICE_NOTES"
+msgstr "Invoice notes"
+msgid "UI_ITEM_DESCRIPTION"
+msgstr "Item & description"
+msgid "UI_PRICE"
+msgstr "Price"
+msgid "UI_AMOUNT_BEFORE_DISCOUNT"
+msgstr "Amount before discount"
+msgid "UI_AMOUNT_BEFORE_TAX"
+msgstr "Amount before tax"
+msgid "UI_TAX"
+msgstr "Tax"
+msgid "UI_INVOICE_ADJUSTMENTS"
+msgstr "Invoice adjustments"
+msgid "UI_KIND"
+msgstr "Kind"
+msgid "UI_NET_AMOUNT"
+msgstr "Net amount"
+msgid "UI_TAX_RATE"
+msgstr "Tax rate"
+msgid "UI_PAYMENT_DETAILS_LINKED_DOCUMENTS"
+msgstr "Payment details & linked documents"
+msgid "UI_AT_RATE"
+msgstr "at rate"
+msgid "UI_DOC_NOTE"
+msgstr "Doc. note:"
+msgid "UI_CUSTOMER_ACCOUNT_STATUS"
+msgstr "Customer account status"
+msgid "UI_CURRENT_BALANCE"
+msgstr "Current balance"
+msgid "UI_POTENTIAL_BALANCE_AFTER_FINALIZATION"
+msgstr "Potential balance after finalization"
+msgid "UI_ACCOUNT_BALANCE"
+msgstr "Account balance"
+msgid "UI_INVOICE_SUMMARY"
+msgstr "Invoice summary"
+msgid "UI_AMOUNT_BEFORE_DISCOUNT_TAX"
+msgstr "Amount before discount & tax"
+msgid "UI_LINE_DISCOUNT"
+msgstr "Line discount"
+msgid "UI_INVOICE_DISCOUNT"
+msgstr "Invoice discount"
+msgid "UI_AMOUNT_WITHOUT_TAX"
+msgstr "Amount without tax"
+msgid "UI_ADDITIONS_INCL_TAX"
+msgstr "Additions (incl. tax)"
+msgid "UI_DEDUCTIONS_INCL_TAX"
+msgstr "Deductions (incl. tax)"
+msgid "UI_PAYABLE"
+msgstr "Payable"
+msgid "UI_BASE_CURRENCY_EQUIVALENT"
+msgstr "Base currency equivalent"
+msgid "UI_RATE"
+msgstr "Rate"
+msgid "UI_SELLER_SIGNATURE_COMPANY_STAMP"
+msgstr "Seller signature / Company stamp"
+msgid "UI_BUYER_SIGNATURE"
+msgstr "Buyer signature"
+msgid "UI_INVOICE_INSTALLMENT_PLAN"
+msgstr "Invoice installment plan"
+msgid "UI_INST"
+msgstr "Inst."
+msgid "UI_INSTALLMENT"
+msgstr "Installment"
+msgid "UI_ITEM"
+msgstr "Item"
+msgid "UI_SUBTOTAL"
+msgstr "Subtotal"
+msgid "UI_OPENING"
+msgstr "Opening"
+msgid "UI_CLOSING"
+msgstr "Closing"
+msgid "UI_PAGE_TOTALS"
+msgstr "Page totals"
+msgid "UI_TOTAL_QTY"
+msgstr "Total qty"
+msgid "UI_OVERALL_TOTALS"
+msgstr "Overall totals"
+msgid "UI_TOTAL_ROWS"
+msgstr "Total rows"
+msgid "UI_BALANCE_AMT"
+msgstr "Balance Amt"
+msgid "UI_BALANCE_QTY"
+msgstr "Balance Qty"
+msgid "UI_RUN"
+msgstr "Run"
+msgid "UI_EMPLOYEE"
+msgstr "Employee"
+msgid "UI_CODE_3"
+msgstr "Code"
+msgid "UI_JOB"
+msgstr "Job"
+msgid "UI_EARNINGS"
+msgstr "Earnings"
+msgid "UI_DEDUCTIONS"
+msgstr "Deductions"
+msgid "UI_GROSS"
+msgstr "Gross"
+msgid "UI_NET_PAY"
+msgstr "Net pay"
+msgid "UI_PERSON_LINES"
+msgstr "Person lines"
+msgid "UI_ACCOUNT_LINES"
+msgstr "Account lines"
+msgid "UI_DOCUMENT_SUMMARY"
+msgstr "Document summary"
+msgid "UI_SUM_OF_PERSON_LINES"
+msgstr "Sum of person lines"
+msgid "UI_SUM_OF_ACCOUNT_LINES"
+msgstr "Sum of account lines"
+msgid "UI_SIGNATURE_COMPANY_STAMP"
+msgstr "Signature / Company stamp"
+msgid "UI_COUNTERPARTY_SIGNATURE"
+msgstr "Counterparty signature"
+msgid "UI_SOURCE"
+msgstr "Source"
+msgid "UI_DESTINATION"
+msgstr "Destination"
+msgid "UI_TRANSACTION_TYPE"
+msgstr "Transaction Type"
+msgid "UI_PHONE_2"
+msgstr "Phone"
+msgid "UI_SHIPMENT"
+msgstr "Shipment"
+msgid "UI_METHOD"
+msgstr "Method"
+msgid "UI_CARRIER"
+msgstr "Carrier"
+msgid "UI_SOURCE_DOC"
+msgstr "Source doc."
+msgid "UI_CONTENTS"
+msgstr "Contents"
+msgid "UI_PRINTED"
+msgstr "Printed"

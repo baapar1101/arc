@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -68,7 +69,7 @@ class _PayPagePaymentDetailsDialogState
     if (display.isNotEmpty) return display;
     return HesabixDateUtils.formatApiDateForDisplay(
       _payment['created_at'],
-      Localizations.localeOf(context).languageCode == 'fa',
+      ApiClient.getCalendarController()?.isJalali ?? true,
     );
   }
 

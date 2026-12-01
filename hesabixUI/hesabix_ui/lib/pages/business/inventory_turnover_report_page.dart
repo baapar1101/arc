@@ -112,7 +112,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
       persistTableFiltersPageId: ListFilterPageIds.inventoryTurnoverReportTable,
       reportModuleKey: 'inventory_turnover',
       reportSubtype: 'list',
-      title: 'گزارش گردش موجودی',
+      title: AppLocalizations.of(context).reportsInventoryTurnoverTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -124,29 +124,29 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
       columns: [
         TextColumn(
           'product_code',
-          'کد محصول',
+          AppLocalizations.of(context).workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          AppLocalizations.of(context).workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         NumberColumn(
           'average_stock',
-          'موجودی متوسط',
+          AppLocalizations.of(context).invTurnAverageStock,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['average_stock']),
         ),
         NumberColumn(
           'total_out',
-          'کل خروج',
+          AppLocalizations.of(context).invTurnTotalOut,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_out']),
         ),
         NumberColumn(
           'turnover_rate',
-          'نرخ گردش',
+          AppLocalizations.of(context).invTurnTurnoverRate,
           formatter: (row) {
             final rate = (row as Map<String, dynamic>)['turnover_rate'];
             if (rate == null) return '0';
@@ -156,7 +156,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
         ),
         TextColumn(
           'unit',
-          'واحد',
+          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
@@ -176,7 +176,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش گردش موجودی'),
+        title: Text(AppLocalizations.of(context).reportsInventoryTurnoverTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -204,7 +204,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -218,7 +218,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -240,8 +240,8 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -256,7 +256,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                         });
                         _refreshData();
                       },
-                      label: 'دسته‌بندی',
+                      label: AppLocalizations.of(context).category,
                     ),
                   ),
                 ],

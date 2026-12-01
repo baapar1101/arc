@@ -27,14 +27,14 @@ def subscribe_to_plan(
 	# بررسی کسب‌وکار
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	
 	# بررسی پلن
 	plan = db.query(StoragePlan).filter(
 		and_(StoragePlan.id == plan_id, StoragePlan.is_active == True)
 	).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد یا غیرفعال است", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	# اگر پلن رایگان است، بررسی می‌کنیم که قبلاً فعال نشده باشد
 	if plan.is_free:
@@ -46,9 +46,7 @@ def subscribe_to_plan(
 			)
 		).first()
 		if existing_free_subscription:
-			raise ApiError(
-				"FREE_PLAN_ALREADY_ACTIVE",
-				"این پلن رایگان قبلاً فعال شده است. هر کسب‌وکار فقط می‌تواند یک بار از پلن رایگان استفاده کند.",
+			raise ApiError("FREE_PLAN_ALREADY_ACTIVE", "FREE_PLAN_ALREADY_ACTIVE",
 				http_status=400
 			)
 	
@@ -112,7 +110,7 @@ def get_subscription(
 	).first()
 	
 	if not subscription:
-		raise ApiError("SUBSCRIPTION_NOT_FOUND", "اشتراک یافت نشد", http_status=404)
+		raise ApiError("SUBSCRIPTION_NOT_FOUND", "SUBSCRIPTION_NOT_FOUND", http_status=404)
 	
 	plan = subscription.plan
 	
@@ -219,14 +217,14 @@ def renew_subscription(
 	).first()
 	
 	if not subscription:
-		raise ApiError("SUBSCRIPTION_NOT_FOUND", "اشتراک یافت نشد", http_status=404)
+		raise ApiError("SUBSCRIPTION_NOT_FOUND", "SUBSCRIPTION_NOT_FOUND", http_status=404)
 	
 	plan = subscription.plan
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	if plan.period == "lifetime":
-		raise ApiError("INVALID_OPERATION", "پلن مادام‌العمر قابل تمدید نیست", http_status=400)
+		raise ApiError("INVALID_OPERATION", "INVALID_OPERATION", http_status=400)
 	
 	# محاسبه تاریخ پایان جدید
 	if subscription.ends_at:
@@ -259,7 +257,7 @@ def cancel_subscription(
 	).first()
 	
 	if not subscription:
-		raise ApiError("SUBSCRIPTION_NOT_FOUND", "اشتراک یافت نشد", http_status=404)
+		raise ApiError("SUBSCRIPTION_NOT_FOUND", "SUBSCRIPTION_NOT_FOUND", http_status=404)
 	
 	subscription.status = "cancelled"
 	subscription.auto_renew = False

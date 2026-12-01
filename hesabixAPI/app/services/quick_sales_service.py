@@ -151,7 +151,7 @@ def get_quick_sales_customer_balance(
         .first()
     )
     if not person:
-        raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد", http_status=404)
+        raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 
     currency = (
         db.query(Currency)
@@ -163,7 +163,7 @@ def get_quick_sales_customer_balance(
         .first()
     )
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "ارز انتخاب‌شده یافت نشد", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     if fiscal_year_id is None:
         fiscal_year = (
@@ -217,27 +217,21 @@ def _normalize_payment_button_shortcut(
     platform: str = "windows",
 ) -> str | None:
     if platform not in PAYMENT_BUTTON_SHORTCUT_PLATFORMS:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID",
-            "پلتفرم میانبر نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID", "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID",
             http_status=400,
         )
     shortcut = str(value or "").strip().upper().replace(" ", "")
     if not shortcut:
         return None
     if len(shortcut) > 32:
-        raise ApiError("PAYMENT_BUTTON_SHORTCUT_INVALID", "میانبر بیش از حد طولانی است", http_status=400)
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_INVALID", "PAYMENT_BUTTON_SHORTCUT_INVALID", http_status=400)
     if shortcut in PAYMENT_BUTTON_RESERVED_SHORTCUTS:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_RESERVED",
-            "این کلید در فروش سریع یا مرورگر رزرو شده است",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_RESERVED", "PAYMENT_BUTTON_SHORTCUT_RESERVED",
             http_status=400,
         )
     if platform == "web":
         if shortcut in PAYMENT_BUTTON_WEB_RESERVED_SHORTCUTS:
-            raise ApiError(
-                "PAYMENT_BUTTON_SHORTCUT_RESERVED",
-                "این ترکیب توسط مرورگر رزرو شده است",
+            raise ApiError("PAYMENT_BUTTON_SHORTCUT_RESERVED", "PAYMENT_BUTTON_SHORTCUT_RESERVED",
                 http_status=400,
             )
         parts = shortcut.split("+")
@@ -246,9 +240,7 @@ def _normalize_payment_button_shortcut(
             not re.fullmatch(r"(?:(?:CTRL|ALT|SHIFT)\+)+(?:[A-Z0-9])", shortcut)
             or not any(modifier in {"CTRL", "ALT"} for modifier in modifiers)
         ):
-            raise ApiError(
-                "PAYMENT_BUTTON_SHORTCUT_INVALID",
-                "میانبر وب باید ترکیبی مانند Alt+1 یا Ctrl+Alt+R باشد",
+            raise ApiError("PAYMENT_BUTTON_SHORTCUT_INVALID", "PAYMENT_BUTTON_SHORTCUT_INVALID",
                 http_status=400,
             )
         return shortcut
@@ -256,9 +248,7 @@ def _normalize_payment_button_shortcut(
         r"(?:F(?:[1-9]|1[0-2])|(?:(?:CTRL|ALT|SHIFT)\+)+(?:[A-Z0-9]|F(?:[1-9]|1[0-2])))",
         shortcut,
     ):
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_INVALID",
-            "میانبر باید یکی از کلیدهای F یا ترکیبی مانند Alt+1 باشد",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_INVALID", "PAYMENT_BUTTON_SHORTCUT_INVALID",
             http_status=400,
         )
     return shortcut
@@ -273,7 +263,7 @@ def _payment_button_target(
     try:
         parsed_id = int(target_id)
     except (TypeError, ValueError) as exc:
-        raise ApiError("PAYMENT_BUTTON_TARGET_REQUIRED", "مقصد پرداخت الزامی است", http_status=400) from exc
+        raise ApiError("PAYMENT_BUTTON_TARGET_REQUIRED", "PAYMENT_BUTTON_TARGET_REQUIRED", http_status=400) from exc
 
     if target_type == "cash_register":
         target = (
@@ -305,10 +295,10 @@ def _payment_button_target(
         )
         name = getattr(target, "alias_name", None)
     else:
-        raise ApiError("PAYMENT_BUTTON_TARGET_TYPE_INVALID", "نوع مقصد پرداخت نامعتبر است", http_status=400)
+        raise ApiError("PAYMENT_BUTTON_TARGET_TYPE_INVALID", "PAYMENT_BUTTON_TARGET_TYPE_INVALID", http_status=400)
 
     if not target:
-        raise ApiError("PAYMENT_BUTTON_TARGET_NOT_FOUND", "مقصد پرداخت یافت نشد یا غیرفعال است", http_status=404)
+        raise ApiError("PAYMENT_BUTTON_TARGET_NOT_FOUND", "PAYMENT_BUTTON_TARGET_NOT_FOUND", http_status=404)
     return target, str(name or "مقصد پرداخت")
 
 
@@ -470,9 +460,7 @@ def _assert_user_payment_shortcut_available(
             (button.get("shortcut_profiles") or {}).get(platform) or {}
         ).get("effective_shortcut", button.get("effective_shortcut"))
         if button_key != exclude_button_key and assigned == shortcut:
-            raise ApiError(
-                "PAYMENT_BUTTON_SHORTCUT_CONFLICT",
-                "این میانبر قبلاً برای یک دکمه پرداخت استفاده شده است",
+            raise ApiError("PAYMENT_BUTTON_SHORTCUT_CONFLICT", "PAYMENT_BUTTON_SHORTCUT_CONFLICT",
                 http_status=409,
             )
 
@@ -614,18 +602,14 @@ def set_quick_sales_payment_button_shortcut(
     platform: str = "windows",
 ) -> Dict[str, Any]:
     if platform not in PAYMENT_BUTTON_SHORTCUT_PLATFORMS:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID",
-            "پلتفرم میانبر نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID", "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID",
             http_status=400,
         )
     key = str(button_key or "").strip()
     visible = list_quick_sales_payment_buttons(db, business_id, user_id)
     button = next((row for row in visible if str(row["id"]) == key), None)
     if button is None:
-        raise ApiError(
-            "PAYMENT_BUTTON_NOT_FOUND",
-            "دکمه پرداخت یافت نشد یا برای این کاربر قابل مشاهده نیست",
+        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "PAYMENT_BUTTON_NOT_FOUND",
             http_status=404,
         )
     requested_mode = str(mode or "").strip().lower()
@@ -633,9 +617,7 @@ def set_quick_sales_payment_button_shortcut(
         # Compatibility with the first shortcut client: null meant disabled.
         requested_mode = "custom" if shortcut else "disabled"
     if requested_mode not in {"inherit", "custom", "disabled"}:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_MODE_INVALID",
-            "حالت میانبر شخصی نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_MODE_INVALID", "PAYMENT_BUTTON_SHORTCUT_MODE_INVALID",
             http_status=400,
         )
     normalized = (
@@ -644,9 +626,7 @@ def set_quick_sales_payment_button_shortcut(
         else None
     )
     if requested_mode == "custom" and not normalized:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_REQUIRED",
-            "برای حالت شخصی باید میانبر را وارد کنید",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_REQUIRED", "PAYMENT_BUTTON_SHORTCUT_REQUIRED",
             http_status=400,
         )
     shortcuts = get_quick_sales_payment_shortcuts(
@@ -692,16 +672,12 @@ def set_quick_sales_payment_button_shortcuts(
 ) -> Dict[str, Any]:
     """Save all requested platform overrides in one database transaction."""
     if not isinstance(platforms, dict) or not platforms:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUTS_INVALID",
-            "تنظیمات میانبرها نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUTS_INVALID", "PAYMENT_BUTTON_SHORTCUTS_INVALID",
             http_status=400,
         )
     unknown = set(platforms) - PAYMENT_BUTTON_SHORTCUT_PLATFORMS
     if unknown:
-        raise ApiError(
-            "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID",
-            "پلتفرم میانبر نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID", "PAYMENT_BUTTON_SHORTCUT_PLATFORM_INVALID",
             http_status=400,
         )
 
@@ -711,9 +687,7 @@ def set_quick_sales_payment_button_shortcuts(
             continue
         config = platforms[platform]
         if not isinstance(config, dict):
-            raise ApiError(
-                "PAYMENT_BUTTON_SHORTCUTS_INVALID",
-                "تنظیم میانبر هر پلتفرم باید یک شیء معتبر باشد",
+            raise ApiError("PAYMENT_BUTTON_SHORTCUTS_INVALID", "PAYMENT_BUTTON_SHORTCUTS_INVALID",
                 http_status=400,
             )
         profiles[platform] = set_quick_sales_payment_button_shortcut(
@@ -765,9 +739,7 @@ def set_quick_sales_payment_default_shortcuts(
     items: Any,
 ) -> List[Dict[str, Any]]:
     if not isinstance(items, list):
-        raise ApiError(
-            "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
-            "فهرست میانبرهای پیش‌فرض نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID", "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
             http_status=400,
         )
 
@@ -775,32 +747,24 @@ def set_quick_sales_payment_default_shortcuts(
     used: Dict[str, Dict[str, int]] = {"windows": {}, "web": {}}
     for item in items:
         if not isinstance(item, dict):
-            raise ApiError(
-                "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
-                "هر ردیف میانبر باید یک دکمه معتبر باشد",
+            raise ApiError("PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID", "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
                 http_status=400,
             )
         try:
             button_id = int(item.get("button_id"))
         except (TypeError, ValueError) as exc:
-            raise ApiError(
-                "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
-                "شناسه دکمه پرداخت نامعتبر است",
+            raise ApiError("PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID", "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
                 http_status=400,
             ) from exc
         if button_id in normalized_by_id:
-            raise ApiError(
-                "PAYMENT_BUTTON_DEFAULT_SHORTCUT_DUPLICATE_BUTTON",
-                "یک دکمه بیش از یک بار در فهرست ارسال شده است",
+            raise ApiError("PAYMENT_BUTTON_DEFAULT_SHORTCUT_DUPLICATE_BUTTON", "PAYMENT_BUTTON_DEFAULT_SHORTCUT_DUPLICATE_BUTTON",
                 http_status=400,
             )
         raw_shortcuts = item.get("shortcuts")
         if raw_shortcuts is None:
             raw_shortcuts = {"windows": item.get("shortcut")}
         if not isinstance(raw_shortcuts, dict):
-            raise ApiError(
-                "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
-                "ساختار میانبرهای دکمه نامعتبر است",
+            raise ApiError("PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID", "PAYMENT_BUTTON_DEFAULT_SHORTCUTS_INVALID",
                 http_status=400,
             )
         normalized_by_id[button_id] = {}
@@ -811,9 +775,7 @@ def set_quick_sales_payment_default_shortcuts(
                 raw_shortcuts.get(platform), platform=platform
             )
             if normalized and normalized in used[platform]:
-                raise ApiError(
-                    "PAYMENT_BUTTON_SHORTCUT_CONFLICT",
-                    "یک میانبر برای چند دکمه پرداخت انتخاب شده است",
+                raise ApiError("PAYMENT_BUTTON_SHORTCUT_CONFLICT", "PAYMENT_BUTTON_SHORTCUT_CONFLICT",
                     http_status=409,
                 )
             if normalized:
@@ -836,9 +798,7 @@ def set_quick_sales_payment_default_shortcuts(
     rows_by_id = {int(row.id): row for row in rows}
     missing = set(normalized_by_id) - set(rows_by_id)
     if missing:
-        raise ApiError(
-            "PAYMENT_BUTTON_NOT_FOUND",
-            "یکی از دکمه‌های مشترک یافت نشد یا متعلق به این کسب‌وکار نیست",
+        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "PAYMENT_BUTTON_NOT_FOUND",
             http_status=404,
         )
 
@@ -865,9 +825,7 @@ def set_quick_sales_payment_default_shortcuts(
         values.update(normalized_by_id.get(row_id) or {})
         for platform, value in values.items():
             if value and value in all_used[platform]:
-                raise ApiError(
-                    "PAYMENT_BUTTON_SHORTCUT_CONFLICT",
-                    "یک میانبر برای چند دکمه پرداخت انتخاب شده است",
+                raise ApiError("PAYMENT_BUTTON_SHORTCUT_CONFLICT", "PAYMENT_BUTTON_SHORTCUT_CONFLICT",
                     http_status=409,
                 )
             if value:
@@ -892,12 +850,12 @@ def create_quick_sales_payment_button(
 ) -> Dict[str, Any]:
     scope = str(payload.get("scope") or "user").strip().lower()
     if scope not in PAYMENT_BUTTON_SCOPES:
-        raise ApiError("PAYMENT_BUTTON_SCOPE_INVALID", "دامنه دکمه نامعتبر است", http_status=400)
+        raise ApiError("PAYMENT_BUTTON_SCOPE_INVALID", "PAYMENT_BUTTON_SCOPE_INVALID", http_status=400)
     if scope == "business" and not can_manage_business:
-        raise ApiError("FORBIDDEN", "مجوز تعریف دکمه مشترک را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     target_type = str(payload.get("target_type") or "").strip().lower()
     if target_type not in PAYMENT_BUTTON_TARGETS:
-        raise ApiError("PAYMENT_BUTTON_TARGET_TYPE_INVALID", "نوع مقصد پرداخت نامعتبر است", http_status=400)
+        raise ApiError("PAYMENT_BUTTON_TARGET_TYPE_INVALID", "PAYMENT_BUTTON_TARGET_TYPE_INVALID", http_status=400)
     target, target_name = _payment_button_target(
         db, business_id, target_type, payload.get("target_id")
     )
@@ -914,7 +872,7 @@ def create_quick_sales_payment_button(
         or 0
     )
     if int(count) >= MAX_PAYMENT_BUTTONS_PER_SCOPE:
-        raise ApiError("PAYMENT_BUTTON_LIMIT", "حداکثر تعداد دکمه‌های پرداخت ثبت شده است", http_status=400)
+        raise ApiError("PAYMENT_BUTTON_LIMIT", "PAYMENT_BUTTON_LIMIT", http_status=400)
     shortcut = _normalize_payment_button_shortcut(payload.get("shortcut"))
     max_position = (
         db.query(func.max(QuickSalesPaymentButton.position))
@@ -980,25 +938,21 @@ def update_quick_sales_payment_button(
         .first()
     )
     if not row:
-        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "دکمه پرداخت یافت نشد", http_status=404)
+        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "PAYMENT_BUTTON_NOT_FOUND", http_status=404)
     if row.scope == "business" and not can_manage_business:
-        raise ApiError("FORBIDDEN", "مجوز ویرایش دکمه مشترک را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     if row.scope == "user" and int(row.owner_user_id or 0) != int(user_id):
-        raise ApiError("FORBIDDEN", "این دکمه متعلق به کاربر دیگری است", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     requested_scope = str(payload.get("scope") or row.scope).strip().lower()
     if requested_scope not in PAYMENT_BUTTON_SCOPES:
-        raise ApiError(
-            "PAYMENT_BUTTON_SCOPE_INVALID",
-            "دامنه دکمه نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_SCOPE_INVALID", "PAYMENT_BUTTON_SCOPE_INVALID",
             http_status=400,
         )
     scope_changed = requested_scope != row.scope
     if scope_changed:
         if not can_manage_business:
-            raise ApiError(
-                "FORBIDDEN",
-                "مجوز تغییر دامنه دکمه پرداخت را ندارید",
+            raise ApiError("FORBIDDEN", "FORBIDDEN",
                 http_status=403,
             )
         target_owner_user_id = int(user_id) if requested_scope == "user" else None
@@ -1014,9 +968,7 @@ def update_quick_sales_payment_button(
             or 0
         )
         if int(target_count) >= MAX_PAYMENT_BUTTONS_PER_SCOPE:
-            raise ApiError(
-                "PAYMENT_BUTTON_LIMIT",
-                "حداکثر تعداد دکمه‌های پرداخت ثبت شده است",
+            raise ApiError("PAYMENT_BUTTON_LIMIT", "PAYMENT_BUTTON_LIMIT",
                 http_status=400,
             )
         max_position = (
@@ -1083,11 +1035,11 @@ def delete_quick_sales_payment_button(
         .first()
     )
     if not row:
-        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "دکمه پرداخت یافت نشد", http_status=404)
+        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "PAYMENT_BUTTON_NOT_FOUND", http_status=404)
     if row.scope == "business" and not can_manage_business:
-        raise ApiError("FORBIDDEN", "مجوز حذف دکمه مشترک را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     if row.scope == "user" and int(row.owner_user_id or 0) != int(user_id):
-        raise ApiError("FORBIDDEN", "این دکمه متعلق به کاربر دیگری است", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     row.is_active = False
     shortcuts = get_quick_sales_payment_shortcuts(db, user_id, business_id)
     if shortcuts.pop(str(row.id), None) is not None:
@@ -1107,15 +1059,11 @@ def reorder_quick_sales_payment_buttons(
     try:
         ordered_ids = [int(value) for value in button_ids]
     except (TypeError, ValueError) as exc:
-        raise ApiError(
-            "PAYMENT_BUTTON_ORDER_INVALID",
-            "ترتیب دکمه‌های پرداخت نامعتبر است",
+        raise ApiError("PAYMENT_BUTTON_ORDER_INVALID", "PAYMENT_BUTTON_ORDER_INVALID",
             http_status=400,
         ) from exc
     if len(ordered_ids) != len(set(ordered_ids)):
-        raise ApiError(
-            "PAYMENT_BUTTON_ORDER_INVALID",
-            "شناسه تکراری در ترتیب دکمه‌ها وجود دارد",
+        raise ApiError("PAYMENT_BUTTON_ORDER_INVALID", "PAYMENT_BUTTON_ORDER_INVALID",
             http_status=400,
         )
     rows = (
@@ -1129,20 +1077,16 @@ def reorder_quick_sales_payment_buttons(
     )
     by_id = {int(row.id): row for row in rows}
     if set(by_id) != set(ordered_ids):
-        raise ApiError(
-            "PAYMENT_BUTTON_NOT_FOUND",
-            "یکی از دکمه‌های پرداخت یافت نشد",
+        raise ApiError("PAYMENT_BUTTON_NOT_FOUND", "PAYMENT_BUTTON_NOT_FOUND",
             http_status=404,
         )
     for row in rows:
         if row.scope == "business" and not can_manage_business:
-            raise ApiError(
-                "FORBIDDEN",
-                "مجوز تغییر ترتیب دکمه‌های مشترک را ندارید",
+            raise ApiError("FORBIDDEN", "FORBIDDEN",
                 http_status=403,
             )
         if row.scope == "user" and int(row.owner_user_id or 0) != int(user_id):
-            raise ApiError("FORBIDDEN", "این دکمه متعلق به کاربر دیگری است", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     for position, button_id in enumerate(ordered_ids):
         by_id[button_id].position = position
     db.commit()
@@ -1203,7 +1147,7 @@ def _validate_share_gateway_id(db: Session, business_id: int, gateway_id: int) -
         .first()
     )
     if not gw:
-        raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد یا غیرفعال است", http_status=404)
+        raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
     links = (
         db.query(BusinessPaymentGateway)
         .filter(
@@ -1215,9 +1159,7 @@ def _validate_share_gateway_id(db: Session, business_id: int, gateway_id: int) -
     if links:
         allowed = {int(lg.gateway_id) for lg in links}
         if int(gateway_id) not in allowed:
-            raise ApiError(
-                "GATEWAY_NOT_LINKED",
-                "این درگاه برای این کسب‌وکار فعال نیست",
+            raise ApiError("GATEWAY_NOT_LINKED", "GATEWAY_NOT_LINKED",
                 http_status=400,
             )
 
@@ -1313,7 +1255,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
                 )
             ).first()
             if not person:
-                raise ApiError("PERSON_NOT_FOUND", "مشتری یافت نشد", http_status=404)
+                raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
         obj.default_anonymous_customer_id = int(customer_id) if customer_id is not None else None
     
     if "auto_create_anonymous_customer" in payload:
@@ -1343,7 +1285,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
                 )
             ).first()
             if not warehouse:
-                raise ApiError("WAREHOUSE_NOT_FOUND", "انبار یافت نشد", http_status=404)
+                raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
         obj.default_warehouse_id = int(warehouse_id) if warehouse_id is not None else None
     
     if "default_cash_register_id" in payload:
@@ -1357,7 +1299,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
                 )
             ).first()
             if not cash_register:
-                raise ApiError("CASH_REGISTER_NOT_FOUND", "صندوق یافت نشد", http_status=404)
+                raise ApiError("CASH_REGISTER_NOT_FOUND", "CASH_REGISTER_NOT_FOUND", http_status=404)
         obj.default_cash_register_id = int(cash_register_id) if cash_register_id is not None else None
     
     if "default_currency_id" in payload:
@@ -1368,9 +1310,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
                 BusinessCurrency.currency_id == int(currency_id),
             ).first()
             if not business_currency:
-                raise ApiError(
-                    "BUSINESS_CURRENCY_NOT_FOUND",
-                    "این ارز برای کسب‌وکار فعال نیست",
+                raise ApiError("BUSINESS_CURRENCY_NOT_FOUND", "BUSINESS_CURRENCY_NOT_FOUND",
                     http_status=400,
                 )
         obj.default_currency_id = int(currency_id) if currency_id is not None else None
@@ -1386,7 +1326,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
                 )
             ).first()
             if not price_list:
-                raise ApiError("PRICE_LIST_NOT_FOUND", "لیست قیمت یافت نشد", http_status=404)
+                raise ApiError("PRICE_LIST_NOT_FOUND", "PRICE_LIST_NOT_FOUND", http_status=404)
         obj.default_price_list_id = int(price_list_id) if price_list_id is not None else None
     
     if "auto_print" in payload:
@@ -1404,9 +1344,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
                 ReportTemplate.status == "published",
             ).first()
             if template is None:
-                raise ApiError(
-                    "PRINT_TEMPLATE_NOT_FOUND",
-                    "قالب چاپ منتشرشده متعلق به این کسب‌وکار نیست",
+                raise ApiError("PRINT_TEMPLATE_NOT_FOUND", "PRINT_TEMPLATE_NOT_FOUND",
                     http_status=400,
                 )
         obj.print_template_id = int(template_id) if template_id is not None else None
@@ -1417,7 +1355,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
         raw = payload.get("print_paper_size")
         size = str(raw).strip() if raw not in (None, "") else None
         if size and size not in ("A4", "A5", "A6") and not is_receipt_paper(size):
-            raise ApiError("INVALID_PAPER_SIZE", "سایز کاغذ چاپ نامعتبر است", http_status=400)
+            raise ApiError("INVALID_PAPER_SIZE", "INVALID_PAPER_SIZE", http_status=400)
         obj.print_paper_size = size
     
     if "enable_warehouse_document" in payload:
@@ -1426,7 +1364,7 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
     if "warehouse_document_type" in payload:
         doc_type = payload.get("warehouse_document_type")
         if doc_type not in ("draft", "posted"):
-            raise ApiError("INVALID_WAREHOUSE_DOCUMENT_TYPE", "نوع سند حواله باید draft یا posted باشد", http_status=400)
+            raise ApiError("INVALID_WAREHOUSE_DOCUMENT_TYPE", "INVALID_WAREHOUSE_DOCUMENT_TYPE", http_status=400)
         obj.warehouse_document_type = str(doc_type)
     
     if "auto_post_warehouse" in payload:
@@ -1527,9 +1465,7 @@ def get_or_create_anonymous_customer(
         invalidate_persons_cache(int(business_id), fiscal_year_id=None)
         return customer
     
-    raise ApiError(
-        "ANONYMOUS_CUSTOMER_NOT_SET", 
-        "مشتری ناشناس تعریف نشده است. لطفاً در تنظیمات فروش سریع یک مشتری پیش‌فرض انتخاب کنید.",
+    raise ApiError("ANONYMOUS_CUSTOMER_NOT_SET", "ANONYMOUS_CUSTOMER_NOT_SET",
         http_status=400
     )
 
@@ -1550,9 +1486,7 @@ def get_configured_anonymous_customer(db: Session, business_id: int) -> Person:
         ).first()
         if customer is not None:
             return customer
-    raise ApiError(
-        "ANONYMOUS_CUSTOMER_NOT_SET",
-        "مشتری ناشناس تعریف نشده است",
+    raise ApiError("ANONYMOUS_CUSTOMER_NOT_SET", "ANONYMOUS_CUSTOMER_NOT_SET",
         http_status=404,
     )
 
@@ -1561,9 +1495,7 @@ def _normalize_pinned_product_ids_payload(product_ids: Any) -> List[int]:
     if product_ids is None:
         return []
     if not isinstance(product_ids, list):
-        raise ApiError(
-            "INVALID_PINNED_PRODUCTS",
-            "فهرست کالاهای ثابت باید آرایه باشد",
+        raise ApiError("INVALID_PINNED_PRODUCTS", "INVALID_PINNED_PRODUCTS",
             http_status=400,
         )
     seen: set[int] = set()
@@ -1572,15 +1504,11 @@ def _normalize_pinned_product_ids_payload(product_ids: Any) -> List[int]:
         try:
             product_id = int(raw_id)
         except (TypeError, ValueError) as exc:
-            raise ApiError(
-                "INVALID_PINNED_PRODUCTS",
-                "شناسه کالا نامعتبر است",
+            raise ApiError("INVALID_PINNED_PRODUCTS", "INVALID_PINNED_PRODUCTS",
                 http_status=400,
             ) from exc
         if product_id <= 0:
-            raise ApiError(
-                "INVALID_PINNED_PRODUCTS",
-                "شناسه کالا نامعتبر است",
+            raise ApiError("INVALID_PINNED_PRODUCTS", "INVALID_PINNED_PRODUCTS",
                 http_status=400,
             )
         if product_id in seen:
@@ -1588,9 +1516,7 @@ def _normalize_pinned_product_ids_payload(product_ids: Any) -> List[int]:
         seen.add(product_id)
         ids.append(product_id)
     if len(ids) > MAX_QUICK_SALES_PINNED_PRODUCTS_PER_BUSINESS:
-        raise ApiError(
-            "PINNED_PRODUCTS_LIMIT",
-            f"حداکثر {MAX_QUICK_SALES_PINNED_PRODUCTS_PER_BUSINESS} کالا را می‌توان به‌صورت ثابت نگه داشت",
+        raise ApiError("PINNED_PRODUCTS_LIMIT", "PINNED_PRODUCTS_LIMIT",
             http_status=400,
             details={"max_count": MAX_QUICK_SALES_PINNED_PRODUCTS_PER_BUSINESS},
         )
@@ -1639,17 +1565,13 @@ def set_quick_sales_pinned_products(
         found = {int(row[0]): bool(row[1]) for row in rows}
         missing = [product_id for product_id in ids if product_id not in found]
         if missing:
-            raise ApiError(
-                "PRODUCT_NOT_FOUND",
-                "یکی از کالاهای انتخاب‌شده یافت نشد",
+            raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND",
                 http_status=404,
                 details={"product_ids": missing},
             )
         inactive = [product_id for product_id in ids if found.get(product_id) is False]
         if inactive:
-            raise ApiError(
-                "PRODUCT_INACTIVE",
-                "کالای غیرفعال را نمی‌توان در فهرست ثابت فروش سریع نگه داشت",
+            raise ApiError("PRODUCT_INACTIVE", "PRODUCT_INACTIVE",
                 http_status=400,
                 details={"product_ids": inactive},
             )

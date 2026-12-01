@@ -36,20 +36,20 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
 
   String _permissionLabel(String key) {
     return switch (key) {
-      'support_operator' => adminTx(context, 'اپراتور پشتیبانی', 'Support operator'),
-      'system_settings' => adminTx(context, 'تنظیمات سیستم', 'System settings'),
-      'user_management' => adminTx(context, 'مدیریت کاربران', 'User management'),
-      'business_management' => adminTx(context, 'مدیریت کسب‌وکارها', 'Business management'),
+      'support_operator' => AppLocalizations.of(context).aUserAppPermissionsPageSupportOperator,
+      'system_settings' => AppLocalizations.of(context).systemSettings,
+      'user_management' => AppLocalizations.of(context).userManagement,
+      'business_management' => AppLocalizations.of(context).aUserAppPermissionsPageBusinessManagement,
       _ => key,
     };
   }
 
   String _permissionDescription(String key) {
     return switch (key) {
-      'support_operator' => adminTx(context, 'پنل پشتیبانی و تیکت‌ها', 'Support desk and tickets'),
-      'system_settings' => adminTx(context, 'تنظیمات سراسری سیستم', 'Application-wide settings'),
-      'user_management' => adminTx(context, 'کاربران در سطح اپلیکیشن', 'Application users'),
-      'business_management' => adminTx(context, 'کسب‌وکارهای سیستم', 'System businesses'),
+      'support_operator' => AppLocalizations.of(context).aUserAppPermissionsPageSupportDeskAndTickets,
+      'system_settings' => AppLocalizations.of(context).aUserAppPermissionsPageApplicationWideSettings,
+      'user_management' => AppLocalizations.of(context).aUserAppPermissionsPageApplicationUsers,
+      'business_management' => AppLocalizations.of(context).aUserAppPermissionsPageSystemBusinesses,
       _ => '',
     };
   }
@@ -162,7 +162,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
     final t = AppLocalizations.of(context);
     
     return AdminCompactScaffold(
-      title: adminTx(context, 'دسترسی‌های برنامه', 'App permissions'),
+      title: AppLocalizations.of(context).aUserAppPermissionsPageAppPermissions,
       subtitle: widget.userEmail,
       actions: [
         if (!_isLoading)
@@ -188,7 +188,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
                         child: Text(widget.userEmail[0].toUpperCase()),
                       ),
                       title: Text(widget.userEmail),
-                      subtitle: Text(adminTx(context, 'دسترسی‌های سطح اپلیکیشن', 'Application permissions'), style: context.settingsHub.cardSubtitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      subtitle: Text(AppLocalizations.of(context).aUserAppPermissionsPageApplicationPermissions, style: context.settingsHub.cardSubtitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     ),
                   ),
                   
@@ -200,7 +200,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          adminTx(context, 'دسترسی‌ها', 'Permissions'),
+                          AppLocalizations.of(context).permissions,
                           style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
                         ),
                       ),

@@ -141,7 +141,7 @@ def build_invoice_lines(
 			}
 		)
 	if not out:
-		raise ApiError("VALIDATION_ERROR", "lines required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	return out
 
 
@@ -178,7 +178,7 @@ def create_distribution_invoice(
 
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business or not business.default_currency_id:
-		raise ApiError("VALIDATION_ERROR", "Business default currency is required for invoice", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	inv_lines = build_invoice_lines(db, business_id, raw_lines, warehouse_id)
 	gross = sum(_money((ln.get("extra_info") or {}).get("unit_price")) * float(ln.get("quantity") or 0) for ln in inv_lines)
@@ -224,7 +224,7 @@ def create_distribution_invoice(
 		result = create_invoice(db, business_id, user_id, payload, commit=False)
 		doc_id = _extract_invoice_id(result)
 		if not doc_id:
-			raise ApiError("VALIDATION_ERROR", "invoice id missing after create", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		return {"id": int(doc_id), "raw": result, "net": _round2(net), "is_proforma": bool(is_proforma)}
 
 
@@ -244,7 +244,7 @@ def finalize_distribution_proforma_invoice(
 
 	doc = db.query(Document).filter(Document.id == int(document_id), Document.business_id == business_id).first()
 	if not doc:
-		raise ApiError("NOT_FOUND", "Invoice not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if not doc.is_proforma:
 		return {"id": int(doc.id), "already_final": True}
 
@@ -268,7 +268,7 @@ def finalize_distribution_proforma_invoice(
 				}
 			)
 	if not lines_payload:
-		raise ApiError("VALIDATION_ERROR", "Cannot finalize invoice without lines", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	ex = dict(doc.extra_info or {})
 	ex["post_inventory"] = True
@@ -351,7 +351,7 @@ def create_return_warehouse_receipt(
 			continue
 		wh_lines.append({"product_id": pid, "quantity": qty})
 	if not wh_lines:
-		raise ApiError("VALIDATION_ERROR", "return lines empty", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	wh_doc = create_manual_warehouse_document(
 		db,
 		business_id,

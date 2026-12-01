@@ -257,7 +257,7 @@ async def get_customer(
     person_data = get_person_by_id(db, customer_id, business_id)
     
     if not person_data:
-        raise HTTPException(status_code=404, detail="مشتری یافت نشد")
+        raise HTTPException(status_code=404, detail="CUSTOMER_NOT_FOUND")
     
     # ساخت نام کامل
     name_parts = []

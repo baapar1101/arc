@@ -102,7 +102,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
         BytesExportService.showFeedback(
           context,
           result,
-          successOverride: adminTx(context, 'بکاپ با موفقیت دانلود شد', 'Backup downloaded'),
+          successOverride: AppLocalizations.of(context).aDatabaseBackupPageBackupDownloaded,
         );
       }
     } catch (e) {
@@ -126,7 +126,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
   Future<void> _sendToEmail() async {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      SnackBarHelper.showError(context, message: adminTx(context, 'آدرس ایمیل را وارد کنید', 'Enter an email address'));
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageEnterAnEmailAddress);
       return;
     }
     setState(() {
@@ -138,7 +138,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: adminTx(context, 'بکاپ به ایمیل $email ارسال شد', 'Backup sent to $email'),
+          message: AppLocalizations.of(context).aDatabaseBackupPageBackupSentToP0('${email}'),
         );
       }
     } catch (e) {
@@ -146,7 +146,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
         final t = AppLocalizations.of(context);
         SnackBarHelper.showError(
           context,
-          message: '${adminTx(context, 'خطا در ارسال', 'Send failed')}: ${ErrorExtractor.extractErrorMessage(e, t)}',
+          message: '${AppLocalizations.of(context).personDlgSendFailed}: ${ErrorExtractor.extractErrorMessage(e, t)}',
         );
       }
     } finally {
@@ -180,12 +180,12 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
           });
         } else {
           if (mounted) {
-            SnackBarHelper.showError(context, message: adminTx(context, 'فرمت فایل باید .sql یا .sql.gz باشد', 'File must be .sql or .sql.gz'));
+            SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageFileMustBeSqlOrSql);
           }
         }
       } else {
         if (mounted) {
-          SnackBarHelper.showError(context, message: adminTx(context, 'خواندن فایل ناموفق بود', 'Could not read the file'));
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageCouldNotReadTheFile);
         }
       }
     }
@@ -201,10 +201,10 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
         _restoreJobTimer?.cancel();
         _restoreJobTimer = null;
         if (state == 'succeeded') {
-          SnackBarHelper.showSuccess(context, message: adminTx(context, 'ریستور با موفقیت انجام شد', 'Restore completed'));
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aDatabaseBackupPageRestoreCompleted);
         } else {
-          final err = status['error'] as String? ?? adminTx(context, 'خطای نامشخص', 'Unknown error');
-          SnackBarHelper.showError(context, message: '${adminTx(context, 'ریستور ناموفق', 'Restore failed')}: $err');
+          final err = status['error'] as String? ?? AppLocalizations.of(context).errorUnknown;
+          SnackBarHelper.showError(context, message: '${AppLocalizations.of(context).aDatabaseBackupPageRestoreFailed}: $err');
         }
       }
     }).catchError((_) {
@@ -217,11 +217,11 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
     final filename = _restoreFilename;
     final confirmation = _restoreConfirmationController.text.trim();
     if (bytes == null || bytes.isEmpty || filename == null || filename.isEmpty) {
-      SnackBarHelper.showError(context, message: adminTx(context, 'ابتدا فایل بکاپ را انتخاب کنید', 'Choose a backup file first'));
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageChooseABackupFileFirst);
       return;
     }
     if (confirmation != 'بازیابی' && confirmation != 'RESTORE') {
-      setState(() => _restorePhraseError = adminTx(context, 'برای تأیید عبارت «بازیابی» یا RESTORE را وارد کنید', 'Type بازیابی or RESTORE to confirm'));
+      setState(() => _restorePhraseError = AppLocalizations.of(context).aDatabaseBackupPageTypeOrRestoreToConfirm);
       return;
     }
     setState(() => _restorePhraseError = null);
@@ -239,18 +239,18 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       if (mounted) {
         setState(() {
           _restoreJobId = jobId;
-          _restoreJobStatus = {'state': 'queued', 'message': adminTx(context, 'در صف…', 'Queued…')};
+          _restoreJobStatus = {'state': 'queued', 'message': AppLocalizations.of(context).aDatabaseBackupPageQueued};
           _restoreJobTimer = Timer.periodic(const Duration(seconds: 2), (_) => _pollRestoreJob());
         });
         _pollRestoreJob();
-        SnackBarHelper.showSuccess(context, message: adminTx(context, 'ریستور در پس‌زمینه شروع شد', 'Restore started in the background'));
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aDatabaseBackupPageRestoreStartedInTheBackground);
       }
     } catch (e) {
       if (mounted) {
         final t = AppLocalizations.of(context);
         SnackBarHelper.showError(
           context,
-          message: '${adminTx(context, 'خطا در شروع ریستور', 'Could not start restore')}: ${ErrorExtractor.extractErrorMessage(e, t)}',
+          message: '${AppLocalizations.of(context).aDatabaseBackupPageCouldNotStartRestore}: ${ErrorExtractor.extractErrorMessage(e, t)}',
         );
       }
     } finally {
@@ -266,7 +266,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
   Future<void> _sendToFtp() async {
     final configId = _selectedFtpConfigId;
     if (configId == null || configId.isEmpty) {
-      SnackBarHelper.showError(context, message: adminTx(context, 'یک سرور FTP انتخاب کنید', 'Choose an FTP server'));
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageChooseAnFtpServer);
       return;
     }
     setState(() {
@@ -281,7 +281,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: adminTx(context, 'بکاپ با موفقیت به FTP آپلود شد', 'Backup uploaded to FTP'),
+          message: AppLocalizations.of(context).aDatabaseBackupPageBackupUploadedToFtp,
         );
       }
     } catch (e) {
@@ -289,7 +289,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
         final t = AppLocalizations.of(context);
         SnackBarHelper.showError(
           context,
-          message: '${adminTx(context, 'خطا در آپلود FTP', 'FTP upload failed')}: ${ErrorExtractor.extractErrorMessage(e, t)}',
+          message: '${AppLocalizations.of(context).aDatabaseBackupPageFtpUploadFailed}: ${ErrorExtractor.extractErrorMessage(e, t)}',
         );
       }
     } finally {
@@ -308,7 +308,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
     final hub = context.settingsHub;
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'بکاپ دیتابیس', 'Database backup'),
+      title: AppLocalizations.of(context).settingsDatabaseBackup,
       body: SingleChildScrollView(
         padding: hub.pagePadding,
         child: Column(
@@ -345,16 +345,12 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    adminTx(context, 'بکاپ کامل دیتابیس', 'Full database backup'),
+                    AppLocalizations.of(context).aDatabaseBackupPageFullDatabaseBackup,
                     style: hub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    adminTx(
-                      context,
-                      'از کل دیتابیس PostgreSQL نسخه پشتیبان بگیرید و آن را دانلود کنید، ایمیل کنید یا روی FTP بگذارید.',
-                      'Back up the PostgreSQL database, then download it, email it, or upload it to FTP.',
-                    ),
+                    AppLocalizations.of(context).aDatabaseBackupPageBackUpThePostgresqlDatabaseThen,
                     style: hub.cardSubtitleStyle(
                       theme.textTheme,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -383,7 +379,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.settings_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  adminTx(context, 'تنظیمات', 'Options'),
+                  AppLocalizations.of(context).settings,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
@@ -392,8 +388,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
             SwitchListTile(
               value: _compress,
               onChanged: (v) => setState(() => _compress = v),
-              title: Text(adminTx(context, 'فشرده‌سازی (gzip)', 'Compress (gzip)')),
-              subtitle: Text(adminTx(context, 'کاهش حجم فایل بکاپ', 'Smaller backup file')),
+              title: Text(AppLocalizations.of(context).aDatabaseBackupPageCompressGzip),
+              subtitle: Text(AppLocalizations.of(context).aDatabaseBackupPageSmallerBackupFile),
             ),
           ],
         ),
@@ -415,14 +411,14 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.download, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  adminTx(context, 'دانلود مستقیم', 'Direct download'),
+                  AppLocalizations.of(context).aDatabaseBackupPageDirectDownload,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              adminTx(context, 'فایل بکاپ مستقیماً در دستگاه شما ذخیره می‌شود.', 'The backup file is saved on this device.'),
+              AppLocalizations.of(context).aDatabaseBackupPageTheBackupFileIsSavedOn,
               style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -441,8 +437,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                       )
                     : const Icon(Icons.download),
                 label: Text(_loadingAction == 'download'
-                    ? adminTx(context, 'در حال ایجاد…', 'Creating…')
-                    : adminTx(context, 'دانلود بکاپ', 'Download backup')),
+                    ? AppLocalizations.of(context).aDatabaseBackupPageCreating
+                    : AppLocalizations.of(context).aDatabaseBackupPageDownloadBackup),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -471,25 +467,21 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.email_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  adminTx(context, 'ارسال به ایمیل', 'Email the backup'),
+                  AppLocalizations.of(context).aDatabaseBackupPageEmailTheBackup,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              adminTx(
-                context,
-                'بکاپ به آدرس ایمیل شما ارسال می‌شود. محدودیت حجم ایمیل معمولاً ۲۵ تا ۵۰ مگابایت است.',
-                'The backup is emailed to you. Mailboxes usually accept 25–50 MB.',
-              ),
+              AppLocalizations.of(context).aDatabaseBackupPageTheBackupIsEmailedToYou,
               style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _emailController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'آدرس ایمیل', 'Email address'),
+                labelText: AppLocalizations.of(context).workflowFieldDescEmail,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -513,8 +505,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                       )
                     : const Icon(Icons.send),
                 label: Text(_loadingAction == 'email'
-                    ? adminTx(context, 'در حال ارسال…', 'Sending…')
-                    : adminTx(context, 'ارسال به ایمیل', 'Send by email')),
+                    ? AppLocalizations.of(context).aiStatusSending
+                    : AppLocalizations.of(context).aDatabaseBackupPageEmailTheBackup),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -543,18 +535,14 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.cloud_upload_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  adminTx(context, 'آپلود به FTP', 'Upload to FTP'),
+                  AppLocalizations.of(context).aDatabaseBackupPageUploadToFtp,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              adminTx(
-                context,
-                'بکاپ روی سرور FTP آپلود می‌شود. ابتدا در مدیریت ذخیره‌سازی یک پیکربندی FTP بسازید.',
-                'The backup is uploaded to FTP. Create an FTP configuration in storage management first.',
-              ),
+              AppLocalizations.of(context).aDatabaseBackupPageTheBackupIsUploadedToFtp,
               style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -573,11 +561,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        adminTx(
-                          context,
-                          'پیکربندی FTP پیدا نشد. از مدیریت ذخیره‌سازی یک پیکربندی FTP بسازید.',
-                          'No FTP configuration. Create one in storage management.',
-                        ),
+                        AppLocalizations.of(context).aDatabaseBackupPageNoFtpConfigurationCreateOneIn,
                       ),
                     ),
                   ],
@@ -587,7 +571,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
               DropdownButtonFormField<String>(
                 value: _selectedFtpConfigId,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'سرور FTP', 'FTP server'),
+                  labelText: AppLocalizations.of(context).adminStorageFtpServerTitle,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -616,8 +600,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                         )
                       : const Icon(Icons.cloud_upload),
                   label: Text(_loadingAction == 'ftp'
-                      ? adminTx(context, 'در حال آپلود…', 'Uploading…')
-                      : adminTx(context, 'آپلود به FTP', 'Upload to FTP')),
+                      ? AppLocalizations.of(context).aDatabaseBackupPageUploading
+                      : AppLocalizations.of(context).aDatabaseBackupPageUploadToFtp),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -650,7 +634,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.restore, color: theme.colorScheme.error),
                 const SizedBox(width: 12),
                 Text(
-                  adminTx(context, 'بازیابی دیتابیس', 'Restore database'),
+                  AppLocalizations.of(context).aDatabaseBackupPageRestoreDatabase,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.error),
                 ),
               ],
@@ -663,11 +647,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                adminTx(
-                  context,
-                  'بازیابی داده‌های فعلی را حذف می‌کند و محتوای فایل بکاپ را جایگزین آن‌ها می‌کند. این کار برگشت‌پذیر نیست.',
-                  'Restore deletes current data and replaces it with the backup. This cannot be undone.',
-                ),
+                AppLocalizations.of(context).aDatabaseBackupPageRestoreDeletesCurrentDataAndReplaces,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
               ),
             ),
@@ -675,7 +655,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
             OutlinedButton.icon(
               onPressed: _isLoading ? null : _pickRestoreFile,
               icon: const Icon(Icons.upload_file),
-              label: Text(_restoreFilename ?? adminTx(context, 'انتخاب فایل بکاپ (.sql یا .sql.gz)', 'Choose a backup file (.sql or .sql.gz)')),
+              label: Text(_restoreFilename ?? AppLocalizations.of(context).aDatabaseBackupPageChooseABackupFileSqlOr),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -685,8 +665,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
             TextField(
               controller: _restoreConfirmationController,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'برای تأیید «بازیابی» یا RESTORE را بنویسید', 'Type بازیابی or RESTORE to confirm'),
-                hintText: adminTx(context, 'بازیابی', 'RESTORE'),
+                labelText: AppLocalizations.of(context).aDatabaseBackupPageTypeOrRestoreToConfirm2,
+                hintText: AppLocalizations.of(context).businessesHubRestore,
                 errorText: _restorePhraseError,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 prefixIcon: const Icon(Icons.warning_amber),
@@ -718,8 +698,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                       )
                     : const Icon(Icons.restore),
                 label: Text(_loadingAction == 'restore'
-                    ? adminTx(context, 'در حال ارسال…', 'Submitting…')
-                    : adminTx(context, 'شروع بازیابی', 'Start restore')),
+                    ? AppLocalizations.of(context).aiStatusSending
+                    : AppLocalizations.of(context).jobStartingRestore),
               ),
             ),
           ],
@@ -767,10 +747,10 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
               const SizedBox(width: 8),
               Text(
                 state == 'succeeded'
-                    ? adminTx(context, 'بازیابی موفق', 'Restore succeeded')
+                    ? AppLocalizations.of(context).aDatabaseBackupPageRestoreSucceeded
                     : state == 'failed'
-                        ? adminTx(context, 'بازیابی ناموفق', 'Restore failed')
-                        : adminTx(context, 'در حال بازیابی…', 'Restoring…'),
+                        ? AppLocalizations.of(context).aDatabaseBackupPageRestoreFailed2
+                        : AppLocalizations.of(context).businessesHubRestoring,
                 style: theme.textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.bold),
               ),
             ],

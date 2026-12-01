@@ -266,7 +266,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
                           _fanavaEnrollmentField(
                             fields['birth_date']!,
                             t.fanavaBirthDate,
-                            hint: '۱۳۷۰/۰۱/۰۱',
+                            hint: AppLocalizations.of(context).taxSet13700101,
                           ),
                           _fanavaEnrollmentField(
                             fields['phone_number']!,
@@ -988,7 +988,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در تست اتصال: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).taxSetConnectionTestErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -2054,7 +2054,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
                 Text(
                   hasNoIssues
                       ? t.taxDataQualitySubtitle
-                      : '$formattedIssues مورد نیازمند اصلاح',
+                      : AppLocalizations.of(context).taxSetP0ItemsNeedCorrection('${formattedIssues}'),
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: fgColor),

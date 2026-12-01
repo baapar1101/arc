@@ -22,7 +22,7 @@ class _AdminStorageManagementPageState extends State<AdminStorageManagementPage>
 
     return AdminCompactScaffold(
       title: t.storageManagement,
-      subtitle: adminTx(context, 'محل فایل‌ها و پیوندهای اشتراک', 'File locations and share links'),
+      subtitle: AppLocalizations.of(context).aStorageManagementPageFileLocationsAndShareLinks,
       actions: [
         IconButton(
           tooltip: t.addStorageConfig,

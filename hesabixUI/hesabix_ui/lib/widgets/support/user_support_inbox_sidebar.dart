@@ -60,7 +60,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
                 if (onOpenBilling != null)
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'اشتراک و صورتحساب',
+                    tooltip: AppLocalizations.of(context).supportPgSubscriptionAndBilling,
                     onPressed: onOpenBilling,
                     icon: const Icon(Icons.card_membership_outlined, size: 20),
                   ),
@@ -69,7 +69,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
                   label: Text('$activeFilterCount'),
                   child: IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'فیلترها',
+                    tooltip: AppLocalizations.of(context).filters,
                     onPressed: onOpenFilters,
                     icon: const Icon(Icons.tune_rounded, size: 20),
                   ),
@@ -87,7 +87,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
             child: SearchBar(
               controller: searchController,
-              hintText: 'جست‌وجو…',
+              hintText: AppLocalizations.of(context).qLinkSearch,
               hintStyle: WidgetStatePropertyAll(
                 theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),

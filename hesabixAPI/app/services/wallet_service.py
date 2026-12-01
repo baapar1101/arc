@@ -78,13 +78,13 @@ def charge_wallet_for_service(
 	"""
 	amount = Decimal(str(amount or 0))
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	account = _get_wallet_account_for_update(db, business_id)
 	available = Decimal(str(account.available_balance or 0))
 
 	if not allow_negative_balance and available < amount:
-		raise ApiError("INSUFFICIENT_FUNDS", "موجودی کیف پول کافی نیست", http_status=400)
+		raise ApiError("INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS", http_status=400)
 
 	account.available_balance = available - amount
 	db.flush()
@@ -123,7 +123,7 @@ def credit_wallet_for_service(
 	"""واریز مبلغ به کیف‌پول (مثلاً سهم ناشر از فروش مارکت‌پلیس)."""
 	amount = Decimal(str(amount or 0))
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	account = _get_wallet_account_for_update(db, business_id)
 	account.available_balance = Decimal(str(account.available_balance or 0)) + amount
@@ -152,7 +152,7 @@ def credit_wallet_for_service(
 def get_wallet_overview(db: Session, business_id: int) -> Dict[str, Any]:
 	_ = db.query(Business).filter(Business.id == int(business_id)).first() or None
 	if _ is None:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	account = _ensure_wallet_account(db, business_id)
 	settings = get_wallet_settings(db)
 	return {
@@ -267,21 +267,21 @@ def create_payout_request(
 ) -> Dict[str, Any]:
 	amount = Decimal(str(payload.get("amount") or 0))
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ نامعتبر است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	bank_account_id = payload.get("bank_account_id")
 	if not bank_account_id:
-		raise ApiError("BANK_ACCOUNT_REQUIRED", "شناسه حساب بانکی الزامی است", http_status=400)
+		raise ApiError("BANK_ACCOUNT_REQUIRED", "BANK_ACCOUNT_REQUIRED", http_status=400)
 	bank_acc = db.query(BankAccount).filter(BankAccount.id == int(bank_account_id)).first()
 	if not bank_acc:
-		raise ApiError("BANK_ACCOUNT_NOT_FOUND", "حساب بانکی یافت نشد", http_status=404)
+		raise ApiError("BANK_ACCOUNT_NOT_FOUND", "BANK_ACCOUNT_NOT_FOUND", http_status=404)
 	if not bank_acc.is_active:
-		raise ApiError("BANK_ACCOUNT_INACTIVE", "حساب بانکی غیرفعال است", http_status=400)
+		raise ApiError("BANK_ACCOUNT_INACTIVE", "BANK_ACCOUNT_INACTIVE", http_status=400)
 
 	account = _get_wallet_account_for_update(db, business_id)
 	available = Decimal(str(account.available_balance or 0))
 	pending_balance = Decimal(str(account.pending_balance or 0))
 	if amount > available:
-		raise ApiError("INSUFFICIENT_FUNDS", "موجودی کافی نیست", http_status=400)
+		raise ApiError("INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS", http_status=400)
 
 	# قفل مبلغ: کسر از مانده قابل برداشت
 	account.available_balance = available - amount
@@ -327,9 +327,9 @@ def create_payout_request(
 def approve_payout_request(db: Session, payout_id: int, approver_user_id: int) -> Dict[str, Any]:
 	payout = db.query(WalletPayout).filter(WalletPayout.id == int(payout_id)).first()
 	if not payout:
-		raise ApiError("PAYOUT_NOT_FOUND", "درخواست تسویه یافت نشد", http_status=404)
+		raise ApiError("PAYOUT_NOT_FOUND", "PAYOUT_NOT_FOUND", http_status=404)
 	if payout.status != "requested":
-		raise ApiError("INVALID_STATE", "تنها درخواست‌های در وضعیت requested قابل تایید هستند", http_status=400)
+		raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
 	payout.status = "approved"
 	db.flush()
 	return {"id": payout.id, "status": payout.status}
@@ -338,9 +338,9 @@ def approve_payout_request(db: Session, payout_id: int, approver_user_id: int) -
 def cancel_payout_request(db: Session, payout_id: int, canceller_user_id: int) -> Dict[str, Any]:
 	payout = db.query(WalletPayout).filter(WalletPayout.id == int(payout_id)).first()
 	if not payout:
-		raise ApiError("PAYOUT_NOT_FOUND", "درخواست تسویه یافت نشد", http_status=404)
+		raise ApiError("PAYOUT_NOT_FOUND", "PAYOUT_NOT_FOUND", http_status=404)
 	if payout.status not in ("requested", "approved"):
-		raise ApiError("INVALID_STATE", "فقط درخواست‌های requested/approved قابل لغو هستند", http_status=400)
+		raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
 
 	# بازگردانی مبلغ به مانده قابل برداشت و آزادسازی pending
 	account = _get_wallet_account_for_update(db, payout.business_id)
@@ -383,12 +383,12 @@ def settle_payout(
 
 	payout = db.query(WalletPayout).filter(WalletPayout.id == int(payout_id)).first()
 	if not payout:
-		raise ApiError("PAYOUT_NOT_FOUND", "درخواست تسویه یافت نشد", http_status=404)
+		raise ApiError("PAYOUT_NOT_FOUND", "PAYOUT_NOT_FOUND", http_status=404)
 	if payout.status == "requested" and auto_approve_if_requested:
 		approve_payout_request(db, payout_id, user_id)
 		db.refresh(payout)
 	if payout.status not in ("approved", "processing"):
-		raise ApiError("INVALID_STATE", "تسویه تنها پس از تایید/در حال پردازش مجاز است", http_status=400)
+		raise ApiError("INVALID_STATE", "INVALID_STATE", http_status=400)
 
 	fee_value = Decimal(str(fee_amount if fee_amount is not None else payout.fees or 0))
 	if fee_value < 0:
@@ -704,7 +704,7 @@ def get_wallet_payout_admin(db: Session, payout_id: int) -> Dict[str, Any]:
 		.first()
 	)
 	if not payout:
-		raise ApiError("PAYOUT_NOT_FOUND", "درخواست تسویه یافت نشد", http_status=404)
+		raise ApiError("PAYOUT_NOT_FOUND", "PAYOUT_NOT_FOUND", http_status=404)
 	return _serialize_wallet_payout(payout)
 
 def create_top_up_request(db: Session, business_id: int, user_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -716,7 +716,7 @@ def create_top_up_request(db: Session, business_id: int, user_id: int, payload: 
 	amount = Decimal(str(payload.get("amount") or 0))
 	if amount <= 0:
 		logger.error("create_top_up_request_invalid_amount", amount=float(amount))
-		raise ApiError("INVALID_AMOUNT", "مبلغ نامعتبر است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	
 	gateway_id = payload.get("gateway_id")
 	source = payload.get("source", "app")  # پیش‌فرض: app
@@ -727,15 +727,15 @@ def create_top_up_request(db: Session, business_id: int, user_id: int, payload: 
 			gw = db.query(PaymentGateway).filter(PaymentGateway.id == int(gateway_id)).first()
 			if not gw:
 				logger.error("create_top_up_request_gateway_not_found", gateway_id=gateway_id)
-				raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد", http_status=404)
+				raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
 			if not gw.is_active:
 				logger.error("create_top_up_request_gateway_inactive", gateway_id=gateway_id)
-				raise ApiError("GATEWAY_DISABLED", "درگاه پرداخت غیرفعال است", http_status=400)
+				raise ApiError("GATEWAY_DISABLED", "GATEWAY_DISABLED", http_status=400)
 		except ApiError:
 			raise
 		except Exception as ex:
 			logger.error("create_top_up_request_gateway_check_failed", gateway_id=gateway_id, error=str(ex))
-			raise ApiError("GATEWAY_CHECK_FAILED", "خطا در بررسی درگاه پرداخت", http_status=500)
+			raise ApiError("GATEWAY_CHECK_FAILED", "GATEWAY_CHECK_FAILED", http_status=500)
 	
 	# اگر gateway_id نداریم، فقط تراکنش ایجاد می‌کنیم بدون افزایش pending
 	# (برای پرداخت دستی یا روش‌های دیگر)
@@ -809,7 +809,7 @@ def create_top_up_request(db: Session, business_id: int, user_id: int, payload: 
 				logger.info("create_top_up_request_rollback_completed", tx_id=tx.id, new_pending=float(account.pending_balance))
 			except Exception as rollback_ex:
 				logger.error("create_top_up_request_rollback_failed", tx_id=tx.id, error=str(rollback_ex), exc_info=True)
-			raise ApiError("GATEWAY_INIT_FAILED", f"خطا در ایجاد لینک پرداخت: {str(ex)}", http_status=502)
+			raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502)
 	else:
 		logger.info("create_top_up_request_no_gateway", tx_id=tx.id, message="تراکنش بدون درگاه ایجاد شد")
 	
@@ -827,7 +827,7 @@ def confirm_top_up(db: Session, tx_id: int, success: bool, external_ref: str | N
 	tx = db.query(WalletTransaction).filter(WalletTransaction.id == int(tx_id)).first()
 	if not tx:
 		logger.error("confirm_top_up_tx_not_found", tx_id=tx_id)
-		raise ApiError("TX_NOT_FOUND", "تراکنش افزایش اعتبار یافت نشد", http_status=404)
+		raise ApiError("TX_NOT_FOUND", "TX_NOT_FOUND", http_status=404)
 	# پرداخت آنلاین از لینک عمومی فاکتور (سند دریافت؛ بدون تغییر کیف‌پول SaaS)
 	if (tx.type or "") == "public_invoice_share_pay":
 		from app.services.public_invoice_share_payment_service import confirm_public_invoice_share_payment
@@ -844,12 +844,12 @@ def confirm_top_up(db: Session, tx_id: int, success: bool, external_ref: str | N
 		)
 	if tx.type != "top_up":
 		logger.error("confirm_top_up_tx_not_found", tx_id=tx_id)
-		raise ApiError("TX_NOT_FOUND", "تراکنش افزایش اعتبار یافت نشد", http_status=404)
+		raise ApiError("TX_NOT_FOUND", "TX_NOT_FOUND", http_status=404)
 	
 	# بررسی تعلق تراکنش به کسب‌وکار (امنیتی)
 	if tx.business_id is None:
 		logger.error("confirm_top_up_no_business_id", tx_id=tx_id)
-		raise ApiError("INVALID_TX", "تراکنش به کسب‌وکار مرتبط نیست", http_status=400)
+		raise ApiError("INVALID_TX", "INVALID_TX", http_status=400)
 	
 	# Idempotency guard: if already finalized, do nothing
 	if (tx.status or "").lower() in ("succeeded", "failed"):
@@ -922,14 +922,14 @@ def refund_transaction(db: Session, tx_id: int, amount: Decimal | None = None, r
 	"""
 	src = db.query(WalletTransaction).filter(WalletTransaction.id == int(tx_id)).first()
 	if not src or src.status != "succeeded":
-		raise ApiError("TX_NOT_REFUNDABLE", "تراکنش موفق برای استرداد پیدا نشد", http_status=400)
+		raise ApiError("TX_NOT_REFUNDABLE", "TX_NOT_REFUNDABLE", http_status=400)
 	refund_amount = Decimal(str(amount if amount is not None else src.amount or 0))
 	if refund_amount <= 0 or refund_amount > Decimal(str(src.amount or 0)):
-		raise ApiError("INVALID_REFUND_AMOUNT", "مبلغ استرداد نامعتبر است", http_status=400)
+		raise ApiError("INVALID_REFUND_AMOUNT", "INVALID_REFUND_AMOUNT", http_status=400)
 	account = _ensure_wallet_account(db, src.business_id)
 	available = Decimal(str(account.available_balance or 0))
 	if refund_amount > available:
-		raise ApiError("INSUFFICIENT_FUNDS", "موجودی کافی برای استرداد نیست", http_status=400)
+		raise ApiError("INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS", http_status=400)
 	account.available_balance = available - refund_amount
 	db.flush()
 	tx = WalletTransaction(
@@ -968,7 +968,7 @@ def _get_current_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 		.first()
 	)
 	if not fy:
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی جاری یافت نشد", http_status=400)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=400)
 	return fy
 
 
@@ -990,7 +990,7 @@ def _resolve_wallet_currency_id(db: Session) -> int:
 	from adapters.db.models.currency import Currency
 	cur = db.query(Currency).filter(Currency.code == "IRR").first()
 	if not cur:
-		raise ApiError("CURRENCY_NOT_FOUND", "ارز پایه کیف‌پول یافت نشد", http_status=400)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=400)
 	return int(cur.id)
 
 
@@ -1040,9 +1040,7 @@ def _create_simple_document(
 			break
 
 	if not document:
-		raise ApiError(
-			"DOCUMENT_CODE_RACE",
-			"تولید شماره سند پس از چند تلاش ناموفق بود. لطفاً دوباره تلاش کنید.",
+		raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE",
 			http_status=409,
 		)
 
@@ -1222,14 +1220,14 @@ def charge_wallet_for_zohal_service(
 	"""
 	amount = Decimal(str(amount or 0))
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	
 	# بررسی موجودی
 	account = _get_wallet_account_for_update(db, business_id)
 	available = Decimal(str(account.available_balance or 0))
 	
 	if available < amount:
-		raise ApiError("INSUFFICIENT_FUNDS", "موجودی کیف پول کافی نیست", http_status=400)
+		raise ApiError("INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS", http_status=400)
 	
 	# کسر از موجودی
 	account.available_balance = available - amount
@@ -1370,14 +1368,14 @@ def charge_wallet_for_notification(
 	"""
 	amount = Decimal(str(amount or 0))
 	if amount <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	
 	# بررسی موجودی
 	account = _get_wallet_account_for_update(db, business_id)
 	available = Decimal(str(account.available_balance or 0))
 	
 	if available < amount:
-		raise ApiError("INSUFFICIENT_FUNDS", "موجودی کیف پول کافی نیست", http_status=400)
+		raise ApiError("INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS", http_status=400)
 	
 	# کسر از موجودی
 	account.available_balance = available - amount
@@ -1472,7 +1470,7 @@ def add_gift_balance_admin(
 	business = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not business:
 		logger.error("add_gift_balance_admin_business_not_found", business_id=business_id)
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	
 	logger.debug("add_gift_balance_admin_business_found", business_id=business_id, business_name=business.name)
 	
@@ -1480,7 +1478,7 @@ def add_gift_balance_admin(
 	amount = Decimal(str(amount))
 	if amount <= 0:
 		logger.error("add_gift_balance_admin_invalid_amount", amount=float(amount))
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	
 	logger.debug("add_gift_balance_admin_amount_validated", amount=float(amount))
 	
@@ -1695,9 +1693,7 @@ def raise_if_protected_wallet_document(db: Session, document_id: int) -> None:
 	"""
 	wallet_check = check_document_has_wallet_transactions(db, int(document_id))
 	if wallet_check["has_wallet_transactions"] and wallet_check.get("has_protected_transactions"):
-		raise ApiError(
-			"DOCUMENT_HAS_WALLET_TRANSACTIONS",
-			wallet_check["message"] or "این سند به تراکنش کیف پول سیستمی مرتبط است و قابل حذف نمی‌باشد",
+		raise ApiError("DOCUMENT_HAS_WALLET_TRANSACTIONS", "DOCUMENT_HAS_WALLET_TRANSACTIONS",
 			http_status=409,
 		)
 

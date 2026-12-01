@@ -112,7 +112,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       endpoint: '/api/v1/catalog-spec-fields/business/${widget.businessId}/search',
       businessId: widget.businessId,
       persistTableFiltersPageId: ListFilterPageIds.catalogSpecFieldsTable,
-      title: 'قالب‌های مشخصات شبکهٔ تأمین',
+      title: AppLocalizations.of(context).catSpecSupplyNetworkSpecificationTemplates,
       showBackButton: true,
       onBack: () {
         if (context.canPop()) context.pop();
@@ -121,10 +121,10 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       columns: [
         TextColumn('title', t.title, width: ColumnWidth.large, formatter: (e) => e.title),
         TextColumn('description', t.description, width: ColumnWidth.extraLarge, formatter: (e) => e.description ?? '-'),
-        TextColumn('data_type', 'نوع', width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
-        TextColumn('options', 'گزینه‌ها', width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
-        TextColumn('sort_order', 'ترتیب', width: ColumnWidth.small, formatter: (e) => e.sortOrder.toString()),
-        TextColumn('is_required', 'اجباری', width: ColumnWidth.small, formatter: (e) => e.isRequired ? 'بله' : 'خیر'),
+        TextColumn('data_type', AppLocalizations.of(context).categoryType, width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
+        TextColumn('options', AppLocalizations.of(context).adminStorageFormSectionOptions, width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
+        TextColumn('sort_order', AppLocalizations.of(context).order, width: ColumnWidth.small, formatter: (e) => e.sortOrder.toString()),
+        TextColumn('is_required', AppLocalizations.of(context).psnRequired, width: ColumnWidth.small, formatter: (e) => e.isRequired ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no),
         TextColumn('is_active', t.status, width: ColumnWidth.small, formatter: (e) => e.isActive ? t.active : t.inactive),
         ActionColumn('actions', t.actions, actions: [
           DataTableAction(icon: Icons.edit, label: t.edit, onTap: (e) => _openForm(editing: e)),
@@ -140,7 +140,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
           action: 'edit',
           authStore: widget.authStore,
           child: Tooltip(
-            message: 'افزودن قالب فیلد',
+            message: AppLocalizations.of(context).catSpecAddFieldTemplate,
             child: IconButton(onPressed: () => _openForm(), icon: const Icon(Icons.add)),
           ),
         ),
@@ -151,15 +151,15 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
   static String _formatDataType(String dataType) {
     switch (dataType) {
       case 'text':
-        return 'متن';
+        return AppLocalizations.of(context).workflowConfigFieldBody;
       case 'number':
-        return 'عدد';
+        return AppLocalizations.of(context).productTaxPiece;
       case 'date':
-        return 'تاریخ';
+        return AppLocalizations.of(context).dateLabel;
       case 'select':
-        return 'انتخابی';
+        return AppLocalizations.of(context).crmNotesVisibilityShortShared;
       case 'boolean':
-        return 'بله/خیر';
+        return AppLocalizations.of(context).catSpecYesNo;
       default:
         return dataType;
     }
@@ -192,7 +192,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(editing == null ? 'قالب فیلد جدید' : t.edit),
+          title: Text(editing == null ? AppLocalizations.of(context).catSpecNewFieldTemplate : t.edit),
           content: SizedBox(
             width: 480,
             child: SingleChildScrollView(
@@ -203,17 +203,17 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
                   const SizedBox(height: 8),
                   TextField(controller: descCtrl, decoration: InputDecoration(labelText: t.description), maxLines: 2),
                   const SizedBox(height: 8),
-                  TextField(controller: sortCtrl, decoration: const InputDecoration(labelText: 'ترتیب نمایش'), keyboardType: TextInputType.number),
+                  TextField(controller: sortCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).categorySortOrderLabel), keyboardType: TextInputType.number),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: selectedDataType,
-                    decoration: const InputDecoration(labelText: 'نوع داده'),
-                    items: const [
-                      DropdownMenuItem(value: 'text', child: Text('متن')),
-                      DropdownMenuItem(value: 'number', child: Text('عدد')),
-                      DropdownMenuItem(value: 'date', child: Text('تاریخ')),
-                      DropdownMenuItem(value: 'select', child: Text('انتخابی')),
-                      DropdownMenuItem(value: 'boolean', child: Text('بله/خیر')),
+                    decoration: InputDecoration(labelText: AppLocalizations.of(context).catSpecDataType),
+                    items: [
+                      DropdownMenuItem(value: 'text', child: Text(AppLocalizations.of(context).workflowConfigFieldBody)),
+                      DropdownMenuItem(value: 'number', child: Text(AppLocalizations.of(context).productTaxPiece)),
+                      DropdownMenuItem(value: 'date', child: Text(AppLocalizations.of(context).dateLabel)),
+                      DropdownMenuItem(value: 'select', child: Text(AppLocalizations.of(context).crmNotesVisibilityShortShared)),
+                      DropdownMenuItem(value: 'boolean', child: Text(AppLocalizations.of(context).catSpecYesNo)),
                     ],
                     onChanged: (v) => setLocal(() {
                       selectedDataType = v ?? 'text';
@@ -230,7 +230,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
                           Expanded(
                             child: TextField(
                               controller: e.value,
-                              decoration: InputDecoration(labelText: 'گزینه ${e.key + 1}'),
+                              decoration: InputDecoration(labelText: AppLocalizations.of(context).catSpecOptionP0('${e.key + 1}')),
                             ),
                           ),
                           IconButton(
@@ -248,12 +248,12 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
                     TextButton.icon(
                       onPressed: () => setLocal(() => optionControllers.add(TextEditingController())),
                       icon: const Icon(Icons.add),
-                      label: const Text('گزینه'),
+                      label: Text(AppLocalizations.of(context).catSpecOption),
                     ),
                   ],
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('اجباری هنگام انتشار در شبکهٔ تأمین'),
+                    title: Text(AppLocalizations.of(context).catSpecRequiredWhenPublishingToTheSupply),
                     value: isRequired,
                     onChanged: (v) => setLocal(() => isRequired = v == true),
                   ),
@@ -278,14 +278,14 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
 
     final title = titleCtrl.text.trim();
     if (title.isEmpty) {
-      if (mounted) SnackBarHelper.showError(context, message: 'عنوان الزامی است');
+      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).monTitleIsRequired);
       return;
     }
     final options = selectedDataType == 'select'
         ? optionControllers.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList()
         : null;
     if (selectedDataType == 'select' && (options == null || options.isEmpty)) {
-      if (mounted) SnackBarHelper.showError(context, message: 'حداقل یک گزینه برای نوع انتخابی لازم است');
+      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).catSpecAtLeastOneOptionIsRequired);
       return;
     }
     final sortOrder = int.tryParse(sortCtrl.text.trim()) ?? 0;
@@ -327,7 +327,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.delete),
-        content: Text('قالب «${item.title}» حذف شود؟'),
+        content: Text(AppLocalizations.of(context).catSpecDeleteTemplateP0('${item.title}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),

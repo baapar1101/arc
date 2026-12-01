@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models/person_model.dart';
@@ -133,29 +134,29 @@ class _QuickSalesChangeResolutionDialogState
 
   String? _validationMessage() {
     if (_isOverAllocated) {
-      return 'جمع مبالغ برگشتی از مبلغ اضافه‌دریافت بیشتر است.';
+      return AppLocalizations.of(context).qsResReturnedAmountsExceedTheOverpayment;
     }
     for (var i = 0; i < _rows.length; i++) {
       final row = _rows[i];
       if (row.sourceId == null || row.sourceId! <= 0) {
-        return 'منبع ردیف ${i + 1} را انتخاب کنید.';
+        return AppLocalizations.of(context).qsResSelectASourceForRowP0('${i + 1}');
       }
       if (row.sourceType == QuickSalesChangeSourceType.person &&
           row.sourceId == widget.customerId) {
-        return 'مشتری فاکتور نمی‌تواند منبع برگشت وجه همان فاکتور باشد.';
+        return AppLocalizations.of(context).qsResTheInvoiceCustomerCannotBeThe;
       }
       if (row.amount <= _epsilon) {
-        return 'مبلغ ردیف ${i + 1} باید بیشتر از صفر باشد.';
+        return AppLocalizations.of(context).qsResTheAmountOnRowP0Must('${i + 1}');
       }
       if (row.commission < 0) {
-        return 'کارمزد بانکی نمی‌تواند منفی باشد.';
+        return AppLocalizations.of(context).qsResBankFeeCannotBeNegative;
       }
     }
     if (_unresolved > _epsilon) {
-      return 'هنوز ${_format(_unresolved)} ${widget.currencyUnit} تعیین تکلیف نشده است.';
+      return AppLocalizations.of(context).qsResP0P1IsStillUnresolved('${_format(_unresolved)}', '${widget.currencyUnit}');
     }
     if (_rows.isEmpty && _credit <= _epsilon) {
-      return 'حداقل یک روش برگشت یا بستانکاری مشتری را انتخاب کنید.';
+      return AppLocalizations.of(context).qsResChooseAtLeastOneRefundOr;
     }
     return null;
   }
@@ -205,7 +206,7 @@ class _QuickSalesChangeResolutionDialogState
     final cs = Theme.of(context).colorScheme;
     final validation = _validationMessage();
     return AlertDialog(
-      title: const Text('تعیین تکلیف اضافه‌دریافت'),
+      title: Text(AppLocalizations.of(context).qsResResolveOverpayment),
       content: SizedBox(
         width: 820,
         height: 590,
@@ -222,9 +223,9 @@ class _QuickSalesChangeResolutionDialogState
                 alignment: WrapAlignment.spaceBetween,
                 runSpacing: 8,
                 children: [
-                  Text('مشتری دریافت‌کننده: ${widget.customerName}'),
+                  Text(AppLocalizations.of(context).qsResReceivingCustomerP0('${widget.customerName}')),
                   Text(
-                    'اضافه‌دریافت: ${_format(widget.overpaymentAmount)} ${widget.currencyUnit}',
+                    AppLocalizations.of(context).qsResOverpaymentP0P1('${_format(widget.overpaymentAmount)}', '${widget.currencyUnit}'),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -233,14 +234,14 @@ class _QuickSalesChangeResolutionDialogState
             const SizedBox(height: 12),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'منابع وجه برگشتی',
+                    AppLocalizations.of(context).qsResRefundSources,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 PopupMenuButton<QuickSalesChangeSourceType>(
-                  tooltip: 'افزودن منبع برگشت',
+                  tooltip: AppLocalizations.of(context).qsResAddRefundSource,
                   onSelected: _addRow,
                   itemBuilder: (context) => QuickSalesChangeSourceType.values
                       .map(
@@ -264,7 +265,7 @@ class _QuickSalesChangeResolutionDialogState
                           Icon(Icons.add, size: 18, color: cs.onPrimary),
                           const SizedBox(width: 6),
                           Text(
-                            'افزودن منبع',
+                            AppLocalizations.of(context).qsResAddSource,
                             style: TextStyle(color: cs.onPrimary),
                           ),
                         ],
@@ -279,7 +280,7 @@ class _QuickSalesChangeResolutionDialogState
               child: _rows.isEmpty
                   ? Center(
                       child: Text(
-                        'برای پرداخت به مشتری، صندوق، بانک یا شخص را اضافه کنید.',
+                        AppLocalizations.of(context).qsResAddACashRegisterBankOr,
                         style: TextStyle(color: cs.onSurfaceVariant),
                       ),
                     )
@@ -297,21 +298,21 @@ class _QuickSalesChangeResolutionDialogState
               onChanged: widget.isAnonymousCustomer
                   ? null
                   : (value) => setState(() => _creditRemainder = value),
-              title: const Text('باقی‌مانده به بستانکاری مشتری منتقل شود'),
+              title: Text(AppLocalizations.of(context).qsResMoveTheRemainderToCustomerCredit),
               subtitle: Text(
                 widget.isAnonymousCustomer
-                    ? 'برای مشتری ناشناس امکان ایجاد بستانکاری وجود ندارد.'
-                    : 'مبلغ بستانکاری: ${_format(_credit)} ${widget.currencyUnit}',
+                    ? AppLocalizations.of(context).qsResCreditCannotBeCreatedForAn
+                    : AppLocalizations.of(context).qsResCreditAmountP0P1('${_format(_credit)}', '${widget.currencyUnit}'),
               ),
             ),
             Wrap(
               spacing: 20,
               runSpacing: 6,
               children: [
-                Text('برگشت به مشتری: ${_format(_returned)}'),
-                Text('بستانکاری: ${_format(_credit)}'),
+                Text(AppLocalizations.of(context).qsResRefundToCustomerP0('${_format(_returned)}')),
+                Text(AppLocalizations.of(context).qsResCreditP0('${_format(_credit)}')),
                 Text(
-                  'تعیین‌تکلیف‌نشده: ${_format(_unresolved)}',
+                  AppLocalizations.of(context).qsResUnresolvedP0('${_format(_unresolved)}'),
                   style: TextStyle(
                     color: validation == null ? cs.primary : cs.error,
                     fontWeight: FontWeight.w700,
@@ -325,18 +326,18 @@ class _QuickSalesChangeResolutionDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('انصراف'),
+          child: Text(AppLocalizations.of(context).cancel),
         ),
         if (!widget.isAnonymousCustomer)
           TextButton.icon(
             onPressed: _continueAsCustomerCredit,
             icon: const Icon(Icons.account_balance_wallet_outlined),
-            label: const Text('ادامه بدون تعیین تکلیف'),
+            label: Text(AppLocalizations.of(context).qsResContinueWithoutResolving),
           ),
         FilledButton.icon(
           onPressed: validation == null ? _submit : null,
           icon: const Icon(Icons.check),
-          label: const Text('تأیید تعیین تکلیف'),
+          label: Text(AppLocalizations.of(context).qsResConfirmResolution),
         ),
       ],
     );
@@ -378,7 +379,7 @@ class _QuickSalesChangeResolutionDialogState
                   ),
                 ],
                 decoration: InputDecoration(
-                  labelText: 'مبلغ برگشتی',
+                  labelText: AppLocalizations.of(context).qsResRefundAmount,
                   suffixText: widget.currencyUnit,
                   border: const OutlineInputBorder(),
                   isDense: true,
@@ -404,9 +405,9 @@ class _QuickSalesChangeResolutionDialogState
                     ),
                   ],
                   decoration: InputDecoration(
-                    labelText: 'کارمزد انتقال',
+                    labelText: AppLocalizations.of(context).qsResTransferFee,
                     suffixText: widget.currencyUnit,
-                    helperText: 'هزینه جدا از مبلغ مشتری',
+                    helperText: AppLocalizations.of(context).qsResFeeSeparateFromTheCustomerAmount,
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -415,7 +416,7 @@ class _QuickSalesChangeResolutionDialogState
               ),
             ],
             IconButton(
-              tooltip: 'حذف ردیف',
+              tooltip: AppLocalizations.of(context).motamedAsaPaymentRemoveRow,
               color: cs.error,
               onPressed: () => _removeRow(row),
               icon: const Icon(Icons.delete_outline),
@@ -434,7 +435,7 @@ class _QuickSalesChangeResolutionDialogState
           selectedRegisterId: row.sourceId?.toString(),
           filterCurrencyId: widget.currencyId,
           dense: true,
-          label: 'صندوق پرداخت‌کننده',
+          label: AppLocalizations.of(context).qsResPayingCashRegister,
           isRequired: true,
           onChanged: (option) => setState(() {
             row.sourceId = int.tryParse(option?.id ?? '');
@@ -447,7 +448,7 @@ class _QuickSalesChangeResolutionDialogState
           selectedAccountId: row.sourceId?.toString(),
           filterCurrencyId: widget.currencyId,
           dense: true,
-          label: 'بانک پرداخت‌کننده',
+          label: AppLocalizations.of(context).qsResPayingBank,
           isRequired: true,
           onChanged: (option) => setState(() {
             row.sourceId = int.tryParse(option?.id ?? '');
@@ -460,8 +461,8 @@ class _QuickSalesChangeResolutionDialogState
           selectedPerson: row.person,
           dense: true,
           showFinancialBalance: true,
-          label: 'شخص پرداخت‌کننده',
-          hintText: row.sourceName.isEmpty ? 'انتخاب شخص' : row.sourceName,
+          label: AppLocalizations.of(context).qsResPayingPerson,
+          hintText: row.sourceName.isEmpty ? AppLocalizations.of(context).invTxSelectPerson : row.sourceName,
           isRequired: true,
           onChanged: (person) => setState(() {
             row.person = person;

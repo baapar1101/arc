@@ -196,49 +196,49 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد کالا',
+          AppLocalizations.of(context).barcodeBindingProductCode,
           formatter: (item) =>
               (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          AppLocalizations.of(context).productName,
           formatter: (item) =>
               (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'unit',
-          'واحد',
+          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
           formatter: (item) =>
               (item as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         TextColumn(
           'category_name',
-          'دسته‌بندی',
+          AppLocalizations.of(context).category,
           formatter: (item) =>
               (item as Map<String, dynamic>)['category_name']?.toString() ?? '',
         ),
         NumberColumn(
           'total_quantity',
-          'تعداد فروش',
+          AppLocalizations.of(context).slsPrdSalesQuantity,
           formatter: (item) =>
               _formatNumber((item as Map<String, dynamic>)['total_quantity']),
         ),
         NumberColumn(
           'total_amount',
-          'مبلغ کل فروش',
+          AppLocalizations.of(context).slsPrdTotalSalesAmount,
           formatter: (item) =>
               _formatNumber((item as Map<String, dynamic>)['total_amount']),
         ),
         NumberColumn(
           'average_price',
-          'میانگین قیمت',
+          AppLocalizations.of(context).slsPrdAveragePrice,
           formatter: (item) =>
               _formatNumber((item as Map<String, dynamic>)['average_price']),
         ),
         DateColumn(
           'last_sale_date',
-          'آخرین تاریخ فروش',
+          AppLocalizations.of(context).slsPrdLastSaleDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final date = m['last_sale_date'];
@@ -256,8 +256,8 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
           '/api/v1/products/businesses/${widget.businessId}/reports/sales-by-product/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'total_quantity': 'جمع تعداد فروش',
-        'total_amount': 'جمع مبلغ کل فروش',
+        'total_quantity': AppLocalizations.of(context).slsPrdTotalSalesQuantity,
+        'total_amount': AppLocalizations.of(context).slsPrdTotalSalesAmountSum,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -298,7 +298,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -360,7 +360,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'واحد پول',
+                        labelText: AppLocalizations.of(context).currency,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(
@@ -371,7 +371,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                           final code = curr['code']?.toString() ?? '';
@@ -402,7 +402,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                       businessId: widget.businessId,
                       categoriesTree: _categories,
                       initialValue: _selectedCategoryId,
-                      label: 'دسته‌بندی',
+                      label: AppLocalizations.of(context).category,
                       onChanged: (value) {
                         setState(() {
                           _selectedCategoryId = value;
@@ -419,7 +419,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'کالا',
+                          AppLocalizations.of(context).product,
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                         const SizedBox(height: 8),
@@ -432,7 +432,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                             });
                             _refreshData();
                           },
-                          hintText: 'همه کالاها',
+                          hintText: AppLocalizations.of(context).warrAllItems,
                         ),
                       ],
                     ),
@@ -442,7 +442,7 @@ class _SalesByProductReportPageState extends State<SalesByProductReportPage> {
                   SizedBox(
                     width: 200,
                     child: CheckboxListTile(
-                      title: const Text('نمایش کالاهای با فروش صفر'),
+                      title: Text(AppLocalizations.of(context).slsPrdShowProductsWithZeroSales),
                       value: _includeZeroSales,
                       onChanged: (value) {
                         setState(() {

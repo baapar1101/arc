@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/support/operator_inbox_list.dart';
 
@@ -41,21 +42,21 @@ class _OperatorCommandPaletteState extends State<OperatorCommandPalette> {
   }
 
   List<_Cmd> get _all => [
-        _Cmd('باز کردن تیکت با شماره…', Icons.tag, _promptTicketId),
-        _Cmd('بروزرسانی لیست', Icons.refresh, () {
+        _Cmd(AppLocalizations.of(context).opCmdOpenTicketByNumber, Icons.tag, _promptTicketId),
+        _Cmd(AppLocalizations.of(context).opCmdRefreshList, Icons.refresh, () {
           Navigator.pop(context);
           widget.onRefresh?.call();
         }),
-        _Cmd('تخصیص به من', Icons.person_add, () {
+        _Cmd(AppLocalizations.of(context).opTktAssignToMe, Icons.person_add, () {
           Navigator.pop(context);
           widget.onAssignToMe?.call();
         }),
-        _Cmd('علامت حل‌شده', Icons.check_circle_outline, () {
+        _Cmd(AppLocalizations.of(context).opCmdMarkResolved, Icons.check_circle_outline, () {
           Navigator.pop(context);
           widget.onMarkResolved?.call();
         }),
         for (final v in OperatorInboxView.values)
-          _Cmd('نمای: ${v.label}', v.icon, () {
+          _Cmd(AppLocalizations.of(context).opCmdViewP0('${v.label}'), v.icon, () {
             Navigator.pop(context);
             widget.onSelectView?.call(v);
           }),
@@ -71,19 +72,19 @@ class _OperatorCommandPaletteState extends State<OperatorCommandPalette> {
     final id = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('باز کردن تیکت'),
+        title: Text(AppLocalizations.of(context).opCmdOpenTicket),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'شماره تیکت'),
+          decoration: InputDecoration(labelText: AppLocalizations.of(context).ticketId),
           autofocus: true,
           onSubmitted: (v) => Navigator.pop(ctx, int.tryParse(v.trim())),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('لغو')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(controller.text.trim())),
-            child: const Text('باز کردن'),
+            child: Text(AppLocalizations.of(context).crmDashOpen),
           ),
         ],
       ),
@@ -120,7 +121,7 @@ class _OperatorCommandPaletteState extends State<OperatorCommandPalette> {
                     autofocus: true,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.bolt_outlined),
-                      hintText: 'دستور سریع… (Ctrl+K)',
+                      hintText: AppLocalizations.of(context).opCmdQuickCommandCtrlK,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     onChanged: (v) => setState(() => _query = v.trim()),
@@ -141,7 +142,7 @@ class _OperatorCommandPaletteState extends State<OperatorCommandPalette> {
                 ),
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text('Esc بستن', style: theme.textTheme.labelSmall),
+                  child: Text(AppLocalizations.of(context).opCmdEscClose, style: theme.textTheme.labelSmall),
                 ),
               ],
             ),

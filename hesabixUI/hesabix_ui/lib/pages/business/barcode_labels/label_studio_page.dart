@@ -259,15 +259,15 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
 
   Future<bool> _confirmLeave() async {
     if (!_dirty) return true;
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
+    final t = AppLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isFa ? 'خروج' : 'Leave'),
-        content: Text(isFa ? 'تغییرات ذخیره‌نشده دارید. خارج می‌شوید؟' : 'You have unsaved changes. Leave?'),
+        title: Text(t.unsavedChangesLeaveTitle),
+        content: Text(t.unsavedChangesLeaveMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(isFa ? 'ماندن' : 'Stay')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(isFa ? 'خروج' : 'Leave')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.unsavedChangesStay)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.unsavedChangesLeave)),
         ],
       ),
     );
@@ -1175,7 +1175,6 @@ class _Inspector extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
     final rollLeft = sheet.rollMarginMm['left'] ?? 0;
     final rollRight = sheet.rollMarginMm['right'] ?? 0;
     final rollGapX = sheet.rollGapMm['x'] ?? 2;
@@ -1395,7 +1394,7 @@ class _Inspector extends StatelessWidget {
                     key: ValueKey('sample-$key'),
                     initialValue: sampleOverrides[key] ?? resolveLabelBinding(key, sample),
                     enabled: canDesign,
-                    decoration: InputDecoration(labelText: _bindingLabel(key, isFa), isDense: true),
+                    decoration: InputDecoration(labelText: _bindingLabel(t, key), isDense: true),
                     onChanged: (v) => onSampleOverride(key, v),
                   ),
                 ),
@@ -1502,7 +1501,7 @@ class _Inspector extends StatelessWidget {
                     decoration: InputDecoration(labelText: t.barcodeLabelBinding),
                     items: [
                       for (final b in LabelBindingCatalog.entries)
-                        DropdownMenuItem(value: b['key'], child: Text(isFa ? b['label_fa']! : b['label_en']!)),
+                        DropdownMenuItem(value: b['key'], child: Text(_bindingLabel(t, b['key']!))),
                     ],
                     onChanged: canDesign
                         ? (v) {
@@ -1600,11 +1599,31 @@ class _Inspector extends StatelessWidget {
     );
   }
 
-  String _bindingLabel(String key, bool isFa) {
-    for (final b in LabelBindingCatalog.entries) {
-      if (b['key'] == key) return isFa ? b['label_fa']! : b['label_en']!;
+  String _bindingLabel(AppLocalizations t, String key) {
+    switch (key) {
+      case 'product.name':
+        return t.barcodeBindingProductName;
+      case 'product.code':
+        return t.barcodeBindingProductCode;
+      case 'product.general_barcode':
+        return t.barcodeBindingGeneralBarcode;
+      case 'product.price':
+        return t.barcodeBindingPrice;
+      case 'product.sale_price':
+        return t.barcodeBindingSalePrice;
+      case 'instance.serial':
+        return t.barcodeBindingSerial;
+      case 'instance.barcode':
+        return t.barcodeBindingInstanceBarcode;
+      case 'warehouse.name':
+        return t.barcodeBindingWarehouse;
+      case 'business.name':
+        return t.barcodeBindingBusinessName;
+      case 'print.counter':
+        return t.barcodeBindingPrintCounter;
+      default:
+        return key;
     }
-    return key;
   }
 
   Future<void> _pickUploadImage(

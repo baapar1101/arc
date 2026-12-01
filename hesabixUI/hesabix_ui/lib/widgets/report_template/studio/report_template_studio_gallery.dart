@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 class ReportTemplateStudioGallery extends StatelessWidget {
@@ -16,7 +17,7 @@ class ReportTemplateStudioGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const Center(child: Text('قالبی برای این کاربرد یافت نشد.'));
+      return Center(child: Text(AppLocalizations.of(context).rptGalNoTemplateWasFoundForThis));
     }
     return GridView.builder(
       padding: const EdgeInsets.all(16),

@@ -18,6 +18,7 @@ from adapters.api.v1.support.schemas import (
     MessageResponse
 )
 from app.core.auth_dependency import get_current_user, AuthContext
+from app.core.i18n import apply_format, get_request_translator
 from app.core.permissions import require_app_permission
 from app.core.responses import success_response, format_datetime_fields, ApiError
 from app.services.notification_service import NotificationService
@@ -138,7 +139,7 @@ async def get_operator_ticket(
     if not ticket:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="تیکت یافت نشد"
+            detail="TICKET_NOT_FOUND"
         )
     
     # Format datetime fields based on calendar type
@@ -181,7 +182,7 @@ async def update_ticket_status(
     if not old_ticket:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="تیکت یافت نشد"
+            detail="TICKET_NOT_FOUND"
         )
     
     old_status_id = old_ticket.status_id
@@ -268,14 +269,14 @@ async def assign_ticket(
         if not user_repo.is_support_operator(assign_request.operator_id):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="کاربر مشخص شده یک اپراتور پشتیبانی نیست"
+                detail="USER_IS_NOT_SUPPORT_OPERATOR"
             )
     
     ticket = ticket_repo.get_operator_ticket_with_details(ticket_id)
     if not ticket:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="تیکت یافت نشد"
+            detail="TICKET_NOT_FOUND"
         )
     
     old_operator_id = ticket.assigned_operator_id
@@ -350,7 +351,7 @@ async def send_operator_message(
 
     content = (message_request.content or "").strip()
     if not content and not message_request.attachment_ids:
-        raise ApiError("EMPTY_MESSAGE", "متن پیام یا پیوست الزامی است", http_status=400)
+        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
     if not content:
         content = "📎 پیوست فایل"
     
@@ -476,15 +477,20 @@ async def bulk_assign_tickets(
     if not user_repo.is_support_operator(bulk_request.operator_id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="کاربر مشخص شده یک اپراتور پشتیبانی نیست"
+            detail="USER_IS_NOT_SUPPORT_OPERATOR"
         )
     
     # بررسی وجود تیکت‌ها
     existing_tickets = ticket_repo.db.query(Ticket).filter(Ticket.id.in_(bulk_request.ticket_ids)).count()
     if existing_tickets != len(bulk_request.ticket_ids):
+        tr = get_request_translator(request)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"برخی از تیکت‌ها یافت نشدند. {existing_tickets} از {len(bulk_request.ticket_ids)} تیکت موجود است"
+            detail=apply_format(
+                tr.t("SOME_TICKETS_NOT_FOUND", default="{found} of {total} tickets were found"),
+                found=existing_tickets,
+                total=len(bulk_request.ticket_ids),
+            ),
         )
     
     # تخصیص گروهی
@@ -516,13 +522,17 @@ async def bulk_assign_tickets(
             logger = logging.getLogger(__name__)
             logger.error(f"خطا در ارسال ناتیفیکیشن برای تخصیص گروهی تیکت‌ها: {e}")
     
+    tr = get_request_translator(request)
     return success_response(
         {
-            "message": f"{updated_count} تیکت با موفقیت تخصیص داده شد",
             "updated_count": updated_count,
-            "ticket_ids": bulk_request.ticket_ids
+            "ticket_ids": bulk_request.ticket_ids,
         },
-        request
+        request,
+        message=apply_format(
+            tr.t("TICKETS_ASSIGNED_COUNT", default="{count} tickets assigned"),
+            count=updated_count,
+        ),
     )
 
 
@@ -540,9 +550,14 @@ async def bulk_update_ticket_status(
     # بررسی وجود تیکت‌ها
     existing_tickets = ticket_repo.db.query(Ticket).filter(Ticket.id.in_(bulk_request.ticket_ids)).count()
     if existing_tickets != len(bulk_request.ticket_ids):
+        tr = get_request_translator(request)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"برخی از تیکت‌ها یافت نشدند. {existing_tickets} از {len(bulk_request.ticket_ids)} تیکت موجود است"
+            detail=apply_format(
+                tr.t("SOME_TICKETS_NOT_FOUND", default="{found} of {total} tickets were found"),
+                found=existing_tickets,
+                total=len(bulk_request.ticket_ids),
+            ),
         )
     
     # تغییر وضعیت گروهی
@@ -592,13 +607,17 @@ async def bulk_update_ticket_status(
             logger = logging.getLogger(__name__)
             logger.error(f"خطا در ارسال ناتیفیکیشن برای تغییر وضعیت گروهی تیکت‌ها: {e}")
     
+    tr = get_request_translator(request)
     return success_response(
         {
-            "message": f"وضعیت {updated_count} تیکت با موفقیت تغییر کرد",
             "updated_count": updated_count,
-            "ticket_ids": bulk_request.ticket_ids
+            "ticket_ids": bulk_request.ticket_ids,
         },
-        request
+        request,
+        message=apply_format(
+            tr.t("TICKETS_STATUS_UPDATED_COUNT", default="Status updated for {count} tickets"),
+            count=updated_count,
+        ),
     )
 
 
@@ -620,7 +639,7 @@ async def delete_ticket(
         translator = getattr(request.state, "translator", None)
         raise ApiError(
             code="RESOURCE_NOT_FOUND",
-            message="تیکت یافت نشد یا قبلاً حذف شده است",
+            message="RESOURCE_NOT_FOUND",
             http_status=status.HTTP_404_NOT_FOUND,
             translator=translator
         )

@@ -183,11 +183,11 @@ class LegacyDocumentImporter:
         invoice_type = LEGACY_DOC_TYPE_TO_INVOICE[str(doc["type"])]
         person_id = self._resolve_person_for_doc(doc, rows)
         if not person_id:
-            raise ApiError("LEGACY_DOC_NO_PERSON", "شخص سند یافت نشد", http_status=400)
+            raise ApiError("LEGACY_DOC_NO_PERSON", "LEGACY_DOC_NO_PERSON", http_status=400)
 
         lines = self._build_invoice_lines(rows)
         if not lines:
-            raise ApiError("LEGACY_DOC_NO_LINES", "اقلام فاکتور یافت نشد", http_status=400)
+            raise ApiError("LEGACY_DOC_NO_LINES", "LEGACY_DOC_NO_LINES", http_status=400)
 
         document_date = parse_legacy_date(doc.get("date"))
         extra_info: Dict[str, Any] = {
@@ -256,9 +256,9 @@ class LegacyDocumentImporter:
                     ]
 
         if not person_lines:
-            raise ApiError("LEGACY_DOC_NO_PERSON", "شخص سند یافت نشد", http_status=400)
+            raise ApiError("LEGACY_DOC_NO_PERSON", "LEGACY_DOC_NO_PERSON", http_status=400)
         if not account_lines:
-            raise ApiError("LEGACY_DOC_NO_BANK", "حساب بانکی/صندوق برای سند یافت نشد", http_status=400)
+            raise ApiError("LEGACY_DOC_NO_BANK", "LEGACY_DOC_NO_BANK", http_status=400)
 
         legacy_type = str(doc.get("type") or "").strip()
         linked_invoice_id: Optional[int] = None
@@ -398,15 +398,11 @@ class LegacyDocumentImporter:
                 )
 
         if not item_lines:
-            raise ApiError(
-                "LEGACY_DOC_NO_EXPENSE_LINES",
-                "سطر حساب هزینه/درآمد یافت نشد",
+            raise ApiError("LEGACY_DOC_NO_EXPENSE_LINES", "LEGACY_DOC_NO_EXPENSE_LINES",
                 http_status=400,
             )
         if not counterparty_lines:
-            raise ApiError(
-                "LEGACY_DOC_NO_COUNTERPARTY",
-                "طرف‌حساب سند (بانک/شخص) یافت نشد",
+            raise ApiError("LEGACY_DOC_NO_COUNTERPARTY", "LEGACY_DOC_NO_COUNTERPARTY",
                 http_status=400,
             )
 

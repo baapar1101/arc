@@ -80,7 +80,7 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
       persistTableFiltersPageId: ListFilterPageIds.productMovementHistoryReportTable,
       reportModuleKey: 'product_movement_history',
       reportSubtype: 'list',
-      title: 'گزارش تاریخچه حرکات یک کالا',
+      title: AppLocalizations.of(context).reportsProductMovementHistoryTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -92,13 +92,13 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
       columns: [
         TextColumn(
           'document_code',
-          'کد حواله',
+          AppLocalizations.of(context).warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          AppLocalizations.of(context).dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -108,39 +108,39 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
         ),
         TextColumn(
           'doc_type',
-          'نوع حواله',
+          AppLocalizations.of(context).warehouseDocumentType,
           width: ColumnWidth.medium,
           formatter: (row) {
             final type = (row as Map<String, dynamic>)['doc_type']?.toString() ?? '';
             final typeNames = {
-              'receipt': 'ورود',
-              'issue': 'خروج',
-              'transfer': 'انتقال',
-              'adjustment': 'تعدیل',
-              'production_in': 'ورود تولید',
-              'production_out': 'خروج تولید',
+              'receipt': AppLocalizations.of(context).login,
+              'issue': AppLocalizations.of(context).logout,
+              'transfer': AppLocalizations.of(context).transfers,
+              'adjustment': AppLocalizations.of(context).docTypeAdjustment,
+              'production_in': AppLocalizations.of(context).docTypeProductionIn,
+              'production_out': AppLocalizations.of(context).docTypeProductionOut,
             };
             return typeNames[type] ?? type;
           },
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          AppLocalizations.of(context).advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_name']?.toString() ?? '-',
         ),
         TextColumn(
           'movement',
-          'نوع حرکت',
+          AppLocalizations.of(context).whDocMovementType,
           width: ColumnWidth.small,
           formatter: (row) {
             final movement = (row as Map<String, dynamic>)['movement']?.toString() ?? '';
-            return movement == 'in' ? 'ورود' : 'خروج';
+            return movement == 'in' ? AppLocalizations.of(context).login : AppLocalizations.of(context).logout;
           },
         ),
         NumberColumn(
           'quantity',
-          'مقدار',
+          AppLocalizations.of(context).productCommercialInsightsQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity']),
         ),
       ],
@@ -159,7 +159,7 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش تاریخچه حرکات یک کالا'),
+        title: Text(AppLocalizations.of(context).reportsProductMovementHistoryTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -196,14 +196,14 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                         _refreshData();
                       },
                       onProductsLoaded: _onProductsLoaded,
-                      label: 'محصول',
-                      hintText: 'انتخاب محصول',
+                      label: AppLocalizations.of(context).workflowConfigProduct,
+                      hintText: AppLocalizations.of(context).invStockSelectProduct,
                     ),
                   ),
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: AppLocalizations.of(context).dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -217,7 +217,7 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: AppLocalizations.of(context).dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -239,8 +239,8 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
+                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
                     ),
                   ),
                 ],
@@ -263,14 +263,14 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'هیچ کالایی موجود نیست',
+                              AppLocalizations.of(context).prodMoveNoProductsAvailable,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'لطفاً ابتدا کالایی به سیستم اضافه کنید',
+                              AppLocalizations.of(context).prodMovePleaseAddAProductFirst,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               ),

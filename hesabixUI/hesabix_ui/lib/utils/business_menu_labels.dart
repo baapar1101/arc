@@ -142,7 +142,7 @@ String businessMenuItemLabel(AppLocalizations t, String key) {
     case 'payroll':
       return t.payrollMenu;
     case 'procurement':
-      return t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement';
+      return t.procurementMenu;
     case 'advanced-production':
       return t.advancedProductionMenu;
     case 'group:office-automation':

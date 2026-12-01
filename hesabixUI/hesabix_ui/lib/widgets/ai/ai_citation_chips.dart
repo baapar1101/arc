@@ -56,12 +56,12 @@ class AICitationSource {
     if (rawId == null || rawId.isEmpty) return null;
     final kind = (entity ?? type ?? source ?? '').toLowerCase();
     bool hit(List<String> keys) => keys.any(kind.contains);
-    if (hit(const ['invoice', 'فاکتور'])) return 'invoice/$rawId/edit';
-    if (hit(const ['person', 'customer', 'مشتری'])) {
+    if (hit(['invoice', AppLocalizations.of(context).invoice])) return 'invoice/$rawId/edit';
+    if (hit(['person', 'customer', AppLocalizations.of(context).personTypeCustomer])) {
       return 'crm/customer-360/$rawId';
     }
-    if (hit(const ['lead', 'سرنخ'])) return 'crm/leads/$rawId';
-    if (hit(const ['deal', 'فرصت'])) return 'crm/deals/$rawId';
+    if (hit(['lead', AppLocalizations.of(context).crmEntLeftLead])) return 'crm/leads/$rawId';
+    if (hit(['deal', AppLocalizations.of(context).crmEntLeftOpportunity])) return 'crm/deals/$rawId';
     if (hit(const ['workflow'])) return 'workflows/$rawId/edit';
     if (hit(const ['warehouse'])) return 'warehouse-docs/$rawId';
     return null;

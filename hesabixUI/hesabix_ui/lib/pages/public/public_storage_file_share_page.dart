@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/public_storage_file_share_service.dart';
@@ -91,7 +92,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'امکان باز کردن لینک وجود ندارد');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).pubShareTheLinkCannotBeOpened);
       }
     }
   }
@@ -101,7 +102,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('اشتراک فایل'),
+        title: Text(AppLocalizations.of(context).pubShareFileShare),
       ),
       body: SafeArea(
         child: Center(
@@ -119,12 +120,12 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
 
   Widget _buildBody(ThemeData theme) {
     if (_loading) {
-      return const Column(
+      return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CircularProgressIndicator(),
           SizedBox(height: 16),
-          Text('در حال بارگذاری...'),
+          Text(AppLocalizations.of(context).loading),
         ],
       );
     }
@@ -136,13 +137,13 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
           const SizedBox(height: 12),
           Text(_error!, textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _load, child: const Text('تلاش مجدد')),
+          FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
         ],
       );
     }
 
     final info = _info!;
-    final name = info['original_name'] as String? ?? 'فایل';
+    final name = info['original_name'] as String? ?? AppLocalizations.of(context).aiKnowledgeFile;
     final mime = (info['mime_type'] as String?) ?? '';
     final requiresPassword = info['requires_password'] == true;
     final fileSize = info['file_size'];
@@ -155,14 +156,14 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
         children: [
           Text(name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          if (fileSize != null) Text('حجم: $fileSize بایت', style: theme.textTheme.bodySmall),
+          if (fileSize != null) Text(AppLocalizations.of(context).pubShareSizeP0Bytes('${fileSize}'), style: theme.textTheme.bodySmall),
           const SizedBox(height: 24),
           if (needUnlock) ...[
             TextField(
               controller: _passwordController,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'رمز لینک',
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).pubShareLinkPassword,
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (_) => _unlock(),
@@ -172,7 +173,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
               onPressed: _unlocking ? null : _unlock,
               child: _unlocking
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('تأیید رمز'),
+                  : Text(AppLocalizations.of(context).pubShareConfirmPassword),
             ),
             const SizedBox(height: 24),
           ],
@@ -201,24 +202,24 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
                     children: [
                       const Icon(Icons.video_file, size: 64),
                       const SizedBox(height: 12),
-                      const Text('برای پخش ویدئو آن را در مرورگر باز کنید.'),
+                      Text(AppLocalizations.of(context).pubShareOpenTheVideoInABrowser),
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         onPressed: _openFileExternally,
                         icon: const Icon(Icons.open_in_new),
-                        label: const Text('باز کردن ویدئو'),
+                        label: Text(AppLocalizations.of(context).pubShareOpenVideo),
                       ),
                     ],
                   ),
                 ),
               )
             else ...[
-              const Text('برای دانلود یا پیش‌نمایش (مثلاً PDF) فایل را در تب جدید باز کنید.'),
+              Text(AppLocalizations.of(context).pubShareOpenTheFileInANew),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: _openFileExternally,
                 icon: const Icon(Icons.download),
-                label: const Text('باز کردن / دانلود'),
+                label: Text(AppLocalizations.of(context).pubShareOpenDownload),
               ),
             ],
           ],

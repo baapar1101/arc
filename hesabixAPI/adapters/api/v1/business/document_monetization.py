@@ -27,7 +27,7 @@ router = APIRouter(prefix="/business/{business_id}/document-monetization", tags=
 
 def _ensure_business_access(ctx: AuthContext, business_id: int) -> None:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "به این کسب‌وکار دسترسی ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get(
@@ -90,10 +90,10 @@ def activate_business_subscription(
 ) -> dict:
 	_ensure_business_access(ctx, business_id)
 	if not (ctx.is_superadmin() or ctx.is_business_owner(business_id)):
-		raise ApiError("FORBIDDEN", "فقط مالک کسب‌وکار می‌تواند پکیج را مدیریت کند", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	plan_id = payload.get("plan_id")
 	if not plan_id:
-		raise ApiError("VALIDATION_ERROR", "plan_id الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	result = assign_subscription_to_business(
 		db,
 		business_id,
@@ -101,7 +101,7 @@ def activate_business_subscription(
 		ctx.get_user_id(),
 		auto_renew=bool(payload.get("auto_renew", False)),
 	)
-	return success_response(result, request, "پکیج فعال شد")
+	return success_response(result, request, "PACKAGE_ACTIVATED")
 
 
 @router.get(
@@ -196,7 +196,7 @@ def pay_document_monetization_charge(
 ) -> dict:
 	_ensure_business_access(ctx, business_id)
 	data = pay_document_usage_charge(db, business_id, charge_id, ctx.get_user_id())
-	return success_response(data, request, "صورتحساب پرداخت شد")
+	return success_response(data, request, "BILL_PAID")
 
 
 @router.post(
@@ -213,7 +213,7 @@ def process_document_usage_endpoint(
 ) -> dict:
 	_ensure_business_access(ctx, business_id)
 	result = process_document_usage_for_document(db, document_id)
-	return success_response(result, request, "سند پردازش شد")
+	return success_response(result, request, "DOCUMENT_PROCESSED")
 
 
 @router.post(
@@ -229,7 +229,7 @@ def finalize_volume_endpoint(
 ) -> dict:
 	_ensure_business_access(ctx, business_id)
 	result = finalize_volume_periods(db, business_id=business_id)
-	return success_response(result, request, "دوره‌ها نهایی شدند")
+	return success_response(result, request, "DOC_MONET_PERIODS_FINALIZED")
 
 
 @router.post(
@@ -247,9 +247,9 @@ def validate_document_policy_endpoint(
 	_ensure_business_access(ctx, business_id)
 	document_type = (payload.get("document_type") or "").strip()
 	if not document_type:
-		raise ApiError("DOCUMENT_TYPE_REQUIRED", "document_type الزامی است", http_status=422)
+		raise ApiError("DOCUMENT_TYPE_REQUIRED", "DOCUMENT_TYPE_REQUIRED", http_status=422)
 	if "amount" not in payload:
-		raise ApiError("AMOUNT_REQUIRED", "amount الزامی است", http_status=422)
+		raise ApiError("AMOUNT_REQUIRED", "AMOUNT_REQUIRED", http_status=422)
 	document_date = payload.get("document_date") or datetime.utcnow().date()
 	result = evaluate_document_policy_for_amount(
 		db,
@@ -258,5 +258,10 @@ def validate_document_policy_endpoint(
 		document_date=document_date,
 		amount=payload.get("amount", 0),
 	)
+	translator = getattr(request.state, "translator", None)
+	msg = result.get("message") if isinstance(result, dict) else None
+	if translator is not None and isinstance(msg, str) and msg.strip():
+		lookup = result.get("code") if isinstance(result.get("code"), str) else msg
+		result["message"] = translator.t(lookup, default=msg)
 	return success_response(result, request)
 

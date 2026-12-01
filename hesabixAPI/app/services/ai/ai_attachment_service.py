@@ -38,15 +38,11 @@ def extract_text_from_bytes(filename: str, data: bytes, mime_type: Optional[str]
                 parts.append(page.extract_text() or "")
             text = "\n".join(parts)
         except ImportError:
-            raise ApiError(
-                "PDF_NOT_SUPPORTED",
-                "استخراج PDF در سرور فعال نیست. فایل txt یا csv آپلود کنید.",
+            raise ApiError("PDF_NOT_SUPPORTED", "PDF_NOT_SUPPORTED",
                 http_status=400,
             )
         except Exception as exc:
-            raise ApiError(
-                "PDF_PARSE_ERROR",
-                f"خطا در خواندن PDF: {exc}",
+            raise ApiError("PDF_PARSE_ERROR", "PDF_PARSE_ERROR",
                 http_status=400,
             )
     elif ext in ALLOWED_EXTENSIONS or (mime_type and mime_type.startswith("text/")):
@@ -58,11 +54,9 @@ def extract_text_from_bytes(filename: str, data: bytes, mime_type: Optional[str]
             except UnicodeDecodeError:
                 continue
         if not text:
-            raise ApiError("ENCODING_ERROR", "رمزگذاری فایل پشتیبانی نمی‌شود", http_status=400)
+            raise ApiError("ENCODING_ERROR", "ENCODING_ERROR", http_status=400)
     else:
-        raise ApiError(
-            "UNSUPPORTED_FILE_TYPE",
-            "فقط فایل‌های متنی (txt, md, csv, json) و PDF پشتیبانی می‌شوند",
+        raise ApiError("UNSUPPORTED_FILE_TYPE", "UNSUPPORTED_FILE_TYPE",
             http_status=400,
         )
 
@@ -70,7 +64,7 @@ def extract_text_from_bytes(filename: str, data: bytes, mime_type: Optional[str]
     if len(text) > MAX_EXTRACTED_CHARS:
         text = text[:MAX_EXTRACTED_CHARS] + "\n… [متن کوتاه شد]"
     if not text:
-        raise ApiError("EMPTY_FILE", "محتوای قابل استفاده‌ای در فایل یافت نشد", http_status=400)
+        raise ApiError("EMPTY_FILE", "EMPTY_FILE", http_status=400)
     return text
 
 
@@ -83,9 +77,7 @@ def create_attachment(
     mime_type: Optional[str] = None,
 ) -> AIChatAttachment:
     if len(file_bytes) > MAX_FILE_BYTES:
-        raise ApiError(
-            "FILE_TOO_LARGE",
-            f"حداکثر حجم فایل {MAX_FILE_BYTES // 1024} کیلوبایت است",
+        raise ApiError("FILE_TOO_LARGE", "FILE_TOO_LARGE",
             http_status=400,
         )
 
@@ -95,9 +87,7 @@ def create_attachment(
         .count()
     )
     if count >= MAX_ATTACHMENTS_PER_SESSION:
-        raise ApiError(
-            "TOO_MANY_ATTACHMENTS",
-            f"حداکثر {MAX_ATTACHMENTS_PER_SESSION} پیوست در هر گفت‌وگو",
+        raise ApiError("TOO_MANY_ATTACHMENTS", "TOO_MANY_ATTACHMENTS",
             http_status=400,
         )
 

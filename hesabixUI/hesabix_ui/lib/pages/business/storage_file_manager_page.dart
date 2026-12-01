@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
@@ -82,8 +83,8 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             children: [
               Icon(Icons.help_outline, color: theme.colorScheme.primary),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text('راهنمای فایل منیجر'),
+              Expanded(
+                child: Text(AppLocalizations.of(context).storFileManagerGuide),
               ),
             ],
           ),
@@ -94,36 +95,36 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               children: [
                 _buildHelpItem(
                   icon: Icons.folder,
-                  title: 'ورود به پوشه',
-                  description: 'برای مشاهده فایل‌های یک بخش، روی پوشه مورد نظر کلیک کنید.',
+                  title: AppLocalizations.of(context).storOpenFolder,
+                  description: AppLocalizations.of(context).storClickAFolderToSeeIts,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.edit,
-                  title: 'تغییر نام فایل',
-                  description: 'برای تغییر نام فایل، روی فایل کلیک راست کنید (یا long press) و گزینه "تغییر نام" را انتخاب کنید.\nنکته: فرمت فایل (مثل .pdf) قابل تغییر نیست.',
+                  title: AppLocalizations.of(context).storRenameFile,
+                  description: AppLocalizations.of(context).storToRenameAFileRightClick,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.download,
-                  title: 'دانلود فایل',
-                  description: 'برای دانلود فایل، روی فایل کلیک راست کنید (یا long press) و گزینه "دانلود" را انتخاب کنید.',
+                  title: AppLocalizations.of(context).storDownloadFile,
+                  description: AppLocalizations.of(context).storToDownloadAFileRightClick,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.delete,
-                  title: 'حذف فایل',
-                  description: 'برای حذف فایل، روی فایل کلیک راست کنید (یا long press) و گزینه "حذف" را انتخاب کنید.',
+                  title: AppLocalizations.of(context).storageFilesDeleteFile,
+                  description: AppLocalizations.of(context).storToDeleteAFileRightClick,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.image,
-                  title: 'پیش‌نمایش عکس',
-                  description: 'برای مشاهده پیش‌نمایش عکس‌ها، روی فایل عکس کلیک کنید.',
+                  title: AppLocalizations.of(context).storPhotoPreview,
+                  description: AppLocalizations.of(context).storClickAnImageFileToPreview,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
@@ -134,7 +135,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                       dontShowAgain = value ?? false;
                     });
                   },
-                  title: const Text('دیگر نشان نده'),
+                  title: Text(AppLocalizations.of(context).storDonTShowAgain),
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                 ),
@@ -151,7 +152,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 }
                 Navigator.pop(context);
               },
-              child: const Text('متوجه شدم'),
+              child: Text(AppLocalizations.of(context).gotIt),
             ),
           ],
         ),
@@ -269,7 +270,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         );
 
         if (mounted) {
-          SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت آپلود شد');
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileUploadedSuccessfully);
           _load();
         }
       } catch (e) {
@@ -277,7 +278,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
           SnackBarHelper.showError(
             context,
             message:
-                'خطا در آپلود فایل: ${ErrorExtractor.forContext(e, context)}',
+                AppLocalizations.of(context).docDlgErrorUploadingFileP0('${ErrorExtractor.forContext(e, context)}'),
           );
         }
       } finally {
@@ -287,7 +288,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
         setState(() => _uploading = false);
       }
     }
@@ -306,11 +307,11 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       );
       if (mounted) {
         _load();
-        SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت حذف شد');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileDeletedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -338,29 +339,29 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف فایل'),
+        title: Text(AppLocalizations.of(context).storageFilesDeleteFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'آیا از حذف "${file['original_name'] ?? ''}" اطمینان دارید؟',
+              AppLocalizations.of(context).monDeleteP0('${file['original_name'] ?? ''}'),
               style: theme.textTheme.bodyMedium,
             ),
             SizedBox(height: 16),
             if (usageError != null)
               Text(
-                'خطا در دریافت وابستگی‌ها: $usageError',
+                AppLocalizations.of(context).storageFilesErrorLoadingDependenciesP0('${usageError}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: SemanticColorResolver.negative(context)),
               )
             else if (dependencies.isEmpty)
               Text(
-                'این فایل در هیچ بخشی استفاده نشده است.',
+                AppLocalizations.of(context).storageFilesThisFileIsNotUsedIn,
                 style: theme.textTheme.bodySmall,
               )
             else ...[
               Text(
-                'این فایل در بخش‌های زیر استفاده شده است:',
+                AppLocalizations.of(context).storageFilesThisFileIsUsedInThe,
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -387,7 +388,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               ),
               SizedBox(height: 8),
               Text(
-                'با حذف فایل، لینک‌های بالا به صورت خودکار پاک می‌شوند.',
+                AppLocalizations.of(context).storageFilesDeletingTheFileWillRemoveThe,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -396,12 +397,12 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('لغو'),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -421,7 +422,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تغییر نام فایل'),
+        title: Text(AppLocalizations.of(context).storRenameFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,8 +430,8 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             TextField(
               controller: newNameController,
               decoration: InputDecoration(
-                labelText: 'نام جدید',
-                hintText: 'نام فایل (بدون فرمت)',
+                labelText: AppLocalizations.of(context).storNewName,
+                hintText: AppLocalizations.of(context).storFileNameWithoutExtension,
                 border: const OutlineInputBorder(),
                 suffixText: extension.isNotEmpty ? extension : null,
               ),
@@ -439,7 +440,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             if (extension.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'فرمت فایل: $extension',
+                AppLocalizations.of(context).storFileTypeP0('${extension}'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -450,7 +451,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('لغو'),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () {
@@ -463,7 +464,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 Navigator.pop(context, finalName);
               }
             },
-            child: const Text('ذخیره'),
+            child: Text(AppLocalizations.of(context).save),
           ),
         ],
       ),
@@ -482,13 +483,13 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       );
       if (mounted) {
         _load();
-        SnackBarHelper.showSuccess(context, message: 'نام فایل با موفقیت تغییر یافت');
+        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storTheFileWasRenamed);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در تغییر نام: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).storRenameErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -537,7 +538,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       );
 
       if (bytes.isEmpty) {
-        throw Exception('فایل خالی است');
+        throw Exception(AppLocalizations.of(context).storTheFileIsEmpty);
       }
 
       final result = await BytesExportService.export(
@@ -551,7 +552,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در دانلود فایل: ${ErrorExtractor.forContext(e, context)}',
+              AppLocalizations.of(context).storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -590,11 +591,11 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
   String _getFolderName(String moduleContext) {
     switch (moduleContext) {
       case 'accounting':
-        return 'حسابداری';
+        return AppLocalizations.of(context).accounting;
       case 'tickets':
-        return 'تیکت‌ها';
+        return AppLocalizations.of(context).storageFilesTickets;
       case 'business_logo':
-        return 'لوگو کسب‌وکار';
+        return AppLocalizations.of(context).storageFilesBusinessLogo;
       default:
         return moduleContext;
     }
@@ -638,9 +639,9 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
 
   String _getBreadcrumbText() {
     if (_currentModuleContext == null) {
-      return 'همه فایل‌ها';
+      return AppLocalizations.of(context).storAllFiles;
     } else {
-      return 'همه فایل‌ها > ${_getFolderName(_currentModuleContext!)}';
+      return AppLocalizations.of(context).storAllFilesP0('${_getFolderName(_currentModuleContext!)}');
     }
   }
 
@@ -699,7 +700,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('فایل منیجر'),
+        title: Text(AppLocalizations.of(context).storageFilesFileManager),
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: theme.colorScheme.onPrimary,
         elevation: 0,
@@ -708,17 +709,17 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
           IconButton(
             onPressed: _showBusinessSharesSheet,
             icon: Icon(Icons.link),
-            tooltip: 'مدیریت لینک‌های اشتراک',
+            tooltip: AppLocalizations.of(context).storManageShareLinks,
           ),
           IconButton(
             onPressed: _showHelpDialog,
             icon: const Icon(Icons.help_outline),
-            tooltip: 'راهنما',
+            tooltip: AppLocalizations.of(context).taxSettingsTabGuide,
           ),
           IconButton(
             onPressed: _load,
             icon: const Icon(Icons.refresh),
-            tooltip: 'بروزرسانی',
+            tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
           ),
         ],
       ),
@@ -735,7 +736,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _load,
-                        child: const Text('تلاش مجدد'),
+                        child: Text(AppLocalizations.of(context).loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -759,7 +760,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
               )
             : const Icon(Icons.upload_file),
-        label: Text(_uploading ? 'در حال آپلود...' : 'آپلود فایل'),
+        label: Text(_uploading ? AppLocalizations.of(context).docDlgUploading : AppLocalizations.of(context).jobUploadingFile),
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: theme.colorScheme.onPrimary,
       ),
@@ -783,7 +784,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: _goBack,
-              tooltip: 'بازگشت',
+              tooltip: AppLocalizations.of(context).undo,
             ),
           Expanded(
             child: Text(
@@ -814,12 +815,12 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'هیچ فایلی یافت نشد',
+              AppLocalizations.of(context).noFilesFound,
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              'برای آپلود فایل روی دکمه + کلیک کنید',
+              AppLocalizations.of(context).storClickToUploadAFile,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -885,7 +886,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             const SizedBox(height: 4),
             Text(
-              '$count فایل',
+              AppLocalizations.of(context).storP0Files('${count}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -1045,7 +1046,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('لینک اشتراک فایل'),
+          title: Text(AppLocalizations.of(context).storFileShareLink),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1059,26 +1060,26 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 TextField(
                   controller: pwdController,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'رمز لینک (اختیاری)',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).storLinkPasswordOptional,
                     border: OutlineInputBorder(),
-                    helperText: 'در صورت خالی بودن، هر کسی با لینک دسترسی دارد',
+                    helperText: AppLocalizations.of(context).storIfEmptyAnyoneWithTheLink,
                   ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
                   key: ValueKey(expiryDays),
                   initialValue: expiryDays,
-                  decoration: const InputDecoration(
-                    labelText: 'مدت اعتبار لینک',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context).quickSalesSettingsShareExpiryLabel,
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 7, child: Text('۷ روز')),
-                    DropdownMenuItem(value: 30, child: Text('۳۰ روز')),
-                    DropdownMenuItem(value: 90, child: Text('۹۰ روز')),
-                    DropdownMenuItem(value: 365, child: Text('یک سال')),
-                    DropdownMenuItem(value: 0, child: Text('بدون انقضا')),
+                  items: [
+                    DropdownMenuItem(value: 7, child: Text(AppLocalizations.of(context).quickSalesSettingsShareExpiry7Days)),
+                    DropdownMenuItem(value: 30, child: Text(AppLocalizations.of(context).productCommercialInsightsPreset30Days)),
+                    DropdownMenuItem(value: 90, child: Text(AppLocalizations.of(context).productCommercialInsightsPreset90Days)),
+                    DropdownMenuItem(value: 365, child: Text(AppLocalizations.of(context).productCommercialInsightsPreset1Year)),
+                    DropdownMenuItem(value: 0, child: Text(AppLocalizations.of(context).personShareExpiryNone)),
                   ],
                   onChanged: (v) {
                     if (v != null) setDialogState(() => expiryDays = v);
@@ -1088,7 +1089,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('لغو')),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -1102,11 +1103,11 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                   if (context.mounted) Navigator.pop(context, data);
                 } catch (e) {
                   if (context.mounted) {
-                    SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                    SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
                   }
                 }
               },
-              child: const Text('ایجاد لینک'),
+              child: Text(AppLocalizations.of(context).personShareCreateButton),
             ),
           ],
         ),
@@ -1124,7 +1125,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('لینک آماده است'),
+        title: Text(AppLocalizations.of(context).storTheLinkIsReady),
         content: SelectableText(
           (publicUrl != null && publicUrl.isNotEmpty) ? publicUrl : pageUrl,
           style: const TextStyle(fontSize: 13),
@@ -1136,12 +1137,12 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               await Clipboard.setData(ClipboardData(text: text));
               if (context.mounted) {
                 Navigator.pop(context);
-                SnackBarHelper.showSuccess(context, message: 'در حافظه کپی شد');
+                SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aAdminUserPasswordDialogCopied);
               }
             },
-            child: const Text('کپی لینک'),
+            child: Text(AppLocalizations.of(context).copyLink),
           ),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('بستن')),
+          FilledButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).close)),
         ],
       ),
     );
@@ -1176,7 +1177,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.edit),
-              title: const Text('تغییر نام'),
+              title: Text(AppLocalizations.of(context).renameCategory),
               onTap: () {
                 Navigator.pop(context);
                 _renameFile(file);
@@ -1184,7 +1185,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             ListTile(
               leading: const Icon(Icons.download),
-              title: const Text('دانلود'),
+              title: Text(AppLocalizations.of(context).reportTemplateDownload),
               onTap: () {
                 Navigator.pop(context);
                 _downloadFile(file);
@@ -1192,7 +1193,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             ListTile(
               leading: const Icon(Icons.share),
-              title: const Text('اشتراک‌گذاری (لینک عمومی)'),
+              title: Text(AppLocalizations.of(context).storSharePublicLink),
               onTap: () {
                 Navigator.pop(context);
                 _showCreateShareDialog(file);
@@ -1201,7 +1202,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             const Divider(),
             ListTile(
               leading: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
-              title: Text('حذف', style: TextStyle(color: SemanticColorResolver.negative(context))),
+              title: Text(AppLocalizations.of(context).reportTemplateDelete, style: TextStyle(color: SemanticColorResolver.negative(context))),
               onTap: () {
                 Navigator.pop(context);
                 _deleteFile(file);
@@ -1281,11 +1282,11 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'لینک‌های اشتراک فایل',
+                    AppLocalizations.of(context).storFileShareLinks,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: 'تازه‌سازی'),
+                IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: AppLocalizations.of(context).storRefresh),
               ],
             ),
           ),
@@ -1296,13 +1297,13 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
-                    title: const Text('لغو همه لینک‌ها'),
-                    content: const Text(
-                      'تمام لینک‌های اشتراک فعال این کسب‌وکار غیرفعال می‌شوند. ادامه می‌دهید؟',
+                    title: Text(AppLocalizations.of(context).storRevokeAllLinks),
+                    content: Text(
+                      AppLocalizations.of(context).storAllActiveShareLinksForThis,
                     ),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('خیر')),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('بله')),
+                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.of(context).no)),
+                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.of(context).yes)),
                     ],
                   ),
                 );
@@ -1311,7 +1312,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                 try {
                   final n = await widget.storageService.revokeAllFileShares(businessId: widget.businessId);
                   if (!context.mounted) return;
-                  SnackBarHelper.showSuccess(context, message: '$n لینک لغو شد');
+                  SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storP0LinksWereRevoked('${n}'));
                   _load();
                 } catch (e) {
                   if (!context.mounted) return;
@@ -1321,7 +1322,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                   );
                 }
               },
-              child: const Text('لغو همه دسترسی‌های اشتراکی'),
+              child: Text(AppLocalizations.of(context).storRevokeAllSharedAccess),
             ),
           ),
           const Divider(height: 1),
@@ -1331,7 +1332,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                 : _error != null
                     ? Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(_error!)))
                     : _items.isEmpty
-                        ? const Center(child: Text('لینک اشتراکی ثبت نشده است'))
+                        ? Center(child: Text(AppLocalizations.of(context).storNoShareLinkIsRecorded))
                         : ListView.builder(
                             controller: widget.scrollController,
                             itemCount: _items.length,
@@ -1342,13 +1343,13 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                               return ListTile(
                                 title: Text(row['file_name'] as String? ?? '-'),
                                 subtitle: Text(
-                                  'شناسه لینک: $sid • ${active ? 'فعال' : 'غیرفعال'}',
+                                  AppLocalizations.of(context).storLinkIdP0P1('${sid}', '${active ? AppLocalizations.of(context).active : AppLocalizations.of(context).inactive}'),
                                   style: theme.textTheme.bodySmall,
                                 ),
                                 trailing: active && sid != null
                                     ? IconButton(
                                         icon: const Icon(Icons.link_off),
-                                        tooltip: 'لغو این لینک',
+                                        tooltip: AppLocalizations.of(context).storRevokeThisLink,
                                         onPressed: () async {
                                           try {
                                             await widget.storageService.revokeFileShare(
@@ -1356,7 +1357,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                                               shareId: sid,
                                             );
                                             if (!context.mounted) return;
-                                            SnackBarHelper.showSuccess(context, message: 'لینک لغو شد');
+                                            SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCancelled);
                                             _load();
                                           } catch (e) {
                                             if (!context.mounted) return;

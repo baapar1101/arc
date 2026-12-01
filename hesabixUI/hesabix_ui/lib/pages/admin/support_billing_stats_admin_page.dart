@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/support_billing_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -27,40 +28,6 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
   DateTimeRange? _customRange;
   String? _invoiceStatus;
   final TextEditingController _searchCtrl = TextEditingController();
-
-  static const _statusFa = <String, String>{
-    'draft': 'پیش‌نویس',
-    'awaiting_payment': 'در انتظار پرداخت',
-    'paid': 'پرداخت‌شده',
-    'failed': 'ناموفق',
-    'expired': 'منقضی',
-    'void': 'ابطال‌شده',
-    'refunded': 'بازگشت وجه',
-  };
-
-  static const _statusEn = <String, String>{
-    'draft': 'Draft',
-    'awaiting_payment': 'Awaiting payment',
-    'paid': 'Paid',
-    'failed': 'Failed',
-    'expired': 'Expired',
-    'void': 'Voided',
-    'refunded': 'Refunded',
-  };
-
-  static const _invoiceTypeFa = <String, String>{
-    'purchase': 'خرید',
-    'renewal': 'تمدید',
-    'upgrade': 'ارتقاء',
-    'trial': 'آزمایشی',
-  };
-
-  static const _invoiceTypeEn = <String, String>{
-    'purchase': 'Purchase',
-    'renewal': 'Renewal',
-    'upgrade': 'Upgrade',
-    'trial': 'Trial',
-  };
 
   @override
   void initState() {
@@ -151,17 +118,41 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
   }
 
   String _statusLabel(String? status) {
-    final fa = _statusFa[status];
-    final en = _statusEn[status];
-    if (fa == null || en == null) return status ?? '—';
-    return adminTx(context, fa, en);
+    final l10n = AppLocalizations.of(context);
+    switch (status) {
+      case 'draft':
+        return l10n.aSupportBillingStatusDraft;
+      case 'awaiting_payment':
+        return l10n.aSupportBillingStatusAwaitingPayment;
+      case 'paid':
+        return l10n.aSupportBillingStatusPaid;
+      case 'failed':
+        return l10n.aSupportBillingStatusFailed;
+      case 'expired':
+        return l10n.aSupportBillingStatusExpired;
+      case 'void':
+        return l10n.aSupportBillingStatusVoid;
+      case 'refunded':
+        return l10n.aSupportBillingStatusRefunded;
+      default:
+        return status ?? '—';
+    }
   }
 
   String _invoiceTypeLabel(String? type) {
-    final fa = _invoiceTypeFa[type];
-    final en = _invoiceTypeEn[type];
-    if (fa == null || en == null) return type ?? '—';
-    return adminTx(context, fa, en);
+    final l10n = AppLocalizations.of(context);
+    switch (type) {
+      case 'purchase':
+        return l10n.aSupportBillingTypePurchase;
+      case 'renewal':
+        return l10n.aSupportBillingTypeRenewal;
+      case 'upgrade':
+        return l10n.aSupportBillingTypeUpgrade;
+      case 'trial':
+        return l10n.aSupportBillingTypeTrial;
+      default:
+        return type ?? '—';
+    }
   }
 
   Future<void> _pickCustomRange() async {
@@ -172,9 +163,9 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
       lastDate: now,
       initialDateRange: _customRange ??
           DateTimeRange(start: now.subtract(const Duration(days: 30)), end: now),
-      helpText: adminTx(context, 'بازه گزارش', 'Report range'),
-      cancelText: adminTx(context, 'انصراف', 'Cancel'),
-      confirmText: adminTx(context, 'اعمال', 'Apply'),
+      helpText: AppLocalizations.of(context).aSupportBillingStatsAdminReportRange,
+      cancelText: AppLocalizations.of(context).cancel,
+      confirmText: AppLocalizations.of(context).loanFacilityRegenerateApply,
     );
     if (picked == null) return;
     setState(() {
@@ -198,7 +189,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
       ),
     );
     if (result == 'voided' && mounted) {
-      SnackBarHelper.showSuccess(context, message: adminTx(context, 'صورت‌حساب ابطال شد', 'Invoice voided'));
+      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aSupportBillingStatsAdminInvoiceVoided);
       await _load();
     }
   }
@@ -214,7 +205,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
         content: SizedBox(
           width: 420,
           child: rows.isEmpty
-              ? Text(adminTx(context, 'داده‌ای وجود ندارد', 'No data'))
+              ? Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoData)
               : ListView.separated(
                   shrinkWrap: true,
                   itemCount: rows.length,
@@ -231,7 +222,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                 ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(adminTx(context, 'بستن', 'Close'))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
         ],
       ),
     );
@@ -244,11 +235,11 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'اشتراک‌های در شرف انقضا', 'Subscriptions about to expire')),
+        title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminSubscriptionsAboutToExpire),
         content: SizedBox(
           width: 480,
           child: list.isEmpty
-              ? Text(adminTx(context, 'موردی در ۷ روز آینده نیست', 'Nothing expires in the next 7 days'))
+              ? Text(AppLocalizations.of(context).aSupportBillingStatsAdminNothingExpiresInTheNext7)
               : ListView.separated(
                   shrinkWrap: true,
                   itemCount: list.length,
@@ -259,14 +250,14 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.schedule, size: 20),
-                      title: Text(s['plan_name']?.toString() ?? adminTx(context, 'پلن', 'Plan')),
-                      subtitle: Text(adminTx(context, 'کاربر #${s['user_id']} · ${_fmtDate(s['ends_at'])}', 'User #${s['user_id']} · ${_fmtDate(s['ends_at'])}')),
+                      title: Text(s['plan_name']?.toString() ?? AppLocalizations.of(context).pluginMarketplaceConfirmPurchasePlan),
+                      subtitle: Text(AppLocalizations.of(context).aSupportBillingStatsAdminUserP0P1('${s['user_id']}', '${_fmtDate(s['ends_at'])}')),
                     );
                   },
                 ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(adminTx(context, 'بستن', 'Close'))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
         ],
       ),
     );
@@ -353,14 +344,14 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
     final rangeLabel = _customRange != null
         ? '${_customRange!.start.year}/${_customRange!.start.month}/${_customRange!.start.day} – '
             '${_customRange!.end.year}/${_customRange!.end.month}/${_customRange!.end.day}'
-        : adminTx(context, '$_rangeDays روز اخیر', 'Last $_rangeDays days');
+        : AppLocalizations.of(context).aSupportBillingStatsAdminLastP0Days('${_rangeDays}');
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'درآمد پشتیبانی', 'Support revenue'),
-      subtitle: adminTx(context, 'آمار پشتیبانی غیررایگان', 'Paid support statistics'),
+      title: AppLocalizations.of(context).systemReportSupportRevenueTitle,
+      subtitle: AppLocalizations.of(context).settingsSupportBillingStats,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).workflowRefresh,
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
@@ -376,7 +367,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        FilledButton(onPressed: _load, child: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+                        FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
                       ],
                     ),
                   ),
@@ -393,7 +384,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(adminTx(context, 'بازه گزارش: $rangeLabel', 'Range: $rangeLabel'), style: theme.textTheme.titleSmall),
+                              Text(AppLocalizations.of(context).aSupportBillingStatsAdminRangeP0('${rangeLabel}'), style: theme.textTheme.titleSmall),
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
@@ -401,7 +392,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 children: [
                                   for (final days in [7, 30, 90])
                                     ChoiceChip(
-                                      label: Text(adminTx(context, '$days روز', '$days days')),
+                                      label: Text(AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${days}')),
                                       selected: _customRange == null && _rangeDays == days,
                                       onSelected: (_) {
                                         setState(() {
@@ -413,7 +404,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                     ),
                                   ActionChip(
                                     avatar: Icon(Icons.date_range, size: 16),
-                                    label: Text(adminTx(context, 'بازه سفارشی', 'Custom range')),
+                                    label: Text(AppLocalizations.of(context).dashCustomRange),
                                     onPressed: _pickCustomRange,
                                   ),
                                 ],
@@ -432,23 +423,23 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'درآمد دوره', 'Period revenue'),
-                              value: adminTx(context, '${_money(s?['revenue'])} ریال', '${_money(s?['revenue'])} IRR'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminPeriodRevenue,
+                              value: AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${_money(s?['revenue'])}'),
                               icon: Icons.payments,
                             ),
                           ),
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'MRR تقریبی', 'Approximate MRR'),
-                              value: adminTx(context, '${_money(s?['approximate_mrr'])} ریال', '${_money(s?['approximate_mrr'])} IRR'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminApproximateMrr,
+                              value: AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${_money(s?['approximate_mrr'])}'),
                               icon: Icons.trending_up,
                             ),
                           ),
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'پرداخت موفق', 'Successful payments'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminSuccessfulPayments,
                               value: '${s?['paid_count'] ?? 0}',
                               icon: Icons.check_circle,
                               color: SemanticColorResolver.positive(context),
@@ -457,7 +448,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'پرداخت ناموفق', 'Failed payments'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminFailedPayments,
                               value: '${s?['failed_count'] ?? 0}',
                               icon: Icons.error_outline,
                               color: theme.colorScheme.error,
@@ -466,7 +457,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'نرخ موفقیت پرداخت', 'Payment success rate'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminPaymentSuccessRate,
                               value: s?['success_rate_pct'] == null
                                   ? '—'
                                   : '${s?['success_rate_pct']}%',
@@ -476,7 +467,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'در انتظار پرداخت', 'Awaiting payment'),
+                              title: AppLocalizations.of(context).statusAwaitingPayment,
                               value: '${s?['awaiting_payment_count'] ?? 0}',
                               icon: Icons.hourglass_empty,
                               color: SemanticColorResolver.warning(context),
@@ -485,16 +476,16 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'اشتراک فعال', 'Active subscriptions'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminActiveSubscriptions,
                               value:
-                                  adminTx(context, '${s?['active_subscriptions'] ?? 0} (فعال ${s?['active_only'] ?? 0} · مهلت ${s?['grace_subscriptions'] ?? 0})', '${s?['active_subscriptions'] ?? 0} (active ${s?['active_only'] ?? 0} · grace ${s?['grace_subscriptions'] ?? 0})'),
+                                  AppLocalizations.of(context).aSupportBillingStatsAdminP0ActiveP1GraceP2('${s?['active_subscriptions'] ?? 0}', '${s?['active_only'] ?? 0}', '${s?['grace_subscriptions'] ?? 0}'),
                               icon: Icons.workspace_premium,
                             ),
                           ),
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'در شرف انقضا (۷ روز)', 'Expiring in 7 days'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminExpiringIn7Days,
                               value: '${s?['expiring_in_7_days'] ?? 0}',
                               icon: Icons.schedule,
                               color: Colors.deepOrange,
@@ -504,7 +495,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'انقضاشده در دوره', 'Expired in period'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminExpiredInPeriod,
                               value: '${s?['expired_in_period'] ?? 0}',
                               icon: Icons.event_busy,
                             ),
@@ -512,7 +503,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: adminTx(context, 'تیکت به‌ازای مشترک', 'Tickets per subscriber'),
+                              title: AppLocalizations.of(context).aSupportBillingStatsAdminTicketsPerSubscriber,
                               value: '${s?['tickets_per_subscriber'] ?? 0}',
                               icon: Icons.confirmation_number_outlined,
                             ),
@@ -521,7 +512,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       ),
 
                       // نمودار درآمد
-                      _sectionTitle(adminTx(context, 'روند درآمد روزانه', 'Daily revenue')),
+                      _sectionTitle(AppLocalizations.of(context).aSupportBillingStatsAdminDailyRevenue),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
@@ -531,25 +522,25 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
 
                       // تفکیک پلن و درآمد
                       _sectionTitle(
-                        adminTx(context, 'تفکیک اشتراک و درآمد', 'Subscriptions and revenue'),
-                        actionLabel: adminTx(context, 'جزئیات', 'Details'),
+                        AppLocalizations.of(context).aSupportBillingStatsAdminSubscriptionsAndRevenue,
+                        actionLabel: AppLocalizations.of(context).crmNoteTabDetails,
                         onAction: () {
                           final rows = <(String, String)>[
                             ...byPlan.map(
                               (p) => (
-                                adminTx(context, '${p['plan_name']} (${p['period_months']} ماهه)', '${p['plan_name']} (${p['period_months']} mo)'),
-                                adminTx(context, '${p['count']} اشتراک', '${p['count']} subscriptions'),
+                                AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Mo('${p['plan_name']}', '${p['period_months']}'),
+                                AppLocalizations.of(context).aSupportBillingStatsAdminP0Subscriptions('${p['count']}'),
                               ),
                             ),
                             if (revenueByPlan.isNotEmpty) ('—', '—'),
                             ...revenueByPlan.map(
                               (p) => (
-                                adminTx(context, 'درآمد ${p['plan_name']}', 'Revenue ${p['plan_name']}'),
-                                adminTx(context, '${_money(p['revenue'])} (${p['paid_count']} پرداخت)', '${_money(p['revenue'])} (${p['paid_count']} payments)'),
+                                AppLocalizations.of(context).aSupportBillingStatsAdminRevenueP0('${p['plan_name']}'),
+                                AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Payments('${_money(p['revenue'])}', '${p['paid_count']}'),
                               ),
                             ),
                           ];
-                          _showBreakdownDialog(title: adminTx(context, 'تفکیک پلن‌ها', 'By plan'), rows: rows);
+                          _showBreakdownDialog(title: AppLocalizations.of(context).aSupportBillingStatsAdminByPlan, rows: rows);
                         },
                       ),
                       Card(
@@ -558,7 +549,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           child: Column(
                             children: [
                               if (byPlan.isEmpty)
-                                ListTile(title: Text(adminTx(context, 'اشتراک فعالی نیست', 'No active subscriptions')))
+                                ListTile(title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoActiveSubscriptions))
                               else
                                 ...byPlan.map((p) {
                                   final maxCnt = byPlan
@@ -574,7 +565,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                           children: [
                                             Expanded(
                                               child: Text(
-                                                adminTx(context, '${p['plan_name']} · ${p['period_months']} ماهه', '${p['plan_name']} · ${p['period_months']} mo'),
+                                                AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Mo2('${p['plan_name']}', '${p['period_months']}'),
                                                 style: theme.textTheme.bodyMedium,
                                               ),
                                             ),
@@ -600,7 +591,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 const Divider(),
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: Text(adminTx(context, 'درآمد بر اساس درگاه', 'Revenue by gateway'), style: theme.textTheme.titleSmall),
+                                  child: Text(AppLocalizations.of(context).aSupportBillingStatsAdminRevenueByGateway, style: theme.textTheme.titleSmall),
                                 ),
                                 const SizedBox(height: 6),
                                 Wrap(
@@ -622,7 +613,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 const Divider(),
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: Text(adminTx(context, 'وضعیت صورت‌حساب‌ها در بازه', 'Invoice status in range'), style: theme.textTheme.titleSmall),
+                                  child: Text(AppLocalizations.of(context).aSupportBillingStatsAdminInvoiceStatusInRange, style: theme.textTheme.titleSmall),
                                 ),
                                 const SizedBox(height: 6),
                                 Wrap(
@@ -648,7 +639,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       ),
 
                       // CSAT و hybrid
-                      _sectionTitle(adminTx(context, 'کیفیت و سهمیه', 'Quality and quota')),
+                      _sectionTitle(AppLocalizations.of(context).aSupportBillingStatsAdminQualityAndQuota),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -658,11 +649,11 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                             child: Card(
                               child: ListTile(
                                 leading: const Icon(Icons.star_rate_rounded),
-                                title: Text(adminTx(context, 'میانگین CSAT مشترکان', 'Subscriber CSAT')),
+                                title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminSubscriberCsat),
                                 subtitle: Text(
                                   csat['subscribers_avg'] == null
-                                      ? adminTx(context, 'بدون امتیاز در بازه', 'No ratings in this range')
-                                      : adminTx(context, '${csat['subscribers_avg']} از ۵ · ${csat['subscribers_count']} نظر', '${csat['subscribers_avg']} of 5 · ${csat['subscribers_count']} ratings'),
+                                      ? AppLocalizations.of(context).aSupportBillingStatsAdminNoRatingsInThisRange
+                                      : AppLocalizations.of(context).aSupportBillingStatsAdminP0Of5P1Ratings('${csat['subscribers_avg']}', '${csat['subscribers_count']}'),
                                 ),
                               ),
                             ),
@@ -672,11 +663,11 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                             child: Card(
                               child: ListTile(
                                 leading: const Icon(Icons.star_outline),
-                                title: Text(adminTx(context, 'میانگین CSAT غیرمشترک', 'Non-subscriber CSAT')),
+                                title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNonSubscriberCsat),
                                 subtitle: Text(
                                   csat['non_subscribers_avg'] == null
-                                      ? adminTx(context, 'بدون امتیاز در بازه', 'No ratings in this range')
-                                      : adminTx(context, '${csat['non_subscribers_avg']} از ۵ · ${csat['non_subscribers_count']} نظر', '${csat['non_subscribers_avg']} of 5 · ${csat['non_subscribers_count']} ratings'),
+                                      ? AppLocalizations.of(context).aSupportBillingStatsAdminNoRatingsInThisRange
+                                      : AppLocalizations.of(context).aSupportBillingStatsAdminP0Of5P1Ratings('${csat['non_subscribers_avg']}', '${csat['non_subscribers_count']}'),
                                 ),
                               ),
                             ),
@@ -686,34 +677,30 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                             child: Card(
                               child: ListTile(
                                 leading: const Icon(Icons.data_usage),
-                                title: Text(adminTx(context, 'سهمیه hybrid (${hybrid['billing_mode'] ?? '-'})', 'Hybrid quota (${hybrid['billing_mode'] ?? '-'})')),
+                                title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminHybridQuotaP0('${hybrid['billing_mode'] ?? '-'}')),
                                 subtitle: Text(
-                                  adminTx(
-                                    context,
-                                    'دوره ${hybrid['period_key'] ?? '-'} · میانگین مصرف ${hybrid['avg_tickets_created'] ?? 0}${hybrid['free_quota_per_month'] != null ? ' از ' : ''}${hybrid['free_quota_per_month'] ?? ''}${hybrid['quota_utilization_pct'] != null ? ' · ' : ''}${hybrid['quota_utilization_pct'] ?? ''}${hybrid['quota_utilization_pct'] != null ? '%' : ''}',
-                                    'Period ${hybrid['period_key'] ?? '-'} · avg usage ${hybrid['avg_tickets_created'] ?? 0}${hybrid['free_quota_per_month'] != null ? ' of ' : ''}${hybrid['free_quota_per_month'] ?? ''}${hybrid['quota_utilization_pct'] != null ? ' · ' : ''}${hybrid['quota_utilization_pct'] ?? ''}${hybrid['quota_utilization_pct'] != null ? '%' : ''}',
-                                  ),
+                                  AppLocalizations.of(context).aSupportBillingStatsAdminPeriodP0AvgUsageP1P2('${hybrid['period_key'] ?? '-'}', '${hybrid['avg_tickets_created'] ?? 0}', '${hybrid['free_quota_per_month'] != null ? ' از ' : ''}', '${hybrid['free_quota_per_month'] ?? ''}', '${hybrid['quota_utilization_pct'] != null ? ' · ' : ''}', '${hybrid['quota_utilization_pct'] ?? ''}', '${hybrid['quota_utilization_pct'] != null ? '%' : ''}'),
                                 ),
                                 onTap: () => _showBreakdownDialog(
-                                  title: adminTx(context, 'جزئیات سهمیه hybrid', 'Hybrid quota details'),
+                                  title: AppLocalizations.of(context).aSupportBillingStatsAdminHybridQuotaDetails,
                                   rows: [
-                                    (adminTx(context, 'حالت صورتحساب', 'Billing mode'), '${hybrid['billing_mode'] ?? '—'}'),
-                                    (adminTx(context, 'کلید دوره', 'Period key'), '${hybrid['period_key'] ?? '—'}'),
-                                    (adminTx(context, 'سهمیه رایگان ماهانه', 'Free monthly quota'), '${hybrid['free_quota_per_month'] ?? '—'}'),
-                                    (adminTx(context, 'کاربران دارای مصرف', 'Users with usage'), '${hybrid['users_with_usage'] ?? 0}'),
-                                    (adminTx(context, 'میانگین تیکت ایجادشده', 'Average tickets created'), '${hybrid['avg_tickets_created'] ?? 0}'),
-                                    (adminTx(context, 'حداکثر مصرف', 'Peak usage'), '${hybrid['max_tickets_created'] ?? 0}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminBillingMode, '${hybrid['billing_mode'] ?? '—'}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminPeriodKey, '${hybrid['period_key'] ?? '—'}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminFreeMonthlyQuota, '${hybrid['free_quota_per_month'] ?? '—'}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminUsersWithUsage, '${hybrid['users_with_usage'] ?? 0}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminAverageTicketsCreated, '${hybrid['avg_tickets_created'] ?? 0}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminPeakUsage, '${hybrid['max_tickets_created'] ?? 0}'),
                                     (
-                                      adminTx(context, 'درصد مصرف میانگین', 'Average usage percent'),
+                                      AppLocalizations.of(context).aSupportBillingStatsAdminAverageUsagePercent,
                                       hybrid['quota_utilization_pct'] == null
                                           ? '—'
                                           : '${hybrid['quota_utilization_pct']}%',
                                     ),
                                     (
-                                      adminTx(context, 'تیکت مشترکان در بازه', 'Subscriber tickets in range'),
+                                      AppLocalizations.of(context).aSupportBillingStatsAdminSubscriberTicketsInRange,
                                       '${s?['tickets_by_subscribers_in_period'] ?? 0}',
                                     ),
-                                    (adminTx(context, 'تعداد کاربران مشترک', 'Subscriber count'), '${s?['subscriber_user_count'] ?? 0}'),
+                                    (AppLocalizations.of(context).aSupportBillingStatsAdminSubscriberCount, '${s?['subscriber_user_count'] ?? 0}'),
                                   ],
                                 ),
                               ),
@@ -723,7 +710,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       ),
 
                       // صورت‌حساب‌ها
-                      _sectionTitle(adminTx(context, 'صورت‌حساب‌ها ($_invoiceTotal)', 'Invoices ($_invoiceTotal)')),
+                      _sectionTitle(AppLocalizations.of(context).aSupportBillingStatsAdminInvoicesP0('${_invoiceTotal}')),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -735,7 +722,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                     child: TextField(
                                       controller: _searchCtrl,
                                       decoration: InputDecoration(
-                                        hintText: adminTx(context, 'جستجو با کد صورت‌حساب', 'Search by invoice code'),
+                                        hintText: AppLocalizations.of(context).aSupportBillingStatsAdminSearchByInvoiceCode,
                                         prefixIcon: const Icon(Icons.search),
                                         isDense: true,
                                         border: const OutlineInputBorder(),
@@ -755,7 +742,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                   const SizedBox(width: 8),
                                   FilledButton.tonal(
                                     onPressed: _load,
-                                    child: Text(adminTx(context, 'اعمال', 'Apply')),
+                                    child: Text(AppLocalizations.of(context).loanFacilityRegenerateApply),
                                   ),
                                 ],
                               ),
@@ -764,7 +751,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 spacing: 6,
                                 children: [
                                   FilterChip(
-                                    label: Text(adminTx(context, 'همه', 'All')),
+                                    label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                                     selected: _invoiceStatus == null,
                                     onSelected: (_) {
                                       setState(() => _invoiceStatus = null);
@@ -795,7 +782,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       const SizedBox(height: 8),
                       if (_invoices.isEmpty)
                         Card(
-                          child: ListTile(title: Text(adminTx(context, 'صورت‌حسابی یافت نشد', 'No invoices'))),
+                          child: ListTile(title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoInvoices)),
                         )
                       else
                         ..._invoices.map((inv) {
@@ -810,7 +797,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           };
                           final userLabel = inv['user_name']?.toString().trim().isNotEmpty == true
                               ? inv['user_name']
-                              : adminTx(context, 'کاربر #${inv['user_id']}', 'User #${inv['user_id']}');
+                              : AppLocalizations.of(context).aSupportBillingStatsAdminUserP0('${inv['user_id']}');
                           return Card(
                             child: ListTile(
                               onTap: () => _openInvoiceDetail(inv),
@@ -820,7 +807,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                               ),
                               title: Text(inv['code']?.toString() ?? ''),
                               subtitle: Text(
-                                '$userLabel · ${inv['plan_name'] ?? '-'} · ${adminTx(context, '${_money(inv['amount'])} ریال · ${_statusLabel(status)}', '${_money(inv['amount'])} IRR · ${_statusLabel(status)}')}',
+                                '$userLabel · ${inv['plan_name'] ?? '-'} · ${AppLocalizations.of(context).aSupportBillingStatsAdminP0IrrP1('${_money(inv['amount'])}', '${_statusLabel(status)}')}',
                               ),
                               trailing: const Icon(Icons.chevron_left),
                             ),
@@ -845,7 +832,7 @@ class _RevenueTimeseriesChart extends StatelessWidget {
     if (points.isEmpty) {
       return SizedBox(
         height: 180,
-        child: Center(child: Text(adminTx(context, 'در این بازه درآمدی ثبت نشده است', 'No revenue in this range'))),
+        child: Center(child: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoRevenueInThisRange)),
       );
     }
 
@@ -906,7 +893,7 @@ class _RevenueTimeseriesChart extends StatelessWidget {
                 final i = t.x.toInt();
                 final date = (i >= 0 && i < points.length) ? '${points[i]['date']}' : '';
                 return LineTooltipItem(
-                  adminTx(context, '$date\n${money(t.y)} ریال', '$date\n${money(t.y)} IRR'),
+                  AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Irr('${date}', '${money(t.y)}'),
                   TextStyle(color: theme.colorScheme.onInverseSurface, fontWeight: FontWeight.w600),
                 );
               }).toList(),
@@ -957,15 +944,15 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'ابطال صورت‌حساب', 'Void invoice')),
+        title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminVoidInvoice),
         content: Text(
-          adminTx(context, 'صورت‌حساب ${widget.invoice['code']} ابطال شود؟\nاین عمل برای صورت‌حساب‌های پرداخت‌شده مجاز نیست.', 'Void invoice ${widget.invoice['code']}?\nPaid invoices cannot be voided.'),
+          AppLocalizations.of(context).aSupportBillingStatsAdminVoidInvoiceP0PaidInvoicesCannot('${widget.invoice['code']}'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(adminTx(context, 'ابطال', 'Void')),
+            child: Text(AppLocalizations.of(context).procRevoke),
           ),
         ],
       ),
@@ -1012,7 +999,7 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
     final canVoid = status != null && status != 'paid' && status != 'void' && status != 'refunded';
     final userLabel = inv['user_name']?.toString().trim().isNotEmpty == true
         ? '${inv['user_name']} (#${inv['user_id']})'
-        : adminTx(context, 'کاربر #${inv['user_id']}', 'User #${inv['user_id']}');
+        : AppLocalizations.of(context).aSupportBillingStatsAdminUserP0('${inv['user_id']}');
 
     return SafeArea(
       child: Padding(
@@ -1027,38 +1014,38 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(inv['code']?.toString() ?? adminTx(context, 'صورت‌حساب', 'Invoice'), style: theme.textTheme.titleLarge),
+              Text(inv['code']?.toString() ?? AppLocalizations.of(context).aSupportBillingStatsAdminInvoice, style: theme.textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(
                 widget.statusLabel(status),
                 style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
               ),
               const Divider(height: 24),
-              _row(adminTx(context, 'کاربر', 'User'), userLabel),
-              if (inv['user_email'] != null) _row(adminTx(context, 'ایمیل', 'Email'), '${inv['user_email']}'),
-              _row(adminTx(context, 'پلن', 'Plan'), '${inv['plan_name'] ?? '—'}'),
-              if (inv['plan_code'] != null) _row(adminTx(context, 'کد پلن', 'Plan code'), '${inv['plan_code']}'),
-              _row(adminTx(context, 'نوع', 'Type'), widget.invoiceTypeLabel(inv['invoice_type']?.toString())),
-              _row(adminTx(context, 'مبلغ', 'Amount'), adminTx(context, '${widget.money(inv['amount'])} ریال', '${widget.money(inv['amount'])} IRR')),
+              _row(AppLocalizations.of(context).user, userLabel),
+              if (inv['user_email'] != null) _row(AppLocalizations.of(context).email, '${inv['user_email']}'),
+              _row(AppLocalizations.of(context).pluginMarketplaceConfirmPurchasePlan, '${inv['plan_name'] ?? '—'}'),
+              if (inv['plan_code'] != null) _row(AppLocalizations.of(context).monPlanCode, '${inv['plan_code']}'),
+              _row(AppLocalizations.of(context).categoryType, widget.invoiceTypeLabel(inv['invoice_type']?.toString())),
+              _row(AppLocalizations.of(context).loanFacilityAmount, AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${widget.money(inv['amount'])}')),
               if ((inv['discount_amount'] is num) && (inv['discount_amount'] as num) > 0)
-                _row(adminTx(context, 'تخفیف', 'Discount'), adminTx(context, '${widget.money(inv['discount_amount'])} ریال', '${widget.money(inv['discount_amount'])} IRR')),
-              _row(adminTx(context, 'مدت', 'Term'), adminTx(context, '${inv['period_months'] ?? '—'} ماه', '${inv['period_months'] ?? '—'} mo')),
-              _row(adminTx(context, 'صدور', 'Issued'), widget.formatDate(inv['issued_at'])),
-              _row(adminTx(context, 'سررسید', 'Due'), widget.formatDate(inv['due_at'])),
-              _row(adminTx(context, 'پرداخت', 'Paid'), widget.formatDate(inv['paid_at'])),
-              _row(adminTx(context, 'شروع پوشش', 'Coverage start'), widget.formatDate(inv['coverage_starts_at'])),
-              _row(adminTx(context, 'پایان پوشش', 'Coverage end'), widget.formatDate(inv['coverage_ends_at'])),
-              _row(adminTx(context, 'درگاه', 'Gateway'), '${inv['gateway_provider'] ?? '—'}'),
-              if (inv['gateway_ref'] != null) _row(adminTx(context, 'مرجع درگاه', 'Gateway reference'), '${inv['gateway_ref']}'),
-              if (inv['gateway_trace'] != null) _row(adminTx(context, 'پیگیری', 'Tracking'), '${inv['gateway_trace']}'),
-              if (inv['payment_session_id'] != null) _row(adminTx(context, 'نشست پرداخت', 'Payment session'), '#${inv['payment_session_id']}'),
+                _row(AppLocalizations.of(context).publicProcurementDiscount, AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${widget.money(inv['discount_amount'])}')),
+              _row(AppLocalizations.of(context).duration, AppLocalizations.of(context).aSupportBillingStatsAdminP0Mo('${inv['period_months'] ?? '—'}')),
+              _row(AppLocalizations.of(context).aSupportBillingStatsAdminIssued, widget.formatDate(inv['issued_at'])),
+              _row(AppLocalizations.of(context).distributionChequeDueDate, widget.formatDate(inv['due_at'])),
+              _row(AppLocalizations.of(context).installmentsTablePaid, widget.formatDate(inv['paid_at'])),
+              _row(AppLocalizations.of(context).aSupportBillingStatsAdminCoverageStart, widget.formatDate(inv['coverage_starts_at'])),
+              _row(AppLocalizations.of(context).aSupportBillingStatsAdminCoverageEnd, widget.formatDate(inv['coverage_ends_at'])),
+              _row(AppLocalizations.of(context).aSupportBillingStatsAdminGateway, '${inv['gateway_provider'] ?? '—'}'),
+              if (inv['gateway_ref'] != null) _row(AppLocalizations.of(context).aSupportBillingStatsAdminGatewayReference, '${inv['gateway_ref']}'),
+              if (inv['gateway_trace'] != null) _row(AppLocalizations.of(context).oaFollowUp, '${inv['gateway_trace']}'),
+              if (inv['payment_session_id'] != null) _row(AppLocalizations.of(context).aSupportBillingStatsAdminPaymentSession, '#${inv['payment_session_id']}'),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text(adminTx(context, 'بستن', 'Close')),
+                      child: Text(AppLocalizations.of(context).close),
                     ),
                   ),
                   if (canVoid) ...[
@@ -1075,7 +1062,7 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
                                 height: 18,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : Text(adminTx(context, 'ابطال', 'Void')),
+                            : Text(AppLocalizations.of(context).procRevoke),
                       ),
                     ),
                   ],

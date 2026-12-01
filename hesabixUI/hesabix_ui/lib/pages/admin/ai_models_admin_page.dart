@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
@@ -33,17 +34,13 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
     final force = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'ایجاد خودکار مدل‌ها', 'Create models automatically')),
+        title: Text(AppLocalizations.of(context).aAiModelsAdminPageCreateModelsAutomatically),
         content: Text(
-          adminTx(
-            context,
-            'مدل فعال تنظیمات و پیش‌تنظیم‌های همان ارائه‌دهنده اضافه می‌شوند. اگر فهرست خالی نباشد، کاری انجام نمی‌شود.',
-            'The active settings model and that provider’s presets are added. Nothing happens if the catalog is not empty.',
-          ),
+          AppLocalizations.of(context).aAiModelsAdminPageTheActiveSettingsModelAndThat,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(context, 'لغو', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(adminTx(context, 'اجرا', 'Run'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).execute)),
         ],
       ),
     );
@@ -52,7 +49,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
       final result = await _aiService.seedAIModelsFromConfig(includePresets: true);
       if (!mounted) return;
       final created = result['created'] ?? 0;
-      SnackBarHelper.show(context, message: adminTx(context, '$created مدل ایجاد شد', '$created models created'));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiModelsAdminPageP0ModelsCreated('${created}'));
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -111,7 +108,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: Text(isEdit ? adminTx(context, 'ویرایش مدل', 'Edit model') : adminTx(context, 'مدل جدید', 'New model')),
+            title: Text(isEdit ? AppLocalizations.of(context).aAiModelsAdminPageEditModel : AppLocalizations.of(context).aAiModelsAdminPageNewModel),
             content: SizedBox(
               width: 520,
               child: SingleChildScrollView(
@@ -122,20 +119,20 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                     children: [
                       TextFormField(
                         controller: codeCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'کد مدل', 'Model code')),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aAiModelsAdminPageModelCode),
                         enabled: !isEdit,
-                        validator: (v) => v == null || v.trim().isEmpty ? adminTx(context, 'الزامی', 'Required') : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: nameCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'نام نمایشی', 'Display name')),
-                        validator: (v) => v == null || v.trim().isEmpty ? adminTx(context, 'الزامی', 'Required') : null,
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).displayName),
+                        validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         value: provider,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'ارائه‌دهنده', 'Provider')),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).provider),
                         items: const [
                           DropdownMenuItem(value: 'openai', child: Text('OpenAI')),
                           DropdownMenuItem(value: 'anthropic', child: Text('Anthropic')),
@@ -149,15 +146,15 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: modelIdCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'شناسه API مدل', 'Model API id'),
-                          helperText: adminTx(context, 'نامی که به ارائه‌دهنده فرستاده می‌شود، مثل gpt-4o-mini', 'Name sent to the provider, for example gpt-4o-mini'),
+                          labelText: AppLocalizations.of(context).aAiModelsAdminPageModelApiId,
+                          helperText: AppLocalizations.of(context).aAiModelsAdminPageNameSentToTheProviderFor,
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? adminTx(context, 'الزامی', 'Required') : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: maxTokensCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'حداکثر توکن پیش‌فرض', 'Default max tokens')),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aAiModelsAdminPageDefaultMaxTokens),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       ),
@@ -166,14 +163,14 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: tierCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'سطح (اختیاری)', 'Tier (optional)'),
+                          labelText: AppLocalizations.of(context).aAiModelsAdminPageTierOptional,
                           helperText: 'basic, pro, enterprise',
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: descCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'توضیحات', 'Description')),
+                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).reportTemplateFieldDescription),
                         maxLines: 2,
                       ),
                       const SizedBox(height: 12),
@@ -181,7 +178,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: refInCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'هزینه مرجع ورودی / ۱۰۰۰ توکن', 'Reference input cost / 1k tokens'),
+                          labelText: AppLocalizations.of(context).aAiModelsAdminPageReferenceInputCost1kTokens,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
@@ -190,18 +187,18 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: refOutCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'هزینه مرجع خروجی / ۱۰۰۰ توکن', 'Reference output cost / 1k tokens'),
+                          labelText: AppLocalizations.of(context).aAiModelsAdminPageReferenceOutputCost1kTokens,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
                       SwitchListTile(
-                        title: Text(adminTx(context, 'پشتیبانی از ابزارها', 'Tool support')),
+                        title: Text(AppLocalizations.of(context).aAiModelsAdminPageToolSupport),
                         value: supportsTools,
                         onChanged: (v) => setDialogState(() => supportsTools = v),
                       ),
                       SwitchListTile(
-                        title: Text(adminTx(context, 'مدل استدلالی', 'Reasoning model')),
-                        subtitle: Text(adminTx(context, 'برای سری o، gpt-5 و تفکر گستردهٔ Claude', 'For o-series, gpt-5, and Claude extended thinking')),
+                        title: Text(AppLocalizations.of(context).aAiModelsAdminPageReasoningModel),
+                        subtitle: Text(AppLocalizations.of(context).aAiModelsAdminPageForOSeriesGpt5And),
                         value: supportsReasoning,
                         onChanged: (v) => setDialogState(() {
                           supportsReasoning = v;
@@ -213,11 +210,11 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                           value: reasoningEffort,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: adminTx(context, 'سطح تلاش استدلال', 'Reasoning effort'),
-                            helperText: adminTx(context, 'خالی یعنی خودکار', 'Empty means automatic'),
+                            labelText: AppLocalizations.of(context).aAiModelsAdminPageReasoningEffort,
+                            helperText: AppLocalizations.of(context).aAiModelsAdminPageEmptyMeansAutomatic,
                           ),
                           items: [
-                            DropdownMenuItem<String?>(value: null, child: Text(adminTx(context, 'خودکار', 'Automatic'))),
+                            DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).bizInfoAutomatic)),
                             DropdownMenuItem(value: 'minimal', child: Text('minimal')),
                             DropdownMenuItem(value: 'low', child: Text('low')),
                             DropdownMenuItem(value: 'medium', child: Text('medium')),
@@ -227,7 +224,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                               setDialogState(() => reasoningEffort = v),
                         ),
                       SwitchListTile(
-                        title: Text(adminTx(context, 'فعال', 'Active')),
+                        title: Text(AppLocalizations.of(context).isActive),
                         value: isActive,
                         onChanged: (v) => setDialogState(() => isActive = v),
                       ),
@@ -239,7 +236,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(adminTx(context, 'لغو', 'Cancel')),
+                child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () async {
@@ -283,7 +280,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                     );
                   }
                 },
-                child: Text(isEdit ? adminTx(context, 'ذخیره', 'Save') : adminTx(context, 'ایجاد', 'Create')),
+                child: Text(isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
               ),
             ],
           );
@@ -307,20 +304,20 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'مدل‌های هوش مصنوعی', 'AI models')),
+        title: Text(AppLocalizations.of(context).aAiModelsAdminPageAiModels),
         actions: [
           IconButton(
-            tooltip: adminTx(context, 'ایجاد خودکار از تنظیمات', 'Create from settings'),
+            tooltip: AppLocalizations.of(context).aAiModelsAdminPageCreateFromSettings,
             icon: const Icon(Icons.auto_fix_high, size: 20),
             onPressed: _seedFromConfig,
           ),
           IconButton(
-            tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+            tooltip: AppLocalizations.of(context).workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
           IconButton(
-            tooltip: adminTx(context, 'مدل جدید', 'New model'),
+            tooltip: AppLocalizations.of(context).aAiModelsAdminPageNewModel,
             icon: const Icon(Icons.add, size: 20),
             onPressed: () => _showModelDialog(),
           ),
@@ -331,7 +328,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
           : _error != null
               ? Center(child: Text(_error!))
               : _models.isEmpty
-                  ? Center(child: Text(adminTx(context, 'مدلی تعریف نشده است', 'No models yet')))
+                  ? Center(child: Text(AppLocalizations.of(context).aAiModelsAdminPageNoModelsYet))
                   : ListView.separated(
                       padding: context.settingsHub.pagePadding,
                       itemCount: _models.length,
@@ -368,7 +365,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                                     padding: const EdgeInsets.only(left: 8),
                                     child: Chip(
                                       visualDensity: VisualDensity.compact,
-                                      label: Text(adminTx(context, 'غیرفعال', 'Inactive'), style: const TextStyle(fontSize: 11)),
+                                      label: Text(AppLocalizations.of(context).authChannelUnavailable, style: const TextStyle(fontSize: 11)),
                                     ),
                                   ),
                                 IconButton(
@@ -381,16 +378,16 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                                     final ok = await showDialog<bool>(
                                       context: context,
                                       builder: (ctx) => AlertDialog(
-                                        title: Text(adminTx(context, 'غیرفعال کردن مدل', 'Deactivate model')),
-                                        content: Text(adminTx(context, 'مدل «${m.displayName}» غیرفعال شود؟', 'Deactivate “${m.displayName}”?')),
+                                        title: Text(AppLocalizations.of(context).aAiModelsAdminPageDeactivateModel),
+                                        content: Text(AppLocalizations.of(context).aAiModelsAdminPageDeactivateP0('${m.displayName}')),
                                         actions: [
                                           TextButton(
                                             onPressed: () => Navigator.pop(ctx, false),
-                                            child: Text(adminTx(context, 'لغو', 'Cancel')),
+                                            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
                                           ),
                                           FilledButton(
                                             onPressed: () => Navigator.pop(ctx, true),
-                                            child: Text(adminTx(context, 'تأیید', 'Confirm')),
+                                            child: Text(AppLocalizations.of(context).businessConfirmation),
                                           ),
                                         ],
                                       ),

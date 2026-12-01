@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/marketplace_service.dart';
@@ -70,11 +71,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
       final reactivated = res['plans_reactivated'] ?? 0;
       SnackBarHelper.show(
         context,
-        message: adminTx(
-          context,
-          'همگام‌سازی انجام شد. افزونه جدید: $createdP، به‌روزشده: $updatedP، پلن جدید: $createdPlans، پلن فعال‌شده: $reactivated',
-          'Sync finished. New plugins: $createdP, updated: $updatedP, new plans: $createdPlans, reactivated: $reactivated',
-        ),
+        message: AppLocalizations.of(context).aMarketplacePluginsAdminPageSyncFinishedNewPluginsP0Updated('${createdP}', '${updatedP}', '${createdPlans}', '${reactivated}'),
         backgroundColor: SemanticColorResolver.positive(context),
       );
       await _load();
@@ -82,7 +79,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: adminTx(context, 'خطا در همگام‌سازی: ${ErrorExtractor.forContext(e, context)}', 'Sync failed: ${ErrorExtractor.forContext(e, context)}'),
+        message: AppLocalizations.of(context).aMarketplacePluginsAdminPageSyncFailedP0('${ErrorExtractor.forContext(e, context)}'),
         backgroundColor: SemanticColorResolver.negative(context),
       );
     } finally {
@@ -103,7 +100,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
         )
       else
         IconButton(
-          tooltip: adminTx(context, 'به‌روزرسانی لیست افزونه‌های پیش‌فرض (نصب قدیمی / محیط جدید)', 'Refresh the default plugin list'),
+          tooltip: AppLocalizations.of(context).aMarketplacePluginsAdminPageRefreshTheDefaultPluginList,
           icon: const Icon(Icons.cloud_download_outlined),
           onPressed: _syncDefaultPluginsFromSeed,
         ),
@@ -201,7 +198,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              isEdit ? adminTx(context, 'ویرایش افزونه', 'Edit plugin') : adminTx(context, 'ایجاد افزونه جدید', 'New plugin'),
+                              isEdit ? AppLocalizations.of(context).aMarketplacePluginsAdminPageEditPlugin : AppLocalizations.of(context).aMarketplacePluginsAdminPageNewPlugin,
                               style: theme.textTheme.titleLarge?.copyWith(
                                 color: theme.colorScheme.onPrimary,
                                 fontWeight: FontWeight.bold,
@@ -225,30 +222,30 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             TextFormField(
                               controller: codeController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'کد افزونه *', 'Plugin code *'),
+                                labelText: AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginCode,
                                 prefixIcon: const Icon(Icons.code_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
                               ),
                               enabled: !isEdit,
-                              validator: (v) => v?.isEmpty ?? true ? adminTx(context, 'کد الزامی است', 'Code is required') : null,
+                              validator: (v) => v?.isEmpty ?? true ? AppLocalizations.of(context).codeRequired : null,
                             ),
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: nameController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'نام افزونه *', 'Plugin name *'),
+                                labelText: AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginName,
                                 prefixIcon: const Icon(Icons.label_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
                               ),
-                              validator: (v) => v?.isEmpty ?? true ? adminTx(context, 'نام الزامی است', 'Name is required') : null,
+                              validator: (v) => v?.isEmpty ?? true ? AppLocalizations.of(context).monNameIsRequired : null,
                             ),
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: descriptionController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'توضیحات', 'Description'),
+                                labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
                                 prefixIcon: const Icon(Icons.description_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -259,7 +256,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             TextFormField(
                               controller: categoryController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'دسته‌بندی', 'Category'),
+                                labelText: AppLocalizations.of(context).category,
                                 prefixIcon: const Icon(Icons.category_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -269,7 +266,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             TextFormField(
                               controller: iconUrlController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'آدرس آیکون', 'Icon URL'),
+                                labelText: AppLocalizations.of(context).aMarketplacePluginsAdminPageIconUrl,
                                 prefixIcon: const Icon(Icons.image_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -279,11 +276,11 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             TextFormField(
                               controller: trialDaysController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'تعداد روزهای trial (مثلاً 7)', 'Trial days (for example 7)'),
+                                labelText: AppLocalizations.of(context).aMarketplacePluginsAdminPageTrialDaysForExample7,
                                 prefixIcon: const Icon(Icons.free_breakfast_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
-                                helperText: adminTx(context, 'برای غیرفعال کردن trial، این فیلد را خالی بگذارید', 'Leave empty to disable the trial'),
+                                helperText: AppLocalizations.of(context).aMarketplacePluginsAdminPageLeaveEmptyToDisableTheTrial,
                               ),
                               keyboardType: const TextInputType.numberWithOptions(decimal: false),
                               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -330,26 +327,26 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                               ),
                             const SizedBox(height: 16),
                             CheckboxListTile(
-                              title: Text(adminTx(context, 'فعال در سیستم', 'Enabled in the system')),
-                              subtitle: Text(adminTx(context, 'اگر خاموش باشد افزونه برای هیچ کسب‌وکاری کار نمی‌کند', 'When off, the plugin works for no business')),
+                              title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageEnabledInTheSystem),
+                              subtitle: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageWhenOffThePluginWorksFor),
                               value: isActive,
                               onChanged: (v) => setDialogState(() => isActive = v ?? true),
                             ),
                             CheckboxListTile(
-                              title: Text(adminTx(context, 'نمایش در بازار افزونه‌ها', 'Show in the marketplace')),
-                              subtitle: Text(adminTx(context, 'در کاتالوگ قابل خرید کسب‌وکارها دیده شود', 'Visible in the catalog businesses can buy')),
+                              title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageShowInTheMarketplace),
+                              subtitle: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageVisibleInTheCatalogBusinessesCan),
                               value: listedInMarketplace,
                               onChanged: (v) => setDialogState(() => listedInMarketplace = v ?? true),
                             ),
                             CheckboxListTile(
-                              title: Text(adminTx(context, 'فعال برای همه کسب‌وکارها', 'Enabled for every business')),
-                              subtitle: Text(adminTx(context, 'بدون خرید، برای همه کسب‌وکارهای فعلی و بعدی فعال می‌ماند', 'Stays on for current and future businesses without a purchase')),
+                              title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageEnabledForEveryBusiness),
+                              subtitle: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageStaysOnForCurrentAndFuture),
                               value: enabledForAllBusinesses,
                               onChanged: (v) => setDialogState(() => enabledForAllBusinesses = v ?? false),
                             ),
                             CheckboxListTile(
-                              title: Text(adminTx(context, 'مجاز به trial', 'Trial allowed')),
-                              subtitle: Text(adminTx(context, 'اجازه استفاده از دوره تست رایگان', 'Allow the free trial')),
+                              title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageTrialAllowed),
+                              subtitle: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageAllowTheFreeTrial),
                               value: trialAllowed,
                               onChanged: (v) => setDialogState(() => trialAllowed = v ?? false),
                             ),
@@ -372,7 +369,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                         children: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: Text(adminTx(context, 'لغو', 'Cancel')),
+                            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
                           ),
                           const SizedBox(width: 12),
                           FilledButton(
@@ -415,19 +412,19 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                                 _load();
                                 SnackBarHelper.show(
                                   context,
-                                  message: isEdit ? adminTx(context, 'افزونه با موفقیت به‌روزرسانی شد', 'Plugin saved') : adminTx(context, 'افزونه با موفقیت ایجاد شد', 'Plugin created'),
+                                  message: isEdit ? AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginSaved : AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginCreated,
                                   backgroundColor: SemanticColorResolver.positive(context),
                                 );
                               } catch (e) {
                                 if (!context.mounted) return;
                                 SnackBarHelper.show(
                                   context,
-                                  message: adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'),
+                                  message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
                                   backgroundColor: SemanticColorResolver.negative(context),
                                 );
                               }
                             } : null,
-                            child: Text(isEdit ? adminTx(context, 'ذخیره', 'Save') : adminTx(context, 'ایجاد', 'Create')),
+                            child: Text(isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
                           ),
                         ],
                       ),
@@ -493,7 +490,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              isEdit ? adminTx(context, 'ویرایش پلن', 'Edit plan') : adminTx(context, 'ایجاد پلن جدید', 'New plan'),
+                              isEdit ? AppLocalizations.of(context).monEditPlan : AppLocalizations.of(context).aMarketplacePluginsAdminPageNewPlan,
                               style: theme.textTheme.titleLarge?.copyWith(
                                 color: theme.colorScheme.onPrimary,
                                 fontWeight: FontWeight.bold,
@@ -516,15 +513,15 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             DropdownButtonFormField<String>(
                               value: selectedPeriod,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'دوره *', 'Period *'),
+                                labelText: AppLocalizations.of(context).aMarketplacePluginsAdminPagePeriod,
                                 prefixIcon: const Icon(Icons.calendar_today_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
                               ),
                               items: [
-                                DropdownMenuItem(value: 'monthly', child: Text(adminTx(context, 'ماهانه', 'Monthly'))),
-                                DropdownMenuItem(value: 'yearly', child: Text(adminTx(context, 'سالانه', 'Yearly'))),
-                                DropdownMenuItem(value: 'lifetime', child: Text(adminTx(context, 'مادام‌العمر', 'Lifetime'))),
+                                DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).systemReportGranularityMonth)),
+                                DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).pluginMarketplacePlanYearly)),
+                                DropdownMenuItem(value: 'lifetime', child: Text(AppLocalizations.of(context).pluginMarketplacePlanLifetime)),
                               ],
                               onChanged: (v) => setDialogState(() => selectedPeriod = v ?? 'monthly'),
                             ),
@@ -532,7 +529,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             TextFormField(
                               controller: priceController,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'قیمت *', 'Price *'),
+                                labelText: AppLocalizations.of(context).aMarketplacePluginsAdminPagePrice,
                                 prefixIcon: const Icon(Icons.attach_money_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -540,9 +537,9 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}'))],
                               validator: (v) {
-                                if (v?.isEmpty ?? true) return adminTx(context, 'قیمت الزامی است', 'Price is required');
+                                if (v?.isEmpty ?? true) return AppLocalizations.of(context).aDocumentMonetizationPagePriceIsRequired;
                                 final val = double.tryParse(v!);
-                                if (val == null || val < 0) return adminTx(context, 'قیمت نامعتبر است', 'Invalid price');
+                                if (val == null || val < 0) return AppLocalizations.of(context).aMarketplacePluginsAdminPageInvalidPrice;
                                 return null;
                               },
                             ),
@@ -550,7 +547,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                             DropdownButtonFormField<int>(
                               value: selectedCurrencyId,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'ارز *', 'Currency *'),
+                                labelText: AppLocalizations.of(context).loanFacilityFieldCurrency,
                                 prefixIcon: const Icon(Icons.currency_exchange_outlined),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                 filled: true,
@@ -560,11 +557,11 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                                 child: Text('${c['title']} (${c['code']})'),
                               )).toList(),
                               onChanged: (v) => setDialogState(() => selectedCurrencyId = v),
-                              validator: (v) => v == null ? adminTx(context, 'ارز الزامی است', 'Currency is required') : null,
+                              validator: (v) => v == null ? AppLocalizations.of(context).aMarketplacePluginsAdminPageCurrencyIsRequired : null,
                             ),
                             const SizedBox(height: 16),
                             CheckboxListTile(
-                              title: Text(adminTx(context, 'فعال', 'Active')),
+                              title: Text(AppLocalizations.of(context).isActive),
                               value: isActive,
                               onChanged: (v) => setDialogState(() => isActive = v ?? true),
                             ),
@@ -586,14 +583,14 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                         children: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: Text(adminTx(context, 'لغو', 'Cancel')),
+                            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
                           ),
                           const SizedBox(width: 12),
                           FilledButton(
                             onPressed: () async {
                               if (!(formKey.currentState?.validate() ?? false)) return;
                               if (selectedCurrencyId == null) {
-                                SnackBarHelper.show(context, message: adminTx(context, 'لطفاً ارز را انتخاب کنید', 'Select a currency'), backgroundColor: SemanticColorResolver.negative(context));
+                                SnackBarHelper.show(context, message: AppLocalizations.of(context).aMarketplacePluginsAdminPageSelectACurrency, backgroundColor: SemanticColorResolver.negative(context));
                                 return;
                               }
                               
@@ -616,19 +613,19 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                                 _load();
                                 SnackBarHelper.show(
                                   context,
-                                  message: isEdit ? adminTx(context, 'پلن با موفقیت به‌روزرسانی شد', 'Plan saved') : adminTx(context, 'پلن با موفقیت ایجاد شد', 'Plan created'),
+                                  message: isEdit ? AppLocalizations.of(context).aMarketplacePluginsAdminPagePlanSaved : AppLocalizations.of(context).aMarketplacePluginsAdminPagePlanCreated,
                                   backgroundColor: SemanticColorResolver.positive(context),
                                 );
                               } catch (e) {
                                 if (!context.mounted) return;
                                 SnackBarHelper.show(
                                   context,
-                                  message: adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'),
+                                  message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
                                   backgroundColor: SemanticColorResolver.negative(context),
                                 );
                               }
                             },
-                            child: Text(isEdit ? adminTx(context, 'ذخیره', 'Save') : adminTx(context, 'ایجاد', 'Create')),
+                            child: Text(isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
                           ),
                         ],
                       ),
@@ -647,16 +644,16 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(adminTx(context, 'تایید حذف', 'Confirm delete')),
-        content: Text(adminTx(context, 'آیا از حذف این افزونه اطمینان دارید؟', 'Delete this plugin?')),
+        title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageConfirmDelete),
+        content: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageDeleteThisPlugin),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(adminTx(context, 'لغو', 'Cancel')),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(adminTx(context, 'حذف', 'Delete')),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -667,9 +664,9 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
     try {
       await _marketplaceService.deletePlugin(pluginId);
       _load();
-      SnackBarHelper.show(context, message: adminTx(context, 'افزونه با موفقیت حذف شد', 'Plugin deleted'), backgroundColor: SemanticColorResolver.positive(context));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginDeleted, backgroundColor: SemanticColorResolver.positive(context));
     } catch (e) {
-      SnackBarHelper.show(context, message: adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'), backgroundColor: SemanticColorResolver.negative(context));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), backgroundColor: SemanticColorResolver.negative(context));
     }
   }
 
@@ -677,16 +674,16 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(adminTx(context, 'تایید حذف', 'Confirm delete')),
-        content: Text(adminTx(context, 'آیا از حذف این پلن اطمینان دارید؟', 'Delete this plan?')),
+        title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageConfirmDelete),
+        content: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageDeleteThisPlan),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(adminTx(context, 'لغو', 'Cancel')),
+            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(adminTx(context, 'حذف', 'Delete')),
+            child: Text(AppLocalizations.of(context).reportTemplateDelete),
           ),
         ],
       ),
@@ -697,9 +694,9 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
     try {
       await _marketplaceService.deletePluginPlan(planId);
       _load();
-      SnackBarHelper.show(context, message: adminTx(context, 'پلن حذف شد', 'Plan deleted'), backgroundColor: SemanticColorResolver.positive(context));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).aMarketplacePluginsAdminPagePlanDeleted, backgroundColor: SemanticColorResolver.positive(context));
     } catch (e) {
-      SnackBarHelper.show(context, message: adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'), backgroundColor: SemanticColorResolver.negative(context));
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), backgroundColor: SemanticColorResolver.negative(context));
     }
   }
 
@@ -709,8 +706,8 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
 
     if (_loading) {
       return AdminCompactScaffold(
-        title: adminTx(context, 'افزونه‌های بازار', 'Marketplace plugins'),
-        subtitle: adminTx(context, 'کاتالوگ و پلن افزونه‌ها', 'Plugin catalog and plans'),
+        title: AppLocalizations.of(context).aMarketplacePluginsAdminPageMarketplacePlugins,
+        subtitle: AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginCatalogAndPlans,
         actions: _appBarSyncActions(),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -718,18 +715,18 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
 
     if (_error != null) {
       return AdminCompactScaffold(
-        title: adminTx(context, 'افزونه‌های بازار', 'Marketplace plugins'),
-        subtitle: adminTx(context, 'کاتالوگ و پلن افزونه‌ها', 'Plugin catalog and plans'),
+        title: AppLocalizations.of(context).aMarketplacePluginsAdminPageMarketplacePlugins,
+        subtitle: AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginCatalogAndPlans,
         actions: _appBarSyncActions(),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('${adminTx(context, 'خطا', 'Error')}: $_error', style: TextStyle(color: SemanticColorResolver.negative(context))),
+              Text('${AppLocalizations.of(context).error}: $_error', style: TextStyle(color: SemanticColorResolver.negative(context))),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _load,
-                child: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                child: Text(AppLocalizations.of(context).loanFacilityRetry),
               ),
             ],
           ),
@@ -738,8 +735,8 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
     }
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'افزونه‌های بازار', 'Marketplace plugins'),
-      subtitle: adminTx(context, 'کاتالوگ و پلن افزونه‌ها', 'Plugin catalog and plans'),
+      title: AppLocalizations.of(context).aMarketplacePluginsAdminPageMarketplacePlugins,
+      subtitle: AppLocalizations.of(context).aMarketplacePluginsAdminPagePluginCatalogAndPlans,
       actions: _appBarSyncActions(),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -756,11 +753,11 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
               subtitle: Text(
                 [
                   plugin['code'] ?? '-',
-                  if (plugin['is_active'] != true) adminTx(context, 'غیرفعال در سیستم', 'Disabled'),
+                  if (plugin['is_active'] != true) AppLocalizations.of(context).aMarketplacePluginsAdminPageDisabled,
                   if (plugin.containsKey('listed_in_marketplace') &&
                       !marketplaceJsonBool(plugin['listed_in_marketplace']))
-                    adminTx(context, 'مخفی از بازار', 'Hidden from marketplace'),
-                  if (marketplaceJsonBool(plugin['enabled_for_all_businesses'])) adminTx(context, 'سراسری', 'Global'),
+                    AppLocalizations.of(context).aMarketplacePluginsAdminPageHiddenFromMarketplace,
+                  if (marketplaceJsonBool(plugin['enabled_for_all_businesses'])) AppLocalizations.of(context).aMarketplacePluginsAdminPageGlobal,
                 ].join(' • '),
               ),
               trailing: Row(
@@ -783,7 +780,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                     child: Text(plugin['description']),
                   ),
                 ListTile(
-                  title: Text(adminTx(context, 'پلن‌ها', 'Plans')),
+                  title: Text(AppLocalizations.of(context).storageFilesPlans),
                   trailing: IconButton(
                     icon: const Icon(Icons.add),
                     onPressed: () => _showCreatePlanDialog(plugin['id']),
@@ -792,10 +789,10 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                 ...plans.map((plan) {
                   final period = plan['period'] ?? '-';
                   final periodLabel = period == 'monthly'
-                      ? adminTx(context, 'ماهانه', 'Monthly')
+                      ? AppLocalizations.of(context).systemReportGranularityMonth
                       : period == 'yearly'
-                          ? adminTx(context, 'سالانه', 'Yearly')
-                          : adminTx(context, 'مادام‌العمر', 'Lifetime');
+                          ? AppLocalizations.of(context).pluginMarketplacePlanYearly
+                          : AppLocalizations.of(context).pluginMarketplacePlanLifetime;
                   final price = (plan['price'] ?? 0).toDouble();
                   // پیدا کردن ارز
                   String currencyInfo = '';
@@ -813,7 +810,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
                   }
                   return ListTile(
                     title: Text('$periodLabel - ${formatWithThousands(price, decimalPlaces: 0)}$currencyInfo'),
-                    subtitle: Text(adminTx(context, 'وضعیت: ${plan['is_active'] == true ? 'فعال' : 'غیرفعال'}', 'Status: ${plan['is_active'] == true ? 'Active' : 'Inactive'}')),
+                    subtitle: Text(AppLocalizations.of(context).personDlgStatusP0('${plan['is_active'] == true ? 'فعال' : 'غیرفعال'}')),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -837,7 +834,7 @@ class _MarketplacePluginsAdminPageState extends State<MarketplacePluginsAdminPag
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreatePluginDialog,
         icon: const Icon(Icons.add),
-        label: Text(adminTx(context, 'افزونه جدید', 'New plugin')),
+        label: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageNewPlugin2),
       ),
     );
   }

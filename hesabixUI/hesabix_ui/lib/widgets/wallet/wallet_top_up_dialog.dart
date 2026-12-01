@@ -62,12 +62,12 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
   bool _loadingGateways = true;
   List<Map<String, dynamic>> _gateways = const <Map<String, dynamic>>[];
   int? _gatewayId;
-  String _currencyLabel = 'تومان';
+  String _currencyLabel = AppLocalizations.of(context).currencyToman;
 
   @override
   void initState() {
     super.initState();
-    _currencyLabel = widget.currencyLabel ?? 'تومان';
+    _currencyLabel = widget.currencyLabel ?? AppLocalizations.of(context).currencyToman;
     _loadData();
   }
 
@@ -114,14 +114,14 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
     // بررسی وجود درگاه پرداخت
     if (_gateways.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'هیچ درگاه پرداختی تنظیم نشده است. لطفاً از بخش تنظیمات، درگاه پرداخت اضافه کنید.');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).walTopNoPaymentGatewayIsConfiguredAdd);
       }
       return;
     }
     
     if (_gatewayId == null) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'لطفاً درگاه پرداخت را انتخاب کنید.');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).walTopPleaseSelectAPaymentGateway);
       }
       return;
     }
@@ -131,7 +131,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
       final amount = double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
       if (amount <= 0) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: 'مبلغ باید بزرگتر از صفر باشد.');
+          SnackBarHelper.showError(context, message: AppLocalizations.of(context).walTopAmountMustBeGreaterThanZero);
         }
         return;
       }
@@ -164,11 +164,11 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
           showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('لینک پرداخت'),
+              title: Text(AppLocalizations.of(context).walTopPaymentLink),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('لینک پرداخت با موفقیت ایجاد شد. لطفاً لینک زیر را کپی کرده و در مرورگر باز کنید:'),
+                  Text(AppLocalizations.of(context).walTopPaymentLinkCreatedCopyTheLink),
                   const SizedBox(height: 12),
                   SelectableText(
                     paymentUrl,
@@ -179,14 +179,14 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('بستن'),
+                  child: Text(AppLocalizations.of(context).close),
                 ),
                 FilledButton(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: paymentUrl));
-                    SnackBarHelper.show(ctx, message: 'لینک کپی شد');
+                    SnackBarHelper.show(ctx, message: AppLocalizations.of(context).docDlgLinkCopied);
                   },
-                  child: const Text('کپی لینک'),
+                  child: Text(AppLocalizations.of(context).copyLink),
                 ),
               ],
             ),
@@ -207,7 +207,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
       if (mounted) {
         final errorMsg = e.toString();
         widget.onError?.call(errorMsg);
-        SnackBarHelper.showError(context, message: 'خطا در افزایش اعتبار: $errorMsg');
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).walTopErrorToppingUpP0('${errorMsg}'));
       }
     } finally {
       if (mounted) {
@@ -286,7 +286,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'افزودن اعتبار به کیف پول کسب و کار',
+                          AppLocalizations.of(context).walTopAddCreditToTheBusinessWallet,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
                           ),
@@ -324,7 +324,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             enabled: !_loading,
                             decoration: InputDecoration(
                               labelText: '${t.moneyAmount} ($_currencyLabel)',
-                              hintText: 'مبلغ مورد نظر را وارد کنید',
+                              hintText: AppLocalizations.of(context).walTopEnterTheAmount,
                               prefixIcon: const Icon(Icons.currency_exchange),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -339,11 +339,11 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             ],
                             validator: (v) {
                               if (v == null || v.isEmpty) {
-                                return 'وارد کردن مبلغ الزامی است';
+                                return AppLocalizations.of(context).walTopAmountIsRequired;
                               }
                               final amount = double.tryParse(v.replaceAll(',', ''));
                               if (amount == null || amount <= 0) {
-                                return 'مبلغ معتبر وارد کنید';
+                                return AppLocalizations.of(context).loanFacilityValidationAmountInvalid;
                               }
                               return null;
                             },
@@ -356,7 +356,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             enabled: !_loading,
                             decoration: InputDecoration(
                               labelText: t.descriptionOptional,
-                              hintText: 'توضیحات مربوط به این تراکنش',
+                              hintText: AppLocalizations.of(context).walTopNotesForThisTransaction,
                               prefixIcon: Icon(Icons.description_outlined),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -378,7 +378,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                   value: _gatewayId,
                               decoration: InputDecoration(
                                 labelText: t.walletPaymentGateway,
-                                hintText: 'درگاه پرداخت را انتخاب کنید',
+                                hintText: AppLocalizations.of(context).walTopSelectAPaymentGateway,
                                 prefixIcon: const Icon(Icons.payment),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -403,7 +403,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                       ))
                                   .toList(),
                               onChanged: (v) => setState(() => _gatewayId = v),
-                              validator: (v) => (_gateways.isNotEmpty && v == null) ? 'انتخاب درگاه الزامی است' : null,
+                              validator: (v) => (_gateways.isNotEmpty && v == null) ? AppLocalizations.of(context).walTopSelectingAGatewayIsRequired : null,
                                 ),
                               ),
                             ),
@@ -423,7 +423,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                   SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      'هیچ درگاه پرداختی تنظیم نشده است. لطفاً از بخش تنظیمات، درگاه پرداخت اضافه کنید.',
+                                      AppLocalizations.of(context).walTopNoPaymentGatewayIsConfiguredAdd,
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: SemanticColorResolver.warning(context),
                                       ),

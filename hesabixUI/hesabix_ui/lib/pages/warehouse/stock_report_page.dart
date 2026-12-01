@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../../services/warehouse_service.dart';
 import '../../widgets/invoice/product_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
@@ -53,7 +54,7 @@ class _StockReportPageState extends State<StockReportPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('خطا: ${ErrorExtractor.forContext(e, context)}')),
+        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
       );
     } finally {
       if (mounted) {
@@ -66,12 +67,12 @@ class _StockReportPageState extends State<StockReportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('گزارش موجودی انبار'),
+        title: Text(AppLocalizations.of(context).reportsInventoryStockTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadReport,
-            tooltip: 'به‌روزرسانی',
+            tooltip: AppLocalizations.of(context).refresh,
           ),
         ],
       ),
@@ -86,7 +87,7 @@ class _StockReportPageState extends State<StockReportPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'فیلترها',
+                    AppLocalizations.of(context).filters,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
@@ -94,8 +95,8 @@ class _StockReportPageState extends State<StockReportPage> {
                     children: [
                       Expanded(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'تاریخ گزارش',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context).expiryReportAsOf,
                             border: OutlineInputBorder(),
                           ),
                           readOnly: true,
@@ -123,7 +124,7 @@ class _StockReportPageState extends State<StockReportPage> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: CheckboxListTile(
-                          title: const Text('نمایش موجودی صفر'),
+                          title: Text(AppLocalizations.of(context).showZeroStock),
                           value: _includeZero,
                           onChanged: (value) {
                             setState(() => _includeZero = value ?? false);
@@ -147,7 +148,7 @@ class _StockReportPageState extends State<StockReportPage> {
                               _selectedWarehouseIds = id != null ? [id] : null;
                             });
                           },
-                          label: 'فیلتر انبار (اختیاری)',
+                          label: AppLocalizations.of(context).stkRptWarehouseFilterOptional,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -164,7 +165,7 @@ class _StockReportPageState extends State<StockReportPage> {
                                   : null;
                             });
                           },
-                          label: 'فیلتر محصول (اختیاری)',
+                          label: AppLocalizations.of(context).stkRptProductFilterOptional,
                         ),
                       ),
                     ],
@@ -174,7 +175,7 @@ class _StockReportPageState extends State<StockReportPage> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       icon: const Icon(Icons.search),
-                      label: const Text('جستجو'),
+                      label: Text(AppLocalizations.of(context).searchInNameEmail),
                       onPressed: _loadReport,
                     ),
                   ),
@@ -187,17 +188,17 @@ class _StockReportPageState extends State<StockReportPage> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _items.isEmpty
-                    ? const Center(child: Text('نتیجه‌ای یافت نشد'))
+                    ? Center(child: Text(AppLocalizations.of(context).businessesHubNoSearchResults))
                     : SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
-                          columns: const [
-                            DataColumn(label: Text('کد محصول')),
-                            DataColumn(label: Text('نام محصول')),
-                            DataColumn(label: Text('کد انبار')),
-                            DataColumn(label: Text('نام انبار')),
-                            DataColumn(label: Text('موجودی')),
-                            DataColumn(label: Text('واحد')),
+                          columns: [
+                            DataColumn(label: Text(AppLocalizations.of(context).workflowFieldProductCode)),
+                            DataColumn(label: Text(AppLocalizations.of(context).workflowFieldProductName)),
+                            DataColumn(label: Text(AppLocalizations.of(context).warehouseCode)),
+                            DataColumn(label: Text(AppLocalizations.of(context).warehouseName)),
+                            DataColumn(label: Text(AppLocalizations.of(context).inventory)),
+                            DataColumn(label: Text(AppLocalizations.of(context).productCommercialInsightsUnitShortLabel)),
                           ],
                           rows: _items.map<DataRow>((item) {
                             return DataRow(

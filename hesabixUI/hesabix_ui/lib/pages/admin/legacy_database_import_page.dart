@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_legacy_import_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -65,7 +66,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final bytes = f.bytes;
     final name = f.name;
     if (bytes == null || bytes.isEmpty || name == null) {
-      if (mounted) SnackBarHelper.showError(context, message: adminTx(context, 'خواندن فایل ناموفق بود', 'Could not read the file'));
+      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageCouldNotReadTheFile);
       return;
     }
     final lower = name.toLowerCase();
@@ -77,7 +78,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: adminTx(context, 'فرمت فایل باید .sql، .sql.gz، .zip یا .hs60 باشد', 'File must be .sql, .sql.gz, .zip, or .hs60'),
+          message: AppLocalizations.of(context).aLegacyDatabaseImportPageFileMustBeSqlSqlGz,
         );
       }
       return;
@@ -123,7 +124,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final bytes = _fileBytes;
     final name = _filename;
     if (bytes == null || name == null) {
-      SnackBarHelper.showError(context, message: adminTx(context, 'ابتدا فایل SQL را انتخاب کنید', 'Choose an SQL file first'));
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageChooseAnSqlFileFirst);
       return;
     }
     setState(() {
@@ -158,11 +159,11 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
         _jobTimer?.cancel();
         _jobTimer = null;
         if (state == 'succeeded') {
-          SnackBarHelper.showSuccess(context, message: adminTx(context, 'ایمپورت انجام شد', 'Import completed'));
+          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageImportCompleted);
         } else {
           final err = status['error'];
           final msg = err is Map ? (err['message'] as String?) : err?.toString();
-          SnackBarHelper.showError(context, message: '${adminTx(context, 'ایمپورت ناموفق', 'Import failed')}: ${msg ?? adminTx(context, 'خطا', 'Error')}');
+          SnackBarHelper.showError(context, message: '${AppLocalizations.of(context).aLegacyDatabaseImportPageImportFailed}: ${msg ?? AppLocalizations.of(context).error}');
         }
       }
     }).catchError((_) {
@@ -179,29 +180,29 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text(adminTx(context, 'تأیید ایمپورت واقعی', 'Confirm a real import')),
+              title: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageConfirmARealImport),
               content: TextField(
                 controller: controller,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'عبارت IMPORT یا ایمپورت', 'Type IMPORT or ایمپورت'),
+                  labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageTypeImportOr,
                   errorText: phraseError.isEmpty ? null : phraseError,
                 ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                  child: Text(AppLocalizations.of(context).cancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     final text = controller.text.trim();
                     if (text != 'IMPORT' && text != 'ایمپورت') {
-                      setLocal(() => phraseError = adminTx(context, 'عبارت باید IMPORT یا ایمپورت باشد', 'Type IMPORT or ایمپورت'));
+                      setLocal(() => phraseError = AppLocalizations.of(context).aLegacyDatabaseImportPageTypeImportOr2);
                       return;
                     }
                     Navigator.pop(dialogContext, true);
                   },
-                  child: Text(adminTx(context, 'ادامه', 'Continue')),
+                  child: Text(AppLocalizations.of(context).authContinue),
                 ),
               ],
             );
@@ -217,19 +218,19 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final bytes = _fileBytes;
     final name = _filename;
     if (bytes == null || name == null) {
-      SnackBarHelper.showError(context, message: adminTx(context, 'ابتدا فایل SQL را انتخاب کنید', 'Choose an SQL file first'));
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageChooseAnSqlFileFirst);
       return;
     }
     if (_importMode != 'new_business') {
       if (_parseOptionalInt(_targetBusinessIdController.text) == null) {
-        SnackBarHelper.showError(context, message: adminTx(context, 'شناسه کسب‌وکار هدف را وارد کنید', 'Enter the target business ID'));
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageEnterTheTargetBusinessId);
         return;
       }
     }
     if (_importMode == 'rewrite_business') {
       final c = _rewriteConfirmationController.text.trim();
       if (c != 'بازنویسی' && c != 'REWRITE') {
-        SnackBarHelper.showError(context, message: adminTx(context, 'برای بازنویسی عبارت «بازنویسی» یا REWRITE را وارد کنید', 'Type بازنویسی or REWRITE to rewrite'));
+        SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageTypeOrRewriteToRewrite);
         return;
       }
     }
@@ -258,8 +259,8 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       SnackBarHelper.showSuccess(
         context,
         message: _dryRun
-            ? adminTx(context, 'شبیه‌سازی در صف قرار گرفت', 'Dry run queued')
-            : adminTx(context, 'ایمپورت در پس‌زمینه شروع شد', 'Import started in the background'),
+            ? AppLocalizations.of(context).aLegacyDatabaseImportPageDryRunQueued
+            : AppLocalizations.of(context).aLegacyDatabaseImportPageImportStartedInTheBackground,
       );
     } catch (e) {
       if (mounted) {
@@ -280,7 +281,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final theme = Theme.of(context);
     final hub = context.settingsHub;
     return AdminCompactScaffold(
-      title: adminTx(context, 'ایمپورت دیتابیس قدیمی', 'Legacy database import'),
+      title: AppLocalizations.of(context).settingsLegacyDatabaseImport,
       body: SingleChildScrollView(
         padding: hub.pagePadding,
         child: Column(
@@ -312,7 +313,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.analytics_outlined),
-                    label: Text(adminTx(context, 'تحلیل فایل', 'Analyze file')),
+                    label: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageAnalyzeFile),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -327,8 +328,8 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
                           )
                         : const Icon(Icons.cloud_upload_outlined),
                     label: Text(_dryRun
-                        ? adminTx(context, 'اجرای آزمایشی', 'Run dry-run')
-                        : adminTx(context, 'شروع ایمپورت', 'Start import')),
+                        ? AppLocalizations.of(context).dryRun
+                        : AppLocalizations.of(context).aLegacyDatabaseImportPageStartImport),
                   ),
                 ),
               ],
@@ -344,11 +345,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          adminTx(
-            context,
-            'دامپ MySQL نسخه قدیمی حسابیکس یا فایل .hs60 / .zip حاوی SQL را بارگذاری کنید. داده‌ها از مسیر سرویس‌های استاندارد ثبت می‌شوند.',
-            'Upload an old Hesabix MySQL dump or an .hs60 / .zip file that contains SQL. Data is written through the standard services.',
-          ),
+          AppLocalizations.of(context).aLegacyDatabaseImportPageUploadAnOldHesabixMysqlDump,
           style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
         ),
       ),
@@ -363,14 +360,14 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              adminTx(context, 'فایل SQL', 'SQL file'),
+              AppLocalizations.of(context).aLegacyDatabaseImportPageSqlFile,
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _loading ? null : _pickFile,
               icon: const Icon(Icons.upload_file),
-              label: Text(_filename ?? adminTx(context, 'انتخاب فایل .sql / .hs60 / .zip', 'Choose .sql / .hs60 / .zip')),
+              label: Text(_filename ?? AppLocalizations.of(context).aLegacyDatabaseImportPageChooseSqlHs60Zip),
             ),
           ],
         ),
@@ -386,7 +383,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              adminTx(context, 'تنظیمات ایمپورت', 'Import options'),
+              AppLocalizations.of(context).aLegacyDatabaseImportPageImportOptions,
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 8),
@@ -394,13 +391,13 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
               value: _importMode,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: adminTx(context, 'حالت ایمپورت', 'Import mode'),
+                labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageImportMode,
                 border: const OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: 'new_business', child: Text(adminTx(context, 'کسب‌وکار جدید', 'New business'))),
-                DropdownMenuItem(value: 'merge_into_business', child: Text(adminTx(context, 'ادغام در کسب‌وکار موجود', 'Merge into an existing business'))),
-                DropdownMenuItem(value: 'rewrite_business', child: Text(adminTx(context, 'بازنویسی کسب‌وکار موجود', 'Rewrite an existing business'))),
+                DropdownMenuItem(value: 'new_business', child: Text(AppLocalizations.of(context).newBusiness)),
+                DropdownMenuItem(value: 'merge_into_business', child: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageMergeIntoAnExistingBusiness)),
+                DropdownMenuItem(value: 'rewrite_business', child: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageRewriteAnExistingBusiness)),
               ],
               onChanged: _loading ? null : (v) => setState(() => _importMode = v ?? 'new_business'),
             ),
@@ -409,7 +406,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
               controller: _targetBusinessIdController,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: adminTx(context, 'شناسه کسب‌وکار هدف', 'Target business ID'),
+                labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageTargetBusinessId,
                 border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -419,7 +416,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
               controller: _ownerUserIdController,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: adminTx(context, 'شناسه مالک (اختیاری)', 'Owner user ID (optional)'),
+                labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageOwnerUserIdOptional,
                 border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -430,7 +427,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
                 controller: _rewriteConfirmationController,
                 decoration: InputDecoration(
                   isDense: true,
-                  labelText: adminTx(context, 'برای بازنویسی «بازنویسی» یا REWRITE را بنویسید', 'Type بازنویسی or REWRITE'),
+                  labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageTypeOrRewrite,
                   border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.warning_amber),
                 ),
@@ -439,20 +436,20 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              title: Text(adminTx(context, 'اجرای آزمایشی (بدون ذخیره)', 'Dry run (nothing is saved)')),
+              title: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageDryRunNothingIsSaved),
               value: _dryRun,
               onChanged: _loading ? null : (v) => setState(() => _dryRun = v),
             ),
             const Divider(),
-            _scopeSwitch(adminTx(context, 'کاربران', 'Users'), _importUsers, (v) => _importUsers = v),
-            _scopeSwitch(adminTx(context, 'مستر دیتا', 'Master data'), _importMaster, (v) => _importMaster = v),
-            _scopeSwitch(adminTx(context, 'فاکتورها', 'Invoices'), _importInvoices, (v) => _importInvoices = v),
-            _scopeSwitch(adminTx(context, 'دریافت و پرداخت', 'Receipts and payments'), _importReceipts, (v) => _importReceipts = v),
-            _scopeSwitch(adminTx(context, 'هزینه و درآمد', 'Expenses and income'), _importExpenseIncome, (v) => _importExpenseIncome = v),
-            _scopeSwitch(adminTx(context, 'انبارها و حواله‌ها', 'Warehouses and transfers'), _importWarehouses, (v) => _importWarehouses = v),
-            _scopeSwitch(adminTx(context, 'انتقال وجه', 'Money transfers'), _importTransfers, (v) => _importTransfers = v),
-            _scopeSwitch(adminTx(context, 'تراز افتتاحیه', 'Opening balance'), _importOpeningBalance, (v) => _importOpeningBalance = v),
-            _scopeSwitch(adminTx(context, 'چک‌ها', 'Checks'), _importChecks, (v) => _importChecks = v),
+            _scopeSwitch(AppLocalizations.of(context).users, _importUsers, (v) => _importUsers = v),
+            _scopeSwitch(AppLocalizations.of(context).aLegacyDatabaseImportPageMasterData, _importMaster, (v) => _importMaster = v),
+            _scopeSwitch(AppLocalizations.of(context).invoices, _importInvoices, (v) => _importInvoices = v),
+            _scopeSwitch(AppLocalizations.of(context).receiptsAndPayments, _importReceipts, (v) => _importReceipts = v),
+            _scopeSwitch(AppLocalizations.of(context).expenseAndIncome, _importExpenseIncome, (v) => _importExpenseIncome = v),
+            _scopeSwitch(AppLocalizations.of(context).aLegacyDatabaseImportPageWarehousesAndTransfers, _importWarehouses, (v) => _importWarehouses = v),
+            _scopeSwitch(AppLocalizations.of(context).aLegacyDatabaseImportPageMoneyTransfers, _importTransfers, (v) => _importTransfers = v),
+            _scopeSwitch(AppLocalizations.of(context).openingBalance, _importOpeningBalance, (v) => _importOpeningBalance = v),
+            _scopeSwitch(AppLocalizations.of(context).reportsChecksTitle, _importChecks, (v) => _importChecks = v),
           ],
         ),
       ),
@@ -481,19 +478,19 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              adminTx(context, 'نتیجه تحلیل', 'Analysis'),
+              AppLocalizations.of(context).aLegacyDatabaseImportPageAnalysis,
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 8),
             if (!valid)
               ...errors.map((e) => Text('• $e', style: TextStyle(color: theme.colorScheme.error))),
-            Text('${adminTx(context, 'کسب‌وکار', 'Businesses')}: ${analysis['business_count'] ?? 0}'),
-            Text('${adminTx(context, 'کاربر', 'Users')}: ${analysis['user_count'] ?? 0}'),
-            Text('${adminTx(context, 'اسناد', 'Documents')}: ${analysis['document_count'] ?? 0}'),
-            Text('${adminTx(context, 'سطرهای سند', 'Document lines')}: ${analysis['document_row_count'] ?? 0}'),
+            Text('${AppLocalizations.of(context).mobileLauncherBusinessFallback}: ${analysis['business_count'] ?? 0}'),
+            Text('${AppLocalizations.of(context).user}: ${analysis['user_count'] ?? 0}'),
+            Text('${AppLocalizations.of(context).documents}: ${analysis['document_count'] ?? 0}'),
+            Text('${AppLocalizations.of(context).docDlgDocumentLines}: ${analysis['document_row_count'] ?? 0}'),
             if (docTypes.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(adminTx(context, 'انواع سند', 'Document types'), style: theme.textTheme.labelLarge),
+              Text(AppLocalizations.of(context).aLegacyDatabaseImportPageDocumentTypes, style: theme.textTheme.labelLarge),
               ...docTypes.entries.map((e) => Text('  ${e.key}: ${e.value}')),
             ],
           ],
@@ -520,7 +517,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${adminTx(context, 'وضعیت کار', 'Job')}: ${state ?? "—"}',
+              '${AppLocalizations.of(context).aLegacyDatabaseImportPageJob}: ${state ?? "—"}',
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             if (message.isNotEmpty) Text(message),

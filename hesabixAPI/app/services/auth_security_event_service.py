@@ -71,9 +71,7 @@ def check_login_backoff(
 	n = int(db.execute(q).scalar() or 0)
 	if n < max_fails:
 		return
-	raise ApiError(
-		"LOGIN_BACKOFF",
-		f"به‌دلیل تلاش‌های ناموفق متعدد، لطفاً {backoff_seconds} ثانیه صبر کنید و دوباره تلاش کنید.",
+	raise ApiError("LOGIN_BACKOFF", "LOGIN_BACKOFF",
 		http_status=429,
 		details={"retry_after_seconds": backoff_seconds} if backoff_seconds else None,
 	)

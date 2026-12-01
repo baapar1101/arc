@@ -86,7 +86,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در بارگذاری ارزها: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).bizInfoErrorLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -126,7 +126,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       await _syncAuthStoreCurrencies();
       
       if (mounted) {
-        SnackBarHelper.show(context, message: 'ارز با موفقیت اضافه شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurTheCurrencyWasAdded);
         if (wasFirstSecondary && _businessCurrencies.isNotEmpty) {
           await _showMultiCurrencyOnboarding();
         }
@@ -148,40 +148,40 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       builder: (ctx) {
         final theme = Theme.of(ctx);
         return AlertDialog(
-          title: const Text('چندارزی فعال شد'),
+          title: Text(AppLocalizations.of(context).bizCurMultiCurrencyIsOn),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'از این لحظه قابلیت‌های ارزی در نوار ابزار، فاکتور، پرداخت، انتقال بانکی، اشخاص و گزارش‌ها ظاهر می‌شود.',
+                  AppLocalizations.of(context).bizCurCurrencyFeaturesNowAppearInThe,
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 14),
                 _onboardingStep(
                   theme,
                   Icons.currency_exchange,
-                  '۱. نرخ مرجع روز',
-                  'از چیپ «نرخ ارز» در نوار ابزار بالا، نرخ را دستی ثبت کنید یا از اسنپ‌شات مرکزی بگیرید.',
+                  AppLocalizations.of(context).bizCur1DailyReferenceRate,
+                  AppLocalizations.of(context).bizCurUseTheFxRateChipIn,
                 ),
                 _onboardingStep(
                   theme,
                   Icons.receipt_long,
-                  '۲. فاکتور و پرداخت',
-                  'در فاکتور ارز و نرخ را انتخاب کنید؛ پرداخت می‌تواند با ارز دیگر و نرخ جداگانه ثبت شود.',
+                  AppLocalizations.of(context).bizCur2InvoiceAndPayment,
+                  AppLocalizations.of(context).bizCurPickTheCurrencyAndRateOn,
                 ),
                 _onboardingStep(
                   theme,
                   Icons.filter_alt_outlined,
-                  '۳. اسناد و گزارش‌ها',
-                  'در بالای صفحه فیلتر ارز (یا «همه ارزها») را بزنید تا اسناد ارزی شفاف بمانند.',
+                  AppLocalizations.of(context).bizCur3DocumentsAndReports,
+                  AppLocalizations.of(context).bizCurUseTheCurrencyFilterAtThe,
                 ),
                 _onboardingStep(
                   theme,
                   Icons.people_outline,
-                  '۴. اشخاص',
-                  'مانده هر ارز جداگانه و جمع معادل پایه در جزئیات شخص نمایش داده می‌شود.',
+                  AppLocalizations.of(context).bizCur4People,
+                  AppLocalizations.of(context).bizCurEachCurrencyBalanceAndTheBase,
                 ),
               ],
             ),
@@ -189,12 +189,12 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('بعداً'),
+              child: Text(AppLocalizations.of(context).verificationLater),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx),
               icon: const Icon(Icons.check),
-              label: const Text('متوجه شدم'),
+              label: Text(AppLocalizations.of(context).gotIt),
             ),
           ],
         );
@@ -242,21 +242,21 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
         final count = usage['document_count'] as int? ?? usage['total'] as int? ?? 0;
         final detail = blockers.isNotEmpty
             ? blockers.join('\n• ')
-            : 'این ارز در $count مورد استفاده شده و قابل حذف نیست.';
+            : AppLocalizations.of(context).bizCurThisCurrencyIsUsedInP0('${count}');
         if (mounted) {
           await showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('امکان حذف وجود ندارد'),
+              title: Text(AppLocalizations.of(context).bizCurCannotDelete),
               content: Text(
                 blockers.isNotEmpty
-                    ? 'این ارز قابل حذف نیست:\n• $detail'
+                    ? AppLocalizations.of(context).bizCurThisCurrencyCannotBeDeletedP0('${detail}')
                     : detail,
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('متوجه شدم'),
+                  child: Text(AppLocalizations.of(context).gotIt),
                 ),
               ],
             ),
@@ -269,16 +269,16 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('تأیید حذف ارز'),
-          content: Text('آیا از حذف ارز "$currencyTitle" اطمینان دارید؟'),
+          title: Text(AppLocalizations.of(context).bizCurConfirmCurrencyDeletion),
+          content: Text(AppLocalizations.of(context).bizCurAreYouSureYouWantTo('${currencyTitle}')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('انصراف'),
+              child: Text(AppLocalizations.of(context).cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('حذف'),
+              child: Text(AppLocalizations.of(context).reportTemplateDelete),
             ),
           ],
         ),
@@ -297,7 +297,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       await _syncAuthStoreCurrencies();
       
       if (mounted) {
-        SnackBarHelper.show(context, message: 'ارز با موفقیت حذف شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurTheCurrencyWasDeleted);
       }
     } catch (e) {
       if (mounted) {
@@ -322,7 +322,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
     
     if (availableCurrencies.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'همه ارزهای موجود قبلاً اضافه شده‌اند');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurAllAvailableCurrenciesHaveAlreadyBeen);
       }
       return;
     }
@@ -355,7 +355,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       await _loadCurrencies();
       
       if (mounted) {
-        SnackBarHelper.show(context, message: 'ارز پیش‌فرض با موفقیت تنظیم شد');
+        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurTheDefaultCurrencyWasSet);
       }
     } catch (e) {
       if (mounted) {
@@ -403,7 +403,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _loadCurrencies,
-                child: const Text('تلاش مجدد'),
+                child: Text(AppLocalizations.of(context).loanFacilityRetry),
               ),
             ],
           ),
@@ -448,8 +448,8 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                                     color: cs.primary.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: const Text(
-                                    'ارز پیش‌فرض',
+                                  child: Text(
+                                    AppLocalizations.of(context).defaultCurrency,
                                     style: TextStyle(fontSize: 12),
                                   ),
                                 ),
@@ -460,19 +460,19 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       ),
                       IconButton(
                         icon: const Icon(Icons.info_outline),
-                        tooltip: 'این ارز در زمان ایجاد کسب‌وکار انتخاب شده و قابل تغییر نیست',
+                        tooltip: AppLocalizations.of(context).bizCurThisCurrencyWasChosenWhenThe,
                         onPressed: () {
                           showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('ارز پیش‌فرض'),
-                              content: const Text(
-                                'این ارز در زمان ایجاد کسب‌وکار انتخاب شده و قابل تغییر نیست.',
+                              title: Text(AppLocalizations.of(context).defaultCurrency),
+                              content: Text(
+                                AppLocalizations.of(context).bizCurThisCurrencyWasChosenWhenThe2,
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context),
-                                  child: const Text('متوجه شدم'),
+                                  child: Text(AppLocalizations.of(context).gotIt),
                                 ),
                               ],
                             ),
@@ -499,7 +499,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                           SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'کسب‌وکار شما ارز پیش‌فرض تنظیم نکرده است',
+                              AppLocalizations.of(context).bizCurThisBusinessHasNoDefaultCurrency,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: SemanticColorResolver.warning(context),
@@ -511,7 +511,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       ),
                       SizedBox(height: 12),
                       Text(
-                        'لطفاً یک ارز پیش‌فرض انتخاب کنید تا بتوانید سند حسابداری ثبت کنید.',
+                        AppLocalizations.of(context).bizCurSelectADefaultCurrencySoYou,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 13,
@@ -521,9 +521,9 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       DropdownButtonFormField<int>(
                         value: _selectedDefaultCurrencyId,
                         decoration: InputDecoration(
-                          labelText: 'ارز پیش‌فرض *',
+                          labelText: AppLocalizations.of(context).bizInfoDefaultCurrency,
                           border: const OutlineInputBorder(),
-                          helperText: 'این ارز به صورت پیش‌فرض در تمام اسناد حسابداری استفاده می‌شود',
+                          helperText: AppLocalizations.of(context).bizInfoThisCurrencyIsUsedByDefault,
                           filled: true,
                           fillColor: Colors.white,
                         ),
@@ -555,7 +555,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : Icon(Icons.check),
-                          label: Text(_savingDefaultCurrency ? 'در حال ذخیره...' : 'تنظیم ارز پیش‌فرض'),
+                          label: Text(_savingDefaultCurrency ? AppLocalizations.of(context).saving : AppLocalizations.of(context).bizCurSetDefaultCurrency),
                           style: FilledButton.styleFrom(
                             backgroundColor: SemanticColorResolver.warning(context),
                             foregroundColor: Colors.white,
@@ -581,8 +581,8 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       children: [
                         Icon(Icons.currency_exchange, color: cs.primary),
                         const SizedBox(width: 8),
-                        const Text(
-                          'ارزهای جانبی',
+                        Text(
+                          AppLocalizations.of(context).extraCurrencies,
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -593,7 +593,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                         padding: const EdgeInsets.all(16),
                         child: Center(
                           child: Text(
-                            'هیچ ارز جانبی اضافه نشده است',
+                            AppLocalizations.of(context).bizCurNoExtraCurrencyHasBeenAdded,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         ),
@@ -612,7 +612,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                               IconButton(
                                 icon: const Icon(Icons.delete_outline),
                                 color: cs.error,
-                                tooltip: 'حذف ارز',
+                                tooltip: AppLocalizations.of(context).aCurrenciesAdminPageDeleteCurrency,
                                 onPressed: () => _removeCurrency(
                                   currency['id'] as int,
                                   currency['title'] ?? currency['code'] ?? '',
@@ -626,7 +626,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                     OutlinedButton.icon(
                       onPressed: _showAddCurrencyDialog,
                       icon: const Icon(Icons.add),
-                      label: const Text('اضافه کردن ارز'),
+                      label: Text(AppLocalizations.of(context).bizCurAddCurrency),
                     ),
                   ],
                 ),
@@ -734,14 +734,14 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'انتخاب ارز جدید',
+                          AppLocalizations.of(context).bizCurSelectANewCurrency,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${widget.availableCurrencies.length} ارز موجود',
+                          AppLocalizations.of(context).bizCurP0CurrenciesAvailable('${widget.availableCurrencies.length}'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -752,7 +752,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
-                    tooltip: 'بستن',
+                    tooltip: AppLocalizations.of(context).close,
                   ),
                 ],
               ),
@@ -768,7 +768,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'جستجو بر اساس نام، کد یا نماد ارز...',
+                        hintText: AppLocalizations.of(context).bizCurSearchByNameCodeOrCurrency,
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -788,7 +788,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                           Icons.clear,
                           color: hasText ? null : Colors.transparent,
                         ),
-                        tooltip: 'پاک کردن',
+                        tooltip: AppLocalizations.of(context).clear,
                         onPressed: hasText ? () => _searchController.clear() : null,
                       );
                     },
@@ -812,14 +812,14 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            'نتیجه‌ای یافت نشد',
+                            AppLocalizations.of(context).businessesHubNoSearchResults,
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'لطفاً عبارت جستجوی دیگری را امتحان کنید',
+                            AppLocalizations.of(context).bizCurTryADifferentSearch,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                             ),
@@ -955,7 +955,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('انصراف'),
+                    child: Text(AppLocalizations.of(context).cancel),
                   ),
                 ],
               ),

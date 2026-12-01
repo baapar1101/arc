@@ -72,7 +72,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'بارگذاری ارزها: ${ErrorExtractor.forContext(e, context)}',
+          message: AppLocalizations.of(context).fxRevLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -90,7 +90,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'ابتدا از تنظیمات کسب‌وکار، ارزهای جانبی به کسب‌وکار اضافه کنید.',
+          message: AppLocalizations.of(context).fxRevFirstAddExtraCurrenciesToThe,
         );
       }
       return;
@@ -105,7 +105,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
         SnackBarHelper.showError(
           context,
           message:
-              'نرخ اسنپ‌شات برای ارزهای این کسب‌وکار یافت نشد. از مدیریت کل، واکشی نرخ را انجام دهید.',
+              AppLocalizations.of(context).fxRevNoSnapshotRateWasFoundFor,
         );
         return;
       }
@@ -114,13 +114,13 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
         final cont = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('اسنپ‌شات قدیمی'),
+            title: Text(AppLocalizations.of(context).invTxStaleSnapshot),
             content: Text(
-              'آخرین واکشی مرکزی حدود ${age ?? '—'} ساعت پیش بوده است. ادامه می‌دهید؟',
+              AppLocalizations.of(context).invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ادامه')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).authContinue)),
             ],
           ),
         );
@@ -136,7 +136,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
           return StatefulBuilder(
             builder: (context, setLocal) {
               return AlertDialog(
-                title: const Text('ثبت سریع از نرخ روز'),
+                title: Text(AppLocalizations.of(context).fxRevQuickSaveFromDailyRate),
                 content: SizedBox(
                   width: 480,
                   child: Column(
@@ -144,7 +144,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'نرخ‌ها از اسنپ‌شات مرکزی سیستم خوانده می‌شوند (بدون درخواست به API خارجی).',
+                        AppLocalizations.of(context).fxRevRatesAreReadFromTheCentral,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),
@@ -172,11 +172,11 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                                   });
                                 },
                                 title: Text(
-                                  '${it['currency_code']} — نرخ به پایه: '
+                                  AppLocalizations.of(context).fxRevP0RateToBase('${it['currency_code']}')
                                   '${it['rate_to_base'] != null ? formatFxRateForDisplay(it['rate_to_base']) : '—'}',
                                 ),
                                 subtitle: Text(
-                                  'اسنپ‌شات: ${it['fetched_at'] ?? '—'} · ${it['name_fa'] ?? ''}',
+                                  AppLocalizations.of(context).fxRevSnapshotP0P1('${it['fetched_at'] ?? '—'}', '${it['name_fa'] ?? ''}'),
                                 ),
                               ),
                           ],
@@ -186,10 +186,10 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                   ),
                 ),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
                   FilledButton(
                     onPressed: selected.isEmpty ? null : () => Navigator.pop(ctx, true),
-                    child: const Text('ثبت نرخ‌ها'),
+                    child: Text(AppLocalizations.of(context).fxRevSaveRates),
                   ),
                 ],
               );
@@ -212,7 +212,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
       );
       if (!mounted) return;
       final n = result['count'] ?? bodyItems.length;
-      SnackBarHelper.show(context, message: '$n نرخ تسعیر ثبت شد');
+      SnackBarHelper.show(context, message: AppLocalizations.of(context).fxRevP0RevaluationRatesSaved('${n}'));
       _bumpListVersion();
     } catch (e) {
       if (!mounted) return;
@@ -252,7 +252,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'ابتدا از تنظیمات کسب‌وکار، ارزهای جانبی به کسب‌وکار اضافه کنید.',
+          message: AppLocalizations.of(context).fxRevFirstAddExtraCurrenciesToThe,
         );
       }
       return;
@@ -295,7 +295,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '۱ واحد ارز = نرخ × ۱ واحد از ارز اصلی کسب‌وکار',
+                      AppLocalizations.of(context).fxRev1CurrencyUnitRate1Unit,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
@@ -316,8 +316,8 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                                 curId = v;
                               });
                             },
-                      decoration: const InputDecoration(
-                        labelText: 'ارز',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -325,8 +325,8 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                     DateInputField(
                       calendarController: cal,
                       value: effective,
-                      labelText: 'تاریخ مؤثر',
-                      hintText: 'انتخاب تاریخ',
+                      labelText: AppLocalizations.of(context).fixedAssetsEffectiveDate,
+                      hintText: AppLocalizations.of(context).selectDate,
                       firstDate: DateTime(2000),
                       lastDate: DateTime(2100),
                       onChanged: (d) {
@@ -349,7 +349,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.schedule),
-                      title: const Text('ساعت مؤثر'),
+                      title: Text(AppLocalizations.of(context).fxRevEffectiveTime),
                       subtitle: Text(
                         TimeOfDay.fromDateTime(effective).format(ctx),
                       ),
@@ -373,9 +373,9 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: rateCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'نرخ',
-                        hintText: 'مثال: 58,500.25',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).aAiEvalAdminPageRate,
+                        hintText: AppLocalizations.of(context).fxRevExample5850025,
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -386,8 +386,8 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: noteCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'یادداشت (اختیاری)',
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context).firewallNoteOptional,
                         border: OutlineInputBorder(),
                       ),
                       maxLines: 2,
@@ -417,17 +417,17 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
       return;
     }
     if (curId == null) {
-      SnackBarHelper.showError(context, message: 'ارز را انتخاب کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).loanFacilityValidationSelectCurrency);
       return;
     }
     final rateStr = rateCtrl.text.trim();
     if (rateStr.isEmpty) {
-      SnackBarHelper.showError(context, message: 'نرخ را وارد کنید');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).fxRevEnterTheRate);
       return;
     }
     final rateNum = parseFormattedNumber(rateStr);
     if (rateNum == null) {
-      SnackBarHelper.showError(context, message: 'نرخ معتبر نیست');
+      SnackBarHelper.showError(context, message: AppLocalizations.of(context).fxRevTheRateIsNotValid);
       return;
     }
     final body = <String, dynamic>{
@@ -439,12 +439,12 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
     try {
       if (row == null) {
         await _service.create(widget.businessId, body);
-        if (mounted) SnackBarHelper.show(context, message: 'ثبت شد');
+        if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).fxRevSaved);
       } else {
         final id = _toInt(row['id']);
         if (id == null) return;
         await _service.update(widget.businessId, id, body);
-        if (mounted) SnackBarHelper.show(context, message: 'ذخیره شد');
+        if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
       }
       _bumpListVersion();
     } catch (e) {
@@ -461,7 +461,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(t.delete),
-        content: const Text('این نرخ حذف شود؟'),
+        content: Text(AppLocalizations.of(context).fxRevDeleteThisRate),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.delete)),
@@ -471,7 +471,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
     if (ok != true || !context.mounted) return;
     try {
       await _service.delete(widget.businessId, id);
-      if (mounted) SnackBarHelper.show(context, message: 'حذف شد');
+      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).loanFacilityDeleted);
       _bumpListVersion();
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -495,7 +495,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: _secondaryCurrencies.isEmpty
                   ? Text(
-                      'ارز جانبی فعال نیست. از تنظیمات کسب‌وکار، ارز اضافه کنید.',
+                      AppLocalizations.of(context).fxRevExtraCurrencyIsNotEnabledAdd,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.outline,
                       ),
@@ -505,15 +505,15 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                         Expanded(
                           child: DropdownButtonFormField<int?>(
                             value: _filterCurrencyId,
-                            decoration: const InputDecoration(
-                              labelText: 'فیلتر ارز',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(context).fxRevCurrencyFilter,
                               border: OutlineInputBorder(),
                               isDense: true,
                             ),
                             items: [
                               const DropdownMenuItem<int?>(
                                 value: null,
-                                child: Text('همه'),
+                                child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
                               ),
                               ..._secondaryCurrencies.map(
                                 (c) => DropdownMenuItem<int?>(
@@ -545,7 +545,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                 httpMethod: 'GET',
                 pageSizeQueryParam: 'take',
                 title: t.currencyRevaluation,
-                subtitle: '۱ واحد ارز = نرخ × ۱ واحد ارز اصلی کسب‌وکار',
+                subtitle: AppLocalizations.of(context).fxRev1CurrencyUnitRate1Unit2,
                 showBackButton: true,
                 onBack: () {
                   if (context.canPop()) {
@@ -570,7 +570,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                     IconButton(
                       onPressed: _openApplyFromGlobal,
                       icon: const Icon(Icons.bolt),
-                      tooltip: 'ثبت سریع از نرخ روز',
+                      tooltip: AppLocalizations.of(context).fxRevQuickSaveFromDailyRate,
                     ),
                   if (_canAdd)
                     IconButton(
@@ -584,7 +584,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                 columns: [
                   TextColumn(
                     'effective_at',
-                    'زمان مؤثر',
+                    AppLocalizations.of(context).fxRevEffectiveAt,
                     sortable: false,
                     searchable: false,
                     width: ColumnWidth.large,
@@ -592,7 +592,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                   ),
                   TextColumn(
                     'currency',
-                    'ارز',
+                    AppLocalizations.of(context).loanFacilitySummaryCurrency,
                     sortable: false,
                     searchable: false,
                     width: ColumnWidth.small,
@@ -606,7 +606,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                   ),
                   TextColumn(
                     'rate',
-                    'نرخ به پایه',
+                    AppLocalizations.of(context).fxRevRateToBase,
                     sortable: false,
                     searchable: false,
                     width: ColumnWidth.medium,
@@ -615,7 +615,7 @@ class _CurrencyRevaluationPageState extends State<CurrencyRevaluationPage> {
                   ),
                   TextColumn(
                     'note',
-                    'یادداشت',
+                    AppLocalizations.of(context).loanFacilityFieldNotes,
                     sortable: false,
                     searchable: true,
                     width: ColumnWidth.large,

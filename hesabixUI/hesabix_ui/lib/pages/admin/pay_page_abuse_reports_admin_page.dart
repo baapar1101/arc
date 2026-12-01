@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
@@ -131,10 +132,10 @@ class _PayPageAbuseReportsAdminPageState
     final t = AppLocalizations.of(context);
     return AdminCompactScaffold(
       title: t.settingsPayPageAbuseReports,
-      subtitle: adminTx(context, 'گزارش‌های سوءاستفاده از صفحهٔ پرداخت', 'Payment page abuse reports'),
+      subtitle: AppLocalizations.of(context).aPayPageAbuseReportsPaymentPageAbuseReports,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: AppLocalizations.of(context).workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),

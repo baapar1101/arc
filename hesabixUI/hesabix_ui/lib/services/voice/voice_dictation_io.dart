@@ -1,8 +1,17 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_sound/flutter_sound.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class VoiceDictationController {
   final FlutterSoundRecorder _recorder = FlutterSoundRecorder();
@@ -13,7 +22,7 @@ class VoiceDictationController {
   Future<void> start({required void Function(List<int> pcmChunk) onPcm}) async {
     final mic = await Permission.microphone.request();
     if (!mic.isGranted) {
-      throw Exception('دسترسی میکروفون داده نشد');
+      throw Exception(_svcL10n().voiceMicDenied);
     }
     if (!_open) {
       await _recorder.openRecorder();

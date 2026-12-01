@@ -187,10 +187,10 @@ async def get_report_template(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	entity = ReportTemplateService.get_template(db=db, template_id=template_id, business_id=business_id)
 	if not entity:
-		raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return {
 		"id": entity.id,
 		"business_id": entity.business_id,
@@ -230,7 +230,7 @@ async def create_report_template(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	body = dict(body or {})
 	body["business_id"] = business_id
 	entity = ReportTemplateService.create_template(db=db, data=body, user_id=ctx.get_user_id())
@@ -252,7 +252,7 @@ async def update_report_template(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	entity = ReportTemplateService.update_template(db=db, template_id=template_id, data=body or {}, business_id=business_id)
 	return {"id": entity.id, "version": entity.version}
 
@@ -271,7 +271,7 @@ async def delete_report_template(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	ReportTemplateService.delete_template(db=db, template_id=template_id, business_id=business_id)
 	return success_response(data={"deleted": True}, request=request, message="Deleted")
 
@@ -291,18 +291,18 @@ async def publish_report_template(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	is_published = bool((body or {}).get("published", True))
 	if is_published:
 		if not ctx.can_approve_section("report_templates"):
-			raise ApiError("FORBIDDEN", "Missing permission: report_templates.approve", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		entity_check = ReportTemplateService.get_template(db=db, template_id=template_id, business_id=business_id)
 		if not entity_check:
-			raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		if (entity_check.engine or "").lower() in ("builder", "template_v2"):
 			_validate_design_for_publish(entity_check)
 		if (entity_check.status or "").lower() != "approved":
-			raise ApiError("VALIDATION_ERROR", "Template must be approved before publishing", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	entity = ReportTemplateService.publish_template(db=db, template_id=template_id, business_id=business_id, is_published=is_published)
 	return {"id": entity.id, "status": entity.status}
 
@@ -324,31 +324,31 @@ async def transition_report_template_status(
 	to_status = str((body or {}).get("to_status") or "").strip().lower()
 	reason = str((body or {}).get("reason") or "").strip() or None
 	if not to_status:
-		raise ApiError("VALIDATION_ERROR", "to_status is required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	entity = ReportTemplateService.get_template(db=db, template_id=template_id, business_id=business_id)
 	if not entity:
-		raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	# نقش‌ها:
 	# - reviewer/publisher: approve
 	# - designer: write
 	if to_status == "in_review" and not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if to_status in ("approved", "published") and not ctx.can_approve_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.approve", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if to_status == "deprecated" and not ctx.can_approve_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.approve", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if to_status == "draft":
 		cur = (entity.status or "").lower()
 		if cur in ("approved", "published", "deprecated") and not ctx.can_approve_section("report_templates"):
-			raise ApiError("FORBIDDEN", "Missing permission: report_templates.approve", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		if not (ctx.can_write_section("report_templates") or ctx.can_approve_section("report_templates")):
-			raise ApiError("FORBIDDEN", "Missing permission: report_templates.write|approve", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if to_status in ("deprecated", "draft") and not reason:
-		raise ApiError("VALIDATION_ERROR", "reason is required for this transition", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if to_status == "published":
 		# نشر فقط برای قالب approved و بدون خطای validation
 		if (entity.status or "").lower() != "approved":
-			raise ApiError("VALIDATION_ERROR", "Template must be approved before publishing", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		if (entity.engine or "").lower() in ("builder", "template_v2"):
 			_validate_design_for_publish(entity)
 	entity = ReportTemplateService.transition_status(
@@ -377,10 +377,10 @@ async def report_template_status_events(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_read_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	entity = ReportTemplateService.get_template(db=db, template_id=template_id, business_id=business_id)
 	if not entity:
-		raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	events = ReportTemplateService.list_status_events(
 		db=db,
 		template_id=template_id,
@@ -425,7 +425,7 @@ async def report_templates_status_events_report(
 	db: Session = Depends(get_db),
 ):
 	if not (ctx.can_approve_section("report_templates") or ctx.can_export_section("report_templates")):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.approve|export", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	lim = max(1, min(int(limit or 100), 500))
 	off = max(0, int(offset or 0))
 	q = db.query(ReportTemplateStatusEvent).filter(
@@ -443,7 +443,7 @@ async def report_templates_status_events_report(
 			dt_to = datetime.fromisoformat(str(to_date).replace("Z", "+00:00"))
 			q = q.filter(ReportTemplateStatusEvent.created_at <= dt_to)
 	except Exception:
-		raise ApiError("VALIDATION_ERROR", "Invalid date filter format (use ISO date/time)", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	total_count = q.count()
 	order_field = ReportTemplateStatusEvent.created_at
 	if str(sort_by).strip().lower() == "to_status":
@@ -548,20 +548,20 @@ async def set_default_template(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	module_key = str((body or {}).get("module_key") or "")
 	if not module_key:
-		raise ApiError("VALIDATION_ERROR", "module_key is required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	subtype = (body or {}).get("subtype")
 	if not is_known_scope(module_key, str(subtype) if subtype is not None else None):
-		raise ApiError("VALIDATION_ERROR", "Unknown report template scope", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	template_id = int((body or {}).get("template_id") or 0)
 	if template_id <= 0:
-		raise ApiError("VALIDATION_ERROR", "template_id is required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	# فقط اجازه پیش‌فرض کردن قالب منتشرشده
 	entity_check = ReportTemplateService.get_template(db=db, template_id=template_id, business_id=business_id)
 	if not entity_check or entity_check.status != "published":
-		raise ApiError("VALIDATION_ERROR", "Only published templates can be set as default", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	entity = ReportTemplateService.set_default(
 		db=db,
 		business_id=business_id,
@@ -588,7 +588,7 @@ async def preview_report_template(
 	from weasyprint import HTML
 	from weasyprint.text.fonts import FontConfiguration
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	engine = str((body or {}).get("engine") or "").lower() or "jinja2"
 	content_html = (body or {}).get("content_html") or ""
 	content_css = (body or {}).get("content_css") or ""
@@ -639,7 +639,7 @@ async def preview_report_template_html(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	engine = str((body or {}).get("engine") or "").lower() or "jinja2"
 	content_html = (body or {}).get("content_html") or ""
 	content_css = (body or {}).get("content_css") or ""
@@ -685,7 +685,7 @@ async def preview_report_template_pdf(
 	from weasyprint.text.fonts import FontConfiguration
 	from fastapi.responses import Response
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	engine = str((body or {}).get("engine") or "").lower() or "jinja2"
 	content_html = (body or {}).get("content_html") or ""
 	content_css = (body or {}).get("content_css") or ""
@@ -740,7 +740,7 @@ async def report_template_schema(
 	db: Session = Depends(get_db),
 ):
 	if not is_known_scope(module_key, subtype):
-		raise ApiError("VALIDATION_ERROR", "Unknown report template scope", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	# نمونه ساده بر اساس ماژول‌های رایج
 	def base():
 		return {
@@ -1087,13 +1087,13 @@ async def validate_builder_design(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	module_key = str((body or {}).get("module_key") or "")
 	subtype_raw = (body or {}).get("subtype")
 	subtype = str(subtype_raw) if subtype_raw not in (None, "") else None
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	out = ReportTemplateService.validate_builder_design_scope(module_key, subtype, design)
 	return out
 
@@ -1172,13 +1172,13 @@ async def validate_v2_design_endpoint(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	module_key = str((body or {}).get("module_key") or "")
 	subtype_raw = (body or {}).get("subtype")
 	subtype = str(subtype_raw) if subtype_raw not in (None, "") else None
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	return ReportTemplateService.validate_template_v2_design_scope(module_key, subtype, design)
 
 
@@ -1196,10 +1196,10 @@ async def compile_v2_design_endpoint(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	try:
 		html, css, header, footer = compile_template_design_to_jinja_html(design)
 	except Exception as ex:
@@ -1226,13 +1226,13 @@ async def validate_studio_design_endpoint(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	module_key = str((body or {}).get("module_key") or "")
 	subtype_raw = (body or {}).get("subtype")
 	subtype = str(subtype_raw) if subtype_raw not in (None, "") else None
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	return ReportTemplateService.validate_template_v2_design_scope(module_key, subtype, design)
 
 
@@ -1250,10 +1250,10 @@ async def compile_studio_design_endpoint(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	try:
 		html, css, header, footer = compile_template_design_to_jinja_html(design)
 	except Exception as ex:
@@ -1280,10 +1280,10 @@ async def migrate_v2_to_v3_endpoint(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	try:
 		migrated = migrate_v2_design_to_v3(design)
 	except Exception as ex:
@@ -1305,10 +1305,10 @@ async def migrate_v3_to_v4_endpoint(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	design = (body or {}).get("design") or {}
 	if not isinstance(design, dict):
-		raise ApiError("VALIDATION_ERROR", "design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	try:
 		migrated = migrate_v3_design_to_v4(design)
 	except Exception as ex:
@@ -1330,13 +1330,13 @@ async def migrate_builder_to_v2(
 	db: Session = Depends(get_db),
 ):
 	if not ctx.can_write_section("report_templates"):
-		raise ApiError("FORBIDDEN", "Missing permission: report_templates.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	module_key = str((body or {}).get("module_key") or "")
 	subtype_raw = (body or {}).get("subtype")
 	subtype = str(subtype_raw) if subtype_raw not in (None, "") else None
 	builder_design = (body or {}).get("builder_design") or (body or {}).get("design") or {}
 	if not isinstance(builder_design, dict):
-		raise ApiError("VALIDATION_ERROR", "builder_design must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	try:
 		design = migrate_builder_design_to_v2(module_key, subtype, builder_design)
 	except Exception as ex:
