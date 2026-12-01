@@ -1,6 +1,6 @@
 from functools import lru_cache
 from urllib.parse import quote_plus
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.runtime_paths import settings_env_file, voice_data_dir
@@ -16,6 +16,10 @@ class Settings(BaseSettings):
 	debug: bool = True
 
 	# Database
+	# Explicit managed database configuration; existing Docker installations remain unchanged.
+	arc_database_url: SecretStr | None = None
+	arc_migration_database_url: SecretStr | None = None
+	arc_db_ssl_root_cert: str = "/etc/ssl/certs/ca-certificates.crt"
 	db_user: str = "hesabix"
 	db_password: str = "change_me"
 	db_host: str = "localhost"
@@ -179,9 +183,22 @@ class Settings(BaseSettings):
 
 	@property
 	def postgresql_dsn(self) -> str:
+		if self.arc_database_url is not None:
+			from app.core.managed_database import managed_postgres_url
+			return managed_postgres_url(self.arc_database_url.get_secret_value(), root_cert=self.arc_db_ssl_root_cert).render_as_string(hide_password=False)
 		return (
 			f"postgresql+psycopg2://{self.db_user}:{quote_plus(self.db_password)}@{self.db_host}:{self.db_port}/{self.db_name}"
 		)
+
+
+	@property
+	def migration_postgresql_dsn(self) -> str:
+		if self.arc_database_url is not None or self.arc_migration_database_url is not None:
+			if self.arc_migration_database_url is None:
+				raise ValueError("ARC_MIGRATION_DATABASE_URL is required for managed migrations")
+			from app.core.managed_database import managed_postgres_url
+			return managed_postgres_url(self.arc_migration_database_url.get_secret_value(), root_cert=self.arc_db_ssl_root_cert).render_as_string(hide_password=False)
+		return self.postgresql_dsn
 
 
 @lru_cache(maxsize=1)
