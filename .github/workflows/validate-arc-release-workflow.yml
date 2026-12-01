@@ -51,7 +51,8 @@ jobs:
           deploy = jobs["deploy-production"]
           assert deploy["needs"] == "verify-distribution"
           assert deploy["environment"] == "arc-production"
-          assert deploy["steps"][0]["env"]["VERCEL_TOKEN"] == '${{ secrets.ARC_VERCEL_TOKEN }}'
+          # Construct the expression as data; Actions must not interpolate a secret in PR CI.
+          assert deploy["steps"][0]["env"]["VERCEL_TOKEN"] == chr(36) + '{{ secrets.ARC_VERCEL_TOKEN }}'
           for job in jobs.values():
               for step in job["steps"]:
                   if "run" not in step:
