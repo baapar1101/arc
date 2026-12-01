@@ -35,3 +35,7 @@ Baseline: PR #8 head f8fee54f9696ad1de68e26bb8dc64f94f17a7825. Keep the current 
 - Actual tamas backup and file volume access unavailable; no customer data has been migrated.
 - Neon and Redis are not installed for this project at initial assessment. Provisioning and paid plan changes require dashboard actions when connector cannot do them or terms/cost approval is needed.
 - Daemon eligibility and all voice/telephony behavior not yet proven. Vercel Hobby is non-commercial; do not operate business production on it.
+
+## Scheduler migration safety gate
+
+The 27 original leader-only loops are now registered with the same intervals; the optional moderation loop remains separate. The managed scheduler supervisor uses a dedicated TLS PostgreSQL connection and session advisory lock. The managed job audit allowlist is intentionally empty. A connection loss or completed/failed task stops the supervisor rather than acquiring a new lock in place. Advisory locks cannot fence writes or external side effects during a partition. Each job needs a repeatability, interrupted-work recovery, transactional claim/fencing (where applicable), and outbound side-effect review before being enabled. Do not activate the example daemon configuration on a paid or live environment. Existing API startup retains the legacy local lock and job registry; no production traffic switch is approved.
