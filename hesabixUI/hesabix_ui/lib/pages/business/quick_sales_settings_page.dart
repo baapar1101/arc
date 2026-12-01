@@ -606,7 +606,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 ),
                                 items: [
                                   ...kInvoicePrintPaperOptions.map(
-                                    (o) => DropdownMenuItem(value: o.value, child: Text(o.labelFa)),
+                                    (o) => DropdownMenuItem(value: o.value, child: Text(o.localizedLabel(AppLocalizations.of(context)))),
                                   ),
                                 ],
                                 onChanged: (v) {

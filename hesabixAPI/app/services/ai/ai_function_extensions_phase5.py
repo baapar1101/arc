@@ -9,6 +9,7 @@ from datetime import date, datetime
 from typing import Any, Dict, List, TYPE_CHECKING
 
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 if TYPE_CHECKING:
     from app.services.ai.function_registry import AIFunctionRegistry
@@ -128,15 +129,15 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         try:
             document_id = int(invoice_id)
         except (TypeError, ValueError) as exc:
-            raise ValueError("invoice_id باید شناسهٔ عددی باشد") from exc
+            raise ValueError("AI_VE_916f53cba2df") from exc
         doc = context["db"].query(Document).filter(
             Document.id == document_id,
             Document.business_id == business_id,
         ).with_for_update().first()
         if not doc or doc.document_type not in {"invoice_sales", "invoice_sales_return"}:
-            raise ValueError("فاکتور فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_a6e5b4c4b6db")
         if bool(getattr(doc, "is_proforma", False)):
-            raise ValueError("پیش‌فاکتور را نمی‌توان به کارپوشهٔ مالیاتی افزود")
+            raise ValueError("AI_VE_ea28c690f3b6")
         return doc
 
     def add_invoice_to_tax_workspace_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -148,7 +149,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         extra = dict(doc.extra_info or {})
         reference_id = args.get("reference_invoice_id")
         if doc.document_type == "invoice_sales_return" and not reference_id:
-            raise ValueError("برای برگشت از فروش reference_invoice_id الزامی است")
+            raise ValueError("AI_VE_18c2b4ef922c")
         if reference_id is not None:
             linked = link_reference_invoice(db, business_id, doc, int(reference_id))
             extra = dict(doc.extra_info or {})
@@ -190,7 +191,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         extra = dict(doc.extra_info or {})
         status = extra.get("tax_status")
         if status in {"sent", "finalized"}:
-            raise ValueError("فاکتور ارسال‌شده یا نهایی‌شده را نمی‌توان از کارپوشه حذف کرد")
+            raise ValueError("AI_VE_4e91ed04dace")
         extra["tax_workspace"] = False
         extra["tax_status"] = status or "not_in_workspace"
         doc.extra_info = extra
@@ -215,14 +216,14 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         doc = _get_tax_invoice(context, args["invoice_id"])
         extra = dict(doc.extra_info or {})
         if not extra.get("tax_workspace"):
-            raise ValueError("فاکتور ابتدا باید به کارپوشهٔ مالیاتی افزوده شود")
+            raise ValueError("AI_VE_dff05b9c2e03")
         status = extra.get("tax_status")
         if status in {"sent", "finalized"} or (
             normalize_stored_tax_status(extra) in {"sent", "finalized", "pending"} and extra.get("tax_tracking_code")
         ):
-            raise ValueError("این فاکتور قبلاً ارسال شده است")
+            raise ValueError("AI_VE_eafca520738f")
         if extra.get("tax_cancelled_in_modian"):
-            raise ValueError("فاکتور در سامانهٔ مالیاتی ابطال شده و ارسال مجدد مجاز نیست")
+            raise ValueError("AI_VE_faaf90a75417")
         result = send_document_to_tax_system(db, doc)
         db.flush()
         after = dict(doc.extra_info or {})
@@ -254,7 +255,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         doc = _get_tax_invoice(context, args["invoice_id"])
         allowed, reason = can_cancel_in_modian(doc)
         if not allowed:
-            raise ValueError(reason or "ابطال در وضعیت فعلی مجاز نیست")
+            raise ValueError(reason or mcp_fmt("AI_CANCEL_NOT_ALLOWED_IN_STATUS"))
         result = cancel_document_in_tax_system(db, doc)
         db.flush()
         extra = dict(doc.extra_info or {})
@@ -286,7 +287,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         doc = _get_tax_invoice(context, args["invoice_id"])
         allowed, reason = can_send_corrective(doc)
         if not allowed:
-            raise ValueError(reason or "ارسال اصلاحی در وضعیت فعلی مجاز نیست")
+            raise ValueError(reason or mcp_fmt("AI_CORRECTION_NOT_ALLOWED_IN_STATUS"))
         result = send_corrective_to_tax_system(db, doc)
         db.flush()
         extra = dict(doc.extra_info or {})
@@ -345,7 +346,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         doc = _get_tax_invoice(context, args["invoice_id"])
         setting = db.query(TaxSetting).filter(TaxSetting.business_id == business_id).first()
         if not setting:
-            raise ValueError("تنظیمات مالیاتی کسب‌وکار ثبت نشده است")
+            raise ValueError("AI_VE_176c83266237")
         basic = validate_document_for_tax(db, doc)
         scenario = validate_tax_submission_scenario(
             db, doc, setting, "return" if doc.document_type == "invoice_sales_return" else "normal"
@@ -370,7 +371,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         business_id = int(context["business_id"])
         raw_ids = args["invoice_ids"]
         if len(raw_ids) > 50:
-            raise ValueError("در هر استعلام حداکثر ۵۰ فاکتور بفرست")
+            raise ValueError("AI_VE_427ec78af66e")
         ids = list(dict.fromkeys(int(value) for value in raw_ids))
         documents = db.query(Document).filter(
             Document.business_id == business_id,
@@ -378,7 +379,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
             Document.document_type.in_(["invoice_sales", "invoice_sales_return"]),
         ).all()
         if len(documents) != len(ids):
-            raise ValueError("یک یا چند فاکتور فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_f4678109d29b")
         result = inquire_tax_status(db, business_id, invoice_ids=ids)
         return result
 
@@ -417,7 +418,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
             .first()
         )
         if not proc:
-            raise ValueError("فرایند CRM یافت نشد")
+            raise ValueError("AI_VE_dddeb1068742")
         stage = (
             db.query(CrmProcessStage)
             .filter(
@@ -427,7 +428,7 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
             .first()
         )
         if not stage:
-            raise ValueError("مرحله CRM یافت نشد")
+            raise ValueError("AI_VE_ab472bedbce2")
 
         from app.core.responses import ApiError
         from app.services.crm_duplicate_service import assert_lead_identity_available
@@ -551,9 +552,9 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
 
         workflow = db.get(Workflow, workflow_id)
         if not workflow or workflow.business_id != business_id:
-            raise ValueError("Workflow یافت نشد")
+            raise ValueError("AI_VE_937f2b5f818a")
         if workflow.status != WorkflowStatus.ACTIVE:
-            raise ValueError("Workflow فعال نیست")
+            raise ValueError("AI_VE_a2cf5cfdd346")
 
         engine = WorkflowEngine(db, business_id, user_id)
         execution = engine.execute_workflow(workflow, trigger_data)
@@ -596,11 +597,11 @@ def register_phase5_business_functions(registry: "AIFunctionRegistry") -> None:
         export_type = str(args.get("export_type", "")).strip().lower()
         fmt = str(args.get("format", "excel")).strip().lower()
         if export_type not in _EXPORT_TYPES:
-            raise ValueError(f"export_type نامعتبر. مجاز: {', '.join(_EXPORT_TYPES)}")
+            raise ValueError(mcp_fmt("AI_VF_ec4b95867eb2", p0=', '.join(_EXPORT_TYPES)))
         if fmt not in ("excel", "xlsx", "pdf"):
-            raise ValueError("format باید excel یا pdf باشد")
+            raise ValueError("AI_VE_3275b07ac887")
         if export_type == "checks":
-            raise ValueError("export checks از AI هنوز پشتیبانی نمی‌شود؛ از search_checks استفاده کنید")
+            raise ValueError("AI_VE_9d7c4cda658c")
 
         filters = dict(args.get("filters") or {})
         file_bytes, filename, mime = export_business_file(

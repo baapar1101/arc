@@ -539,17 +539,20 @@ def public_business_identity(business: Business) -> Dict[str, Any]:
 	}
 
 
-def public_business_contact_rows(identity: Dict[str, Any]) -> list[Dict[str, str]]:
+def public_business_contact_rows(identity: Dict[str, Any], tr=None) -> list[Dict[str, str]]:
+	from app.core.i18n import get_translator
+
+	t = tr or get_translator("fa")
 	labels = (
-		("business_name", "نام کسب‌وکار"),
-		("business_type", "نوع"),
-		("phone", "تلفن"),
-		("mobile", "موبایل"),
-		("address", "نشانی"),
-		("postal_code", "کد پستی"),
-		("national_id", "شناسه ملی"),
-		("economic_id", "کد اقتصادی"),
-		("registration_number", "شماره ثبت"),
+		("business_name", t.t("PAY_BIZ_NAME", default="Business name")),
+		("business_type", t.t("PAY_BIZ_TYPE", default="Type")),
+		("phone", t.t("PAY_PHONE", default="Phone")),
+		("mobile", t.t("PAY_MOBILE", default="Mobile")),
+		("address", t.t("PAY_ADDRESS", default="Address")),
+		("postal_code", t.t("PAY_POSTAL_CODE", default="Postal code")),
+		("national_id", t.t("PAY_NATIONAL_ID", default="National ID")),
+		("economic_id", t.t("PAY_ECONOMIC_ID", default="Economic code")),
+		("registration_number", t.t("PAY_REG_NUMBER", default="Registration number")),
 	)
 	rows: list[Dict[str, str]] = []
 	for key, label in labels:

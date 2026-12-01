@@ -42,7 +42,7 @@ class DistributionMapTileConfig {
     return {'memapsKey': Uri.encodeQueryComponent(memapsApiKey)};
   }
 
-  String get attribution => isMemaps
-      ? '© OpenStreetMap · © می‌مپس'
+  String attributionLabel(String memapsCredit) => isMemaps
+      ? memapsCredit
       : '© OpenStreetMap contributors';
 }

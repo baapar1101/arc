@@ -6,7 +6,7 @@
       @bottom-left { content: none; }
       @bottom-right { content: none; }
       @top-center {
-        content: "ادامه فاکتور";
+        content: "{{ tr.t('UI_INVOICE_CONTINUED', default='Continued') }}";
         font-size: 7px;
         color: #666;
       }
@@ -101,9 +101,9 @@
       background: transparent !important;
     }
 
-    .receipt table.items .c-name { width: 52%; text-align: {{ 'right' if is_fa else 'left' }}; }
+    .receipt table.items .c-name { width: 52%; text-align: {{ 'right' if is_rtl else 'left' }}; }
     .receipt table.items .c-qty { width: 18%; text-align: center; }
-    .receipt table.items .c-amt { width: 30%; text-align: {{ 'left' if is_fa else 'right' }}; }
+    .receipt table.items .c-amt { width: 30%; text-align: {{ 'left' if is_rtl else 'right' }}; }
 
     .receipt .item-name { font-weight: 700; }
     .receipt .item-meta {
@@ -126,9 +126,9 @@
       font-size: 9px;
     }
 
-    .receipt .r-totals .lbl { text-align: {{ 'right' if is_fa else 'left' }}; }
+    .receipt .r-totals .lbl { text-align: {{ 'right' if is_rtl else 'left' }}; }
     .receipt .r-totals .val {
-      text-align: {{ 'left' if is_fa else 'right' }};
+      text-align: {{ 'left' if is_rtl else 'right' }};
       font-weight: 700;
       white-space: nowrap;
     }

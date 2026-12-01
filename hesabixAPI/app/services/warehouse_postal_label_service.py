@@ -12,6 +12,7 @@ from adapters.db.models.person import Person
 from adapters.db.models.warehouse_document import WarehouseDocument
 from app.core.calendar import CalendarConverter
 from app.core.export_i18n import export_translator
+from app.core.i18n import ARABIC_SCRIPT_LOCALES
 from app.services.invoice_service import (
 	INVOICE_PURCHASE,
 	INVOICE_PURCHASE_RETURN,
@@ -316,6 +317,9 @@ def build_warehouse_postal_label_context(
 		"lines_summary": lines_summary,
 		"generated_at": datetime.datetime.now(),
 		"is_fa": is_fa,
+		"locale": locale,
+		"is_rtl": (locale in ARABIC_SCRIPT_LOCALES) if locale else bool(is_fa),
+		"tr": tr,
 		"paper_size": ps,
 		"orientation": ori if ori in ("portrait", "landscape") else "portrait",
 		"page_size_css": _page_size_css(ps, ori),
@@ -376,6 +380,8 @@ def sample_postal_label_context() -> Dict[str, Any]:
 		"lines_summary": "کالای نمونه × 2",
 		"generated_at": datetime.datetime.now(),
 		"is_fa": True,
+		"locale": "fa",
+		"is_rtl": True,
 		"paper_size": "A6",
 		"orientation": "portrait",
 		"page_size_css": "A6 portrait",

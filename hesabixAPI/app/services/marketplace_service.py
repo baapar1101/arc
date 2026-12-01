@@ -475,13 +475,13 @@ def resolve_marketplace_recipient(db: Session, code: Any) -> Business:
 	# The business details page displays businesses.id as the administrator's ID.
 	value = str(code).strip()
 	if not value.isdecimal() or len(value) > 10 or not 0 < int(value) <= 2_147_483_647:
-		raise ApiError("INVALID_BUSINESS_CODE", "کد کسب‌وکار باید یک عدد معتبر باشد.", http_status=400)
+		raise ApiError("INVALID_BUSINESS_CODE", "INVALID_BUSINESS_CODE", http_status=400)
 	business = db.get(Business, int(value))
 	if business is None or business.deleted_at is not None:
-		raise ApiError("INVALID_BUSINESS_CODE", "کسب‌وکار فعالی با این کد پیدا نشد.", http_status=404)
+		raise ApiError("INVALID_BUSINESS_CODE", "INVALID_BUSINESS_CODE", http_status=404)
 	wallet = db.query(WalletAccount).filter(WalletAccount.business_id == business.id).first()
 	if wallet is not None and wallet.status != "active":
-		raise ApiError("MARKETPLACE_RECIPIENT_UNAVAILABLE", "کیف پول کسب‌وکار مقصد فعال نیست.", http_status=409)
+		raise ApiError("MARKETPLACE_RECIPIENT_UNAVAILABLE", "MARKETPLACE_RECIPIENT_UNAVAILABLE", http_status=409)
 	return business
 
 

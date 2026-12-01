@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ locale }}" dir="{{ 'rtl' if locale == 'fa' else 'ltr' }}">
+<html lang="{{ locale }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,12 +29,12 @@
         }
         
         body {
-            font-family: {{ 'Vazirmatn' if locale == 'fa' else 'Arial' }}, Arial, sans-serif;
+            font-family: {{ 'Vazirmatn' if is_rtl else 'Arial' }}, Arial, sans-serif;
             font-size: 12px;
             line-height: 1.6;
             color: #333;
-            direction: {{ 'rtl' if locale == 'fa' else 'ltr' }};
-            text-align: {{ 'right' if locale == 'fa' else 'left' }};
+            direction: {{ 'rtl' if is_rtl else 'ltr' }};
+            text-align: {{ 'right' if is_rtl else 'left' }};
         }
         
         .header {
@@ -99,7 +99,7 @@
         
         .filter-item {
             display: inline-block;
-            margin-{{ 'left' if locale == 'fa' else 'right' }}: 15px;
+            margin-{{ 'left' if is_rtl else 'right' }}: 15px;
             margin-bottom: 5px;
             padding: 5px 10px;
             background-color: white;
@@ -154,12 +154,12 @@
         }
         
         .name-cell {
-            text-align: {{ 'right' if locale == 'fa' else 'left' }};
+            text-align: {{ 'right' if is_rtl else 'left' }};
             font-weight: 500;
         }
         
         .email-cell {
-            text-align: {{ 'right' if locale == 'fa' else 'left' }};
+            text-align: {{ 'right' if is_rtl else 'left' }};
             color: #666;
         }
         

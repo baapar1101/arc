@@ -27,7 +27,7 @@
       white-space: nowrap;
     }
     .report-installments td.num, .report-installments th.num {
-      text-align: {{ 'left' if is_fa else 'right' }};
+      text-align: {{ 'left' if is_rtl else 'right' }};
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -152,10 +152,10 @@
               <td>{{ it.due_date | default('-', true) }}</td>
               <td>
                 <span class="status {{ st if st else 'pending' }}">
-                  {% if is_fa %}
-                    {% if st == 'paid' %}پرداخت‌شده{% elif st == 'partial' %}نیمه‌پرداخت{% elif st == 'overdue' %}معوق{% else %}در انتظار{% endif %}
-                  {% else %}
-                    {{ st if st else 'pending' }}
+                  {% if st == 'paid' %}{{ tr.t("UI_PAID", default="Paid") }}
+                  {% elif st == 'partial' %}{{ tr.t("UI_PARTIAL", default="Partial") }}
+                  {% elif st == 'overdue' %}{{ tr.t("UI_OVERDUE", default="Overdue") }}
+                  {% else %}{{ tr.t("UI_PENDING", default="Pending") }}
                   {% endif %}
                 </span>
               </td>

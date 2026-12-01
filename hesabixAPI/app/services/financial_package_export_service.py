@@ -15,6 +15,7 @@ from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
 from adapters.db.models.fiscal_year import FiscalYear
 from app.core.export_i18n import export_translator, is_arabic_script, statement_line_label
+from app.core.i18n import ARABIC_SCRIPT_LOCALES
 from app.core.weasyprint_runtime import load_weasyprint
 
 
@@ -22,7 +23,7 @@ def _slugify(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "_", str(text)).strip("_")
 
 
-def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
+def _format_number_for_export(raw_value: Any, locale: str) -> str:
     if raw_value is None:
         return "0"
     try:
@@ -33,10 +34,9 @@ def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
             s = f"{f:,.2f}"
     except Exception:
         s = str(raw_value)
-    if is_fa:
+    if is_arabic_script(locale):
         s = s.replace(",", "٬")
     return s
-
 
 def _build_filters_html(
     db: Session,
@@ -100,7 +100,7 @@ def _statement_rows_html(statement_lines: List[Dict[str, Any]], *, is_fa: bool, 
         return escape("" if v is None else str(v))
 
     def fmt(raw_value: Any) -> str:
-        return esc(_format_number_for_export(raw_value, is_fa))
+        return esc(_format_number_for_export(raw_value, locale))
 
     rows: List[str] = []
     for line in statement_lines:
@@ -174,7 +174,7 @@ def _trial_balance_rows_html(items: List[Dict[str, Any]], *, is_fa: bool, column
         return escape("" if v is None else str(v))
 
     def fmt(raw_value: Any) -> str:
-        return esc(_format_number_for_export(raw_value, is_fa))
+        return esc(_format_number_for_export(raw_value, locale))
 
     rows: List[str] = []
     for item in items:
@@ -269,7 +269,7 @@ def build_financial_package_pdf_bytes(
         return escape("" if v is None else str(v))
 
     def fmt(raw_value: Any) -> str:
-        return esc(_format_number_for_export(raw_value, is_fa))
+        return esc(_format_number_for_export(raw_value, locale))
 
     title_text = tr.t("UI_FINANCIAL_REPORTS_PACKAGE", default="Financial Reports Package")
     subtitle = tr.t("UI_TRIAL_BALANCE_P_L_BALANCE_SHEET", default="Trial Balance · P&L · Balance Sheet")
@@ -380,7 +380,7 @@ def build_financial_package_pdf_bytes(
     fa_font_url_regular = None
     fa_font_url_bold = None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
     except Exception:
         pass
@@ -399,7 +399,7 @@ def build_financial_package_pdf_bytes(
 
     preferred_stack = (
         "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif"
-        if is_fa
+        if locale in ARABIC_SCRIPT_LOCALES
         else "Arial, sans-serif"
     )
     try:

@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 from app.services.workflow.action_registry import ActionRegistry
 from app.services.workflow.trigger_registry import TriggerRegistry
 from app.services.workflow.workflow_builtin_node_registry import WorkflowBuiltinNodeRegistry
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 
 def _compact_trigger_item(key: str, meta: Dict[str, Any]) -> Dict[str, Any]:
@@ -97,27 +98,27 @@ def get_component_schema(component_kind: str, key: str) -> Dict[str, Any]:
     kind = (component_kind or "").strip().lower()
     k = (key or "").strip()
     if not k:
-        raise ValueError("key الزامی است")
+        raise ValueError("AI_VE_932094bcbf58")
 
     if kind == "trigger":
         meta = TriggerRegistry().list_triggers().get(k)
         if not meta:
-            raise ValueError(f"تریگر «{k}» یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_3071d6c41351", k=k))
         return {"component_kind": "trigger", "key": k, **meta}
 
     if kind == "action":
         meta = ActionRegistry().list_actions().get(k)
         if not meta:
-            raise ValueError(f"اکشن «{k}» یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_a0486ab9dc54", k=k))
         return {"component_kind": "action", "key": k, **meta}
 
     if kind == "builtin":
         schema = WorkflowBuiltinNodeRegistry.get_builtin_schema(k)
         if not schema:
-            raise ValueError(f"نود داخلی «{k}» یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_c34439a0bd53", k=k))
         return schema
 
-    raise ValueError("component_kind باید trigger، action یا builtin باشد")
+    raise ValueError("AI_VE_07c3931c8600")
 
 
 def get_workflow_design_rules() -> Dict[str, Any]:

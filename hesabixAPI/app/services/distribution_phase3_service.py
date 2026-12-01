@@ -280,7 +280,7 @@ def get_van_stock(db: Session, business_id: int, van_id: int, ctx: Optional[Auth
 			business_id,
 			van.user_id,
 			write=False,
-			message="موجودی این ون در دسترس شما نیست.",
+			message="DIST_VAN_STOCK_FORBIDDEN",
 			db=db,
 		)
 	from app.services.distribution_documents import _resolve_unit_price
@@ -350,7 +350,7 @@ def load_van(
 			business_id,
 			van.user_id,
 			write=True,
-			message="بارگیری این ون برای شما مجاز نیست.",
+			message="DIST_VAN_LOAD_FORBIDDEN",
 			db=db,
 		)
 	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
@@ -528,7 +528,7 @@ def unload_van(
 			business_id,
 			van.user_id,
 			write=True,
-			message="تخلیهٔ این ون برای شما مجاز نیست.",
+			message="DIST_VAN_UNLOAD_FORBIDDEN",
 			db=db,
 		)
 	settings = dist_svc.get_or_create_distribution_settings(db, business_id)

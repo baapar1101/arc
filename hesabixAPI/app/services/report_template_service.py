@@ -817,7 +817,15 @@ class ReportTemplateService:
 			if page_css_parts:
 				page_css = "@page { " + " ".join(page_css_parts) + " }"
 				if is_receipt_paper(ps_eff):
-					cont = "ادامه فاکتور" if context.get("is_fa", True) else "Continued"
+					from app.core.i18n import DEFAULT_LOCALE, get_translator
+
+					tr = context.get("tr")
+					if tr is None:
+						loc = context.get("locale") or (
+							"fa" if context.get("is_fa") else DEFAULT_LOCALE
+						)
+						tr = get_translator(str(loc))
+					cont = tr.t("UI_INVOICE_CONTINUED", default="Continued")
 					page_css = page_css + receipt_page_chrome_css(continuation_label=cont)
 				if "</head>" in html:
 					html = html.replace("</head>", f"<style>{page_css}</style></head>")

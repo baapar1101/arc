@@ -57,7 +57,7 @@ def _load_tenant_category(db, business_id: int, category_id: int):
 
     row = db.get(BusinessCategory, int(category_id))
     if not row or int(row.business_id) != int(business_id):
-        raise ValueError("دسته‌بندی در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_60ecd563d0be")
     return row
 
 
@@ -135,7 +135,7 @@ def create_product_category_handler(args, context):
     bid = _bid(context)
     label = str(args.get("label") or "").strip()
     if not label:
-        raise ValueError("نام دسته‌بندی الزامی است.")
+        raise ValueError("AI_VE_939fc5358e1a")
     parent_id = args.get("parent_id")
     _ensure_parent_tenant(db, bid, parent_id)
     description = args.get("description")
@@ -177,7 +177,7 @@ def update_product_category_handler(args, context):
     except ValueError as exc:
         raise ValueError(str(exc)) from exc
     if row is None:
-        raise ValueError("دسته‌بندی در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_60ecd563d0be")
     return _public_category(row)
 
 
@@ -199,7 +199,7 @@ def move_product_category_handler(args, context):
     except ValueError as exc:
         raise ValueError(str(exc)) from exc
     if row is None:
-        raise ValueError("دسته‌بندی در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_60ecd563d0be")
     return _public_category(row)
 
 
@@ -212,7 +212,7 @@ def delete_product_category_handler(args, context):
     _load_tenant_category(db, bid, category_id)
     ok = CategoryRepository(db).delete_category(category_id=category_id)
     if not ok:
-        raise ValueError("دسته‌بندی در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_60ecd563d0be")
     return {"deleted": True, "category_id": category_id}
 
 

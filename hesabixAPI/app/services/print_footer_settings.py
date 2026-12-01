@@ -1,4 +1,3 @@
-from app.core.i18n import apply_format, get_translator
 """پاورقی PDF مشترک از تنظیمات عمومی چاپ (business_print_settings.document_type=all)."""
 
 from __future__ import annotations
@@ -9,6 +8,8 @@ from typing import Optional, Tuple
 from sqlalchemy.orm import Session
 
 from adapters.db.models.business_print_settings import BusinessPrintSettings
+from app.core.export_i18n import export_translator
+from app.core.i18n import apply_format
 
 
 def get_default_print_footer_flags(db: Session, business_id: int) -> Tuple[bool, bool]:
@@ -36,10 +37,12 @@ def build_print_meta_footer_line(
     preparer_name: Optional[str],
     is_fa: bool,
     calendar_type: str,
+    locale: str | None = None,
 ) -> str:
     """همان الگوی فاکتور تک‌صفحه: زمان چاپ | تهیه‌کننده."""
     from app.core.datetime_utils import format_generated_at_for_pdf
 
+    _, tr = export_translator(locale, is_fa)
     show_t, show_p = get_default_print_footer_flags(db, business_id)
     parts: list[str] = []
     if show_t:
@@ -62,8 +65,10 @@ def build_generated_at_pdf_footer(
     formatted_generated_at: str,
     preparer_name: Optional[str],
     is_fa: bool,
+    locale: str | None = None,
 ) -> str:
     """برای لیست‌ها و گزارش‌ها: «تولید شده در …» و اختیاری تهیه‌کننده."""
+    _, tr = export_translator(locale, is_fa)
     show_t, show_p = get_default_print_footer_flags(db, business_id)
     parts: list[str] = []
     ts = (formatted_generated_at or "").strip()
@@ -84,8 +89,10 @@ def build_report_title_and_time_footer(
     time_part: str,
     preparer_name: Optional[str],
     is_fa: bool,
+    locale: str | None = None,
 ) -> str:
     """مثل «عنوان گزارش • زمان» به‌همراه تهیه‌کننده."""
+    _, tr = export_translator(locale, is_fa)
     show_t, show_p = get_default_print_footer_flags(db, business_id)
     t = (title or "").strip()
     tp = (time_part or "").strip()

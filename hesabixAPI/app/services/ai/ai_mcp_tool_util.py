@@ -1,9 +1,14 @@
 """Shared helpers for tenant-pinned MCP tools. extra_info stays out of schemas."""
 from __future__ import annotations
 
+from contextvars import ContextVar, Token
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Dict, Iterable, List, Optional
+
+from app.core.i18n import DEFAULT_LOCALE, get_translator
+
+_mcp_locale: ContextVar[str] = ContextVar("mcp_locale", default=DEFAULT_LOCALE)
 
 
 def mcp_schema(properties: Dict[str, Any], required: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -47,7 +52,7 @@ def mcp_require_quick_sales(context: dict[str, Any]) -> None:
 def mcp_uid(context: Dict[str, Any]) -> int:
     user = context.get("user_context")
     if user is None:
-        raise ValueError("هویت کاربر موجود نیست")
+        raise ValueError("AI_USER_IDENTITY_MISSING")
     return int(user.get_user_id())
 
 
@@ -102,14 +107,32 @@ def mcp_await(coro):
         return pool.submit(asyncio.run, coro).result(timeout=300)
 
 
+def bind_mcp_locale(context: Dict[str, Any] | None) -> Token:
+    lang = DEFAULT_LOCALE
+    if isinstance(context, dict):
+        user = context.get("user_context")
+        lang = (
+            getattr(user, "language", None)
+            or context.get("language")
+            or context.get("locale")
+            or lang
+        )
+    return _mcp_locale.set(str(lang or DEFAULT_LOCALE))
+
+
+def reset_mcp_locale(token: Token) -> None:
+    _mcp_locale.reset(token)
+
+
+def mcp_locale() -> str:
+    return _mcp_locale.get()
+
+
 def mcp_translator():
-    try:
-        from app.core.i18n import Translator
+    return get_translator(mcp_locale())
 
-        return Translator("fa")
-    except Exception:
-        class _T:
-            def t(self, key, default="", **kwargs):
-                return default or key
 
-        return _T()
+def mcp_fmt(key: str, default: str | None = None, **kwargs: Any) -> str:
+    from app.core.i18n import apply_format
+
+    return apply_format(mcp_translator().t(key, default=default or key), **kwargs)

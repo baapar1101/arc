@@ -115,6 +115,12 @@ def build_list_excel_bytes(
                 max_len = max(max_len, len(str(cell.value)))
         ws.column_dimensions[letter].width = min(max_len + 2, 50)
 
+    if is_arabic_script(locale):
+        try:
+            ws.sheet_view.rightToLeft = True
+        except Exception:
+            pass
+
     buf = io.BytesIO()
     wb.save(buf)
     buf.seek(0)

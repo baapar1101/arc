@@ -22,7 +22,7 @@ def _slugify(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "_", str(text)).strip("_")
 
 
-def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
+def _format_number_for_export(raw_value: Any, locale: str) -> str:
     if raw_value is None:
         return "0"
     try:
@@ -33,7 +33,7 @@ def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
             s = f"{f:,.2f}"
     except Exception:
         s = str(raw_value)
-    if is_fa:
+    if is_arabic_script(locale):
         s = s.replace(",", "٬")
     return s
 
@@ -156,17 +156,21 @@ def build_pnl_excel_bytes(result: Dict[str, Any], is_fa: bool, locale: str | Non
     ) -> None:
         ws = wb.create_sheet(title)
         if is_revenue:
-            headers = (
-                ["کد حساب", "نام حساب", "گردش بستانکار", "گردش بدهکار", "درآمد خالص"]
-                if is_fa
-                else ["Account Code", "Account Name", "Credit", "Debit", "Net Revenue"]
-            )
+            headers = [
+                tr.t("UI_ACCOUNT_CODE", default="Account Code"),
+                tr.t("UI_ACCOUNT_NAME", default="Account Name"),
+                tr.t("UI_CREDIT", default="Credit"),
+                tr.t("UI_DEBIT", default="Debit"),
+                tr.t("UI_NET_REVENUE", default="Net Revenue"),
+            ]
         else:
-            headers = (
-                ["کد حساب", "نام حساب", "گردش بدهکار", "گردش بستانکار", "هزینه خالص"]
-                if is_fa
-                else ["Account Code", "Account Name", "Debit", "Credit", "Net Expense"]
-            )
+            headers = [
+                tr.t("UI_ACCOUNT_CODE", default="Account Code"),
+                tr.t("UI_ACCOUNT_NAME", default="Account Name"),
+                tr.t("UI_DEBIT", default="Debit"),
+                tr.t("UI_CREDIT", default="Credit"),
+                tr.t("UI_NET_EXPENSE", default="Net Expense"),
+            ]
         _style_header_row(ws, headers)
         for item in items:
             if is_revenue:
@@ -238,17 +242,21 @@ def build_pnl_excel_bytes(result: Dict[str, Any], is_fa: bool, locale: str | Non
     # Sheet: Statement
     ws_stmt = wb.create_sheet(tr.t("UI_PNL_STATEMENT", default="PnL Statement"))
     if has_compare:
-        stmt_headers = (
-            ["شرح", "کد حساب", "نام حساب", "دوره جاری", "دوره قبل", "تغییر"]
-            if is_fa
-            else ["Description", "Code", "Account", "Current", "Prior", "Variance"]
-        )
+        stmt_headers = [
+            tr.t("UI_DESCRIPTION", default="Description"),
+            tr.t("UI_CODE", default="Code"),
+            tr.t("UI_ACCOUNT", default="Account"),
+            tr.t("UI_CURRENT", default="Current"),
+            tr.t("UI_PRIOR", default="Prior"),
+            tr.t("UI_VARIANCE", default="Variance"),
+        ]
     else:
-        stmt_headers = (
-            ["شرح", "کد حساب", "نام حساب", "مبلغ"]
-            if is_fa
-            else ["Description", "Account Code", "Account Name", "Amount"]
-        )
+        stmt_headers = [
+            tr.t("UI_DESCRIPTION", default="Description"),
+            tr.t("UI_ACCOUNT_CODE", default="Account Code"),
+            tr.t("UI_ACCOUNT_NAME", default="Account Name"),
+            tr.t("UI_AMOUNT", default="Amount"),
+        ]
     _style_header_row(ws_stmt, stmt_headers)
     for line in statement_lines:
         line_type = line.get("type")
@@ -388,7 +396,7 @@ def build_pnl_pdf_bytes(
         return escape("" if v is None else str(v))
 
     def fmt(raw_value: Any) -> str:
-        return esc(_format_number_for_export(raw_value, is_fa))
+        return esc(_format_number_for_export(raw_value, locale))
 
     title_text = statement_line_label({"label_fa": report_title_fa, "label_en": report_title_en}, locale)
     label_biz = tr.t("UI_BUSINESS_NAME", default="Business Name")
@@ -512,7 +520,7 @@ def build_pnl_pdf_bytes(
     fa_font_url_regular = None
     fa_font_url_bold = None
     try:
-        if is_fa:
+        if is_arabic_script(locale):
             fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
     except Exception:
         pass
@@ -531,7 +539,7 @@ def build_pnl_pdf_bytes(
 
     preferred_stack = (
         "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif"
-        if is_fa
+        if is_arabic_script(locale)
         else "Arial, sans-serif"
     )
     try:

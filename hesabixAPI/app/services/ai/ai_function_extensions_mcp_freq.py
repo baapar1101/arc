@@ -78,7 +78,7 @@ def update_frequent_description_handler(args, context):
         sort_order=args.get("sort_order"),
     )
     if row is None:
-        raise ValueError("شرح پرتکرار یافت نشد")
+        raise ValueError("AI_VE_3855ee6c8e6c")
     mcp_commit(context)
     return to_dict(row)
 
@@ -88,7 +88,7 @@ def delete_frequent_description_handler(args, context):
 
     ok = _run_freq(delete_row, mcp_db(context), mcp_bid(context), int(args["description_id"]))
     if not ok:
-        raise ValueError("شرح پرتکرار یافت نشد")
+        raise ValueError("AI_VE_3855ee6c8e6c")
     mcp_commit(context)
     return {"deleted": True, "id": int(args["description_id"])}
 

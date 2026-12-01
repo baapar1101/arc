@@ -171,7 +171,7 @@ def search_product_instance_by_code_handler(args, context):
     db, bid = mcp_db(context), mcp_bid(context)
     code = str(args["code"]).strip()
     if not code:
-        raise ValueError("بارکد یا سریال الزامی است")
+        raise ValueError("AI_VE_f5aeed0ac0fc")
     q = db.query(ProductInstance).filter(
         and_(
             ProductInstance.business_id == bid,
@@ -193,7 +193,7 @@ def search_product_instance_by_code_handler(args, context):
         .first()
     )
     if not inst:
-        raise ValueError("کالای یونیک با این کد یافت نشد")
+        raise ValueError("AI_VE_104268062586")
     return mcp_jsonable(_instance_search_payload(inst))
 
 

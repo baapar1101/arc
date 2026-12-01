@@ -186,19 +186,19 @@ def invite_business_user_handler(args, context):
     body = AddUserRequest(email_or_phone=str(args["email_or_phone"]), membership_expires_at=args.get("membership_expires_at"))
     business = db.get(Business, bid)
     if not business:
-        raise ValueError("کسب‌وکار یافت نشد.")
+        raise ValueError("AI_VE_9df8a5a686e2")
     identifier = body.email_or_phone.strip()
     if "@" in identifier:
         user = db.query(User).filter(func.lower(User.email) == identifier.lower()).first()
     else:
         user = db.query(User).filter(User.mobile == identifier).first()
     if not user:
-        raise ValueError("کاربری با این ایمیل یا موبایل ثبت نشده است؛ ابتدا باید در حسابیکس ثبت‌نام کند.")
+        raise ValueError("AI_VE_4c3690942c20")
     if user.id == business.owner_id:
-        raise ValueError("این کاربر مالک کسب‌وکار است.")
+        raise ValueError("AI_VE_0d7996759fd4")
     repo = BusinessPermissionRepository(db)
     if repo.get_by_user_and_business(user.id, bid):
-        raise ValueError("این کاربر از قبل عضو کسب‌وکار است.")
+        raise ValueError("AI_VE_fad2178483f7")
     permission_obj = repo.create_or_update(
         user_id=user.id,
         business_id=bid,
@@ -342,7 +342,7 @@ def update_tax_identity_settings_handler(args, context):
     bid = mcp_bid(context)
     current = get_tax_setting(db, bid)
     if not current or not current.private_key:
-        raise ValueError("کلید خصوصی مالیاتی در پنل تنظیم نشده است؛ از MCP کلید ارسال نمی‌شود.")
+        raise ValueError("AI_VE_13ac2151cb9e")
     private_key = current.private_key
     try:
         private_key = decrypt_private_key(private_key)

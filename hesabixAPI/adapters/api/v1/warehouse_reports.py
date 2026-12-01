@@ -13,7 +13,7 @@ from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.permissions import require_business_access, require_business_permission_dep
 from app.core.responses import success_response, format_datetime_fields, ApiError
 from app.core.response_cache import cache_response
-from app.core.i18n import negotiate_locale, get_translator
+from app.core.i18n import negotiate_locale, get_translator, ARABIC_SCRIPT_LOCALES
 from app.services.warehouse_reports_service import (
     get_warehouse_documents_summary_report,
     get_slow_moving_items_report,
@@ -46,7 +46,7 @@ def _create_excel_export(items: List[Dict[str, Any]], headers: List[tuple], file
     ws.title = filename_base[:31]  # Excel sheet name limit
     
     # RTL for Persian
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -83,7 +83,7 @@ def _create_excel_export(items: List[Dict[str, Any]], headers: List[tuple], file
         ws.append(row)
         for cell in ws[ws.max_row]:
             cell.border = thin_border
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
     
     # Auto width columns

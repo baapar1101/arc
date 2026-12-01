@@ -18,7 +18,6 @@ class ThemePaletteSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context);
     final current = controller.themeDefinition;
 
     return PopupMenuButton<String>(
@@ -32,7 +31,7 @@ class ThemePaletteSwitcher extends StatelessWidget {
               children: [
                 _ThemeSwatch(primary: theme.primary, secondary: theme.secondary, size: 18),
                 const SizedBox(width: 10),
-                Expanded(child: Text(theme.labelFor(locale))),
+                Expanded(child: Text(theme.localizedLabel(t))),
                 if (theme.id == current.id)
                   Icon(Icons.check, size: 16, color: Theme.of(context).colorScheme.primary),
               ],
@@ -62,7 +61,6 @@ class ThemePalettePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final t = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context);
     final selectedId = controller.themeId;
 
     return Column(
@@ -84,7 +82,7 @@ class ThemePalettePicker extends StatelessWidget {
             for (final def in kAppThemeCatalog)
               _ThemeChoiceCard(
                 definition: def,
-                label: def.labelFor(locale),
+                label: def.localizedLabel(t),
                 selected: def.id == selectedId,
                 onTap: () => controller.setThemeId(def.id),
               ),

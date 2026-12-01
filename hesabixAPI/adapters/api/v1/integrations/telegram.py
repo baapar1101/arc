@@ -14,6 +14,8 @@ from adapters.db.repositories.telegram_repo import TelegramRepository
 from adapters.db.repositories.user_repo import UserRepository
 from app.services.providers.telegram_provider import TelegramProvider
 from app.services.system_settings_service import get_effective_notifications_settings
+from app.core.i18n import get_translator
+from app.services.telegram_ai_chat_text import telegram_locale_from
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/integrations/telegram", tags=["integrations.telegram"])
@@ -149,13 +151,13 @@ def telegram_webhook(
 					dispatch_operator_messenger_message(
 						db,
 						platform="telegram",
-						message={"chat": {"id": chat_id}, "text": "/crmchat"},
+						message={"chat": {"id": chat_id}, "text": "/crmchat", "from": message.get("from")},
 						send=_crm_send,
 					)
 				else:
 					provider.send_text(
 						chat_id=int(chat_id),
-						text="❌ ابتدا تلگرام را از داخل برنامه متصل کنید.",
+						text=get_translator(telegram_locale_from(message)).t("TG_LINK_FIRST", default="❌ Link Telegram from the app first."),
 					)
 			return {"ok": True}
 		if len(_start_parts) == 2:
@@ -164,7 +166,7 @@ def telegram_webhook(
 			t_obj = t_repo.get_by_token(token)
 			if not t_obj or t_obj.used_at is not None or _is_link_token_expired(t_obj.expires_at):
 				if chat_id:
-					provider.send_text(chat_id=int(chat_id), text="⛔️ لینک اتصال نامعتبر یا منقضی است. لطفاً از داخل برنامه، لینک جدید بسازید.")
+					provider.send_text(chat_id=int(chat_id), text=get_translator(telegram_locale_from(message)).t("TG_LINK_INVALID", default="⛔️ This link is invalid or expired. Create a new link from the app."))
 				return {"ok": False}
 			# Link user to chat
 			u_repo = UserRepository(db)
@@ -177,13 +179,13 @@ def telegram_webhook(
 			u_repo.db.commit()
 			t_repo.mark_used(t_obj)
 			if chat_id:
-				provider.send_text(chat_id=int(chat_id), text="✅ اتصال تلگرام شما با موفقیت برقرار شد.\n\n👋 خوش آمدید! من دستیار هوش مصنوعی شما هستم.\n\nبرای شروع از منوی اصلی استفاده کنید:")
+				provider.send_text(chat_id=int(chat_id), text=get_translator(telegram_locale_from(message)).t("TG_LINKED_OK", default="✅ Your Telegram is linked.\n\n👋 Welcome! I am your AI assistant.\n\nUse the main menu to get started:"))
 				# ارسال منوی اصلی
 				from app.services.telegram_ai_chat_service import TelegramAIChatService
 				from app.core.auth_dependency import AuthContext
-				service = TelegramAIChatService(db, user.id, int(chat_id), provider)
+				service = TelegramAIChatService(db, user.id, int(chat_id), provider, locale=telegram_locale_from(message))
 				# برای تلگرام، api_key_id را 0 می‌گذاریم (نشان می‌دهد از طریق تلگرام است)
-				user_context = AuthContext(db=db, user=user, api_key_id=0)
+				user_context = AuthContext(db=db, user=user, api_key_id=0, language=telegram_locale_from(message), calendar_type="gregorian")
 				service.send_main_menu(user_context)
 			return {"ok": True}
 
@@ -197,13 +199,13 @@ def telegram_webhook(
 		from adapters.db.models.user import User
 		user = db.execute(select(User).where(User.telegram_chat_id == int(chat_id))).scalars().first()
 		if not user:
-			provider.send_text(chat_id=int(chat_id), text="کاربری با این اتصال یافت نشد.")
+			provider.send_text(chat_id=int(chat_id), text=get_translator(telegram_locale_from(message)).t("TG_USER_NOT_FOUND", default="No user was found for this connection."))
 			return {"ok": False}
 		user.telegram_chat_id = None  # type: ignore[attr-defined]
 		user.telegram_connected_at = None  # type: ignore[attr-defined]
 		db.add(user)
 		db.commit()
-		provider.send_text(chat_id=int(chat_id), text="اتصال تلگرام شما قطع شد.")
+		provider.send_text(chat_id=int(chat_id), text=get_translator(telegram_locale_from(message)).t("TG_UNLINKED", default="Your Telegram has been disconnected."))
 		return {"ok": True}
 
 	# پردازش پیام‌های AI Chat
@@ -259,7 +261,7 @@ def telegram_webhook(
 								try:
 									provider.send_text(
 										chat_id=chat_id,
-										text="❌ خطا در پردازش پیام شما. لطفاً دوباره امتحان کنید.",
+										text=get_translator(telegram_locale_from(message)).t("TG_MESSAGE_PROCESS_ERROR", default="❌ Error processing your message. Please try again."),
 									)
 								except Exception as send_error:
 									logger.error(f"Error sending error message to user: {send_error}", exc_info=True)
@@ -269,7 +271,7 @@ def telegram_webhook(
 							try:
 								provider.send_text(
 									chat_id=chat_id,
-									text="❌ خطا در پردازش پیام شما. لطفاً دوباره امتحان کنید.",
+									text=get_translator(telegram_locale_from(message)).t("TG_MESSAGE_PROCESS_ERROR", default="❌ Error processing your message. Please try again."),
 								)
 							except Exception as send_error:
 								logger.error(f"Error sending error message to user: {send_error}", exc_info=True)

@@ -57,7 +57,7 @@ class ReceiptPaymentCreateRequest(BaseModel):
     def validate_check_info(cls, v, values):
         payment_method = values.get('payment_method')
         if payment_method == 'check' and not v:
-            raise ValueError('برای روش پرداخت چک، وارد کردن شماره چک الزامی است')
+            raise ValueError("CHECK_NUMBER_REQUIRED_FOR_CHECK_PAYMENT")
         return v
     
     class Config:

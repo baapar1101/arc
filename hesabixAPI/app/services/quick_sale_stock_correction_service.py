@@ -111,7 +111,7 @@ def _sale_for_user(
         .first()
     )
     if job is None:
-        raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "درخواست فروش سریع یافت نشد", http_status=404)
+        raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "QUICK_SALE_JOB_NOT_FOUND", http_status=404)
     return job
 
 
@@ -284,7 +284,7 @@ def retry_corrected_quick_sale(
     )
     job = _sale_for_user(db, business_id, user_id, request_id) if request_id else None
     if job is None:
-        raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "درخواست فروش سریع یافت نشد", http_status=404)
+        raise ApiError("QUICK_SALE_JOB_NOT_FOUND", "QUICK_SALE_JOB_NOT_FOUND", http_status=404)
     if _sale_body(payload) != _sale_body(job.payload):
         raise ApiError(
             "STOCK_CORRECTION_SALE_CHANGED",

@@ -214,7 +214,7 @@ class _DistributionMemapsMapState extends State<DistributionMemapsMap> {
               right: 8,
               bottom: 6,
               child: Text(
-                tiles.attribution,
+                tiles.attributionLabel(AppLocalizations.of(context).mapAttributionOsmMimaps),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: cs.onSurface.withValues(alpha: 0.72),
                       shadows: const [Shadow(color: Colors.white70, blurRadius: 6)],

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_dependency import AuthContext
 from app.services.ai.ai_query_service import _clamp_pagination, _to_int
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 logger = logging.getLogger(__name__)
 
@@ -156,7 +157,7 @@ def phase3_entity_search(
         from app.services.price_list_service import list_price_lists
 
         return list_price_lists(db, business_id, _clamp_pagination(filters))
-    raise ValueError(f"entity فاز۳ ناشناخته: {entity}")
+    raise ValueError(mcp_fmt("AI_VF_72938cc1d1a0", entity=entity))
 
 
 def phase3_entity_get(
@@ -172,9 +173,9 @@ def phase3_entity_get(
 
         pid = record_id or _to_int(filters.get("price_list_id"))
         if pid is None:
-            raise ValueError("price_list_id الزامی است")
+            raise ValueError("AI_VE_22da4df6069e")
         data = get_price_list(db, business_id, pid)
         if not data:
-            raise ValueError(f"لیست قیمت {pid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_b40f3d9f261d", pid=pid))
         return data
-    raise ValueError(f"get برای entity «{entity}» در فاز۳ پشتیبانی نمی‌شود")
+    raise ValueError(mcp_fmt("AI_VF_3a1be0808eba", entity=entity))

@@ -82,7 +82,7 @@ def _ensure_manager_member(db, business_id: int, manager_user_id: Any) -> None:
         .first()
     )
     if not member:
-        raise ValueError("مدیر پروژه باید مالک یا عضو همین کسب‌وکار باشد.")
+        raise ValueError("AI_VE_b4984a877766")
 
 
 def _load_tenant_project(db, business_id: int, project_id: int):
@@ -90,7 +90,7 @@ def _load_tenant_project(db, business_id: int, project_id: int):
 
     project = ProjectRepository(db).get_by_id(int(project_id), load_relations=True)
     if not project or project.business_id != int(business_id):
-        raise ValueError("پروژه در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_9b3c4d80e23c")
     return project
 
 

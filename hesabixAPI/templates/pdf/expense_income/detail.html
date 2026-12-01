@@ -45,7 +45,7 @@
           <div class="meta">{{ tr.t("UI_CODE_2", default="Code") }}: {{ document.code or '-' }}</div>
           <div class="meta">
             {{ tr.t("UI_TYPE", default="Type") }}:
-            {{ document.document_type_name or ('درآمد' if document.document_type == 'income' else 'هزینه') }}
+            {{ document.document_type_name or (tr.t("UI_INCOME", default="Income") if document.document_type == 'income' else tr.t("UI_EXPENSE", default="Expense")) }}
           </div>
         </div>
         <div>
@@ -133,20 +133,20 @@
               {# نگاشت نام نوع تراکنش به فارسی در صورت نبود transaction_type_name #}
               {% set tx = cp.transaction_type or extra.transaction_type %}
               {% set tx_name = cp.transaction_type_name or extra.transaction_type_name or
-                   ('بانک' if tx == 'bank' else
-                    'صندوق' if tx == 'cash_register' else
-                    'تنخواهگردان' if tx == 'petty_cash' else
-                    'چک' if tx == 'check' else
-                    'خرج چک' if tx == 'check_expense' else
-                    'شخص' if tx == 'person' else
-                    'حساب' if tx == 'account' else (tx or '')) %}
+                   (tr.t("UI_BANK", default="Bank") if tx == 'bank' else
+                    tr.t("UI_CASH_REGISTER", default="Cash register") if tx == 'cash_register' else
+                    tr.t("UI_PETTY_CASH", default="Petty cash") if tx == 'petty_cash' else
+                    tr.t("UI_CHECK", default="Check") if tx == 'check' else
+                    tr.t("UI_CHECK_EXPENSE", default="Check payout") if tx == 'check_expense' else
+                    tr.t("UI_PERSON", default="Person") if tx == 'person' else
+                    tr.t("UI_ACCOUNT", default="Account") if tx == 'account' else (tx or '')) %}
               {# جزئیات نمایشی بر اساس نوع #}
               {% set details =
                    (extra.bank_account_name or '') if tx == 'bank' else
                    (extra.cash_register_name or '') if tx == 'cash_register' else
                    (extra.petty_cash_name or '') if tx == 'petty_cash' else
-                   (('چک ' ~ (extra.check_number or '')) if tx == 'check' else
-                   (('خرج چک ' ~ (extra.check_number or '')) if tx == 'check_expense' else
+                   ((tr.t("UI_CHECK", default="Check") ~ ' ' ~ (extra.check_number or '')) if tx == 'check' else
+                   ((tr.t("UI_CHECK_EXPENSE", default="Check payout") ~ ' ' ~ (extra.check_number or '')) if tx == 'check_expense' else
                    (extra.person_name or '') if tx == 'person' else
                    (cp.account_name or ''))) %}
               {# تاریخ تراکنش قالب‌بندی‌شده (jalali/gregorian) #}

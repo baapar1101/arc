@@ -94,7 +94,7 @@ def get_person_group_handler(args, context):
 
     row = get_person_group(_db(context), _bid(context), int(args["group_id"]))
     if not row:
-        raise ValueError("گروه اشخاص در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_933f463b0b05")
     return serialize_person_group(row)
 
 
@@ -121,7 +121,7 @@ def update_person_group_handler(args, context):
     payload = PersonGroupUpdateRequest(**_group_payload(args))
     result = _run(update_person_group, _db(context), _bid(context), group_id, payload)
     if result is None:
-        raise ValueError("گروه اشخاص در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_933f463b0b05")
     return result
 
 

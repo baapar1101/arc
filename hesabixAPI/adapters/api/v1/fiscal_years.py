@@ -78,7 +78,7 @@ class YearEndClosingRequest(BaseModel):
         """بررسی اینکه فقط یکی از درصد یا مبلغ مالیات وارد شود"""
         if 'tax_percentage' in values and 'tax_amount' in values:
             if values.get('tax_percentage') is not None and values.get('tax_amount') is not None:
-                raise ValueError('فقط یکی از درصد یا مبلغ مالیات باید وارد شود')
+                raise ValueError("TAX_PERCENT_OR_AMOUNT_ONLY")
         return v
     
     @validator('profit_distribution_percentage', 'profit_distribution_amount')
@@ -86,7 +86,7 @@ class YearEndClosingRequest(BaseModel):
         """بررسی اینکه فقط یکی از درصد یا مبلغ تقسیم سود وارد شود"""
         if 'profit_distribution_percentage' in values and 'profit_distribution_amount' in values:
             if values.get('profit_distribution_percentage') is not None and values.get('profit_distribution_amount') is not None:
-                raise ValueError('فقط یکی از درصد یا مبلغ تقسیم سود باید وارد شود')
+                raise ValueError("PROFIT_PERCENT_OR_AMOUNT_ONLY")
         return v
     
     @validator('inventory_valuation_method')
@@ -94,7 +94,7 @@ class YearEndClosingRequest(BaseModel):
         """بررسی اعتبار روش ارزیابی انبار"""
         valid_methods = ['FIFO', 'LIFO', 'WeightedAverage']
         if v not in valid_methods:
-            raise ValueError(f'روش ارزیابی انبار باید یکی از {valid_methods} باشد')
+            raise ValueError("INVALID_INVENTORY_VALUATION_METHOD")
         return v
 
     @validator('document_relocation_basis')
@@ -102,7 +102,7 @@ class YearEndClosingRequest(BaseModel):
         allowed = {'document_date', 'registered_at'}
         vv = (v or 'document_date').strip().lower()
         if vv not in allowed:
-            raise ValueError(f'document_relocation_basis باید یکی از {allowed} باشد')
+            raise ValueError("INVALID_DOCUMENT_RELOCATION_BASIS")
         return vv
 
 

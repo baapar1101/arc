@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/widgets.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shamsi_date/shamsi_date.dart';
@@ -313,7 +315,8 @@ class HesabixDateUtils {
         '${jalali.year}/${jalali.month.toString().padLeft(2, '0')}/${jalali.day.toString().padLeft(2, '0')}';
     final gregorianStr = '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}';
 
-    return '$jalaliStr (میلادی: $gregorianStr)';
+    return lookupAppLocalizations(PlatformDispatcher.instance.locale)
+        .dateJalaliWithGregorianP0P1(jalaliStr, gregorianStr);
   }
 
   /// Parse date from API (always Gregorian)

@@ -110,7 +110,7 @@ from adapters.db.models.product import Product
 from adapters.db.models.product_attribute_link import ProductAttributeLink
 from adapters.db.models.price_list import PriceList, PriceItem
 from adapters.db.models.currency import Currency
-from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, apply_format, negotiate_locale, get_translator
 from fastapi import UploadFile, File, Form, HTTPException
 from fastapi.responses import Response
 from adapters.api.v1.helpers.product_request_helper import (
@@ -1963,7 +1963,7 @@ def import_products_excel(
                 return mapping[low]
             if s in ("کالا", "خدمت"):
                 return s
-            raise ValueError("نوع باید کالا یا خدمت باشد")
+            raise ValueError("ITEM_TYPE_MUST_BE_PRODUCT_OR_SERVICE")
 
         def _norm_text(v: object) -> str:
             if v is None:
@@ -3193,7 +3193,7 @@ async def export_products_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
@@ -3203,11 +3203,11 @@ async def export_products_pdf(
         fa_font_url_bold = ""
     
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}
         """
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
@@ -3553,7 +3553,7 @@ async def export_bulk_product_prices_sheet_excel_endpoint(
     _: None = Depends(require_business_permission_dep("products", "view")),
 ):
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    rtl = locale == "fa"
+    rtl = locale in ARABIC_SCRIPT_LOCALES
     data, filename = export_bulk_product_price_sheet_excel(
         db,
         business_id,
@@ -4071,7 +4071,7 @@ async def export_item_movements_report_excel(
     
     # Locale and RTL/LTR handling for Excel
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -4104,7 +4104,7 @@ async def export_item_movements_report_excel(
         for cell in ws[ws.max_row]:
             cell.border = thin_border
             # Align data cells based on locale
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
     
     # Auto width columns
@@ -4290,6 +4290,7 @@ async def export_item_movements_report_pdf(
             time_part=generated_at,
             preparer_name=ctx.get_user_name() or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = f"{tr.t("UI_ITEM_MOVEMENTS", default="Item movements")} • {generated_at}"
@@ -4315,7 +4316,7 @@ async def export_item_movements_report_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
             fa_font_url_bold = fa_bold or ""
@@ -5047,7 +5048,7 @@ async def export_inventory_stock_report_excel(
     ws = wb.active
     ws.title = "Inventory Stock"
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == "fa":
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -5088,7 +5089,7 @@ async def export_inventory_stock_report_excel(
         ws.append(row)
         for cell in ws[ws.max_row]:
             cell.border = thin_border
-            if locale == "fa":
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
 
     try:
@@ -5314,6 +5315,7 @@ async def export_inventory_stock_report_pdf(
             time_part=generated_at,
             preparer_name=ctx.get_user_name() or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = f"{tr.t("UI_INVENTORY_STOCK_REPORT", default="Inventory Stock Report")} • {generated_at}"
@@ -5339,7 +5341,7 @@ async def export_inventory_stock_report_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
             fa_font_url_bold = fa_bold or ""
@@ -5740,7 +5742,7 @@ async def export_inventory_kardex_report_excel(
     
     # Locale and RTL/LTR handling for Excel
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -5777,7 +5779,7 @@ async def export_inventory_kardex_report_excel(
         for cell in ws[ws.max_row]:
             cell.border = thin_border
             # Align data cells based on locale
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
     
     # Auto width columns
@@ -5925,18 +5927,17 @@ async def export_inventory_kardex_report_pdf(
     search = body.get('search')
 
     # Build a compact, human-readable filters summary for PDF (printer friendly)
+    locale = negotiate_locale(request.headers.get("Accept-Language"))
+    tr = get_translator(locale)
+    name_join = "، " if locale in ARABIC_SCRIPT_LOCALES else ", "
     filters_summary: list[dict] = []
     try:
         if date_from:
-            filters_summary.append({"label": "از" if getattr(request.state, "locale", "fa") == "fa" else "From", "value": str(date_from)})
+            filters_summary.append({"label": tr.t("UI_FROM", default="From"), "value": str(date_from)})
         if date_to:
-            filters_summary.append({"label": "تا" if getattr(request.state, "locale", "fa") == "fa" else "To", "value": str(date_to)})
+            filters_summary.append({"label": tr.t("UI_TO", default="To"), "value": str(date_to)})
         if search:
-            filters_summary.append({"label": "جستجو" if getattr(request.state, "locale", "fa") == "fa" else "Search", "value": str(search)})
-
-        # Products / Warehouses / Categories: show names for short lists, otherwise show count
-        locale_for_labels = getattr(request.state, "locale", "fa")
-        is_fa_label = (locale_for_labels == "fa")
+            filters_summary.append({"label": tr.t("UI_SEARCH", default="Search"), "value": str(search)})
 
         if product_ids:
             try:
@@ -5951,12 +5952,12 @@ async def export_inventory_kardex_report_pdf(
                         code = getattr(p, "code", None)
                         name = getattr(p, "name", None)
                         names.append((f"{code} - {name}" if code and name else (name or code or str(p.id))))
-                    vtxt = "، ".join(names) if is_fa_label else ", ".join(names)
+                    vtxt = name_join.join(names)
                 else:
-                    vtxt = f"{len(product_ids)} مورد" if is_fa_label else f"{len(product_ids)} items"
-                filters_summary.append({"label": "کالا" if is_fa_label else "Products", "value": vtxt})
+                    vtxt = apply_format(tr.t("UI_N_ITEMS", default="{count} items"), count=len(product_ids))
+                filters_summary.append({"label": tr.t("UI_PRODUCTS", default="Products"), "value": vtxt})
             except Exception:
-                filters_summary.append({"label": "کالا" if is_fa_label else "Products", "value": f"{len(product_ids)}"})
+                filters_summary.append({"label": tr.t("UI_PRODUCTS", default="Products"), "value": f"{len(product_ids)}"})
 
         if warehouse_ids:
             try:
@@ -5968,12 +5969,12 @@ async def export_inventory_kardex_report_pdf(
                         .all()
                     )
                     names = [getattr(w, "name", None) or str(getattr(w, "id", "")) for w in rows]
-                    vtxt = "، ".join(names) if is_fa_label else ", ".join(names)
+                    vtxt = name_join.join(names)
                 else:
-                    vtxt = f"{len(warehouse_ids)} مورد" if is_fa_label else f"{len(warehouse_ids)} items"
-                filters_summary.append({"label": "انبار" if is_fa_label else "Warehouses", "value": vtxt})
+                    vtxt = apply_format(tr.t("UI_N_ITEMS", default="{count} items"), count=len(warehouse_ids))
+                filters_summary.append({"label": tr.t("UI_WAREHOUSES", default="Warehouses"), "value": vtxt})
             except Exception:
-                filters_summary.append({"label": "انبار" if is_fa_label else "Warehouses", "value": f"{len(warehouse_ids)}"})
+                filters_summary.append({"label": tr.t("UI_WAREHOUSES", default="Warehouses"), "value": f"{len(warehouse_ids)}"})
 
         if category_ids:
             try:
@@ -5981,12 +5982,12 @@ async def export_inventory_kardex_report_pdf(
                 if len(category_ids) <= 3:
                     rows = db.query(Category).filter(Category.id.in_(category_ids)).all()
                     names = [getattr(c, "name", None) or str(getattr(c, "id", "")) for c in rows]
-                    vtxt = "، ".join(names) if is_fa_label else ", ".join(names)
+                    vtxt = name_join.join(names)
                 else:
-                    vtxt = f"{len(category_ids)} مورد" if is_fa_label else f"{len(category_ids)} items"
-                filters_summary.append({"label": "دسته" if is_fa_label else "Categories", "value": vtxt})
+                    vtxt = apply_format(tr.t("UI_N_ITEMS", default="{count} items"), count=len(category_ids))
+                filters_summary.append({"label": tr.t("UI_CATEGORIES", default="Categories"), "value": vtxt})
             except Exception:
-                filters_summary.append({"label": "دسته" if is_fa_label else "Categories", "value": f"{len(category_ids)}"})
+                filters_summary.append({"label": tr.t("UI_CATEGORIES", default="Categories"), "value": f"{len(category_ids)}"})
     except Exception:
         filters_summary = []
 
@@ -6043,6 +6044,7 @@ async def export_inventory_kardex_report_pdf(
             time_part=generated_at,
             preparer_name=_pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         inventory_kardex_footer_text = f"{tr.t("UI_INVENTORY_KARDEX_REPORT", default="Inventory Kardex Report")} • {generated_at}"
@@ -6128,7 +6130,7 @@ async def export_inventory_kardex_report_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
             fa_font_url_bold = fa_bold or ""
@@ -6486,7 +6488,7 @@ async def export_sales_by_product_report_excel(
     
     # Locale and RTL/LTR handling for Excel
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -6523,7 +6525,7 @@ async def export_sales_by_product_report_excel(
         for cell in ws[ws.max_row]:
             cell.border = thin_border
             # Align data cells based on locale
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
     
     # Auto width columns

@@ -21,13 +21,13 @@ class TemplateCreate(BaseModel):
     @validator('channel')
     def validate_channel(cls, v):
         if v not in ['sms', 'email']:
-            raise ValueError('کانال باید sms یا email باشد')
+            raise ValueError("CHANNEL_MUST_BE_SMS_OR_EMAIL")
         return v
     
     @validator('recipient_type')
     def validate_recipient_type(cls, v):
         if v not in ['customer', 'supplier', 'employee']:
-            raise ValueError('نوع گیرنده نامعتبر است')
+            raise ValueError("INVALID_RECIPIENT_TYPE")
         return v
 
 
@@ -53,7 +53,7 @@ class SendNotificationRequest(BaseModel):
     @validator('channel')
     def validate_channel(cls, v):
         if v is not None and v not in ['sms', 'email']:
-            raise ValueError('کانال باید sms یا email باشد')
+            raise ValueError("CHANNEL_MUST_BE_SMS_OR_EMAIL")
         return v
 
 

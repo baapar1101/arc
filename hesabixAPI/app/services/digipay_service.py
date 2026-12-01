@@ -168,7 +168,7 @@ def ensure_settings_row(db: Session, business_id: int) -> DigipaySettings:
 	return row
 
 
-def ensure_digipay_person(db: Session, business_id: int, locale: str = "fa") -> Person:
+def ensure_digipay_person(db: Session, business_id: int, locale: str = DEFAULT_LOCALE) -> Person:
 	alias = _tr(locale).t("DIGIPAY_PERSON_ALIAS", default=DIGIPAY_PERSON_ALIAS_EN)
 	existing = (
 		db.query(Person)
@@ -216,7 +216,7 @@ def _settings_public(db: Session, row: DigipaySettings, locale: str) -> Dict[str
 	}
 
 
-def get_settings(db: Session, business_id: int, *, locale: str = "fa") -> Dict[str, Any]:
+def get_settings(db: Session, business_id: int, *, locale: str = DEFAULT_LOCALE) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
 	row = ensure_settings_row(db, business_id)
 	if not row.person_id:
@@ -226,7 +226,7 @@ def get_settings(db: Session, business_id: int, *, locale: str = "fa") -> Dict[s
 	return _settings_public(db, row, locale)
 
 
-def update_settings(db: Session, business_id: int, payload: Dict[str, Any], *, locale: str = "fa") -> Dict[str, Any]:
+def update_settings(db: Session, business_id: int, payload: Dict[str, Any], *, locale: str = DEFAULT_LOCALE) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
 	row = ensure_settings_row(db, business_id)
 	env = str(payload.get("environment") or row.environment or "sandbox").strip().lower()
@@ -292,7 +292,7 @@ def _client_from_settings(row: DigipaySettings, locale: str) -> DigipayClient:
 	)
 
 
-def test_connection(db: Session, business_id: int, *, locale: str = "fa") -> Dict[str, Any]:
+def test_connection(db: Session, business_id: int, *, locale: str = DEFAULT_LOCALE) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
 	row = ensure_settings_row(db, business_id)
 	client = _client_from_settings(row, locale)
@@ -367,7 +367,7 @@ def create_ticket(
 	user_id: int,
 	payload: Dict[str, Any],
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	callback_url: str,
 	calendar_type: str = "jalali",
 ) -> Dict[str, Any]:
@@ -453,7 +453,7 @@ def verify_purchase(
 	*,
 	tracking_code: str,
 	ticket_type: int,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 ) -> DigipayPurchase:
 	row = ensure_settings_row(db, business_id)
 	client = _client_from_settings(row, locale)
@@ -518,7 +518,7 @@ def _deliver_internal(client: DigipayClient, purchase: DigipayPurchase, *, local
 	purchase.delivered_at = utc_now()
 
 
-def handle_callback(db: Session, business_id: int, payload: Dict[str, Any], *, locale: str = "fa") -> DigipayPurchase:
+def handle_callback(db: Session, business_id: int, payload: Dict[str, Any], *, locale: str = DEFAULT_LOCALE) -> DigipayPurchase:
 	provider_id = str(payload.get("providerId") or payload.get("provider_id") or "").strip()
 	if not provider_id:
 		raise ApiError("DIGIPAY_PROVIDER_ID_REQUIRED", _msg(locale, "DIGIPAY_PROVIDER_ID_REQUIRED", "شناسه خرید ارسال نشده است.", "providerId is required."), http_status=400)
@@ -564,7 +564,7 @@ def handle_callback(db: Session, business_id: int, payload: Dict[str, Any], *, l
 	return verify_purchase(db, business_id, purchase, tracking_code=tracking, ticket_type=ticket_type, locale=locale)
 
 
-def get_purchase(db: Session, business_id: int, purchase_id: int, *, locale: str = "fa", calendar_type: str = "jalali") -> Dict[str, Any]:
+def get_purchase(db: Session, business_id: int, purchase_id: int, *, locale: str = DEFAULT_LOCALE, calendar_type: str = "jalali") -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
 	row = (
 		db.query(DigipayPurchase)
@@ -583,7 +583,7 @@ def list_purchases(
 	db: Session,
 	business_id: int,
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	calendar_type: str = "jalali",
 	status: str | None = None,
 	date_from: str | None = None,
@@ -610,7 +610,7 @@ def record_manual_purchase(
 	user_id: int,
 	payload: Dict[str, Any],
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	calendar_type: str = "jalali",
 ) -> Dict[str, Any]:
 	"""ثبت خرید QR/پوز خارج از UPG؛ فقط سند حسابداری بعدی را آماده می‌کند."""
@@ -656,7 +656,7 @@ def deliver_purchase(
 	business_id: int,
 	purchase_id: int,
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	calendar_type: str = "jalali",
 ) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
@@ -682,7 +682,7 @@ def refund_purchase(
 	purchase_id: int,
 	payload: Dict[str, Any],
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	calendar_type: str = "jalali",
 ) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
@@ -733,7 +733,7 @@ def attach_purchase_to_invoice(
 	invoice_id: int,
 	receipt_document_id: int | None,
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 ) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
 	purchase = (
@@ -787,7 +787,7 @@ def _settlement_splits(
 	commission_percent: Decimal,
 	vat_percent: Decimal,
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 ) -> Dict[str, Decimal]:
 	commission = (gross * (commission_percent / Decimal("100"))).quantize(TWOPLACES, rounding=ROUND_HALF_UP)
 	vat = (commission * (vat_percent / Decimal("100"))).quantize(TWOPLACES, rounding=ROUND_HALF_UP)
@@ -807,7 +807,7 @@ def register_settlement(
 	user_id: int,
 	payload: Dict[str, Any],
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	calendar_type: str = "jalali",
 ) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
@@ -921,7 +921,7 @@ def list_settlements(
 	db: Session,
 	business_id: int,
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 	calendar_type: str = "jalali",
 	limit: int = 50,
 	offset: int = 0,
@@ -953,7 +953,7 @@ def preview_settlement(
 	business_id: int,
 	payload: Dict[str, Any],
 	*,
-	locale: str = "fa",
+	locale: str = DEFAULT_LOCALE,
 ) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
 	settings = ensure_settings_row(db, business_id)

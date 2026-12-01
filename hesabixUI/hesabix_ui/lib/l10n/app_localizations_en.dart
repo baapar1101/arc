@@ -49336,6 +49336,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walPageMarketplacePluginRevenue => 'Marketplace plugin revenue';
 
   @override
+  String get qsCountPhysicalCountToCorrectStock => 'Physical count to correct stock';
+
+  @override
+  String get qsCountCountedQuantityInTheBaseUnit => 'Counted quantity in the base unit';
+
+  @override
+  String get qsCountEnterTheCountedQuantity => 'Enter the counted quantity';
+
+  @override
+  String get qsCountIConfirmTheCountAndThere =>
+      'I confirm the count and there is no unposted stock movement.';
+
+  @override
+  String get qsCountConfirmAndPostTheCorrection => 'Confirm and post the correction';
+
+  @override
+  String qsSeveralResultsForP0(String p0) => 'Several results for $p0';
+
+  @override
+  String get rptOnDesktopUseTheDownloadPdf =>
+      'On desktop, use the Download PDF button; the file is saved to the Downloads folder.';
+
+  @override
+  String get rptHtmlPreviewIsOnlyAvailableOn =>
+      'HTML preview is only available on the web.';
+
+  @override
+  String get err404ThePageWasNotFound => 'The page was not found';
+  @override
+  String get err404ThePageYouAreLookingFor => 'The page you are looking for does not exist or has been removed. Check the address or use the button below.';
+  @override
+  String get err404Home => 'Home';
+  @override
+  String get permYouDoNotHavePermissionTo => 'You do not have permission to view this page.';
+  @override
+  String get paper58mmReceipt => '58 mm (receipt)';
+  @override
+  String get paper60cmReceipt => '6 cm (receipt)';
+  @override
+  String get paper80cmReceipt => '8 cm (receipt)';
+  @override
+  String get paper100cmReceipt => '10 cm (receipt)';
+  @override
+  String get apiPdfResponseEmpty => 'PDF response is empty';
+  @override
+  String get apiPdfErrorInsteadOfPdf => 'The server returned an error instead of a PDF';
+  @override
+  String get apiPdfFileInvalid => 'The received file is not a valid PDF';
+  @override
+  String get hscriptInvalidPdfResponse => 'Invalid PDF response';
+  @override
+  String get hscriptInvalidExcelResponse => 'Invalid Excel response';
+  @override
+  String get jobBackgroundFailed => 'Background job failed';
+  @override
+  String jobTimedOutP0(String p0) => 'Timed out. Job id: $p0';
+  @override
+  String dateJalaliWithGregorianP0P1(String p0, String p1) => '$p0 (Gregorian: $p1)';
+  @override
+  String get mapAttributionOsmMimaps => '© OpenStreetMap · © Mimaps';
+  @override
+  String get emailWelcomeHtmlTitle => 'Welcome to Hesabix';
+  @override
+  String emailWelcomeHtmlHelloP0(String p0) => 'Hello $p0,';
+  @override
+  String get emailWelcomeHtmlBody => 'Welcome to Hesabix! We hope you have a great experience.';
+  @override
+  String get emailWelcomeHtmlSignoff => 'Regards';
+  @override
+  String get emailWelcomeHtmlTeam => 'The Hesabix team';
+  @override
+  String get emailResetHtmlTitle => 'Password recovery';
+  @override
+  String get emailResetHtmlBody => 'Click the link below to reset your password:';
+  @override
+  String get emailResetHtmlButton => 'Reset password';
+  @override
+  String get emailResetHtmlExpiry => 'This link is valid for 1 hour.';
+  @override
+  String get quickLinkDefaultTitle => 'Link';
+
+  @override
   String walPageErrorLoadingWalletP0(String p0) {
     return 'Error loading wallet: $p0';
   }

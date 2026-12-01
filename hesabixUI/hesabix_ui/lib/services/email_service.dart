@@ -56,10 +56,10 @@ class EmailService {
         _svcL10n().emailSvcHelloP0WelcomeToHesabixWe('${userName}'),
       ),
       htmlBody: BrandConfig.rebrand('''
-        <h2>خوش آمدید به حسابیکس</h2>
-        <p>سلام $userName،</p>
-        <p>به حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.</p>
-        <p>با احترام<br>تیم حسابیکس</p>
+        <h2>${_svcL10n().emailWelcomeHtmlTitle}</h2>
+        <p>${_svcL10n().emailWelcomeHtmlHelloP0(userName)}</p>
+        <p>${_svcL10n().emailWelcomeHtmlBody}</p>
+        <p>${_svcL10n().emailWelcomeHtmlSignoff}<br>${_svcL10n().emailWelcomeHtmlTeam}</p>
       '''),
     ));
   }
@@ -72,10 +72,10 @@ class EmailService {
       subject: _svcL10n().emailSvcPasswordRecovery,
       body: _svcL10n().emailSvcClickTheLinkBelowToReset('${resetLink}'),
       htmlBody: '''
-        <h2>بازیابی رمز عبور</h2>
-        <p>برای بازیابی رمز عبور روی لینک زیر کلیک کنید:</p>
-        <p><a href="$resetLink" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">بازیابی رمز عبور</a></p>
-        <p>این لینک تا 1 ساعت معتبر است.</p>
+        <h2>${_svcL10n().emailResetHtmlTitle}</h2>
+        <p>${_svcL10n().emailResetHtmlBody}</p>
+        <p><a href="$resetLink" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">${_svcL10n().emailResetHtmlButton}</a></p>
+        <p>${_svcL10n().emailResetHtmlExpiry}</p>
       ''',
     ));
   }

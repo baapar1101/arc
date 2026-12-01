@@ -69,7 +69,7 @@ def _club(context) -> None:
     from app.core.customer_club_plugin_dependency import check_customer_club_plugin_active
 
     if not check_customer_club_plugin_active(mcp_db(context), mcp_bid(context)):
-        raise ValueError("افزونه باشگاه مشتریان برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_1ee46761947a")
 
 
 def list_customer_club_rfm_person_ids_handler(args, context):

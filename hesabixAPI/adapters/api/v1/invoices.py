@@ -228,7 +228,7 @@ def create_invoice_endpoint(
     extra = dict(payload.get("extra_info") or {})
     extra.pop("_stock_override", None)
     if "quick_sale" in extra and not isinstance(extra["quick_sale"], bool):
-        raise ApiError("INVALID_QUICK_SALE_FLAG", "علامت فروش سریع باید بولی باشد.", http_status=400)
+        raise ApiError("INVALID_QUICK_SALE_FLAG", "INVALID_QUICK_SALE_FLAG", http_status=400)
     if "woo_create_key" in payload and extra.get("quick_sale"):
         raise ApiError(
             "INVALID_WOO_CREATE_KEY", "The WooCommerce issue key is not valid for quick sale.", http_status=422
@@ -703,6 +703,7 @@ def export_installments_pdf_endpoint(
             preparer_name=pn or None,
             is_fa=is_fa,
             calendar_type=cal,
+            locale=locale,
         )
     except Exception:
         footer_text = ""
@@ -784,7 +785,7 @@ def update_invoice_endpoint(
     if isinstance(incoming_extra, dict) and "quick_sale" in incoming_extra:
         quick_sale = incoming_extra["quick_sale"]
         if not isinstance(quick_sale, bool):
-            raise ApiError("INVALID_QUICK_SALE_FLAG", "علامت فروش سریع باید بولی باشد.", http_status=400)
+            raise ApiError("INVALID_QUICK_SALE_FLAG", "INVALID_QUICK_SALE_FLAG", http_status=400)
         if quick_sale and not (doc.extra_info or {}).get("quick_sale"):
             ensure_quick_sales_plugin_active(db, business_id)
     try:
@@ -5027,6 +5028,7 @@ async def export_invoices_pdf(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)

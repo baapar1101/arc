@@ -1,3 +1,5 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 /// هم‌راستا با اعتبارسنجی بک‌اند (`paper_size` حداکثر ۳۲ کاراکتر).
 const int kReportTemplatePaperSizeMaxLength = 32;
 
@@ -19,16 +21,30 @@ const List<String> kInvoiceReceiptPaperSizeOptions = [
   '100mm',
 ];
 
-String reportTemplatePaperSizeLabel(String value) {
+String reportTemplatePaperSizeLabel(String value, [AppLocalizations? l10n]) {
+  if (l10n == null) {
+    switch (value) {
+      case '58mm':
+        return '۵۸ میلی‌متر (فیش)';
+      case '60mm':
+        return '۶ سانتی‌متر (فیش)';
+      case '80mm':
+        return '۸ سانتی‌متر (فیش)';
+      case '100mm':
+        return '۱۰ سانتی‌متر (فیش)';
+      default:
+        return value;
+    }
+  }
   switch (value) {
     case '58mm':
-      return '۵۸ میلی‌متر (فیش)';
+      return l10n.paper58mmReceipt;
     case '60mm':
-      return '۶ سانتی‌متر (فیش)';
+      return l10n.paper60cmReceipt;
     case '80mm':
-      return '۸ سانتی‌متر (فیش)';
+      return l10n.paper80cmReceipt;
     case '100mm':
-      return '۱۰ سانتی‌متر (فیش)';
+      return l10n.paper100cmReceipt;
     default:
       return value;
   }

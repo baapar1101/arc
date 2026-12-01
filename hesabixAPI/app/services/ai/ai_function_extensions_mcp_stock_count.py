@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Dict
 
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _ROLES = {AIRole.USER, AIRole.BUSINESS_OWNER, AIRole.OPERATOR, AIRole.ADMIN}
 
@@ -63,7 +64,7 @@ def register_mcp_stock_count_functions(registry) -> None:
 
 def _require_permission(ctx, business_id: int, action: str) -> None:
     if not ctx.can_access_business(business_id) or not ctx.has_business_permission("inventory", action):
-        raise ValueError(f"برای این عملیات inventory.{action} لازم است")
+        raise ValueError(mcp_fmt("AI_VF_f60ea6d3547e", action=action))
 
 
 def _start(args: Dict[str, Any], context: Dict[str, Any]):
@@ -75,7 +76,7 @@ def _start(args: Dict[str, Any], context: Dict[str, Any]):
     result = start_stock_count(db, bid, warehouse_id, [int(x) for x in args["product_ids"]], as_of_date,
         only_with_warehouse_history=bool(args.get("only_with_warehouse_history", False)))
     if len(result.get("items") or []) > 500:
-        raise ValueError("نتیجه از سقف ۵۰۰ ردیف بیشتر است؛ محصول‌ها را به گروه‌های کوچک‌تر تقسیم کنید")
+        raise ValueError("AI_VE_424418b60369")
     return result
 
 
@@ -104,14 +105,14 @@ def _create_adjustment(args: Dict[str, Any], context: Dict[str, Any]):
     if mode == STOCK_COUNT_ASK and args.get("result_mode") not in (STOCK_COUNT_GOODS_DOCS, STOCK_COUNT_PHYSICAL):
         return {"needs_choice": True, "options": [STOCK_COUNT_GOODS_DOCS, STOCK_COUNT_PHYSICAL], "settings": settings}
     if mode not in (STOCK_COUNT_GOODS_DOCS, STOCK_COUNT_PHYSICAL):
-        raise ValueError("result_mode نامعتبر است")
+        raise ValueError("AI_VE_18d0b8ec4522")
     from app.core.business_calendar import business_today
 
     count_date = date.fromisoformat(args["stock_count_date"]) if args.get("stock_count_date") else business_today(bid)
     count_code = (args.get("stock_count_code") or "").strip() or f"INV-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     if mode == STOCK_COUNT_GOODS_DOCS:
         if not has_business_permission_for_business(ctx, db, bid, "goods_expense_income", "add"):
-            raise ValueError("ثبت کالاهای هزینه/درآمد به مجوز goods_expense_income.add نیاز دارد")
+            raise ValueError("AI_VE_e444fbe7619f")
         created = create_from_stock_count(db, bid, ctx.get_user_id(), stock_count_code=count_code,
             stock_count_date=count_date, items=args["items"], notes=args.get("notes"),
             user_can_allocate=has_business_permission_for_business(ctx, db, bid, "goods_expense_income", "allocate"),

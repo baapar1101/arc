@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/report_template/studio/report_template_media_settings.dart';
 import 'package:hesabix_ui/widgets/report_template/studio/report_template_studio_preview_panel.dart';
 import 'package:hesabix_ui/widgets/report_template/studio/report_template_studio_v3_builder.dart';
@@ -299,6 +300,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fa'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             width: 700,

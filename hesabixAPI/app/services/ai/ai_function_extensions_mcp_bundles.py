@@ -139,7 +139,7 @@ def get_product_bundle_handler(args, context):
 
     result = get_bundle(_db(context), _bid(context), int(args["bundle_id"]))
     if result is None:
-        raise ValueError("باندل در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_bb0745ca32f7")
     return _jsonable(result)
 
 
@@ -159,7 +159,7 @@ def update_product_bundle_handler(args, context):
     payload = ProductBundleUpdateRequest(**_picked(args, _UPDATE_KEYS))
     result = _run(update_bundle, _db(context), _bid(context), bundle_id, payload)
     if result is None:
-        raise ValueError("باندل در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_bb0745ca32f7")
     return _jsonable(result)
 
 
@@ -169,7 +169,7 @@ def delete_product_bundle_handler(args, context):
     bundle_id = int(args["bundle_id"])
     deleted = _run(delete_bundle, _db(context), _bid(context), bundle_id)
     if not deleted:
-        raise ValueError("باندل در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_bb0745ca32f7")
     return {"deleted": True, "bundle_id": bundle_id}
 
 

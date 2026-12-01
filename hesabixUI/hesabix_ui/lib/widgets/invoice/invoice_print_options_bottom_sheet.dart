@@ -160,7 +160,7 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
                   ...kInvoicePrintPaperOptions.map(
                     (o) => DropdownMenuItem<String?>(
                       value: o.value,
-                      child: Text(o.labelFa),
+                      child: Text(o.localizedLabel(AppLocalizations.of(context))),
                     ),
                   ),
                 ],

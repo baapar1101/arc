@@ -21,7 +21,7 @@ class ProductBundleCreateRequest(BaseModel):
     def normalize_name(cls, value: str) -> str:
         value = value.strip()
         if not value:
-            raise ValueError("نام باندل نمی‌تواند خالی باشد")
+            raise ValueError("BUNDLE_NAME_REQUIRED")
         return value
 
 
@@ -38,7 +38,7 @@ class ProductBundleUpdateRequest(BaseModel):
             return None
         value = value.strip()
         if not value:
-            raise ValueError("نام باندل نمی‌تواند خالی باشد")
+            raise ValueError("BUNDLE_NAME_REQUIRED")
         return value
 
 

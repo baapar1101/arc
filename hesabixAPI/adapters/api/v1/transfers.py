@@ -723,6 +723,7 @@ async def export_single_transfer_pdf(
             formatted_generated_at=generated_at,
             preparer_name=(result.get("created_by_name") or pn or None),
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_GENERATED_AT", default="Generated at {generated_at}"), generated_at=generated_at)
@@ -1614,6 +1615,7 @@ async def export_transfers_pdf(
             formatted_generated_at=generated_at,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_GENERATED_AT", default="Generated at {generated_at}"), generated_at=generated_at)
@@ -1639,7 +1641,7 @@ async def export_transfers_pdf(
 
     # Embed Farsi fonts (YekanBakhFaNum)
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             project_root = Path(__file__).resolve().parents[4]
             fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
             regular_path = fonts_dir / "YekanBakhFaNum-Regular.ttf"

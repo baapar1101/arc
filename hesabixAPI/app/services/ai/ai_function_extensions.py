@@ -3,6 +3,8 @@
 """
 from __future__ import annotations
 
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
+
 from typing import Any, Dict, TYPE_CHECKING
 
 from app.services.ai.ai_query_service import (
@@ -219,7 +221,7 @@ def register_extended_business_functions(registry: "AIFunctionRegistry") -> None
             .first()
         )
         if not document:
-            raise ValueError("حوالهٔ انبار در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_f96d7beba6bc")
         return document
 
     def update_warehouse_document_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -574,7 +576,7 @@ def _wh_doc_get(db, business_id, user_id, warehouse_document_id, **kwargs):
         .first()
     )
     if not wh:
-        raise ValueError(f"حواله انبار {warehouse_document_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_8100c243fda1", warehouse_document_id=warehouse_document_id))
     return warehouse_document_to_dict(db, wh)
 
 
@@ -610,7 +612,7 @@ def _get_check(db, business_id, user_id, check_id, **kwargs):
 
     chk = db.query(Check).filter(Check.id == check_id, Check.business_id == business_id).first()
     if not chk:
-        raise ValueError(f"چک {check_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_4e6cc40dee01", check_id=check_id))
     return get_check_by_id(db, check_id)
 
 
@@ -649,10 +651,10 @@ def _get_document(db, business_id, user_id, document_id, **kwargs):
         Document.id == document_id, Document.business_id == business_id
     ).first()
     if not doc:
-        raise ValueError(f"سند {document_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_671d91a03879", document_id=document_id))
     data = get_document(db, document_id)
     if not data:
-        raise ValueError(f"سند {document_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_671d91a03879", document_id=document_id))
     return data
 
 

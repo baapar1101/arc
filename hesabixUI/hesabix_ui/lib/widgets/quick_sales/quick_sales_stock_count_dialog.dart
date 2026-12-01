@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../utils/number_normalizer.dart';
 import '../../utils/quick_sales_stock_correction.dart';
@@ -40,7 +41,7 @@ class _QuickSalesStockCountDialogState
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
-    title: const Text('شمارش فیزیکی برای اصلاح موجودی'),
+    title: Text(AppLocalizations.of(context).qsCountPhysicalCountToCorrectStock),
     content: SizedBox(
       width: 460,
       child: Form(
@@ -55,8 +56,8 @@ class _QuickSalesStockCountDialogState
                 child: TextFormField(
                   decoration: InputDecoration(
                     labelText:
-                        '${quickSalesShortageLabel(row)} · ${row['warehouse_name'] ?? 'انبار'}',
-                    helperText: 'مقدار شمارش‌شده به واحد اصلی',
+                        '${quickSalesShortageLabel(row)} · ${row['warehouse_name'] ?? AppLocalizations.of(context).whDocWarehouse2}',
+                    helperText: AppLocalizations.of(context).qsCountCountedQuantityInTheBaseUnit,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -64,7 +65,7 @@ class _QuickSalesStockCountDialogState
                   validator: (value) {
                     final count = num.tryParse(_normalize(value));
                     return count == null || !count.isFinite || count < 0
-                        ? 'مقدار شمارش‌شده را وارد کنید'
+                        ? AppLocalizations.of(context).qsCountEnterTheCountedQuantity
                         : null;
                   },
                   onSaved: (value) => _counts[index] = _normalize(value),
@@ -72,8 +73,8 @@ class _QuickSalesStockCountDialogState
               ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'شمارش را تأیید می‌کنم و گردش ثبت‌نشده‌ای وجود ندارد.',
+              title: Text(
+                AppLocalizations.of(context).qsCountIConfirmTheCountAndThere,
               ),
               value: _confirmed,
               onChanged: (value) => setState(() => _confirmed = value == true),
@@ -85,11 +86,11 @@ class _QuickSalesStockCountDialogState
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('انصراف'),
+        child: Text(AppLocalizations.of(context).cancel),
       ),
       FilledButton(
         onPressed: _confirmed ? _submit : null,
-        child: const Text('تأیید و ثبت اصلاح'),
+        child: Text(AppLocalizations.of(context).qsCountConfirmAndPostTheCorrection),
       ),
     ],
   );

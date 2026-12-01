@@ -79,7 +79,7 @@ def _load_facility(db, business_id: int, facility_id: int, *, with_installments:
 
     data = get_facility_by_id(db, int(facility_id), with_installments=with_installments)
     if not data or int(data.get("business_id") or 0) != int(business_id):
-        raise ValueError("تسهیل یافت نشد")
+        raise ValueError("AI_VE_76a79ceda1ca")
     return data
 
 
@@ -98,7 +98,7 @@ def update_loan_facility_handler(args, context):
     data = {k: v for k, v in args.items() if k in _CREATE_KEYS}
     result = mcp_run(update_facility, mcp_db(context), int(args["facility_id"]), data)
     if not result or int(result.get("business_id") or 0) != bid:
-        raise ValueError("تسهیل یافت نشد")
+        raise ValueError("AI_VE_76a79ceda1ca")
     return mcp_jsonable(result)
 
 
@@ -107,7 +107,7 @@ def delete_loan_facility_handler(args, context):
 
     ok = mcp_run(delete_facility, mcp_db(context), int(args["facility_id"]), mcp_bid(context))
     if not ok:
-        raise ValueError("تسهیل یافت نشد یا قابل حذف نیست")
+        raise ValueError("AI_VE_043d38f3b870")
     return {"deleted": True, "id": int(args["facility_id"])}
 
 

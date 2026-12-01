@@ -27,7 +27,7 @@ class ProjectCreateRequest(BaseModel):
 	def validate_status(cls, v):
 		allowed = ['active', 'completed', 'on_hold', 'cancelled']
 		if v not in allowed:
-			raise ValueError(f'وضعیت باید یکی از {allowed} باشد')
+			raise ValueError("INVALID_PROJECT_STATUS")
 		return v
 	
 	class Config:
@@ -67,7 +67,7 @@ class ProjectUpdateRequest(BaseModel):
 		if v is not None:
 			allowed = ['active', 'completed', 'on_hold', 'cancelled']
 			if v not in allowed:
-				raise ValueError(f'وضعیت باید یکی از {allowed} باشد')
+				raise ValueError("INVALID_PROJECT_STATUS")
 		return v
 
 

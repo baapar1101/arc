@@ -158,17 +158,17 @@ def register_mcp_bulk_financial_functions(registry) -> None:
         db, business_id, ctx = context["db"], int(context["business_id"]), context["user_context"]
         ids = [int(value) for value in args["document_ids"]]
         if len(set(ids)) != len(ids):
-            raise ValueError("document_ids نباید شناسهٔ تکراری داشته باشد")
+            raise ValueError("AI_VE_6a8015a7b2fd")
         docs = db.query(Document).filter(
             Document.id.in_(ids), Document.business_id == business_id,
             Document.document_type.in_(["expense", "income"]),
         ).all()
         if len(docs) != len(ids):
-            raise ValueError("همهٔ اسناد باید هزینه/درآمد و متعلق به کسب‌وکار متصل باشند")
+            raise ValueError("AI_VE_c812be17fc3e")
         if not has_business_permission_for_business(ctx, db, business_id, "expenses_income", "delete"):
-            raise ValueError("مجوز expenses_income.delete برای حذف گروهی لازم است")
+            raise ValueError("AI_VE_7b5b3852c2d0")
         if not delete_multiple_expense_income(db, ids):
-            raise ValueError("حذف گروهی انجام نشد")
+            raise ValueError("AI_VE_176bf324a2d0")
         return {"deleted_count": len(ids), "document_ids": ids}
 
     registry.register(AIFunction(

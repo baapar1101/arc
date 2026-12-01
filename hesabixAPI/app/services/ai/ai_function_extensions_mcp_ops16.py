@@ -17,7 +17,7 @@ def list_crm_deal_lines_handler(args, context):
     deal_id = int(args["deal_id"])
     deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
     if deal is None:
-        raise ValueError("فرصت فروش در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_af208e04da35")
     guard_record(db, business_id, context["user_context"], "deal", deal)
     items = mcp_run(list_lines, db, business_id, deal_id)
     return mcp_jsonable({"items": items[:100], "truncated": len(items) > 100})

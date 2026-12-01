@@ -239,6 +239,7 @@ async def export_documents_pdf_endpoint(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
@@ -881,6 +882,7 @@ async def get_document_pdf_endpoint(
             preparer_name=(doc.get("created_by_name") or None),
             is_fa=is_fa,
             calendar_type=cal_str,
+            locale=locale,
         )
         footer_text = merge_document_code_footer_with_meta(
             base_footer=base_footer,
@@ -1792,7 +1794,7 @@ async def export_top_suppliers_report_excel(
     ws.title = tr.t("UI_TOP_SUPPLIERS_REPORT", default="Top Suppliers Report")
     
     # RTL handling for Persian
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -1842,7 +1844,7 @@ async def export_top_suppliers_report_excel(
             cell.border = border
             
             # RTL alignment for Persian text and numbers
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 if isinstance(value, (int, float)):
                     cell.alignment = Alignment(horizontal="right")
                 elif isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in str(value)):
@@ -2211,7 +2213,7 @@ async def export_daily_purchases_report_excel(
     ws.title = tr.t("UI_DAILY_PURCHASES_REPORT", default="Daily Purchases Report")
     
     # RTL handling for Persian
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -2261,7 +2263,7 @@ async def export_daily_purchases_report_excel(
             cell.border = border
             
             # RTL alignment for Persian text and numbers
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 if isinstance(value, (int, float)):
                     cell.alignment = Alignment(horizontal="right")
                 elif isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in str(value)):
@@ -2512,7 +2514,7 @@ async def export_daily_purchases_report_pdf(
     fa_font_url_regular = None
     fa_font_url_bold = None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
     except Exception:
@@ -2551,6 +2553,7 @@ async def export_daily_purchases_report_pdf(
             formatted_generated_at=generated_at,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = ""
@@ -3453,7 +3456,7 @@ async def export_trial_balance_report_pdf(
     fa_font_url_regular = None
     fa_font_url_bold = None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
     except Exception:
@@ -3519,7 +3522,7 @@ async def export_trial_balance_report_pdf(
             else:
                 out = f"{sign}{grouped}"
             # Persian thousands separator if locale is fa
-            if is_fa:
+            if locale in ARABIC_SCRIPT_LOCALES:
                 out = out.replace(",", "٬")
             return out
         
@@ -3647,7 +3650,7 @@ async def export_trial_balance_report_pdf(
         try:
             cur = db.query(Currency).filter(Currency.id == int(currency_id)).first()
             if cur is not None:
-                if is_fa:
+                if locale in ARABIC_SCRIPT_LOCALES:
                     cur_label = (cur.title or cur.name or "")
                 else:
                     cur_label = (cur.code or cur.name or cur.title or "")
@@ -3806,7 +3809,7 @@ async def export_trial_balance_report_pdf(
 
     # Keep stylesheet as well (layout + additional rules)
     force_font_css = ""
-    if is_fa:
+    if locale in ARABIC_SCRIPT_LOCALES:
         force_font_css = "\nhtml, body, body * { font-family: YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif !important; }\n"
     else:
         force_font_css = "\nhtml, body, body * { font-family: Arial, sans-serif !important; }\n"
@@ -4540,7 +4543,7 @@ async def export_general_ledger_report_pdf(
                 s = f"{int(n):,}"
             else:
                 s = f"{n:,.2f}"
-            if is_fa:
+            if locale in ARABIC_SCRIPT_LOCALES:
                 s = s.replace(",", "٬")
             return s
         except Exception:
@@ -4630,7 +4633,7 @@ async def export_general_ledger_report_pdf(
     # Embed fonts like invoice PDFs
     fa_reg, fa_bold = None, None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
     except Exception:
@@ -5913,7 +5916,7 @@ async def export_accounts_review_report_pdf(
                 s = str(int(f))
         except Exception:
             pass
-        if is_fa and "," in s:
+        if locale in ARABIC_SCRIPT_LOCALES and "," in s:
             s = s.replace(",", "٬")
         return s
 
@@ -5997,7 +6000,7 @@ async def export_accounts_review_report_pdf(
     fa_font_url_regular = None
     fa_font_url_bold = None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
     except Exception:
@@ -6456,7 +6459,7 @@ async def export_journal_ledger_report_excel(
     ws.title = tr.t("UI_JOURNAL_LEDGER", default="Journal Ledger")
     
     # RTL handling for Persian
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -6522,7 +6525,7 @@ async def export_journal_ledger_report_excel(
             cell.border = border
             
             # RTL alignment for Persian text and numbers
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 if isinstance(value, (int, float)):
                     cell.alignment = Alignment(horizontal="right")
                 elif isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in str(value)):
@@ -6560,14 +6563,14 @@ async def export_journal_ledger_report_excel(
         total_debit = result.get('summary', {}).get('total_debit', 0)
         ws.cell(row=summary_row, column=debit_col_idx, value=float(total_debit)).font = Font(bold=True)
         ws.cell(row=summary_row, column=debit_col_idx).border = border
-        if locale == 'fa':
+        if locale in ARABIC_SCRIPT_LOCALES:
             ws.cell(row=summary_row, column=debit_col_idx).alignment = Alignment(horizontal="right")
     
     if credit_col_idx:
         total_credit = result.get('summary', {}).get('total_credit', 0)
         ws.cell(row=summary_row, column=credit_col_idx, value=float(total_credit)).font = Font(bold=True)
         ws.cell(row=summary_row, column=credit_col_idx).border = border
-        if locale == 'fa':
+        if locale in ARABIC_SCRIPT_LOCALES:
             ws.cell(row=summary_row, column=credit_col_idx).alignment = Alignment(horizontal="right")
     
     # Save to bytes
@@ -6932,6 +6935,7 @@ async def export_journal_ledger_report_pdf(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
         journal_show_gen_date_header, _ = get_default_print_footer_flags(db, business_id)
     except Exception:

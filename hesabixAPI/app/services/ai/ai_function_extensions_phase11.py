@@ -19,6 +19,8 @@
 """
 from __future__ import annotations
 
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
+
 from datetime import datetime
 from typing import Any, Dict, Optional, TYPE_CHECKING
 
@@ -43,7 +45,7 @@ def _effective_business_id(args: Dict[str, Any], context: Dict[str, Any]) -> int
         or args.get("business_id")
     )
     if not bid:
-        raise ValueError("business context الزامی است")
+        raise ValueError("AI_VE_ce3ff2787f1f")
     return int(bid)
 
 
@@ -956,7 +958,7 @@ def _get_account(db, business_id, user_id, account_id, **kwargs):
         (Account.business_id == None) | (Account.business_id == business_id),  # noqa: E711
     ).first()
     if not acc:
-        raise ValueError(f"حساب {account_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_a6a52c80ccff", account_id=account_id))
     return account_to_dict(acc)
 
 
@@ -986,7 +988,7 @@ def _update_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -> An
         Account.id == account_id, Account.business_id == business_id
     ).first()
     if not acc:
-        raise ValueError(f"حساب اختصاصی {account_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_f2203c491636", account_id=account_id))
     result = update_account(
         db,
         account_id,
@@ -996,7 +998,7 @@ def _update_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -> An
         parent_id=int(args["parent_id"]) if args.get("parent_id") is not None else None,
     )
     if result is None:
-        raise ValueError(f"حساب {account_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_a6a52c80ccff", account_id=account_id))
     return result
 
 
@@ -1011,7 +1013,7 @@ def _delete_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -> An
         Account.id == account_id, Account.business_id == business_id
     ).first()
     if not acc:
-        raise ValueError(f"حساب اختصاصی {account_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_f2203c491636", account_id=account_id))
     ok = delete_account(db, account_id)
     return {"deleted": ok, "account_id": account_id}
 
@@ -1111,7 +1113,7 @@ def _warehouse_report(db, business_id, user_id, report_type, **kwargs):
         )
     if rtype == "product_movement":
         if kwargs.get("product_id") is None:
-            raise ValueError("برای گزارش product_movement باید product_id بدهید")
+            raise ValueError("AI_VE_1b5dd0372488")
         return wr.get_product_movement_history_report(
             db, business_id, int(kwargs["product_id"]),
             date_from=common["date_from"], date_to=common["date_to"],
@@ -1133,7 +1135,7 @@ def _warehouse_report(db, business_id, user_id, report_type, **kwargs):
             warehouse_ids=common["warehouse_ids"], category_ids=kwargs.get("category_ids"),
             skip=skip, take=take,
         )
-    raise ValueError(f"report_type نامعتبر: {rtype}")
+    raise ValueError(mcp_fmt("AI_VF_cffff8fc1cf2", rtype=rtype))
 
 
 def _list_product_attributes(db, business_id, user_id, **kwargs):
@@ -1155,7 +1157,7 @@ def _get_product_attribute(db, business_id, user_id, attribute_id, **kwargs):
 
     data = get_attribute(db, int(attribute_id), business_id)
     if not data:
-        raise ValueError(f"ویژگی {attribute_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_d2b3474228b1", attribute_id=attribute_id))
     return data
 
 
@@ -1188,7 +1190,7 @@ def _update_product_attribute_handler(args: Dict[str, Any], context: Dict[str, A
     )
     result = update_attribute(db, int(args["attribute_id"]), business_id, payload)
     if result is None:
-        raise ValueError(f"ویژگی {args['attribute_id']} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_6059c53ac1ea", p0=args['attribute_id']))
     return result
 
 
@@ -1295,7 +1297,7 @@ def _get_loan_facility(db, business_id, user_id, facility_id, **kwargs):
         db, int(facility_id), with_installments=bool(kwargs.get("with_installments"))
     )
     if not data or data.get("business_id") != business_id:
-        raise ValueError(f"تسهیل {facility_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_846ece30de4b", facility_id=facility_id))
     return data
 
 
@@ -1368,7 +1370,7 @@ def _update_check_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
     check_id = int(args["check_id"])
     chk = db.query(Check).filter(Check.id == check_id, Check.business_id == business_id).first()
     if not chk:
-        raise ValueError(f"چک {check_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_4e6cc40dee01", check_id=check_id))
     data: Dict[str, Any] = {}
     for key in (
         "type", "person_id", "issue_date", "due_date", "check_number",
@@ -1378,7 +1380,7 @@ def _update_check_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
             data[key] = args[key]
     result = update_check(db, check_id, data)
     if result is None:
-        raise ValueError(f"چک {check_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_4e6cc40dee01", check_id=check_id))
     return result
 
 
@@ -1392,7 +1394,7 @@ def _delete_check_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
     check_id = int(args["check_id"])
     chk = db.query(Check).filter(Check.id == check_id, Check.business_id == business_id).first()
     if not chk:
-        raise ValueError(f"چک {check_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_4e6cc40dee01", check_id=check_id))
     ok = delete_check(db, check_id, user_id=user_id)
     return {"deleted": ok, "check_id": check_id}
 
@@ -1404,7 +1406,7 @@ def _assert_business_document(db, document_id: int, business_id: int) -> None:
         Document.id == document_id, Document.business_id == business_id
     ).first()
     if not doc:
-        raise ValueError(f"سند {document_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_671d91a03879", document_id=document_id))
 
 
 def _update_transfer_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -1509,7 +1511,7 @@ def _list_business_users_handler(args: Dict[str, Any], context: Dict[str, Any]) 
     business_id = _effective_business_id(args, context)
     business = db.get(Business, business_id)
     if not business:
-        raise ValueError(f"کسب‌وکار {business_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_92bad8309fe1", business_id=business_id))
 
     users = []
     owner = db.get(User, business.owner_id) if business.owner_id else None

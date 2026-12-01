@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'auth_store.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -16,7 +17,7 @@ class PermissionGuard {
     return Builder(
       builder: (context) => Scaffold(
         appBar: AppBar(
-          title: Text('دسترسی غیرمجاز'),
+          title: Text(AppLocalizations.of(context).accessDenied),
           backgroundColor: SemanticColorResolver.negative(context).withValues(alpha: 0.12),
           foregroundColor: SemanticColorResolver.negative(context),
         ),
@@ -33,7 +34,7 @@ class PermissionGuard {
                 ),
                 SizedBox(height: 24),
                 Text(
-                  'دسترسی غیرمجاز',
+                  AppLocalizations.of(context).accessDenied,
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -42,7 +43,7 @@ class PermissionGuard {
                 ),
                 SizedBox(height: 16),
                 Text(
-                  'شما دسترسی لازم برای مشاهده این صفحه را ندارید.',
+                  AppLocalizations.of(context).permYouDoNotHavePermissionTo,
                   style: TextStyle(
                     fontSize: 16,
                     color: Colors.grey[600],
@@ -53,7 +54,7 @@ class PermissionGuard {
                 ElevatedButton.icon(
                   onPressed: () => context.go('/user/profile/dashboard'),
                   icon: Icon(Icons.home),
-                  label: const Text('بازگشت به داشبورد'),
+                  label: Text(AppLocalizations.of(context).payResBackToDashboard),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: SemanticColorResolver.negative(context),
                     foregroundColor: Colors.white,

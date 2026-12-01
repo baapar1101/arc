@@ -895,6 +895,7 @@ def export_daily_plan_pdf(
 		},
 		export_filename_timestamp=export_filename_timestamp,
 		load_farsi_font_data_uris=load_farsi_font_data_uris,
+		locale=_locale(request),
 	)
 
 
@@ -948,6 +949,7 @@ def export_van_loading_list_pdf(
 		},
 		export_filename_timestamp=export_filename_timestamp,
 		load_farsi_font_data_uris=load_farsi_font_data_uris,
+		locale=_locale(request),
 	)
 
 
@@ -1029,4 +1031,5 @@ def export_settlement_pdf(
 		},
 		export_filename_timestamp=export_filename_timestamp,
 		load_farsi_font_data_uris=load_farsi_font_data_uris,
+		locale=_locale(request),
 	)

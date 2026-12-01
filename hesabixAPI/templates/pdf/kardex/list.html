@@ -64,7 +64,7 @@
       white-space: nowrap;
     }
     .report-kardex td.num, .report-kardex th.num {
-      text-align: {{ 'left' if is_fa else 'right' }};
+      text-align: {{ 'left' if is_rtl else 'right' }};
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -184,8 +184,10 @@
               <td>{{ (it.warehouse_name or it.warehouse_id) | default('', true) }}</td>
               <td>
                 {% set mv = (it.movement | default('', true) | lower) %}
-                {% if is_fa %}
-                  {{ 'ورود' if mv == 'in' else ('خروج' if mv == 'out' else mv) }}
+                {% if mv == 'in' %}
+                  {{ tr.t("UI_IN", default="In") }}
+                {% elif mv == 'out' %}
+                  {{ tr.t("UI_OUT", default="Out") }}
                 {% else %}
                   {{ mv }}
                 {% endif %}

@@ -88,7 +88,7 @@ def build_page_size_css(paper_size: Optional[str], orientation: Optional[str]) -
 	return f"{ps} {ori}"
 
 
-def receipt_page_chrome_css(*, continuation_label: str = "ادامه فاکتور") -> str:
+def receipt_page_chrome_css(*, continuation_label: str = "Continued") -> str:
 	"""شماره صفحه را برای فیش خاموش می‌کند و سربرگ ادامه روی صفحات بعد می‌گذارد."""
 	label = (continuation_label or "").replace("\\", "").replace('"', "'")
 	return (

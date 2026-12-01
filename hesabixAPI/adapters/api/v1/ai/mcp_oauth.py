@@ -26,6 +26,7 @@ from adapters.db.models.business_permission import BusinessPermission
 from adapters.db.models.user import User
 from adapters.db.session import get_db
 from app.core.auth_dependency import AuthContext, get_current_user
+from app.core.i18n import negotiate_locale
 from app.core.business_membership import membership_is_active
 from app.core.security import generate_api_key, hash_api_key
 from app.core.settings import get_settings
@@ -352,7 +353,10 @@ async def authorize(
     ))
     db.commit()
     html_body = _authorization_html(
-        raw_request_id, client.client_name, "offline_access" in requested_scopes,
+        raw_request_id,
+        client.client_name,
+        "offline_access" in requested_scopes,
+        locale=negotiate_locale(request.headers.get("accept-language")),
     )
     return HTMLResponse(html_body, headers={
         "Cache-Control": "no-store", "Pragma": "no-cache",
@@ -383,22 +387,43 @@ def oauth_font(font_name: str) -> FileResponse:
     )
 
 
-def _authorization_html(request_id: str, client_name: str, offline_requested: bool) -> str:
+def _authorization_html(
+    request_id: str,
+    client_name: str,
+    offline_requested: bool,
+    locale: str | None = None,
+) -> str:
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator
+    from app.services.mcp_oauth_ui_i18n import oauth_ui_strings
+
+    loc = locale or "en"
+    tr = get_translator(loc)
     safe_name = html.escape(client_name)
+    t = oauth_ui_strings(tr, client_html=f'<span class="client">{safe_name}</span>')
+    e = {k: html.escape(v, quote=False) if k != "MCP_OAUTH_INTRO" else v for k, v in t.items()}
+    i18n_json = json.dumps(t, ensure_ascii=False)
+    html_lang = loc.replace("_", "-")
+    html_dir = "rtl" if loc in ARABIC_SCRIPT_LOCALES else "ltr"
+    font_stack = (
+        "YekanBakh,Tahoma,sans-serif"
+        if loc in ARABIC_SCRIPT_LOCALES
+        else "Roboto,Tahoma,sans-serif"
+    )
     api_json = json.dumps(get_settings().api_v1_prefix)
     request_json = json.dumps(request_id)
     offline_option = (
         '<label class="permission permission--optional"><input type="checkbox" id="offline">'
-        '<span><strong>تداوم اتصال بدون ورود دوباره</strong><small>تمدید اتصال در بازهٔ زمانی تعیین‌شده در تنظیمات حسابیکس</small></span></label>'
+        f'<span><strong>{e["MCP_OAUTH_OFFLINE_TITLE"]}</strong>'
+        f'<small>{e["MCP_OAUTH_OFFLINE_HINT"]}</small></span></label>'
         if offline_requested else ""
     )
     return f'''<!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="{html_lang}" dir="{html_dir}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>اتصال امن | حسابیکس</title>
+  <title>{e['MCP_OAUTH_TITLE']}</title>
   <style>
     @font-face {{ font-family: YekanBakh; src: url("{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/fonts/YekanBakhFaNum-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }}
     @font-face {{ font-family: YekanBakh; src: url("{get_settings().api_v1_prefix}/ai/mcp/oauth/assets/fonts/YekanBakhFaNum-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }}
@@ -407,7 +432,7 @@ def _authorization_html(request_id: str, client_name: str, offline_requested: bo
     :root {{ color-scheme: light; --brand:#0f4c81; --brand-strong:#0a3d69; --ink:#172b3b; --muted:#657789; --line:#e4ebf1; --surface:#fff; --canvas:#f3f7fa; --danger:#a83232; --success:#176b4d; }}
     * {{ box-sizing:border-box; }}
     [hidden] {{ display:none !important; }}
-    body {{ margin:0; min-height:100vh; min-height:100dvh; padding:clamp(16px,4vw,48px); display:grid; place-items:center; color:var(--ink); background:radial-gradient(ellipse at 8% 12%,rgba(116,181,213,.2),transparent 32%),radial-gradient(ellipse at 94% 84%,rgba(63,144,129,.13),transparent 31%),#f2f6f9; font-family:YekanBakh,Tahoma,sans-serif; font-size:15px; line-height:1.7; }}
+    body {{ margin:0; min-height:100vh; min-height:100dvh; padding:clamp(16px,4vw,48px); display:grid; place-items:center; color:var(--ink); background:radial-gradient(ellipse at 8% 12%,rgba(116,181,213,.2),transparent 32%),radial-gradient(ellipse at 94% 84%,rgba(63,144,129,.13),transparent 31%),#f2f6f9; font-family:{font_stack}; font-size:15px; line-height:1.7; }}
     button,input,select {{ font:inherit; }}
     .shell {{ width:min(100%,560px); }}
     .card {{ overflow:hidden; background:var(--surface); border:1px solid rgba(18,63,94,.08); border-radius:26px; box-shadow:0 28px 80px rgba(21,52,76,.14),0 3px 12px rgba(21,52,76,.04); }}
@@ -490,96 +515,96 @@ def _authorization_html(request_id: str, client_name: str, offline_requested: bo
   <main class="shell">
     <article class="card" aria-labelledby="page-title">
       <header class="card-head">
-        <div class="brand-row"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.4c0 5.2-3.5 8.4-8 10.1-4.5-1.7-8-4.9-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.7 12.1 2.2 2.2 4.6-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><p class="eyebrow">حسابیکس · اتصال به هوش مصنوعی</p><h1 id="page-title">اتصال امن حساب کاربری</h1></div></div>
-        <p class="intro"><span class="client">{safe_name}</span> درخواست اتصال به ابزارهای حسابیکس را دارد. فقط اگر این درخواست را خودتان آغاز کرده‌اید، ادامه دهید.</p>
-        <div class="trust-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ورود شما مستقیماً در حسابیکس انجام می‌شود</span></div>
-        <div class="steps" aria-label="مراحل اتصال"><span class="step active" id="stepLogin"><span class="step-number">۱</span><span>تایید هویت</span></span><span class="step" id="stepConsent"><span class="step-number">۲</span><span>انتخاب دسترسی</span></span></div>
+        <div class="brand-row"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.4c0 5.2-3.5 8.4-8 10.1-4.5-1.7-8-4.9-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.7 12.1 2.2 2.2 4.6-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><p class="eyebrow">{e["MCP_OAUTH_EYEBROW"]}</p><h1 id="page-title">{e["MCP_OAUTH_H1"]}</h1></div></div>
+        <p class="intro">{e["MCP_OAUTH_INTRO"]}</p>
+        <div class="trust-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{e['MCP_OAUTH_TRUST']}</span></div>
+        <div class="steps" aria-label="{e['MCP_OAUTH_STEPS_ARIA']}"><span class="step active" id="stepLogin"><span class="step-number">{e['MCP_OAUTH_STEP_1_NUM']}</span><span>{e['MCP_OAUTH_STEP_1']}</span></span><span class="step" id="stepConsent"><span class="step-number">{e['MCP_OAUTH_STEP_2_NUM']}</span><span>{e['MCP_OAUTH_STEP_2']}</span></span></div>
       </header>
       <div class="card-body">
         <section id="loginSection" aria-labelledby="login-heading">
-          <h2 class="section-heading" id="login-heading">ورود به حسابیکس</h2>
-          <p class="section-hint">با کد یک‌بارمصرف یا رمز عبور حسابیکس وارد شوید.</p>
-          <div class="channel-switch auth-mode" role="group" aria-label="روش ورود">
-            <button class="channel-option" type="button" data-mode="otp" aria-pressed="true"><span>کد یک‌بارمصرف</span></button>
-            <button class="channel-option" type="button" data-mode="password" aria-pressed="false"><span>رمز عبور</span></button>
+          <h2 class="section-heading" id="login-heading">{e["MCP_OAUTH_LOGIN_HEADING"]}</h2>
+          <p class="section-hint">{e["MCP_OAUTH_LOGIN_HINT"]}</p>
+          <div class="channel-switch auth-mode" role="group" aria-label="{e['MCP_OAUTH_AUTH_MODE_ARIA']}">
+            <button class="channel-option" type="button" data-mode="otp" aria-pressed="true"><span>{e["MCP_OAUTH_MODE_OTP"]}</span></button>
+            <button class="channel-option" type="button" data-mode="password" aria-pressed="false"><span>{e["MCP_OAUTH_MODE_PASSWORD"]}</span></button>
           </div>
           <div id="otpMethod">
-          <div class="channel-label">ارسال کد از طریق</div>
-          <div class="channel-switch" role="group" aria-label="روش دریافت کد">
-            <button class="channel-option" type="button" data-channel="sms" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M9 6h6M10 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>پیامک</span></button>
-            <button class="channel-option" type="button" data-channel="email" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ایمیل</span></button>
+          <div class="channel-label">{e["MCP_OAUTH_CHANNEL_LABEL"]}</div>
+          <div class="channel-switch" role="group" aria-label="{e['MCP_OAUTH_CHANNEL_ARIA']}">
+            <button class="channel-option" type="button" data-channel="sms" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M9 6h6M10 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>{e['MCP_OAUTH_SMS']}</span></button>
+            <button class="channel-option" type="button" data-channel="email" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{e['MCP_OAUTH_EMAIL']}</span></button>
           </div>
           </div>
-          <label class="field"><span class="field-label" id="identifierLabel">شماره موبایل</span><input class="control" id="identifier" type="tel" inputmode="tel" autocomplete="tel" maxlength="255" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>
-          <div id="passwordField" hidden><label class="field"><span class="field-label" for="password">رمز عبور</span><input class="control" id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="رمز عبور حسابیکس" required></label></div>
+          <label class="field"><span class="field-label" id="identifierLabel">{e["MCP_OAUTH_MOBILE_LABEL"]}</span><input class="control" id="identifier" type="tel" inputmode="tel" autocomplete="tel" maxlength="255" placeholder="{e['MCP_OAUTH_MOBILE_PLACEHOLDER']}" required></label>
+          <div id="passwordField" hidden><label class="field"><span class="field-label" for="password">{e["MCP_OAUTH_PASSWORD_LABEL"]}</span><input class="control" id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="{e['MCP_OAUTH_PASSWORD_PH']}" required></label></div>
           <div class="field captcha-field">
-            <label class="field-label" for="captchaCode">کد امنیتی تصویر</label>
+            <label class="field-label" for="captchaCode">{e["MCP_OAUTH_CAPTCHA_LABEL"]}</label>
             <div class="captcha-layout">
-              <input class="control" id="captchaCode" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="متن تصویر را وارد کنید" required>
-              <div class="captcha-tools"><div class="captcha-image"><span id="captchaPlaceholder">در حال دریافت تصویر…</span><img id="captcha" alt="کد امنیتی جدید"></div><button class="captcha-refresh" id="reload" type="button" aria-label="دریافت تصویر جدید" title="تصویر جدید"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9a7 7 0 0 1 12-2l2 2M4 15l2 2a7 7 0 0 0 12-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+              <input class="control" id="captchaCode" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="{e['MCP_OAUTH_CAPTCHA_PH']}" required>
+              <div class="captcha-tools"><div class="captcha-image"><span id="captchaPlaceholder">{e["MCP_OAUTH_CAPTCHA_LOADING"]}</span><img id="captcha" alt="{e['MCP_OAUTH_CAPTCHA_ALT']}"></div><button class="captcha-refresh" id="reload" type="button" aria-label="{e['MCP_OAUTH_CAPTCHA_RELOAD']}" title="{e['MCP_OAUTH_CAPTCHA_RELOAD']}"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9a7 7 0 0 1 12-2l2 2M4 15l2 2a7 7 0 0 0 12-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
             </div>
           </div>
-          <button class="primary" id="send" type="button">ارسال کد تایید</button>
-          <button class="primary" id="passwordLogin" type="button" hidden>ورود و ادامه</button>
+          <button class="primary" id="send" type="button">{e["MCP_OAUTH_SEND_CODE"]}</button>
+          <button class="primary" id="passwordLogin" type="button" hidden>{e["MCP_OAUTH_PASSWORD_CONTINUE"]}</button>
           <p id="status" class="status" role="status" aria-live="polite"></p>
         </section>
         <section id="otpSection" hidden aria-labelledby="otp-heading">
-          <div class="divider"></div><h2 class="section-heading" id="otp-heading">کد تایید را وارد کنید</h2>
-          <p class="section-hint">کد یک‌بارمصرف را در پیامک یا ایمیل خود پیدا کنید.</p>
-          <div class="otp-summary"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="deliverySummary">کد برای شما ارسال شد.</span></div>
-          <label class="field"><span class="field-label" for="otp">کد یک‌بارمصرف</span><input class="control otp-input" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="ــــــ" dir="ltr" aria-describedby="otpHint" required></label>
-          <p class="section-hint" id="otpHint">کد را بدون فاصله وارد کنید.</p>
-          <button class="primary" id="verify" type="button">تایید و ادامه</button>
+          <div class="divider"></div><h2 class="section-heading" id="otp-heading">{e["MCP_OAUTH_OTP_HEADING"]}</h2>
+          <p class="section-hint">{e["MCP_OAUTH_OTP_HINT"]}</p>
+          <div class="otp-summary"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="deliverySummary">{e["MCP_OAUTH_DELIVERY_DEFAULT"]}</span></div>
+          <label class="field"><span class="field-label" for="otp">{e["MCP_OAUTH_OTP_LABEL"]}</span><input class="control otp-input" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="{e['MCP_OAUTH_OTP_PLACEHOLDER']}" dir="ltr" aria-describedby="otpHint" required></label>
+          <p class="section-hint" id="otpHint">{e["MCP_OAUTH_OTP_NO_SPACES"]}</p>
+          <button class="primary" id="verify" type="button">{e["MCP_OAUTH_VERIFY"]}</button>
           <p class="status" id="otpStatus" role="status" aria-live="polite"></p>
-          <div class="divider"></div><button class="text-button" id="changeLogin" type="button"><span aria-hidden="true">←</span> اصلاح شماره یا روش دریافت کد</button>
+          <div class="divider"></div><button class="text-button" id="changeLogin" type="button"><span aria-hidden="true">←</span> {e["MCP_OAUTH_CHANGE_LOGIN"]}</button>
         </section>
         <section id="consent" hidden aria-labelledby="consent-heading">
-          <div class="divider"></div><h2 class="section-heading" id="consent-heading">اتصال را بررسی و تایید کنید</h2>
-          <p class="section-hint">کسب‌وکار و سطح دسترسی را انتخاب کنید. فقط موارد انتخاب‌شده در اختیار این اتصال قرار می‌گیرد.</p>
+          <div class="divider"></div><h2 class="section-heading" id="consent-heading">{e["MCP_OAUTH_CONSENT_HEADING"]}</h2>
+          <p class="section-hint">{e["MCP_OAUTH_CONSENT_HINT"]}</p>
           <div id="pluginBanner" class="plugin-banner" hidden role="alert"></div>
-          <label class="field"><span class="field-label business-label" for="business">کسب‌وکار موردنظر</span><select class="control" id="business" required><option value="" selected disabled>یک کسب‌وکار را انتخاب کنید</option></select></label>
-          <div id="toolPermissionSection" hidden><h3 class="section-heading">انتخاب ابزارها</h3><p class="section-hint">فقط ابزارهای مجاز برای حساب شما نمایش داده می‌شوند. ابزارهای تغییردهنده نیز مطابق سطح دسترسی شما قابل انتخاب‌اند.</p><button class="text-button" id="grantAll" type="button">فعال‌سازی همهٔ دسترسی‌های مجاز</button><div id="toolPermissions" class="permission-list"></div></div>
+          <label class="field"><span class="field-label business-label" for="business">{e["MCP_OAUTH_BUSINESS_LABEL"]}</span><select class="control" id="business" required><option value="" selected disabled>{e["MCP_OAUTH_BUSINESS_PLACEHOLDER"]}</option></select></label>
+          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><div id="toolPermissions" class="permission-list"></div></div>
           <div class="permission-list">{offline_option}</div>
-          <div class="button-row"><button class="primary" id="approve" type="button">تایید و اتصال</button><button class="secondary" id="deny" type="button">رد درخواست</button></div>
+          <div class="button-row"><button class="primary" id="approve" type="button">{e["MCP_OAUTH_APPROVE"]}</button><button class="secondary" id="deny" type="button">{e["MCP_OAUTH_DENY"]}</button></div>
           <p class="status" id="consentStatus" role="status" aria-live="polite"></p>
         </section>
       </div>
     </article>
-    <p class="footnote"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>می‌توانید دسترسی این اتصال را بعداً از تنظیمات حسابیکس لغو کنید.</p>
+    <p class="footnote"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>{e['MCP_OAUTH_FOOTNOTE']}</p>
   </main>
 <script>
-const api={api_json},rid={request_json};let captchaId='',loginSession='',sessionKey='',selectedChannel='sms',loginMode='otp';
+const api={api_json},rid={request_json},i18n={i18n_json};let captchaId='',loginSession='',sessionKey='',selectedChannel='sms',loginMode='otp';
 const $=id=>document.getElementById(id);
 function status(id,message,tone=''){{const el=$(id);el.textContent=message;el.dataset.tone=tone}}
 async function request(path,options={{}}){{
-  let response;try{{response=await fetch(api+path,options)}}catch{{throw Error('ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کنید.')}}
-  let payload;try{{payload=await response.json()}}catch{{if(response.status===404)throw Error(`مسیر API «${{path}}» در سرور پیدا نشد (HTTP 404). سرور یا تنظیم Nginx نیاز به به‌روزرسانی دارد.`);throw Error(`پاسخ سرور معتبر نیست (HTTP ${{response.status}}). اگر خطا ادامه دارد، صفحه را دوباره باز کنید.`)}}
+  let response;try{{response=await fetch(api+path,options)}}catch{{throw Error(i18n.MCP_OAUTH_NET_ERROR)}}
+  let payload;try{{payload=await response.json()}}catch{{if(response.status===404)throw Error(i18n.MCP_OAUTH_PATH_404.replace('{{path}}',path));throw Error(i18n.MCP_OAUTH_BAD_RESPONSE.replace('{{status}}',String(response.status)))}}
   const error=payload?.error&&typeof payload.error==='object'?payload.error:payload;
   if(!response.ok||payload?.success===false){{
-    const friendlyErrors={{INVALID_CAPTCHA:'کد امنیتی درست نیست. تصویر تازه بگیرید و دوباره وارد کنید.',INVALID_CREDENTIALS:'ایمیل یا شماره موبایل و رمز عبور را بررسی کنید.',INVALID_IDENTIFIER:'ایمیل یا شماره موبایل معتبر وارد کنید.',INVALID_OTP_FORMAT:'کد تایید باید ۶ رقم باشد.',OTP_NOT_FOUND:'کد تایید منقضی شده است. دوباره کد بگیرید.',SESSION_NOT_FOUND:'نشست ورود منقضی شده است. دوباره کد بگیرید.',INVALID_OTP:'کد واردشده صحیح نیست. آن را بررسی و دوباره وارد کنید.',OTP_ATTEMPTS_EXCEEDED:'تعداد تلاش مجاز تمام شده است. دوباره کد ورود بگیرید.',RATE_LIMIT_EXCEEDED:'درخواست‌های زیادی ثبت شده است. کمی صبر کنید و دوباره تلاش کنید.',CHANNEL_NOT_SUPPORTED:'روش دریافت انتخاب‌شده در دسترس نیست.',USER_NOT_FOUND:'برای این شماره یا ایمیل حساب فعالی پیدا نشد. اطلاعات ورود را بررسی کنید.',AI_MCP_PLUGIN_NOT_ACTIVE:'افزونه سرور MCP هوش مصنوعی برای این کسب‌وکار فعال نیست. از بازار افزونه‌ها فعال یا تمدید کنید.',AI_MCP_PLUGIN_EXPIRED:'اشتراک افزونه سرور MCP هوش مصنوعی تمام شده است. از بازار افزونه‌ها آن را تمدید کنید.'}};
+    const friendlyErrors={{INVALID_CAPTCHA:i18n.ERR_INVALID_CAPTCHA,INVALID_CREDENTIALS:i18n.ERR_INVALID_CREDENTIALS,INVALID_IDENTIFIER:i18n.ERR_INVALID_IDENTIFIER,INVALID_OTP_FORMAT:i18n.ERR_INVALID_OTP_FORMAT,OTP_NOT_FOUND:i18n.ERR_OTP_NOT_FOUND,SESSION_NOT_FOUND:i18n.ERR_SESSION_NOT_FOUND,INVALID_OTP:i18n.ERR_INVALID_OTP,OTP_ATTEMPTS_EXCEEDED:i18n.ERR_OTP_ATTEMPTS_EXCEEDED,RATE_LIMIT_EXCEEDED:i18n.ERR_RATE_LIMIT_EXCEEDED,CHANNEL_NOT_SUPPORTED:i18n.ERR_CHANNEL_NOT_SUPPORTED,USER_NOT_FOUND:i18n.ERR_USER_NOT_FOUND,AI_MCP_PLUGIN_NOT_ACTIVE:i18n.ERR_AI_MCP_PLUGIN_NOT_ACTIVE,AI_MCP_PLUGIN_EXPIRED:i18n.ERR_AI_MCP_PLUGIN_EXPIRED}};
     if(friendlyErrors[error?.code])throw Error(friendlyErrors[error.code]);
-    if(response.status===404&&(!error?.code||error.code==='HTTP_ERROR'))throw Error(`مسیر API «${{path}}» در نسخهٔ فعلی سرور پیدا نشد (HTTP 404). صفحه را تازه کنید؛ اگر مشکل ماند، سرور باید به‌روزرسانی شود.`);
-    throw Error(error?.message||payload?.detail||`درخواست ناموفق بود (HTTP ${{response.status}}).`)
+    if(response.status===404&&(!error?.code||error.code==='HTTP_ERROR'))throw Error(i18n.MCP_OAUTH_PATH_404_RETRY.replace('{{path}}',path));
+    throw Error(error?.message||payload?.detail||i18n.MCP_OAUTH_REQUEST_FAILED.replace('{{status}}',String(response.status)))
   }}
   return payload?.data??payload;
 }}
 function asciiDigits(value){{return value.replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10))}}
-function setChannel(channel){{selectedChannel=channel;status('status','','');document.querySelectorAll('.channel-option[data-channel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.channel===channel)));const email=channel==='email';$('identifierLabel').textContent=email?'آدرس ایمیل':'شماره موبایل';$('identifier').type=email?'email':'tel';$('identifier').inputMode=email?'email':'tel';$('identifier').autocomplete=email?'email':'tel';$('identifier').placeholder=email?'مثلاً name@example.com':'مثلاً ۰۹۱۲۱۲۳۴۵۶۷';$('identifier').focus()}}
-function setMode(mode){{loginMode=mode;status('status','','');const password=mode==='password';$('otpMethod').hidden=password;$('passwordField').hidden=!password;$('send').hidden=password;$('passwordLogin').hidden=!password;document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));$('identifierLabel').textContent=password?'ایمیل یا شماره موبایل':(selectedChannel==='email'?'آدرس ایمیل':'شماره موبایل');$('identifier').type=password?'text':(selectedChannel==='email'?'email':'tel');$('identifier').inputMode=password?'text':(selectedChannel==='email'?'email':'tel');$('identifier').autocomplete=password?'username':(selectedChannel==='email'?'email':'tel');$('identifier').placeholder=password?'ایمیل یا شماره موبایل حسابیکس':(selectedChannel==='email'?'مثلاً name@example.com':'مثلاً ۰۹۱۲۱۲۳۴۵۶۷');if(password)$('password').focus();else $('identifier').focus()}}
+function setChannel(channel){{selectedChannel=channel;status('status','','');document.querySelectorAll('.channel-option[data-channel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.channel===channel)));const email=channel==='email';$('identifierLabel').textContent=email?i18n.MCP_OAUTH_EMAIL_LABEL:i18n.MCP_OAUTH_MOBILE_LABEL;$('identifier').type=email?'email':'tel';$('identifier').inputMode=email?'email':'tel';$('identifier').autocomplete=email?'email':'tel';$('identifier').placeholder=email?i18n.MCP_OAUTH_EMAIL_PLACEHOLDER:i18n.MCP_OAUTH_MOBILE_PLACEHOLDER;$('identifier').focus()}}
+function setMode(mode){{loginMode=mode;status('status','','');const password=mode==='password';$('otpMethod').hidden=password;$('passwordField').hidden=!password;$('send').hidden=password;$('passwordLogin').hidden=!password;document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));$('identifierLabel').textContent=password?i18n.MCP_OAUTH_ID_OR_MOBILE:(selectedChannel==='email'?i18n.MCP_OAUTH_EMAIL_LABEL:i18n.MCP_OAUTH_MOBILE_LABEL);$('identifier').type=password?'text':(selectedChannel==='email'?'email':'tel');$('identifier').inputMode=password?'text':(selectedChannel==='email'?'email':'tel');$('identifier').autocomplete=password?'username':(selectedChannel==='email'?'email':'tel');$('identifier').placeholder=password?i18n.MCP_OAUTH_ID_OR_MOBILE_PH:(selectedChannel==='email'?i18n.MCP_OAUTH_EMAIL_PLACEHOLDER:i18n.MCP_OAUTH_MOBILE_PLACEHOLDER);if(password)$('password').focus();else $('identifier').focus()}}
 function maskDestination(value,channel){{const clean=value.trim();if(channel==='email'){{const parts=clean.split('@');return parts.length===2?(parts[0].slice(0,1)+'•••@'+parts[1]):clean}}const digits=asciiDigits(clean).replace(/\\D/g,'');return digits.length>4?('•••••'+digits.slice(-4)):clean}}
-async function loadCaptcha(){{const button=$('reload');button.disabled=true;$('captchaPlaceholder').hidden=false;$('captchaPlaceholder').textContent='در حال دریافت تصویر…';try{{const result=await request('/auth/captcha',{{method:'POST'}});captchaId=result.captcha_id;$('captcha').src='data:image/png;base64,'+result.image_base64;$('captchaPlaceholder').hidden=true}}catch(error){{captchaId='';$('captchaPlaceholder').textContent='تصویر دریافت نشد';status('status',error.message,'error')}}finally{{button.disabled=false}}}}
+async function loadCaptcha(){{const button=$('reload');button.disabled=true;$('captchaPlaceholder').hidden=false;$('captchaPlaceholder').textContent=i18n.MCP_OAUTH_CAPTCHA_LOADING;try{{const result=await request('/auth/captcha',{{method:'POST'}});captchaId=result.captcha_id;$('captcha').src='data:image/png;base64,'+result.image_base64;$('captchaPlaceholder').hidden=true}}catch(error){{captchaId='';$('captchaPlaceholder').textContent=i18n.MCP_OAUTH_CAPTCHA_FAILED;status('status',error.message,'error')}}finally{{button.disabled=false}}}}
 function setBusy(button,busy,label){{button.disabled=busy;if(busy){{button.dataset.label=button.textContent;button.textContent=label}}else if(button.dataset.label){{button.textContent=button.dataset.label;delete button.dataset.label}}}}
 $('reload').addEventListener('click',loadCaptcha);document.querySelectorAll('.channel-option[data-channel]').forEach(button=>button.addEventListener('click',()=>setChannel(button.dataset.channel)));document.querySelectorAll('.channel-option[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));loadCaptcha();
-$('send').addEventListener('click',async()=>{{const button=$('send');let requestStarted=false;setBusy(button,true,'در حال ارسال کد…');status('status','');try{{if(!$('identifier').value.trim())throw Error(selectedChannel==='email'?'آدرس ایمیل را وارد کنید.':'شماره موبایل را وارد کنید.');if(selectedChannel==='email'&&!$('identifier').checkValidity())throw Error('فرمت آدرس ایمیل را بررسی کنید.');if(!$('captchaCode').value.trim())throw Error('متن تصویر امنیتی را وارد کنید.');if(!captchaId)throw Error('تصویر امنیتی هنوز آماده نیست. چند لحظه دیگر دوباره تلاش کنید.');requestStarted=true;const result=await request('/auth/login/send-otp',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier:$('identifier').value.trim(),channel:selectedChannel,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});loginSession=result.session_id;$('deliverySummary').textContent='کد تایید به '+maskDestination($('identifier').value,selectedChannel)+' ارسال شد.';$('otp').value='';$('loginSection').hidden=true;$('otpSection').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.remove('active');$('otp').focus();status('otpStatus','کد ارسال شد. کد را وارد کنید.','success')}}catch(error){{status('status',error.message,'error');if(requestStarted)await loadCaptcha()}}finally{{setBusy(button,false)}}}});
+$('send').addEventListener('click',async()=>{{const button=$('send');let requestStarted=false;setBusy(button,true,i18n.MCP_OAUTH_SENDING);status('status','');try{{if(!$('identifier').value.trim())throw Error(selectedChannel==='email'?i18n.MCP_OAUTH_ENTER_EMAIL:i18n.MCP_OAUTH_ENTER_MOBILE);if(selectedChannel==='email'&&!$('identifier').checkValidity())throw Error(i18n.MCP_OAUTH_EMAIL_FORMAT);if(!$('captchaCode').value.trim())throw Error(i18n.MCP_OAUTH_ENTER_CAPTCHA);if(!captchaId)throw Error(i18n.MCP_OAUTH_CAPTCHA_WAIT);requestStarted=true;const result=await request('/auth/login/send-otp',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier:$('identifier').value.trim(),channel:selectedChannel,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});loginSession=result.session_id;$('deliverySummary').textContent=i18n.MCP_OAUTH_CODE_SENT_TO.replace('{{dest}}',maskDestination($('identifier').value,selectedChannel));$('otp').value='';$('loginSection').hidden=true;$('otpSection').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.remove('active');$('otp').focus();status('otpStatus',i18n.MCP_OAUTH_CODE_SENT_ENTER,'success')}}catch(error){{status('status',error.message,'error');if(requestStarted)await loadCaptcha()}}finally{{setBusy(button,false)}}}});
 $('otp').addEventListener('input',()=>{{const value=asciiDigits($('otp').value).replace(/\\D/g,'').slice(0,6);if($('otp').value!==value)$('otp').value=value}});
 $('changeLogin').addEventListener('click',()=>{{status('otpStatus','','');$('otpSection').hidden=true;$('loginSection').hidden=false;$('stepLogin').classList.add('active');$('stepConsent').classList.remove('active');$('captchaCode').value='';loadCaptcha();$('identifier').focus()}});
-async function continueToConsent(login){{const consent=await request('/ai/mcp/oauth/authorize/session',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'ApiKey '+login.api_key}},body:JSON.stringify({{request_id:rid}})}});sessionKey=consent.consent_token;$('business').replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='یک کسب‌وکار را انتخاب کنید';placeholder.disabled=true;placeholder.selected=true;$('business').append(placeholder);for(const item of consent.items){{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;option.dataset.owner=item.owner?'1':'0';$('business').append(option)}}$('business').addEventListener('change',()=>{{const write=$('write');if(write){{write.disabled=$('business').selectedOptions[0]?.dataset.owner!=='1';if(write.disabled)write.checked=false}}}});$('business').dispatchEvent(new Event('change'));$('loginSection').hidden=true;$('otpSection').hidden=true;$('consent').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.add('active');status('consentStatus','ورود موفق بود. دسترسی‌های درخواستی را بررسی کنید.','success')}}
-$('verify').addEventListener('click',async()=>{{const button=$('verify');setBusy(button,true,'در حال بررسی کد…');status('otpStatus','');try{{const otp=asciiDigits($('otp').value.trim());if(otp.length!==6)throw Error('کد تایید باید ۶ رقم باشد.');const login=await request('/auth/login/verify-otp?session_id='+encodeURIComponent(loginSession)+'&otp_code='+encodeURIComponent(otp),{{method:'POST'}});await continueToConsent(login)}}catch(error){{status('otpStatus',error.message,'error')}}finally{{setBusy(button,false)}}}});
-async function passwordLogin(){{const button=$('passwordLogin');let attempted=false;setBusy(button,true,'در حال ورود…');status('status','');try{{const identifier=$('identifier').value.trim(),password=$('password').value;if(!identifier)throw Error('ایمیل یا شماره موبایل را وارد کنید.');if(!password)throw Error('رمز عبور را وارد کنید.');if(!$('captchaCode').value.trim())throw Error('متن تصویر امنیتی را وارد کنید.');if(!captchaId)throw Error('تصویر امنیتی هنوز آماده نیست. چند لحظه دیگر دوباره تلاش کنید.');attempted=true;const login=await request('/auth/login',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier,password,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});await continueToConsent(login)}}catch(error){{status('status',error.message,'error');if(attempted)await loadCaptcha()}}finally{{setBusy(button,false)}}}}
+async function continueToConsent(login){{const consent=await request('/ai/mcp/oauth/authorize/session',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'ApiKey '+login.api_key}},body:JSON.stringify({{request_id:rid}})}});sessionKey=consent.consent_token;$('business').replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=i18n.MCP_OAUTH_BUSINESS_PLACEHOLDER;placeholder.disabled=true;placeholder.selected=true;$('business').append(placeholder);for(const item of consent.items){{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;option.dataset.owner=item.owner?'1':'0';$('business').append(option)}}$('business').addEventListener('change',()=>{{const write=$('write');if(write){{write.disabled=$('business').selectedOptions[0]?.dataset.owner!=='1';if(write.disabled)write.checked=false}}}});$('business').dispatchEvent(new Event('change'));$('loginSection').hidden=true;$('otpSection').hidden=true;$('consent').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.add('active');status('consentStatus',i18n.MCP_OAUTH_LOGIN_OK,'success')}}
+$('verify').addEventListener('click',async()=>{{const button=$('verify');setBusy(button,true,i18n.MCP_OAUTH_VERIFYING);status('otpStatus','');try{{const otp=asciiDigits($('otp').value.trim());if(otp.length!==6)throw Error(i18n.ERR_INVALID_OTP_FORMAT);const login=await request('/auth/login/verify-otp?session_id='+encodeURIComponent(loginSession)+'&otp_code='+encodeURIComponent(otp),{{method:'POST'}});await continueToConsent(login)}}catch(error){{status('otpStatus',error.message,'error')}}finally{{setBusy(button,false)}}}});
+async function passwordLogin(){{const button=$('passwordLogin');let attempted=false;setBusy(button,true,i18n.MCP_OAUTH_SIGNING_IN);status('status','');try{{const identifier=$('identifier').value.trim(),password=$('password').value;if(!identifier)throw Error(i18n.MCP_OAUTH_ENTER_IDENTIFIER);if(!password)throw Error(i18n.MCP_OAUTH_ENTER_PASSWORD);if(!$('captchaCode').value.trim())throw Error(i18n.MCP_OAUTH_ENTER_CAPTCHA);if(!captchaId)throw Error(i18n.MCP_OAUTH_CAPTCHA_WAIT);attempted=true;const login=await request('/auth/login',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier,password,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});await continueToConsent(login)}}catch(error){{status('status',error.message,'error');if(attempted)await loadCaptcha()}}finally{{setBusy(button,false)}}}}
 $('passwordLogin').addEventListener('click',passwordLogin);
-async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?'در حال اتصال…':'در حال ثبت…');status('consentStatus','');try{{const selected=[...document.querySelectorAll('[data-tool-name]:checked')].map(el=>el.dataset.toolName);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify({{request_id:rid,business_id:Number($('business').value),approved,scopes,tool_permissions:selected}})}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
+async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...document.querySelectorAll('[data-tool-name]:checked')].map(el=>el.dataset.toolName);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify({{request_id:rid,business_id:Number($('business').value),approved,scopes,tool_permissions:selected}})}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
 let consentCatalog=[];
-const categoryLabels={{invoices:'فاکتورها',products:'کالاها',inventory:'انبار',people:'اشخاص',financial:'مالی',crm:'CRM',reports:'گزارش‌ها',workflow:'گردش‌کار',export:'خروجی‌ها',integration:'یکپارچه‌سازی',other:'سایر'}};
+const categoryLabels={{invoices:i18n.MCP_OAUTH_CAT_INVOICES,products:i18n.MCP_OAUTH_CAT_PRODUCTS,inventory:i18n.MCP_OAUTH_CAT_INVENTORY,people:i18n.MCP_OAUTH_CAT_PEOPLE,financial:i18n.MCP_OAUTH_CAT_FINANCIAL,crm:i18n.MCP_OAUTH_CAT_CRM,reports:i18n.MCP_OAUTH_CAT_REPORTS,workflow:i18n.MCP_OAUTH_CAT_WORKFLOW,export:i18n.MCP_OAUTH_CAT_EXPORT,integration:i18n.MCP_OAUTH_CAT_INTEGRATION,other:i18n.MCP_OAUTH_CAT_OTHER}};
 async function loadConsentCatalog(){{
   const host=$('toolPermissions');host.replaceChildren();$('toolPermissionSection').hidden=true;
   const banner=$('pluginBanner');if(banner){{banner.hidden=true;banner.textContent=''}}
@@ -589,7 +614,7 @@ async function loadConsentCatalog(){{
     const plugin=result.plugin;
     const approve=$('approve');
     if(plugin&&plugin.is_active===false){{
-      if(banner){{banner.hidden=false;banner.textContent=(plugin.message||'افزونه سرور MCP هوش مصنوعی برای این کسب‌وکار فعال نیست یا اشتراک آن تمام شده است.')+' اتصال جدید تا فعال‌سازی افزونه برقرار نمی‌شود.'}}
+      if(banner){{banner.hidden=false;banner.textContent=(plugin.message||i18n.MCP_OAUTH_PLUGIN_BLOCK)+i18n.MCP_OAUTH_PLUGIN_BLOCK_TAIL}}
       if(approve)approve.disabled=true;
       consentCatalog=[];return;
     }}
@@ -601,7 +626,7 @@ async function loadConsentCatalog(){{
       for(const tool of tools){{
         const label=document.createElement('label');label.className='permission';const input=document.createElement('input');input.type='checkbox';input.dataset.toolName=tool.name;
         const isWrite=!tool.read_only;const writeAllowed=__WRITE_ALLOWED__;input.checked=false;input.disabled=isWrite&&!writeAllowed;
-        const content=document.createElement('span');const title=document.createElement('strong');title.textContent=tool.name+(isWrite?' · تغییردهنده':' · فقط‌خواندنی');const description=document.createElement('small');description.textContent=tool.description||'';content.append(title,description);label.append(input,content);host.append(label)
+        const content=document.createElement('span');const title=document.createElement('strong');title.textContent=tool.name+(isWrite?i18n.MCP_OAUTH_WRITE_SUFFIX:i18n.MCP_OAUTH_READ_SUFFIX);const description=document.createElement('small');description.textContent=tool.description||'';content.append(title,description);label.append(input,content);host.append(label)
       }}
     }}
     $('toolPermissionSection').hidden=false
@@ -609,7 +634,7 @@ async function loadConsentCatalog(){{
 }}
 $('business').addEventListener('change',loadConsentCatalog);
 $('grantAll').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=true)}});
-$('approve').addEventListener('click',()=>{{if(!$('business').value){{status('consentStatus','ابتدا کسب‌وکار موردنظر را انتخاب کنید.','error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
+$('approve').addEventListener('click',()=>{{if(!$('business').value){{status('consentStatus',i18n.MCP_OAUTH_SELECT_BUSINESS,'error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
 $('identifier').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('captchaCode').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('password').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();passwordLogin()}}}});$('otp').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();$('verify').click()}}}});
 </script>
 </body>
@@ -690,7 +715,9 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
         raise HTTPException(403, "Business access is no longer active")
     from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access, mcp_oauth_catalog_envelope
 
-    plugin_access = get_ai_mcp_plugin_access(db, business_id)
+    plugin_access = get_ai_mcp_plugin_access(
+        db, business_id, locale=negotiate_locale(request.headers.get("accept-language"))
+    )
     catalog = _consent_tool_catalog(db, ctx, business_id) if plugin_access["is_active"] else []
     return mcp_oauth_catalog_envelope(plugin_access, catalog)
 
@@ -742,7 +769,9 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
         raise HTTPException(400, "Invalid tool permissions")
     from app.core.ai_mcp_plugin_dependency import get_ai_mcp_plugin_access
 
-    plugin_access = get_ai_mcp_plugin_access(db, business_id)
+    plugin_access = get_ai_mcp_plugin_access(
+        db, business_id, locale=negotiate_locale(request.headers.get("accept-language"))
+    )
     if not plugin_access["is_active"]:
         raise HTTPException(403, plugin_access["message"])
     tool_catalog = _consent_tool_catalog(db, ctx, business_id)

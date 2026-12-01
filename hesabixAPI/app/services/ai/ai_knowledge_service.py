@@ -50,7 +50,7 @@ def create_document(
 ) -> AIKnowledgeDocument:
     body = (content or "").strip()[:MAX_DOC_CHARS]
     if not body:
-        raise ValueError("محتوای سند خالی است")
+        raise ValueError("AI_VE_68704945564d")
     row = AIKnowledgeDocument(
         business_id=business_id,
         user_id=user_id,

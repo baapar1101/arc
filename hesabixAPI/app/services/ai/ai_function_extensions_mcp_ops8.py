@@ -50,10 +50,10 @@ def _lang(context) -> str:
 def _pid(args) -> int:
     raw = args.get("as_position_id")
     if raw in (None, ""):
-        raise ValueError("سمت فعال الزامی است (as_position_id)")
+        raise ValueError("AI_VE_73840d9b8005")
     pid = int(raw)
     if pid < 1:
-        raise ValueError("سمت فعال الزامی است (as_position_id)")
+        raise ValueError("AI_VE_73840d9b8005")
     return pid
 
 
@@ -224,7 +224,7 @@ def _tel_plugin(db, bid):
     from app.core.telephony_plugin_dependency import check_telephony_plugin_active
 
     if not check_telephony_plugin_active(db, int(bid)):
-        raise ValueError("افزونه تلفن برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_35b42cf689e7")
 
 
 def get_telephony_my_context_handler(args, context):

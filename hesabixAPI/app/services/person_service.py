@@ -253,7 +253,7 @@ def create_person(
             logger.warning(f"Failed to trigger workflows for person {person.id}: {e}")
     
     return success_response(
-        message="شخص با موفقیت ایجاد شد",
+        message="PERSON_CREATED",
         data=_person_to_dict(person)
     )
 
@@ -685,7 +685,7 @@ def update_person(
                 and_(Person.business_id == business_id, Person.code == desired_code, Person.id != person_id)
             ).first()
             if exists:
-                raise ValueError("کد شخص تکراری است")
+                raise ApiError("DUPLICATE_PERSON_CODE", "DUPLICATE_PERSON_CODE", http_status=400)
             person.code = desired_code
         else:
             person.code = None
@@ -803,7 +803,7 @@ def update_person(
         logger.warning("person.updated workflow trigger failed: %s", e, exc_info=True)
     
     return success_response(
-        message="شخص با موفقیت ویرایش شد",
+        message="PERSON_UPDATED",
         data=_person_to_dict(person)
     )
 

@@ -123,7 +123,7 @@ def register_phase8_business_functions(registry: "AIFunctionRegistry") -> None:
         user_id = context["user_context"].get_user_id()
         desc = str(args.get("description") or "").strip()
         if not desc:
-            raise ValueError("description الزامی است")
+            raise ValueError("AI_VE_ccfcaa20977f")
         return manual_adjustment(
             db,
             business_id,
@@ -185,7 +185,7 @@ def register_phase8_business_functions(registry: "AIFunctionRegistry") -> None:
         business_id = int(args.get("business_id") or context.get("business_id"))
         payload = dict(args.get("settings") or {})
         if not payload:
-            raise ValueError("settings (object) الزامی است")
+            raise ValueError("AI_VE_48c1e4ef5a24")
         return update_settings(db, business_id, payload)
 
     registry.register(

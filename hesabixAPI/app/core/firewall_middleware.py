@@ -8,8 +8,16 @@ from typing import Awaitable, Callable
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+from app.core.i18n import get_translator, negotiate_locale
 from app.core.rate_limiter import get_client_ip, get_rate_limiter
 from app.services import firewall_service as fw
+
+
+def _request_tr(request: Request):
+	tr = getattr(request.state, "translator", None)
+	if tr is not None:
+		return tr
+	return get_translator(negotiate_locale(request.headers.get("accept-language")))
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +56,10 @@ async def internal_firewall_middleware(request: Request, call_next: Callable[[Re
 			content={
 				"success": False,
 				"error_code": "IP_BLOCKED_BY_FIREWALL",
-				"message": "دسترسی شما توسط فایروال سیستم محدود شده است.",
+				"message": _request_tr(request).t(
+					"IP_BLOCKED_BY_FIREWALL",
+					default="Your access is restricted by the system firewall.",
+				),
 			},
 		)
 
@@ -67,7 +78,10 @@ async def internal_firewall_middleware(request: Request, call_next: Callable[[Re
 				content={
 					"success": False,
 					"error_code": "RATE_LIMIT_EXCEEDED",
-					"message": "تعداد درخواست‌های شما برای این مسیر بیش از حد مجاز است. لطفاً کمی صبر کنید.",
+					"message": _request_tr(request).t(
+						"FIREWALL_RATE_LIMIT_EXCEEDED",
+						default="Too many requests for this path. Please wait a moment.",
+					),
 					"detail": {"source": "firewall_rate_policy", "firewall_rate_policy_id": policy["id"]},
 				},
 				headers={

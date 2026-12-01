@@ -7,6 +7,7 @@ from typing import Any, Dict, List, TYPE_CHECKING
 
 from app.services.ai.ai_query_service import SUPPORTED_ENTITIES, query_business_data
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 if TYPE_CHECKING:
     from app.services.ai.function_registry import AIFunctionRegistry
@@ -26,7 +27,7 @@ def register_phase4_business_functions(registry: "AIFunctionRegistry") -> None:
         business_id = int(args.get("business_id") or context.get("business_id"))
         queries = args.get("queries") or []
         if not isinstance(queries, list):
-            raise ValueError("queries باید آرایه باشد")
+            raise ValueError("AI_VE_a1ebb9d9e00c")
         results: List[Dict[str, Any]] = []
         for i, q in enumerate(queries[:8]):
             if not isinstance(q, dict):
@@ -485,7 +486,7 @@ def register_phase4_business_functions(registry: "AIFunctionRegistry") -> None:
             Product.id == product_id, Product.business_id == business_id
         ).first()
         if not product:
-            raise ValueError("کالا در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_9c91faf23487")
         has_documents, document_types = check_product_has_related_documents(db, product_id)
         return {
             "product_id": product_id,
@@ -514,7 +515,7 @@ def register_phase4_business_functions(registry: "AIFunctionRegistry") -> None:
         product_id = int(args["product_id"])
         deleted, error = delete_product(db, product_id, business_id)
         if not deleted:
-            raise ValueError(error or "حذف کالا انجام نشد")
+            raise ValueError(error or mcp_fmt("AI_PRODUCT_DELETE_FAILED"))
         return {"product_id": product_id, "deleted": True}
 
     registry.register(AIFunction(

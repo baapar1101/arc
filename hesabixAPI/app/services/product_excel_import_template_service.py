@@ -20,6 +20,7 @@ from adapters.db.models.product_attribute import ProductAttribute
 from adapters.db.models.tax_type import TaxType
 from adapters.db.models.tax_unit import TaxUnit
 from adapters.db.models.warehouse import Warehouse
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, PERSIAN_FAMILY_LOCALES, get_translator
 from app.services.product_excel_import_spec import (
     HEADER_GROUP_COLORS,
     SAMPLE_PRODUCT_CODE,
@@ -201,16 +202,14 @@ def _lookup_sheet(
     rows: Sequence[Sequence[Any]],
     *,
     rtl: bool,
-    empty_fa: str,
-    empty_en: str,
-    locale: str,
+    empty: str,
 ) -> None:
     ws = wb.create_sheet(title)
     _set_rtl(ws, rtl)
     fill = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
     _write_header_row(ws, headers, [fill] * len(headers), [""] * len(headers))
     if not rows:
-        ws.cell(row=2, column=1, value=empty_fa if locale == "fa" else empty_en)
+        ws.cell(row=2, column=1, value=empty)
     else:
         for r_idx, row in enumerate(rows, start=2):
             for c_idx, val in enumerate(row, start=1):
@@ -220,94 +219,32 @@ def _lookup_sheet(
 
 
 def _instructions_sheet(wb: Workbook, locale: str, rtl: bool) -> None:
-    ws = wb.create_sheet("راهنما" if locale == "fa" else "Instructions")
+    tr = get_translator(locale)
+    ws = wb.create_sheet(tr.t("IMP_SHEET_INSTRUCTIONS", default="Instructions"))
     _set_rtl(ws, rtl)
     ws.sheet_properties.tabColor = "1F4E79"
     title_font = Font(bold=True, size=14, color="1F4E79")
     heading_font = Font(bold=True, size=12, color="1F4E79")
     body_align = Alignment(wrap_text=True, vertical="top")
-
-    if locale == "fa":
-        blocks = [
-            ("راهنمای ایمپورت کالا و خدمات", title_font),
-            (
-                "فقط شیت «کالاها» را پر کنید. شیت‌های دیگر فهرست مقادیر موجود کسب‌وکار شما هستند؛ "
-                "از آن‌ها کپی کنید و در شیت کالاها بچسبانید. شناسه داخلی لازم نیست.",
-                None,
-            ),
-            ("دسته‌بندی", heading_font),
-            (
-                "در برنامه دسته با نام و مسیر دیده می‌شود، نه با شماره. "
-                "ستون «مسیر دسته‌بندی» را مثل «مواد اولیه > پلاستیک» پر کنید. "
-                "مسیر کامل را از شیت «دسته‌بندی‌ها» کپی کنید. "
-                "اگر دسته وجود ندارد، در دیالوگ ایمپورت گزینه «ایجاد خودکار» را بزنید.",
-                None,
-            ),
-            ("سلول خالی", heading_font),
-            (
-                "هنگام به‌روزرسانی کالاهای موجود، سلول خالی یعنی «این فیلد را تغییر نده». "
-                "برای غیرفعال کردن یک گزینه صریحاً «خیر» بنویسید.",
-                None,
-            ),
-            ("مقادیر بله/خیر", heading_font),
-            ("بله، خیر، true، false، 1، 0", None),
-            ("نوع و حالت موجودی", heading_font),
-            ("نوع: کالا یا خدمت. حالت موجودی: فله‌ای یا یونیک.", None),
-            ("ردیف نمونه", heading_font),
-            (
-                "ردیف دوم یک نمونه است. قبل از ایمپورت واقعی آن را ویرایش یا حذف کنید. "
-                "اگر بدون تغییر آپلود شود، سیستم آن را نادیده می‌گیرد.",
-                None,
-            ),
-            ("انبار، مالیات، ویژگی، ارز", heading_font),
-            (
-                "کد یا نام را از شیت مرجع مربوط کپی کنید. برای چند ویژگی، عنوان‌ها را با ویرگول جدا کنید.",
-                None,
-            ),
-        ]
-    else:
-        blocks = [
-            ("Product & service import guide", title_font),
-            (
-                "Fill only the Products sheet. Other sheets list values that already exist in your business; "
-                "copy from them. Internal IDs are not required.",
-                None,
-            ),
-            ("Categories", heading_font),
-            (
-                "The app shows category names and paths, not numeric IDs. "
-                "Fill Category Path like \"Raw materials > Plastics\". "
-                "Copy the full path from the Categories sheet. "
-                "If a category is missing, choose Auto-create in the import dialog.",
-                None,
-            ),
-            ("Empty cells", heading_font),
-            (
-                "When updating existing products, an empty cell means \"do not change this field\". "
-                "Write No explicitly to turn a flag off.",
-                None,
-            ),
-            ("Yes / No values", heading_font),
-            ("Yes, No, true, false, 1, 0", None),
-            ("Type and inventory mode", heading_font),
-            ("Type: product or service. Inventory mode: bulk or unique.", None),
-            ("Sample row", heading_font),
-            (
-                "Row 2 is a sample. Edit or delete it before a real import. "
-                "If uploaded unchanged, it is skipped.",
-                None,
-            ),
-            ("Warehouse, tax, attributes, currency", heading_font),
-            (
-                "Copy code or name from the matching reference sheet. "
-                "Separate multiple attribute titles with commas.",
-                None,
-            ),
-        ]
-
+    blocks = [
+        (tr.t("IMP_GUIDE_TITLE", default="Product & service import guide"), title_font),
+        (tr.t("IMP_GUIDE_FILL", default="Fill only the Products sheet. Other sheets list values that already exist in your business; copy from them. Internal IDs are not required."), None),
+        (tr.t("IMP_GUIDE_CAT_H", default="Categories"), heading_font),
+        (tr.t("IMP_GUIDE_CAT_B", default="The app shows category names and paths, not numeric IDs. Fill Category Path like Raw materials > Plastics. Copy the full path from the Categories sheet. If a category is missing, choose Auto-create in the import dialog."), None),
+        (tr.t("IMP_GUIDE_EMPTY_H", default="Empty cells"), heading_font),
+        (tr.t("IMP_GUIDE_EMPTY_B", default="When updating existing products, an empty cell means do not change this field. Write No explicitly to turn a flag off."), None),
+        (tr.t("IMP_GUIDE_YN_H", default="Yes / No values"), heading_font),
+        (tr.t("IMP_GUIDE_YN_B", default="Yes, No, true, false, 1, 0"), None),
+        (tr.t("IMP_GUIDE_TYPE_H", default="Type and inventory mode"), heading_font),
+        (tr.t("IMP_GUIDE_TYPE_B", default="Type: product or service. Inventory mode: bulk or unique."), None),
+        (tr.t("IMP_GUIDE_SAMPLE_H", default="Sample row"), heading_font),
+        (tr.t("IMP_GUIDE_SAMPLE_B", default="Row 2 is a sample. Edit or delete it before a real import. If uploaded unchanged, it is skipped."), None),
+        (tr.t("IMP_GUIDE_REF_H", default="Warehouse, tax, attributes, currency"), heading_font),
+        (tr.t("IMP_GUIDE_REF_B", default="Copy code or name from the matching reference sheet. Separate multiple attribute titles with commas."), None),
+    ]
     ws.column_dimensions["A"].width = 92
-    for idx, (text, font) in enumerate(blocks, start=1):
-        cell = ws.cell(row=idx, column=1, value=text)
+    for idx, (text_val, font) in enumerate(blocks, start=1):
+        cell = ws.cell(row=idx, column=1, value=text_val)
         cell.alignment = body_align
         if font is not None:
             cell.font = font
@@ -320,7 +257,7 @@ def _sample_row(locale: str, lookups: ProductImportLookups) -> List[Any]:
         category_path = lookups.category_rows[0].get("path") or ""
     warehouse_code = lookups.warehouses[0]["code"] if lookups.warehouses else ""
     warehouse_name = lookups.warehouses[0]["name"] if lookups.warehouses else ""
-    if locale == "fa":
+    if locale in PERSIAN_FAMILY_LOCALES:
         values = {
             "code": SAMPLE_PRODUCT_CODE,
             "name": "نمونه کالا",
@@ -370,12 +307,13 @@ def _add_data_validations(ws: Worksheet, columns: Sequence[ImportColumn], locale
             return
         letter = get_column_letter(idx)
         dv = DataValidation(type="list", formula1=options, allow_blank=True, showDropDown=False)
-        dv.error = "مقدار مجاز را از فهرست انتخاب کنید" if locale == "fa" else "Pick a value from the list"
-        dv.errorTitle = "مقدار نامعتبر" if locale == "fa" else "Invalid value"
+        tr = get_translator(locale)
+        dv.error = tr.t("IMP_DV_ERROR", default="Pick a value from the list")
+        dv.errorTitle = tr.t("IMP_DV_ERROR_TITLE", default="Invalid value")
         dv.add(f"{letter}2:{letter}{last_row}")
         ws.add_data_validation(dv)
 
-    if locale == "fa":
+    if locale in PERSIAN_FAMILY_LOCALES:
         _list("item_type", '"کالا,خدمت"')
         yes_no = '"بله,خیر"'
         _list("inventory_mode", '"فله‌ای,یونیک"')
@@ -398,10 +336,11 @@ def _add_data_validations(ws: Worksheet, columns: Sequence[ImportColumn], locale
 
 
 def build_products_import_workbook(lookups: ProductImportLookups, locale: str) -> Workbook:
-    rtl = locale == "fa"
+    rtl = locale in ARABIC_SCRIPT_LOCALES
     wb = Workbook()
     ws = wb.active
-    ws.title = "کالاها" if rtl else "Products"
+    tr = get_translator(locale)
+    ws.title = tr.t("IMP_SHEET_PRODUCTS", default="Products")
     _set_rtl(ws, rtl)
     ws.sheet_properties.tabColor = "1F4E79"
 
@@ -424,128 +363,81 @@ def build_products_import_workbook(lookups: ProductImportLookups, locale: str) -
 
     _instructions_sheet(wb, locale, rtl)
 
-    if rtl:
-        _lookup_sheet(
-            wb,
-            "دسته‌بندی‌ها",
-            ["مسیر دسته‌بندی", "نام فارسی", "نام انگلیسی"],
-            [[r["path"], r["title_fa"], r["title_en"]] for r in lookups.category_rows],
-            rtl=rtl,
-            empty_fa="هنوز دسته‌بندی‌ای تعریف نشده. مسیر را بنویسید یا هنگام ایمپورت ایجاد خودکار را انتخاب کنید.",
-            empty_en="",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "انبارها",
-            ["کد انبار", "نام انبار", "پیش‌فرض"],
-            [[w["code"], w["name"], "بله" if w["is_default"] else ""] for w in lookups.warehouses],
-            rtl=rtl,
-            empty_fa="انباری تعریف نشده است.",
-            empty_en="",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "انواع مالیات",
-            ["کد نوع مالیات", "عنوان"],
-            [[t["code"], t["title"]] for t in lookups.tax_types],
-            rtl=rtl,
-            empty_fa="نوع مالیاتی در سیستم ثبت نشده است.",
-            empty_en="",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "واحدهای مالیاتی",
-            ["کد واحد مالیاتی", "نام"],
-            [[u["code"], u["name"]] for u in lookups.tax_units],
-            rtl=rtl,
-            empty_fa="واحد مالیاتی ثبت نشده است.",
-            empty_en="",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "ویژگی‌ها",
-            ["نام ویژگی", "نوع داده"],
-            [[a["title"], a["data_type"]] for a in lookups.attributes],
-            rtl=rtl,
-            empty_fa="ویژگی‌ای تعریف نشده. نام را بنویسید یا هنگام ایمپورت ایجاد خودکار را انتخاب کنید.",
-            empty_en="",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "ارزها",
-            ["کد ارز", "عنوان"],
-            [[c["code"], c["title"]] for c in lookups.currencies],
-            rtl=rtl,
-            empty_fa="ارز جانبی برای این کسب‌وکار تعریف نشده است.",
-            empty_en="",
-            locale=locale,
-        )
-    else:
-        _lookup_sheet(
-            wb,
-            "Categories",
-            ["Category Path", "Title (FA)", "Title (EN)"],
-            [[r["path"], r["title_fa"], r["title_en"]] for r in lookups.category_rows],
-            rtl=rtl,
-            empty_fa="",
-            empty_en="No categories yet. Type a path or choose Auto-create on import.",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "Warehouses",
-            ["Warehouse Code", "Warehouse Name", "Default"],
-            [[w["code"], w["name"], "Yes" if w["is_default"] else ""] for w in lookups.warehouses],
-            rtl=rtl,
-            empty_fa="",
-            empty_en="No warehouses defined.",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "Tax Types",
-            ["Tax Type Code", "Title"],
-            [[t["code"], t["title"]] for t in lookups.tax_types],
-            rtl=rtl,
-            empty_fa="",
-            empty_en="No tax types found.",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "Tax Units",
-            ["Tax Unit Code", "Name"],
-            [[u["code"], u["name"]] for u in lookups.tax_units],
-            rtl=rtl,
-            empty_fa="",
-            empty_en="No tax units found.",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "Attributes",
-            ["Attribute Title", "Data Type"],
-            [[a["title"], a["data_type"]] for a in lookups.attributes],
-            rtl=rtl,
-            empty_fa="",
-            empty_en="No attributes yet. Type titles or choose Auto-create on import.",
-            locale=locale,
-        )
-        _lookup_sheet(
-            wb,
-            "Currencies",
-            ["Currency Code", "Title"],
-            [[c["code"], c["title"]] for c in lookups.currencies],
-            rtl=rtl,
-            empty_fa="",
-            empty_en="No extra currencies for this business.",
-            locale=locale,
-        )
+    yes_default = "بله" if locale in PERSIAN_FAMILY_LOCALES else "Yes"
+    _lookup_sheet(
+        wb,
+        tr.t("IMP_SHEET_CATEGORIES", default="Categories"),
+        [
+            tr.t("IMP_COL_CATEGORY_PATH", default="Category Path"),
+            tr.t("IMP_COL_TITLE_FA", default="Title (FA)"),
+            tr.t("IMP_COL_TITLE_EN", default="Title (EN)"),
+        ],
+        [[r["path"], r["title_fa"], r["title_en"]] for r in lookups.category_rows],
+        rtl=rtl,
+        empty=tr.t(
+            "IMP_EMPTY_CATEGORIES",
+            default="No categories yet. Type a path or choose Auto-create on import.",
+        ),
+    )
+    _lookup_sheet(
+        wb,
+        tr.t("IMP_SHEET_WAREHOUSES", default="Warehouses"),
+        [
+            tr.t("IMP_COL_WAREHOUSE_CODE", default="Warehouse Code"),
+            tr.t("IMP_COL_WAREHOUSE_NAME", default="Warehouse Name"),
+            tr.t("IMP_COL_DEFAULT", default="Default"),
+        ],
+        [[w["code"], w["name"], yes_default if w["is_default"] else ""] for w in lookups.warehouses],
+        rtl=rtl,
+        empty=tr.t("IMP_EMPTY_WAREHOUSES", default="No warehouses defined."),
+    )
+    _lookup_sheet(
+        wb,
+        tr.t("IMP_SHEET_TAX_TYPES", default="Tax Types"),
+        [
+            tr.t("IMP_COL_TAX_TYPE_CODE", default="Tax Type Code"),
+            tr.t("IMP_COL_TITLE", default="Title"),
+        ],
+        [[t["code"], t["title"]] for t in lookups.tax_types],
+        rtl=rtl,
+        empty=tr.t("IMP_EMPTY_TAX_TYPES", default="No tax types found."),
+    )
+    _lookup_sheet(
+        wb,
+        tr.t("IMP_SHEET_TAX_UNITS", default="Tax Units"),
+        [
+            tr.t("IMP_COL_TAX_UNIT_CODE", default="Tax Unit Code"),
+            tr.t("IMP_COL_NAME", default="Name"),
+        ],
+        [[u["code"], u["name"]] for u in lookups.tax_units],
+        rtl=rtl,
+        empty=tr.t("IMP_EMPTY_TAX_UNITS", default="No tax units found."),
+    )
+    _lookup_sheet(
+        wb,
+        tr.t("IMP_SHEET_ATTRIBUTES", default="Attributes"),
+        [
+            tr.t("IMP_COL_ATTRIBUTE_TITLE", default="Attribute Title"),
+            tr.t("IMP_COL_DATA_TYPE", default="Data Type"),
+        ],
+        [[a["title"], a["data_type"]] for a in lookups.attributes],
+        rtl=rtl,
+        empty=tr.t(
+            "IMP_EMPTY_ATTRIBUTES",
+            default="No attributes yet. Type titles or choose Auto-create on import.",
+        ),
+    )
+    _lookup_sheet(
+        wb,
+        tr.t("IMP_SHEET_CURRENCIES", default="Currencies"),
+        [
+            tr.t("IMP_COL_CURRENCY_CODE", default="Currency Code"),
+            tr.t("IMP_COL_TITLE", default="Title"),
+        ],
+        [[c["code"], c["title"]] for c in lookups.currencies],
+        rtl=rtl,
+        empty=tr.t("IMP_EMPTY_CURRENCIES", default="No extra currencies for this business."),
+    )
 
     return wb
 

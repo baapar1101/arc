@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid
+from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_db, mcp_jsonable, mcp_locale, mcp_run, mcp_schema, mcp_uid
 
 EMPTY = mcp_schema({})
 UPDATE_SETTINGS_SCHEMA = mcp_schema(
@@ -77,20 +77,20 @@ _SETTING_KEYS = (
 def get_digipay_settings_handler(args, context):
     from app.services.digipay_service import get_settings
 
-    return mcp_jsonable(mcp_run(get_settings, mcp_db(context), mcp_bid(context), locale="fa"))
+    return mcp_jsonable(mcp_run(get_settings, mcp_db(context), mcp_bid(context), locale=mcp_locale()))
 
 
 def update_digipay_settings_handler(args, context):
     from app.services.digipay_service import update_settings
 
     payload = {k: args[k] for k in _SETTING_KEYS if k in args}
-    return mcp_jsonable(mcp_run(update_settings, mcp_db(context), mcp_bid(context), payload, locale="fa"))
+    return mcp_jsonable(mcp_run(update_settings, mcp_db(context), mcp_bid(context), payload, locale=mcp_locale()))
 
 
 def test_digipay_connection_handler(args, context):
     from app.services.digipay_service import test_connection
 
-    return mcp_jsonable(mcp_run(test_connection, mcp_db(context), mcp_bid(context), locale="fa"))
+    return mcp_jsonable(mcp_run(test_connection, mcp_db(context), mcp_bid(context), locale=mcp_locale()))
 
 
 def create_digipay_ticket_handler(args, context):
@@ -98,7 +98,7 @@ def create_digipay_ticket_handler(args, context):
 
     callback = str(args["callback_url"]).strip()
     if not callback.lower().startswith("https://"):
-        raise ValueError("callback_url باید HTTPS باشد.")
+        raise ValueError("AI_VE_5c8529b109f7")
     payload = {
         "amount": args["amount"],
         "cell_number": args["cell_number"],
@@ -114,7 +114,7 @@ def create_digipay_ticket_handler(args, context):
             mcp_bid(context),
             mcp_uid(context),
             payload,
-            locale="fa",
+            locale=mcp_locale(),
             callback_url=callback,
         )
     )
@@ -128,7 +128,7 @@ def list_digipay_purchases_handler(args, context):
             list_purchases,
             mcp_db(context),
             mcp_bid(context),
-            locale="fa",
+            locale=mcp_locale(),
             status=args.get("status"),
             date_from=args.get("date_from"),
             date_to=args.get("date_to"),
@@ -142,7 +142,7 @@ def get_digipay_purchase_handler(args, context):
     from app.services.digipay_service import get_purchase
 
     return mcp_jsonable(
-        mcp_run(get_purchase, mcp_db(context), mcp_bid(context), int(args["purchase_id"]), locale="fa")
+        mcp_run(get_purchase, mcp_db(context), mcp_bid(context), int(args["purchase_id"]), locale=mcp_locale())
     )
 
 
@@ -151,7 +151,7 @@ def record_digipay_manual_purchase_handler(args, context):
 
     payload = {k: args[k] for k in ("amount", "cell_number", "tracking_code", "provider_id", "source") if k in args}
     return mcp_jsonable(
-        mcp_run(record_manual_purchase, mcp_db(context), mcp_bid(context), mcp_uid(context), payload, locale="fa")
+        mcp_run(record_manual_purchase, mcp_db(context), mcp_bid(context), mcp_uid(context), payload, locale=mcp_locale())
     )
 
 
@@ -159,7 +159,7 @@ def deliver_digipay_purchase_handler(args, context):
     from app.services.digipay_service import deliver_purchase
 
     return mcp_jsonable(
-        mcp_run(deliver_purchase, mcp_db(context), mcp_bid(context), int(args["purchase_id"]), locale="fa")
+        mcp_run(deliver_purchase, mcp_db(context), mcp_bid(context), int(args["purchase_id"]), locale=mcp_locale())
     )
 
 
@@ -174,7 +174,7 @@ def refund_digipay_purchase_handler(args, context):
             mcp_bid(context),
             int(args["purchase_id"]),
             payload,
-            locale="fa",
+            locale=mcp_locale(),
         )
     )
 
@@ -183,7 +183,7 @@ def preview_digipay_settlement_handler(args, context):
     from app.services.digipay_service import preview_settlement
 
     payload = {"purchase_ids": args["purchase_ids"], "bank_account_id": args.get("bank_account_id")}
-    return mcp_jsonable(mcp_run(preview_settlement, mcp_db(context), mcp_bid(context), payload, locale="fa"))
+    return mcp_jsonable(mcp_run(preview_settlement, mcp_db(context), mcp_bid(context), payload, locale=mcp_locale()))
 
 
 def register_digipay_settlement_handler(args, context):
@@ -197,7 +197,7 @@ def register_digipay_settlement_handler(args, context):
             mcp_bid(context),
             mcp_uid(context),
             payload,
-            locale="fa",
+            locale=mcp_locale(),
         )
     )
 

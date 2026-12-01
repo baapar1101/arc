@@ -241,9 +241,9 @@ class QueryInfo(BaseModel):
 	@validator('take')
 	def validate_take(cls, v):
 		if v < 1:
-			raise ValueError('take باید حداقل 1 باشد')
+			raise ValueError("TAKE_MIN_1")
 		if v > 100:
-			raise ValueError('take نمی‌تواند بیشتر از 100 باشد')
+			raise ValueError("TAKE_MAX_100")
 		return v
 
 
@@ -621,7 +621,7 @@ class AdminSetUserPasswordRequest(BaseModel):
 	def _validate_mode(self) -> "AdminSetUserPasswordRequest":
 		if self.mode == "direct":
 			if not self.new_password or not self.confirm_password:
-				raise ValueError("برای حالت direct، new_password و confirm_password الزامی است")
+				raise ValueError("DIRECT_PASSWORD_REQUIRED")
 		return self
 
 
@@ -986,7 +986,7 @@ class BusinessUpdateRequest(BaseModel):
 			"total_after_lines_including_tax",
 		}
 		if v not in allowed:
-			raise ValueError("مبنای درصد تخفیف کلی نامعتبر است")
+			raise ValueError("INVALID_GLOBAL_DISCOUNT_PERCENT_BASIS")
 		return v
 
 	@validator("invoice_global_discount_tax_mode")
@@ -995,7 +995,7 @@ class BusinessUpdateRequest(BaseModel):
 			return None
 		allowed = {"recalculate_tax_proportional", "keep_line_taxes"}
 		if v not in allowed:
-			raise ValueError("حالت مالیات تخفیف کلی نامعتبر است")
+			raise ValueError("INVALID_GLOBAL_DISCOUNT_TAX_MODE")
 		return v
 
 	@validator("invoice_warehouse_release_mode")
@@ -1009,7 +1009,7 @@ class BusinessUpdateRequest(BaseModel):
 			return "posted"
 		if s in ("draft",):
 			return "draft"
-		raise ValueError("invoice_warehouse_release_mode نامعتبر است (none، draft یا posted)")
+		raise ValueError("INVALID_WAREHOUSE_RELEASE_MODE")
 
 	@validator("goods_expense_income_workflow_mode")
 	def _validate_gei_workflow_mode(cls, v):  # noqa: N805
@@ -1017,7 +1017,7 @@ class BusinessUpdateRequest(BaseModel):
 			return None
 		s = str(v).strip().lower()
 		if s not in ("simple", "two_step"):
-			raise ValueError("goods_expense_income_workflow_mode باید simple یا two_step باشد")
+			raise ValueError("INVALID_GEI_WORKFLOW_MODE")
 		return s
 
 	@validator("goods_expense_income_stock_count_mode")
@@ -1027,7 +1027,7 @@ class BusinessUpdateRequest(BaseModel):
 		s = str(v).strip().lower()
 		if s not in ("goods_docs", "physical_adjustment", "ask"):
 			raise ValueError(
-				"goods_expense_income_stock_count_mode باید goods_docs، physical_adjustment یا ask باشد"
+				"INVALID_GEI_STOCK_COUNT_MODE"
 			)
 		return s
 
@@ -1040,7 +1040,7 @@ class BusinessUpdateRequest(BaseModel):
 			return None
 		s = str(v).strip()
 		if not s:
-			raise ValueError("کد حساب نمی‌تواند خالی باشد")
+			raise ValueError("ACCOUNT_CODE_REQUIRED")
 		return s
 
 	@validator("invoice_purchase_accounting_mode")
@@ -1051,10 +1051,7 @@ class BusinessUpdateRequest(BaseModel):
 
 		n = normalize_purchase_accounting_mode(v)
 		if n not in PURCHASE_ACCOUNTING_MODES:
-			raise ValueError(
-				"invoice_purchase_accounting_mode نامعتبر است "
-				"(direct_inventory، grni_two_step یا grni_legacy)"
-			)
+			raise ValueError("INVALID_PURCHASE_ACCOUNTING_MODE")
 		return n
 
 	@validator("invoice_missing_line_warehouse_policy")
@@ -1066,7 +1063,7 @@ class BusinessUpdateRequest(BaseModel):
 			return "reject"
 		if s in ("use_default_warehouse", "default_warehouse", "auto_default"):
 			return "use_default_warehouse"
-		raise ValueError("invoice_missing_line_warehouse_policy نامعتبر است (reject یا use_default_warehouse)")
+		raise ValueError("INVALID_MISSING_LINE_WAREHOUSE_POLICY")
 
 	@validator("invoice_sync_sales_price_basis", "invoice_sync_purchase_price_basis")
 	def _validate_invoice_sync_basis(cls, v):  # noqa: N805
@@ -1074,7 +1071,7 @@ class BusinessUpdateRequest(BaseModel):
 			return None
 		allowed = {"unit_price", "net_after_line_discount", "net_with_tax", "cost_price"}
 		if v not in allowed:
-			raise ValueError("مبنای همگام‌سازی قیمت نامعتبر است")
+			raise ValueError("INVALID_PRICE_SYNC_BASIS")
 		return v
 
 	@validator("invoice_profit_calculation_method")
@@ -1084,7 +1081,7 @@ class BusinessUpdateRequest(BaseModel):
 		allowed = {"automatic", "manual", "disabled"}
 		value = str(v).strip().lower()
 		if value not in allowed:
-			raise ValueError("روش محاسبه سود فاکتور نامعتبر است")
+			raise ValueError("INVALID_PROFIT_CALCULATION_METHOD")
 		return value
 
 	@validator("invoice_profit_calculation_basis")
@@ -1107,7 +1104,7 @@ class BusinessUpdateRequest(BaseModel):
 		if value in ("wma", "moving_wavg", "mwa"):
 			value = "moving_weighted_average"
 		if value not in allowed:
-			raise ValueError("مبنای محاسبه سود نامعتبر است")
+			raise ValueError("INVALID_PROFIT_CALCULATION_BASIS")
 		return value
 
 	@validator("invoice_profit_missing_purchase_price_policy")
@@ -1117,7 +1114,7 @@ class BusinessUpdateRequest(BaseModel):
 		value = str(v).strip().lower()
 		allowed = {"zero_cost", "use_line_cost_price", "block_calculation"}
 		if value not in allowed:
-			raise ValueError("سیاست قیمت خرید نامشخص نامعتبر است")
+			raise ValueError("INVALID_MISSING_PURCHASE_PRICE_POLICY")
 		return value
 
 	@validator("invoice_sync_purchase_price_multi_line_policy")
@@ -1127,7 +1124,7 @@ class BusinessUpdateRequest(BaseModel):
 		value = str(v).strip().lower()
 		allowed = {"weighted_average", "last_line", "highest_price", "lowest_price"}
 		if value not in allowed:
-			raise ValueError("سیاست چند ردیف قیمت خرید نامعتبر است")
+			raise ValueError("INVALID_PURCHASE_PRICE_MULTI_LINE_POLICY")
 		return value
 
 	@validator("invoice_profit_overhead_type")
@@ -1137,7 +1134,7 @@ class BusinessUpdateRequest(BaseModel):
 		allowed = {"none", "production_overhead", "all_overhead", "custom_percent"}
 		value = str(v).strip().lower()
 		if value not in allowed:
-			raise ValueError("نوع هزینه سربار نامعتبر است")
+			raise ValueError("INVALID_PROFIT_OVERHEAD_TYPE")
 		return value
 
 	@validator("invoice_profit_calculation_type")
@@ -1147,7 +1144,7 @@ class BusinessUpdateRequest(BaseModel):
 		allowed = {"gross", "net", "both"}
 		value = str(v).strip().lower()
 		if value not in allowed:
-			raise ValueError("نوع محاسبه سود نامعتبر است")
+			raise ValueError("INVALID_PROFIT_CALCULATION_TYPE")
 		return value
 
 	@validator("invoice_profit_ledger_recognition_basis")
@@ -1157,10 +1154,7 @@ class BusinessUpdateRequest(BaseModel):
 		allowed = {"warehouse_document_posting", "sales_invoice_document"}
 		value = str(v).strip().lower()
 		if value not in allowed:
-			raise ValueError(
-				"مبنای شناسایی قطعی نامعتبر است "
-				"(warehouse_document_posting یا sales_invoice_document)"
-			)
+			raise ValueError("INVALID_PROFIT_LEDGER_RECOGNITION_BASIS")
 		return value
 
 	@validator("invoice_profit_fifo_shortage_mode")
@@ -1173,7 +1167,7 @@ class BusinessUpdateRequest(BaseModel):
 		allowed = {"perpetual_mixed", "average_purchase_on_shortage"}
 		if s not in allowed:
 			raise ValueError(
-				"invoice_profit_fifo_shortage_mode نامعتبر است (perpetual_mixed یا average_purchase_on_shortage)"
+				"INVALID_FIFO_SHORTAGE_MODE"
 			)
 		return s
 

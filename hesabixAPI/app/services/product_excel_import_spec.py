@@ -673,4 +673,6 @@ def localized_header(col: ImportColumn, locale: str) -> str:
 
 
 def localized_help(col: ImportColumn, locale: str) -> str:
-    return col.help_fa if locale == "fa" else col.help_en
+    from app.core.i18n import PERSIAN_FAMILY_LOCALES
+
+    return col.help_fa if locale in PERSIAN_FAMILY_LOCALES else col.help_en

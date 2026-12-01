@@ -164,7 +164,7 @@ def _assert_owner_or_access(
 	owner_user_id: Optional[int],
 	*,
 	write: bool = False,
-	message: str = "Forbidden",
+	message: str = "FORBIDDEN",
 	db: Optional[Session] = None,
 ) -> None:
 	"""مالک منبع، یا برای خواندن کاتالوگ کامل/تیم ناظر، یا برای نوشتن فقط manage."""
@@ -174,7 +174,7 @@ def _assert_owner_or_access(
 	if write:
 		if _can_manage_distribution(ctx, business_id):
 			return
-		raise ApiError("FORBIDDEN", message, http_status=403)
+		raise ApiError(message, message, http_status=403)
 	if _can_see_full_distribution_catalog(ctx, business_id):
 		return
 	if ctx.has_business_permission("distribution", "reports_team") and owner_user_id is not None:
@@ -186,7 +186,7 @@ def _assert_owner_or_access(
 		elif session is None:
 			# بدون سشن نمی‌توان قلمرو ناظر را سنجید؛ دسترسی همتا رد می‌شود.
 			pass
-	raise ApiError("FORBIDDEN", message, http_status=403)
+	raise ApiError(message, message, http_status=403)
 
 
 def allowed_person_ids_for_ctx(db: Session, business_id: int, ctx: AuthContext) -> Optional[set]:
@@ -385,7 +385,7 @@ def assert_user_visible_for_ctx(
 	target_user_id: int,
 	*,
 	write: bool = False,
-	message: str = "این ویزیتور در قلمرو نظارتی شما نیست.",
+	message: str = "DIST_VISITOR_OUT_OF_SCOPE",
 ) -> None:
 	if write:
 		uid = ctx.get_user_id()
@@ -393,13 +393,13 @@ def assert_user_visible_for_ctx(
 			return
 		if _can_manage_distribution(ctx, business_id):
 			return
-		raise ApiError("FORBIDDEN", message, http_status=403)
+		raise ApiError(message, message, http_status=403)
 	ids = scoped_user_ids_for_ctx(db, business_id, ctx)
 	if ids is None:
 		return
 	if int(target_user_id) in ids:
 		return
-	raise ApiError("FORBIDDEN", message, http_status=403)
+	raise ApiError(message, message, http_status=403)
 
 
 def allowed_territory_ids_for_ctx(db: Session, business_id: int, ctx: AuthContext) -> Optional[set]:
@@ -564,7 +564,7 @@ def publish_daily_plan(
 			ctx,
 			int(target_user_id),
 			write=True,
-			message="نشر برنامه این ویزیتور برای شما مجاز نیست.",
+			message="DIST_PLAN_PUBLISH_FORBIDDEN",
 		)
 	row = _upsert_plan_lock_row(
 		db, business_id, actor_user_id, target_user_id, plan_date, locked=locked, notes=notes,
@@ -644,7 +644,7 @@ def unpublish_daily_plan(
 			ctx,
 			int(target_user_id),
 			write=True,
-			message="لغو نشر برنامه این ویزیتور برای شما مجاز نیست.",
+			message="DIST_PLAN_UNPUBLISH_FORBIDDEN",
 		)
 	row = get_plan_lock(db, business_id, target_user_id, plan_date)
 	if not row:

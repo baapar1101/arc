@@ -29,7 +29,7 @@
       border: 1px solid #000 !important;
       padding: 6px 6px !important;
       vertical-align: top;
-      text-align: {{ 'right' if is_fa else 'left' }};
+      text-align: {{ 'right' if is_rtl else 'left' }};
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -91,7 +91,7 @@
       gap: 12px;
     }
     .doc-header .left { flex: 1 1 auto; min-width: 260px; }
-    .doc-header .right { flex: 0 0 auto; text-align: {{ 'left' if is_fa else 'right' }}; }
+    .doc-header .right { flex: 0 0 auto; text-align: {{ 'left' if is_rtl else 'right' }}; }
 
     .doc-title {
       font-size: 16px;
@@ -181,12 +181,12 @@
     .doc-mini-table .k {
       width: 55%;
       font-weight: 700;
-      text-align: {{ 'right' if is_fa else 'left' }};
+      text-align: {{ 'right' if is_rtl else 'left' }};
       white-space: nowrap;
     }
     .doc-mini-table .v {
       width: 45%;
-      text-align: {{ 'left' if is_fa else 'right' }};
+      text-align: {{ 'left' if is_rtl else 'right' }};
       white-space: nowrap;
     }
 

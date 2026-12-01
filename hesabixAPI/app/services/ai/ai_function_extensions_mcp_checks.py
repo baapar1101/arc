@@ -70,11 +70,11 @@ def _perform_action(action: str, args: Dict[str, Any], context: Dict[str, Any]):
     check_id = int(args["check_id"])
     before = check_service.get_check_by_id(db, check_id)
     if not before or int(before.get("business_id") or 0) != business_id:
-        raise ValueError("چک در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_1e465ea8c666")
     if not ctx.can_access_business(business_id):
-        raise ValueError("به این کسب‌وکار دسترسی ندارید")
+        raise ValueError("AI_VE_0be4ac415176")
     if not ctx.has_any_permission("accounting", "write"):
-        raise ValueError("برای گردش چک، دسترسی accounting.write لازم است")
+        raise ValueError("AI_VE_d40d59936cc9")
     payload = {k: v for k, v in args.items() if k != "check_id"}
     handler = {
         "endorse": check_service.endorse_check,
@@ -93,7 +93,7 @@ def _check_history(args, context):
     check_id = int(args["check_id"])
     check = check_service.get_check_by_id(db, check_id)
     if not check or int(check.get("business_id") or 0) != bid or not ctx.can_access_business(bid):
-        raise ValueError("چک در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_1e465ea8c666")
     return check_service.get_check_history_and_documents(db, check_id)
 
 
@@ -106,7 +106,7 @@ def _create_reconciliation(args, context):
     from app.services.check_reconciliation_service import create_reconciliation
     ctx, bid = context["user_context"], int(context["business_id"])
     if not ctx.can_access_business(bid):
-        raise ValueError("به این کسب‌وکار دسترسی ندارید")
+        raise ValueError("AI_VE_0be4ac415176")
     return create_reconciliation(context["db"], bid, ctx.get_user_id(), args)
 
 
@@ -123,7 +123,7 @@ def _get_reconciliation(args, context):
     ctx, bid = context["user_context"], int(context["business_id"])
     item = get_reconciliation_by_id(context["db"], int(args["reconciliation_id"]))
     if not item or int(item.get("business_id") or 0) != bid or not ctx.can_access_business(bid):
-        raise ValueError("جلسه راس‌گیری در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_b99f8dbab81f")
     return item
 
 
@@ -133,6 +133,6 @@ def _delete_reconciliation(args, context):
     reconciliation_id = int(args["reconciliation_id"])
     item = get_reconciliation_by_id(context["db"], reconciliation_id)
     if not item or int(item.get("business_id") or 0) != bid or not ctx.can_access_business(bid):
-        raise ValueError("جلسه راس‌گیری در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_b99f8dbab81f")
     delete_reconciliation(context["db"], reconciliation_id)
     return {"reconciliation_id": reconciliation_id, "deleted": True}

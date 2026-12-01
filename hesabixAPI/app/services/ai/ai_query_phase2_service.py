@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_dependency import AuthContext
 from app.services.ai.ai_query_service import _build_list_query, _clamp_pagination, _to_int
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +105,7 @@ def get_project_summary(db: Session, business_id: int, project_id: int) -> Dict[
     repo = ProjectRepository(db)
     project = repo.get_by_id(project_id, load_relations=True)
     if not project or project.business_id != business_id:
-        raise ValueError(f"پروژه {project_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_e52344a63495", project_id=project_id))
     stats = get_project_statistics(db, project_id)
     return {"project": _format_project_row(project), "statistics": stats}
 
@@ -255,7 +256,7 @@ def list_workflow_executions_for_ai(
 
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ValueError(f"Workflow {workflow_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_383b0450d9d7", workflow_id=workflow_id))
 
     q = _clamp_pagination(filters, default_take=20, max_take=100)
     base = select(WorkflowExecution).where(WorkflowExecution.workflow_id == workflow_id)
@@ -323,7 +324,7 @@ def phase2_entity_search(
     if entity == "workflow_execution":
         wid = _to_int(filters.get("workflow_id"))
         if wid is None:
-            raise ValueError("workflow_id در filters الزامی است")
+            raise ValueError("AI_VE_c33c733fd09a")
         return list_workflow_executions_for_ai(db, business_id, wid, filters)
     if entity == "warranty_code":
         from app.services.warranty_service import list_warranty_codes
@@ -348,7 +349,7 @@ def phase2_entity_search(
         from app.services.distribution_service import list_routes
 
         if user_context is None:
-            raise ValueError("user_context برای distribution_route لازم است")
+            raise ValueError("AI_VE_36ce66fa7374")
         routes = list_routes(db, business_id, user_context)
         return {"items": routes, "total": len(routes)}
     if entity == "production_document":
@@ -357,7 +358,7 @@ def phase2_entity_search(
         q = _build_list_query(filters)
         q["document_type"] = q.get("document_type") or "invoice_production"
         return list_documents(db, business_id, q)
-    raise ValueError(f"entity فاز۲ ناشناخته: {entity}")
+    raise ValueError(mcp_fmt("AI_VF_ca2571464e19", entity=entity))
 
 
 def phase2_entity_get(
@@ -371,34 +372,34 @@ def phase2_entity_get(
     if entity == "project":
         pid = record_id or _to_int(filters.get("project_id"))
         if pid is None:
-            raise ValueError("project_id الزامی است")
+            raise ValueError("AI_VE_e2be160fea95")
         return get_project_summary(db, business_id, pid)
     if entity == "bom":
         from app.services.bom_service import get_bom
 
         bid = record_id or _to_int(filters.get("bom_id"))
         if bid is None:
-            raise ValueError("bom_id الزامی است")
+            raise ValueError("AI_VE_fae47e971bf1")
         data = get_bom(db, business_id, bid)
         if not data:
-            raise ValueError(f"BOM {bid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_1908ebc3a5d2", bid=bid))
         return data
     if entity == "repair_order":
         from app.services.repair_shop_service import get_repair_order
 
         oid = record_id or _to_int(filters.get("repair_order_id"))
         if oid is None:
-            raise ValueError("repair_order_id الزامی است")
+            raise ValueError("AI_VE_fef74857499a")
         return get_repair_order(db, business_id, oid)
     if entity == "workflow":
         from adapters.db.models.workflow import Workflow
 
         wid = record_id or _to_int(filters.get("workflow_id"))
         if wid is None:
-            raise ValueError("workflow_id الزامی است")
+            raise ValueError("AI_VE_7a4a5179fa9b")
         w = db.get(Workflow, wid)
         if not w or w.business_id != business_id:
-            raise ValueError(f"Workflow {wid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_758ea33ad5fc", wid=wid))
         return {
             "id": w.id,
             "name": w.name,
@@ -406,4 +407,4 @@ def phase2_entity_get(
             "status": w.status.value if hasattr(w.status, "value") else w.status,
             "created_at": w.created_at.isoformat() if w.created_at else None,
         }
-    raise ValueError(f"get برای entity «{entity}» در فاز۲ پشتیبانی نمی‌شود")
+    raise ValueError(mcp_fmt("AI_VF_3b8ecec0c26e", entity=entity))

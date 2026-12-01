@@ -22,6 +22,7 @@ from app.core.date_input import (
     parse_user_date,
 )
 from app.services.ai.ai_query_filter_catalog import get_entity_query_spec
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _DATE_FLAT_KEYS = frozenset({"from_date", "to_date", "date_from", "date_to", "as_of_date"})
 _DATE_FILTER_PROPERTIES = frozenset(
@@ -173,10 +174,13 @@ def resolve_relative_date_range(
 
     if rel not in _RELATIVE_PRESETS and rel:
         raise ValueError(
-            f"relative نامعتبر: {relative}. "
-            f"مجاز: {', '.join(sorted(_RELATIVE_PRESETS))}"
+            mcp_fmt(
+                "AI_VF_INVALID_RELATIVE",
+                relative=relative,
+                allowed=", ".join(sorted(_RELATIVE_PRESETS)),
+            )
         )
-    raise ValueError("یکی از relative، jalali_year/month یا gregorian_year/month را مشخص کنید.")
+    raise ValueError("AI_VE_018c54adf175")
 
 
 def resolve_fiscal_year_range(
@@ -190,9 +194,9 @@ def resolve_fiscal_year_range(
 
     fy = FiscalYearRepository(db).get_by_id(int(fiscal_year_id))
     if not fy or fy.business_id != business_id:
-        raise ValueError(f"سال مالی {fiscal_year_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_baecd655367a", fiscal_year_id=fiscal_year_id))
     if not fy.start_date:
-        raise ValueError("تاریخ شروع سال مالی تعریف نشده")
+        raise ValueError("AI_VE_b3b5b12dd5e1")
     start = fy.start_date
     end = fy.end_date or business_today(business_id)
     return ResolvedDateRange(
@@ -227,7 +231,7 @@ def resolve_date_range_for_ai(
     fiscal_year_id = args.get("fiscal_year_id")
     if fiscal_year_id is not None:
         if db is None or business_id is None:
-            raise ValueError("fiscal_year_id نیاز به context کسب‌وکار دارد")
+            raise ValueError("AI_VE_f8e150239052")
         return resolve_fiscal_year_range(
             db, int(business_id), int(fiscal_year_id), calendar_type=calendar_type
         ).to_dict()
@@ -239,17 +243,14 @@ def resolve_date_range_for_ai(
             from_raw, to_raw, calendar_type=calendar_type
         )
         if from_parsed is None or to_parsed is None:
-            raise ValueError("هر دو from_date و to_date برای بازهٔ صریح الزامی است")
+            raise ValueError("AI_VE_b0372ebbaeba")
         desc = (
             f"از {format_user_date(from_parsed, calendar_type=calendar_type)} "
             f"تا {format_user_date(to_parsed, calendar_type=calendar_type)}"
         )
         return ResolvedDateRange(from_parsed, to_parsed, calendar_type, desc).to_dict()
 
-    raise ValueError(
-        "یکی از relative، fiscal_year_id، jalali_year+jalali_month، "
-        "یا from_date+to_date را بدهید."
-    )
+    raise ValueError("AI_VE_f7f5b0490808")
 
 
 def _normalize_filter_date_values(

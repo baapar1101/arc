@@ -26,7 +26,7 @@ def register_session_todo_functions(registry: "AIFunctionRegistry") -> None:
     def _require_session(context: Dict[str, Any]) -> int:
         session_id = context.get("session_id")
         if not session_id:
-            raise ValueError("شناسه جلسه در context موجود نیست")
+            raise ValueError("AI_VE_08650f7b1a33")
         return int(session_id)
 
     def create_session_plan_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:

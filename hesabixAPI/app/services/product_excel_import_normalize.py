@@ -86,7 +86,7 @@ def parse_bool_strict(value: object) -> Optional[bool]:
         return True
     if s in ("false", "0", "no", "off", "خیر", "نیست"):
         return False
-    raise ValueError("مقدار بله/خیر نامعتبر است")
+    raise ValueError("INVALID_YES_NO")
 
 
 def parse_inventory_mode(value: object) -> Optional[str]:
@@ -97,7 +97,7 @@ def parse_inventory_mode(value: object) -> Optional[str]:
         return "bulk"
     if s in ("unique", "یونیک", "سریال", "سریالی"):
         return "unique"
-    raise ValueError("حالت موجودی باید فله‌ای یا یونیک باشد")
+    raise ValueError("INVALID_STOCK_MODE")
 
 
 def provided_keys_from_raw(item: Dict[str, Any]) -> Set[str]:

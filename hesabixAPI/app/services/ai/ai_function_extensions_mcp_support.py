@@ -109,7 +109,7 @@ BULK_STATUS = mcp_schema(
 def _actor(context: Dict[str, Any]):
     user = context.get("user_context")
     if user is None:
-        raise ValueError("هویت اپراتور موجود نیست")
+        raise ValueError("AI_VE_bdee54d0388f")
     return user
 
 
@@ -226,7 +226,7 @@ def get_support_ticket_handler(args, context):
     db = mcp_db(context)
     ticket = TicketRepository(db).get_operator_ticket_with_details(int(args["ticket_id"]))
     if not ticket:
-        raise ValueError("تیکت یافت نشد")
+        raise ValueError("AI_VE_968c650e9ef4")
     payload = _ticket_brief(ticket, include_email=True)
     payload["description"] = ticket.description
     payload["closed_at"] = _iso(ticket.closed_at)

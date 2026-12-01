@@ -11,9 +11,11 @@ from adapters.db.repositories.user_repo import UserRepository
 from adapters.db.repositories.support.ticket_repository import TicketRepository
 from adapters.db.repositories.support.message_repository import MessageRepository
 from app.core.auth_dependency import AuthContext
+from app.core.i18n import get_translator
 from app.services.messenger_operator.crm_callback_map import crm_callback_data_to_command
 from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
 from app.services.ai.prompt_service import get_prompt_by_key
+from app.services.telegram_ai_chat_text import telegram_locale_from, tg_t
 
 logger = logging.getLogger(__name__)
 
@@ -33,21 +35,26 @@ async def handle_telegram_message(
 	if not chat_id or not text:
 		logger.warning(f"Invalid message: chat_id={chat_id}, text={text[:50] if text else 'empty'}")
 		return False
+
+	locale = telegram_locale_from(message)
+	tr = get_translator(locale)
 	
 	# پیدا کردن کاربر از chat_id
 	user = get_user_by_telegram_chat_id(db, chat_id)
 	if not user:
 		logger.warning(f"User not found for chat_id: {chat_id}")
-		# ارسال پیام به کاربر که اتصال برقرار نشده است
 		telegram_provider.send_text(
 			chat_id=chat_id,
-			text="❌ اتصال تلگرام شما برقرار نشده است.\n\nلطفاً از داخل برنامه، لینک اتصال تلگرام را ایجاد کنید و دوباره امتحان کنید."
+			text=tr.t(
+				"TG_NOT_LINKED",
+				default="❌ Your Telegram is not linked.\n\nCreate a Telegram link from the app and try again.",
+			),
 		)
 		return False
 	
 	# ایجاد service
 	try:
-		service = TelegramAIChatService(db, user.id, chat_id, telegram_provider)
+		service = TelegramAIChatService(db, user.id, chat_id, telegram_provider, locale=locale)
 		user_context = service._create_auth_context()
 		logger.info(f"Service created for user_id={user.id}, chat_id={chat_id}")
 	except Exception as e:
@@ -55,7 +62,7 @@ async def handle_telegram_message(
 		if chat_id:
 			telegram_provider.send_text(
 				chat_id=chat_id,
-				text="❌ خطا در ایجاد سرویس. لطفاً دوباره امتحان کنید."
+				text=tr.t("TG_SERVICE_CREATE_ERROR", default="❌ Could not create the service. Please try again.")
 			)
 		return False
 	
@@ -69,13 +76,10 @@ async def handle_telegram_message(
 		return service.send_main_menu(user_context)
 	elif text == "/help":
 		logger.info(f"Handling /help command for chat_id={chat_id}")
-		help_text = """🤖 دستیار هوش مصنوعی Hesabix
-
-دستورات:
-/menu - نمایش منوی اصلی
-/help - راهنمای استفاده
-
-برای شروع گفت‌وگو با AI، از منوی اصلی استفاده کنید."""
+		help_text = tr.t(
+			"TG_HELP",
+			default="🤖 Hesabix AI assistant\n\nCommands:\n/menu - Main menu\n/help - Help\n\nUse the main menu to start chatting with AI.",
+		)
 		return telegram_provider.send_text(chat_id=chat_id, text=help_text)
 	
 	# پردازش پیام متنی به عنوان سوال از AI
@@ -89,7 +93,7 @@ async def handle_telegram_message(
 		if chat_id:
 			telegram_provider.send_text(
 				chat_id=chat_id,
-				text="❌ خطا در پردازش پیام شما. لطفاً دوباره امتحان کنید."
+				text=tr.t("TG_MESSAGE_PROCESS_ERROR", default="❌ Error processing your message. Please try again.")
 			)
 		return False
 
@@ -117,6 +121,9 @@ async def handle_telegram_callback_query(
 		chat_id = int(chat_id)
 	except (TypeError, ValueError):
 		return False
+
+	locale = telegram_locale_from(callback_query)
+	tr = get_translator(locale)
 	
 	# پاسخ به callback query (برای حذف loading)
 	telegram_provider.answer_callback_query(query_id)
@@ -128,7 +135,7 @@ async def handle_telegram_callback_query(
 		return False
 	
 	# ایجاد service
-	service = TelegramAIChatService(db, user.id, chat_id, telegram_provider)
+	service = TelegramAIChatService(db, user.id, chat_id, telegram_provider, locale=locale)
 	user_context = service._create_auth_context()
 	
 	# تجزیه callback_data
@@ -140,7 +147,7 @@ async def handle_telegram_callback_query(
 			if not cmd:
 				return bool(
 					service.telegram_provider.send_text(
-						chat_id=chat_id, text="دکمه نامعتبر یا منقضی است.", parse_mode=None
+						chat_id=chat_id, text=user_context.get_translator().t("TG_INVALID_BUTTON", default="This button is invalid or expired."), parse_mode=None
 					)
 				)
 
@@ -152,7 +159,7 @@ async def handle_telegram_callback_query(
 				dispatch_operator_messenger_message(
 					db,
 					platform="telegram",
-					message={"chat": {"id": chat_id}, "text": cmd},
+					message={"chat": {"id": chat_id}, "text": cmd, "from": callback_query.get("from")},
 					send=_crm_send,
 				)
 			)
@@ -186,7 +193,7 @@ async def handle_telegram_callback_query(
 		logger.error(f"Error handling callback query: {e}", exc_info=True)
 		return telegram_provider.send_text(
 			chat_id=chat_id,
-			text=f"❌ خطا در پردازش درخواست: {str(e)}"
+			text=tg_t(tr, "TG_REQUEST_ERROR", "❌ Error processing the request: {error}", error=str(e))
 		)
 
 
@@ -212,7 +219,7 @@ async def handle_menu_callback(
 		if not user_context.can_access_support_operator():
 			return service.telegram_provider.send_text(
 				chat_id=service.chat_id,
-				text="❌ شما دسترسی به این بخش ندارید."
+				text=user_context.get_translator().t("TG_NO_ACCESS", default="❌ You do not have access to this section.")
 			)
 		return await send_tickets_menu(service, user_context)
 	elif menu_type == "admin":
@@ -220,7 +227,7 @@ async def handle_menu_callback(
 		if not user_context.is_superadmin():
 			return service.telegram_provider.send_text(
 				chat_id=service.chat_id,
-				text="❌ شما دسترسی به این بخش ندارید."
+				text=user_context.get_translator().t("TG_NO_ACCESS", default="❌ You do not have access to this section.")
 			)
 		return send_admin_menu(service, user_context)
 	
@@ -249,7 +256,7 @@ async def handle_chat_callback(
 	elif action == "ask":
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="لطفاً سوال خود را بنویسید:"
+			text=user_context.get_translator().t("TG_TYPE_QUESTION", default="Please type your question:")
 		)
 	
 	return False
@@ -266,7 +273,7 @@ async def handle_ticket_callback(
 	if not user_context.can_access_support_operator():
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="❌ شما دسترسی به این بخش ندارید."
+			text=user_context.get_translator().t("TG_NO_ACCESS", default="❌ You do not have access to this section.")
 		)
 	
 	if len(parts) < 2:
@@ -298,7 +305,7 @@ async def handle_admin_callback(
 	if not user_context.is_superadmin():
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="❌ شما دسترسی به این بخش ندارید."
+			text=user_context.get_translator().t("TG_NO_ACCESS", default="❌ You do not have access to this section.")
 		)
 	
 	if not parts:
@@ -367,13 +374,13 @@ async def send_tickets_menu(
 	
 	if not tickets:
 		buttons = [
-			[{"text": "🔄 به‌روزرسانی", "callback_data": "menu:tickets"}],
-			[{"text": "⬅️ بازگشت", "callback_data": "back:main"}]
+			[{"text": user_context.get_translator().t("TG_REFRESH", default="🔄 Refresh"), "callback_data": "menu:tickets"}],
+			[{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": "back:main"}]
 		]
 		keyboard = service._build_inline_keyboard(buttons)
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="تیکت باز وجود ندارد.",
+			text=user_context.get_translator().t("TG_NO_OPEN_TICKETS", default="There are no open tickets."),
 			reply_markup=keyboard
 		)
 	
@@ -393,12 +400,12 @@ async def send_tickets_menu(
 		if row:
 			buttons.append(row)
 	
-	buttons.append([{"text": "🔄 به‌روزرسانی", "callback_data": "menu:tickets"}])
-	buttons.append([{"text": "⬅️ بازگشت", "callback_data": "back:main"}])
+	buttons.append([{"text": user_context.get_translator().t("TG_REFRESH", default="🔄 Refresh"), "callback_data": "menu:tickets"}])
+	buttons.append([{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": "back:main"}])
 	
 	keyboard = service._build_inline_keyboard(buttons)
 	
-	text = f"تیکت‌های باز ({total}):\n\n"
+	text = tg_t(user_context.get_translator(), "TG_OPEN_TICKETS", "Open tickets ({total}):", total=total) + "\n\n"
 	for ticket in tickets[:9]:
 		priority_emoji = _get_priority_emoji(ticket.priority.name if ticket.priority else "medium")
 		text += f"{priority_emoji} #{ticket.id} - {ticket.title}\n"
@@ -423,26 +430,30 @@ async def send_ticket_details(
 	if not ticket:
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="❌ تیکت یافت نشد."
+			text=user_context.get_translator().t("TG_TICKET_NOT_FOUND", default="❌ Ticket not found.")
 		)
 	
 	priority_emoji = _get_priority_emoji(ticket.priority.name if ticket.priority else "medium")
-	user_name = f"{ticket.user.first_name or ''} {ticket.user.last_name or ''}".strip() if ticket.user else "نامشخص"
+	user_name = f"{ticket.user.first_name or ''} {ticket.user.last_name or ''}".strip() if ticket.user else user_context.get_translator().t("TG_UNKNOWN", default="Unknown")
 	
-	text = f"""تیکت #{ticket.id}:
-
-👤 کاربر: {user_name}
-📌 موضوع: {ticket.title}
-{priority_emoji} اولویت: {ticket.priority.name if ticket.priority else 'نامشخص'}
-📅 تاریخ: {ticket.created_at.strftime('%Y/%m/%d %H:%M') if ticket.created_at else 'نامشخص'}
-
-📝 توضیحات:
-{ticket.description[:500]}{'...' if len(ticket.description) > 500 else ''}"""
+	unknown = user_context.get_translator().t("TG_UNKNOWN", default="Unknown")
+	text = tg_t(
+		user_context.get_translator(),
+		"TG_TICKET_DETAILS",
+		"Ticket #{id}:\n\n👤 User: {user}\n📌 Subject: {subject}\n{emoji} Priority: {priority}\n📅 Date: {date}\n\n📝 Description:\n{description}",
+		id=ticket.id,
+		user=user_name,
+		subject=ticket.title,
+		emoji=priority_emoji,
+		priority=ticket.priority.name if ticket.priority else unknown,
+		date=ticket.created_at.strftime("%Y/%m/%d %H:%M") if ticket.created_at else unknown,
+		description=ticket.description[:500] + ("..." if len(ticket.description) > 500 else ""),
+	)
 	
 	buttons = [
-		[{"text": "🤖 پیشنهاد پاسخ AI", "callback_data": f"ticket:{ticket_id}:suggest_reply"}],
-		[{"text": "✉️ پاسخ خودکار AI", "callback_data": f"ticket:{ticket_id}:auto_reply"}],
-		[{"text": "⬅️ بازگشت", "callback_data": "back:tickets"}]
+		[{"text": user_context.get_translator().t("TG_SUGGEST_REPLY", default="🤖 AI suggested reply"), "callback_data": f"ticket:{ticket_id}:suggest_reply"}],
+		[{"text": user_context.get_translator().t("TG_AUTO_REPLY", default="✉️ AI auto-reply"), "callback_data": f"ticket:{ticket_id}:auto_reply"}],
+		[{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": "back:tickets"}]
 	]
 	keyboard = service._build_inline_keyboard(buttons)
 	
@@ -468,7 +479,7 @@ async def handle_suggest_reply(
 	# ارسال پیام "در حال پردازش..."
 	service.telegram_provider.send_text(
 		chat_id=service.chat_id,
-		text="⏳ در حال دریافت پیشنهاد پاسخ AI..."
+		text=user_context.get_translator().t("TG_FETCHING_SUGGESTION", default="⏳ Getting an AI suggested reply...")
 	)
 	
 	try:
@@ -478,7 +489,7 @@ async def handle_suggest_reply(
 		if not ticket:
 			return service.telegram_provider.send_text(
 				chat_id=service.chat_id,
-				text="❌ تیکت یافت نشد."
+				text=user_context.get_translator().t("TG_TICKET_NOT_FOUND", default="❌ Ticket not found.")
 			)
 		
 		# دریافت تاریخچه تیکت
@@ -504,8 +515,8 @@ async def handle_suggest_reply(
 			{
 				"user_name": user_name,
 				"ticket_title": ticket.title,
-				"category": ticket.category.name if ticket.category else "نامشخص",
-				"priority": ticket.priority.name if ticket.priority else "نامشخص",
+				"category": ticket.category.name if ticket.category else user_context.get_translator().t("TG_UNKNOWN", default="Unknown"),
+				"priority": ticket.priority.name if ticket.priority else user_context.get_translator().t("TG_UNKNOWN", default="Unknown"),
 			},
 		)
 		
@@ -549,28 +560,28 @@ async def handle_suggest_reply(
 		if not suggested_reply:
 			return service.telegram_provider.send_text(
 				chat_id=service.chat_id,
-				text="❌ پیشنهادی دریافت نشد."
+				text=user_context.get_translator().t("TG_NO_SUGGESTION", default="❌ No suggestion was received.")
 			)
 		
 		# محدود کردن طول
 		if len(suggested_reply) > 4000:
-			suggested_reply = suggested_reply[:4000] + "\n\n... (متن کامل در برنامه قابل مشاهده است)"
+			suggested_reply = suggested_reply[:4000] + user_context.get_translator().t("TG_TRUNCATED", default="\n\n... (full text is available in the app)")
 		
 		buttons = [
-			[{"text": "⬅️ بازگشت", "callback_data": f"ticket:{ticket_id}"}]
+			[{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": f"ticket:{ticket_id}"}]
 		]
 		keyboard = service._build_inline_keyboard(buttons)
 		
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text=f"✅ پیشنهاد پاسخ:\n\n{suggested_reply}",
+			text=tg_t(user_context.get_translator(), "TG_SUGGESTION_BODY", "✅ Suggested reply:\n\n{text}", text=suggested_reply),
 			reply_markup=keyboard
 		)
 	except Exception as e:
 		logger.error(f"Error suggesting reply: {e}", exc_info=True)
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text=f"❌ خطا در دریافت پیشنهاد: {str(e)}"
+			text=tg_t(user_context.get_translator(), "TG_SUGGEST_ERROR", "❌ Error getting the suggestion: {error}", error=str(e))
 		)
 
 
@@ -589,7 +600,7 @@ async def handle_auto_reply(
 	# ارسال پیام "در حال پردازش..."
 	service.telegram_provider.send_text(
 		chat_id=service.chat_id,
-		text="⏳ در حال ارسال پاسخ خودکار..."
+		text=user_context.get_translator().t("TG_SENDING_AUTO_REPLY", default="⏳ Sending the automatic reply...")
 	)
 	
 	try:
@@ -601,7 +612,7 @@ async def handle_auto_reply(
 		if not ticket:
 			return service.telegram_provider.send_text(
 				chat_id=service.chat_id,
-				text="❌ تیکت یافت نشد."
+				text=user_context.get_translator().t("TG_TICKET_NOT_FOUND", default="❌ Ticket not found.")
 			)
 		
 		# دریافت تاریخچه تیکت
@@ -627,8 +638,8 @@ async def handle_auto_reply(
 			{
 				"user_name": user_name,
 				"ticket_title": ticket.title,
-				"category": ticket.category.name if ticket.category else "نامشخص",
-				"priority": ticket.priority.name if ticket.priority else "نامشخص",
+				"category": ticket.category.name if ticket.category else user_context.get_translator().t("TG_UNKNOWN", default="Unknown"),
+				"priority": ticket.priority.name if ticket.priority else user_context.get_translator().t("TG_UNKNOWN", default="Unknown"),
 			},
 		)
 		
@@ -715,13 +726,13 @@ async def handle_auto_reply(
 		
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="✅ پاسخ AI به تیکت ارسال شد.\nکاربر مطلع شد."
+			text=user_context.get_translator().t("TG_AUTO_REPLY_SENT", default="✅ The AI reply was sent to the ticket.\nThe user was notified.")
 		)
 	except Exception as e:
 		logger.error(f"Error auto replying: {e}", exc_info=True)
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text=f"❌ خطا در ارسال پاسخ: {str(e)}"
+			text=tg_t(user_context.get_translator(), "TG_SEND_REPLY_ERROR", "❌ Error sending the reply: {error}", error=str(e))
 		)
 
 
@@ -731,14 +742,14 @@ async def send_admin_menu(
 ) -> bool:
 	"""ارسال منوی مدیریت"""
 	buttons = [
-		[{"text": "📊 آمار سیستم", "callback_data": "admin:stats"}],
-		[{"text": "⬅️ بازگشت", "callback_data": "back:main"}]
+		[{"text": user_context.get_translator().t("TG_SYSTEM_STATS", default="📊 System stats"), "callback_data": "admin:stats"}],
+		[{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": "back:main"}]
 	]
 	keyboard = service._build_inline_keyboard(buttons)
 	
 	return service.telegram_provider.send_text(
 		chat_id=service.chat_id,
-		text="مدیریت سیستم:",
+		text=user_context.get_translator().t("TG_ADMIN_MENU", default="System admin:"),
 		reply_markup=keyboard
 	)
 
@@ -772,14 +783,17 @@ async def send_admin_stats(
 		.where(AIUsageLog.created_at >= thirty_days_ago)
 	).scalar() or 0
 	
-	text = f"""📊 آمار سیستم:
-
-👥 کاربران فعال: {active_users}
-🎫 تیکت‌های باز: {open_tickets}
-🤖 استفاده AI (30 روز): {ai_usage:,} توکن"""
+	text = tg_t(
+		user_context.get_translator(),
+		"TG_ADMIN_STATS",
+		"📊 System stats:\n\n👥 Active users: {users}\n🎫 Open tickets: {tickets}\n🤖 AI usage (30 days): {usage} tokens",
+		users=active_users,
+		tickets=open_tickets,
+		usage=f"{ai_usage:,}",
+	)
 	
 	buttons = [
-		[{"text": "⬅️ بازگشت", "callback_data": "back:admin"}]
+		[{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": "back:admin"}]
 	]
 	keyboard = service._build_inline_keyboard(buttons)
 	
@@ -800,7 +814,7 @@ async def handle_session_selection(
 	if not ai_session:
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
-			text="❌ جلسه یافت نشد."
+			text=user_context.get_translator().t("TG_SESSION_NOT_FOUND", default="❌ Session not found.")
 		)
 	
 	# به‌روزرسانی جلسه تلگرام
@@ -814,17 +828,18 @@ async def handle_session_selection(
 	# دریافت آخرین پیام‌ها
 	messages = service.ai_message_repo.get_session_messages(session_id, limit=5)
 	
-	text = f"✅ جلسه '{ai_session.title}' انتخاب شد.\n\n"
+	tr = user_context.get_translator()
+	text = tg_t(tr, "TG_SESSION_SELECTED", "✅ Session '{title}' selected.\n\n", title=ai_session.title)
 	if messages:
-		text += "آخرین پیام‌ها:\n"
+		text += tr.t("TG_LAST_MESSAGES", default="Latest messages:") + "\n"
 		for msg in messages[-3:]:
-			role = "شما" if msg.role == "user" else "AI"
+			role = tr.t("TG_YOU", default="You") if msg.role == "user" else "AI"
 			content = msg.content[:100] + "..." if len(msg.content) > 100 else msg.content
 			text += f"\n{role}: {content}\n"
 	
 	buttons = [
-		[{"text": "💬 ادامه گفت‌وگو", "callback_data": "chat:ask"}],
-		[{"text": "⬅️ بازگشت", "callback_data": "back:chat"}]
+		[{"text": user_context.get_translator().t("TG_CONTINUE_CHAT", default="💬 Continue chat"), "callback_data": "chat:ask"}],
+		[{"text": user_context.get_translator().t("TG_BACK", default="⬅️ Back"), "callback_data": "back:chat"}]
 	]
 	keyboard = service._build_inline_keyboard(buttons)
 	

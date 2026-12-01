@@ -31,9 +31,9 @@ class TaxSettingsSaveRequest(BaseModel):
         if isinstance(value, str):
             cleaned = value.strip()
             if not cleaned:
-                raise ValueError("این مقدار نمی‌تواند خالی باشد")
+                raise ValueError("VALUE_CANNOT_BE_EMPTY")
             return cleaned
-        raise ValueError("رشته معتبر وارد کنید")
+        raise ValueError("ENTER_A_VALID_STRING")
 
 
 class TaxSettingsResponse(BaseModel):
@@ -62,17 +62,16 @@ class GenerateKeysRequest(BaseModel):
         if isinstance(value, str):
             cleaned = value.strip()
             if not cleaned:
-                raise ValueError("این مقدار نمی‌تواند خالی باشد")
+                raise ValueError("VALUE_CANNOT_BE_EMPTY")
             return cleaned
-        raise ValueError("رشته معتبر وارد کنید")
+        raise ValueError("ENTER_A_VALID_STRING")
 
     @field_validator("name_en", "email", mode="after")
     @classmethod
     def _validate_legal_fields(cls, value: Optional[str], info: FieldValidationInfo):
         person_type = info.data.get("person_type")
         if person_type == "legal" and not value:
-            label = info.field_name or "field"
-            raise ValueError(f"{label} برای اشخاص حقوقی الزامی است")
+            raise ValueError("LEGAL_PERSON_FIELD_REQUIRED")
         return value
 
 

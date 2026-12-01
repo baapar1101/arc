@@ -528,7 +528,7 @@ def confirm_visit_order(
 			business_id,
 			row.user_id,
 			write=True,
-			message="تأیید سفارش همکار برای شما مجاز نیست.",
+			message="DIST_PARTNER_ORDER_CONFIRM_FORBIDDEN",
 			db=db,
 		)
 	elif int(row.user_id) != int(user_id):
@@ -886,7 +886,7 @@ def complete_delivery_stop(
 			business_id,
 			driver_id,
 			write=True,
-			message="تکمیل توقف مسیر همکار برای شما مجاز نیست.",
+			message="DIST_STOP_COMPLETE_FORBIDDEN",
 			db=db,
 		)
 	elif driver_id is not None and int(driver_id) != int(user_id):
@@ -1321,7 +1321,7 @@ def get_visit_trail(db: Session, business_id: int, visit_id: int, ctx: Optional[
 			business_id,
 			visit.user_id,
 			write=False,
-			message="مسیر GPS این ویزیت در دسترس شما نیست.",
+			message="DIST_GPS_FORBIDDEN",
 			db=db,
 		)
 	points = (

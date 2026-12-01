@@ -28,7 +28,7 @@ def _ensure_plugin(db, business_id: int) -> None:
     from app.core.telephony_plugin_dependency import check_telephony_plugin_active
 
     if not check_telephony_plugin_active(db, int(business_id)):
-        raise ValueError("افزونه تلفن Asterisk/Issabel برای این کسب‌وکار فعال نیست.")
+        raise ValueError("AI_VE_3e9aefe432e7")
 
 
 def _run(fn, *args, **kwargs):

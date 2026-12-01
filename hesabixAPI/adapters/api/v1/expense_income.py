@@ -431,6 +431,7 @@ async def export_expense_income_pdf_endpoint(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
@@ -669,6 +670,7 @@ async def get_expense_income_pdf_endpoint(
             preparer_name=(item.get("created_by_name") or None),
             is_fa=is_fa,
             calendar_type=cal_str,
+            locale=locale,
         )
     except Exception:
         _footer_text = ""

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{% if is_fa %}fa{% else %}en{% endif %}" dir="{% if is_fa %}rtl{% else %}ltr{% endif %}">
+<html lang="{{ locale|default('en') }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="UTF-8" />
   <title>{{ label_title }}</title>
@@ -26,7 +26,7 @@
     }
     * { box-sizing: border-box; }
     body {
-      font-family: {% if is_fa %}'HesabixFa', {% endif %}Tahoma, Arial, sans-serif;
+      font-family: {% if is_rtl %}'HesabixFa', {% endif %}Tahoma, Arial, sans-serif;
       font-size: 9pt;
       margin: 0;
       padding: 2mm;
@@ -85,7 +85,7 @@
   <div class="meta">
     <span class="direction">{{ direction_label }}</span>
     {% if document.code %}
-      &nbsp;|&nbsp; <span class="k">{% if is_fa %}کد{% else %}Code{% endif %}:</span> <span class="v">{{ document.code | e }}</span>
+      &nbsp;|&nbsp; <span class="k">{{ tr.t("UI_CODE", default="Code") }}:</span> <span class="v">{{ document.code | e }}</span>
     {% endif %}
     {% if document_date_display %}
       &nbsp;|&nbsp; <span class="k">{{ tr.t("UI_DATE", default="Date") }}:</span> <span class="v">{{ document_date_display | e }}</span>

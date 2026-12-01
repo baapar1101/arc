@@ -13,7 +13,7 @@ from adapters.api.v1.ai.voice_ws import (
 
 def test_availability_subscription_message() -> None:
 	msg = _availability_error_message("NO_ACTIVE_SUBSCRIPTION", {})
-	assert "اشتراک" in msg
+	assert "subscription" in msg.lower()
 
 
 def test_availability_quota_message() -> None:

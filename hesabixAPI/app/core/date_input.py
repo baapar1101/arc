@@ -17,7 +17,7 @@ class DateParseError(ValueError):
     def __init__(self, value: object, *, calendar_type: CalendarType = "jalali", hint: str = "") -> None:
         self.value = value
         self.calendar_type = calendar_type
-        msg = f"فرمت تاریخ نامعتبر: {value!r}"
+        msg = f"INVALID_DATE_FORMAT: {value!r}"
         if hint:
             msg = f"{msg}. {hint}"
         super().__init__(msg)
@@ -66,14 +66,14 @@ def parse_user_date(
                     raise DateParseError(
                         value,
                         calendar_type=calendar_type,
-                        hint="برای شمسی از YYYY/MM/DD استفاده کنید.",
+                        hint="Use YYYY/MM/DD for Jalali dates.",
                     ) from exc
             return datetime.strptime(dt_str, "%Y/%m/%d").date()
 
     raise DateParseError(
         value,
         calendar_type=calendar_type,
-        hint="فرمت‌های مجاز: YYYY-MM-DD (میلادی) یا YYYY/MM/DD (شمسی).",
+        hint="Allowed formats: YYYY-MM-DD (Gregorian) or YYYY/MM/DD (Jalali).",
     )
 
 
@@ -100,8 +100,9 @@ def normalize_date_range(
     to_parsed = parse_user_date(date_to, calendar_type=calendar_type) if date_to else None
     if from_parsed and to_parsed and from_parsed > to_parsed:
         raise ValueError(
+            "DATE_RANGE_FROM_AFTER_TO: "
             f"from_date ({format_user_date(from_parsed, calendar_type=calendar_type)}) "
-            f"بزرگ‌تر از to_date ({format_user_date(to_parsed, calendar_type=calendar_type)}) است."
+            f"> to_date ({format_user_date(to_parsed, calendar_type=calendar_type)})"
         )
     return from_parsed, to_parsed
 

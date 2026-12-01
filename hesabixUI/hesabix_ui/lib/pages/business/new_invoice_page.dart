@@ -4560,7 +4560,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                             ...kInvoicePrintPaperOptions.map(
                               (o) => DropdownMenuItem(
                                 value: o.value,
-                                child: Text(o.labelFa),
+                                child: Text(o.localizedLabel(AppLocalizations.of(context))),
                               ),
                             ),
                           ],

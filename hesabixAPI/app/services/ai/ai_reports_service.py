@@ -3,6 +3,8 @@
 """
 from __future__ import annotations
 
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
+
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
@@ -146,18 +148,18 @@ def execute_ai_report(
     rt = (report_type or "").strip().lower()
     defn = get_report_definition(rt)
     if not defn:
-        raise ValueError(f"report_type نامعتبر: {rt}. از list_available_reports کمک بگیرید.")
+        raise ValueError(mcp_fmt("AI_VF_4ff490f1db4e", rt=rt))
     if user_context is not None and not has_any_ai_tool_permission(
         user_context, defn.permissions, business_id=business_id
     ):
-        raise ValueError(f"مجوز گزارش {rt} برای این کاربر برقرار نیست.")
+        raise ValueError(mcp_fmt("AI_VF_ee201f1cf05d", rt=rt))
     if not plugin_is_active(db, business_id, defn.plugin_code):
-        raise ValueError(f"افزونهٔ لازم برای گزارش {rt} در این کسب‌وکار فعال نیست.")
+        raise ValueError(mcp_fmt("AI_VF_597cd33fc131", rt=rt))
     for req in defn.requires:
         if req == "account_ids" and not _ids_arg(args, "account_ids"):
-            raise ValueError("برای general_ledger پارامتر account_ids (لیست) یا account_id لازم است.")
+            raise ValueError("AI_VE_8bdd7ac417e3")
         elif req not in args or args.get(req) is None:
-            raise ValueError(f"پارامتر {req} برای گزارش {rt} الزامی است.")
+            raise ValueError(mcp_fmt("AI_VF_27511f7e29b0", req=req, rt=rt))
 
     kw = _date_kw(args, db=db, business_id=business_id)
 
@@ -558,16 +560,16 @@ def execute_ai_report(
         from app.services.distribution_service import get_distribution_reports_dashboard
 
         if user_context is None:
-            raise ValueError("گزارش distribution_dashboard به context کاربر نیاز دارد.")
+            raise ValueError("AI_VE_ad34c017fdad")
         fd = kw.get("date_from")
         td = kw.get("date_to")
         if not fd or not td:
-            raise ValueError("from_date و to_date برای distribution_dashboard الزامی است.")
+            raise ValueError("AI_VE_30f3c1b0623e")
         try:
             d_from = dt_cls.strptime(str(fd)[:10], "%Y-%m-%d").date()
             d_to = dt_cls.strptime(str(td)[:10], "%Y-%m-%d").date()
         except ValueError as exc:
-            raise ValueError("فرمت تاریخ باید YYYY-MM-DD باشد.") from exc
+            raise ValueError("AI_VE_aafbe86db26d") from exc
         return get_distribution_reports_dashboard(
             db,
             business_id,
@@ -855,7 +857,7 @@ def execute_ai_report(
             "sync_stats": control_sync_stats(db, business_id),
         }
 
-    raise ValueError(f"گزارش {rt} در کاتالوگ است ولی handler پیاده‌سازی نشده است.")
+    raise ValueError(mcp_fmt("AI_VF_ce197065e868", rt=rt))
 
 
 __all__ = ["REPORT_TYPES", "execute_ai_report", "list_available_reports", "plugin_is_active"]

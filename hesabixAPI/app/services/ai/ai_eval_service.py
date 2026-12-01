@@ -269,7 +269,7 @@ async def run_eval_suite(
         q = q.filter(AIEvalCase.id.in_(case_ids))
     cases = q.all()
     if not cases:
-        raise ValueError("هیچ سناریوی فعالی برای اجرا یافت نشد")
+        raise ValueError("AI_VE_01f10842bc46")
 
     run = AIEvalRun(
         user_id=ctx.get_user_id(),

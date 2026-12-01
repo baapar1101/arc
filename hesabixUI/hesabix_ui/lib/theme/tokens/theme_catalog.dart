@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../../core/locale_support.dart';
 
@@ -32,6 +33,21 @@ class AppThemeDefinition {
 
   String labelFor(Locale locale) =>
       AppLocale.isPersianFamily(locale) ? labelFa : labelEn;
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (id) {
+      case 'classic_blue':
+        return l10n.themeClassicBlue;
+      case 'turquoise_sea':
+        return l10n.themeTurquoiseSea;
+      case 'emerald_forest':
+        return l10n.themeEmeraldForest;
+      case 'warm_copper':
+        return l10n.themeWarmCopper;
+      default:
+        return l10n.barcodeLabelPaperCustom;
+    }
+  }
 }
 
 /// شناسه تم پیش‌فرض سخت‌کد (Classic Blue فعلی سیستم).

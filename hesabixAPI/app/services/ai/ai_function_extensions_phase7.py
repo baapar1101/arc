@@ -70,7 +70,7 @@ def register_phase7_business_functions(registry: "AIFunctionRegistry") -> None:
         tid = int(args["template_id"])
         t = ReportTemplateService.get_template(db, tid, business_id)
         if not t:
-            raise ValueError("قالب یافت نشد")
+            raise ValueError("AI_VE_896c346d0fd7")
         out = _template_summary(t)
         out["description"] = t.description
         out["paper_size"] = t.paper_size

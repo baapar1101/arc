@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ 'fa' if is_fa else 'en' }}" dir="{{ 'rtl' if is_fa else 'ltr' }}">
+<html lang="{{ locale|default('en') }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
   <head>
     <meta charset="utf-8">
     <title>{{ title_text or '' }}</title>
@@ -23,17 +23,13 @@
         @bottom-left {
           color: #666;
           font-size: 10px;
-          {% if is_fa %}font-family: 'YekanBakhFaNum', Vazirmatn, Tahoma, Arial, sans-serif;{% endif %}
-          {% if is_fa %}
-          content: "صفحه " counter(page) " از " counter(pages);
-          {% else %}
-          content: "Page " counter(page) " / " counter(pages);
-          {% endif %}
+          {% if is_rtl %}font-family: 'YekanBakhFaNum', Vazirmatn, Tahoma, Arial, sans-serif;{% endif %}
+          content: "{{ tr.t('UI_PAGE', default='Page') }} " counter(page) " {{ tr.t('UI_OF', default='/') }} " counter(pages);
         }
         @bottom-right {
           color: #666;
           font-size: 10px;
-          {% if is_fa %}font-family: 'YekanBakhFaNum', Vazirmatn, Tahoma, Arial, sans-serif;{% endif %}
+          {% if is_rtl %}font-family: 'YekanBakhFaNum', Vazirmatn, Tahoma, Arial, sans-serif;{% endif %}
           content: string(doc_footer);
         }
         {% endif %}
@@ -97,7 +93,7 @@
       th {
         border: 1px solid var(--border);
         padding: 12px 8px;
-        text-align: {{ 'right' if is_fa else 'left' }};
+        text-align: {{ 'right' if is_rtl else 'left' }};
         font-weight: 600;
         text-transform: uppercase;
         font-size: 10px;
@@ -122,7 +118,7 @@
         overflow-wrap: anywhere;
         word-break: break-word;
         white-space: normal;
-        text-align: {{ 'right' if is_fa else 'left' }};
+        text-align: {{ 'right' if is_rtl else 'left' }};
         page-break-inside: avoid;
       }
       .summary {
@@ -140,7 +136,7 @@
         string-set: doc_footer "{{ footer_text or '' }}";
       }
       .amount {
-        text-align: {{ 'left' if is_fa else 'right' }};
+        text-align: {{ 'left' if is_rtl else 'right' }};
         font-weight: bold;
       }
     </style>

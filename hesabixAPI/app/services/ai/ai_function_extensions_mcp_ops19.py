@@ -32,7 +32,7 @@ def list_business_currencies_handler(args, context):
     bid = mcp_bid(context)
     business = db.query(Business).filter(Business.id == bid).first()
     if not business:
-        raise ValueError("کسب‌وکار متصل یافت نشد")
+        raise ValueError("AI_VE_7bb1f8029b22")
     seen = set()
     items = []
 
@@ -78,7 +78,7 @@ def get_project_handler(args, context):
     project_id = int(args["project_id"])
     project = ProjectRepository(db).get_by_id(project_id, load_relations=True)
     if not project or int(project.business_id) != bid:
-        raise ValueError("پروژه در کسب‌وکار متصل یافت نشد")
+        raise ValueError("AI_VE_d3a8cf323e63")
     stats = mcp_run(get_project_statistics, db, project_id)
     return mcp_jsonable({"project": _public_project(project), "statistics": stats})
 

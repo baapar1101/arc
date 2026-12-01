@@ -2083,7 +2083,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             : await showDialog<Map<String, dynamic>>(
                 context: context,
                 builder: (_) => QuickSalesVariantPicker(
-                  title: 'چند نتیجه برای «${code.trim()}»',
+                  title: AppLocalizations.of(context).qsSeveralResultsForP0('${code.trim()}'),
                   matches: exact,
                 ),
               );

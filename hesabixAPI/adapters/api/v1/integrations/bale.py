@@ -16,8 +16,10 @@ from adapters.db.repositories.user_repo import UserRepository
 from adapters.db.models.user import User
 from app.services.providers.bale_provider import BaleProvider
 from app.services.system_settings_service import get_effective_notifications_settings
+from app.core.i18n import get_translator
 from app.services.messenger_operator.crm_callback_map import crm_callback_data_to_command
 from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
+from app.services.telegram_ai_chat_text import telegram_locale_from
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/integrations/bale", tags=["integrations.bale"])
@@ -131,18 +133,33 @@ def _handle_bale_callback_query(
 	if not user:
 		provider.send_text(
 			chat_id=cid,
-			text="❌ کاربری با این اتصال بله یافت نشد. ابتدا از برنامه متصل شوید.",
+			text=get_translator(telegram_locale_from(cq)).t(
+				"BALE_USER_NOT_FOUND",
+				default="❌ No user was found for this Bale connection. Link it from the app first.",
+			),
 		)
 		return True
 
 	parts = data.split(":")
 	if parts[0] != "crm":
-		provider.send_text(chat_id=cid, text="این دکمه توسط ربات پشتیبانی نمی‌شود.")
+		provider.send_text(
+			chat_id=cid,
+			text=get_translator(telegram_locale_from(cq)).t(
+				"BALE_BUTTON_UNSUPPORTED",
+				default="This button is not supported by the bot.",
+			),
+		)
 		return True
 
 	cmd = crm_callback_data_to_command(parts[1:])
 	if not cmd:
-		provider.send_text(chat_id=cid, text="دکمه نامعتبر است.")
+		provider.send_text(
+			chat_id=cid,
+			text=get_translator(telegram_locale_from(cq)).t(
+				"BALE_BUTTON_INVALID",
+				default="This button is invalid.",
+			),
+		)
 		return True
 
 	def _send(msg: str, inline_keyboard: Any = None) -> Any:
@@ -152,7 +169,7 @@ def _handle_bale_callback_query(
 	dispatch_operator_messenger_message(
 		db,
 		platform="bale",
-		message={"chat": {"id": cid}, "text": cmd},
+		message={"chat": {"id": cid}, "text": cmd, "from": cq.get("from")},
 		send=_send,
 	)
 	return True
@@ -206,13 +223,16 @@ def bale_webhook(
 				dispatch_operator_messenger_message(
 					db,
 					platform="bale",
-					message={"chat": {"id": _chat_id_val}, "text": "/crmchat"},
+					message={"chat": {"id": _chat_id_val}, "text": "/crmchat", "from": message.get("from")},
 					send=_bale_crm_send,
 				)
 			else:
 				provider.send_text(
 					chat_id=_chat_id_val,
-					text="❌ ابتدا بله را از داخل برنامه متصل کنید.",
+					text=get_translator(telegram_locale_from(message)).t(
+						"BALE_LINK_FIRST",
+						default="❌ Link Bale from the app first.",
+					),
 				)
 			return {"ok": True}
 		if len(_sp) == 2:
@@ -221,7 +241,13 @@ def bale_webhook(
 			link_obj = b_repo.get_by_token(token)
 			if not link_obj or link_obj.used_at is not None or link_obj.expires_at < datetime.utcnow():
 				if _chat_id_val is not None:
-					provider.send_text(chat_id=_chat_id_val, text="⛔ لینک اتصال نامعتبر یا منقضی است. لطفاً از داخل برنامه، لینک جدید بسازید.")
+					provider.send_text(
+						chat_id=_chat_id_val,
+						text=get_translator(telegram_locale_from(message)).t(
+							"BALE_LINK_INVALID",
+							default="⛔ This link is invalid or expired. Create a new link from the app.",
+						),
+					)
 				return {"ok": False}
 			u_repo = UserRepository(db)
 			user = u_repo.db.get(u_repo.model_class, link_obj.user_id)
@@ -233,7 +259,13 @@ def bale_webhook(
 			u_repo.db.commit()
 			b_repo.mark_used(link_obj)
 			if _chat_id_val is not None:
-				provider.send_text(chat_id=_chat_id_val, text="✅ اتصال بله شما با موفقیت برقرار شد.")
+				provider.send_text(
+					chat_id=_chat_id_val,
+					text=get_translator(telegram_locale_from(message)).t(
+						"BALE_LINKED_OK",
+						default="✅ Your Bale account is linked.",
+					),
+				)
 			return {"ok": True}
 
 	# /unlink
@@ -242,13 +274,25 @@ def bale_webhook(
 			return {"ok": False}
 		user = db.execute(select(User).where(User.bale_chat_id == int(chat_id))).scalars().first()
 		if not user:
-			provider.send_text(chat_id=int(chat_id), text="کاربری با این اتصال یافت نشد.")
+			provider.send_text(
+				chat_id=int(chat_id),
+				text=get_translator(telegram_locale_from(message)).t(
+					"BALE_USER_NOT_FOUND_UNLINK",
+					default="No user was found for this connection.",
+				),
+			)
 			return {"ok": False}
 		user.bale_chat_id = None  # type: ignore[attr-defined]
 		user.bale_connected_at = None  # type: ignore[attr-defined]
 		db.add(user)
 		db.commit()
-		provider.send_text(chat_id=int(chat_id), text="اتصال بله شما قطع شد.")
+		provider.send_text(
+			chat_id=int(chat_id),
+			text=get_translator(telegram_locale_from(message)).t(
+				"BALE_UNLINKED",
+				default="Your Bale account has been disconnected.",
+			),
+		)
 		return {"ok": True}
 
 	# پل اپراتور (چت وب CRM و فلوهای بعدی)
@@ -272,14 +316,9 @@ def bale_webhook(
 			if user_linked:
 				provider.send_text(
 					chat_id=_chat_id_val,
-					text=(
-						"🖥 این پیام برای چت وب CRM تشخیص داده نشد.\n\n"
-						"برای پاسخ به بازدیدکنندگان ویجت:\n"
-						"/crmchat — شروع\n"
-						"/crmhelp — راهنما و دکمه‌ها\n"
-						"/list — فهرست مکالمات\n"
-						"/open شناسه — باز کردن مکالمه\n\n"
-						"برای فقط متن در حالت «داخل مکالمه» پیام بفرستید (بدون /)."
+					text=get_translator(telegram_locale_from(message)).t(
+						"BALE_CRM_HINT",
+						default="🖥 This message was not handled as CRM web chat.\n\nTo reply to widget visitors:\n/crmchat — start\n/crmhelp — help and buttons\n/list — conversations\n/open id — open a conversation\n\nIn a conversation, send plain text (no /).",
 					),
 				)
 

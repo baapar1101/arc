@@ -1,3 +1,5 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 /// سایزهای کاغذ چاپ فاکتور (A-series و فیش پرینتر).
 class InvoicePrintPaperOption {
   final String value;
@@ -9,6 +11,19 @@ class InvoicePrintPaperOption {
     required this.labelFa,
     required this.isReceipt,
   });
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (value) {
+      case '60mm':
+        return l10n.paper60cmReceipt;
+      case '80mm':
+        return l10n.paper80cmReceipt;
+      case '100mm':
+        return l10n.paper100cmReceipt;
+      default:
+        return value;
+    }
+  }
 }
 
 const List<InvoicePrintPaperOption> kInvoicePrintPaperOptions = [

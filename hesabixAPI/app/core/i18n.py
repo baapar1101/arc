@@ -101,6 +101,9 @@ class Translator:
 			pass
 		return default or key
 
+	def __call__(self, key: str, default: str | None = None) -> str:
+		return self.t(key, default=default)
+
 
 async def locale_dependency(request: Request) -> Translator:
 	lang = negotiate_locale(request.headers.get("Accept-Language"))
@@ -116,12 +119,12 @@ def get_request_translator(request: Request) -> Translator:
 	return Translator(lang)
 
 
-def get_translator(locale: str = "fa") -> Translator:
+def get_translator(locale: str = DEFAULT_LOCALE) -> Translator:
 	"""Get translator for the given locale"""
 	return Translator(locale)
 
 
-def gettext(key: str, locale: str = "fa") -> str:
+def gettext(key: str, locale: str = DEFAULT_LOCALE) -> str:
 	"""Get translation for a key using gettext"""
 	translator = get_translator(locale)
 	return translator.t(key)

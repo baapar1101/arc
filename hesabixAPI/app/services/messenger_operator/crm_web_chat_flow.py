@@ -29,6 +29,8 @@ from app.services.messenger_operator.session_store import (
 	reset_session,
 	touch_session,
 )
+from app.services.messenger_operator.i18n import bind_messenger_locale, reset_messenger_locale, t
+
 logger = logging.getLogger(__name__)
 
 LIST_PAGE_SIZE = 7
@@ -55,22 +57,22 @@ def _chunk_send(send: MessengerSend, text: str, inline_keyboard: Optional[List[L
 
 def _kb_nav_common() -> List[List[Dict[str, str]]]:
 	return [
-		[{"text": "📋 فهرست مکالمات", "callback_data": "crm:list"}, {"text": "▶️ شروع چت وب", "callback_data": "crm:start"}],
-		[{"text": "❓ راهنما", "callback_data": "crm:help"}, {"text": "📌 وضعیت", "callback_data": "crm:stat"}],
+		[{"text": t("CRM_BTN_LIST", "📋 Conversations"), "callback_data": "crm:list"}, {"text": t("CRM_BTN_START", "▶️ Start web chat"), "callback_data": "crm:start"}],
+		[{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}, {"text": t("CRM_BTN_STATUS", "📌 Status"), "callback_data": "crm:stat"}],
 	]
 
 
 def _kb_in_conversation() -> List[List[Dict[str, str]]]:
 	return [
-		[{"text": "📜 تاریخچهٔ بیشتر", "callback_data": "crm:hist"}, {"text": "✖️ خروج از مکالمه", "callback_data": "crm:cancel"}],
-		[{"text": "📋 فهرست مکالمات", "callback_data": "crm:list"}],
+		[{"text": t("CRM_BTN_MORE_HISTORY", "📜 More history"), "callback_data": "crm:hist"}, {"text": t("CRM_BTN_LEAVE", "✖️ Leave conversation"), "callback_data": "crm:cancel"}],
+		[{"text": t("CRM_BTN_LIST", "📋 Conversations"), "callback_data": "crm:list"}],
 	]
 
 
 def _kb_superadmin_hint() -> List[List[Dict[str, str]]]:
 	return [
-		[{"text": "🏢 انتخاب کسب‌وکار", "callback_data": "crm:pb:0"}],
-		[{"text": "❓ راهنما", "callback_data": "crm:help"}, {"text": "📌 وضعیت", "callback_data": "crm:stat"}],
+		[{"text": t("CRM_BTN_PICK_BUSINESS", "🏢 Choose business"), "callback_data": "crm:pb:0"}],
+		[{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}, {"text": t("CRM_BTN_STATUS", "📌 Status"), "callback_data": "crm:stat"}],
 	]
 
 
@@ -95,6 +97,21 @@ class CrmWebChatMessengerFlow:
 		send: MessengerSend,
 		raw_message: Optional[Dict[str, Any]] = None,
 	) -> bool:
+		token = bind_messenger_locale(raw_message)
+		try:
+			return self._handle_bound(db, user, platform, text_raw, send, raw_message)
+		finally:
+			reset_messenger_locale(token)
+
+	def _handle_bound(
+		self,
+		db: Session,
+		user: User,
+		platform: str,
+		text_raw: str,
+		send: MessengerSend,
+		raw_message: Optional[Dict[str, Any]],
+	) -> bool:
 		text = (text_raw or "").strip()
 		sess = get_or_create_session(db, user.id, platform)
 		if sess.flow_key != self.flow_key:
@@ -105,7 +122,7 @@ class CrmWebChatMessengerFlow:
 			if sess.mode == MODE_IN_CONVERSATION:
 				_chunk_send(
 					send,
-					"فعلاً فقط ارسال متن به‌عنوان پاسخ پشتیبانی می‌شود.",
+					t("CRM_TEXT_ONLY", "Only text replies are supported for now."),
 					inline_keyboard=_kb_in_conversation(),
 				)
 				return True
@@ -172,7 +189,7 @@ class CrmWebChatMessengerFlow:
 			reset_session(db, sess, full=True)
 			_chunk_send(
 				send,
-				"نشست پاک شد. برای شروع دوباره از دکمهٔ «شروع چت وب» یا دستور /crmchat استفاده کنید.",
+				t("CRM_SESSION_CLEARED", "Session cleared. Use Start web chat or /crmchat to begin again."),
 				inline_keyboard=_kb_nav_common(),
 			)
 			return True
@@ -183,29 +200,19 @@ class CrmWebChatMessengerFlow:
 		if sess.mode == MODE_IN_CONVERSATION:
 			_chunk_send(
 				send,
-				"دستور ناشناخته. برای پاسخ به بازدیدکننده فقط متن بفرستید (بدون /).\n"
-				"برای خروج از مکالمه از دکمه یا /cancel استفاده کنید.",
+				t(
+					"CRM_UNKNOWN_CMD_IN_CHAT",
+					"Unknown command. To reply to the visitor, send text only (no /).\nUse the button or /cancel to leave the conversation.",
+				),
 				inline_keyboard=_kb_in_conversation(),
 			)
 			return True
 		return False
 
 	def _help(self, send: MessengerSend) -> None:
-		msg = (
-			"🖥 چت وب CRM (اپراتور)\n\n"
-			"با دکمه‌ها سریع‌تر پیش بروید؛ یا از دستورها استفاده کنید:\n\n"
-			"/crmchat — شروع و انتخاب کسب‌وکار (دکمه)\n"
-			"/bizpick — باز کردن دوبارهٔ فهرست انتخاب کسب‌وکار\n"
-			"/biz شناسه — انتخاب دستی (در صورت نیاز)\n"
-			"/list — فهرست مکالمه‌ها\n"
-			"/more — صفحه بعد\n"
-			"/open شناسه — باز کردن مکالمه\n"
-			"/history — پیام‌های قدیمی‌تر\n"
-			"/status — وضعیت فعلی\n"
-			"/cancel — خروج از مکالمه\n"
-			"/exit — پاک کردن نشست\n"
-			"/crmhelp — این راهنما\n\n"
-			"💡 در حالت آماده می‌توانید فقط شناسهٔ مکالمه (عدد) را بفرستید تا باز شود."
+		msg = t(
+			"CRM_HELP",
+			"🖥 CRM web chat (operator)\n\nUse the buttons, or these commands:\n\n/crmchat — start and pick a business\n/bizpick — business picker\n/biz id — pick a business by id\n/list — conversations\n/more — next page\n/open id — open a conversation\n/history — older messages\n/status — current status\n/cancel — leave conversation\n/exit — clear session\n/crmhelp — this help\n\n💡 In ready mode you can send just the conversation id.",
 		)
 		_chunk_send(send, msg, inline_keyboard=_kb_nav_common())
 
@@ -221,8 +228,8 @@ class CrmWebChatMessengerFlow:
 		page_size = BIZ_PICK_PAGE
 		items, has_more = iter_messenger_crm_business_page(db, user, offset=offset, limit=page_size)
 		if not items:
-			hint = "هیچ کسب‌وکاری برای انتخاب نیست." if offset == 0 else "صفحه‌ای در این بخش نیست؛ به ابتدا برگردید."
-			kb = [[{"text": "🔄 از ابتدا", "callback_data": "crm:pb:0"}], [{"text": "❓ راهنما", "callback_data": "crm:help"}]]
+			hint = t("CRM_NO_BUSINESSES", "There are no businesses to choose.") if offset == 0 else t("CRM_NO_MORE_PAGES", "There is no page here; go back to the start.")
+			kb = [[{"text": t("CRM_BTN_FROM_START", "🔄 From the start"), "callback_data": "crm:pb:0"}], [{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}]]
 			_chunk_send(send, hint, inline_keyboard=kb)
 			return
 
@@ -233,14 +240,14 @@ class CrmWebChatMessengerFlow:
 			sess.active_conversation_id = None
 			ctx_set(db, sess, {"list_offset": 0})
 			kb = [
-				[{"text": "📋 فهرست مکالمات", "callback_data": "crm:list"}],
-				[{"text": "🏢 عوض کردن کسب‌وکار", "callback_data": "crm:pb:0"}],
-				[{"text": "❓ راهنما", "callback_data": "crm:help"}, {"text": "📌 وضعیت", "callback_data": "crm:stat"}],
-				[{"text": "🚪 پاک‌سازی نشست", "callback_data": "crm:exit"}],
+				[{"text": t("CRM_BTN_LIST", "📋 Conversations"), "callback_data": "crm:list"}],
+				[{"text": t("CRM_BTN_CHANGE_BUSINESS", "🏢 Change business"), "callback_data": "crm:pb:0"}],
+				[{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}, {"text": t("CRM_BTN_STATUS", "📌 Status"), "callback_data": "crm:stat"}],
+				[{"text": t("CRM_BTN_CLEAR_SESSION", "🚪 Clear session"), "callback_data": "crm:exit"}],
 			]
 			_chunk_send(
 				send,
-				f"کسب‌وکار: {name} (#{bid})\nبرای دیدن مکالمه‌ها دکمهٔ زیر را بزنید.",
+				t("CRM_BUSINESS_READY", "Business: {name} (#{id})\nTap below to see conversations.", name=name, id=bid),
 				inline_keyboard=kb,
 			)
 			return
@@ -253,7 +260,7 @@ class CrmWebChatMessengerFlow:
 		ctx["biz_pick_offset"] = offset
 		ctx_set(db, sess, ctx)
 
-		header = "کسب‌وکارهایی که برای چت وب CRM به آن‌ها دسترسی دارید — یکی را بزنید:"
+		header = t("CRM_PICK_BUSINESS_HEADER", "Businesses you can use for CRM web chat — tap one:")
 		lines = [header, ""]
 		buttons: List[List[Dict[str, str]]] = []
 		for bid, name in items:
@@ -264,13 +271,13 @@ class CrmWebChatMessengerFlow:
 		nav_row: List[Dict[str, str]] = []
 		if offset > 0:
 			prev_off = max(0, offset - page_size)
-			nav_row.append({"text": "⏮ قبلی", "callback_data": f"crm:pb:{prev_off}"})
+			nav_row.append({"text": t("CRM_BTN_PREV", "⏮ Previous"), "callback_data": f"crm:pb:{prev_off}"})
 		if has_more:
-			nav_row.append({"text": "⏭ بعدی", "callback_data": f"crm:pb:{offset + page_size}"})
+			nav_row.append({"text": t("CRM_BTN_NEXT", "⏭ Next"), "callback_data": f"crm:pb:{offset + page_size}"})
 		if nav_row:
 			buttons.append(nav_row)
 		buttons.append(
-			[{"text": "🔄 از اول", "callback_data": "crm:pb:0"}, {"text": "❓ راهنما", "callback_data": "crm:help"}]
+			[{"text": t("CRM_BTN_FROM_START", "🔄 From the start"), "callback_data": "crm:pb:0"}, {"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}]
 		)
 		_chunk_send(send, "\n".join(lines), inline_keyboard=buttons)
 
@@ -288,10 +295,10 @@ class CrmWebChatMessengerFlow:
 		if not arg.isdigit():
 			_chunk_send(
 				send,
-				"فرمت: /biz شناسه_کسب‌وکار — یا از دکمهٔ «انتخاب از فهرست» استفاده کنید.",
+				t("CRM_BIZ_FORMAT", "Format: /biz business_id — or use Choose from list."),
 				inline_keyboard=[
-					[{"text": "🏢 انتخاب از فهرست", "callback_data": "crm:pb:0"}],
-					[{"text": "❓ راهنما", "callback_data": "crm:help"}],
+					[{"text": t("CRM_BTN_PICK_FROM_LIST", "🏢 Choose from list"), "callback_data": "crm:pb:0"}],
+					[{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}],
 				],
 			)
 			return
@@ -299,10 +306,10 @@ class CrmWebChatMessengerFlow:
 		if not user_can_reply_crm_web_chat(db, user, bid):
 			_chunk_send(
 				send,
-				"دسترسی پاسخ چت وب برای این کسب‌وکار ندارید.",
+				t("CRM_NO_REPLY_ACCESS", "You cannot reply to web chat for this business."),
 				inline_keyboard=[
-					[{"text": "🏢 انتخاب کسب‌وکار دیگر", "callback_data": "crm:pb:0"}],
-					[{"text": "❓ راهنما", "callback_data": "crm:help"}],
+					[{"text": t("CRM_BTN_PICK_OTHER_BUSINESS", "🏢 Choose another business"), "callback_data": "crm:pb:0"}],
+					[{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}],
 				],
 			)
 			return
@@ -311,13 +318,13 @@ class CrmWebChatMessengerFlow:
 		sess.active_conversation_id = None
 		ctx_set(db, sess, {"list_offset": 0})
 		kb = [
-			[{"text": "📋 فهرست مکالمات", "callback_data": "crm:list"}],
-			[{"text": "🏢 عوض کردن کسب‌وکار", "callback_data": "crm:pb:0"}],
-			[{"text": "❓ راهنما", "callback_data": "crm:help"}, {"text": "📌 وضعیت", "callback_data": "crm:stat"}],
+			[{"text": t("CRM_BTN_LIST", "📋 Conversations"), "callback_data": "crm:list"}],
+			[{"text": t("CRM_BTN_CHANGE_BUSINESS", "🏢 Change business"), "callback_data": "crm:pb:0"}],
+			[{"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}, {"text": t("CRM_BTN_STATUS", "📌 Status"), "callback_data": "crm:stat"}],
 		]
 		_chunk_send(
 			send,
-			f"کسب‌وکار #{bid} انتخاب شد.\nمکالمه‌ها را از دکمه ببینید یا /open شناسه بفرستید.",
+			t("CRM_BUSINESS_SELECTED", "Business #{id} selected.\nOpen conversations from the button or send /open id.", id=bid),
 			inline_keyboard=kb,
 		)
 
@@ -331,10 +338,10 @@ class CrmWebChatMessengerFlow:
 		reset_offset: bool,
 	) -> None:
 		if not sess.business_id:
-			_chunk_send(send, "ابتدا چت وب را شروع کنید (/crmchat) یا کسب‌وکار را انتخاب کنید.", inline_keyboard=_kb_nav_common())
+			_chunk_send(send, t("CRM_START_FIRST", "Start web chat first (/crmchat) or choose a business."), inline_keyboard=_kb_nav_common())
 			return
 		if not user_can_reply_crm_web_chat(db, user, int(sess.business_id)):
-			send("دسترسی ندارید.")
+			send(t("CRM_NO_ACCESS", "You do not have access."))
 			return
 		ctx = ctx_get(sess)
 		offset = 0 if reset_offset else int(ctx.get("list_offset", 0))
@@ -349,11 +356,11 @@ class CrmWebChatMessengerFlow:
 			ctx=acl_actor(db, int(user.id)),
 		)
 		if not items:
-			send("مکالمه‌ای نیست.", inline_keyboard=_kb_nav_common())
+			send(t("CRM_NO_CONVERSATIONS", "There are no conversations."), inline_keyboard=_kb_nav_common())
 			sess.mode = MODE_BROWSING
 			touch_session(db, sess)
 			return
-		lines = [f"مکالمه‌ها (از #{offset + 1}) — برای باز کردن دکمه بزنید یا /open شناسه:\n"]
+		lines = [t("CRM_CONVERSATIONS_HEADER", "Conversations (from #{n}) — tap to open or send /open id:", n=offset + 1) + "\n"]
 		buttons: List[List[Dict[str, str]]] = []
 		for c in items:
 			fn = (c.get("visitor_first_name") or "").strip()
@@ -366,15 +373,15 @@ class CrmWebChatMessengerFlow:
 			buttons.append([{"text": btn_label, "callback_data": f"crm:open:{cid}"}])
 		nav_row: List[Dict[str, str]] = []
 		if has_more:
-			lines.append("\nصفحه بعد با دکمه «بیشتر» یا /more")
+			lines.append("\n" + t("CRM_MORE_PAGE_HINT", "Next page with More or /more"))
 			ctx["list_offset"] = offset + LIST_PAGE_SIZE
-			nav_row.append({"text": "⏭ بیشتر", "callback_data": "crm:more"})
+			nav_row.append({"text": t("CRM_BTN_MORE", "⏭ More"), "callback_data": "crm:more"})
 		else:
 			ctx["list_offset"] = 0
-			lines.append("\nپایان فهرست. /list از اول")
-			nav_row.append({"text": "🔄 از اول", "callback_data": "crm:list"})
+			lines.append("\n" + t("CRM_LIST_END", "End of list. /list from the start"))
+			nav_row.append({"text": t("CRM_BTN_FROM_START", "🔄 From the start"), "callback_data": "crm:list"})
 		buttons.append(nav_row)
-		buttons.append([{"text": "📌 وضعیت", "callback_data": "crm:stat"}, {"text": "❓ راهنما", "callback_data": "crm:help"}])
+		buttons.append([{"text": t("CRM_BTN_STATUS", "📌 Status"), "callback_data": "crm:stat"}, {"text": t("CRM_BTN_HELP", "❓ Help"), "callback_data": "crm:help"}])
 		sess.mode = MODE_BROWSING
 		ctx_set(db, sess, ctx)
 		_chunk_send(send, "\n".join(lines), inline_keyboard=buttons)
@@ -388,18 +395,18 @@ class CrmWebChatMessengerFlow:
 		send: MessengerSend,
 	) -> None:
 		if not sess.business_id:
-			_chunk_send(send, "ابتدا کسب‌وکار را انتخاب کنید.", inline_keyboard=_kb_nav_common())
+			_chunk_send(send, t("CRM_PICK_BUSINESS_FIRST", "Choose a business first."), inline_keyboard=_kb_nav_common())
 			return
 		if not arg.isdigit():
-			_chunk_send(send, "فرمت: /open شناسه_مکالمه یا فقط عدد مکالمه را بفرستید.", inline_keyboard=_kb_nav_common())
+			_chunk_send(send, t("CRM_OPEN_FORMAT", "Format: /open conversation_id, or send just the conversation number."), inline_keyboard=_kb_nav_common())
 			return
 		cid = int(arg)
 		c = db.get(CrmChatConversation, cid)
 		if not c or int(c.business_id) != int(sess.business_id):
-			send("مکالمه پیدا نشد.", inline_keyboard=_kb_nav_common())
+			send(t("CRM_CONVERSATION_NOT_FOUND", "Conversation not found."), inline_keyboard=_kb_nav_common())
 			return
 		if not user_can_reply_crm_web_chat(db, user, int(sess.business_id)):
-			send("دسترسی ندارید.")
+			send(t("CRM_NO_ACCESS", "You do not have access."))
 			return
 		sess.active_conversation_id = cid
 		sess.mode = MODE_IN_CONVERSATION
@@ -407,7 +414,7 @@ class CrmWebChatMessengerFlow:
 		ctx["history_before_id"] = None
 		ctx_set(db, sess, ctx)
 		items, _ = chat_svc.list_messages_agent(db, int(sess.business_id), cid, limit=MESSAGES_CHUNK, before_message_id=None)
-		self._format_and_send_messages(send, items, title=f"مکالمه #{cid}")
+		self._format_and_send_messages(send, items, title=t("CRM_CONVERSATION_TITLE", "Conversation #{id}", id=cid))
 		if items:
 			ids = [int(m["id"]) for m in items if m.get("id") is not None]
 			if ids:
@@ -416,18 +423,18 @@ class CrmWebChatMessengerFlow:
 				ctx_set(db, sess, ctx)
 		_chunk_send(
 			send,
-			"برای پاسخ، متن بفرستید (بدون /). میانبر: دکمه‌های زیر.",
+			t("CRM_REPLY_HINT", "To reply, send text (no /). Shortcuts: the buttons below."),
 			inline_keyboard=_kb_in_conversation(),
 		)
 
 	def _cmd_history(self, db: Session, user: User, sess: MessengerOperatorSession, send: MessengerSend) -> None:
 		if sess.mode != MODE_IN_CONVERSATION or not sess.business_id or not sess.active_conversation_id:
-			_chunk_send(send, "ابتدا مکالمه را باز کنید (/open یا دکمه).", inline_keyboard=_kb_nav_common())
+			_chunk_send(send, t("CRM_OPEN_FIRST", "Open a conversation first (/open or a button)."), inline_keyboard=_kb_nav_common())
 			return
 		ctx = ctx_get(sess)
 		before_id = ctx.get("history_before_id")
 		if not before_id:
-			send("تاریخچه‌ای برای ادامه نیست.", inline_keyboard=_kb_in_conversation())
+			send(t("CRM_NO_MORE_HISTORY", "There is no more history."), inline_keyboard=_kb_in_conversation())
 			return
 		items, has_more = chat_svc.list_messages_agent(
 			db,
@@ -437,21 +444,21 @@ class CrmWebChatMessengerFlow:
 			before_message_id=int(before_id),
 		)
 		if not items:
-			send("پیام قدیمی‌تری نیست.", inline_keyboard=_kb_in_conversation())
+			send(t("CRM_NO_OLDER_MESSAGES", "There are no older messages."), inline_keyboard=_kb_in_conversation())
 			return
-		self._format_and_send_messages(send, items, title="قدیمی‌تر ↓")
+		self._format_and_send_messages(send, items, title=t("CRM_OLDER_TITLE", "Older ↓"))
 		ids = [int(m["id"]) for m in items if m.get("id") is not None]
 		if ids:
 			ctx["history_before_id"] = min(ids)
 			ctx_set(db, sess, ctx)
-		tail = "به ابتدای مکالمه رسیدید." if not has_more else "برای ادامهٔ تاریخچه دوباره «تاریخچه» را بزنید."
+		tail = t("CRM_HISTORY_START", "You reached the start of the conversation.") if not has_more else t("CRM_HISTORY_MORE", "Tap History again for more.")
 		_chunk_send(send, tail, inline_keyboard=_kb_in_conversation())
 
 	def _format_and_send_messages(self, send: MessengerSend, items: list, *, title: str) -> None:
 		lines = [title, ""]
 		for m in items:
 			role = m.get("sender_role") or "?"
-			label = "بازدیدکننده" if role == "visitor" else "عامل"
+			label = t("CRM_VISITOR", "Visitor") if role == "visitor" else t("CRM_AGENT", "Agent")
 			body = (m.get("body") or "").replace("\n", " ")
 			if len(body) > 500:
 				body = body[:497] + "..."
@@ -468,26 +475,28 @@ class CrmWebChatMessengerFlow:
 		kb = _kb_nav_common() if sess.business_id else _kb_superadmin_hint()
 		_chunk_send(
 			send,
-			"از مکالمه خارج شدید. می‌توانید فهرست را ببینید یا مکالمهٔ دیگری باز کنید.",
+			t("CRM_LEFT_CONVERSATION", "You left the conversation. You can view the list or open another one."),
 			inline_keyboard=kb,
 		)
 
 	def _cmd_status(self, sess: MessengerOperatorSession, send: MessengerSend) -> None:
 		mode_fa = {
-			MODE_IDLE: "آماده برای شروع",
-			MODE_SELECT_BUSINESS: "انتظار برای انتخاب کسب‌وکار",
-			MODE_READY: "کسب‌وکار انتخاب شده — آمادهٔ باز کردن مکالمه",
-			MODE_BROWSING: "در حال مرور فهرست مکالمات",
-			MODE_IN_CONVERSATION: "داخل مکالمه — هر متنی که بفرستید برای بازدیدکننده ارسال می‌شود",
+			MODE_IDLE: t("CRM_MODE_IDLE", "Ready to start"),
+			MODE_SELECT_BUSINESS: t("CRM_MODE_SELECT_BUSINESS", "Waiting for a business"),
+			MODE_READY: t("CRM_MODE_READY", "Business selected — ready to open a conversation"),
+			MODE_BROWSING: t("CRM_MODE_BROWSING", "Browsing conversations"),
+			MODE_IN_CONVERSATION: t("CRM_MODE_IN_CONVERSATION", "In a conversation — any text you send goes to the visitor"),
 		}.get(sess.mode or "", sess.mode or "—")
+		none_biz = t("CRM_NONE_SELECTED", "(not selected)")
+		none_conv = t("CRM_NONE_OPEN", "(none)")
 		lines = [
-			"📌 وضعیت چت وب CRM",
+			t("CRM_STATUS_TITLE", "📌 CRM web chat status"),
 			"",
-			f"• حالت: {mode_fa}",
-			f"• شناسهٔ کسب‌وکار: {sess.business_id or '(انتخاب نشده)'}",
-			f"• مکالمهٔ باز: {sess.active_conversation_id or '(ندارد)'}",
+			t("CRM_STATUS_MODE", "• Mode: {mode}", mode=mode_fa),
+			t("CRM_STATUS_BUSINESS", "• Business id: {id}", id=sess.business_id or none_biz),
+			t("CRM_STATUS_CONVERSATION", "• Open conversation: {id}", id=sess.active_conversation_id or none_conv),
 			"",
-			"برای ادامه از دکمه‌ها استفاده کنید.",
+			t("CRM_STATUS_FOOTER", "Use the buttons to continue."),
 		]
 		kb = _kb_in_conversation() if sess.mode == MODE_IN_CONVERSATION else _kb_nav_common()
 		_chunk_send(send, "\n".join(lines), inline_keyboard=kb)
@@ -501,14 +510,14 @@ class CrmWebChatMessengerFlow:
 		send: MessengerSend,
 	) -> bool:
 		if not body.strip():
-			send("متن پاسخ خالی است.", inline_keyboard=_kb_in_conversation())
+			send(t("CRM_EMPTY_REPLY", "The reply text is empty."), inline_keyboard=_kb_in_conversation())
 			return True
 		bid = int(sess.business_id) if sess.business_id else None
 		cid = int(sess.active_conversation_id) if sess.active_conversation_id else None
 		if not bid or not cid:
 			return False
 		if not user_can_reply_crm_web_chat(db, user, bid):
-			send("دسترسی ندارید.", inline_keyboard=_kb_in_conversation())
+			send(t("CRM_NO_ACCESS", "You do not have access."), inline_keyboard=_kb_in_conversation())
 			return True
 
 		async def _run():
@@ -527,7 +536,7 @@ class CrmWebChatMessengerFlow:
 			run_coroutine_isolated(lambda: _run())
 		except Exception as e:
 			logger.exception("crm web chat relay reply failed")
-			send(f"ارسال پاسخ ناموفق: {e}", inline_keyboard=_kb_in_conversation())
+			send(t("CRM_REPLY_FAILED", "Could not send the reply: {error}", error=e), inline_keyboard=_kb_in_conversation())
 			return True
-		_chunk_send(send, "✅ پاسخ در چت وب ثبت شد. می‌توانید ادامه دهید یا از مکالمه خارج شوید.", inline_keyboard=_kb_in_conversation())
+		_chunk_send(send, t("CRM_REPLY_SAVED", "✅ Reply saved in web chat. You can continue or leave the conversation."), inline_keyboard=_kb_in_conversation())
 		return True

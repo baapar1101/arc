@@ -157,14 +157,14 @@ def delete_business_backup_handler(args, context):
     backup_id = str(args["backup_id"])
     file = db.query(FileStorage).filter(FileStorage.id == str(UUID(backup_id))).first()
     if not file:
-        raise ValueError("بکاپ یافت نشد.")
+        raise ValueError("AI_VE_7e6166c96b26")
     dev = file.developer_data or {}
     try:
         same = int(dev.get("business_id")) == bid
     except (TypeError, ValueError):
         same = False
     if file.module_context != "business_backup" or not same:
-        raise ValueError("بکاپ یافت نشد.")
+        raise ValueError("AI_VE_7e6166c96b26")
     if file.deleted_at is None:
         file.deleted_at = dt.utcnow()
         mcp_commit(context)
@@ -259,11 +259,11 @@ def get_business_user_handler(args, context):
     business = db.get(Business, bid)
     user = db.get(User, user_id)
     if not business or not user:
-        raise ValueError("کاربر یا کسب‌وکار یافت نشد.")
+        raise ValueError("AI_VE_7603305a3369")
     perm = BusinessPermissionRepository(db).get_by_user_and_business(user_id, bid)
     role = "owner" if business.owner_id == user_id else "member"
     if role == "member" and not perm:
-        raise ValueError("این کاربر عضو کسب‌وکار نیست.")
+        raise ValueError("AI_VE_70070c14fa94")
     return mcp_jsonable({"user": _member_row(user, role, perm, business)})
 
 
@@ -280,9 +280,9 @@ def update_business_user_permissions_handler(args, context):
     user_id = int(args["user_id"])
     business = db.get(Business, bid)
     if not business or not db.get(User, user_id):
-        raise ValueError("کاربر یا کسب‌وکار یافت نشد.")
+        raise ValueError("AI_VE_7603305a3369")
     if business.owner_id == user_id and bool(args.get("apply_membership_expiry")):
-        raise ValueError("عضویت مالک را نمی‌توان زمان‌دار کرد.")
+        raise ValueError("AI_VE_0a1fd827166a")
     expires = args.get("membership_expires_at")
     if isinstance(expires, str) and expires:
         expires = dt.fromisoformat(expires.replace("Z", "+00:00"))
@@ -314,12 +314,12 @@ def remove_business_user_handler(args, context):
     user_id = int(args["user_id"])
     business = db.get(Business, bid)
     if not business:
-        raise ValueError("کسب‌وکار یافت نشد.")
+        raise ValueError("AI_VE_9df8a5a686e2")
     if business.owner_id == user_id:
-        raise ValueError("مالک کسب‌وکار را نمی‌توان حذف کرد.")
+        raise ValueError("AI_VE_9d10371f006d")
     ok = BusinessPermissionRepository(db).delete_by_user_and_business(user_id, bid)
     if not ok:
-        raise ValueError("این کاربر عضو کسب‌وکار نیست.")
+        raise ValueError("AI_VE_70070c14fa94")
     mcp_commit(context)
     return {"removed": True, "user_id": user_id}
 
@@ -334,7 +334,7 @@ def _connected_users(context, chat_attr: str) -> dict:
     bid = mcp_bid(context)
     business = db.get(Business, bid)
     if not business:
-        raise ValueError("کسب‌وکار یافت نشد.")
+        raise ValueError("AI_VE_9df8a5a686e2")
     perms = BusinessPermissionRepository(db).get_business_users(bid)
     user_ids = {business.owner_id}
     for perm in perms:
@@ -371,7 +371,7 @@ def get_background_job_handler(args, context):
     job_id = str(args["job_id"])
     status = JobManager.instance().get(job_id)
     if not status:
-        raise ValueError("کار پس‌زمینه یافت نشد.")
+        raise ValueError("AI_VE_c96bc14c7209")
     return {
         "id": status.id,
         "state": status.state,
@@ -393,7 +393,7 @@ def preview_product_lot_dates_handler(args, context):
         .first()
     )
     if product is None:
-        raise ValueError("کالا یافت نشد.")
+        raise ValueError("AI_VE_1bb0b4c4923c")
     dates = compute_lot_dates(
         product,
         manufacturing_date=_as_date(args.get("manufacturing_date")),
@@ -530,7 +530,7 @@ def set_ai_preferred_model_handler(args, context):
     bid = mcp_bid(context)
     sub = AISubscriptionRepository(db).get_active_subscription(user_id=mcp_uid(context), business_id=bid)
     if not sub:
-        raise ValueError("اشتراک فعالی وجود ندارد.")
+        raise ValueError("AI_VE_8f545fcb5b88")
     mcp_run(validate_model_selection, db, sub.plan, str(args["model_code"]).strip(), business_id=bid)
     sub.preferred_model_code = str(args["model_code"]).strip()
     mcp_commit(context)

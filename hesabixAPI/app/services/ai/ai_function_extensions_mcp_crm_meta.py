@@ -5,6 +5,7 @@ from datetime import date, datetime
 from typing import Any, Dict
 
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 
 _ROLES = {AIRole.USER, AIRole.BUSINESS_OWNER, AIRole.OPERATOR, AIRole.ADMIN}
@@ -139,7 +140,7 @@ def _list_notes(args, context):
     db, bid, user = context["db"], int(context["business_id"]), context["user_context"]
     start, end = date.fromisoformat(args["from_date"]), date.fromisoformat(args["to_date"])
     if end < start or (end - start).days > 366:
-        raise ValueError("بازه تاریخ باید معتبر و حداکثر ۳۶۶ روز باشد")
+        raise ValueError("AI_VE_248e9de8f011")
     from app.services import crm_calendar_note_service as svc
     return svc.list_notes(db, user, bid, start, end, getattr(user, "language", None) or "fa")
 
@@ -157,7 +158,7 @@ def _get_note(args, context):
     db, bid, user = context["db"], int(context["business_id"]), context["user_context"]
     item = svc.get_note(db, user, bid, int(args["note_id"]), getattr(user, "language", None) or "fa")
     if item is None:
-        raise ValueError("یادداشت پیدا نشد یا دسترسی مشاهده ندارید")
+        raise ValueError("AI_VE_ed685a4ffb91")
     return item
 
 
@@ -310,7 +311,7 @@ def _set_tags(entity, args, context):
     model = Lead if entity == "lead" else Deal
     row = db.query(model).filter(model.id == int(args[key]), model.business_id == bid).first()
     if row is None:
-        raise ValueError("رکورد در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_eb20583ab51c")
     guard_record(db, bid, context["user_context"], entity, row, write=True)
     result = method(db, bid, int(args[key]), args["tag_ids"])
     db.commit()
@@ -413,7 +414,7 @@ def _process_get(args, context):
     db, bid = context["db"], int(context["business_id"])
     proc = db.query(CrmProcessDefinition).filter(CrmProcessDefinition.id == int(args["definition_id"]), CrmProcessDefinition.business_id == bid).first()
     if not proc:
-        raise ValueError("فرایند در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_7c8c743921fb")
     return _process_item(proc)
 
 
@@ -424,7 +425,7 @@ def _process_mutation(action, args, context):
         duplicate = db.query(CrmProcessDefinition.id).filter(CrmProcessDefinition.business_id == bid,
             CrmProcessDefinition.process_type == args["process_type"], CrmProcessDefinition.code == args["code"]).first()
         if duplicate:
-            raise ValueError("کد فرایند برای این نوع قبلاً استفاده شده است")
+            raise ValueError("AI_VE_f41a75129b0d")
         proc = CrmProcessDefinition(business_id=bid, process_type=args["process_type"], code=args["code"], name=args["name"],
             description=args.get("description"), is_default=bool(args.get("is_default", False)), is_active=bool(args.get("is_active", True)),
             created_by_user_id=context["user_context"].get_user_id())
@@ -437,14 +438,14 @@ def _process_mutation(action, args, context):
     else:
         proc = db.query(CrmProcessDefinition).filter(CrmProcessDefinition.id == int(args["definition_id"]), CrmProcessDefinition.business_id == bid).first()
         if not proc:
-            raise ValueError("فرایند در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_7c8c743921fb")
         if action == "update":
             for key in ("name", "description", "is_default", "is_active"):
                 if key in args:
                     setattr(proc, key, args[key])
         else:
             if db.query(Lead.id).filter(Lead.process_definition_id == proc.id).first() or db.query(Deal.id).filter(Deal.process_definition_id == proc.id).first():
-                raise ValueError("این فرایند در سرنخ‌ها یا فرصت‌ها استفاده شده و قابل حذف نیست")
+                raise ValueError("AI_VE_5c268deac610")
             db.delete(proc)
             db.commit()
             return {"definition_id": int(args["definition_id"]), "deleted": True}
@@ -459,7 +460,7 @@ def _stage_list(args, context):
     definition_id = int(args["definition_id"])
     exists = db.query(CrmProcessDefinition.id).filter(CrmProcessDefinition.id == definition_id, CrmProcessDefinition.business_id == bid).first()
     if not exists:
-        raise ValueError("فرایند در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_7c8c743921fb")
     return [_stage_item(s) for s in db.query(CrmProcessStage).filter(CrmProcessStage.process_definition_id == definition_id).order_by(CrmProcessStage.order_index).all()]
 
 
@@ -469,10 +470,10 @@ def _stage_mutation(action, args, context):
     definition_id = int(args["definition_id"])
     proc = db.query(CrmProcessDefinition).filter(CrmProcessDefinition.id == definition_id, CrmProcessDefinition.business_id == bid).first()
     if not proc:
-        raise ValueError("فرایند در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_7c8c743921fb")
     if action == "create":
         if db.query(CrmProcessStage.id).filter(CrmProcessStage.process_definition_id == definition_id, CrmProcessStage.stage_code == args["stage_code"]).first():
-            raise ValueError("کد مرحله در این فرایند تکراری است")
+            raise ValueError("AI_VE_d9242feb9bff")
         stage = CrmProcessStage(process_definition_id=definition_id, stage_code=args["stage_code"], name=args["name"],
             order_index=int(args.get("order_index", 0)), color=args.get("color"), is_win=bool(args.get("is_win", False)),
             is_lost=bool(args.get("is_lost", False)), allow_transition_to=args.get("allow_transition_to"))
@@ -480,14 +481,14 @@ def _stage_mutation(action, args, context):
     else:
         stage = db.query(CrmProcessStage).filter(CrmProcessStage.id == int(args["stage_id"]), CrmProcessStage.process_definition_id == definition_id).first()
         if not stage:
-            raise ValueError("مرحله در فرایند انتخاب‌شده پیدا نشد")
+            raise ValueError("AI_VE_f3cc248a8fb8")
         if action == "update":
             for key in ("stage_code", "name", "order_index", "color", "is_win", "is_lost", "allow_transition_to"):
                 if key in args:
                     setattr(stage, key, args[key])
         else:
             if db.query(Lead.id).filter(Lead.stage_id == stage.id).first() or db.query(Deal.id).filter(Deal.stage_id == stage.id).first():
-                raise ValueError("این مرحله در سرنخ‌ها یا فرصت‌ها استفاده شده و قابل حذف نیست")
+                raise ValueError("AI_VE_c2cad9d2019f")
             db.delete(stage)
             db.commit()
             return {"stage_id": int(args["stage_id"]), "deleted": True}
@@ -504,7 +505,7 @@ def _history(entity, args, context):
     model = Lead if entity == "lead" else Deal
     row = db.query(model).filter(model.id == entity_id, model.business_id == bid).first()
     if row is None:
-        raise ValueError(f"{entity_id} در کسب‌وکار متصل پیدا نشد")
+        raise ValueError(mcp_fmt("AI_VF_20ee790a8fef", entity_id=entity_id))
     from app.services.crm_enterprise_service import guard_record
     guard_record(db, bid, context["user_context"], entity, row)
     rows = db.query(CrmChangeHistory).options(joinedload(CrmChangeHistory.changed_by)).filter(
@@ -587,9 +588,9 @@ def _parse_report_dates(args):
     start = date.fromisoformat(args["from_date"]) if args.get("from_date") else None
     end = date.fromisoformat(args["to_date"]) if args.get("to_date") else None
     if start and end and end < start:
-        raise ValueError("تاریخ پایان نباید قبل از تاریخ شروع باشد")
+        raise ValueError("AI_VE_77d1b6f5178c")
     if start and end and (end - start).days > 3660:
-        raise ValueError("بازه گزارش حداکثر ۱۰ سال است")
+        raise ValueError("AI_VE_e9c96c4c75f0")
     return start, end
 
 

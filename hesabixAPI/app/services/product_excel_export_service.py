@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
 from adapters.db.models.price_list import PriceItem, PriceList
-from app.core.i18n import negotiate_locale, get_translator
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator
 from app.core.responses import format_datetime_fields
 
 logger = logging.getLogger(__name__)
@@ -408,7 +408,7 @@ def build_products_excel_export(
 	# write_only: حافظه کمتر برای کاتالوگ‌های بزرگ؛ استایل فقط برای هدر
 	wb = Workbook(write_only=True)
 	ws = wb.create_sheet(title="Products")
-	if locale == "fa":
+	if locale in ARABIC_SCRIPT_LOCALES:
 		try:
 			ws.sheet_view.rightToLeft = True
 		except Exception:

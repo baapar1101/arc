@@ -250,7 +250,7 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
       items.insert(0, current);
     }
     return items
-        .map((e) => DropdownMenuItem(value: e, child: Text(reportTemplatePaperSizeLabel(e))))
+        .map((e) => DropdownMenuItem(value: e, child: Text(reportTemplatePaperSizeLabel(e, AppLocalizations.of(context)))))
         .toList();
   }
 

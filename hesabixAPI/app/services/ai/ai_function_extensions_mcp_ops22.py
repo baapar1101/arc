@@ -18,7 +18,7 @@ def get_invoice_delete_info_handler(args, context):
     invoice_id = int(args["invoice_id"])
     doc = db.query(Document).filter(Document.id == invoice_id, Document.business_id == bid).first()
     if not doc or doc.document_type not in SUPPORTED_INVOICE_TYPES:
-        raise ValueError("فاکتور در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_a88d270bd895")
     extra_info = doc.extra_info or {}
     links = extra_info.get("links") or {}
     is_in_tax_workspace = bool(extra_info.get("tax_workspace"))

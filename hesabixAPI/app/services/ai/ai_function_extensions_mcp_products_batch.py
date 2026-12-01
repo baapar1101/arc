@@ -87,7 +87,7 @@ def register_mcp_products_batch_functions(registry) -> None:
         from app.services.product_bulk_upsert_service import bulk_upsert_products_integration
         entries = args["items"]
         if len(entries) > 25:
-            raise ValueError("حداکثر ۲۵ کالا در هر فراخوانی مجاز است")
+            raise ValueError("AI_VE_496f79f20ca6")
         body = {"items": entries, "create_if_update_missing": False}
         return bulk_upsert_products_integration(context["db"], int(context["business_id"]), context["user_context"], body)
 
@@ -101,10 +101,10 @@ def register_mcp_products_batch_functions(registry) -> None:
         db, bid = context["db"], int(context["business_id"])
         ids = [int(value) for value in args["product_ids"]]
         if len(set(ids)) != len(ids):
-            raise ValueError("product_ids نباید شناسهٔ تکراری داشته باشد")
+            raise ValueError("AI_VE_9bb154967bf2")
         found = {int(row.id): row for row in db.query(Product).filter(Product.id.in_(ids), Product.business_id == bid).all()}
         if len(found) != len(ids):
-            raise ValueError("همهٔ کالاها باید متعلق به کسب‌وکار متصل باشند")
+            raise ValueError("AI_VE_879e434a151d")
         results = []
         for pid in ids:
             ok, error = delete_product(db, pid, bid)
@@ -117,7 +117,7 @@ def register_mcp_products_batch_functions(registry) -> None:
     def price_request(args):
         from adapters.api.v1.schema_models.product import BulkPriceUpdateRequest
         if not args.get("product_ids"):
-            raise ValueError("برای جلوگیری از تغییر نامحدود، product_ids مشخص و حداکثر ۱۰۰ شناسه الزامی است")
+            raise ValueError("AI_VE_4aa9d5610a81")
         return BulkPriceUpdateRequest.model_validate(args)
 
     def preview_prices(args, context):

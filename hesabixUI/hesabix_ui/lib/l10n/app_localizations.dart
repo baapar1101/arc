@@ -93224,6 +93224,112 @@ abstract class AppLocalizations {
   /// **'Marketplace plugin revenue'**
   String get walPageMarketplacePluginRevenue;
 
+  /// No description provided for @qsCountPhysicalCountToCorrectStock.
+  String get qsCountPhysicalCountToCorrectStock;
+
+  /// No description provided for @qsCountCountedQuantityInTheBaseUnit.
+  String get qsCountCountedQuantityInTheBaseUnit;
+
+  /// No description provided for @qsCountEnterTheCountedQuantity.
+  String get qsCountEnterTheCountedQuantity;
+
+  /// No description provided for @qsCountIConfirmTheCountAndThere.
+  String get qsCountIConfirmTheCountAndThere;
+
+  /// No description provided for @qsCountConfirmAndPostTheCorrection.
+  String get qsCountConfirmAndPostTheCorrection;
+
+  /// No description provided for @qsSeveralResultsForP0.
+  String qsSeveralResultsForP0(String p0);
+
+  /// No description provided for @rptOnDesktopUseTheDownloadPdf.
+  String get rptOnDesktopUseTheDownloadPdf;
+
+  /// No description provided for @rptHtmlPreviewIsOnlyAvailableOn.
+  String get rptHtmlPreviewIsOnlyAvailableOn;
+
+  /// No description provided for @err404ThePageWasNotFound.
+  String get err404ThePageWasNotFound;
+
+  /// No description provided for @err404ThePageYouAreLookingFor.
+  String get err404ThePageYouAreLookingFor;
+
+  /// No description provided for @err404Home.
+  String get err404Home;
+
+  /// No description provided for @permYouDoNotHavePermissionTo.
+  String get permYouDoNotHavePermissionTo;
+
+  /// No description provided for @paper58mmReceipt.
+  String get paper58mmReceipt;
+
+  /// No description provided for @paper60cmReceipt.
+  String get paper60cmReceipt;
+
+  /// No description provided for @paper80cmReceipt.
+  String get paper80cmReceipt;
+
+  /// No description provided for @paper100cmReceipt.
+  String get paper100cmReceipt;
+
+  /// No description provided for @apiPdfResponseEmpty.
+  String get apiPdfResponseEmpty;
+
+  /// No description provided for @apiPdfErrorInsteadOfPdf.
+  String get apiPdfErrorInsteadOfPdf;
+
+  /// No description provided for @apiPdfFileInvalid.
+  String get apiPdfFileInvalid;
+
+  /// No description provided for @hscriptInvalidPdfResponse.
+  String get hscriptInvalidPdfResponse;
+
+  /// No description provided for @hscriptInvalidExcelResponse.
+  String get hscriptInvalidExcelResponse;
+
+  /// No description provided for @jobBackgroundFailed.
+  String get jobBackgroundFailed;
+
+  /// No description provided for @jobTimedOutP0.
+  String jobTimedOutP0(String p0);
+
+  /// No description provided for @dateJalaliWithGregorianP0P1.
+  String dateJalaliWithGregorianP0P1(String p0, String p1);
+
+  /// No description provided for @mapAttributionOsmMimaps.
+  String get mapAttributionOsmMimaps;
+
+  /// No description provided for @emailWelcomeHtmlTitle.
+  String get emailWelcomeHtmlTitle;
+
+  /// No description provided for @emailWelcomeHtmlHelloP0.
+  String emailWelcomeHtmlHelloP0(String p0);
+
+  /// No description provided for @emailWelcomeHtmlBody.
+  String get emailWelcomeHtmlBody;
+
+  /// No description provided for @emailWelcomeHtmlSignoff.
+  String get emailWelcomeHtmlSignoff;
+
+  /// No description provided for @emailWelcomeHtmlTeam.
+  String get emailWelcomeHtmlTeam;
+
+  /// No description provided for @emailResetHtmlTitle.
+  String get emailResetHtmlTitle;
+
+  /// No description provided for @emailResetHtmlBody.
+  String get emailResetHtmlBody;
+
+  /// No description provided for @emailResetHtmlButton.
+  String get emailResetHtmlButton;
+
+  /// No description provided for @emailResetHtmlExpiry.
+  String get emailResetHtmlExpiry;
+
+  /// No description provided for @quickLinkDefaultTitle.
+  String get quickLinkDefaultTitle;
+
+
   /// No description provided for @walPageErrorLoadingWalletP0.
   ///
   /// In en, this message translates to:

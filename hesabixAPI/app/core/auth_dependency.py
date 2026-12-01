@@ -10,7 +10,7 @@ from adapters.db.repositories.api_key_repo import ApiKeyRepository
 from adapters.db.models.user import User
 from app.core.security import hash_api_key
 from app.core.responses import ApiError
-from app.core.i18n import negotiate_locale, Translator
+from app.core.i18n import DEFAULT_LOCALE, negotiate_locale, Translator
 from app.core.calendar import get_calendar_type_from_header, CalendarType
 from app.core.cache import get_cache
 
@@ -74,7 +74,7 @@ class AuthContext:
 		self, 
 		user: User, 
 		api_key_id: int,
-		language: str = "fa",
+		language: str = DEFAULT_LOCALE,
 		calendar_type: CalendarType = "jalali",
 		timezone: Optional[str] = None,
 		business_id: Optional[int] = None,

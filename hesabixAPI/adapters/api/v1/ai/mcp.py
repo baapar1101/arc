@@ -67,12 +67,17 @@ def create_mcp_connection(
     _require_business_access(ctx, business_id)
     from app.core.ai_mcp_plugin_dependency import require_ai_mcp_plugin_active
 
-    require_ai_mcp_plugin_active(db, business_id)
+    require_ai_mcp_plugin_active(db, business_id, locale=ctx.language)
     enable_writes = body.get("enable_writes") is True
     if enable_writes and not ctx.is_business_owner(business_id):
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
-    name = str(body.get("name") or "اتصال MCP").strip()[:100]
+    from app.core.i18n import get_translator
+
+    name = str(
+        body.get("name")
+        or get_translator(ctx.language).t("MCP_CONNECTION_DEFAULT_NAME", default="MCP connection")
+    ).strip()[:100]
     scopes = [MCP_READ_SCOPE] + ([MCP_WRITE_SCOPE] if enable_writes else [])
     active_connections = (
         db.query(ApiKey)
@@ -129,7 +134,7 @@ def list_mcp_connections(
     return success_response(
         {
             "items": list_managed_connections(db, ctx, business_id),
-            "plugin": public_ai_mcp_plugin_access(get_ai_mcp_plugin_access(db, business_id)),
+            "plugin": public_ai_mcp_plugin_access(get_ai_mcp_plugin_access(db, business_id, locale=ctx.language)),
             "server_url": _base_url(request) + request.url_for("mcp_jsonrpc_endpoint").path,
             "viewer_is_owner": ctx.is_business_owner(business_id),
         },

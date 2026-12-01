@@ -3,6 +3,8 @@
 """
 from __future__ import annotations
 
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
+
 from typing import Any, Dict, List, Optional
 
 from app.core.calendar import CalendarType
@@ -27,7 +29,7 @@ def normalize_filter_items(
     if not raw_filters:
         return []
     if not isinstance(raw_filters, list):
-        raise ValueError("filters باید آرایه‌ای از {property, operator, value} باشد")
+        raise ValueError(mcp_fmt("AI_VF_bfbf12bbb6ad"))
 
     spec = get_entity_query_spec(entity) if entity else None
     allowed_props = (
@@ -37,14 +39,18 @@ def normalize_filter_items(
     out: List[Dict[str, Any]] = []
     for i, item in enumerate(raw_filters[:_MAX_FILTER_ITEMS]):
         if not isinstance(item, dict):
-            raise ValueError(f"filters[{i}] باید object باشد")
+            raise ValueError(mcp_fmt("AI_VF_f5ee92077c7f", i=i))
         prop = str(item.get("property") or "").strip()
         op = str(item.get("operator") or "").strip().rstrip(",;").strip()
         if not prop or not op:
-            raise ValueError(f"filters[{i}]: property و operator الزامی است")
+            raise ValueError(mcp_fmt("AI_VF_29edb3d3947b", i=i))
         if op not in _ALLOWED_OPS:
             raise ValueError(
-                f"عملگر نامعتبر: {op}. مجاز: {', '.join(sorted(_ALLOWED_OPS))}"
+                mcp_fmt(
+                    "AI_VF_INVALID_FILTER_OP",
+                    op=op,
+                    allowed=", ".join(sorted(_ALLOWED_OPS)),
+                )
             )
         try:
             prop = resolve_filter_property(entity, prop)
@@ -53,8 +59,12 @@ def normalize_filter_items(
         if allowed_props is not None and prop not in allowed_props:
             allowed = ", ".join(sorted(allowed_props))
             raise ValueError(
-                f"فیلتر '{prop}' برای entity '{entity}' مجاز نیست. "
-                f"propertyهای مجاز: {allowed}. برای نام/کد از search استفاده کن."
+                mcp_fmt(
+                    "AI_VF_FILTER_NOT_ALLOWED",
+                    prop=prop,
+                    entity=entity,
+                    allowed=allowed,
+                )
             )
         out.append({"property": prop, "operator": op, "value": item.get("value")})
     return out
@@ -94,7 +104,7 @@ def entity_query_schema_for_ai(entity: str) -> Dict[str, Any]:
     """خروجی list_queryable_fields."""
     spec = get_entity_query_spec(entity)
     if not spec:
-        raise ValueError(f"entity '{entity}' در کاتالوگ جستجوی پیشرفته نیست")
+        raise ValueError(mcp_fmt("AI_VF_87d53c20f614", entity=entity))
     return {
         "entity": spec.entity,
         "label_fa": spec.label_fa,

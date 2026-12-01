@@ -61,7 +61,7 @@ def get_workflow_marketplace_package_handler(args, context):
 
     pkg = mcp_run(get_published_package, mcp_db(context), int(args["package_id"]))
     if pkg is None:
-        raise ValueError("بسته یافت نشد یا منتشر نیست")
+        raise ValueError("AI_VE_eb0b1b8f117c")
     return _pkg_detail(mcp_db(context), pkg)
 
 
@@ -90,7 +90,7 @@ def get_my_workflow_marketplace_package_handler(args, context):
         mcp_uid(context),
     )
     if pkg is None:
-        raise ValueError("بسته یافت نشد")
+        raise ValueError("AI_VE_1bf30fccd5aa")
     return _pkg_detail(mcp_db(context), pkg)
 
 
@@ -183,7 +183,7 @@ def get_ai_invoice_handler(args, context):
 
     invoice = AIInvoiceRepository(mcp_db(context)).get_by_id(int(args["invoice_id"]))
     if invoice is None or int(invoice.business_id) != mcp_bid(context):
-        raise ValueError("فاکتور یافت نشد")
+        raise ValueError("AI_VE_2e821f020e1a")
     return mcp_jsonable(
         {
             "id": invoice.id,

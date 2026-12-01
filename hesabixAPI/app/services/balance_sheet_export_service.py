@@ -15,6 +15,7 @@ from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
 from adapters.db.models.fiscal_year import FiscalYear
 from app.core.export_i18n import export_translator, is_arabic_script, pair_label, statement_line_label
+from app.core.i18n import ARABIC_SCRIPT_LOCALES
 from app.core.weasyprint_runtime import load_weasyprint
 
 
@@ -22,7 +23,7 @@ def _slugify(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "_", str(text)).strip("_")
 
 
-def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
+def _format_number_for_export(raw_value: Any, locale: str) -> str:
     if raw_value is None:
         return "0"
     try:
@@ -33,10 +34,9 @@ def _format_number_for_export(raw_value: Any, is_fa: bool) -> str:
             s = f"{f:,.2f}"
     except Exception:
         s = str(raw_value)
-    if is_fa:
+    if is_arabic_script(locale):
         s = s.replace(",", "٬")
     return s
-
 
 def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool, locale: str | None = None) -> bytes:
     locale, tr = export_translator(locale=locale, is_fa=is_fa)
@@ -102,17 +102,21 @@ def build_balance_sheet_excel_bytes(result: Dict[str, Any], is_fa: bool, locale:
 
     ws_stmt = wb.create_sheet(tr.t("UI_BALANCE_SHEET", default="Balance Sheet"))
     if has_compare:
-        stmt_headers = (
-            ["شرح", "کد حساب", "نام حساب", "دوره جاری", "دوره قبل", "تغییر"]
-            if is_fa
-            else ["Description", "Code", "Account", "Current", "Prior", "Variance"]
-        )
+        stmt_headers = [
+            tr.t("UI_DESCRIPTION", default="Description"),
+            tr.t("UI_CODE", default="Code"),
+            tr.t("UI_ACCOUNT", default="Account"),
+            tr.t("UI_CURRENT", default="Current"),
+            tr.t("UI_PRIOR", default="Prior"),
+            tr.t("UI_VARIANCE", default="Variance"),
+        ]
     else:
-        stmt_headers = (
-            ["شرح", "کد حساب", "نام حساب", "مبلغ"]
-            if is_fa
-            else ["Description", "Code", "Account", "Amount"]
-        )
+        stmt_headers = [
+            tr.t("UI_DESCRIPTION", default="Description"),
+            tr.t("UI_CODE", default="Code"),
+            tr.t("UI_ACCOUNT", default="Account"),
+            tr.t("UI_AMOUNT", default="Amount"),
+        ]
     ws_stmt.append(stmt_headers)
     for col_idx in range(1, len(stmt_headers) + 1):
         cell = ws_stmt.cell(row=1, column=col_idx)
@@ -260,7 +264,7 @@ def build_balance_sheet_pdf_bytes(
         return escape("" if v is None else str(v))
 
     def fmt(raw_value: Any) -> str:
-        return esc(_format_number_for_export(raw_value, is_fa))
+        return esc(_format_number_for_export(raw_value, locale))
 
     title_text = statement_line_label({"label_fa": report_title_fa, "label_en": report_title_en}, locale)
     html_lang = (locale or "en").replace("_", "-")
@@ -368,7 +372,7 @@ def build_balance_sheet_pdf_bytes(
     fa_font_url_regular = None
     fa_font_url_bold = None
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
     except Exception:
         pass

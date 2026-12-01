@@ -124,7 +124,7 @@ def _ensure_club(context) -> None:
     from app.core.customer_club_plugin_dependency import check_customer_club_plugin_active
 
     if not check_customer_club_plugin_active(mcp_db(context), mcp_bid(context)):
-        raise ValueError("افزونه باشگاه مشتریان برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_1ee46761947a")
 
 
 def list_customer_club_tiers_handler(args, context):
@@ -211,7 +211,7 @@ def preview_customer_club_segment_handler(args, context):
     _ensure_club(context)
     filters = args.get("filters") or {}
     if not isinstance(filters, dict):
-        raise ValueError("filters باید شیء باشد")
+        raise ValueError("AI_VE_14dc7730b10f")
     return mcp_jsonable(
         mcp_run(preview_segment, mcp_db(context), mcp_bid(context), filters, int(args.get("limit") or 100))
     )

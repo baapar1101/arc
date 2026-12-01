@@ -8,6 +8,7 @@ from typing import Any, Dict, TYPE_CHECKING
 logger = logging.getLogger(__name__)
 
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 if TYPE_CHECKING:
     from app.services.ai.function_registry import AIFunctionRegistry
@@ -51,7 +52,7 @@ def _ensure_business_member(db: Any, business_id: int, user_id: int | None) -> N
         return
     membership = BusinessPermissionRepository(db).get_by_user_and_business(int(user_id), business_id)
     if not membership or not membership_is_active(membership):
-        raise ValueError("کاربر مسئول عضو فعال این کسب‌وکار نیست")
+        raise ValueError("AI_VE_748f778e0600")
 
 
 def _crm_deal_result(db, business_id: int, deal: Any) -> Dict[str, Any]:
@@ -160,14 +161,14 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         body = LeadUpdate(**{k: v for k, v in args.items() if k not in {"lead_id", "business_id"}})
         lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).first()
         if not lead:
-            raise ValueError("سرنخ در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_6999aa493e33")
         from app.services.crm_enterprise_service import guard_record
         guard_record(db, business_id, ctx, "lead", lead, write=True)
         _ensure_business_member(db, business_id, body.assigned_to_user_id)
         if body.code is not None and str(body.code).strip():
             code = str(body.code).strip()
             if db.query(Lead.id).filter(Lead.business_id == business_id, Lead.code == code, Lead.id != lead_id).first():
-                raise ValueError("کد سرنخ تکراری است")
+                raise ValueError("AI_VE_78401b8fb423")
         merged_custom_fields = None
         if body.custom_fields is not None:
             merged_custom_fields = crm_custom_field_service.validate_and_merge_custom_values(
@@ -181,7 +182,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 CrmProcessStage.process_definition_id == lead.process_definition_id,
             ).first()
             if not stage:
-                raise ValueError("مرحله در فرایند این سرنخ پیدا نشد")
+                raise ValueError("AI_VE_7bdd4bbd1dd9")
             _log_crm_change(db, business_id, "lead", lead_id, "stage_id", str(lead.stage_id), stage.name, ctx.get_user_id())
             old_stage_id = lead.stage_id
             lead.stage_id = body.stage_id
@@ -193,7 +194,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         if body.code is not None and str(body.code).strip():
             lead.code = str(body.code).strip()
         if body.clear_next_follow_up and body.next_follow_up_at is not None:
-            raise ValueError("هم‌زمان نمی‌توان پیگیری را تنظیم و پاک کرد")
+            raise ValueError("AI_VE_48cdeff48a16")
         for field in ("source_code", "name", "company_name", "mobile", "email", "description", "next_follow_up_at", "extra_info"):
             value = getattr(body, field, None)
             if value is None:
@@ -204,7 +205,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         if body.clear_next_follow_up:
             lead.next_follow_up_at = None
         if body.clear_assigned_to and body.assigned_to_user_id is not None:
-            raise ValueError("هم‌زمان نمی‌توان مسئول را تنظیم و پاک کرد")
+            raise ValueError("AI_VE_d823a94a3038")
         if body.clear_assigned_to or body.assigned_to_user_id is not None:
             old_assignee = lead.assigned_to_user_id
             new_assignee = None if body.clear_assigned_to else body.assigned_to_user_id
@@ -252,7 +253,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         lead_id = int(args["lead_id"])
         lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).first()
         if not lead:
-            raise ValueError("سرنخ در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_6999aa493e33")
         from app.services.crm_enterprise_service import guard_record
         guard_record(db, business_id, context["user_context"], "lead", lead, write=True)
         db.delete(lead)
@@ -283,11 +284,11 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         body = LeadConvertRequest(**{k: v for k, v in args.items() if k not in {"lead_id", "business_id"}})
         lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).with_for_update().first()
         if not lead:
-            raise ValueError("سرنخ در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_6999aa493e33")
         from app.services.crm_enterprise_service import guard_record
         guard_record(db, business_id, ctx, "lead", lead, write=True)
         if lead.person_id is not None:
-            raise ValueError("این سرنخ قبلاً به مشتری تبدیل شده است")
+            raise ValueError("AI_VE_7c4d759da9fc")
         deal_option = body.create_deal
         if deal_option:
             process = db.query(CrmProcessDefinition).filter(
@@ -296,13 +297,13 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 CrmProcessDefinition.process_type == "sales_pipeline",
             ).first()
             if not process:
-                raise ValueError("فرایند پایپلاین فروش در کسب‌وکار متصل پیدا نشد")
+                raise ValueError("AI_VE_26eca79dd247")
             stage = db.query(CrmProcessStage).filter(
                 CrmProcessStage.id == deal_option.stage_id,
                 CrmProcessStage.process_definition_id == process.id,
             ).first()
             if not stage:
-                raise ValueError("مرحلهٔ پایپلاین فروش پیدا نشد")
+                raise ValueError("AI_VE_b36b2da2ae19")
             _ensure_business_member(db, business_id, deal_option.assigned_to_user_id or lead.assigned_to_user_id)
         alias = (lead.name or lead.company_name or "مشتری بدون نام").strip() or "مشتری بدون نام"
         person_payload = PersonCreateRequest(
@@ -313,7 +314,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         result = create_person(db, business_id, person_payload, commit=False)
         person = result.get("data") if isinstance(result, dict) else None
         if not isinstance(person, dict) or not person.get("id"):
-            raise ValueError("ساخت مشتری از سرنخ انجام نشد")
+            raise ValueError("AI_VE_6eaa0cf1276e")
         lead.person_id = int(person["id"])
         lead.converted_at = datetime.utcnow()
         deal_result = None
@@ -408,11 +409,11 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
             CrmProcessStage.process_definition_id == body.process_definition_id,
         ).first()
         if not person or not process or not stage:
-            raise ValueError("شخص، فرایند یا مرحله در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_7d254f184d90")
         _ensure_business_member(db, business_id, body.assigned_to_user_id)
         code = str(body.code or "").strip() or generate_document_code(db, business_id, "crm_deal", date.today())
         if db.query(Deal.id).filter(Deal.business_id == business_id, Deal.code == code).first():
-            raise ValueError("کد فرصت فروش تکراری است")
+            raise ValueError("AI_VE_4e2d20c482d9")
         extra = crm_custom_field_service.validate_and_merge_custom_values(
             db, business_id, "deal", body.extra_info, body.custom_fields
         )
@@ -479,7 +480,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         body = DealUpdate(**{k: v for k, v in args.items() if k not in {"deal_id", "business_id"}})
         deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
         if not deal:
-            raise ValueError("فرصت فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_af208e04da35")
         from app.services.crm_enterprise_service import guard_record
         guard_record(db, business_id, ctx, "deal", deal, write=True)
         _ensure_business_member(db, business_id, body.assigned_to_user_id)
@@ -488,11 +489,11 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
             if not db.query(Document.id).filter(
                 Document.id == body.document_id, Document.business_id == business_id
             ).first():
-                raise ValueError("سند متصل به این فرصت در کسب‌وکار جاری پیدا نشد")
+                raise ValueError("AI_VE_3304027c2034")
         if body.code is not None and str(body.code).strip():
             code = str(body.code).strip()
             if db.query(Deal.id).filter(Deal.business_id == business_id, Deal.code == code, Deal.id != deal_id).first():
-                raise ValueError("کد فرصت فروش تکراری است")
+                raise ValueError("AI_VE_4e2d20c482d9")
         merged_custom_fields = None
         if body.custom_fields is not None:
             merged_custom_fields = crm_custom_field_service.validate_and_merge_custom_values(
@@ -508,17 +509,17 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 CrmProcessStage.process_definition_id == deal.process_definition_id,
             ).first()
             if not stage:
-                raise ValueError("مرحله در فرایند این فرصت پیدا نشد")
+                raise ValueError("AI_VE_279a77e51b52")
             if body.stage_id != deal.stage_id:
                 if stage.is_win:
                     reason = body.won_reason_code or deal.won_reason_code
                     if not reason or not crm_close_reason_service.is_valid_reason_code(db, business_id, "won", reason):
-                        raise ValueError("برای انتقال به مرحلهٔ برد، دلیل برد معتبر لازم است")
+                        raise ValueError("AI_VE_dbf0792a1acb")
                     deal.won_reason_code = reason
                 if stage.is_lost:
                     reason = body.lost_reason_code or deal.lost_reason_code
                     if not reason or not crm_close_reason_service.is_valid_reason_code(db, business_id, "lost", reason):
-                        raise ValueError("برای انتقال به مرحلهٔ باخت، دلیل باخت معتبر لازم است")
+                        raise ValueError("AI_VE_03e748a5680a")
                     deal.lost_reason_code = reason
                 _log_crm_change(db, business_id, "deal", deal_id, "stage_id", str(deal.stage_id), stage.name, ctx.get_user_id())
                 old_stage_id = deal.stage_id
@@ -540,9 +541,9 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 raise ValueError(exc.message) from exc
             _log_crm_change(db, business_id, "deal", deal_id, "person_id", str(old_person_id), str(body.person_id), ctx.get_user_id())
         if body.clear_next_follow_up and body.next_follow_up_at is not None:
-            raise ValueError("هم‌زمان نمی‌توان پیگیری را تنظیم و پاک کرد")
+            raise ValueError("AI_VE_48cdeff48a16")
         if body.clear_expected_close_date and body.expected_close_date is not None:
-            raise ValueError("هم‌زمان نمی‌توان تاریخ پیش‌بینی را تنظیم و پاک کرد")
+            raise ValueError("AI_VE_bd85e68edbed")
         if body.code is not None and str(body.code).strip():
             deal.code = str(body.code).strip()
         for field in ("title", "amount", "currency_id", "probability_percent", "expected_close_date", "next_follow_up_at", "document_id", "description", "extra_info", "won_reason_code", "lost_reason_code", "competitor_name"):
@@ -624,7 +625,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 return _crm_deal_result(db, business_id, deal)
         except ApiError as exc:
             raise ValueError(exc.message) from exc
-        raise ValueError("entity_type باید lead یا deal باشد")
+        raise ValueError("AI_VE_47c378ef316c")
 
     registry.register(AIFunction(
         name="set_crm_organization",
@@ -645,7 +646,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         deal_id = int(args["deal_id"])
         deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
         if not deal:
-            raise ValueError("فرصت فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_af208e04da35")
         from app.services.crm_enterprise_service import guard_record
         guard_record(db, business_id, context["user_context"], "deal", deal, write=True)
         db.delete(deal)
@@ -671,7 +672,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         from app.services.crm_enterprise_service import guard_record
         deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
         if deal is None:
-            raise ValueError("فرصت فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_af208e04da35")
         guard_record(db, business_id, context["user_context"], "deal", deal, write=True)
         body = CrmDealLinesReplaceRequest(lines=args.get("lines", []))
         result = crm_deal_line_service.replace_lines(
@@ -716,16 +717,16 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
             selectinload(Deal.lines), selectinload(Deal.stage),
         ).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
         if not deal:
-            raise ValueError("فرصت فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_af208e04da35")
         from app.services.crm_enterprise_service import guard_record
         guard_record(db, business_id, context["user_context"], "deal", deal)
         if deal.document_id:
-            raise ValueError("برای این فرصت فروش قبلاً فاکتور صادر شده است")
+            raise ValueError("AI_VE_7d447b617f21")
 
         business = db.query(Business).filter(Business.id == business_id).first()
         currency_id = deal.currency_id or (business.default_currency_id if business else None)
         if not currency_id:
-            raise ValueError("ارز فرصت یا ارز پیش‌فرض کسب‌وکار تنظیم نشده است")
+            raise ValueError("AI_VE_b4b4078bfa5d")
 
         lines = []
         for line in sorted(deal.lines, key=lambda item: (item.sort_order or 0, item.id)):
@@ -743,7 +744,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 "description": line.description, "extra_info": extra,
             })
         if not lines:
-            raise ValueError("برای صدور فاکتور حداقل یک خط دارای کالا لازم است")
+            raise ValueError("AI_VE_714f1b0c8ab9")
 
         return {
             "posted": False,
@@ -840,9 +841,9 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
             row = db.query(Person.id).filter(Person.id == entity_id, Person.business_id == business_id).first()
             action = next_action_for_person(db, business_id, entity_id, ctx=context.get("user_context")) if row else None
         else:
-            raise ValueError("entity_type باید lead، deal یا person باشد")
+            raise ValueError("AI_VE_005099c5c88c")
         if row is None:
-            raise ValueError("رکورد در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_eb20583ab51c")
         if not action:
             return {"next_action": None}
         return {"next_action": {"code": action.get("code"), "title": action.get("title"), "reason": action.get("reason")}}
@@ -885,27 +886,27 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         if args.get("confirmed") is not True:
             return {"created": False, "draft": draft, "reason": "confirmation_required"}
         if not draft.get("due_at"):
-            raise ValueError("جمله باید موعد داشته باشد، مثل امروز، فردا یا ۳ روز")
+            raise ValueError("AI_VE_52ebbe062bbc")
         db, business_id = context["db"], int(context["business_id"])
         ctx = context["user_context"]
         person_id = args.get("person_id")
         lead_id = args.get("lead_id")
         deal_id = args.get("deal_id")
         if not any((person_id, lead_id, deal_id)):
-            raise ValueError("یکی از person_id، lead_id یا deal_id لازم است")
+            raise ValueError("AI_VE_26376979c2cb")
         if lead_id:
             lead = db.query(Lead).filter(Lead.id == int(lead_id), Lead.business_id == business_id).first()
             if lead is None:
-                raise ValueError("سرنخ در کسب‌وکار متصل پیدا نشد")
+                raise ValueError("AI_VE_6999aa493e33")
             from app.services.crm_enterprise_service import guard_record
             guard_record(db, business_id, ctx, "lead", lead, write=True)
             person_id = person_id or lead.person_id
         if person_id and not db.query(Person.id).filter(Person.id == int(person_id), Person.business_id == business_id).first():
-            raise ValueError("شخص در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_78080ef4d375")
         if deal_id:
             linked_deal = db.query(Deal).filter(Deal.id == int(deal_id), Deal.business_id == business_id).first()
             if linked_deal is None:
-                raise ValueError("فرصت در کسب‌وکار متصل پیدا نشد")
+                raise ValueError("AI_VE_26ea12821d6d")
             from app.services.crm_enterprise_service import guard_record
             guard_record(db, business_id, ctx, "deal", linked_deal, write=True)
         now = datetime.utcnow()
@@ -965,26 +966,26 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         if body.lead_id:
             lead = db.query(Lead).filter(Lead.id == body.lead_id, Lead.business_id == business_id).first()
             if not lead:
-                raise ValueError("سرنخ در کسب‌وکار متصل پیدا نشد")
+                raise ValueError("AI_VE_6999aa493e33")
             from app.services.crm_enterprise_service import guard_record
             guard_record(db, business_id, ctx, "lead", lead, write=True)
         person_id = body.person_id or (lead.person_id if lead else None)
         if person_id and not db.query(Person.id).filter(Person.id == person_id, Person.business_id == business_id).first():
-            raise ValueError("شخص در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_78080ef4d375")
         if body.deal_id:
             linked_deal = db.query(Deal).filter(Deal.id == body.deal_id, Deal.business_id == business_id).first()
             if linked_deal is None:
-                raise ValueError("فرصت در کسب‌وکار متصل پیدا نشد")
+                raise ValueError("AI_VE_26ea12821d6d")
             from app.services.crm_enterprise_service import guard_record
             guard_record(db, business_id, ctx, "deal", linked_deal, write=True)
         _ensure_business_member(db, business_id, body.assigned_to_user_id)
         code = str(body.code or "").strip() or generate_document_code(db, business_id, "crm_activity", body.activity_date.date())
         if db.query(CrmActivity.id).filter(CrmActivity.business_id == business_id, CrmActivity.code == code).first():
-            raise ValueError("کد فعالیت CRM تکراری است")
+            raise ValueError("AI_VE_791a9d17a52e")
         extra = crm_custom_field_service.validate_and_merge_custom_values(db, business_id, "activity", body.extra_info, body.custom_fields)
         status = body.status or "open"
         if status not in {"open", "done", "cancelled"}:
-            raise ValueError("وضعیت فعالیت باید open، done یا cancelled باشد")
+            raise ValueError("AI_VE_754f17063c0b")
         activity = CrmActivity(
             business_id=business_id, person_id=person_id, lead_id=body.lead_id, code=code,
             activity_type=body.activity_type, subject=body.subject, description=body.description,
@@ -1044,18 +1045,18 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         body = CrmActivityUpdate(**{k: v for k, v in args.items() if k not in {"activity_id", "business_id"}})
         activity = db.query(CrmActivity).filter(CrmActivity.id == activity_id, CrmActivity.business_id == business_id).first()
         if not activity:
-            raise ValueError("فعالیت در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_090a2d43717a")
         from app.services.crm_enterprise_service import guard_activity, guard_record
         guard_activity(db, business_id, ctx, activity, write=True)
         if body.deal_id is not None and body.deal_id != activity.deal_id:
             linked_deal = db.query(Deal).filter(Deal.id == body.deal_id, Deal.business_id == business_id).first()
             if linked_deal is None:
-                raise ValueError("فرصت در کسب‌وکار متصل پیدا نشد")
+                raise ValueError("AI_VE_26ea12821d6d")
             guard_record(db, business_id, ctx, "deal", linked_deal, write=True)
         if body.code is not None and str(body.code).strip():
             code = str(body.code).strip()
             if db.query(CrmActivity.id).filter(CrmActivity.business_id == business_id, CrmActivity.code == code, CrmActivity.id != activity_id).first():
-                raise ValueError("کد فعالیت CRM تکراری است")
+                raise ValueError("AI_VE_791a9d17a52e")
             activity.code = code
         _ensure_business_member(db, business_id, body.assigned_to_user_id)
         if body.clear_deal:
@@ -1068,7 +1069,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                 setattr(activity, field, value)
         if body.status is not None:
             if body.status not in {"open", "done", "cancelled"}:
-                raise ValueError("وضعیت فعالیت باید open، done یا cancelled باشد")
+                raise ValueError("AI_VE_754f17063c0b")
             activity.status = body.status
             activity.completed_at = datetime.utcnow() if body.status == "done" else None
         if body.custom_fields is not None:
@@ -1093,7 +1094,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         activity_id = int(args["activity_id"])
         activity = db.query(CrmActivity).filter(CrmActivity.id == activity_id, CrmActivity.business_id == business_id).first()
         if not activity:
-            raise ValueError("فعالیت در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_090a2d43717a")
         from app.services.crm_enterprise_service import guard_activity
         guard_activity(db, business_id, context["user_context"], activity, write=True)
         db.delete(activity)
@@ -1155,11 +1156,11 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         if values is None:
             return []
         if len(values) > 50:
-            raise ValueError("هر توالی حداکثر ۵۰ گام می‌تواند داشته باشد")
+            raise ValueError("AI_VE_4d844bf9cd0d")
         steps = [CrmSequenceStepInput(**item) for item in values]
         orders = [step.step_order for step in steps]
         if len(orders) != len(set(orders)):
-            raise ValueError("step_order گام‌های توالی باید یکتا باشد")
+            raise ValueError("AI_VE_7825998a69cf")
         allowed_config = {
             "create_task": {"due_in_hours", "subject", "description", "priority"},
             "send_sms": {"message", "text"},
@@ -1170,11 +1171,11 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         for step in steps:
             config = step.action_config or {}
             if set(config) - allowed_config[step.action_type]:
-                raise ValueError(f"action_config برای {step.action_type} فیلد نامعتبر دارد")
+                raise ValueError(mcp_fmt("AI_VF_5adece9cbbc1", step=step))
             if step.action_type == "send_sms" and not (config.get("message") or config.get("text")):
-                raise ValueError("گام send_sms به message یا text نیاز دارد")
+                raise ValueError("AI_VE_cd0554a6b7cc")
             if step.action_type in {"update_lead_stage", "update_deal_stage"} and not config.get("stage_id"):
-                raise ValueError("گام تغییر مرحله به stage_id نیاز دارد")
+                raise ValueError("AI_VE_4a5295fd276b")
             if step.action_type in {"update_lead_stage", "update_deal_stage"}:
                 expected_process_type = "lead_funnel" if step.action_type == "update_lead_stage" else "sales_pipeline"
                 valid_stage = db.query(CrmProcessStage.id).join(
@@ -1185,9 +1186,9 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
                     CrmProcessDefinition.process_type == expected_process_type,
                 )).first()
                 if not valid_stage:
-                    raise ValueError(f"stage_id برای {step.action_type} باید به فرایند همین کسب‌وکار تعلق داشته باشد")
+                    raise ValueError(mcp_fmt("AI_VF_7459eb4339c6", step=step))
             if config.get("priority") and config["priority"] not in {"low", "normal", "high", "urgent"}:
-                raise ValueError("اولویت create_task نامعتبر است")
+                raise ValueError("AI_VE_ad3f1723851f")
         return steps
 
     def list_crm_sequences(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -1215,7 +1216,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
             CrmSequence.id == int(args["sequence_id"]), CrmSequence.business_id == int(context["business_id"]),
         ).first()
         if not sequence:
-            raise ValueError("توالی در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_44125b78cf3f")
         return _sequence_result(sequence)
 
     registry.register(AIFunction(
@@ -1278,7 +1279,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
             CrmSequence.id == sequence_id, CrmSequence.business_id == business_id,
         ).with_for_update().first()
         if not sequence:
-            raise ValueError("توالی در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_44125b78cf3f")
         steps = _parse_sequence_steps(args["steps"], db, business_id) if body.steps is not None else None
         if body.name is not None:
             sequence.name = body.name
@@ -1319,7 +1320,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         sequence_id = int(args["sequence_id"])
         sequence = db.query(CrmSequence).filter(CrmSequence.id == sequence_id, CrmSequence.business_id == business_id).first()
         if not sequence:
-            raise ValueError("توالی در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_44125b78cf3f")
         db.delete(sequence)
         db.commit()
         return {"sequence_id": sequence_id, "deleted": True}
@@ -1340,7 +1341,7 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         model = Lead if entity_type == "lead" else Deal
         target = db.query(model).filter(model.id == int(args["entity_id"]), model.business_id == business_id).first()
         if target is None:
-            raise ValueError("رکورد در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_eb20583ab51c")
         guard_record(db, business_id, context["user_context"], entity_type, target, write=True)
         enrollment = enroll_in_sequence(
             db, business_id, int(args["sequence_id"]), entity_type, int(args["entity_id"]),
@@ -1404,24 +1405,24 @@ def register_mcp_crm_functions(registry: "AIFunctionRegistry") -> None:
         user_ids = list(dict.fromkeys(body.auto_assign_user_ids or [])) if body.auto_assign_user_ids is not None else None
         if user_ids is not None:
             if len(user_ids) > 100:
-                raise ValueError("حداکثر ۱۰۰ عضو را برای تخصیص خودکار مشخص کن")
+                raise ValueError("AI_VE_b4e51f7ace3a")
             for user_id in user_ids:
                 _ensure_business_member(db, business_id, user_id)
         if body.score_rules is not None:
             allowed_keys = {"has_mobile", "has_email", "has_company", "stage_multiplier", "source_weights"}
             if set(body.score_rules) - allowed_keys:
-                raise ValueError("score_rules شامل کلید ناشناخته است")
+                raise ValueError("AI_VE_14a69bde125f")
             source_weights = body.score_rules.get("source_weights")
             if source_weights is not None:
                 if not isinstance(source_weights, dict) or len(source_weights) > 200:
-                    raise ValueError("source_weights باید یک شیء با حداکثر ۲۰۰ منبع باشد")
+                    raise ValueError("AI_VE_d419ad816c5c")
                 for key, value in source_weights.items():
                     if not isinstance(key, str) or len(key) > 50 or isinstance(value, bool) or not isinstance(value, int) or not -1000 <= value <= 1000:
-                        raise ValueError("هر وزن منبع باید عدد صحیح بین -۱۰۰۰ تا ۱۰۰۰ باشد")
+                        raise ValueError("AI_VE_809c9a550360")
             for key in allowed_keys - {"source_weights"}:
                 value = body.score_rules.get(key)
                 if value is not None and (isinstance(value, bool) or not isinstance(value, int) or not -1000 <= value <= 1000):
-                    raise ValueError(f"{key} باید عدد صحیح بین -۱۰۰۰ تا ۱۰۰۰ باشد")
+                    raise ValueError(mcp_fmt("AI_VF_d68212094721", key=key))
 
         settings = get_or_create_crm_settings(db, business_id)
         if body.lead_sla_hours is not None:

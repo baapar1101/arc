@@ -118,7 +118,7 @@ def get_warehouse_handler(args, context):
 
     data = mcp_run(get_warehouse, mcp_db(context), mcp_bid(context), int(args["warehouse_id"]))
     if not data:
-        raise ValueError("انبار یافت نشد")
+        raise ValueError("AI_VE_e5499477850d")
     return mcp_jsonable(data)
 
 
@@ -139,7 +139,7 @@ def update_warehouse_handler(args, context):
     payload = WarehouseUpdateRequest(**{k: v for k, v in args.items() if k in _WH_KEYS and k in args})
     result = mcp_run(update_warehouse, mcp_db(context), mcp_bid(context), int(args["warehouse_id"]), payload)
     if not result:
-        raise ValueError("انبار یافت نشد")
+        raise ValueError("AI_VE_e5499477850d")
     mcp_db(context).commit()
     return mcp_jsonable(mcp_unwrap(result))
 
@@ -149,7 +149,7 @@ def delete_warehouse_handler(args, context):
 
     ok = mcp_run(delete_warehouse, mcp_db(context), mcp_bid(context), int(args["warehouse_id"]))
     if not ok:
-        raise ValueError("انبار یافت نشد یا در اسناد استفاده شده و قابل حذف نیست")
+        raise ValueError("AI_VE_8e15991e11ba")
     return {"deleted": True, "id": int(args["warehouse_id"])}
 
 
@@ -158,7 +158,7 @@ def create_warehouse_location_handler(args, context):
 
     payload = {k: v for k, v in args.items() if k in _LOC_KEYS}
     if not payload.get("auto_generate_code") and not str(payload.get("code") or "").strip():
-        raise ValueError("کد محل الزامی است یا گزینهٔ تولید خودکار را فعال کنید")
+        raise ValueError("AI_VE_f52d6fb26838")
     return mcp_jsonable(
         mcp_run(create_location, mcp_db(context), mcp_bid(context), int(args["warehouse_id"]), payload)
     )
@@ -177,7 +177,7 @@ def update_warehouse_location_handler(args, context):
         payload,
     )
     if not result:
-        raise ValueError("محل انبار یافت نشد")
+        raise ValueError("AI_VE_d1655ccc0cb0")
     return mcp_jsonable(result)
 
 
@@ -186,7 +186,7 @@ def delete_warehouse_location_handler(args, context):
 
     ok = mcp_run(delete_location, mcp_db(context), mcp_bid(context), int(args["warehouse_id"]), int(args["location_id"]))
     if not ok:
-        raise ValueError("محل انبار یافت نشد")
+        raise ValueError("AI_VE_d1655ccc0cb0")
     return {"deleted": True, "id": int(args["location_id"])}
 
 
@@ -212,7 +212,7 @@ def update_warehouse_placement_handler(args, context):
         payload,
     )
     if not result:
-        raise ValueError("چیدمان یافت نشد")
+        raise ValueError("AI_VE_2bbe8bc7ebbd")
     return mcp_jsonable(result)
 
 
@@ -221,7 +221,7 @@ def delete_warehouse_placement_handler(args, context):
 
     ok = mcp_run(delete_placement, mcp_db(context), mcp_bid(context), int(args["warehouse_id"]), int(args["placement_id"]))
     if not ok:
-        raise ValueError("چیدمان یافت نشد")
+        raise ValueError("AI_VE_2bbe8bc7ebbd")
     return {"deleted": True, "id": int(args["placement_id"])}
 
 

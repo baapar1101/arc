@@ -49,6 +49,28 @@ from app.services.person_service import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _translate_import_errors(errors: List[dict], request: Request) -> List[dict]:
+    tr = get_request_translator(request)
+
+    def _one(raw: object) -> str:
+        s = str(raw)
+        if ": " in s:
+            prefix, code = s.rsplit(": ", 1)
+            if code.isidentifier() or code == code.upper():
+                return f"{prefix}: {tr.t(code, default=code)}"
+        return tr.t(s, default=s)
+
+    out: List[dict] = []
+    for err in errors:
+        item = dict(err)
+        msgs = item.get("errors") or []
+        item["errors"] = [_one(x) for x in msgs]
+        out.append(item)
+    return out
+
+
 from app.services.person_opening_balance_service import (
     create_person_with_opening_balance,
     get_person_opening_balance_eligibility,
@@ -483,7 +505,7 @@ async def export_persons_excel(
 
     # Locale and RTL/LTR handling
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -510,7 +532,7 @@ async def export_persons_excel(
                 value = ", ".join(str(v) for v in value)
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
             cell.border = border
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
 
     # Auto-width columns
@@ -731,7 +753,7 @@ async def export_persons_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
@@ -741,11 +763,11 @@ async def export_persons_pdf(
         fa_font_url_bold = ""
     
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}
         """
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
@@ -1147,7 +1169,7 @@ async def get_person_share_link_endpoint(
             link, request_base_url=str(request.base_url), db=db
         )},
         request=request,
-        message="وضعیت لینک اشتراک",
+        message="SHARE_LINK_STATUS",
     )
 
 
@@ -1512,9 +1534,9 @@ async def import_persons_excel(
                 "would_skip_conflict": would_skip_conflict,
             }
             return success_response(
-                data={"summary": summary, "errors": errors, "warnings": warnings},
+                data={"summary": summary, "errors": _translate_import_errors(errors, request), "warnings": warnings},
                 request=request,
-                message="پیش‌نمایش ایمپورت اشخاص (اجرای واقعی انجام نشد)",
+                message="PERSON_IMPORT_PREVIEW",
             )
 
         for row_idx, create_req in valid_rows:
@@ -1531,7 +1553,7 @@ async def import_persons_excel(
                     skipped_apply += 1
                 except Exception:
                     logger.exception("person import create failed business_id=%s row=%s", business_id, row_idx)
-                    errors.append({"row": row_idx, "errors": ["خطای غیرمنتظره در ایجاد شخص"]})
+                    errors.append({"row": row_idx, "errors": ["PERSON_CREATE_UNEXPECTED"]})
                     skipped_apply += 1
             elif conflict_n == "insert":
                 skipped += 1
@@ -1550,7 +1572,7 @@ async def import_persons_excel(
                     skipped_apply += 1
                 except Exception:
                     logger.exception("person import update failed business_id=%s row=%s", business_id, row_idx)
-                    errors.append({"row": row_idx, "errors": ["خطای غیرمنتظره در بروزرسانی شخص"]})
+                    errors.append({"row": row_idx, "errors": ["PERSON_UPDATE_UNEXPECTED"]})
                     skipped_apply += 1
 
         skipped += skipped_apply
@@ -1573,7 +1595,7 @@ async def import_persons_excel(
             invalidate_persons_cache(business_id, fiscal_year_id=None)
 
         return success_response(
-            data={"summary": summary, "errors": errors, "warnings": warnings},
+            data={"summary": summary, "errors": _translate_import_errors(errors, request), "warnings": warnings},
             request=request,
             message="PERSON_IMPORT_RESULT",
         )
@@ -2164,7 +2186,7 @@ async def export_debtors_report_excel(
     ws.title = tr.t("UI_DEBTORS_REPORT", default="Debtors Report")
     
     # RTL handling for Persian
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -2222,7 +2244,7 @@ async def export_debtors_report_excel(
             cell.border = border
             
             # RTL alignment for Persian text and numbers
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 if isinstance(value, (int, float)):
                     cell.alignment = Alignment(horizontal="right")
                 elif isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
@@ -2559,7 +2581,7 @@ async def export_debtors_report_pdf(
                 try:
                     num_value = float(value) if not isinstance(value, (int, float)) else value
                     # Format with thousand separators
-                    if is_fa:
+                    if locale in ARABIC_SCRIPT_LOCALES:
                         value = f"{num_value:,.0f}".replace(',', '٬')
                     else:
                         value = f"{num_value:,.2f}"
@@ -2633,7 +2655,7 @@ async def export_debtors_report_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
@@ -2643,11 +2665,11 @@ async def export_debtors_report_pdf(
         fa_font_url_bold = ""
     
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}
         """
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
@@ -3041,7 +3063,7 @@ async def export_creditors_report_excel(
     ws.title = tr.t("UI_CREDITORS_REPORT", default="Creditors Report")
     
     # RTL handling for Persian
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -3099,7 +3121,7 @@ async def export_creditors_report_excel(
             cell.border = border
             
             # RTL alignment for Persian text and numbers
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 if isinstance(value, (int, float)):
                     cell.alignment = Alignment(horizontal="right")
                 elif isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
@@ -3436,7 +3458,7 @@ async def export_creditors_report_pdf(
                 try:
                     num_value = float(value) if not isinstance(value, (int, float)) else value
                     # Format with thousand separators
-                    if is_fa:
+                    if locale in ARABIC_SCRIPT_LOCALES:
                         value = f"{num_value:,.0f}".replace(',', '٬')
                     else:
                         value = f"{num_value:,.2f}"
@@ -3510,7 +3532,7 @@ async def export_creditors_report_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
@@ -3520,11 +3542,11 @@ async def export_creditors_report_pdf(
         fa_font_url_bold = ""
     
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}
         """
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
@@ -4037,7 +4059,7 @@ async def export_people_transactions_report_excel(
     ws = wb.active
     ws.title = get_translator(locale).t("MSG_PEOPLE_TRANSACTIONS_REPORT_E1C73D", default="People Transactions Report")
 
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -4103,7 +4125,7 @@ async def export_people_transactions_report_excel(
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
             cell.border = border
 
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 if isinstance(value, (int, float)):
                     cell.alignment = Alignment(horizontal="right")
                 elif isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
@@ -4447,7 +4469,7 @@ async def export_people_transactions_report_pdf(
                 try:
                     num_value = float(value) if not isinstance(value, (int, float)) else value
                     # Format with thousand separators
-                    if is_fa:
+                    if locale in ARABIC_SCRIPT_LOCALES:
                         value = f"{num_value:,.0f}".replace(',', '٬')
                     else:
                         value = f"{num_value:,.2f}"
@@ -4530,7 +4552,7 @@ async def export_people_transactions_report_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
@@ -4540,11 +4562,11 @@ async def export_people_transactions_report_pdf(
         fa_font_url_bold = ""
     
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}
         """
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """

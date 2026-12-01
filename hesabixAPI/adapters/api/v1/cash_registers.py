@@ -261,7 +261,7 @@ async def export_cash_registers_excel(
     ws.title = "CashRegisters"
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -292,7 +292,7 @@ async def export_cash_registers_excel(
                 value = ", ".join(str(v) for v in value)
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
             cell.border = border
-            if locale == 'fa':
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
 
     for column in ws.columns:
@@ -503,7 +503,7 @@ async def export_cash_registers_pdf(
     fa_font_url_regular = ""
     fa_font_url_bold = ""
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             from app.services.pdf.template_renderer import load_farsi_font_data_uris
             fa_reg, fa_bold = load_farsi_font_data_uris()
             fa_font_url_regular = fa_reg or ""
@@ -513,11 +513,11 @@ async def export_cash_registers_pdf(
         fa_font_url_bold = ""
     
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}
         """
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"""
           @font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}
         """
@@ -883,7 +883,7 @@ async def export_cash_petty_turnover_excel(
     ws.title = "CashPettyTurnover"
     
     # RTL برای فارسی
-    if is_fa:
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -925,7 +925,7 @@ async def export_cash_petty_turnover_excel(
                 value = ''
             cell = ws.cell(row=row_idx, column=col_idx, value=value)
             cell.border = border
-            if is_fa:
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
             elif isinstance(value, str) and value.replace(',', '').replace('.', '').isdigit():
                 cell.alignment = Alignment(horizontal="right")

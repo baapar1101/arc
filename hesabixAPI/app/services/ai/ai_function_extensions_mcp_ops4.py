@@ -152,14 +152,14 @@ def _woo(context) -> None:
     from app.core.woocommerce_plugin_dependency import check_woocommerce_plugin_active
 
     if not check_woocommerce_plugin_active(mcp_db(context), mcp_bid(context)):
-        raise ValueError("افزونه ووکامرس برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_58c50869bd1d")
 
 
 def _basalam(context) -> None:
     from app.core.basalam_plugin_dependency import check_basalam_plugin_active
 
     if not check_basalam_plugin_active(mcp_db(context), mcp_bid(context)):
-        raise ValueError("افزونه باسلام برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_aae74edd3adc")
 
 
 def _person(context, person_id: int):
@@ -172,7 +172,7 @@ def _person(context, person_id: int):
         .first()
     )
     if row is None:
-        raise ValueError("شخص در این کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_661fa76dbf3a")
     return row
 
 
@@ -181,9 +181,9 @@ def _payout(context, payout_id: int):
 
     row = mcp_db(context).query(WalletPayout).filter(WalletPayout.id == int(payout_id)).first()
     if row is None:
-        raise ValueError("درخواست تسویه یافت نشد")
+        raise ValueError("AI_VE_5faefbe878e5")
     if int(row.business_id) != mcp_bid(context):
-        raise ValueError("این درخواست تسویه متعلق به کسب‌وکار متصل نیست")
+        raise ValueError("AI_VE_9d3bb0ea1b69")
     return row
 
 
@@ -321,7 +321,7 @@ def clear_basalam_dead_letter_handler(args, context):
         return mcp_jsonable(
             mcp_run(clear_sync_dead_letter, mcp_db(context), mcp_bid(context), mode="ids", dlq_ids=ids)
         )
-    raise ValueError('باید all=true یا dlq_ids غیرخالی ارسال شود')
+    raise ValueError('AI_VE_410498e95190')
 
 
 def sync_basalam_inbound_chats_handler(args, context):
@@ -418,7 +418,7 @@ def save_data_table_column_settings_handler(args, context):
     table_id = mcp_run(validate_table_id, str(args["table_id"]))
     settings = args.get("settings")
     if not isinstance(settings, dict):
-        raise ValueError("settings باید شیء باشد")
+        raise ValueError("AI_VE_2afc075b6e3f")
     data = mcp_run(
         save_column_settings,
         mcp_db(context),

@@ -55,21 +55,21 @@ def _parse_optional_int(v: Any) -> Optional[int]:
     if v is None:
         return None
     if isinstance(v, bool):
-        raise ValueError("انتظار عدد صحیح است")
+        raise ValueError("EXPECT_INTEGER")
     if isinstance(v, int):
         return v
     if isinstance(v, float):
         if v != v or abs(v - round(v)) > 1e-9:
-            raise ValueError("انتظار عدد صحیح است")
+            raise ValueError("EXPECT_INTEGER")
         return int(round(v))
     try:
         f = float(str(v).strip())
         i = int(f)
         if abs(f - i) > 1e-9:
-            raise ValueError("انتظار عدد صحیح است")
+            raise ValueError("EXPECT_INTEGER")
         return i
     except (ValueError, TypeError):
-        raise ValueError("عدد صحیح نامعتبر") from None
+        raise ValueError("INVALID_INTEGER") from None
 
 
 def _parse_optional_float(v: Any) -> Optional[float]:
@@ -77,17 +77,17 @@ def _parse_optional_float(v: Any) -> Optional[float]:
     if v is None:
         return None
     if isinstance(v, bool):
-        raise ValueError("انتظار عدد است")
+        raise ValueError("EXPECT_NUMBER")
     if isinstance(v, (int, float)):
         if isinstance(v, float) and v != v:
-            raise ValueError("عدد نامعتبر")
+            raise ValueError("INVALID_NUMBER")
         return float(v)
     if isinstance(v, Decimal):
         return float(v)
     try:
         return float(Decimal(str(v).strip()))
     except (InvalidOperation, ValueError):
-        raise ValueError("عدد اعشاری نامعتبر") from None
+        raise ValueError("INVALID_DECIMAL") from None
 
 
 def _parse_optional_bool(v: Any) -> Optional[bool]:
@@ -101,7 +101,7 @@ def _parse_optional_bool(v: Any) -> Optional[bool]:
         return True
     if s in ("0", "false", "no", "off"):
         return False
-    raise ValueError("مقدار بولی نامعتبر")
+    raise ValueError("INVALID_BOOLEAN")
 
 
 def _format_pydantic_errors(e: ValidationError) -> List[str]:
@@ -109,11 +109,11 @@ def _format_pydantic_errors(e: ValidationError) -> List[str]:
     try:
         for er in e.errors():
             loc = ".".join(str(x) for x in er.get("loc", ()) if isinstance(x, (str, int)))
-            msg = str(er.get("msg", "خطای اعتبارسنجی"))
+            msg = str(er.get("msg", "VALIDATION_ERROR"))
             prefix = f"{loc}: " if loc else ""
             out.append(f"{prefix}{msg}")
     except Exception:
-        out.append("خطای اعتبارسنجی داده شخص")
+        out.append("PERSON_DATA_VALIDATION_ERROR")
     return out
 
 
@@ -162,14 +162,14 @@ def prepare_person_import_item(item: Dict[str, Any]) -> Tuple[Dict[str, Any], Li
             try:
                 out["person_group_id"] = _parse_optional_int(pg)
             except ValueError:
-                row_errors.append("person_group_id نامعتبر است")
+                row_errors.append("INVALID_PERSON_GROUP_ID")
 
     sc_raw = item.get("share_count")
     if sc_raw is not None and str(sc_raw).strip() != "":
         try:
             out["share_count"] = _parse_optional_int(sc_raw)
         except ValueError:
-            row_errors.append("share_count نامعتبر است")
+            row_errors.append("INVALID_SHARE_COUNT")
     else:
         out.pop("share_count", None)
 
@@ -188,7 +188,7 @@ def prepare_person_import_item(item: Dict[str, Any]) -> Tuple[Dict[str, Any], Li
         try:
             out[nk] = _parse_optional_float(item.get(nk))
         except ValueError:
-            row_errors.append(f"{nk} نامعتبر است")
+            row_errors.append("INVALID_FIELD")
 
     for bk in (
         "commission_exclude_discounts",
@@ -204,7 +204,7 @@ def prepare_person_import_item(item: Dict[str, Any]) -> Tuple[Dict[str, Any], Li
             else:
                 out[bk] = parsed
         except ValueError:
-            row_errors.append(f"{bk} نامعتبر است")
+            row_errors.append("INVALID_FIELD")
 
     return out, row_errors
 
@@ -227,7 +227,7 @@ def validate_row_as_create_request(
     except ValidationError as e:
         return None, _format_pydantic_errors(e)
     if not _has_person_kind(req):
-        return None, ["نوع شخص الزامی است (person_type یا person_types)"]
+        return None, ["PERSON_TYPE_REQUIRED"]
     # Pydantic v2: اعتبارسنجی root قدیمی کلاس PersonCreateRequest اعمال نمی‌شود
     types_list = list(req.person_types) if req.person_types else []
     pt = req.person_type
@@ -235,7 +235,7 @@ def validate_row_as_create_request(
     if is_sh:
         sc = req.share_count
         if sc is None or (isinstance(sc, int) and sc <= 0):
-            return None, ["برای سهامدار، مقدار تعداد سهام الزامی و باید بزرگتر از صفر باشد"]
+            return None, ["SHAREHOLDER_SHARES_REQUIRED"]
     return req, []
 
 

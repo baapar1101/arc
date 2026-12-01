@@ -353,7 +353,7 @@ async def export_receipts_payments_excel(
     """خروجی Excel لیست اسناد دریافت و پرداخت"""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from app.core.i18n import negotiate_locale, get_translator, apply_format
+    from app.core.i18n import negotiate_locale, get_translator, apply_format, ARABIC_SCRIPT_LOCALES
     
     # Build query dict from flat body
     # For export, we limit to reasonable number to prevent memory issues
@@ -446,7 +446,7 @@ async def export_receipts_payments_excel(
 
     # Locale and RTL/LTR handling
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -477,7 +477,7 @@ async def export_receipts_payments_excel(
             cell.border = border
             
             # RTL alignment for Persian text
-            if locale == 'fa' and isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
+            if isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
                 cell.alignment = Alignment(horizontal="right")
 
     # Auto-width columns
@@ -688,6 +688,7 @@ async def export_single_receipt_payment_pdf(
             formatted_generated_at=now,
             preparer_name=(result.get("created_by_name") or pn or None),
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
@@ -922,6 +923,7 @@ async def export_receipts_payments_pdf(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
         footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)

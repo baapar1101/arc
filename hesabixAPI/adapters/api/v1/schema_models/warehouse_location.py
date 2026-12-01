@@ -24,7 +24,7 @@ class WarehouseLocationCreateRequest(BaseModel):
 		if not self.auto_generate_code:
 			c = (self.code or "").strip()
 			if not c:
-				raise ValueError("کد محل الزامی است یا گزینهٔ تولید خودکار را فعال کنید")
+				raise ValueError("LOCATION_CODE_OR_AUTOGENERATE_REQUIRED")
 		return self
 
 

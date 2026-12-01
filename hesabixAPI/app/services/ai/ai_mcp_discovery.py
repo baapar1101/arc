@@ -193,7 +193,7 @@ def visible_tool_catalog(
     if _channel_uses_mcp_filter(ctx):
         from app.core.ai_mcp_plugin_dependency import apply_visible_catalog_plugin_gate
 
-        return apply_visible_catalog_plugin_gate(db, business_id, catalog)
+        return apply_visible_catalog_plugin_gate(db, business_id, catalog, locale=getattr(ctx, "language", None))
     return catalog
 
 

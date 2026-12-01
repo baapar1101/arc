@@ -295,7 +295,7 @@ class CrmActivityCreate(BaseModel):
     @model_validator(mode="after")
     def require_person_or_lead(self) -> "CrmActivityCreate":
         if not self.person_id and not self.lead_id:
-            raise ValueError("یکی از person_id یا lead_id الزامی است")
+            raise ValueError("PERSON_OR_LEAD_REQUIRED")
         return self
 
 

@@ -26,7 +26,7 @@ def _plugin(db, bid: int) -> None:
     from app.core.distribution_plugin_dependency import check_distribution_plugin_active
 
     if not check_distribution_plugin_active(db, int(bid)):
-        raise ValueError("افزونه توزیع برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_a1273bec3060")
 
 
 def list_distribution_team_members_handler(args, context):

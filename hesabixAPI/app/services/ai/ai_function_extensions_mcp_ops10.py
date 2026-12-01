@@ -134,7 +134,7 @@ def _invoice(db, bid: int, invoice_id: int):
 
     inv = db.query(Document).filter(Document.id == int(invoice_id), Document.business_id == int(bid)).first()
     if not inv:
-        raise ValueError("فاکتور در این کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_7b9ca58a713c")
     return inv
 
 
@@ -153,7 +153,7 @@ def create_warehouse_document_from_invoice_handler(args, context):
     db, bid = mcp_db(context), mcp_bid(context)
     inv = _invoice(db, bid, int(args["invoice_id"]))
     if bool(getattr(inv, "is_proforma", False)):
-        raise ValueError("برای پیش‌فاکتور ایجاد حواله مجاز نیست")
+        raise ValueError("AI_VE_a7f4f178eed7")
     lines = args.get("lines")
     if not isinstance(lines, list) or not lines:
         lines = _load_invoice_lines(db, int(args["invoice_id"]))
@@ -161,7 +161,7 @@ def create_warehouse_document_from_invoice_handler(args, context):
     if movement in ("in", "out"):
         lines = [ln for ln in lines if (ln.get("extra_info") or {}).get("movement") == movement]
         if not lines:
-            raise ValueError("هیچ خطی با حرکت انتخاب‌شده یافت نشد")
+            raise ValueError("AI_VE_7262a14d549c")
     extra = {
         k: args[k]
         for k in ("document_date", "description", "delivery_method", "carrier_name", "recipient_name", "recipient_phone", "tracking_number")
@@ -180,7 +180,7 @@ def search_warehouse_invoice_sources_handler(args, context):
     key = str(args.get("invoice_type") or "sales").strip().lower()
     cfg = _INVOICE_SOURCE_CONFIG.get(key)
     if not cfg:
-        raise ValueError("نوع فاکتور معتبر نیست")
+        raise ValueError("AI_VE_e549152184bf")
     take = max(1, min(50, int(args.get("take") or 20)))
     skip = max(0, int(args.get("skip") or 0))
     return mcp_jsonable(
@@ -464,7 +464,7 @@ def get_storage_file_dependencies_handler(args, context):
         .first()
     )
     if not fs:
-        raise ValueError("فایل یافت نشد")
+        raise ValueError("AI_VE_c02c4761e3b0")
     deps = FileDependencyService(db).get_dependencies(fs)
     return mcp_jsonable(
         {

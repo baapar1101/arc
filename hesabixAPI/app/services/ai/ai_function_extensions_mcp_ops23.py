@@ -69,13 +69,13 @@ def update_business_voice_settings_handler(args, context):
     is_admin = bool(ctx.is_superadmin()) if callable(getattr(ctx, "is_superadmin", None)) else bool(getattr(ctx, "is_superadmin", False))
     is_owner = bool(ctx.is_business_owner(bid)) if callable(getattr(ctx, "is_business_owner", None)) else False
     if not (is_admin or is_owner):
-        raise ValueError("فقط مالک کسب‌وکار می‌تواند تنظیمات صوت را تغییر دهد")
+        raise ValueError("AI_VE_60b887d0f08a")
     row = BusinessAIVoiceSettingsRepository(db).get_or_create(bid)
     policy = AIVoicePolicyRepository(db).get_or_create()
     if "allow_cloud_audio" in args:
         want = bool(args.get("allow_cloud_audio"))
         if want and not policy.allow_cloud_audio and not is_admin:
-            raise ValueError("ارسال صوت به ابر در سطح سیستم خاموش است")
+            raise ValueError("AI_VE_aa503c0d2774")
         row.allow_cloud_audio = want
     if "preferred_stt_code" in args:
         row.preferred_stt_code = args.get("preferred_stt_code") or None

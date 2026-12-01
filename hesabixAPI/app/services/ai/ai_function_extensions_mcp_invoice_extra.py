@@ -5,6 +5,7 @@ from copy import deepcopy
 from typing import Any, Dict
 
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _ROLES = {AIRole.USER, AIRole.BUSINESS_OWNER, AIRole.OPERATOR, AIRole.ADMIN}
 
@@ -35,9 +36,9 @@ def _authorized_document(db, ctx, business_id: int, invoice_id: int, action: str
 
     doc = db.query(Document).filter(Document.id == invoice_id, Document.business_id == business_id).first()
     if not doc or doc.document_type not in SUPPORTED_INVOICE_TYPES:
-        raise ValueError("فاکتور در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_a88d270bd895")
     if not has_invoice_type_permission_for_business(ctx, db, business_id, doc.document_type, action):
-        raise ValueError(f"دسترسی {action} برای نوع {doc.document_type} مجاز نیست")
+        raise ValueError(mcp_fmt("AI_VF_b83e7ddc1f5c", action=action, doc=doc))
     return doc
 
 
@@ -114,7 +115,7 @@ def _search_installments(args, context):
     query.setdefault("take", 100)
     query.setdefault("skip", 0)
     if query.get("take", 100) > 200:
-        raise ValueError("حداکثر ۲۰۰ قسط در هر صفحه قابل دریافت است")
+        raise ValueError("AI_VE_e2f79279deeb")
     return search_installments(context["db"], int(context["business_id"]), query)
 
 
@@ -151,7 +152,7 @@ def _update_invoice_tag(args, context):
     db, bid = context["db"], int(context["business_id"])
     data = {k: v for k, v in args.items() if k != "tag_id"}
     if not data:
-        raise ValueError("حداقل یک فیلد برای تغییر برچسب ارسال کنید")
+        raise ValueError("AI_VE_76539f6deb17")
     item = update_invoice_tag(db, bid, int(args["tag_id"]), data)
     db.commit()
     return {"item": item}
@@ -184,7 +185,7 @@ def _revoke_share_link(args, context):
     invoice_id = int(args["invoice_id"])
     _authorized_document(db, ctx, bid, invoice_id, "edit")
     if not revoke_share_link(db, business_id=bid, document_id=invoice_id, user_id=ctx.get_user_id()):
-        raise ValueError("لینک فعالی برای لغو وجود ندارد")
+        raise ValueError("AI_VE_6c527538bc11")
     return {"invoice_id": invoice_id, "revoked": True}
 
 
@@ -195,7 +196,7 @@ def _update_share_link_payment(args, context):
     _authorized_document(db, ctx, bid, invoice_id, "edit")
     patch = {k: args[k] for k in ("online_payment_enabled", "online_payment_gateway_id") if k in args}
     if not patch:
-        raise ValueError("حداقل یک تنظیم پرداخت آنلاین را مشخص کنید")
+        raise ValueError("AI_VE_2fe0f174ce58")
     link = update_document_share_link_payment_options(db, business_id=bid, document_id=invoice_id, user_id=ctx.get_user_id(), patch=patch)
     return _name_link(link, db)
 

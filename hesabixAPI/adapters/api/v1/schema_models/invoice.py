@@ -63,7 +63,7 @@ class InvoiceCreateRequest(BaseModel):
     @validator('items')
     def validate_items(cls, v):
         if not v or len(v) == 0:
-            raise ValueError('فاکتور باید حداقل یک آیتم داشته باشد')
+            raise ValueError("INVOICE_ITEMS_REQUIRED")
         return v
     
     class Config:

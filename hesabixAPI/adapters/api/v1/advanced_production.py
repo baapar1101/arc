@@ -288,6 +288,7 @@ def _export(db: Session, business_id: int, report_key: str, body: Dict[str, Any]
 		title=title,
 		summary={k: v for k, v in (data.get("summary") or {}).items() if isinstance(v, (int, float, str))},
 		export_filename_timestamp=export_filename_timestamp,
+		locale=translator.locale,
 	)
 	if kind == "pdf":
 		return list_pdf_response(

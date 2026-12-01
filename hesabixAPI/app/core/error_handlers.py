@@ -65,6 +65,15 @@ def _translate_validation_error(request: Request, exc: RequestValidationError) -
 			or (isinstance(msg, str) and "email address" in msg.lower())
 		):
 			msg = translator.t("INVALID_EMAIL")
+		else:
+			raw = msg
+			ctx_err = ctx.get("error")
+			if ctx_err is not None:
+				raw = str(ctx_err)
+			elif isinstance(raw, str) and raw.lower().startswith("value error,"):
+				raw = raw.split(",", 1)[1].strip()
+			if isinstance(raw, str) and raw.strip():
+				msg = translator.t(raw, default=raw)
 
 		details.append({"loc": loc, "msg": msg, "type": type_})
 

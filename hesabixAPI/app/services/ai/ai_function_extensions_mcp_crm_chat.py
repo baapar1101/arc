@@ -184,7 +184,7 @@ def send_crm_chat_agent_message_handler(args, context):
     body = (args.get("body") or "").strip() or None
     fid = (args.get("file_storage_id") or "").strip() or None
     if not body and not fid:
-        raise ValueError("متن پیام یا file_storage_id الزامی است.")
+        raise ValueError("AI_VE_f2dceac2da22")
     return mcp_jsonable(
         mcp_await(
             chat_svc.post_agent_message(

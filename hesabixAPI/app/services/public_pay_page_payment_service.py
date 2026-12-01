@@ -643,13 +643,16 @@ def ensure_public_pay_receipt_token(db: Session, tx: WalletTransaction, *, usern
 	return token
 
 
-def _status_label(status: str) -> str:
+def _status_label(status: str, tr=None) -> str:
+	from app.core.i18n import get_translator
+
+	t = tr or get_translator("fa")
 	value = (status or "").strip().lower()
 	if value in ("succeeded", "success"):
-		return "موفق"
+		return t.t("PAY_STATUS_SUCCESS", default="Successful")
 	if value in ("failed", "fail"):
-		return "ناموفق"
-	return "در انتظار تأیید"
+		return t.t("PAY_STATUS_FAILED", default="Failed")
+	return t.t("PAY_STATUS_PENDING", default="Awaiting confirmation")
 
 
 def public_pay_receipt_url(db: Session, *, username: str, token: str, request_base: str | None = None) -> str:
@@ -681,7 +684,14 @@ def qr_png_data_uri(payload: str) -> str:
 	return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def get_public_pay_receipt(db: Session, username: str, token: str, *, request_base: str | None = None) -> Dict[str, Any]:
+def get_public_pay_receipt(
+	db: Session,
+	username: str,
+	token: str,
+	*,
+	request_base: str | None = None,
+	tr=None,
+) -> Dict[str, Any]:
 	from app.services.business_pay_page_service import get_public_pay_page, normalize_username
 
 	token = (token or "").strip()
@@ -729,7 +739,7 @@ def get_public_pay_receipt(db: Session, username: str, token: str, *, request_ba
 		"pdf_url": f"{url}/pdf",
 		"qr_data_uri": qr_uri,
 		"status": status or "pending",
-		"status_label": _status_label(status),
+		"status_label": _status_label(status, tr=tr),
 		"success": success,
 		"failed": failed,
 		"amount": amount,
@@ -744,7 +754,7 @@ def get_public_pay_receipt(db: Session, username: str, token: str, *, request_ba
 		"payer_note": ex.get("payer_note") or "",
 		"display_title": page_payload.get("display_title"),
 		"show_logo": bool(page_payload.get("show_logo")),
-		"business_rows": public_business_contact_rows(identity),
+		"business_rows": public_business_contact_rows(identity, tr=tr),
 		**identity,
 	}
 
@@ -753,7 +763,16 @@ def render_public_pay_receipt_pdf(context: Dict[str, Any]) -> bytes:
 	from app.core.payment_response import jinja_env, pay_page_font_file_uri
 	from app.core.weasyprint_runtime import load_weasyprint
 
+	from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator
+
 	pdf_ctx = dict(context)
+	tr = pdf_ctx.get("tr") or get_translator(pdf_ctx.get("locale") or "fa")
+	loc = getattr(tr, "locale", None) or pdf_ctx.get("locale") or "fa"
+	rtl = loc in ARABIC_SCRIPT_LOCALES
+	pdf_ctx["tr"] = tr
+	pdf_ctx.setdefault("html_lang", loc.replace("_", "-"))
+	pdf_ctx.setdefault("html_dir", "rtl" if rtl else "ltr")
+	pdf_ctx.setdefault("th_align", "right" if rtl else "left")
 	pdf_ctx.setdefault("fa_font_url_regular", pay_page_font_file_uri("YekanBakhFaNum-Regular.ttf"))
 	pdf_ctx.setdefault("fa_font_url_bold", pay_page_font_file_uri("YekanBakhFaNum-Bold.ttf"))
 	html = jinja_env.get_template("pdf/public_pay_receipt.html").render(**pdf_ctx)
