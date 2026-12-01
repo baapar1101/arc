@@ -1,0 +1,84 @@
+name: ARC public backend connectivity diagnostic
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/diagnose-arc-backend-connectivity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-only-connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public health and CORS without credentials
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          from urllib.error import HTTPError, URLError
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          endpoint = "https://tamastore.ir/api/v1/health"
+          origin = "https://arc-crm-three.vercel.app"
+          opener = build_opener(NoRedirect())
+          errors = []
+
+          def probe(request):
+              try:
+                  with opener.open(request, timeout=15) as response:
+                      return response.status, response.headers, response.read(65536)
+              except HTTPError as exc:
+                  print(f"{request.get_method()}: HTTP {exc.code}")
+              except (URLError, TimeoutError) as exc:
+                  print(f"{request.get_method()}: unavailable ({type(exc).__name__})")
+              return None, {}, b""
+
+          status, headers, body = probe(Request(endpoint, headers={
+              "Accept": "application/json", "Origin": origin, "Cache-Control": "no-cache"
+          }))
+          print(f"Health HTTP status: {status}")
+          if status == 200:
+              try:
+                  payload = json.loads(body)
+                  data = payload.get("data", {})
+                  services = data.get("services", {})
+                  healthy = payload.get("success") is True and data.get("status") == "ok" and services.get("database") == "ok" and services.get("redis") in ("ok", "disabled")
+                  print(f"Health contract: {'healthy' if healthy else 'unhealthy or unexpected'}")
+                  version = data.get("version")
+                  if isinstance(version, str) and re.fullmatch(r"[A-Za-z0-9._+-]{1,80}", version):
+                      print(f"Reported application version: {version}")
+                  else:
+                      print("No valid application version reported.")
+                  if not healthy:
+                      errors.append("Health response unhealthy or unexpected")
+              except (ValueError, TypeError, AttributeError):
+                  errors.append("Invalid health response")
+              if headers.get("Access-Control-Allow-Origin") not in (origin, "*"):
+                  errors.append("Health response lacks allowed frontend origin")
+          else:
+              errors.append("Health endpoint unavailable")
+
+          status, headers, _ = probe(Request(endpoint, method="OPTIONS", headers={
+              "Origin": origin,
+              "Access-Control-Request-Method": "GET",
+              "Access-Control-Request-Headers": "authorization,content-type",
+          }))
+          print(f"CORS preflight HTTP status: {status}")
+          allowed = headers.get("Access-Control-Allow-Origin") in (origin, "*")
+          methods = {item.strip().upper() for item in headers.get("Access-Control-Allow-Methods", "").split(",")}
+          allowed_headers = {item.strip().lower() for item in headers.get("Access-Control-Allow-Headers", "").split(",")}
+          if status not in (200, 204) or not allowed or "GET" not in methods or "authorization" not in allowed_headers or "content-type" not in allowed_headers:
+              errors.append("Authorization/content-type CORS preflight not verified")
+
+          for error in errors:
+              print(f"Diagnostic issue: {error}")
+          print("This diagnostic does not access customer data or verify the Alembic revision or production backup.")
+          if errors:
+              sys.exit(1)
+          PY
