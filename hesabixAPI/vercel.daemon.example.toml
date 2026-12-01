@@ -7,3 +7,11 @@ root = "."
 entrypoint = "Dockerfile.vercel"
 command = ["python", "arc_rq_daemon.py"]
 instances.iad1 = 1
+
+# Scheduler inventory is complete, but business-job audit allowlist is empty.
+# Do not enable or rename this example: no managed business loops are approved.
+[daemons.arc-scheduler]
+root = "."
+entrypoint = "Dockerfile.vercel"
+command = ["python", "arc_scheduler_daemon.py"]
+instances.iad1 = 1
