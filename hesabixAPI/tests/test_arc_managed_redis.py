@@ -1,0 +1,96 @@
+"""Managed Redis contract tests (no external connection for unit cases)."""
+import os
+import operator
+
+import pytest
+
+from app.core.settings import Settings
+from app.core.managed_redis import managed_redis_client, managed_redis_endpoints
+
+
+def settings(cache="rediss://default:ci-password@cache.example.invalid:6379",
+             queue="rediss://default:ci-password@queue.example.invalid:6379"):
+    return Settings(_env_file=None, arc_cache_redis_url=cache, arc_queue_redis_url=queue)
+
+
+def test_separate_verified_cache_and_queue():
+    config = settings()
+    cache = managed_redis_client(config)
+    queue = managed_redis_client(config, queue=True)
+    try:
+        a = cache.connection_pool.connection_kwargs
+        b = queue.connection_pool.connection_kwargs
+        assert a["host"] != b["host"]
+        assert a["decode_responses"] is True
+        assert b["decode_responses"] is False
+        for kwargs in (a, b):
+            assert kwargs["ssl_cert_reqs"] == "required"
+            assert kwargs["ssl_check_hostname"] is True
+            assert kwargs["db"] == 0
+    finally:
+        cache.close()
+        queue.close()
+
+
+@pytest.mark.parametrize("cache", [
+    None,
+    "redis://default:DO_NOT_LOG@cache.example.invalid",
+    "rediss://default:DO_NOT_LOG@cache.example.invalid/1",
+    "rediss://default:DO_NOT_LOG@cache.example.invalid?ssl_cert_reqs=none",
+    "rediss://cache.example.invalid",
+    "rediss://default:DO_NOT_LOG@cache.example.invalid:99999",
+    "rediss://default:DO_NOT_LOG@queue.example.invalid",
+])
+def test_invalid_settings_fail_without_secret(cache):
+    with pytest.raises(ValueError) as exc:
+        managed_redis_endpoints(settings(cache=cache))
+    assert "DO_NOT_LOG" not in str(exc.value)
+
+
+def test_invalid_managed_config_never_falls_back(monkeypatch):
+    from app.core import cache, queue
+    config = settings(queue=None)
+    cache.invalidate_redis_configuration_cache()
+    monkeypatch.setattr(cache, "get_settings", lambda: config)
+    monkeypatch.setattr(queue, "get_settings", lambda: config)
+    monkeypatch.setattr(queue, "get_redis_client", lambda: pytest.fail("legacy cache called"))
+    try:
+        assert cache.get_redis_client(force_reconnect=True) is None
+        assert queue.is_redis_enabled_in_configuration() is True
+        assert queue.get_redis_connection() is None
+    finally:
+        cache.invalidate_redis_configuration_cache()
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="isolated TLS Redis fixtures required")
+def test_real_tls_cache_and_rq(monkeypatch):
+    from app.core import cache, queue
+    from rq import SimpleWorker
+    config = Settings(_env_file=None)
+    endpoints = managed_redis_endpoints(config)
+    assert endpoints[0][:2] == ("127.0.0.1", 16379)
+    assert endpoints[1][:2] == ("127.0.0.1", 16380)
+    cache.invalidate_redis_configuration_cache()
+    monkeypatch.setattr(cache, "get_settings", lambda: config)
+    monkeypatch.setattr(queue, "get_settings", lambda: config)
+    c = cache.get_redis_client(force_reconnect=True)
+    q = queue.get_redis_connection()
+    assert c is not None and q is not None
+    try:
+        assert c.set("arc:ci:marker", "cache-only", ex=60)
+        assert c.get("arc:ci:marker") == "cache-only"
+        assert q.get("arc:ci:marker") is None
+        job_queue = queue.get_queue("arc-tls-ci")
+        assert job_queue is not None
+        try:
+            job = job_queue.enqueue(operator.add, 19, 23)
+            worker = SimpleWorker([job_queue], connection=job_queue.connection)
+            worker.work(burst=True)
+            job.refresh()
+            assert job.is_finished
+            assert job.result == 42
+        finally:
+            job_queue.connection.close()
+    finally:
+        cache.invalidate_redis_configuration_cache()
+        q.close()
