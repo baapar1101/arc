@@ -78,3 +78,52 @@ async def test_oversized_upload_never_contacts_provider(monkeypatch):
     with pytest.raises(HTTPException) as error:
         await storage.put_private_file(storage.new_blob_key(), b"four")
     assert error.value.status_code == 413
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure, expected", [
+    (None, "verified"), ("upload", "failed"), ("read", "failed"),
+    ("cleanup", "failed"),
+])
+async def test_synthetic_startup_roundtrip_cleanup(monkeypatch, failure, expected):
+    from vercel_entry import blob_roundtrip
+    created = []
+    deleted = []
+
+    async def put(key, content):
+        assert key.startswith("arc/files/")
+        created.append((key, content))
+        if failure == "upload":
+            raise RuntimeError("provider detail")
+
+    async def read(key, *, expected_size, checksum):
+        assert key == created[0][0]
+        payload = created[0][1]
+        assert expected_size == len(payload)
+        assert checksum == hashlib.sha256(payload).hexdigest()
+        if failure == "read":
+            raise RuntimeError("provider detail")
+        return payload
+
+    async def delete(key):
+        assert key == created[0][0]
+        deleted.append(key)
+        if failure == "cleanup":
+            raise RuntimeError("provider detail")
+
+    monkeypatch.setattr(storage, "put_private_file", put)
+    monkeypatch.setattr(storage, "read_private_file", read)
+    monkeypatch.setattr(blob, "delete_blob", delete)
+    assert await blob_roundtrip() == expected
+    assert deleted == [created[0][0]]
+
+
+def test_platform_never_enables_business_api():
+    from fastapi.testclient import TestClient
+    from vercel_entry import app
+    with TestClient(app) as client:
+        response = client.get("/__arc/platform")
+        assert response.status_code == 200
+        assert response.json()["business_api_enabled"] is False
+        assert response.json()["production_ready"] is False
+        assert client.get("/api/v1/health").status_code == 503
