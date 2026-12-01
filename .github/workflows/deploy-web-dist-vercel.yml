@@ -1,103 +1,228 @@
 name: Deploy Web Distribution to Vercel
 
+# Manual release gate: never publish a frontend before backend readiness.
 on:
-  workflow_run:
-    workflows:
-      - Build Web Distribution
-    types:
-      - completed
-    branches:
-      - master
   workflow_dispatch:
+    inputs:
+      distribution_sha:
+        description: 'Full approved web-dist commit SHA'
+        required: true
+        type: string
+      source_sha:
+        description: 'Full corresponding master source commit SHA'
+        required: true
+        type: string
+      expected_backend_version:
+        description: 'Expected version from the operator-verified deployed backend'
+        required: true
+        type: string
+      backend_verified:
+        description: 'Compatible backend, recoverable backup and staging smoke tests verified'
+        required: true
+        type: boolean
+        default: false
 
+permissions:
+  contents: read
 concurrency:
-  group: vercel-production
-  cancel-in-progress: true
+  group: arc-vercel-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_OFpaSntE2Rg4LnPFmGom2g8l
+  VERCEL_PROJECT_ID: prj_DfA2Ti0kG9dLUbYAMyOJW3ELXsq8
+  PRODUCTION_URL: https://arc-crm-three.vercel.app
 
 jobs:
+  verify-distribution:
+    if: github.ref == 'refs/heads/master' && inputs.backend_verified == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.verify.outputs.build }}
+    steps:
+      - name: Checkout approved distribution
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.distribution_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable distribution and source ancestry
+        id: verify
+        env:
+          DIST_SHA: ${{ inputs.distribution_sha }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DIST_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$DIST_SHA"
+          git merge-base --is-ancestor "$DIST_SHA" refs/remotes/origin/web-dist
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+          test "$(git log -1 --format=%s)" = "Web build ${SOURCE_SHA:0:7}"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          build = json.loads(Path("version.json").read_text())["build"]
+          assert re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z-[0-9a-f]+-[0-9a-f]{8}", build), build
+          assert build.endswith("-" + os.environ["SOURCE_SHA"][:8]), build
+          html = Path("index.html").read_text()
+          assert "https://tamastore.ir" in html and "example.invalid" not in html
+          assert "flutter_bootstrap" in html
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"build={build}\n")
+          print(f"Verified approved web distribution: {build}")
+          PY
+      - name: Verify production backend health before deployment
+        env:
+          EXPECTED_BACKEND_VERSION: ${{ inputs.expected_backend_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          expected = os.environ["EXPECTED_BACKEND_VERSION"].strip()
+          assert expected, "Expected backend version is required"
+          try:
+              req = Request("https://tamastore.ir/api/v1/health", headers={
+                  "Accept": "application/json", "Cache-Control": "no-cache"
+              })
+              with build_opener(NoRedirect()).open(req, timeout=15) as response:
+                  payload = json.load(response)
+          except (HTTPError, URLError, ValueError, TimeoutError) as exc:
+              raise SystemExit("Could not verify production backend health") from None
+
+          def validate_health(payload, expected):
+              assert isinstance(payload, dict) and payload.get("success") is True, "Backend health response unsuccessful"
+              data = payload.get("data")
+              assert isinstance(data, dict) and data.get("status") == "ok", "Backend is not healthy"
+              services = data.get("services", {})
+              assert services.get("database") == "ok", "Backend database is not healthy"
+              assert services.get("redis") in ("ok", "disabled"), "Backend Redis is not healthy"
+              assert data.get("version") == expected, "Backend version differs from approved version"
+
+          validate_health(payload, expected)
+          print("Production backend health and expected version verified.")
+          PY
+
   deploy-production:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+    needs: verify-distribution
+    if: github.ref == 'refs/heads/master' && inputs.backend_verified == true
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      VERCEL_ORG_ID: team_mCiroE8XpriX8TKvXVP3C9HA
-      VERCEL_PROJECT_ID: prj_E7v4wBSOacOAbugsPRqaJGZeAcnZ
-      PRODUCTION_URL: https://hesabix-arc.vercel.app
-      VERCEL_CLI_VERSION: 59.20.0
-
+    environment: arc-production
     steps:
-      - name: Require deployment credential
-        shell: bash
+      - name: Deploy approved Git distribution to ARC
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -z "${VERCEL_TOKEN:-}" ]; then
-            echo "::error::Repository secret VERCEL_TOKEN is not configured."
-            exit 1
-          fi
-
-      - name: Checkout published web distribution
-        uses: actions/checkout@v4
-        with:
-          ref: web-dist
-          fetch-depth: 1
-
-      - name: Link existing Vercel project
+          VERCEL_TOKEN: ${{ secrets.ARC_VERCEL_TOKEN }}
+          DIST_SHA: ${{ inputs.distribution_sha }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p .vercel
-          cat > .vercel/project.json <<JSON
-          {"orgId":"$VERCEL_ORG_ID","projectId":"$VERCEL_PROJECT_ID"}
-          JSON
+          python3 - <<'PY'
+          import json, os, re, time
+          from urllib.parse import urlencode
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError
 
-      - name: Read expected build version
-        id: expected
-        shell: bash
-        run: |
-          set -euo pipefail
-          BUILD="$(python3 -c 'import json; print(json.load(open("version.json"))["build"])')"
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "Deploying web-dist build: $BUILD"
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
 
-      - name: Deploy existing web-dist to production
-        id: deploy
-        shell: bash
+          token = os.environ["VERCEL_TOKEN"]
+          if not token:
+              raise SystemExit("Configure ARC_VERCEL_TOKEN in the protected arc-production environment.")
+          org, project, sha = (os.environ[k] for k in ("VERCEL_ORG_ID", "VERCEL_PROJECT_ID", "DIST_SHA"))
+          assert re.fullmatch(r"[0-9a-f]{40}", sha)
+          opener = build_opener(NoRedirect())
+
+          def api(path, payload=None):
+              url = "https://api.vercel.com" + path + "?" + urlencode({"teamId": org})
+              body = None if payload is None else json.dumps(payload).encode()
+              request = Request(url, data=body, headers={
+                  "Authorization": "Bearer " + token,
+                  "Content-Type": "application/json",
+              })
+              try:
+                  with opener.open(request, timeout=60) as response:
+                      data = json.load(response)
+              except HTTPError as exc:
+                  raise SystemExit(f"Vercel API returned HTTP {exc.code} at {path}") from None
+              return data.get("deployment", data)
+
+          current = api("/v9/projects/" + project)
+          assert current["id"] == project and current["accountId"] == org and current["name"] == "arc-crm"
+          result = api("/v13/deployments", {
+              "name": "arc-crm",
+              "project": project,
+              "target": "production",
+              "gitSource": {"type": "github", "org": "baapar1101", "repo": "arc", "ref": "web-dist", "sha": sha},
+              "projectSettings": {"framework": None, "buildCommand": "", "installCommand": "", "outputDirectory": "."},
+          })
+          deployment = result.get("id") or result.get("uid")
+          assert isinstance(deployment, str) and re.fullmatch(r"dpl_[A-Za-z0-9]+", deployment)
+          print(f"Deployment created: {deployment}")
+          for _ in range(80):
+              info = api("/v13/deployments/" + deployment)
+              state = info.get("readyState") or info.get("state")
+              if state == "READY":
+                  break
+              if state in {"ERROR", "CANCELED"}:
+                  raise SystemExit(f"Deployment {deployment}: {state}")
+              time.sleep(5)
+          else:
+              raise SystemExit(f"Deployment {deployment} did not reach READY")
+          meta = info.get("meta", {})
+          assert info.get("projectId", info.get("project", {}).get("id")) == project
+          assert info.get("target") == "production"
+          assert meta.get("githubCommitSha") == sha and meta.get("githubCommitRef") == "web-dist"
+          assert meta.get("githubOrg") == "baapar1101" and meta.get("githubRepo") == "arc"
+          assert not info.get("aliasError")
+          print(f"Verified READY deployment: {deployment}, commit {sha}")
+          PY
+      - name: Verify production alias serves approved build
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          set -euo pipefail
-          DEPLOY_URL="$(npx --yes vercel@$VERCEL_CLI_VERSION deploy             --prod             --yes             --token="$VERCEL_TOKEN")"
-          echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
-          echo "Deployment URL: $DEPLOY_URL"
-
-      - name: Verify deployment is READY
+          EXPECTED_BUILD: ${{ needs.verify-distribution.outputs.build }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.ARC_VERCEL_AUTOMATION_BYPASS_SECRET }}
         shell: bash
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
         run: |
           set -euo pipefail
-          npx --yes vercel@$VERCEL_CLI_VERSION inspect             "$DEPLOY_URL"             --wait             --token="$VERCEL_TOKEN"
+          python3 - <<'PY'
+          import json, os, time
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
 
-      - name: Verify production alias version
-        shell: bash
-        env:
-          EXPECTED_BUILD: ${{ steps.expected.outputs.build }}
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 24); do
-            ACTUAL_BUILD="$(curl -fsS               "$PRODUCTION_URL/version.json?deploy_check=$GITHUB_RUN_ID-$attempt"               | python3 -c 'import json,sys; print(json.load(sys.stdin).get("build",""))'               || true)"
-            if [ "$ACTUAL_BUILD" = "$EXPECTED_BUILD" ]; then
-              echo "Production verified: $ACTUAL_BUILD"
-              exit 0
-            fi
-            echo "Waiting for production alias: expected=$EXPECTED_BUILD actual=$ACTUAL_BUILD"
-            sleep 5
-          done
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
 
-          echo "::error::Production alias did not serve the expected web-dist build."
-          exit 1
+          opener = build_opener(NoRedirect())
+          secret = os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET")
+          headers = {"Cache-Control": "no-cache"}
+          if secret:
+              headers["x-vercel-protection-bypass"] = secret
+          for attempt in range(24):
+              try:
+                  url = os.environ["PRODUCTION_URL"] + f"/version.json?deploy_check={os.environ['GITHUB_RUN_ID']}-{attempt}"
+                  with opener.open(Request(url, headers=headers), timeout=10) as response:
+                      actual = json.load(response).get("build")
+                  if actual == os.environ["EXPECTED_BUILD"]:
+                      print(f"Production version verified: {actual}")
+                      break
+              except HTTPError as exc:
+                  if exc.code in (401, 403):
+                      raise SystemExit("Protected alias: configure the optional automation bypass secret.") from None
+              except (URLError, ValueError, TimeoutError):
+                  pass
+              time.sleep(5)
+          else:
+              raise SystemExit("Production alias did not serve the approved build.")
+          PY

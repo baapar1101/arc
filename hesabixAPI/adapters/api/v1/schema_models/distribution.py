@@ -360,7 +360,7 @@ class DailyPlanPublishPayload(BaseModel):
 	plan_date: Optional[str] = Field(None, description="YYYY-MM-DD")
 	target_user_id: Optional[int] = Field(None, gt=0)
 	all_assigned: bool = False
-	locked: bool = True
+	locked: bool = False
 	notes: Optional[str] = None
 
 
@@ -413,3 +413,12 @@ class NewOutletPayload(BaseModel):
 	weekday: Optional[int] = Field(None, ge=0, le=6)
 	sort_order: Optional[int] = None
 	notes: Optional[str] = None
+
+class VanLotApprovalPayload(BaseModel):
+    native_lot_id: int = Field(..., gt=0)
+    review_hash: str = Field(..., pattern=r"^[0-9a-f]{64}$")
+    evidence_allocation_ids: List[int] = Field(..., min_length=1, max_length=500)
+    reason: str = Field(..., min_length=1, max_length=4000)
+
+class VanLotRemediationPayload(BaseModel):
+    approval_id: int = Field(..., gt=0)

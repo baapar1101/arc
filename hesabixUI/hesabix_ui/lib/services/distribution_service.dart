@@ -56,6 +56,7 @@ class DistributionService {
     int? targetUserId,
   }) async {
     final query = <String, dynamic>{
+      'include_recovery_status': 'true',
       if (planDate != null) 'plan_date': planDate,
       if (targetUserId != null) 'target_user_id': '$targetUserId',
     };
@@ -404,6 +405,86 @@ class DistributionService {
   }) async {
     final res = await _api.get<Map<String, dynamic>>(
       '/api/v1/distribution/business/$businessId/vans/$vanId/stock',
+    );
+    return _dataMap(res.data);
+  }
+
+
+  Future<Map<String, dynamic>> listLegacyVanLots({
+    required int businessId,
+    required int vanId,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/distribution/business/$businessId/vans/$vanId/legacy-lots',
+    );
+    return _dataMap(res.data);
+  }
+
+  Future<Map<String, dynamic>> reviewLegacyVanLot({
+    required int businessId,
+    required int vanId,
+    required int legacyRowId,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/distribution/business/$businessId/vans/$vanId/legacy-lots/$legacyRowId/review',
+    );
+    return _dataMap(res.data);
+  }
+
+  Future<Map<String, dynamic>> listLegacyVanLotApprovals({
+    required int businessId,
+    required int vanId,
+    int limit = 50,
+    int? beforeId,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/distribution/business/$businessId/vans/$vanId/legacy-lot-approvals',
+      query: <String, dynamic>{
+        'limit': '$limit',
+        if (beforeId != null) 'before_id': '$beforeId',
+      },
+    );
+    return _dataMap(res.data);
+  }
+
+  Future<Map<String, dynamic>> approveLegacyVanLot({
+    required int businessId,
+    required int vanId,
+    required int legacyRowId,
+    required Map<String, dynamic> payload,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/distribution/business/$businessId/vans/$vanId/legacy-lots/$legacyRowId/approve',
+      data: payload,
+    );
+    return _dataMap(res.data);
+  }
+
+  Future<Map<String, dynamic>> remediateLegacyVanLot({
+    required int businessId,
+    required int vanId,
+    required int legacyRowId,
+    required int approvalId,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/distribution/business/$businessId/vans/$vanId/legacy-lots/$legacyRowId/remediate',
+      data: <String, dynamic>{'approval_id': approvalId},
+    );
+    return _dataMap(res.data);
+  }
+
+  Future<Map<String, dynamic>> listLegacyVanLotRemediations({
+    required int businessId,
+    required int vanId,
+    int limit = 50,
+    int? beforeId,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/distribution/business/$businessId/vans/$vanId/legacy-lot-remediations',
+      query: <String, dynamic>{
+        'limit': '$limit',
+        if (beforeId != null) 'before_id': '$beforeId',
+      },
     );
     return _dataMap(res.data);
   }

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import false as sql_false
-from sqlalchemy import func, or_
+from sqlalchemy import and_, func, or_, text, true
 from sqlalchemy.orm import Session, joinedload
 
 from adapters.db.models.distribution import (
@@ -25,7 +26,7 @@ from adapters.db.models.document import Document
 from adapters.db.models.person import Person
 from adapters.db.models.product import Product
 from app.core.auth_dependency import AuthContext
-from app.core.business_calendar import business_today
+from app.core.business_calendar import business_day_utc_bounds, business_today
 from app.core.distribution_plugin_dependency import check_distribution_plugin_active
 from app.core.responses import ApiError
 from app.services.distribution_geo import person_coords
@@ -81,7 +82,7 @@ def get_distribution_settings_row(db: Session, business_id: int) -> Optional[Dis
 	)
 
 
-def get_or_create_distribution_settings(db: Session, business_id: int) -> DistributionBusinessSettings:
+def get_or_create_distribution_settings(db: Session, business_id: int, *, commit: bool = True) -> DistributionBusinessSettings:
 	row = get_distribution_settings_row(db, business_id)
 	if row:
 		return row
@@ -100,7 +101,10 @@ def get_or_create_distribution_settings(db: Session, business_id: int) -> Distri
 		updated_at=datetime.utcnow(),
 	)
 	db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return row
 
@@ -147,8 +151,8 @@ def _use_strict_catalog_for_field_user(db: Session, business_id: int, ctx: AuthC
 		return False
 	if ctx.has_business_permission("distribution", "reports_team"):
 		return False
-	s = get_or_create_distribution_settings(db, business_id)
-	return not bool(s.shared_routing_catalog)
+	s = get_distribution_settings_row(db, business_id)
+	return not bool(getattr(s, "shared_routing_catalog", False))
 
 
 def _can_manage_distribution(ctx: AuthContext, business_id: int) -> bool:
@@ -504,14 +508,214 @@ def get_plan_lock(
 
 def plan_lock_to_dict(row: Optional[DistributionDailyPlanLock]) -> Dict[str, Any]:
 	if not row:
-		return {"published": False, "locked": False, "published_at": None, "published_by_user_id": None}
+		return {"published": False, "locked": False, "published_at": None, "published_by_user_id": None, "plan_snapshot_status": "not_locked", "requires_republication": False}
 	return {
 		"published": True,
 		"locked": bool(row.is_locked),
 		"published_at": row.published_at.isoformat() + "Z" if row.published_at else None,
 		"published_by_user_id": row.published_by_user_id,
 		"notes": row.notes,
+		"plan_snapshot_status": (
+			"available" if row.is_locked and isinstance(row.plan_snapshot, dict)
+			else "missing" if row.is_locked else "not_locked"
+		),
+		"requires_republication": bool(row.is_locked and not isinstance(row.plan_snapshot, dict)),
 	}
+
+
+_PLAN_PUBLICATION_ADVISORY_LOCK_NAMESPACE = 174021
+
+
+def _serialize_distribution_plan_mutation(db: Session, business_id: int) -> None:
+	"""Serialize publication and related edits per business until commit/rollback.
+
+	PostgreSQL uses an advisory transaction lock; SQL Server uses an exclusive
+	transaction-owned application lock in the current database. Both protect the
+	read/check/write sequence from concurrent writes using this helper. SQLite
+	is used only for isolated unit tests and has no cross-session lock here.
+	"""
+	dialect = db.get_bind().dialect.name
+	if dialect == "sqlite":
+		return
+	if dialect == "postgresql":
+		db.execute(
+			text("SELECT pg_advisory_xact_lock(:namespace, :business_id)"),
+			{
+				"namespace": _PLAN_PUBLICATION_ADVISORY_LOCK_NAMESPACE,
+				"business_id": int(business_id),
+			},
+		).scalar()
+		return
+	if dialect == "mssql":
+		# SET NOCOUNT keeps the stored-procedure batch to one result set,
+		# compatible with the pymssql/pyodbc SQLAlchemy mssql dialects.
+		result = db.execute(
+			text("""
+				SET NOCOUNT ON;
+				DECLARE @distribution_lock_result int;
+				BEGIN TRY
+					EXEC @distribution_lock_result = sys.sp_getapplock
+						@Resource = :resource,
+						@LockMode = 'Exclusive',
+						@LockOwner = 'Transaction',
+						@LockTimeout = 10000;
+				END TRY
+				BEGIN CATCH
+					SET NOCOUNT OFF;
+					THROW;
+				END CATCH;
+				-- NOCOUNT is connection-scoped. Leaving it ON makes pymssql
+				-- report rowcount=-1 for subsequent ORM UPDATE statements,
+				-- causing SQLAlchemy to raise StaleDataError on valid writes.
+				SET NOCOUNT OFF;
+				SELECT @distribution_lock_result;
+			"""),
+			{
+				"resource": (
+					f"hesabix:distribution:plan-mutation:"
+					f"{_PLAN_PUBLICATION_ADVISORY_LOCK_NAMESPACE}:{int(business_id)}"
+				),
+			},
+		).scalar_one()
+		if result is None or int(result) < 0:
+			raise ApiError(
+				"CONFLICT",
+				"Unable to obtain the distribution plan transaction lock; retry safely",
+				http_status=409,
+			)
+		return
+	# Never silently bypass coordination on an untested production dialect.
+	raise ApiError(
+		"SERVICE_UNAVAILABLE",
+		"Distribution plan transaction lock is unavailable for this database",
+		http_status=503,
+	)
+
+
+
+def _capture_plan_snapshot(
+	db: Session, business_id: int, target_user_id: int, plan_date: date,
+) -> Dict[str, Any]:
+	"""Capture only schedule data, not visit progress or publication metadata."""
+	current = get_daily_plan(db, business_id, target_user_id, plan_date)
+	if current.get("locked"):
+		raise ApiError("CONFLICT", "Existing locked plan must be explicitly unpublished before republishing", http_status=409)
+	snapshot = deepcopy({key: current[key] for key in (
+		"plan_date", "user_id", "items", "scheduled_count", "carried_over_count",
+	)})
+	snapshot["business_id"] = int(business_id)
+	_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, snapshot)
+	return snapshot
+
+
+def _validate_locked_plan_snapshot(
+	db: Session, business_id: int, target_user_id: int, plan_date: date, snapshot: Any,
+) -> None:
+	if not isinstance(snapshot, dict):
+		raise ApiError("CONFLICT", "Locked daily plan has no valid immutable snapshot", http_status=409)
+	items = snapshot.get("items")
+	if (
+		type(snapshot.get("business_id")) is not int or snapshot["business_id"] != business_id
+		or type(snapshot.get("user_id")) is not int or snapshot["user_id"] != target_user_id
+		or snapshot.get("plan_date") != plan_date.isoformat()
+		or not isinstance(items, list)
+		or any(not isinstance(item, dict) for item in items)
+		or any(type(snapshot.get(key)) is not int or snapshot[key] < 0 for key in ("scheduled_count", "carried_over_count"))
+		or snapshot["scheduled_count"] + snapshot["carried_over_count"] != len(items)
+	):
+		raise ApiError("CONFLICT", "Locked daily plan snapshot does not match the requested business, visitor or date", http_status=409)
+	_validate_locked_plan_snapshot_tenant_scope(db, business_id, target_user_id, plan_date, items)
+
+
+def _validate_locked_plan_snapshot_tenant_scope(
+	db: Session,
+	business_id: int,
+	target_user_id: int,
+	plan_date: date,
+	items: List[Dict[str, Any]],
+) -> None:
+	"""Fail closed if a persisted day plan references an unscoped customer/stop.
+
+	Only validate stable ownership and assignment IDs. Do not recalculate
+	route ordering, customer names, coordinates or carry-over status: a valid
+	immutable publication must remain the originally published snapshot.
+	"""
+	if not items:
+		return
+
+	def _positive_id(item: Dict[str, Any], field: str) -> int:
+		value = item.get(field)
+		# JSON snapshot IDs are integers; disallow bool/str/float coercion.
+		if type(value) is not int or value <= 0:
+			raise ApiError(
+				"CONFLICT",
+				"Locked daily plan contains an invalid customer, route or stop identifier",
+				http_status=409,
+			)
+		return value
+
+	by_stop: Dict[int, Tuple[int, int]] = {}
+	route_ids = set()
+	for item in items:
+		if not isinstance(item, dict):
+			raise ApiError("CONFLICT", "Invalid locked daily plan item", http_status=409)
+		person_id = _positive_id(item, "person_id")
+		route_id = _positive_id(item, "route_id")
+		stop_id = _positive_id(item, "stop_id")
+		# Duplicate stop entries are not valid itinerary items.
+		if stop_id in by_stop:
+			raise ApiError("CONFLICT", "Locked daily plan contains duplicate stops", http_status=409)
+		by_stop[stop_id] = (route_id, person_id)
+		route_ids.add(route_id)
+
+	assigned_routes = {
+		int(row[0])
+		for row in db.query(DistributionRouteAssignment.route_id).filter(
+			DistributionRouteAssignment.business_id == business_id,
+			DistributionRouteAssignment.user_id == target_user_id,
+			DistributionRouteAssignment.valid_from <= plan_date,
+			or_(
+				DistributionRouteAssignment.valid_to.is_(None),
+				DistributionRouteAssignment.valid_to >= plan_date,
+			),
+		).all()
+	}
+	if not route_ids.issubset(assigned_routes):
+		raise ApiError(
+			"CONFLICT", "Locked daily plan contains a route not assigned to this visitor",
+			http_status=409,
+		)
+
+	# Include business-scoped joins for the route *and* customer. Chunk
+	# stop IDs to stay below SQL Server's 2100 query-parameter limit.
+	verified: Dict[int, Tuple[int, int]] = {}
+	stop_ids = list(by_stop)
+	for pos in range(0, len(stop_ids), 750):
+		rows = (
+			db.query(
+				DistributionRouteStop.id,
+				DistributionRouteStop.route_id,
+				DistributionRouteStop.person_id,
+			)
+			.join(DistributionRoute, DistributionRoute.id == DistributionRouteStop.route_id)
+			.join(Person, Person.id == DistributionRouteStop.person_id)
+			.filter(
+				DistributionRouteStop.id.in_(stop_ids[pos:pos + 750]),
+				DistributionRoute.business_id == business_id,
+				Person.business_id == business_id,
+			)
+			.all()
+		)
+		verified.update({
+			int(stop_id): (int(route_id), int(person_id))
+			for stop_id, route_id, person_id in rows
+		})
+	if verified != by_stop:
+		raise ApiError(
+			"CONFLICT", "Locked daily plan has a missing or foreign-business customer, route or stop",
+			http_status=409,
+	)
+
 
 
 def _upsert_plan_lock_row(
@@ -525,6 +729,9 @@ def _upsert_plan_lock_row(
 	notes: Optional[str] = None,
 ) -> DistributionDailyPlanLock:
 	row = get_plan_lock(db, business_id, target_user_id, plan_date)
+	if row is not None and row.is_locked:
+		raise ApiError("CONFLICT", "Existing locked plan must be explicitly unpublished before republishing", http_status=409)
+	plan_snapshot = _capture_plan_snapshot(db, business_id, target_user_id, plan_date) if locked else None
 	now = datetime.utcnow()
 	if not row:
 		row = DistributionDailyPlanLock(
@@ -535,12 +742,14 @@ def _upsert_plan_lock_row(
 			published_by_user_id=int(actor_user_id),
 			published_at=now,
 			notes=notes,
+			plan_snapshot=plan_snapshot,
 			created_at=now,
 			updated_at=now,
 		)
 		db.add(row)
 	else:
 		row.is_locked = bool(locked)
+		row.plan_snapshot = plan_snapshot
 		row.published_by_user_id = int(actor_user_id)
 		row.published_at = now
 		if notes is not None:
@@ -556,24 +765,31 @@ def publish_daily_plan(
 	target_user_id: int,
 	plan_date: date,
 	*,
-	locked: bool = True,
+	locked: bool = False,
 	notes: Optional[str] = None,
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
-	if ctx is not None:
-		assert_user_visible_for_ctx(
-			db,
-			business_id,
-			ctx,
-			int(target_user_id),
-			write=True,
-			message="نشر برنامه این ویزیتور برای شما مجاز نیست.",
+	_serialize_distribution_plan_mutation(db, business_id)
+	try:
+		if ctx is not None:
+			assert_user_visible_for_ctx(
+				db,
+				business_id,
+				ctx,
+				int(target_user_id),
+				write=True,
+				message="نشر برنامه این ویزیتور برای شما مجاز نیست.",
+			)
+		if int(target_user_id) not in assigned_user_ids_for_date(db, business_id, plan_date):
+			raise ApiError("VALIDATION_ERROR", "Visitor has no active route assignment for this business/date", http_status=400)
+		row = _upsert_plan_lock_row(
+			db, business_id, actor_user_id, target_user_id, plan_date, locked=locked, notes=notes,
 		)
-	row = _upsert_plan_lock_row(
-		db, business_id, actor_user_id, target_user_id, plan_date, locked=locked, notes=notes,
-	)
-	db.commit()
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
 	db.refresh(row)
 	return plan_lock_to_dict(row)
 
@@ -581,8 +797,11 @@ def publish_daily_plan(
 def assigned_user_ids_for_date(db: Session, business_id: int, on_date: date) -> set:
 	rows = (
 		db.query(DistributionRouteAssignment.user_id)
+		.join(DistributionRoute, DistributionRoute.id == DistributionRouteAssignment.route_id)
 		.filter(
 			DistributionRouteAssignment.business_id == business_id,
+			DistributionRoute.business_id == business_id,
+			DistributionRoute.is_active == true(),  # SQL Server BIT requires equality.
 			DistributionRouteAssignment.valid_from <= on_date,
 			or_(
 				DistributionRouteAssignment.valid_to.is_(None),
@@ -601,26 +820,31 @@ def publish_daily_plans_for_date(
 	actor_user_id: int,
 	plan_date: date,
 	*,
-	locked: bool = True,
+	locked: bool = False,
 	notes: Optional[str] = None,
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
 	"""نشر برنامه برای همهٔ ویزیتورهای تخصیص‌یافته در آن روز (محدود به قلمرو ناظر)."""
 	_ensure_plugin(db, business_id)
-	ids = assigned_user_ids_for_date(db, business_id, plan_date)
-	if ctx is not None:
-		scoped = scoped_user_ids_for_ctx(db, business_id, ctx)
-		if scoped is not None:
-			ids = {uid for uid in ids if uid in scoped}
+	_serialize_distribution_plan_mutation(db, business_id)
 	items: List[Dict[str, Any]] = []
 	rows: List[DistributionDailyPlanLock] = []
-	for uid in sorted(ids):
-		rows.append(
-			_upsert_plan_lock_row(
-				db, business_id, actor_user_id, uid, plan_date, locked=locked, notes=notes,
+	try:
+		ids = assigned_user_ids_for_date(db, business_id, plan_date)
+		if ctx is not None:
+			scoped = scoped_user_ids_for_ctx(db, business_id, ctx)
+			if scoped is not None:
+				ids = {uid for uid in ids if uid in scoped}
+		for uid in sorted(ids):
+			rows.append(
+				_upsert_plan_lock_row(
+					db, business_id, actor_user_id, uid, plan_date, locked=locked, notes=notes,
+				)
 			)
-		)
-	db.commit()
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
 	for row in rows:
 		db.refresh(row)
 		item = plan_lock_to_dict(row)
@@ -641,6 +865,7 @@ def unpublish_daily_plan(
 	ctx: Optional[AuthContext] = None,
 ) -> None:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	if ctx is not None:
 		assert_user_visible_for_ctx(
 			db,
@@ -657,43 +882,144 @@ def unpublish_daily_plan(
 	db.commit()
 
 
-def assert_plan_unlocked_for_route(db: Session, business_id: int, route_id: int, plan_date: date) -> None:
-	settings = get_or_create_distribution_settings(db, business_id)
-	if not bool(getattr(settings, "lock_published_plans", False)):
-		return
-	assigns = (
-		db.query(DistributionRouteAssignment.user_id)
-		.filter(
-			DistributionRouteAssignment.business_id == business_id,
-			DistributionRouteAssignment.route_id == int(route_id),
-			DistributionRouteAssignment.valid_from <= plan_date,
-			or_(
-				DistributionRouteAssignment.valid_to.is_(None),
-				DistributionRouteAssignment.valid_to >= plan_date,
+def assert_route_has_no_locked_plans(
+	db: Session,
+	business_id: int,
+	route_id: int,
+	*,
+	plan_date: Optional[date] = None,
+) -> None:
+	"""Block shared-catalog edits affecting any locked visitor plan.
+
+	Locked day views use immutable snapshots. Source route edits remain blocked
+	while a publication is locked so the catalog and the published audit trail
+	stay aligned until an explicit unpublish.
+	"""
+	_serialize_distribution_plan_mutation(db, business_id)
+	q = (
+		db.query(DistributionDailyPlanLock.id)
+		.join(
+			DistributionRouteAssignment,
+			and_(
+				DistributionRouteAssignment.business_id == DistributionDailyPlanLock.business_id,
+				DistributionRouteAssignment.user_id == DistributionDailyPlanLock.user_id,
+				DistributionRouteAssignment.valid_from <= DistributionDailyPlanLock.plan_date,
+				or_(
+					DistributionRouteAssignment.valid_to.is_(None),
+					DistributionRouteAssignment.valid_to >= DistributionDailyPlanLock.plan_date,
+				),
 			),
 		)
-		.distinct()
-		.all()
-	)
-	uids = [int(r[0]) for r in assigns if r[0]]
-	if not uids:
-		return
-	locked = (
-		db.query(DistributionDailyPlanLock)
 		.filter(
 			DistributionDailyPlanLock.business_id == business_id,
-			DistributionDailyPlanLock.user_id.in_(uids),
-			DistributionDailyPlanLock.plan_date == plan_date,
-			DistributionDailyPlanLock.is_locked.is_(True),
+			DistributionRouteAssignment.route_id == route_id,
+			DistributionDailyPlanLock.is_locked == true(),
 		)
-		.first()
 	)
-	if locked:
+	if plan_date is not None:
+		q = q.filter(DistributionDailyPlanLock.plan_date == plan_date)
+	if q.first() is not None:
 		raise ApiError(
 			"CONFLICT",
-			"برنامهٔ این روز منتشر و قفل شده است؛ برای تغییر ترتیب ابتدا قفل را بردارید.",
+			"Route is used by a locked daily plan; unpublish before editing",
 			http_status=409,
 		)
+
+
+
+def assert_assignment_has_no_locked_plans(
+	db: Session,
+	business_id: int,
+	user_id: int,
+	valid_from: date,
+	valid_to: Optional[date],
+) -> None:
+	"""Protect an already-published visitor plan from assignment changes."""
+	if valid_to is not None and valid_to < valid_from:
+		raise ApiError("VALIDATION_ERROR", "valid_to must not precede valid_from", http_status=400)
+	_serialize_distribution_plan_mutation(db, business_id)
+	q = db.query(DistributionDailyPlanLock.id).filter(
+		DistributionDailyPlanLock.business_id == business_id,
+		DistributionDailyPlanLock.user_id == user_id,
+		DistributionDailyPlanLock.is_locked == true(),
+		DistributionDailyPlanLock.plan_date >= valid_from,
+	)
+	if valid_to is not None:
+		q = q.filter(DistributionDailyPlanLock.plan_date <= valid_to)
+	if q.first() is not None:
+		raise ApiError(
+			"CONFLICT",
+			"Visitor has a locked daily plan in this assignment period; unpublish first",
+			http_status=409,
+		)
+
+
+
+def assert_customer_schedule_unlocked(db: Session, business_id: int, person_id: int) -> None:
+	"""Block schedule/profile edits for customers on a locked visitor plan.
+
+	A visitor's due dates can be derived from the customer profile even
+	without editing a route stop, so this guard follows active assignments.
+	"""
+	_serialize_distribution_plan_mutation(db, business_id)
+	q = (
+		db.query(DistributionDailyPlanLock.id)
+		.join(
+			DistributionRouteAssignment,
+			and_(
+				DistributionRouteAssignment.business_id == DistributionDailyPlanLock.business_id,
+				DistributionRouteAssignment.user_id == DistributionDailyPlanLock.user_id,
+				DistributionRouteAssignment.valid_from <= DistributionDailyPlanLock.plan_date,
+				or_(
+					DistributionRouteAssignment.valid_to.is_(None),
+					DistributionRouteAssignment.valid_to >= DistributionDailyPlanLock.plan_date,
+				),
+			),
+		)
+		.join(DistributionRouteStop, DistributionRouteStop.route_id == DistributionRouteAssignment.route_id)
+		.filter(
+			DistributionDailyPlanLock.business_id == business_id,
+			DistributionDailyPlanLock.is_locked == true(),
+			DistributionRouteStop.person_id == person_id,
+		)
+	)
+	if q.first() is not None:
+		raise ApiError(
+			"CONFLICT",
+			"Customer is scheduled on a locked daily plan; unpublish before changing plan inputs",
+			http_status=409,
+		)
+
+
+
+def assert_daily_plan_inputs_unlocked(db: Session, business_id: int) -> None:
+	"""Protect business-wide scheduling inputs for existing locked daily plans.
+
+	The carry-over policy and lookback interval control the scheduled/missed
+	stops copied into immutable snapshots. Serialize the check with the same
+	business-scoped transaction lock used by publishing and route edits.
+	"""
+	_serialize_distribution_plan_mutation(db, business_id)
+	if (
+		db.query(DistributionDailyPlanLock.id)
+		.filter(
+			DistributionDailyPlanLock.business_id == business_id,
+			DistributionDailyPlanLock.is_locked == true(),
+		)
+		.first()
+		is not None
+	):
+		raise ApiError(
+			"CONFLICT",
+			"Locked daily plans exist; unpublish before changing shared planning inputs",
+			http_status=409,
+		)
+
+
+
+def assert_plan_unlocked_for_route(db: Session, business_id: int, route_id: int, plan_date: date) -> None:
+	# Existing lock rows are authoritative even if the setting is later changed.
+	assert_route_has_no_locked_plans(db, business_id, route_id, plan_date=plan_date)
 
 
 def _validate_document_for_business(db: Session, business_id: int, document_id: int, person_id: Optional[int] = None) -> None:
@@ -1050,8 +1376,9 @@ def list_territories(db: Session, business_id: int, ctx: AuthContext) -> List[Di
 	return [territory_to_dict(t, db) for t in q.order_by(DistributionTerritory.code.asc()).all()]
 
 
-def create_territory(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def create_territory(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
@@ -1077,7 +1404,10 @@ def create_territory(db: Session, business_id: int, payload: Dict[str, Any]) -> 
 		supervisor_user_id=supervisor_user_id,
 	)
 	db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return territory_to_dict(row, db)
 
@@ -1086,6 +1416,7 @@ def update_territory(db: Session, business_id: int, territory_id: int, payload: 
 	from app.services.sepidar_plugin_service import assert_plugin_entity_editable
 	assert_plugin_entity_editable(db,business_id,'distribution_territories',territory_id)
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	row = (
 		db.query(DistributionTerritory)
 		.filter(DistributionTerritory.id == territory_id, DistributionTerritory.business_id == business_id)
@@ -1093,6 +1424,8 @@ def update_territory(db: Session, business_id: int, territory_id: int, payload: 
 	)
 	if not row:
 		raise ApiError("NOT_FOUND", "Territory not found", http_status=404)
+	# Hierarchy changes can alter inherited supervisor and route visibility.
+	assert_daily_plan_inputs_unlocked(db, business_id)
 	if "name" in payload:
 		row.name = str(payload["name"])[:255]
 	if "description" in payload:
@@ -1116,6 +1449,7 @@ def delete_territory(db: Session, business_id: int, territory_id: int) -> None:
 	from app.services.sepidar_plugin_service import assert_plugin_entity_editable
 	assert_plugin_entity_editable(db,business_id,'distribution_territories',territory_id)
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	row = (
 		db.query(DistributionTerritory)
 		.filter(DistributionTerritory.id == territory_id, DistributionTerritory.business_id == business_id)
@@ -1123,7 +1457,9 @@ def delete_territory(db: Session, business_id: int, territory_id: int) -> None:
 	)
 	if not row:
 		raise ApiError("NOT_FOUND", "Territory not found", http_status=404)
-	db.query(DistributionRoute).filter(DistributionRoute.territory_id == territory_id).update({"territory_id": None})
+	# Hierarchy changes can alter inherited supervisor and route visibility.
+	assert_daily_plan_inputs_unlocked(db, business_id)
+	db.query(DistributionRoute).filter(DistributionRoute.business_id == business_id, DistributionRoute.territory_id == territory_id).update({"territory_id": None})
 	db.delete(row)
 	db.commit()
 
@@ -1132,7 +1468,6 @@ def list_routes(db: Session, business_id: int, ctx: AuthContext) -> List[Dict[st
 	_ensure_plugin(db, business_id)
 	q = (
 		db.query(DistributionRoute)
-		.options(joinedload(DistributionRoute.territory))
 		.filter(DistributionRoute.business_id == business_id)
 	)
 	if _use_strict_catalog_for_field_user(db, business_id, ctx):
@@ -1150,15 +1485,30 @@ def list_routes(db: Session, business_id: int, ctx: AuthContext) -> List[Dict[st
 				return []
 			q = q.filter(DistributionRoute.territory_id.in_(allowed_tids))
 	rows = q.order_by(DistributionRoute.code.asc()).all()
+	# Territory references are single-column foreign keys, and historical
+	# rows may point to a territory in another business. Never serialize a
+	# foreign territory's name or ID into a local route list.
+	territory_ids = {r.territory_id for r in rows if r.territory_id is not None}
+	territory_names = dict(
+		db.query(DistributionTerritory.id, DistributionTerritory.name)
+		.filter(
+			DistributionTerritory.business_id == business_id,
+			DistributionTerritory.id.in_(territory_ids),
+		).all()
+	) if territory_ids else {}
 	out = []
 	for r in rows:
-		tname = r.territory.name if r.territory else None
-		out.append(route_to_dict(r, tname))
+		territory_name = territory_names.get(r.territory_id)
+		result = route_to_dict(r, territory_name)
+		if r.territory_id is not None and r.territory_id not in territory_names:
+			result["territory_id"] = None
+		out.append(result)
 	return out
 
 
-def create_route(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def create_route(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
@@ -1184,7 +1534,10 @@ def create_route(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict
 		is_active=bool(payload.get("is_active", True)),
 	)
 	db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	tname = None
 	if row.territory_id:
@@ -1197,9 +1550,11 @@ def delete_route(db: Session, business_id: int, route_id: int) -> None:
 	from app.services.sepidar_plugin_service import assert_plugin_entity_editable
 	assert_plugin_entity_editable(db,business_id,'distribution_routes',route_id)
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	row = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not row:
 		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+	assert_route_has_no_locked_plans(db, business_id, route_id)
 	in_progress = (
 		db.query(DistributionFieldVisit.id)
 		.filter(
@@ -1219,9 +1574,11 @@ def update_route(db: Session, business_id: int, route_id: int, payload: Dict[str
 	from app.services.sepidar_plugin_service import assert_plugin_entity_editable
 	assert_plugin_entity_editable(db,business_id,'distribution_routes',route_id)
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	row = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not row:
 		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+	assert_route_has_no_locked_plans(db, business_id, route_id)
 	if "name" in payload:
 		row.name = str(payload["name"])[:255]
 	if "description" in payload:
@@ -1240,11 +1597,18 @@ def update_route(db: Session, business_id: int, route_id: int, payload: Dict[str
 	row.updated_at = datetime.utcnow()
 	db.commit()
 	db.refresh(row)
-	tname = None
+	territory = None
 	if row.territory_id:
-		t = db.query(DistributionTerritory).filter(DistributionTerritory.id == row.territory_id).first()
-		tname = t.name if t else None
-	return route_to_dict(row, tname)
+		territory = db.query(DistributionTerritory).filter(
+			DistributionTerritory.id == row.territory_id,
+			DistributionTerritory.business_id == business_id,
+		).first()
+	result = route_to_dict(row, territory.name if territory else None)
+	if row.territory_id is not None and territory is None:
+		# A legacy cross-tenant FK must not appear in the API response.
+		# Explicit territory_id=null remains available to repair that FK.
+		result["territory_id"] = None
+	return result
 
 
 def list_route_stops(db: Session, business_id: int, route_id: int, ctx: AuthContext) -> List[Dict[str, Any]]:
@@ -1262,7 +1626,7 @@ def list_route_stops(db: Session, business_id: int, route_id: int, ctx: AuthCont
 	person_ids = [s.person_id for s in stops]
 	persons = {}
 	if person_ids:
-		for p in db.query(Person).filter(Person.id.in_(person_ids)).all():
+		for p in db.query(Person).filter(Person.id.in_(person_ids), Person.business_id == business_id).all():
 			persons[p.id] = (p.alias_name or "").strip() or str(p.id)
 	out = []
 	for s in stops:
@@ -1282,11 +1646,13 @@ def list_route_stops(db: Session, business_id: int, route_id: int, ctx: AuthCont
 	return out
 
 
-def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not rt:
 		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+	assert_route_has_no_locked_plans(db, business_id, route_id)
 	person_id = int(payload.get("person_id") or 0)
 	if person_id <= 0:
 		raise ApiError("VALIDATION_ERROR", "person_id required", http_status=400)
@@ -1333,7 +1699,10 @@ def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dic
 			customer_class=customer_class,
 		)
 		db.add(row)
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	pname = (person.alias_name or "").strip() or str(person.id)
 	return {
@@ -1351,9 +1720,11 @@ def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dic
 
 def delete_route_stop(db: Session, business_id: int, route_id: int, stop_id: int) -> None:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not rt:
 		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+	assert_route_has_no_locked_plans(db, business_id, route_id)
 	row = db.query(DistributionRouteStop).filter(DistributionRouteStop.id == stop_id, DistributionRouteStop.route_id == route_id).first()
 	if not row:
 		raise ApiError("NOT_FOUND", "Stop not found", http_status=404)
@@ -1392,8 +1763,11 @@ def list_assignments(db: Session, business_id: int, route_id: Optional[int], ctx
 	return out
 
 
-def _person_ids_on_route(db: Session, route_id: int) -> List[int]:
-	rows = db.query(DistributionRouteStop.person_id).filter(DistributionRouteStop.route_id == int(route_id)).all()
+def _person_ids_on_route(db: Session, route_id: int, *, business_id: Optional[int] = None) -> List[int]:
+	q = db.query(DistributionRouteStop.person_id).filter(DistributionRouteStop.route_id == int(route_id))
+	if business_id is not None:
+		q = q.join(Person, Person.id == DistributionRouteStop.person_id).filter(Person.business_id == business_id)
+	rows = q.all()
 	return [int(r[0]) for r in rows if r[0]]
 
 
@@ -1436,7 +1810,7 @@ def assert_assignment_exclusive(
 	*,
 	ignore_id: Optional[int] = None,
 ) -> None:
-	settings = get_or_create_distribution_settings(db, business_id)
+	settings = get_distribution_settings_row(db, business_id)
 	q = db.query(DistributionRouteAssignment).filter(
 		DistributionRouteAssignment.business_id == business_id,
 		DistributionRouteAssignment.route_id == int(route.id),
@@ -1490,7 +1864,7 @@ def assert_customer_owner_allows_visit(
 	person_id: int,
 	ctx: Optional[AuthContext] = None,
 ) -> None:
-	settings = get_or_create_distribution_settings(db, business_id)
+	settings = get_distribution_settings_row(db, business_id)
 	if not bool(getattr(settings, "exclusive_customer_ownership", True)):
 		return
 	prof = (
@@ -1520,8 +1894,9 @@ def assert_customer_owner_allows_visit(
 	)
 
 
-def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def create_assignment(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	route_id = int(payload.get("route_id") or 0)
 	user_id = int(payload.get("user_id") or 0)
 	if route_id <= 0 or user_id <= 0:
@@ -1536,6 +1911,7 @@ def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) ->
 	valid_to = None
 	if payload.get("valid_to"):
 		valid_to = date.fromisoformat(str(payload["valid_to"])[:10])
+	assert_assignment_has_no_locked_plans(db, business_id, user_id, valid_from, valid_to)
 	existing_same = (
 		db.query(DistributionRouteAssignment)
 		.filter(
@@ -1554,6 +1930,7 @@ def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) ->
 		valid_from, valid_to = merge_date_ranges(
 			merged_row.valid_from, merged_row.valid_to, valid_from, valid_to,
 		)
+		assert_assignment_has_no_locked_plans(db, business_id, user_id, valid_from, valid_to)
 		assert_assignment_exclusive(
 			db, business_id, rt, user_id, valid_from, valid_to, ignore_id=int(merged_row.id),
 		)
@@ -1571,15 +1948,18 @@ def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) ->
 		)
 		db.add(row)
 	transferred: List[int] = []
-	settings = get_or_create_distribution_settings(db, business_id)
+	settings = get_distribution_settings_row(db, business_id)
 	if bool(getattr(settings, "exclusive_customer_ownership", True)) and bool(
 		getattr(settings, "exclusive_assignments", True)
 	):
-		for pid in _person_ids_on_route(db, route_id):
+		for pid in _person_ids_on_route(db, route_id, business_id=business_id):
 			prev = _claim_customer_owner(db, business_id, pid, user_id, transfer=True)
 			if prev is not None and int(prev) != int(user_id):
 				transferred.append(int(pid))
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return {
 		"id": row.id,
@@ -1594,6 +1974,7 @@ def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) ->
 
 def delete_assignment(db: Session, business_id: int, assignment_id: int) -> None:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	row = (
 		db.query(DistributionRouteAssignment)
 		.filter(DistributionRouteAssignment.id == assignment_id, DistributionRouteAssignment.business_id == business_id)
@@ -1601,6 +1982,7 @@ def delete_assignment(db: Session, business_id: int, assignment_id: int) -> None
 	)
 	if not row:
 		raise ApiError("NOT_FOUND", "Assignment not found", http_status=404)
+	assert_assignment_has_no_locked_plans(db, business_id, row.user_id, row.valid_from, row.valid_to)
 	db.delete(row)
 	db.commit()
 
@@ -1611,8 +1993,100 @@ def _weekday_matches(plan_date: date, weekday: Optional[int]) -> bool:
 	return int(weekday) == int(plan_date.weekday())
 
 
-def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date: date) -> Dict[str, Any]:
+def _summarize_visit_progress(rows: List[Any], items: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+	"""Return live statuses for only the customers present in a day plan.
+
+	Rows must be newest-first. Visits never mutate immutable published rows;
+	instead, their current execution state is returned in a separate field.
+	"""
+	allowed: set[int] = set()
+	for item in items:
+		if not isinstance(item, dict):
+			continue
+		try:
+			allowed.add(int(item["person_id"]))
+		except (KeyError, TypeError, ValueError, OverflowError):
+			continue
+	progress: Dict[str, Dict[str, Any]] = {}
+	for row in rows:
+		person_id = int(row.person_id)
+		if person_id not in allowed:
+			continue
+		status = str(row.status or "").lower()
+		if status not in ("completed", "in_progress"):
+			continue
+		key = str(person_id)
+		if key in progress:
+			continue
+		progress[key] = {
+			"kind": "done" if status == "completed" else "current",
+			"visit_id": int(row.id),
+		}
+	return progress
+
+
+
+def _get_plan_visit_progress(
+	db: Session,
+	business_id: int,
+	target_user_id: int,
+	plan_date: date,
+	items: List[Dict[str, Any]],
+) -> Dict[str, Dict[str, Any]]:
+	if not items:
+		return {}
+	start_utc, end_utc = business_day_utc_bounds(business_id, plan_date)
+	visits = (
+		db.query(DistributionFieldVisit)
+		.filter(
+			DistributionFieldVisit.business_id == business_id,
+			DistributionFieldVisit.user_id == target_user_id,
+			DistributionFieldVisit.started_at >= start_utc,
+			DistributionFieldVisit.started_at <= end_utc,
+			DistributionFieldVisit.status.in_(("completed", "in_progress")),
+		)
+		.order_by(DistributionFieldVisit.started_at.desc(), DistributionFieldVisit.id.desc())
+		.all()
+	)
+	return _summarize_visit_progress(visits, items)
+
+
+
+def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date: date, *,
+	include_recovery_status: bool = False,
+) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	publication = get_plan_lock(db, business_id, target_user_id, plan_date)
+	if publication is not None and publication.is_locked:
+		try:
+			_validate_locked_plan_snapshot(db, business_id, target_user_id, plan_date, publication.plan_snapshot)
+		except ApiError as exc:
+			# Operational callers must fail closed. Only an explicit read-only
+			# recovery request may receive a sanitized, non-actionable status.
+			if not include_recovery_status or exc.code != "CONFLICT" or exc.status_code != 409:
+				raise
+			result = {
+				"business_id": business_id,
+				"user_id": int(target_user_id),
+				"plan_date": plan_date.isoformat(),
+				"items": [],
+				"scheduled_count": 0,
+				"carried_over_count": 0,
+				"visit_progress": {},
+			}
+			result.update(plan_lock_to_dict(publication))
+			result.pop("notes", None)
+			result["plan_snapshot_status"] = (
+				"missing" if not isinstance(publication.plan_snapshot, dict) else "invalid"
+			)
+			result["requires_republication"] = True
+			return result
+		result = deepcopy(publication.plan_snapshot)
+		result.update(plan_lock_to_dict(publication))
+		result["plan_snapshot_status"] = "valid"
+		result["requires_republication"] = False
+		result["visit_progress"] = _get_plan_visit_progress(db, business_id, target_user_id, plan_date, result["items"])
+		return result
 	assignments = (
 		db.query(DistributionRouteAssignment)
 		.options(joinedload(DistributionRouteAssignment.route))
@@ -1627,7 +2101,7 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 	items: List[Dict[str, Any]] = []
 	for asn in assignments:
 		route = asn.route
-		if not route or not route.is_active:
+		if not route or route.business_id != business_id or not route.is_active:
 			continue
 		stops = (
 			db.query(DistributionRouteStop)
@@ -1638,9 +2112,12 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 		for s in stops:
 			if not _weekday_matches(plan_date, s.weekday):
 				continue
-			person = db.query(Person).filter(Person.id == s.person_id).first()
-			pname = (person.alias_name or "").strip() if person else None
-			plats = person_coords(person) if person else (None, None)
+			person = db.query(Person).filter(Person.id == s.person_id, Person.business_id == business_id).first()
+			# Corrupt cross-business stops cannot become actionable plan entries.
+			if person is None:
+				continue
+			pname = (person.alias_name or "").strip()
+			plats = person_coords(person)
 			# ترتیب روزمحور از override مسیر (در صورت وجود)
 			day_sort = s.sort_order
 			overrides = getattr(route, "plan_sort_overrides", None) or {}
@@ -1677,7 +2154,10 @@ def get_daily_plan(db: Session, business_id: int, target_user_id: int, plan_date
 	from app.services.distribution_field_ops_service import enrich_daily_plan
 
 	result = enrich_daily_plan(db, business_id, target_user_id, plan_date, items)
-	result.update(plan_lock_to_dict(get_plan_lock(db, business_id, target_user_id, plan_date)))
+	result.update(plan_lock_to_dict(publication))
+	result["plan_snapshot_status"] = "not_locked"
+	result["requires_republication"] = False
+	result["visit_progress"] = _get_plan_visit_progress(db, business_id, target_user_id, plan_date, result["items"])
 	return result
 
 
@@ -1694,6 +2174,104 @@ def _active_visit(db: Session, business_id: int, user_id: int) -> Optional[Distr
 	)
 
 
+def assert_visit_matches_daily_plan(
+	plan: Dict[str, Any],
+	person_id: int,
+	*,
+	route_id: Optional[int] = None,
+	route_stop_id: Optional[int] = None,
+) -> None:
+	"""Validate the supplied visit attribution against the visitor's day plan.
+
+	For published/required plans, a client must not attach a visit to a route
+	or stop belonging to another customer, route or business.
+	"""
+	items = plan.get("items")
+	if not isinstance(items, list):
+		raise ApiError("VALIDATION_ERROR", "Daily plan items are invalid", http_status=400)
+	def _item_id(item: Dict[str, Any], key: str) -> Optional[int]:
+		try:
+			value = item.get(key)
+			return int(value) if value is not None else None
+		except (TypeError, ValueError, OverflowError):
+			return None
+
+	matching = [
+		item for item in items
+		if isinstance(item, dict) and _item_id(item, "person_id") == person_id
+	]
+	if route_id is not None:
+		matching = [item for item in matching if _item_id(item, "route_id") == route_id]
+	if route_stop_id is not None:
+		matching = [item for item in matching if _item_id(item, "stop_id") == route_stop_id]
+	if not matching:
+		raise ApiError(
+			"VALIDATION_ERROR",
+			"Visit person, route and stop must match a single entry in today's plan",
+			http_status=400,
+		)
+
+
+
+def validate_visit_route_attribution(
+	db: Session,
+	business_id: int,
+	person_id: int,
+	route_id: Optional[int],
+	route_stop_id: Optional[int],
+) -> Tuple[Optional[int], Optional[int]]:
+	"""Resolve submitted route/stop IDs inside one business and one customer.
+
+	Free-form visits remain possible when neither ID is provided. A stop
+	without an explicit route resolves to its owning route; forged references
+	to another business or customer never reach the visit record.
+	"""
+	resolved_route = int(route_id) if route_id is not None else None
+	resolved_stop = int(route_stop_id) if route_stop_id is not None else None
+	if resolved_route is not None and resolved_route <= 0:
+		raise ApiError("VALIDATION_ERROR", "route_id must be positive", http_status=400)
+	if resolved_stop is not None and resolved_stop <= 0:
+		raise ApiError("VALIDATION_ERROR", "route_stop_id must be positive", http_status=400)
+	if resolved_stop is not None:
+		stop = db.query(DistributionRouteStop).filter(DistributionRouteStop.id == resolved_stop).first()
+		if stop is None or int(stop.person_id) != int(person_id):
+			raise ApiError("VALIDATION_ERROR", "Stop does not belong to the supplied customer", http_status=400)
+		if resolved_route is not None and int(stop.route_id) != resolved_route:
+			raise ApiError("VALIDATION_ERROR", "Route stop does not belong to the supplied route", http_status=400)
+		resolved_route = int(stop.route_id)
+	if resolved_route is not None:
+		route = (
+			db.query(DistributionRoute)
+			.filter(DistributionRoute.id == resolved_route, DistributionRoute.business_id == business_id, DistributionRoute.is_active == true())
+			.first()
+		)
+		if route is None:
+			raise ApiError("VALIDATION_ERROR", "Route does not belong to this business", http_status=400)
+	if resolved_route is not None and resolved_stop is None:
+		if db.query(DistributionRouteStop.id).filter(
+			DistributionRouteStop.route_id == resolved_route,
+			DistributionRouteStop.person_id == person_id,
+		).first() is None:
+			raise ApiError("VALIDATION_ERROR", "Customer is not on the supplied route", http_status=400)
+	return resolved_route, resolved_stop
+
+
+
+def validate_visit_supervisor_assignment(db: Session, candidate_id: Optional[int], ctx: Optional[AuthContext], business_id: int) -> Optional[int]:
+	if candidate_id is None:
+		return None
+	if ctx is None or not _can_manage_distribution(ctx, business_id):
+		raise ApiError("FORBIDDEN", "Setting supervisor_user_id requires distribution.manage", http_status=403)
+	candidate = int(candidate_id)
+	if candidate <= 0 or db.query(DistributionTerritory.id).filter(
+		DistributionTerritory.business_id == business_id,
+		DistributionTerritory.supervisor_user_id == candidate,
+		DistributionTerritory.is_active == true(),
+	).first() is None:
+		raise ApiError("VALIDATION_ERROR", "Supervisor must be assigned to an active territory in this business", http_status=400)
+	return candidate
+
+
 def start_visit(
 	db: Session,
 	business_id: int,
@@ -1702,6 +2280,7 @@ def start_visit(
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	if _active_visit(db, business_id, user_id):
 		raise ApiError("CONFLICT", "یک ویزیت باز دارید؛ ابتدا آن را تکمیل کنید.", http_status=409)
 	person_id = int(payload.get("person_id") or 0)
@@ -1714,7 +2293,9 @@ def start_visit(
 		assert_person_visible_for_ctx(db, business_id, ctx, person_id)
 	assert_customer_owner_allows_visit(db, business_id, user_id, person_id, ctx=ctx)
 	today = business_today(business_id)
-	settings_sv = get_or_create_distribution_settings(db, business_id)
+	settings_sv = get_distribution_settings_row(db, business_id)
+	publication = get_plan_lock(db, business_id, user_id, today)
+	supervisor_id = validate_visit_supervisor_assignment(db, payload.get("supervisor_user_id"), ctx, business_id)
 	if bool(getattr(settings_sv, "require_published_plan", False)):
 		lock = get_plan_lock(db, business_id, user_id, today)
 		if not lock:
@@ -1723,17 +2304,15 @@ def start_visit(
 				"برنامهٔ امروز هنوز به‌صورت رسمی منتشر نشده است.",
 				http_status=400,
 			)
-	if settings_sv.require_visit_in_daily_plan:
-		_plan = get_daily_plan(db, business_id, user_id, today)
-		_allowed_pids = {int(it["person_id"]) for it in _plan["items"]}
-		if person_id not in _allowed_pids:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"این شخص در برنامهٔ روز ویزیت شما نیست.",
-				http_status=400,
-			)
-	route_id = payload.get("route_id")
-	route_stop_id = payload.get("route_stop_id")
+	route_id, route_stop_id = validate_visit_route_attribution(
+		db, business_id, person_id, payload.get("route_id"), payload.get("route_stop_id"),
+	)
+	validated_plan = None
+	if bool(getattr(settings_sv, "require_visit_in_daily_plan", False)) or (
+		publication is not None and publication.is_locked
+	):
+		validated_plan = get_daily_plan(db, business_id, user_id, today)
+		assert_visit_matches_daily_plan(validated_plan, person_id, route_id=route_id, route_stop_id=route_stop_id)
 	if ctx is not None and route_id:
 		_ensure_route_allowed_for_strict(db, business_id, ctx, int(route_id))
 	if ctx is not None and _use_strict_catalog_for_field_user(db, business_id, ctx):
@@ -1743,7 +2322,7 @@ def start_visit(
 		if route_id and int(route_id) not in allowed_routes:
 			raise ApiError("FORBIDDEN", "مسیر به شما تخصیص داده نشده است.", http_status=403)
 		if not route_id:
-			_plan = get_daily_plan(db, business_id, user_id, today)
+			_plan = validated_plan if validated_plan is not None else get_daily_plan(db, business_id, user_id, today)
 			plan_person_routes = {int(it["person_id"]): int(it["route_id"]) for it in _plan["items"]}
 			if person_id not in plan_person_routes:
 				raise ApiError(
@@ -1797,9 +2376,6 @@ def start_visit(
 		_extra["geofence_override"] = True
 		_extra["geofence_override_reason"] = str(payload.get("geofence_override_reason") or "").strip()
 		_extra["geofence_override_by"] = user_id
-	supervisor_id = None
-	if payload.get("supervisor_user_id") and ctx is not None and _can_manage_distribution(ctx, business_id):
-		supervisor_id = int(payload["supervisor_user_id"])
 	v = DistributionFieldVisit(
 		business_id=business_id,
 		person_id=person_id,
@@ -1816,9 +2392,9 @@ def start_visit(
 		is_carried_over=bool(payload.get("is_carried_over")),
 	)
 	if v.supervisor_user_id is None and v.route_id:
-		rt_sup = db.query(DistributionRoute).filter(DistributionRoute.id == int(v.route_id)).first()
+		rt_sup = db.query(DistributionRoute).filter(DistributionRoute.id == int(v.route_id), DistributionRoute.business_id == business_id).first()
 		if rt_sup and rt_sup.territory_id:
-			terr = db.query(DistributionTerritory).filter(DistributionTerritory.id == rt_sup.territory_id).first()
+			terr = db.query(DistributionTerritory).filter(DistributionTerritory.id == rt_sup.territory_id, DistributionTerritory.business_id == business_id, DistributionTerritory.is_active == true()).first()
 			if terr and getattr(terr, "supervisor_user_id", None):
 				v.supervisor_user_id = int(terr.supervisor_user_id)
 	db.add(v)
@@ -1934,12 +2510,55 @@ def complete_visit(
 	payload: Dict[str, Any],
 	allow_manage_override: bool = False,
 ) -> Dict[str, Any]:
+	# This public service owns its transaction. Roll back staged invoice,
+	# inventory and visit changes immediately if any pre-commit step fails.
+	try:
+		v, crm_activity_id, deferred_warehouse_ids = _stage_complete_visit(
+			db, business_id, user_id, visit_id, payload, allow_manage_override,
+		)
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
+	db.refresh(v)
+	if deferred_warehouse_ids:
+		from app.services.distribution_phase3_service import _notify_van_transfer_after_commit
+		for wh_id in deferred_warehouse_ids:
+			_notify_van_transfer_after_commit(db, wh_id)
+
+	try:
+		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed, trigger_crm_activity_created
+
+		if crm_activity_id:
+			trigger_crm_activity_created(db, business_id, crm_activity_id, user_id)
+		trigger_distribution_visit_completed(db, business_id, v.id, user_id)
+	except Exception:
+		import logging
+
+		logging.getLogger(__name__).warning("distribution workflow trigger failed", exc_info=True)
+
+	person = db.query(Person).filter(Person.id == v.person_id, Person.business_id == business_id).first()
+	pname = (person.alias_name or "").strip() if person else None
+	return visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
+
+
+def _stage_complete_visit(
+	db: Session,
+	business_id: int,
+	user_id: int,
+	visit_id: int,
+	payload: Dict[str, Any],
+	allow_manage_override: bool = False,
+) -> Tuple[DistributionFieldVisit, Optional[int], List[int]]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
 	if not v:
 		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
 	if v.user_id != user_id and not allow_manage_override:
 		raise ApiError("FORBIDDEN", "Only the assigned visitor can complete this visit", http_status=403)
+	if db.query(Person.id).filter(Person.id == v.person_id, Person.business_id == business_id).first() is None:
+		raise ApiError("CONFLICT", "Visit has an invalid customer reference", http_status=409)
 	if v.status != "in_progress":
 		raise ApiError("VALIDATION_ERROR", "Visit is not in progress", http_status=400)
 	outcome = str(payload.get("outcome") or "").strip()
@@ -1995,7 +2614,7 @@ def complete_visit(
 					"pod_signer_name required when pod_confirmed",
 					http_status=400,
 				)
-			settings_pod = get_or_create_distribution_settings(db, business_id)
+			settings_pod = get_distribution_settings_row(db, business_id)
 			sig = str(payload.get("pod_signature_png") or "").strip()
 			if getattr(settings_pod, "require_pod_signature", False) and len(sig) < 40 and not payload.get("pod_signature_file_id"):
 				raise ApiError("VALIDATION_ERROR", "امضای تحویل الزامی است", http_status=400)
@@ -2027,9 +2646,17 @@ def complete_visit(
 		v.checklist_answers = _ans
 	if payload.get("shelf_photo_file_id"):
 		v.shelf_photo_file_id = int(payload["shelf_photo_file_id"])
+	deferred_warehouse_ids = []
 	van_lines = payload.get("van_sale_lines")
+	if van_lines:
+		if not isinstance(van_lines, list) or outcome != "order":
+			raise ApiError("VALIDATION_ERROR", "Van sale lines require an order outcome", http_status=400)
+		if v.document_id:
+			raise ApiError("CONFLICT", "Van sale cannot be combined with an existing invoice reference", http_status=409)
+		if not getattr(get_distribution_settings_row(db, business_id), "enable_van_sales", False):
+			raise ApiError("FORBIDDEN", "Van sales are not enabled", http_status=403)
 	if van_lines and outcome == "order":
-		settings_v = get_or_create_distribution_settings(db, business_id)
+		settings_v = get_distribution_settings_row(db, business_id)
 		if getattr(settings_v, "enable_van_sales", False) and isinstance(van_lines, list) and van_lines:
 			from app.services.distribution_phase3_service import get_van_for_user
 			from app.services.distribution_documents import create_distribution_invoice
@@ -2038,9 +2665,14 @@ def complete_visit(
 			from app.services.distribution_field_ops_service import (
 				apply_auto_promotions_if_needed,
 				consume_van_lots_fefo,
-				plan_van_lots_fefo,
+				reserve_van_sale_lots,
 			)
 			from app.services.inventory_lot_service import is_expiry_tracked_product
+			from app.services.distribution_native_sales import (
+				has_native_stock, prepare_native_sale_line, verify_and_consume_native_sale,
+			)
+			from decimal import Decimal
+			from app.services.invoice_unit_conversion_service import payload_line_unit, quantity_line_to_main
 
 			promo_ids = None
 			ex = payload.get("extra_info") if isinstance(payload.get("extra_info"), dict) else {}
@@ -2055,26 +2687,41 @@ def complete_visit(
 				_base["promotion_ids"] = applied
 				v.extra_info = _base
 
-			van = get_van_for_user(db, business_id, user_id)
+			van = get_van_for_user(db, business_id, int(v.user_id))
 			if not van:
 				raise ApiError("VALIDATION_ERROR", "No van assigned for van sale", http_status=400)
 			if not v.document_id:
 				# Fail-closed: بدون فاکتور موفق، ویزیت کامل نمی‌شود (بدون حوالهٔ خام انبار)
 				today = business_today(business_id)
-				for ln in van_lines:
-					if not isinstance(ln, dict) or ln.get("is_foc"):
-						continue
+				tracked_ids = set()
+				reservations = {}
+				native_expected = {}
+				for index, ln in enumerate(van_lines):
+					if not isinstance(ln, dict):
+						raise ApiError("VALIDATION_ERROR", "Invalid van sale line", http_status=400)
 					pid = int(ln.get("product_id") or 0)
 					product = db.query(Product).filter(Product.id == pid, Product.business_id == business_id).first()
-					if product is None or not is_expiry_tracked_product(product):
+					if product is None:
+						raise ApiError("NOT_FOUND", "Van sale product not found in this business", http_status=404)
+					if not is_expiry_tracked_product(product):
 						continue
 					if str(product.inventory_mode or "bulk") == "unique":
 						continue
-					extra = dict(ln.get("extra_info") or {})
-					if extra.get("lot_allocations") or ln.get("lot_allocations"):
+					if has_native_stock(db, business_id, int(van.id), pid):
+						canonical, expected = prepare_native_sale_line(db, business_id, van, product, ln, today, reservations)
+						van_lines[index] = canonical
+						native_expected.setdefault(pid, []).extend(expected)
 						continue
-					planned = plan_van_lots_fefo(
-						db, int(van.id), pid, float(ln.get("quantity") or 0), skip_expired=True, as_of=today
+					if quantity_line_to_main(ln.get("quantity"), product, payload_line_unit(ln)) != Decimal(str(ln.get("quantity"))):
+						raise ApiError("CONFLICT", "Legacy tracked van stock requires main-unit sales until reconciliation", http_status=409)
+					tracked_ids.add(pid)
+					extra = dict(ln.get("extra_info") or {})
+					if "lot_allocations" in ln and "lot_allocations" in extra and ln["lot_allocations"] != extra["lot_allocations"]:
+						raise ApiError("VALIDATION_ERROR", "Conflicting van lot allocation payloads", http_status=400)
+					allocations = ln.get("lot_allocations", extra.get("lot_allocations"))
+					planned = reserve_van_sale_lots(
+						db, business_id, int(van.id), pid, ln.get("quantity"), today,
+						reservations, allocations=allocations,
 					)
 					extra["lot_allocations"] = planned
 					ln["extra_info"] = extra
@@ -2089,26 +2736,39 @@ def complete_visit(
 					warehouse_id=int(van.warehouse_id),
 					description=f"فروش ون — ویزیت #{v.id}",
 					meta={"distribution_visit_id": v.id, "van_id": van.id},
+					**({"defer_inventory_workflows": True} if native_expected else {}),
 				)
 				v.document_id = int(inv["id"])
 				_base = dict(v.extra_info or {})
 				_base["van_sale_invoice_id"] = int(inv["id"])
 				_base["lines_count"] = len([ln for ln in van_lines if float(ln.get("quantity") or 0) > 0])
 				lots_used = []
+				if native_expected:
+					lots_used = verify_and_consume_native_sale(db, business_id, van, int(inv["id"]), native_expected)
+					from adapters.db.models.warehouse_document import WarehouseDocument
+					deferred_warehouse_ids = [int(row.id) for row in db.query(WarehouseDocument.id).filter(
+						WarehouseDocument.business_id == business_id,
+						WarehouseDocument.source_document_id == int(inv["id"]),
+						WarehouseDocument.source_type == "invoice",
+						WarehouseDocument.status == "posted",
+					).all()]
 				for ln in van_lines:
-					if ln.get("is_foc"):
+					if int(ln["product_id"]) in native_expected:
 						continue
+					product = db.query(Product).filter(Product.id == int(ln["product_id"]), Product.business_id == business_id).first()
 					extra = ln.get("extra_info") if isinstance(ln.get("extra_info"), dict) else {}
-					allocs = ln.get("lot_allocations") or extra.get("lot_allocations")
+					allocs = ln.get("lot_allocations", extra.get("lot_allocations"))
 					lots_used.extend(
 						consume_van_lots_fefo(
 							db,
 							int(van.id),
 							int(ln["product_id"]),
-							float(ln["quantity"]),
+							quantity_line_to_main(ln["quantity"], product, payload_line_unit(ln)),
 							skip_expired=True,
 							as_of=today,
-							allocations=allocs if isinstance(allocs, list) else None,
+							allocations=allocs,
+							business_id=business_id,
+							require_lots=int(ln["product_id"]) in tracked_ids,
 						)
 					)
 				if lots_used:
@@ -2125,21 +2785,7 @@ def complete_visit(
 	if crm_activity_id:
 		v.crm_activity_id = crm_activity_id
 
-	db.commit()
-	db.refresh(v)
-
-	try:
-		from app.services.workflow.workflow_trigger_service import trigger_distribution_visit_completed
-
-		trigger_distribution_visit_completed(db, business_id, v.id, user_id)
-	except Exception:
-		import logging
-
-		logging.getLogger(__name__).warning("distribution workflow trigger failed", exc_info=True)
-
-	person = db.query(Person).filter(Person.id == v.person_id).first()
-	pname = (person.alias_name or "").strip() if person else None
-	return visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
+	return v, crm_activity_id, deferred_warehouse_ids
 
 
 def _create_visit_crm_activity(db: Session, business_id: int, visit: DistributionFieldVisit, user_id: int, summary: str) -> Optional[int]:
@@ -2149,26 +2795,25 @@ def _create_visit_crm_activity(db: Session, business_id: int, visit: Distributio
 	try:
 		from adapters.db.models.crm import CrmActivity
 		from app.services.document_numbering_service import generate_document_code
-		from app.services.workflow.workflow_trigger_service import trigger_crm_activity_created
 
-		code = generate_document_code(db, business_id, "crm_activity", date.today())
-		act = CrmActivity(
-			business_id=business_id,
-			person_id=visit.person_id,
-			lead_id=None,
-			code=code,
-			activity_type="note",
-			subject="ویزیت میدانی / پخش مویرگی",
-			description=summary[:8000] if summary else None,
-			activity_date=datetime.utcnow(),
-			deal_id=visit.deal_id,
-			created_by_user_id=user_id,
-			extra_info={"distribution_visit_id": visit.id},
-		)
-		db.add(act)
-		db.flush()
-		trigger_crm_activity_created(db, business_id, act.id, user_id)
-		return int(act.id)
+		with db.begin_nested():
+			code = generate_document_code(db, business_id, "crm_activity", date.today())
+			act = CrmActivity(
+				business_id=business_id,
+				person_id=visit.person_id,
+				lead_id=None,
+				code=code,
+				activity_type="note",
+				subject="ویزیت میدانی / پخش مویرگی",
+				description=summary[:8000] if summary else None,
+				activity_date=datetime.utcnow(),
+				deal_id=visit.deal_id,
+				created_by_user_id=user_id,
+				extra_info={"distribution_visit_id": visit.id},
+			)
+			db.add(act)
+			db.flush()
+			return int(act.id)
 	except Exception as e:
 		logger.warning("CRM activity for distribution visit skipped: %s", e)
 		return None
@@ -2183,6 +2828,7 @@ def cancel_visit(
 	allow_manage_override: bool = False,
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
 	if not v:
 		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
@@ -2197,9 +2843,12 @@ def cancel_visit(
 	v.updated_at = datetime.utcnow()
 	db.commit()
 	db.refresh(v)
-	person = db.query(Person).filter(Person.id == v.person_id).first()
+	person = db.query(Person).filter(Person.id == v.person_id, Person.business_id == business_id).first()
 	pname = (person.alias_name or "").strip() if person else None
-	return visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
+	result = visit_to_dict(v, pname, db=db, viewer_user_id=user_id)
+	if person is None:
+		result["person_id"] = None
+	return result
 
 
 def list_visits(
@@ -2223,10 +2872,16 @@ def list_visits(
 	pids = [r.person_id for r in rows]
 	pmap = {}
 	if pids:
-		for p in db.query(Person).filter(Person.id.in_(pids)).all():
+		for p in db.query(Person).filter(Person.id.in_(pids), Person.business_id == business_id).all():
 			pmap[p.id] = (p.alias_name or "").strip()
 	viewer_id = int(ctx.get_user_id())
-	return [visit_to_dict(r, pmap.get(r.person_id), db=db, viewer_user_id=viewer_id) for r in rows], total
+	out = []
+	for r in rows:
+		item = visit_to_dict(r, pmap.get(r.person_id), db=db, viewer_user_id=viewer_id)
+		if r.person_id not in pmap:
+			item["person_id"] = None
+		out.append(item)
+	return out, total
 
 
 def create_return_request(
@@ -2251,6 +2906,23 @@ def create_return_request(
 		raise ApiError("VALIDATION_ERROR", "lines must be a non-empty list", http_status=400)
 	lines = _validate_return_lines(db, business_id, raw_lines)
 	vid = payload.get("visit_id")
+	visit_id = None
+	if vid is not None and vid != "":
+		try:
+			visit_id = int(vid)
+		except (TypeError, ValueError, OverflowError):
+			raise ApiError("VALIDATION_ERROR", "Invalid visit_id", http_status=400)
+		if visit_id <= 0:
+			raise ApiError("VALIDATION_ERROR", "Invalid visit_id", http_status=400)
+		# Never attach a return request to another business's visit or to a
+		# different customer of the same business.
+		valid_visit = db.query(DistributionFieldVisit.id).filter(
+			DistributionFieldVisit.id == visit_id,
+			DistributionFieldVisit.business_id == business_id,
+			DistributionFieldVisit.person_id == person_id,
+		).first()
+		if valid_visit is None:
+			raise ApiError("NOT_FOUND", "Visit not found for this customer", http_status=404)
 	source_document_id = payload.get("source_document_id")
 	if source_document_id:
 		_validate_document_for_business(db, business_id, int(source_document_id), person_id)
@@ -2263,7 +2935,7 @@ def create_return_request(
 	row = DistributionReturnRequest(
 		business_id=business_id,
 		person_id=person_id,
-		visit_id=int(vid) if vid else None,
+		visit_id=visit_id,
 		status="pending",
 		lines=meta_lines,
 		notes=payload.get("notes"),
@@ -2291,15 +2963,23 @@ def list_return_requests(db: Session, business_id: int, ctx: AuthContext, status
 	if status:
 		q = q.filter(DistributionReturnRequest.status == status)
 	rows = q.order_by(DistributionReturnRequest.created_at.desc()).limit(500).all()
-	from app.services.distribution_documents import person_label, user_label
+	from app.services.distribution_documents import user_label
 
+	person_ids = {r.person_id for r in rows}
+	persons = {
+		p.id: (p.alias_name or "").strip()
+		for p in db.query(Person).filter(
+			Person.business_id == business_id,
+			Person.id.in_(person_ids),
+		).all()
+	} if person_ids else {}
 	out = []
 	for r in rows:
 		out.append(
 			{
 				"id": r.id,
-				"person_id": r.person_id,
-				"person_name": person_label(db, r.person_id),
+				"person_id": r.person_id if r.person_id in persons else None,
+				"person_name": persons.get(r.person_id),
 				"visit_id": r.visit_id,
 				"status": r.status,
 				"lines": r.lines,
@@ -2422,9 +3102,13 @@ def resolve_return_request(
 	}
 
 
-def update_distribution_settings(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+def update_distribution_settings(db: Session, business_id: int, payload: Dict[str, Any], *, commit: bool = True) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
-	row = get_or_create_distribution_settings(db, business_id)
+	_serialize_distribution_plan_mutation(db, business_id)
+	if {"carry_over_missed_visits", "carry_over_days", "lock_published_plans", "require_published_plan", "require_visit_in_daily_plan", "shared_routing_catalog", "exclusive_assignments", "exclusive_territories", "exclusive_customer_ownership"}.intersection(payload):
+		assert_daily_plan_inputs_unlocked(db, business_id)
+	# Never commit settings initialization before the enclosing mutation.
+	row = get_or_create_distribution_settings(db, business_id, commit=False)
 	if "shared_routing_catalog" in payload:
 		row.shared_routing_catalog = bool(payload["shared_routing_catalog"])
 	if "require_visit_in_daily_plan" in payload:
@@ -2491,7 +3175,10 @@ def update_distribution_settings(db: Session, business_id: int, payload: Dict[st
 	if "require_published_plan" in payload:
 		row.require_published_plan = bool(payload["require_published_plan"])
 	row.updated_at = datetime.utcnow()
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	return settings_to_dict(row, include_secrets=True)
 

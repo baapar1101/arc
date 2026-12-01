@@ -1063,6 +1063,7 @@ def _create_warehouse_documents_for_invoice(
     *,
     stock_exclude_warehouse_document_ids: Optional[List[int]] = None,
     post_warehouse_document_types: Optional[Set[str]] = None,
+    defer_inventory_workflows: bool = False,
 ) -> List[int]:
     """
     ایجاد حواله(های) انبار از روی فاکتور در صورت فعال بودن post_inventory.
@@ -1109,14 +1110,16 @@ def _create_warehouse_documents_for_invoice(
             created_wh_ids.append(int(wh_issue.id))
             if should_post("issue"):
                 post_warehouse_document(
-                    db, int(wh_issue.id), stock_exclude_warehouse_document_ids=_stock_ex_wh
+                    db, int(wh_issue.id), stock_exclude_warehouse_document_ids=_stock_ex_wh,
+                    **({"defer_inventory_workflows": True} if defer_inventory_workflows else {}),
                 )
         if in_lines and invoice_lines_have_trackable_inventory_products(db, business_id, in_lines):
             wh_receipt = create_from_invoice(db, business_id, document, in_lines, "receipt", user_id)
             created_wh_ids.append(int(wh_receipt.id))
             if should_post("receipt"):
                 post_warehouse_document(
-                    db, int(wh_receipt.id), stock_exclude_warehouse_document_ids=_stock_ex_wh
+                    db, int(wh_receipt.id), stock_exclude_warehouse_document_ids=_stock_ex_wh,
+                    **({"defer_inventory_workflows": True} if defer_inventory_workflows else {}),
                 )
     elif invoice_lines_have_trackable_inventory_products(db, business_id, lines_for_wh):
         if invoice_type in {INVOICE_SALES, INVOICE_PURCHASE_RETURN, INVOICE_WASTE, INVOICE_DIRECT_CONSUMPTION}:
@@ -1130,7 +1133,8 @@ def _create_warehouse_documents_for_invoice(
 
         if should_post(wh_type):
             post_warehouse_document(
-                db, int(wh.id), stock_exclude_warehouse_document_ids=_stock_ex_wh
+                db, int(wh.id), stock_exclude_warehouse_document_ids=_stock_ex_wh,
+                    **({"defer_inventory_workflows": True} if defer_inventory_workflows else {}),
             )
 
             if invoice_type == INVOICE_SALES:
@@ -6949,6 +6953,7 @@ def create_invoice(
     *,
     commit: bool = True,
     skip_post_commit_hooks: bool = False,
+    defer_inventory_workflows: bool = False,
     lightweight_response: bool = False,
 ) -> Dict[str, Any]:
     logger.info("=== شروع ایجاد فاکتور ===")
@@ -8025,7 +8030,8 @@ def create_invoice(
     # ایجاد حواله انبار در صورت نیاز (همان منطق در _create_warehouse_documents_for_invoice)
     try:
         created_wh_ids = _create_warehouse_documents_for_invoice(
-            db, business_id, document, user_id, lines_input, invoice_type
+            db, business_id, document, user_id, lines_input, invoice_type,
+            **({"defer_inventory_workflows": True} if defer_inventory_workflows else {}),
         )
         if created_wh_ids:
             db.flush()

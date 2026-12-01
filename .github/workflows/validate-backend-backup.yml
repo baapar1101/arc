@@ -1,0 +1,91 @@
+name: Validate backend backup safety
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - scripts/hesabix-backend
+      - .github/workflows/validate-backend-backup.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rehearsal
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: rehearsal
+        options: >-
+          --health-cmd "pg_isready -U rehearsal -d rehearsal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test atomic backup using disposable PostgreSQL
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n scripts/hesabix-backend
+          root="$(mktemp -d)"
+          trap 'rm -rf -- "$root"' EXIT
+          mkdir -p "$root/install/source/.git" "$root/bin"
+          printf 'DB_USER=rehearsal\nDB_NAME=rehearsal\n' > "$root/install/.env"
+          export HESABIX_BACKEND_ROOT="$root/install"
+          export PATH="$root/bin:$PATH"
+          export REAL_DOCKER="$(command -v docker)"
+          cat > "$root/bin/docker" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          [[ "$1" == compose ]]
+          shift
+          if [[ "$1" == version ]]; then exit 0; fi
+          shift 6
+          [[ "$1 $2 $3" == "exec -T db" ]]
+          shift 3
+          case "${BACKUP_CASE:-ok}:$1" in
+            failed:pg_dump) printf 'partial dump'; exit 1 ;;
+            empty:pg_dump) exit 0 ;;
+            corrupt:pg_dump) printf 'not a PostgreSQL archive'; exit 0 ;;
+            unreadable:pg_restore)
+              if [[ "$2" != --list ]]; then exit 1; fi ;;
+          esac
+          exec "$REAL_DOCKER" exec -i "$DB_CONTAINER" "$@"
+          SH
+          cat > "$root/bin/date" <<'SH'
+          #!/usr/bin/env bash
+          printf '20261201T000000Z\n'
+          SH
+          chmod +x "$root/bin/docker" "$root/bin/date"
+          "$REAL_DOCKER" exec "$DB_CONTAINER" psql -U rehearsal -d rehearsal -v ON_ERROR_STOP=1 -c "CREATE TABLE backup_fixture (id integer PRIMARY KEY); INSERT INTO backup_fixture VALUES (42);"
+          # The management script requires root. Only use the disposable installation.
+          backup() {
+            sudo env PATH="$PATH" HESABIX_BACKEND_ROOT="$HESABIX_BACKEND_ROOT" REAL_DOCKER="$REAL_DOCKER" DB_CONTAINER="$DB_CONTAINER" BACKUP_CASE="${BACKUP_CASE:-ok}" bash "$GITHUB_WORKSPACE/scripts/hesabix-backend" backup
+          }
+          for mode in failed empty corrupt unreadable; do
+            if BACKUP_CASE="$mode" backup; then
+              echo "Invalid backup accepted: $mode" >&2
+              exit 1
+            fi
+            test -z "$(sudo find "$HESABIX_BACKEND_ROOT/backups" -type f -print)"
+          done
+          backup
+          file="$HESABIX_BACKEND_ROOT/backups/hesabix-20261201T000000Z.dump"
+          test "$(sudo stat -c %a "$file")" = 600
+          before="$(sudo sha256sum "$file")"
+          if backup; then echo "Duplicate destination accepted" >&2; exit 1; fi
+          test "$(sudo sha256sum "$file")" = "$before"
+          test "$(sudo find "$HESABIX_BACKEND_ROOT/backups" -type f | wc -l)" = 1
+          "$REAL_DOCKER" exec "$DB_CONTAINER" createdb -U rehearsal backup_restored
+          sudo cat "$file" | "$REAL_DOCKER" exec -i "$DB_CONTAINER" pg_restore --exit-on-error -U rehearsal -d backup_restored
+          test "$("$REAL_DOCKER" exec "$DB_CONTAINER" psql -U rehearsal -d backup_restored -At -c 'SELECT id FROM backup_fixture')" = 42
+          sudo rm -rf -- "$HESABIX_BACKEND_ROOT/backups"
+          echo 'Backup failure cleanup, archive verification, permissions, collision safety and real restore verified.'

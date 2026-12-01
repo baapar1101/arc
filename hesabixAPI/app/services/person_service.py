@@ -84,6 +84,36 @@ def invalidate_persons_cache(business_id: int, fiscal_year_id: Optional[int] = N
 		logger.warning(f"Error invalidating persons cache for business_id {business_id}: {e}")
 
 
+def notify_person_created(
+    db: Session,
+    business_id: int,
+    person_id: int,
+    person_types: List[str],
+    *,
+    invalidate_cache: bool = True,
+) -> None:
+    """Publish external/cache side effects only for a committed person."""
+    if invalidate_cache:
+        invalidate_persons_cache(business_id, fiscal_year_id=None)
+    try:
+        from app.services.workflow.workflow_trigger_service import trigger_person_created
+
+        trigger_person_created(
+            db=db,
+            business_id=business_id,
+            person_id=person_id,
+            person_types=person_types,
+            user_id=None,
+        )
+    except Exception as exc:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "Failed to trigger workflows for person %s: %s", person_id, exc,
+        )
+
+
+
 def create_person(
     db: Session,
     business_id: int,
@@ -230,33 +260,20 @@ def create_person(
         except IntegrityError:
             db.rollback()
             raise ApiError("DUPLICATE_PERSON_CODE", "کد شخص تکراری است", http_status=400)
+    else:
+        db.flush()
     db.refresh(person)
 
-    # Invalidate کش لیست اشخاص (در bulk با defer از بیرون یک‌بار invalidate می‌شود)
-    if commit and not defer_cache_invalidation:
-        invalidate_persons_cache(business_id, fiscal_year_id=None)
-
-    # فراخوانی workflow triggers
+    created_data = _person_to_dict(person)
     if commit:
-        try:
-            from app.services.workflow.workflow_trigger_service import trigger_person_created
-            person_types_list = json.loads(person.person_types) if person.person_types else []
-            trigger_person_created(
-                db=db,
-                business_id=business_id,
-                person_id=person.id,
-                person_types=person_types_list,
-                user_id=None  # می‌توان user_id را از context دریافت کرد
-            )
-        except Exception as e:
-            # عدم موفقیت در trigger نباید مانع بازگشت شخص شود
-            import logging
-            logger = logging.getLogger(__name__)
-            logger.warning(f"Failed to trigger workflows for person {person.id}: {e}")
-    
+        notify_person_created(
+            db, business_id, person.id, types_list,
+            invalidate_cache=not defer_cache_invalidation,
+        )
+
     return success_response(
         message="شخص با موفقیت ایجاد شد",
-        data=_person_to_dict(person)
+        data=created_data
     )
 
 
@@ -647,6 +664,32 @@ def get_persons_by_business(
     }
 
 
+_DISTRIBUTION_SNAPSHOT_PERSON_FIELDS = frozenset({
+    "alias_name", "mobile", "mobile_2", "mobile_3", "phone",
+    "latitude", "longitude",
+})
+
+
+def _assert_distribution_snapshot_person_editable(
+    db: Session, person: Person, updated_fields: Dict[str, Any],
+) -> None:
+    """Prevent general person edits from bypassing locked distribution plans.
+
+    The day-plan snapshot includes the person's display name, selected phone
+    number and coordinates. Other contact/accounting fields do not change
+    those immutable snapshot values and remain independently editable.
+    """
+    if not any(
+        field in updated_fields
+        for field in _DISTRIBUTION_SNAPSHOT_PERSON_FIELDS
+    ):
+        return
+    # Import only when necessary to avoid a service-import cycle.
+    from app.services.distribution_service import assert_customer_schedule_unlocked
+
+    assert_customer_schedule_unlocked(db, int(person.business_id), int(person.id))
+
+
 def update_person(
     db: Session,
     person_id: int,
@@ -678,6 +721,7 @@ def update_person(
         sync_banks = update_data.pop("bank_accounts")
     # مانده افتتاحیه روی persons ذخیره نمی‌شود؛ در person_opening_balance_service مدیریت می‌شود
     update_data.pop("opening_balance", None)
+    _assert_distribution_snapshot_person_editable(db, person, update_data)
 
     # مدیریت کد یکتا (شامل پاک کردن صریح با null)
     if 'code' in update_data:
@@ -884,6 +928,9 @@ def delete_person(db: Session, person_id: int, business_id: int) -> tuple[bool, 
     
     if not person:
         return False, "شخص یافت نشد"
+
+    from app.services.distribution_service import assert_customer_schedule_unlocked
+    assert_customer_schedule_unlocked(db, business_id, person_id)
     
     # بررسی وجود اسناد حسابداری مرتبط
     has_documents, document_types = check_person_has_accounting_documents(db, person_id)

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import func, or_
+from sqlalchemy import Date, case, cast, func, or_
 from sqlalchemy.orm import Session
 
 from adapters.db.models.distribution import (
@@ -167,11 +168,15 @@ def get_profile(db: Session, business_id: int, person_id: int) -> Optional[Distr
 
 def upsert_customer_profile(
 	db: Session, business_id: int, person_id: int, payload: Dict[str, Any],
+	*, commit: bool = True,
 ) -> Dict[str, Any]:
 	dist_svc._ensure_plugin(db, business_id)
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
 		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+	if {"customer_class", "visit_frequency", "cycle_offset", "owner_user_id"}.intersection(payload):
+		dist_svc.assert_customer_schedule_unlocked(db, business_id, person_id)
 	row = get_profile(db, business_id, person_id)
 	if not row:
 		row = DistributionCustomerProfile(business_id=business_id, person_id=person_id)
@@ -211,7 +216,10 @@ def upsert_customer_profile(
 		raw_owner = payload.get("owner_user_id")
 		row.owner_user_id = int(raw_owner) if raw_owner else None
 	row.updated_at = datetime.utcnow()
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	db.refresh(row)
 	d = profile_to_dict(row)
 	d["person_name"] = person_label(db, person_id)
@@ -413,14 +421,18 @@ def lookup_product_by_barcode(db: Session, business_id: int, barcode: str, *, pe
 
 
 def _completed_person_days(db: Session, business_id: int, user_id: int, from_date: date, to_date: date) -> set[Tuple[int, date]]:
+	# SQL Server has no DATE() function; keep the existing UTC-day contract.
+	day_expr = (cast(DistributionFieldVisit.started_at, Date)
+	            if db.get_bind().dialect.name == "mssql"
+	            else func.date(DistributionFieldVisit.started_at))
 	rows = (
-		db.query(DistributionFieldVisit.person_id, func.date(DistributionFieldVisit.started_at))
+		db.query(DistributionFieldVisit.person_id, day_expr)
 		.filter(
 			DistributionFieldVisit.business_id == business_id,
 			DistributionFieldVisit.user_id == user_id,
 			DistributionFieldVisit.status == "completed",
-			func.date(DistributionFieldVisit.started_at) >= from_date,
-			func.date(DistributionFieldVisit.started_at) <= to_date,
+			day_expr >= from_date,
+			day_expr <= to_date,
 		)
 		.all()
 	)
@@ -430,6 +442,8 @@ def _completed_person_days(db: Session, business_id: int, user_id: int, from_dat
 			continue
 		if isinstance(d, datetime):
 			d = d.date()
+		elif isinstance(d, str):
+			d = date.fromisoformat(d)
 		out.add((int(pid), d))
 	return out
 
@@ -441,7 +455,9 @@ def enrich_daily_plan(
 	plan_date: date,
 	items: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	# Daily-plan reads must not commit: publication holds a transaction-level
+	# PostgreSQL advisory lock until the plan and its snapshot are persisted.
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	carry = bool(getattr(settings, "carry_over_missed_visits", True))
 	lookback = max(1, int(getattr(settings, "carry_over_days", 7) or 7))
 
@@ -461,10 +477,20 @@ def enrich_daily_plan(
 
 	for asn in assignments:
 		route = db.query(DistributionRoute).filter(DistributionRoute.id == asn.route_id).first()
-		if not route or not route.is_active:
+		if not route or route.business_id != business_id or not route.is_active:
 			continue
 		stops = db.query(DistributionRouteStop).filter(DistributionRouteStop.route_id == route.id).all()
+		valid_person_ids = {
+			int(row[0]) for row in db.query(Person.id).filter(
+				Person.business_id == business_id,
+				Person.id.in_([s.person_id for s in stops]),
+			).all()
+		}
 		for s in stops:
+			# Do not schedule a foreign-business customer via an invalid
+			# legacy stop reference; keep any valid local stops intact.
+			if int(s.person_id) not in valid_person_ids:
+				continue
 			stop_meta[int(s.id)] = s
 			profile = get_profile(db, business_id, int(s.person_id))
 			freq = getattr(s, "frequency", None) or (profile.visit_frequency if profile else "weekly")
@@ -483,11 +509,19 @@ def enrich_daily_plan(
 		done = _completed_person_days(db, business_id, target_user_id, plan_date - timedelta(days=lookback), plan_date)
 		for asn in assignments:
 			route = db.query(DistributionRoute).filter(DistributionRoute.id == asn.route_id).first()
-			if not route or not route.is_active:
+			if not route or route.business_id != business_id or not route.is_active:
 				continue
 			stops = db.query(DistributionRouteStop).filter(DistributionRouteStop.route_id == route.id).all()
+			valid_person_ids = {
+				int(row[0]) for row in db.query(Person.id).filter(
+					Person.business_id == business_id,
+					Person.id.in_([s.person_id for s in stops]),
+				).all()
+			}
 			for s in stops:
 				pid = int(s.person_id)
+				if pid not in valid_person_ids:
+					continue
 				if pid in seen_persons:
 					continue
 				profile = get_profile(db, business_id, pid)
@@ -539,7 +573,8 @@ def _stop_plan_item(
 	customer_class: Optional[str],
 	frequency: Optional[str],
 ) -> Dict[str, Any]:
-	person = db.query(Person).filter(Person.id == s.person_id).first()
+	# Never expose a person from another tenant through a corrupt route stop.
+	person = db.query(Person).filter(Person.id == s.person_id, Person.business_id == route.business_id).first()
 	pname = (person.alias_name or "").strip() if person else None
 	plats = person_coords(person) if person else (None, None)
 	day_sort = s.sort_order
@@ -720,6 +755,125 @@ def _lot_expiry(d: Optional[date]) -> date:
 	return d if d else NO_EXPIRY
 
 
+def _assert_legacy_van_lot_path(db: Session, business_id: int, van_id: int, product_id: int) -> None:
+	"""Do not let code/expiry-only writers merge or consume native identities."""
+	if db.query(DistributionVanLot.id).filter(
+		DistributionVanLot.business_id == business_id,
+		DistributionVanLot.van_id == van_id,
+		DistributionVanLot.product_id == product_id,
+		DistributionVanLot.native_lot_id.is_not(None),
+	).first() is not None:
+		raise ApiError(
+			"CONFLICT", "Native van lot identities require the native-aware inventory path",
+			http_status=409,
+		)
+
+
+def _native_van_lot_context(db: Session, business_id: int, van_id: int, product_id: int):
+	"""Reject unresolved positive legacy stock rather than double-count it."""
+	db.flush()
+	van = db.query(DistributionVan).filter(
+		DistributionVan.id == van_id, DistributionVan.business_id == business_id,
+	).first()
+	if van is None or db.query(Product.id).filter(
+		Product.id == product_id, Product.business_id == business_id,
+	).first() is None:
+		raise ApiError("VALIDATION_ERROR", "Van and product must belong to this business", http_status=400)
+	query = db.query(DistributionVanLot).filter(
+		DistributionVanLot.business_id == business_id,
+		DistributionVanLot.van_id == van_id, DistributionVanLot.product_id == product_id,
+	)
+	if query.filter(DistributionVanLot.native_lot_id.is_(None), DistributionVanLot.quantity > 0).first() is not None:
+		raise ApiError("CONFLICT", "Resolve positive legacy van stock before using native lot identity", http_status=409)
+	return query
+
+
+def _get_authoritative_native_lot(db: Session, business_id: int, product_id: int, native_lot_id: int):
+	from adapters.db.models.inventory_lot import InventoryLot
+	from adapters.db.models.product_variant import ProductVariant
+
+	lot = db.query(InventoryLot).filter(
+		InventoryLot.id == native_lot_id, InventoryLot.business_id == business_id,
+		InventoryLot.product_id == product_id,
+	).first()
+	if lot is None:
+		raise ApiError("CONFLICT", "Native lot is outside business or product", http_status=409)
+	if lot.variant_id is not None and db.query(ProductVariant.id).filter(
+		ProductVariant.id == lot.variant_id, ProductVariant.business_id == business_id,
+		ProductVariant.product_id == product_id,
+	).first() is None:
+		raise ApiError("CONFLICT", "Native lot variant is outside business or product", http_status=409)
+	return lot
+
+
+def _validate_native_mirror_identity(row, lot) -> None:
+	if (row.variant_id != lot.variant_id or row.lot_code != lot.lot_code
+			or row.expiry_date != _lot_expiry(lot.expiry_date)
+			or row.manufacturing_date != lot.manufacturing_date):
+		raise ApiError("CONFLICT", "Native van lot metadata requires reconciliation", http_status=409)
+
+
+def add_native_van_lot(
+	db: Session, business_id: int, van_id: int, product_id: int, native_lot_id: int,
+	qty: Any, *, unit_weight_kg=None, unit_volume_m3=None,
+) -> DistributionVanLot:
+	query = _native_van_lot_context(db, business_id, van_id, product_id)
+	lot = _get_authoritative_native_lot(db, business_id, product_id, native_lot_id)
+	amount = _van_quantity(qty)
+	if amount <= 0:
+		raise ApiError("VALIDATION_ERROR", "Native van lot quantity must be positive", http_status=400)
+	row = query.filter(DistributionVanLot.native_lot_id == lot.id).one_or_none()
+	if row is None:
+		row = DistributionVanLot(
+			business_id=business_id, van_id=van_id, product_id=product_id,
+			native_lot_id=lot.id, variant_id=lot.variant_id, lot_code=lot.lot_code,
+			expiry_date=_lot_expiry(lot.expiry_date), manufacturing_date=lot.manufacturing_date,
+			quantity=0,
+		)
+		db.add(row)
+	else:
+		_validate_native_mirror_identity(row, lot)
+	row.quantity = _van_quantity(_van_quantity(row.quantity or 0) + amount)
+	if unit_weight_kg is not None:
+		row.unit_weight_kg = unit_weight_kg
+	if unit_volume_m3 is not None:
+		row.unit_volume_m3 = unit_volume_m3
+	row.updated_at = datetime.utcnow()
+	return row
+
+
+def consume_native_van_lots(
+	db: Session, business_id: int, van_id: int, product_id: int,
+	qty: Any, allocations: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+	"""Consume persisted native warehouse allocations in main units only."""
+	query = _native_van_lot_context(db, business_id, van_id, product_id)
+	amount = _van_quantity(qty)
+	totals: Dict[int, Decimal] = {}
+	for alloc in allocations:
+		lid = alloc.get("native_lot_id")
+		if type(lid) is not int or lid <= 0:
+			raise ApiError("VALIDATION_ERROR", "Native lot ID required", http_status=400)
+		quantity = _van_quantity(alloc.get("quantity"))
+		if quantity <= 0:
+			raise ApiError("VALIDATION_ERROR", "Native lot quantity must be positive", http_status=400)
+		totals[lid] = totals.get(lid, Decimal(0)) + quantity
+	if amount <= 0 or sum(totals.values(), Decimal(0)) != amount:
+		raise ApiError("VALIDATION_ERROR", "Native allocations must equal line quantity", http_status=400)
+	staged = []
+	for lid, quantity in totals.items():
+		lot = _get_authoritative_native_lot(db, business_id, product_id, lid)
+		row = query.filter(DistributionVanLot.native_lot_id == lid).one_or_none()
+		if row is None or _van_quantity(row.quantity or 0) < quantity:
+			raise ApiError("INSUFFICIENT_VAN_LOT", "Insufficient native van lot stock", http_status=409)
+		_validate_native_mirror_identity(row, lot)
+		staged.append((row, quantity))
+	for row, quantity in staged:
+		row.quantity = _van_quantity(row.quantity or 0) - quantity
+		row.updated_at = datetime.utcnow()
+	return [_van_lot_payload(row, float(quantity)) for row, quantity in staged]
+
+
 def add_van_lot(
 	db: Session,
 	business_id: int,
@@ -733,12 +887,23 @@ def add_van_lot(
 	unit_weight_kg: Optional[float] = None,
 	unit_volume_m3: Optional[float] = None,
 ) -> DistributionVanLot:
+	if db.query(DistributionVan.id).filter(
+		DistributionVan.id == van_id, DistributionVan.business_id == business_id,
+	).first() is None or db.query(Product.id).filter(
+		Product.id == product_id, Product.business_id == business_id,
+	).first() is None:
+		raise ApiError("VALIDATION_ERROR", "Van and product must belong to this business", http_status=400)
+	_assert_legacy_van_lot_path(db, business_id, van_id, product_id)
+	amount = _van_quantity(qty)
+	if amount <= 0:
+		raise ApiError("VALIDATION_ERROR", "Van lot quantity must be positive", http_status=400)
 	code = (str(lot_code or "-").strip() or "-")[:64]
 	exp = _lot_expiry(expiry_date)
 	row = (
 		db.query(DistributionVanLot)
 		.filter(
 			DistributionVanLot.van_id == van_id,
+			DistributionVanLot.business_id == business_id,
 			DistributionVanLot.product_id == product_id,
 			DistributionVanLot.lot_code == code,
 			DistributionVanLot.expiry_date == exp,
@@ -746,7 +911,7 @@ def add_van_lot(
 		.first()
 	)
 	if row:
-		row.quantity = float(row.quantity or 0) + float(qty)
+		row.quantity = _van_quantity(_van_quantity(row.quantity or 0) + amount)
 		if unit_weight_kg is not None:
 			row.unit_weight_kg = unit_weight_kg
 		if unit_volume_m3 is not None:
@@ -760,7 +925,7 @@ def add_van_lot(
 		lot_code=code,
 		manufacturing_date=manufacturing_date,
 		expiry_date=exp,
-		quantity=float(qty),
+		quantity=amount,
 		unit_weight_kg=unit_weight_kg,
 		unit_volume_m3=unit_volume_m3,
 	)
@@ -776,24 +941,58 @@ def _van_lot_is_expired(exp: Optional[date], as_of: date) -> bool:
 
 def _van_lot_payload(row: DistributionVanLot, take: float) -> Dict[str, Any]:
 	exp = row.expiry_date
-	return {
+	payload = {
 		"lot_code": row.lot_code,
 		"manufacturing_date": row.manufacturing_date.isoformat() if getattr(row, "manufacturing_date", None) else None,
 		"expiry_date": None if exp == NO_EXPIRY else (exp.isoformat() if exp else None),
 		"quantity": take,
 	}
+	if getattr(row, "native_lot_id", None) is not None:
+		payload["lot_id"] = int(row.native_lot_id)
+		payload["native_lot_id"] = int(row.native_lot_id)
+		payload["variant_id"] = row.variant_id
+	return payload
 
 
-def _van_lots_query(db: Session, van_id: int, product_id: int):
-	return (
-		db.query(DistributionVanLot)
-		.filter(
-			DistributionVanLot.van_id == van_id,
-			DistributionVanLot.product_id == product_id,
-			DistributionVanLot.quantity > 0,
-		)
-		.order_by(DistributionVanLot.expiry_date.asc().nullslast(), DistributionVanLot.id.asc())
+def _van_lots_query(db: Session, van_id: int, product_id: int, *, business_id: Optional[int] = None):
+	query = db.query(DistributionVanLot).filter(
+		DistributionVanLot.van_id == van_id,
+		DistributionVanLot.product_id == product_id,
+		DistributionVanLot.quantity > 0,
 	)
+	if business_id is not None:
+		_assert_legacy_van_lot_path(db, business_id, van_id, product_id)
+		query = query.filter(DistributionVanLot.business_id == business_id)
+	# CASE instead of NULLS LAST, which SQL Server does not support.
+	return query.order_by(
+		case((DistributionVanLot.expiry_date.is_(None), 1), else_=0),
+		DistributionVanLot.expiry_date.asc(), DistributionVanLot.id.asc(),
+	)
+
+
+def _van_quantity(value: Any) -> Decimal:
+	try:
+		quantity = Decimal(str(value))
+		if not quantity.is_finite() or quantity < 0 or quantity > Decimal("999999999999999.999"):
+			raise ValueError("quantity outside supported range")
+		if quantity != quantity.quantize(Decimal("0.001")):
+			raise ValueError("quantity precision exceeds van lot scale")
+		return quantity
+	except (InvalidOperation, TypeError, ValueError):
+		raise ApiError("VALIDATION_ERROR", "Invalid van lot quantity (maximum three decimal places)", http_status=400)
+
+
+def _van_allocation_key(alloc: Dict[str, Any]) -> Tuple[str, Optional[date]]:
+	if not isinstance(alloc, dict) or not isinstance(alloc.get("lot_code"), str) or not alloc["lot_code"].strip():
+		raise ApiError("VALIDATION_ERROR", "Invalid van lot allocation code", http_status=400)
+	raw = alloc.get("expiry_date")
+	try:
+		exp = date.fromisoformat(raw) if isinstance(raw, str) and raw else None
+		if raw is not None and raw != "" and not isinstance(raw, str):
+			raise ValueError("invalid expiry")
+	except ValueError:
+		raise ApiError("VALIDATION_ERROR", "Invalid van lot allocation expiry date", http_status=400)
+	return alloc["lot_code"].strip(), None if exp == NO_EXPIRY else exp
 
 
 def plan_van_lots_fefo(
@@ -804,24 +1003,25 @@ def plan_van_lots_fefo(
 	*,
 	skip_expired: bool = True,
 	as_of: Optional[date] = None,
+	business_id: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
-	need = float(qty)
+	need = _van_quantity(qty)
 	if need <= 0:
 		return []
-	today = as_of or business_today()
+	today = as_of or business_today(business_id)
 	planned: List[Dict[str, Any]] = []
-	for row in _van_lots_query(db, van_id, product_id).all():
-		if need <= 1e-9:
+	for row in _van_lots_query(db, van_id, product_id, business_id=business_id).all():
+		if need <= 0:
 			break
 		if skip_expired and _van_lot_is_expired(row.expiry_date, today):
 			continue
-		avail = float(row.quantity or 0)
+		avail = _van_quantity(row.quantity or 0)
 		take = min(avail, need)
 		if take <= 0:
 			continue
-		planned.append(_van_lot_payload(row, take))
+		planned.append(_van_lot_payload(row, float(take)))
 		need -= take
-	if need > 1e-6:
+	if need > 0:
 		raise ApiError(
 			"INSUFFICIENT_VAN_LOT",
 			f"لات کافی برای کالای {product_id} نیست (کمبود {round(need, 3)})",
@@ -839,102 +1039,109 @@ def consume_van_lots_fefo(
 	skip_expired: bool = True,
 	as_of: Optional[date] = None,
 	allocations: Optional[List[Dict[str, Any]]] = None,
+	business_id: Optional[int] = None,
+	require_lots: bool = False,
 ) -> List[Dict[str, Any]]:
-	need = float(qty)
-	if need <= 0:
-		return []
-	today = as_of or business_today()
-	rows = _van_lots_query(db, van_id, product_id).all()
-	if not rows:
-		if allocations:
-			raise ApiError(
-				"INSUFFICIENT_VAN_LOT",
-				f"لات کافی برای کالای {product_id} نیست",
-				http_status=400,
-			)
-		return []
-	consumed: List[Dict[str, Any]] = []
+	return _allocate_van_lots_fefo(
+		db, van_id, product_id, qty, skip_expired=skip_expired, as_of=as_of,
+		allocations=allocations, business_id=business_id, require_lots=require_lots,
+	)
 
-	def _take_from_row(row: DistributionVanLot, take_need: float) -> float:
-		avail = float(row.quantity or 0)
-		take = min(avail, take_need)
-		if take <= 0:
-			return 0.0
-		row.quantity = round(avail - take, 3)
-		row.updated_at = datetime.utcnow()
-		consumed.append(_van_lot_payload(row, take))
-		return take
 
-	if allocations:
+def reserve_van_sale_lots(
+	db: Session, business_id: int, van_id: int, product_id: int, qty: float,
+	as_of: date, reservations: Dict[int, Decimal],
+	allocations: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+	"""Preview canonical lots across all sale lines without mutating stock."""
+	return _allocate_van_lots_fefo(
+		db, van_id, product_id, qty, as_of=as_of, allocations=allocations,
+		business_id=business_id, require_lots=True, reservations=reservations,
+	)
+
+
+def _allocate_van_lots_fefo(
+	db: Session,
+	van_id: int,
+	product_id: int,
+	qty: float,
+	*,
+	skip_expired: bool = True,
+	as_of: Optional[date] = None,
+	allocations: Optional[List[Dict[str, Any]]] = None,
+	business_id: Optional[int] = None,
+	require_lots: bool = False,
+	reservations: Optional[Dict[int, Decimal]] = None,
+) -> List[Dict[str, Any]]:
+	rows = _van_lots_query(db, van_id, product_id, business_id=business_id).all()
+	if not rows and allocations is None and not require_lots:
+		return []
+	need = _van_quantity(qty)
+	if need <= 0 and allocations is None:
+		return []
+	today = as_of or business_today(business_id)
+	requested = []
+	if allocations is not None:
+		if not isinstance(allocations, list) or not allocations:
+			raise ApiError("VALIDATION_ERROR", "Van lot allocations must be a non-empty list", http_status=400)
 		for alloc in allocations:
-			if not isinstance(alloc, dict):
+			key = _van_allocation_key(alloc)
+			amount = _van_quantity(alloc.get("quantity"))
+			if amount <= 0:
+				raise ApiError("VALIDATION_ERROR", "Van lot allocation quantity must be positive", http_status=400)
+			requested.append((key, amount))
+		if sum((amount for _, amount in requested), Decimal(0)) != need:
+			raise ApiError("VALIDATION_ERROR", "Van lot allocation total must equal line quantity", http_status=400)
+	# Stage all allocations in memory first. No ORM row changes on an
+	# invalid request, including a later insufficient or expired lot.
+	remaining = {
+		row.id: max(Decimal(0), _van_quantity(row.quantity or 0) - (reservations or {}).get(row.id, Decimal(0)))
+		for row in rows
+	}
+	picked = []
+	def take_from_rows(amount, key=None):
+		for row in rows:
+			if amount <= 0:
+				break
+			if skip_expired and _van_lot_is_expired(row.expiry_date, today):
 				continue
-			take_need = float(alloc.get("quantity") or 0)
-			if take_need <= 0:
+			exp = None if row.expiry_date == NO_EXPIRY else row.expiry_date
+			if key is not None and key != (row.lot_code, exp):
 				continue
-			code = (str(alloc.get("lot_code") or "-").strip() or "-")
-			exp_raw = alloc.get("expiry_date")
-			exp_key = None
-			if exp_raw:
-				try:
-					exp_key = date.fromisoformat(str(exp_raw)[:10])
-				except ValueError:
-					exp_key = None
-			matched = False
-			for row in rows:
-				row_exp = None if row.expiry_date == NO_EXPIRY else row.expiry_date
-				row_code = (str(row.lot_code or "-").strip() or "-")
-				if row_code != code:
-					continue
-				if exp_key is not None and row_exp != exp_key:
-					continue
-				if exp_key is None and row_exp not in (None,):
-					if alloc.get("expiry_date") not in (None, ""):
-						continue
-				taken = _take_from_row(row, take_need)
-				if taken <= 0:
-					continue
-				take_need = round(take_need - taken, 6)
-				need = round(need - taken, 6)
-				matched = True
-				if take_need <= 1e-9:
-					break
-			if take_need > 1e-6:
-				raise ApiError(
-					"INSUFFICIENT_VAN_LOT",
-					f"لات کافی برای کالای {product_id} نیست (کمبود {round(take_need, 3)})",
-					http_status=400,
-				)
-			if not matched and float(alloc.get("quantity") or 0) > 0:
-				raise ApiError(
-					"INSUFFICIENT_VAN_LOT",
-					f"لات کافی برای کالای {product_id} نیست",
-					http_status=400,
-				)
-		return consumed
-
-	for row in rows:
-		if need <= 1e-9:
-			break
-		if skip_expired and _van_lot_is_expired(row.expiry_date, today):
-			continue
-		taken = _take_from_row(row, need)
-		need = round(need - taken, 6)
-	if need > 1e-6:
-		raise ApiError(
-			"INSUFFICIENT_VAN_LOT",
-			f"لات کافی برای کالای {product_id} نیست (کمبود {round(need, 3)})",
-			http_status=400,
-		)
-	return consumed
+			take = min(remaining[row.id], amount)
+			if take <= 0:
+				continue
+			remaining[row.id] -= take
+			amount -= take
+			picked.append((row, take))
+		if amount > 0:
+			raise ApiError("INSUFFICIENT_VAN_LOT", f"Insufficient eligible van lot stock for product {product_id}", http_status=400)
+	if requested:
+		for key, amount in requested:
+			take_from_rows(amount, key)
+	else:
+		take_from_rows(need)
+	if reservations is not None:
+		for row, amount in picked:
+			reservations[row.id] = reservations.get(row.id, Decimal(0)) + amount
+	else:
+		for row, _ in picked:
+			row.quantity = remaining[row.id]
+			row.updated_at = datetime.utcnow()
+	return [_van_lot_payload(row, float(take)) for row, take in picked]
 
 
 def van_capacity_snapshot(db: Session, business_id: int, van: DistributionVan) -> Dict[str, Any]:
-	lots = db.query(DistributionVanLot).filter(DistributionVanLot.van_id == van.id).all()
+	if int(van.business_id) != business_id:
+		raise ApiError("NOT_FOUND", "Van not found in this business", http_status=404)
+	lots = db.query(DistributionVanLot).filter(
+		DistributionVanLot.van_id == van.id,
+		DistributionVanLot.business_id == business_id,
+	).all()
 	weight = 0.0
 	volume = 0.0
 	near = 0
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	horizon = int(getattr(settings, "near_expiry_days", 14) or 14)
 	today = business_today(business_id)
 	cutoff = today + timedelta(days=horizon)
@@ -955,6 +1162,8 @@ def van_capacity_snapshot(db: Session, business_id: int, van: DistributionVan) -
 		lot_rows.append({
 			"id": lot.id,
 			"product_id": lot.product_id,
+			"native_lot_id": lot.native_lot_id,
+			"variant_id": lot.variant_id,
 			"lot_code": lot.lot_code,
 			"expiry_date": None if exp == NO_EXPIRY else (exp.isoformat() if exp else None),
 			"quantity": qty,
@@ -996,11 +1205,33 @@ def build_offline_pack(db: Session, business_id: int, ctx: AuthContext) -> Dict[
 		raise ApiError("FORBIDDEN", "user required", http_status=403)
 	today = business_today(business_id)
 	plan = dist_svc.get_daily_plan(db, business_id, uid, today)
-	settings = dist_svc.settings_to_dict(dist_svc.get_or_create_distribution_settings(db, business_id))
-	person_ids = [int(it["person_id"]) for it in plan.get("items") or [] if it.get("person_id")]
+	# Offline preparation is read-only. Never commit an implicit settings
+	# initialization before verifying a persisted plan snapshot.
+	settings = dist_svc.settings_for_read(db, business_id)
+	plan_items = plan.get("items")
+	if not isinstance(plan_items, list):
+		raise ApiError("CONFLICT", "Offline daily plan must contain a valid item list", http_status=409)
+	try:
+		person_ids = list(dict.fromkeys(int(item["person_id"]) for item in plan_items))
+	except (KeyError, TypeError, ValueError, OverflowError):
+		raise ApiError("CONFLICT", "Offline daily plan contains an invalid customer", http_status=409)
+	if any(person_id <= 0 for person_id in person_ids):
+		raise ApiError("CONFLICT", "Offline daily plan contains an invalid customer", http_status=409)
 	persons = []
 	if person_ids:
-		for p in db.query(Person).filter(Person.id.in_(person_ids)).all():
+		# Old locked snapshots may contain invalid cross-business references.
+		# Validate the complete list before returning any offline pack.
+		local_people = db.query(Person).filter(
+			Person.business_id == business_id,
+			Person.id.in_(person_ids),
+		).all()
+		if {int(p.id) for p in local_people} != set(person_ids):
+			raise ApiError(
+				"CONFLICT",
+				"Daily plan refers to a customer outside this business",
+				http_status=409,
+			)
+		for p in local_people:
 			persons.append({
 				"id": p.id,
 				"name": (p.alias_name or "").strip(),
@@ -1064,8 +1295,56 @@ def build_offline_pack(db: Session, business_id: int, ctx: AuthContext) -> Dict[
 	}
 
 
+
+
 def run_setup_wizard(db: Session, business_id: int, actor_user_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
-	dist_svc._ensure_plugin(db, business_id)
+	"""Apply the complete distribution setup using one atomic transaction.
+
+	An existing request-scoped session is reused (no nested independent
+	transaction). All child mutations flush without committing, preserving
+	the business-level publication lock until the single final commit.
+	"""
+	try:
+		dist_svc._ensure_plugin(db, business_id)
+		dist_svc._serialize_distribution_plan_mutation(db, business_id)
+		result = _stage_setup_wizard(db, business_id, actor_user_id, payload)
+		db.commit()
+		return result
+	except Exception:
+		db.rollback()
+		raise
+
+def _stage_setup_wizard(db: Session, business_id: int, actor_user_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
+	# All called write services must use commit=False. The caller holds one
+	# business-wide publication lock and commits once after every stage
+	# validates and flushes successfully. Failures roll back the whole wizard.
+	existing_route_id = int(payload.get("route_id") or 0) if not payload.get("route_name") else 0
+	if payload.get("route_name"):
+		route_code = str(payload.get("route_code") or "R-01")[:50]
+		existing_route = (
+			db.query(DistributionRoute.id)
+			.filter(
+				DistributionRoute.business_id == business_id,
+				DistributionRoute.code == route_code,
+			)
+			.first()
+		)
+		if existing_route:
+			existing_route_id = int(existing_route[0])
+	if existing_route_id:
+		if not db.query(DistributionRoute.id).filter(
+			DistributionRoute.id == existing_route_id,
+			DistributionRoute.business_id == business_id,
+		).first():
+			raise ApiError("NOT_FOUND", "Route not found in this business", http_status=404)
+		if _int_ids(payload.get("person_ids")):
+			dist_svc.assert_route_has_no_locked_plans(db, business_id, existing_route_id)
+	# Even a brand-new route would change a visitor's previously locked plan
+	# when assigned. Check the visitor period independently of route existence.
+	visitor_id = int(payload.get("visitor_user_id") or 0)
+	if visitor_id:
+		valid_from = date.fromisoformat(str(payload.get("valid_from") or business_today(business_id).isoformat())[:10])
+		dist_svc.assert_assignment_has_no_locked_plans(db, business_id, visitor_id, valid_from, None)
 	enable_van = bool(payload.get("enable_van_sales"))
 	enable_presell = bool(payload.get("enable_presell", True if not enable_van else payload.get("enable_presell")))
 	settings_patch = {
@@ -1081,44 +1360,40 @@ def run_setup_wizard(db: Session, business_id: int, actor_user_id: int, payload:
 		settings_patch["default_source_warehouse_id"] = int(payload["default_source_warehouse_id"])
 	if payload.get("nav_provider") in NAV_PROVIDERS:
 		settings_patch["nav_provider"] = payload["nav_provider"]
-	dist_svc.update_distribution_settings(db, business_id, settings_patch)
+	dist_svc.update_distribution_settings(db, business_id, settings_patch, commit=False)
 
 	territory = None
 	if payload.get("territory_name"):
 		tcode = str(payload.get("territory_code") or "T-01")[:50]
-		try:
+		row = (
+			db.query(DistributionTerritory)
+			.filter(DistributionTerritory.business_id == business_id, DistributionTerritory.code == tcode)
+			.first()
+		)
+		if row:
+			territory = dist_svc.territory_to_dict(row, db)
+		else:
 			territory = dist_svc.create_territory(db, business_id, {
 				"code": tcode,
 				"name": str(payload["territory_name"]).strip()[:255],
-			})
-		except ApiError as e:
-			if int(getattr(e, "status_code", 400) or 400) not in (400, 409):
-				raise
-			row = (
-				db.query(DistributionTerritory)
-				.filter(DistributionTerritory.business_id == business_id, DistributionTerritory.code == tcode)
-				.first()
-			)
-			territory = dist_svc.territory_to_dict(row) if row else None
+			}, commit=False)
 
 	route = None
 	if payload.get("route_name"):
 		rcode = str(payload.get("route_code") or "R-01")[:50]
-		try:
+		row = (
+			db.query(DistributionRoute)
+			.filter(DistributionRoute.business_id == business_id, DistributionRoute.code == rcode)
+			.first()
+		)
+		if row:
+			route = dist_svc.route_to_dict(row)
+		else:
 			route = dist_svc.create_route(db, business_id, {
 				"code": rcode,
 				"name": str(payload["route_name"]).strip()[:255],
 				"territory_id": (territory or {}).get("id") if isinstance(territory, dict) else payload.get("territory_id"),
-			})
-		except ApiError as e:
-			if int(getattr(e, "status_code", 400) or 400) not in (400, 409):
-				raise
-			row = (
-				db.query(DistributionRoute)
-				.filter(DistributionRoute.business_id == business_id, DistributionRoute.code == rcode)
-				.first()
-			)
-			route = dist_svc.route_to_dict(row) if row else None
+			}, commit=False)
 
 	stops_created = 0
 	route_id = (route or {}).get("id") if isinstance(route, dict) else payload.get("route_id")
@@ -1127,30 +1402,70 @@ def run_setup_wizard(db: Session, business_id: int, actor_user_id: int, payload:
 	freq = normalize_frequency(payload.get("frequency"), payload.get("customer_class"))
 	if route_id and person_ids:
 		for i, pid in enumerate(person_ids):
-			dist_svc.upsert_route_stop(db, business_id, int(route_id), {
+			# Retrying the wizard reuses an existing stop for the same
+			# route/customer/weekday rather than inserting a duplicate.
+			existing_stop = (
+				db.query(DistributionRouteStop.id)
+				.filter(
+					DistributionRouteStop.route_id == int(route_id),
+					DistributionRouteStop.person_id == pid,
+					DistributionRouteStop.weekday == weekday,
+				)
+				.first()
+			)
+			stop_payload = {
 				"person_id": pid,
 				"sort_order": i + 1,
 				"weekday": weekday,
 				"frequency": freq,
 				"cycle_offset": int(payload.get("cycle_offset") or 0),
 				"customer_class": payload.get("customer_class"),
-			})
+			}
+			if existing_stop:
+				stop_payload["id"] = int(existing_stop[0])
+			dist_svc.upsert_route_stop(
+				db, business_id, int(route_id), stop_payload, commit=False,
+			)
 			cls = str(payload.get("customer_class") or "").upper() or None
 			if cls:
 				upsert_customer_profile(db, business_id, pid, {
 					"customer_class": cls,
 					"visit_frequency": freq,
-				})
-			stops_created += 1
+				}, commit=False)
+			if not existing_stop:
+				stops_created += 1
 
 	assignment = None
 	visitor_id = int(payload.get("visitor_user_id") or 0)
 	if route_id and visitor_id:
-		assignment = dist_svc.create_assignment(db, business_id, {
-			"route_id": int(route_id),
-			"user_id": visitor_id,
-			"valid_from": (payload.get("valid_from") or business_today(business_id).isoformat()),
-		})
+		valid_from = date.fromisoformat(
+			str(payload.get("valid_from") or business_today(business_id).isoformat())[:10]
+		)
+		existing_assignment = (
+			db.query(DistributionRouteAssignment)
+			.filter(
+				DistributionRouteAssignment.business_id == business_id,
+				DistributionRouteAssignment.route_id == int(route_id),
+				DistributionRouteAssignment.user_id == visitor_id,
+				DistributionRouteAssignment.valid_from == valid_from,
+				DistributionRouteAssignment.valid_to.is_(None),
+			)
+			.first()
+		)
+		if existing_assignment:
+			assignment = {
+				"id": existing_assignment.id,
+				"route_id": existing_assignment.route_id,
+				"user_id": existing_assignment.user_id,
+				"valid_from": existing_assignment.valid_from.isoformat(),
+				"valid_to": None,
+			}
+		else:
+			assignment = dist_svc.create_assignment(db, business_id, {
+				"route_id": int(route_id),
+				"user_id": visitor_id,
+				"valid_from": valid_from.isoformat(),
+			}, commit=False)
 
 	return {
 		"ok": True,
@@ -1165,10 +1480,56 @@ def run_setup_wizard(db: Session, business_id: int, actor_user_id: int, payload:
 def onboard_new_outlet(
 	db: Session, business_id: int, actor_user_id: int, payload: Dict[str, Any],
 ) -> Dict[str, Any]:
-	dist_svc._ensure_plugin(db, business_id)
+	"""Register a new outlet and route stop in one business-scoped transaction.
+
+	Workflow notifications and person cache invalidation run only *after* the
+	transaction commits successfully. Any failure leaves neither a customer
+	nor an incomplete profile/route stop behind.
+	"""
+	try:
+		dist_svc._ensure_plugin(db, business_id)
+		dist_svc._serialize_distribution_plan_mutation(db, business_id)
+		result = _stage_new_outlet(db, business_id, actor_user_id, payload)
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
+	# Never send a person.created workflow event for a rolled-back person.
+	from app.services.person_service import notify_person_created
+	try:
+		notify_person_created(
+			db, business_id, result["person_id"],
+			(result["person"].get("data") or {}).get("person_types") or [],
+		)
+	except Exception:
+		# Post-commit side effects cannot roll back the successfully created
+		# customer. Treat notification failures as nonfatal, as before.
+		import logging
+		logging.getLogger(__name__).exception(
+			"Post-commit person notification failed for %s", result["person_id"],
+		)
+	return result
+
+
+def _stage_new_outlet(
+	db: Session, business_id: int, actor_user_id: int, payload: Dict[str, Any],
+) -> Dict[str, Any]:
 	name = str(payload.get("name") or payload.get("alias_name") or "").strip()
 	if not name:
 		raise ApiError("VALIDATION_ERROR", "name required", http_status=400)
+	# The caller holds the business mutation lock across the full transaction.
+	# Validate the route before staging a person; downstream guards recheck
+	# locked-plan and customer ownership without releasing that lock.
+	route_id = int(payload.get("route_id") or 0)
+	if route_id:
+		route = (
+			db.query(DistributionRoute.id)
+			.filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id, DistributionRoute.is_active == True)
+			.first()
+		)
+		if route is None:
+			raise ApiError("NOT_FOUND", "Route not found in this business", http_status=404)
+		dist_svc.assert_route_has_no_locked_plans(db, business_id, route_id)
 	from adapters.api.v1.schema_models.person import PersonCreateRequest, PersonType
 	from app.services.person_service import create_person
 
@@ -1180,16 +1541,26 @@ def onboard_new_outlet(
 		address=payload.get("address"),
 		city=payload.get("city"),
 	)
-	created = create_person(db, business_id, req)
-	person_id = int(created.get("id") or created.get("person_id") or 0)
+	created = create_person(
+		db, business_id, req,
+		defer_cache_invalidation=True, commit=False,
+	)
+	# Person service wraps its data as {"success": True, "data": {...}}.
+	# Reading the top-level "id" incorrectly failed *after* an early commit.
+	person_data = created.get("data") if isinstance(created, dict) else None
+	person_id = int((person_data or {}).get("id") or 0)
 	if person_id <= 0:
 		raise ApiError("VALIDATION_ERROR", "person create failed", http_status=400)
 	lat = payload.get("latitude")
 	lng = payload.get("longitude")
+	if (lat is None) != (lng is None):
+		raise ApiError("VALIDATION_ERROR", "Both latitude and longitude are required", http_status=400)
 	if lat is not None and lng is not None:
 		from app.services.distribution_phase3_service import update_person_location
 
-		update_person_location(db, business_id, person_id, float(lat), float(lng))
+		update_person_location(
+			db, business_id, person_id, float(lat), float(lng), commit=False,
+		)
 	profile = upsert_customer_profile(db, business_id, person_id, {
 		"customer_class": payload.get("customer_class"),
 		"visit_frequency": payload.get("frequency") or payload.get("visit_frequency"),
@@ -1199,19 +1570,17 @@ def onboard_new_outlet(
 		"storefront_photo_file_id": payload.get("storefront_photo_file_id"),
 		"notes": payload.get("notes"),
 		"owner_user_id": actor_user_id,
-	})
-	person = db.query(Person).filter(Person.id == person_id).first()
+	}, commit=False)
+	person = db.query(Person).filter(
+		Person.id == person_id, Person.business_id == business_id,
+	).first()
 	if person:
 		person.updated_at = datetime.utcnow()
-		if not getattr(person, "onboarded_at", None):
-			pass
-	get_profile(db, business_id, person_id)
 	prof_row = get_profile(db, business_id, person_id)
 	if prof_row:
 		prof_row.onboarded_at = datetime.utcnow()
-		db.commit()
+	db.flush()
 	stop = None
-	route_id = int(payload.get("route_id") or 0)
 	if route_id:
 		stop = dist_svc.upsert_route_stop(db, business_id, route_id, {
 			"person_id": person_id,
@@ -1219,11 +1588,11 @@ def onboard_new_outlet(
 			"weekday": payload.get("weekday"),
 			"frequency": payload.get("frequency") or profile.get("visit_frequency"),
 			"customer_class": payload.get("customer_class"),
-		})
+		}, commit=False)
 	return {
 		"person": created,
 		"person_id": person_id,
-		"profile": profile_to_dict(get_profile(db, business_id, person_id)) if get_profile(db, business_id, person_id) else profile,
+		"profile": profile_to_dict(prof_row) if prof_row else profile,
 		"stop": stop,
 	}
 
@@ -1338,7 +1707,7 @@ def apply_auto_promotions_if_needed(
 	business_id: int,
 	promotion_ids: Optional[List[int]],
 ) -> Optional[List[int]]:
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	if promotion_ids:
 		return promotion_ids
 	if not getattr(settings, "auto_apply_promotions", True):

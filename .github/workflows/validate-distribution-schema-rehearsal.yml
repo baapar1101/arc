@@ -1,0 +1,238 @@
+name: Distribution PostgreSQL schema rehearsal
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'hesabixAPI/migrations/**'
+      - 'hesabixAPI/adapters/db/models/**'
+      - 'hesabixAPI/scripts/check_migration_branches.py'
+      - 'backup/hesabix_seed*.dump'
+      - '.github/workflows/validate-distribution-schema-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_USER: rehearsal
+      DB_PASSWORD: local-ci-only
+      DB_NAME: rehearsal
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      ENVIRONMENT: development
+      REDIS_ENABLED: 'false'
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rehearsal
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rehearsal -d rehearsal"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: hesabixAPI/pyproject.toml
+      - name: Install API dependencies
+        working-directory: hesabixAPI
+        run: python -m pip install -e ".[dev]"
+      - name: Restore historical schema and migration revision only
+        shell: bash
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          seed="$(find backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
+          test -s "$seed"
+          # No application table data is restored, logged, or uploaded.
+          docker exec -i "$DB_CONTAINER" pg_restore --schema-only --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
+          docker exec -i "$DB_CONTAINER" pg_restore --data-only --table=alembic_version --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
+          docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -c "SELECT version_num FROM alembic_version"
+      - name: Seed synthetic global currency and chart prerequisites
+        shell: bash
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal <<'SQL'
+          -- Synthetic global reference data only; never restore business-specific data.
+          BEGIN;
+          -- The historical marketplace seed requires a currency. Insert before the
+          -- decimal-places migration, which sets IRR precision to zero itself.
+          INSERT INTO currencies (name, title, symbol, code, created_at, updated_at)
+          SELECT 'CI Iranian rial', 'Iranian rial', 'IRR', 'IRR', NOW(), NOW()
+          WHERE NOT EXISTS (SELECT 1 FROM currencies WHERE code = 'IRR');
+          INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
+          SELECT seed.name, NULL, '0', seed.code, NULL, NOW(), NOW()
+          FROM (VALUES
+            ('CI current assets', '101'),
+            ('CI receivables', '104'),
+            ('CI fixed assets', '107'),
+            ('CI accumulated depreciation', '108'),
+            ('CI payables', '202'),
+            ('CI non-current liabilities', '205'),
+            ('CI non-operating income', '602'),
+            ('CI depreciation expenses', '704'),
+            ('CI non-operating expenses', '708')
+          ) AS seed(name, code)
+          WHERE NOT EXISTS (
+            SELECT 1 FROM accounts WHERE business_id IS NULL AND code = seed.code
+          );
+          INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
+          SELECT 'CI loans payable', NULL, '0', '20501', id, NOW(), NOW()
+          FROM accounts
+          WHERE business_id IS NULL AND code = '205'
+            AND NOT EXISTS (SELECT 1 FROM accounts WHERE business_id IS NULL AND code = '20501');
+          COMMIT;
+          SQL
+      - name: Verify single head and run real Alembic upgrade
+        working-directory: hesabixAPI
+        run: |
+          python - <<'PY'
+          from alembic.script import ScriptDirectory
+          from app.core.settings import get_settings
+          settings = get_settings()
+          assert settings.db_host == "127.0.0.1" and settings.db_name == "rehearsal"
+          assert ScriptDirectory("migrations").get_heads() == ["20261201_000001_ai_skills_repair"]
+          PY
+          python scripts/check_migration_branches.py --upgrade
+      - name: Check final revision and application schema
+        working-directory: hesabixAPI
+        run: |
+          python - <<'PY'
+          import sqlalchemy as sa
+          engine = sa.create_engine("postgresql+psycopg2://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal")
+          with engine.connect() as conn:
+              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalars().all() == ["20261201_000001_ai_skills_repair"]
+              inspector = sa.inspect(conn)
+              required = {
+                  "distribution_daily_plan_locks": {"plan_snapshot"},
+                  "distribution_van_lots": {"native_lot_id", "variant_id"},
+                  "distribution_van_lot_approvals": {"review_hash", "review_snapshot", "evidence_allocation_ids"},
+                  "distribution_van_lot_remediations": {"approval_id", "before_snapshot", "after_snapshot"},
+              }
+              for table, columns in required.items():
+                  assert columns <= {c["name"] for c in inspector.get_columns(table)}, table
+              assert {"uq_dist_van_lot_native", "uq_dist_van_lot_legacy"} <= {
+                  i["name"] for i in inspector.get_indexes("distribution_van_lots") if i["unique"]
+              }
+              from adapters.db.seed_data.ai_official_skills_seed import OFFICIAL_ERP_SKILLS
+              expected_slugs = {row["skill_slug"] for row in OFFICIAL_ERP_SKILLS}
+              skills = conn.execute(sa.text(
+                  "SELECT skill_slug, compatibility_report FROM ai_skill_packages WHERE is_official = true"
+              )).all()
+              for slug in expected_slugs:
+                  matching = [report for key, report in skills if key == slug]
+                  assert len(matching) == 1 and isinstance(matching[0], dict) and matching[0], slug
+              print(f"Official AI skill seed verified: {len(expected_slugs)} skills with compatibility reports.")
+              print("Historical schema upgrade verified; no business data restored.")
+          engine.dispose()
+          PY
+      - name: Back up migrated synthetic database and restore into a fresh database
+        shell: bash
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          dump="$(mktemp)"
+          trap 'rm -f "$dump"' EXIT
+          # Both databases are disposable, local CI service databases.
+          docker exec "$DB_CONTAINER" pg_dump -Fc --no-owner --no-acl -U rehearsal -d rehearsal > "$dump"
+          test -s "$dump"
+          docker exec "$DB_CONTAINER" createdb -U rehearsal rehearsal_restored
+          docker exec -i "$DB_CONTAINER" pg_restore --exit-on-error --single-transaction --no-owner --no-acl -U rehearsal -d rehearsal_restored < "$dump"
+      - name: Verify restored revision, schema and synthetic data
+        working-directory: hesabixAPI
+        run: |
+          python - <<'PY'
+          import sqlalchemy as sa
+
+          def snapshot(db_name):
+              assert db_name in {"rehearsal", "rehearsal_restored"}
+              engine = sa.create_engine(sa.engine.URL.create(
+                  "postgresql+psycopg2", username="rehearsal",
+                  password="local-ci-only", host="127.0.0.1", port=5432,
+                  database=db_name,
+              ))
+              try:
+                  with engine.connect() as conn:
+                      inspector = sa.inspect(conn)
+                      revision = conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalars().all()
+                      assert revision == ["20261201_000001_ai_skills_repair"], revision
+                      tables = sorted(inspector.get_table_names(schema="public"))
+                      metadata = sa.MetaData()
+                      counts, columns, indexes = {}, {}, {}
+                      for name in tables:
+                          table = sa.Table(name, metadata, schema="public", autoload_with=conn, resolve_fks=False)
+                          counts[name] = conn.scalar(sa.select(sa.func.count()).select_from(table))
+                          columns[name] = [(c["name"], str(c["type"]), c["nullable"]) for c in inspector.get_columns(name, schema="public")]
+                          indexes[name] = sorted((i["name"], i["unique"], tuple(i["column_names"])) for i in inspector.get_indexes(name, schema="public"))
+                      reference = {}
+                      for name in ("accounts", "currencies", "marketplace_plugins", "marketplace_plugin_plans", "ai_skill_packages"):
+                          table = metadata.tables[f"public.{name}"]
+                          reference[name] = [tuple(row) for row in conn.execute(sa.select(table).order_by(table.c.id))]
+                      assert counts["businesses"] == 0, "Unexpected business data in CI rehearsal"
+                      assert conn.scalar(sa.text("SELECT decimal_places FROM currencies WHERE code = 'IRR'")) == 0
+                      return counts, columns, indexes, reference
+              finally:
+                  engine.dispose()
+
+          source = snapshot("rehearsal")
+          restored = snapshot("rehearsal_restored")
+          for label, expected, actual in zip(("row counts", "columns", "indexes", "reference data"), source, restored):
+              assert expected == actual, f"Restore mismatch: {label}"
+          print(f"Synthetic backup/restore verified: {len(source[0])} public tables, revision and reference data preserved.")
+          PY
+      - name: Rehearse repair on an already upgraded synthetic database
+        working-directory: hesabixAPI
+        env:
+          DB_NAME: rehearsal_restored
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from app.core.settings import get_settings
+          settings = get_settings()
+          assert settings.db_host == "127.0.0.1" and settings.db_name == "rehearsal_restored"
+          PY
+          python -m alembic downgrade 20261130_000003_van_remediation
+          python - <<'PY'
+          import sqlalchemy as sa
+          engine = sa.create_engine("postgresql+psycopg2://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal_restored")
+          with engine.begin() as conn:
+              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "20261130_000003_van_remediation"
+              conn.execute(sa.text("DELETE FROM ai_skill_packages WHERE skill_slug = 'fiscal-year-close' AND is_official = true"))
+              conn.execute(sa.text("UPDATE ai_skill_packages SET compatibility_report = NULL, price_amount = 123, visibility = 'hidden' WHERE skill_slug = 'sales-return' AND is_official = true"))
+              conn.execute(sa.text("""
+                  INSERT INTO ai_skill_packages (skill_slug, title, description, skill_body, is_official, created_at, updated_at)
+                  VALUES ('fiscal-year-close', 'CI custom skill', 'Synthetic', 'Synthetic', false, NOW(), NOW())
+              """))
+          engine.dispose()
+          PY
+          python scripts/check_migration_branches.py --upgrade
+          python - <<'PY'
+          import sqlalchemy as sa
+          from adapters.db.seed_data.ai_official_skills_seed import OFFICIAL_ERP_SKILLS
+          engine = sa.create_engine("postgresql+psycopg2://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal_restored")
+          with engine.connect() as conn:
+              assert conn.execute(sa.text("SELECT version_num FROM alembic_version")).scalar_one() == "20261201_000001_ai_skills_repair"
+              rows = conn.execute(sa.text("SELECT skill_slug, compatibility_report FROM ai_skill_packages WHERE is_official = true")).all()
+              for slug in {row["skill_slug"] for row in OFFICIAL_ERP_SKILLS}:
+                  reports = [report for key, report in rows if key == slug]
+                  assert len(reports) == 1 and isinstance(reports[0], dict) and reports[0], slug
+              assert conn.execute(sa.text("SELECT price_amount, visibility FROM ai_skill_packages WHERE skill_slug = 'sales-return' AND is_official = true")).one() == (123, "hidden")
+              assert conn.execute(sa.text("SELECT title, skill_body FROM ai_skill_packages WHERE skill_slug = 'fiscal-year-close' AND is_official = false")).one() == ("CI custom skill", "Synthetic")
+              print("Existing database repair verified: missing skill restored, incomplete report repaired, price, visibility and custom skill preserved.")
+          engine.dispose()
+          PY
+

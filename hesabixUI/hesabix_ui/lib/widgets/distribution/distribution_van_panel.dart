@@ -11,6 +11,7 @@ import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/widgets/distribution/distribution_form_helpers.dart';
 import 'package:hesabix_ui/widgets/distribution/distribution_van_transfer_sheet.dart';
+import 'package:hesabix_ui/widgets/distribution/distribution_legacy_van_lots_dialog.dart';
 
 /// تب ون: موجودی، ساخت، بارگیری و تخلیه.
 class DistributionVanPanel extends StatefulWidget {
@@ -290,6 +291,43 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
     }
   }
 
+
+  Future<void> _openLegacyLotReconciliation() async {
+    final vanId = _activeVanId;
+    if (vanId == null) return;
+    final remediated = await showDistributionLegacyVanLotsDialog(
+      context: context,
+      businessId: widget.businessId,
+      vanId: vanId,
+      service: widget.service,
+    );
+    if (!mounted) return;
+    if (remediated) {
+      try {
+        final stock = await widget.service.getVanStock(
+          businessId: widget.businessId,
+          vanId: vanId,
+        );
+        if (mounted) setState(() => _myStock = stock);
+      } catch (error) {
+        if (mounted) {
+          SnackBarHelper.showError(
+            context,
+            message: ErrorExtractor.forContext(error, context),
+          );
+        }
+      }
+      if (mounted) {
+        SnackBarHelper.showSuccess(
+          context,
+          message: Localizations.localeOf(context).languageCode == 'fa'
+              ? 'شناسه لات قدیمی با موفقیت اصلاح شد.'
+              : 'Legacy lot identity was reconciled.',
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -377,6 +415,19 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
               ],
             ),
             const SizedBox(height: 12),
+          ],
+
+          if (widget.canManage && vanId != null) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _openLegacyLotReconciliation,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: Text(
+                Localizations.localeOf(context).languageCode == 'fa'
+                    ? 'تطبیق لات‌های قدیمی'
+                    : 'Legacy lot reconciliation',
+              ),
+            ),
           ],
           Row(
             children: [

@@ -6,7 +6,11 @@ from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
+	BigInteger,
 	Boolean,
+	CheckConstraint,
+	Index,
+	text,
 	Date,
 	DateTime,
 	ForeignKey,
@@ -651,13 +655,21 @@ class DistributionVanLot(Base):
 
 	__tablename__ = "distribution_van_lots"
 	__table_args__ = (
-		UniqueConstraint("van_id", "product_id", "lot_code", "expiry_date", name="uq_dist_van_lot_key"),
+		Index("uq_dist_van_lot_legacy", "van_id", "product_id", "lot_code", "expiry_date", unique=True,
+			postgresql_where=text("native_lot_id IS NULL"), mssql_where=text("native_lot_id IS NULL"),
+			sqlite_where=text("native_lot_id IS NULL")),
+		Index("uq_dist_van_lot_native", "van_id", "product_id", "native_lot_id", unique=True,
+			postgresql_where=text("native_lot_id IS NOT NULL"), mssql_where=text("native_lot_id IS NOT NULL"),
+			sqlite_where=text("native_lot_id IS NOT NULL")),
+		CheckConstraint("variant_id IS NULL OR native_lot_id IS NOT NULL", name="ck_dist_van_lot_variant_identity"),
 	)
 
 	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 	business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), index=True)
 	van_id: Mapped[int] = mapped_column(Integer, ForeignKey("distribution_vans.id", ondelete="CASCADE"), index=True)
 	product_id: Mapped[int] = mapped_column(Integer, ForeignKey("products.id", ondelete="CASCADE"), index=True)
+	native_lot_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("inventory_lots.id", name="fk_dist_van_lot_native"), nullable=True)
+	variant_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("product_variants.id", name="fk_dist_van_lot_variant"), nullable=True)
 	lot_code: Mapped[str] = mapped_column(String(64), nullable=False, default="-")
 	manufacturing_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 	expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
@@ -702,5 +714,51 @@ class DistributionDailyPlanLock(Base):
 	)
 	published_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 	notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+	plan_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
 	created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 	updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class DistributionVanLotApproval(Base):
+    """Historical manager decision; never an inventory movement or auto-apply."""
+
+    __tablename__ = "distribution_van_lot_approvals"
+    __table_args__ = (
+        UniqueConstraint("business_id", "legacy_row_id", "review_hash",
+                         name="uq_dist_van_lot_approval_review"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), index=True)
+    # Historical references deliberately survive van/lot/user deletion.
+    van_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    legacy_row_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    native_lot_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    approved_by_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    review_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_allocation_ids: Mapped[list] = mapped_column(JSON, nullable=False)
+    review_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+class DistributionVanLotRemediation(Base):
+    """Immutable audit event for a one-time approved legacy lot identity repair."""
+
+    __tablename__ = "distribution_van_lot_remediations"
+    __table_args__ = (
+        UniqueConstraint("approval_id", name="uq_dist_van_lot_remediation_approval"),
+        UniqueConstraint("business_id", "legacy_row_id", name="uq_dist_van_lot_remediation_row"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    business_id: Mapped[int] = mapped_column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True)
+    approval_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("distribution_van_lot_approvals.id", ondelete="NO ACTION"), nullable=False,
+    )
+    van_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    legacy_row_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    native_lot_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    applied_by_user_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    before_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    after_snapshot: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

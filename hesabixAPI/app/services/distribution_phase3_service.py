@@ -132,7 +132,7 @@ def validate_geofence_on_start(
 	start_lng: Optional[float],
 	allow_override: bool = False,
 ) -> Dict[str, Any]:
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	radius = int(getattr(settings, "geofence_radius_meters", 0) or 0)
 	require = bool(getattr(settings, "require_geofence", False))
 	if radius <= 0 or not require:
@@ -149,14 +149,21 @@ def validate_geofence_on_start(
 	raise ApiError("GEOFENCE_VIOLATION", msg, http_status=400, details={"distance_meters": dist})
 
 
-def update_person_location(db: Session, business_id: int, person_id: int, lat: float, lng: float) -> Dict[str, Any]:
+def update_person_location(db: Session, business_id: int, person_id: int, lat: float, lng: float, *, commit: bool = True) -> Dict[str, Any]:
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
+	if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+		raise ApiError("VALIDATION_ERROR", "Invalid customer coordinates", http_status=400)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
 		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+	dist_svc.assert_customer_schedule_unlocked(db, business_id, person_id)
 	person.latitude = lat
 	person.longitude = lng
 	person.updated_at = datetime.utcnow()
-	db.commit()
+	if commit:
+		db.commit()
+	else:
+		db.flush()
 	return {"person_id": person_id, "latitude": lat, "longitude": lng}
 
 
@@ -331,6 +338,77 @@ def get_van_stock(db: Session, business_id: int, van_id: int, ctx: Optional[Auth
 	}
 
 
+def _native_van_transfer_rows(db: Session, business_id: int, wh_id: int, warehouse_id: int, movement: str):
+	"""Use persisted native quantities (main units), not raw request quantities."""
+	from adapters.db.models.inventory_lot import InventoryLot, WarehouseLineLotAllocation
+	from adapters.db.models.product_variant_allocation import WarehouseLineVariantAllocation
+	from adapters.db.models.warehouse_document_line import WarehouseDocumentLine
+	from app.services.inventory_lot_service import is_expiry_tracked_product
+	from app.services.distribution_field_ops_service import _van_quantity
+
+	rows = db.query(WarehouseDocumentLine).filter(
+		WarehouseDocumentLine.warehouse_document_id == wh_id,
+		WarehouseDocumentLine.warehouse_id == warehouse_id,
+		WarehouseDocumentLine.movement == movement,
+	).order_by(WarehouseDocumentLine.id).all()
+	if not rows:
+		raise ApiError("CONFLICT", "Posted transfer has no matching van lines", http_status=409)
+	for line in rows:
+		product = db.query(Product).filter(Product.id == line.product_id, Product.business_id == business_id).first()
+		if product is None:
+			raise ApiError("CONFLICT", "Transfer product is outside business", http_status=409)
+		qty = _van_quantity(line.quantity)
+		allocations = db.query(WarehouseLineLotAllocation, InventoryLot).join(
+			InventoryLot, InventoryLot.id == WarehouseLineLotAllocation.lot_id,
+		).filter(
+			WarehouseLineLotAllocation.warehouse_document_line_id == line.id,
+		).all()
+		requires_lots = is_expiry_tracked_product(product) and str(product.inventory_mode or "bulk") != "unique"
+		if requires_lots and not allocations:
+			raise ApiError("CONFLICT", "Posted tracked transfer has no native lot allocations", http_status=409)
+		items = []
+		for alloc, lot in allocations:
+			if alloc.business_id != business_id or lot.business_id != business_id or alloc.product_id != line.product_id or lot.product_id != line.product_id:
+				raise ApiError("CONFLICT", "Transfer contains a foreign lot allocation", http_status=409)
+			items.append({
+				"native_lot_id": int(lot.id),
+				"variant_id": lot.variant_id,
+				"lot_code": lot.lot_code,
+				"expiry_date": lot.expiry_date,
+				"manufacturing_date": lot.manufacturing_date,
+				"quantity": _van_quantity(alloc.quantity),
+			})
+		if items and sum(item["quantity"] for item in items) != qty:
+			raise ApiError("CONFLICT", "Native lot quantities do not match transfer line", http_status=409)
+		if items:
+			expected = {}
+			for alloc in db.query(WarehouseLineVariantAllocation).filter(
+				WarehouseLineVariantAllocation.warehouse_document_line_id == line.id,
+			).all():
+				if alloc.business_id != business_id or alloc.product_id != line.product_id:
+					raise ApiError("CONFLICT", "Foreign variant allocation", http_status=409)
+				expected[alloc.variant_id] = expected.get(alloc.variant_id, 0) + _van_quantity(alloc.quantity)
+			actual = {}
+			for item in items:
+				vid = item["variant_id"]
+				actual[vid] = actual.get(vid, 0) + item["quantity"]
+			if actual != (expected or {None: qty}):
+				raise ApiError("CONFLICT", "Native lot and variant allocations differ", http_status=409)
+		yield line, qty, items, requires_lots
+
+
+def _notify_van_transfer_after_commit(db: Session, wh_id: int) -> None:
+	from adapters.db.models.warehouse_document import WarehouseDocument
+	from app.services.warehouse_service import fire_warehouse_inventory_workflows
+	try:
+		wh = db.get(WarehouseDocument, wh_id)
+		if wh is not None:
+			fire_warehouse_inventory_workflows(db, wh)
+	except Exception:
+		import logging
+		logging.getLogger(__name__).exception("Post-commit van transfer workflow failed: %s", wh_id)
+
+
 def load_van(
 	db: Session,
 	business_id: int,
@@ -340,7 +418,57 @@ def load_van(
 	source_warehouse_id: Optional[int] = None,
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
+	try:
+		result = _stage_load_van(db, business_id, user_id, van_id, lines, source_warehouse_id, ctx)
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
+	_notify_van_transfer_after_commit(db, result["warehouse_document_id"])
+	return result
+
+
+def _validate_van_transfer_stock(db: Session, business_id: int, warehouse_id: int, lines, as_of: date, *, loading: bool) -> None:
+	from decimal import Decimal
+	from app.services.invoice_unit_conversion_service import payload_line_unit, warehouse_payload_quantity_to_main
+
+	totals = {}
+	sellable_totals = {}
+	for line in lines:
+		pid = int(line["product_id"])
+		product = db.query(Product).filter(Product.id == pid, Product.business_id == business_id).first()
+		if product is None:
+			raise ApiError("NOT_FOUND", "Transfer product not found in this business", http_status=404)
+		extra = dict(line.get("extra_info") or {})
+		unit = payload_line_unit(line, extra)
+		if unit is not None:
+			extra["unit"] = unit
+		qty, _ = warehouse_payload_quantity_to_main(product, Decimal(str(line["quantity"])), extra)
+		totals[pid] = totals.get(pid, Decimal(0)) + qty
+		explicit = any(line.get(key) or extra.get(key) for key in ("lot_allocations", "lot_code", "expiry_date"))
+		if loading and not explicit:
+			sellable_totals[pid] = sellable_totals.get(pid, Decimal(0)) + qty
+	for pid, qty in totals.items():
+		available = _van_available_qty(db, business_id, pid, warehouse_id, as_of, sellable=False)
+		if Decimal(str(available)) < qty:
+			raise ApiError("INSUFFICIENT_STOCK", f"Insufficient stock for product {pid}", http_status=400)
+	for pid, qty in sellable_totals.items():
+		available = _van_available_qty(db, business_id, pid, warehouse_id, as_of, sellable=True)
+		if Decimal(str(available)) < qty:
+			raise ApiError("INSUFFICIENT_STOCK", f"Insufficient sellable stock for product {pid}", http_status=400)
+
+
+def _stage_load_van(
+	db: Session,
+	business_id: int,
+	user_id: int,
+	van_id: int,
+	lines: List[Dict[str, Any]],
+	source_warehouse_id: Optional[int] = None,
+	ctx: Optional[AuthContext] = None,
+) -> Dict[str, Any]:
 	dist_svc._ensure_plugin(db, business_id)
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
 		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
@@ -353,83 +481,32 @@ def load_van(
 			message="بارگیری این ون برای شما مجاز نیست.",
 			db=db,
 		)
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	src = source_warehouse_id or getattr(settings, "default_source_warehouse_id", None)
 	if not src:
 		raise ApiError("VALIDATION_ERROR", "source_warehouse_id required", http_status=400)
 	if not lines:
 		raise ApiError("VALIDATION_ERROR", "lines required", http_status=400)
 	from adapters.db.models.product import Product
-	from app.services.inventory_lot_service import is_expiry_tracked_product, suggest_fefo
-	from decimal import Decimal as _Dec
 
 	today = business_today(business_id)
 	wh_lines = []
-	van_lot_lines = []
 	for i, ln in enumerate(lines):
 		if not isinstance(ln, dict):
 			raise ApiError("VALIDATION_ERROR", f"lines[{i}] invalid", http_status=400)
 		pid = int(ln.get("product_id") or 0)
 		qty = float(ln.get("quantity") or 0)
-		if pid <= 0 or qty <= 0:
+		if pid <= 0 or not math.isfinite(qty) or qty <= 0:
 			raise ApiError("VALIDATION_ERROR", f"lines[{i}] product_id and quantity required", http_status=400)
-		product = db.query(Product).filter(Product.id == pid, Product.business_id == business_id).first()
 		payload_line = {"product_id": pid, "quantity": qty, "extra_info": dict(ln.get("extra_info") or {})}
-		if product is not None and is_expiry_tracked_product(product) and str(product.inventory_mode or "bulk") != "unique":
-			if ln.get("lot_code") or ln.get("expiry_date") or ln.get("lot_allocations"):
-				payload_line["lot_code"] = ln.get("lot_code")
-				payload_line["expiry_date"] = ln.get("expiry_date")
-				payload_line["manufacturing_date"] = ln.get("manufacturing_date")
-				payload_line["lot_allocations"] = ln.get("lot_allocations")
-			else:
-				extra = dict(ln.get("extra_info") or {})
-				variant_id = extra.get("variant_id")
-				if variant_id is None:
-					allocs = extra.get("allocations")
-					if isinstance(allocs, list) and allocs and isinstance(allocs[0], dict):
-						variant_id = allocs[0].get("variant_id")
-				picked = suggest_fefo(
-					db,
-					business_id,
-					product,
-					int(src),
-					_Dec(str(qty)),
-					today,
-					variant_id=int(variant_id) if variant_id else None,
-				)
-				payload_line["lot_allocations"] = [
-					{
-						"lot_id": int(lot.id),
-						"lot_code": lot.lot_code,
-						"manufacturing_date": lot.manufacturing_date.isoformat() if lot.manufacturing_date else None,
-						"expiry_date": lot.expiry_date.isoformat() if lot.expiry_date else None,
-						"quantity": float(take),
-					}
-					for lot, take in picked
-				]
+		for key in ("unit", "allocations", "variant_id", "instance_ids", "lot_allocations", "lot_code", "expiry_date", "manufacturing_date"):
+			if key in ln:
+				payload_line[key] = ln[key]
+		for key in ("unit_weight_kg", "unit_volume_m3"):
+			if ln.get(key) is not None:
+				payload_line["extra_info"][key] = float(ln[key])
 		wh_lines.append(payload_line)
-		van_lot_lines.append(payload_line)
-	# پیش‌بررسی موجودی مبدأ — کالای تاریخ‌دار با FEFO خودکار فقط موجودی قابل‌فروش
-	for orig, ln in zip(lines, wh_lines):
-		explicit_lots = bool(
-			isinstance(orig, dict)
-			and (orig.get("lot_allocations") or orig.get("lot_code") or orig.get("expiry_date"))
-		)
-		avail = _van_available_qty(
-			db,
-			business_id,
-			int(ln["product_id"]),
-			int(src),
-			today,
-			sellable=not explicit_lots,
-		)
-		if avail + 1e-9 < float(ln["quantity"]):
-			raise ApiError(
-				"INSUFFICIENT_STOCK",
-				f"Insufficient stock for product {ln['product_id']}: available {avail}, requested {ln['quantity']}",
-				http_status=400,
-				details={"product_id": ln["product_id"], "available": avail, "requested": ln["quantity"]},
-			)
+	_validate_van_transfer_stock(db, business_id, int(src), wh_lines, today, loading=True)
 	wh_doc = create_manual_warehouse_document(
 		db,
 		business_id,
@@ -443,68 +520,25 @@ def load_van(
 			"lines": wh_lines,
 		},
 	)
-	post_warehouse_document(db, wh_doc.id)
-	from datetime import date as _date
+	post_warehouse_document(db, wh_doc.id, defer_inventory_workflows=True)
+	from app.services.distribution_field_ops_service import add_native_van_lot, add_van_lot, assert_van_capacity
 
-	from app.services.distribution_field_ops_service import add_van_lot, assert_van_capacity
-
-	for ln in van_lot_lines:
-		allocs = ln.get("lot_allocations") if isinstance(ln.get("lot_allocations"), list) else None
-		if allocs:
-			for alloc in allocs:
-				if not isinstance(alloc, dict):
-					continue
-				exp = None
-				raw_exp = alloc.get("expiry_date")
-				if raw_exp:
-					try:
-						exp = _date.fromisoformat(str(raw_exp)[:10])
-					except ValueError:
-						exp = None
-				mfg = None
-				raw_mfg = alloc.get("manufacturing_date")
-				if raw_mfg:
-					try:
-						mfg = _date.fromisoformat(str(raw_mfg)[:10])
-					except ValueError:
-						mfg = None
-				add_van_lot(
-					db,
-					business_id,
-					int(van.id),
-					int(ln.get("product_id") or 0),
-					float(alloc.get("quantity") or 0),
-					lot_code=alloc.get("lot_code"),
-					expiry_date=exp,
-					manufacturing_date=mfg,
-					unit_weight_kg=float(ln["unit_weight_kg"]) if ln.get("unit_weight_kg") else None,
-					unit_volume_m3=float(ln["unit_volume_m3"]) if ln.get("unit_volume_m3") else None,
+	for line, qty, items, _ in _native_van_transfer_rows(db, business_id, int(wh_doc.id), int(van.warehouse_id), "in"):
+		weights = {
+			"unit_weight_kg": (line.extra_info or {}).get("unit_weight_kg"),
+			"unit_volume_m3": (line.extra_info or {}).get("unit_volume_m3"),
+		}
+		if items:
+			for item in items:
+				add_native_van_lot(
+					db, business_id, int(van.id), int(line.product_id),
+					item["native_lot_id"], item["quantity"], **weights,
 				)
-			continue
-		exp = None
-		raw_exp = ln.get("expiry_date")
-		if raw_exp:
-			try:
-				exp = _date.fromisoformat(str(raw_exp)[:10])
-			except ValueError:
-				exp = None
-		add_van_lot(
-			db,
-			business_id,
-			int(van.id),
-			int(ln.get("product_id") or 0),
-			float(ln.get("quantity") or 0),
-			lot_code=ln.get("lot_code"),
-			expiry_date=exp,
-			unit_weight_kg=float(ln["unit_weight_kg"]) if ln.get("unit_weight_kg") else None,
-			unit_volume_m3=float(ln["unit_volume_m3"]) if ln.get("unit_volume_m3") else None,
-		)
-	try:
-		assert_van_capacity(db, business_id, van)
-	except ApiError:
-		db.rollback()
-		raise
-	db.commit()
+		else:
+			add_van_lot(db, business_id, int(van.id), int(line.product_id), qty, **weights)
+		db.flush()
+	db.flush()
+	assert_van_capacity(db, business_id, van)
 	return {"van_id": van_id, "warehouse_document_id": wh_doc.id, "status": "posted"}
 
 
@@ -518,7 +552,28 @@ def unload_van(
 	ctx: Optional[AuthContext] = None,
 ) -> Dict[str, Any]:
 	"""تخلیهٔ موجودی ون به انبار مرکزی."""
+	try:
+		result = _stage_unload_van(db, business_id, user_id, van_id, lines, dest_warehouse_id, ctx)
+		db.commit()
+	except Exception:
+		db.rollback()
+		raise
+	_notify_van_transfer_after_commit(db, result["warehouse_document_id"])
+	return result
+
+
+def _stage_unload_van(
+	db: Session,
+	business_id: int,
+	user_id: int,
+	van_id: int,
+	lines: List[Dict[str, Any]],
+	dest_warehouse_id: Optional[int] = None,
+	ctx: Optional[AuthContext] = None,
+) -> Dict[str, Any]:
+	"""تخلیهٔ موجودی ون به انبار مرکزی."""
 	dist_svc._ensure_plugin(db, business_id)
+	dist_svc._serialize_distribution_plan_mutation(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
 		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
@@ -531,7 +586,7 @@ def unload_van(
 			message="تخلیهٔ این ون برای شما مجاز نیست.",
 			db=db,
 		)
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	dest = dest_warehouse_id or getattr(settings, "default_source_warehouse_id", None)
 	if not dest:
 		raise ApiError("VALIDATION_ERROR", "dest_warehouse_id required", http_status=400)
@@ -539,52 +594,20 @@ def unload_van(
 		raise ApiError("VALIDATION_ERROR", "destination must differ from van warehouse", http_status=400)
 	if not lines:
 		raise ApiError("VALIDATION_ERROR", "lines required", http_status=400)
-	from adapters.db.models.distribution import DistributionVanLot
-	from app.services.distribution_field_ops_service import NO_EXPIRY
-
 	wh_lines = []
 	for i, ln in enumerate(lines):
 		if not isinstance(ln, dict):
 			raise ApiError("VALIDATION_ERROR", f"lines[{i}] invalid", http_status=400)
 		pid = int(ln.get("product_id") or 0)
 		qty = float(ln.get("quantity") or 0)
-		if pid <= 0 or qty <= 0:
+		if pid <= 0 or not math.isfinite(qty) or qty <= 0:
 			raise ApiError("VALIDATION_ERROR", f"lines[{i}] product_id and quantity required", http_status=400)
-		avail = get_physical_stock(db, business_id, pid, van.warehouse_id, business_today(business_id))
-		if float(avail or 0) < qty:
-			raise ApiError("INSUFFICIENT_VAN_STOCK", f"Insufficient stock for product {pid}", http_status=400)
-		payload: Dict[str, Any] = {"product_id": pid, "quantity": qty}
-		van_lots = (
-			db.query(DistributionVanLot)
-			.filter(
-				DistributionVanLot.van_id == int(van.id),
-				DistributionVanLot.product_id == pid,
-				DistributionVanLot.quantity > 0,
-			)
-			.order_by(DistributionVanLot.expiry_date.asc().nullslast(), DistributionVanLot.id.asc())
-			.all()
-		)
-		if van_lots:
-			allocs = []
-			need = float(qty)
-			for row in van_lots:
-				if need <= 1e-9:
-					break
-				take = min(float(row.quantity or 0), need)
-				if take <= 0:
-					continue
-				exp = row.expiry_date
-				allocs.append({
-					"lot_code": row.lot_code,
-					"expiry_date": None if exp == NO_EXPIRY else (exp.isoformat() if exp else None),
-					"manufacturing_date": row.manufacturing_date.isoformat() if getattr(row, "manufacturing_date", None) else None,
-					"quantity": take,
-				})
-				need -= take
-			if allocs:
-				payload["lot_allocations"] = allocs
-				payload["extra_info"] = {"lot_allocations": allocs}
+		payload = {"product_id": pid, "quantity": qty, "extra_info": dict(ln.get("extra_info") or {})}
+		for key in ("unit", "allocations", "variant_id", "instance_ids", "lot_allocations", "lot_code", "expiry_date", "manufacturing_date"):
+			if key in ln:
+				payload[key] = ln[key]
 		wh_lines.append(payload)
+	_validate_van_transfer_stock(db, business_id, int(van.warehouse_id), wh_lines, business_today(business_id), loading=False)
 	wh_doc = create_manual_warehouse_document(
 		db,
 		business_id,
@@ -598,20 +621,19 @@ def unload_van(
 			"lines": wh_lines,
 		},
 	)
-	post_warehouse_document(db, wh_doc.id)
-	from app.services.distribution_field_ops_service import consume_van_lots_fefo
+	post_warehouse_document(db, wh_doc.id, defer_inventory_workflows=True)
+	from app.services.distribution_field_ops_service import consume_native_van_lots, consume_van_lots_fefo
 
-	for ln in wh_lines:
-		allocs = ln.get("lot_allocations") or (ln.get("extra_info") or {}).get("lot_allocations")
-		consume_van_lots_fefo(
-			db,
-			int(van.id),
-			int(ln["product_id"]),
-			float(ln["quantity"]),
-			skip_expired=False,
-			allocations=allocs if isinstance(allocs, list) else None,
-		)
-	db.commit()
+	for line, qty, items, requires_lots in _native_van_transfer_rows(db, business_id, int(wh_doc.id), int(van.warehouse_id), "out"):
+		if items:
+			consume_native_van_lots(db, business_id, int(van.id), int(line.product_id), qty, items)
+		else:
+			consume_van_lots_fefo(
+				db, int(van.id), int(line.product_id), qty, skip_expired=False,
+				as_of=business_today(business_id), business_id=business_id,
+				require_lots=requires_lots,
+			)
+		db.flush()
 	return {"van_id": van_id, "warehouse_document_id": wh_doc.id, "status": "posted"}
 
 
@@ -624,11 +646,13 @@ def apply_route_optimize(
 	start_lng: Optional[float] = None,
 ) -> Dict[str, Any]:
 	"""بهینه‌سازی و ذخیرهٔ ترتیب فقط برای همان روز (بدون بازنویسی sort_order کاتالوگ)."""
+	dist_svc._ensure_plugin(db, business_id)
+	# Lock before reading the catalog, not just before storing its result.
+	dist_svc.assert_plan_unlocked_for_route(db, business_id, route_id, plan_date)
 	result = optimize_route_plan(db, business_id, route_id, plan_date, start_lat, start_lng)
 	items = result.get("items") or []
 	if not result.get("optimized"):
 		return {**result, "persisted": False, "persist_mode": "day_override"}
-	dist_svc.assert_plan_unlocked_for_route(db, business_id, route_id, plan_date)
 	route = db.query(DistributionRoute).filter(
 		DistributionRoute.id == route_id,
 		DistributionRoute.business_id == business_id,
@@ -645,15 +669,7 @@ def apply_route_optimize(
 			continue
 		day_map[str(int(sid))] = int(new_sort)
 	overrides[day_key] = day_map
-	# پاکسازی کلیدهای قدیمی‌تر از ۹۰ روز برای جلوگیری از رشد بی‌نهایت
-	try:
-		from datetime import timedelta
-
-		cutoff = (plan_date - timedelta(days=90)).isoformat()
-		overrides = {k: v for k, v in overrides.items() if isinstance(k, str) and k >= cutoff}
-		overrides[day_key] = day_map
-	except Exception:
-		pass
+	# Do not prune older overrides: a legacy locked plan may still rely on them.
 	route.plan_sort_overrides = overrides
 	route.updated_at = datetime.utcnow()
 	db.commit()
@@ -729,7 +745,9 @@ def optimize_route_plan(
 	for s in stops:
 		if not dist_svc._weekday_matches(plan_date, s.weekday):
 			continue
-		person = db.query(Person).filter(Person.id == s.person_id).first()
+		person = db.query(Person).filter(Person.id == s.person_id, Person.business_id == business_id).first()
+		if person is None:
+			continue
 		lat, lng = person_coords(person) if person else (None, None)
 		items.append(
 			{
@@ -812,7 +830,7 @@ def get_team_map(
 
 	d = plan_date or business_today(business_id)
 	start_utc, end_utc = business_day_utc_bounds(business_id, d)
-	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
+	settings = dist_svc.get_distribution_settings_row(db, business_id)
 	share_live = bool(getattr(settings, "share_live_location", False))
 
 	user_ids: set[int] = set()
@@ -888,15 +906,23 @@ def get_team_map(
 	for uid in sorted(user_ids):
 		visit = in_progress.get(uid) or latest_visit.get(uid)
 		person = None
+		safe_person_id = None
 		plats: Tuple[Optional[float], Optional[float]] = (None, None)
 		if visit:
-			person = db.query(Person).filter(Person.id == visit.person_id).first()
-			plats = person_coords(person) if person else (None, None)
-			if plats[0] is not None and plats[1] is not None and visit.person_id not in seen_customers:
-				seen_customers.add(int(visit.person_id))
+			# Old visits may reference a person in another business.
+			# Do not disclose their customer name, coordinates or ID.
+			person = db.query(Person).filter(
+				Person.id == visit.person_id,
+				Person.business_id == business_id,
+			).first()
+			if person is not None:
+				safe_person_id = int(person.id)
+				plats = person_coords(person)
+			if safe_person_id is not None and plats[0] is not None and plats[1] is not None and safe_person_id not in seen_customers:
+				seen_customers.add(safe_person_id)
 				customers.append(
 					{
-						"person_id": visit.person_id,
+						"person_id": safe_person_id,
 						"person_name": (person.alias_name or "").strip() if person else None,
 						"latitude": plats[0],
 						"longitude": plats[1],
@@ -943,7 +969,7 @@ def get_team_map(
 				"live_updated_at": updated_at.isoformat() + "Z" if updated_at else None,
 				"visit_id": current.id if current else (visit.id if visit else None),
 				"status": current.status if current else (visit.status if visit else None),
-				"person_id": (current.person_id if current else (visit.person_id if visit else None)),
+				"person_id": safe_person_id,
 				"person_name": (person.alias_name or "").strip() if person else None,
 				"customer_latitude": plats[0],
 				"customer_longitude": plats[1],

@@ -70,6 +70,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   String _workspace = 'field';
   bool _planPublished = false;
   bool _planLocked = false;
+  bool _planNeedsRepublish = false;
   bool _autoApplyPromotions = true;
   bool _requirePodSignature = false;
   bool _requirePodPhoto = false;
@@ -328,6 +329,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
         _optimizedPlanItems = null;
         _planPublished = d['published'] == true;
         _planLocked = d['locked'] == true;
+        _planNeedsRepublish = d['requires_republication'] == true;
       });
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -948,6 +950,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
             liveGpsOk: _liveGpsOk,
             planPublished: _planPublished,
             planLocked: _planLocked,
+            planNeedsRepublish: _planNeedsRepublish,
             setupCompleted: _setupCompleted,
             canOperate: _canOperate,
             canManage: _canManage,

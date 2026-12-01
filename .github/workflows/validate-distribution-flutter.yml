@@ -1,0 +1,88 @@
+name: Distribution Flutter regression
+on:
+  pull_request:
+    paths:
+      - 'hesabixUI/hesabix_ui/lib/**'
+      - 'hesabixUI/hesabix_ui/test/distribution*.dart'
+      - 'hesabixUI/hesabix_ui/pubspec.*'
+      - 'hesabixUI/hesabix_ui/web/**'
+      - 'build_web.sh'
+      - 'scripts/stamp_web_entrypoints.sh'
+      - 'scripts/lib/hesabix_branding.sh'
+      - '.github/workflows/validate-distribution-flutter.yml'
+  push:
+    branches:
+      - integration/reconcile-master-20261125
+    paths:
+      - 'hesabixUI/hesabix_ui/lib/**'
+      - 'hesabixUI/hesabix_ui/test/distribution*.dart'
+      - 'hesabixUI/hesabix_ui/pubspec.*'
+      - 'hesabixUI/hesabix_ui/web/**'
+      - 'build_web.sh'
+      - 'scripts/stamp_web_entrypoints.sh'
+      - 'scripts/lib/hesabix_branding.sh'
+      - '.github/workflows/validate-distribution-flutter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  distribution-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Distribution widget regressions
+        run: flutter test test/distribution_legacy_van_lots_dialog_test.dart test/distribution_field_tab_test.dart test/distribution_plan_recovery_compile_test.dart
+
+  release-web-preflight:
+    name: Build web release candidate without deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: distribution-ui
+    env:
+      SKIP_NGINX_ENSURE: '1'
+      PUB_HOSTED_URL: https://pub.dev
+      FLUTTER_STORAGE_BASE_URL: https://storage.googleapis.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build release with non-production API endpoint
+        shell: bash
+        run: |
+          bash build_web.sh --project hesabixUI/hesabix_ui --mode release --clean --install-deps --api-base-url https://example.invalid
+      - name: Verify generated files and source revision
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          root = Path("hesabixUI/hesabix_ui/build/web")
+          for name in ("index.html", "flutter_bootstrap.js", "manifest.json", "version.json"):
+              assert (root / name).stat().st_size > 0, name
+          version = json.loads((root / "version.json").read_text())
+          suffix = version["build"].rsplit("-", 1)[-1]
+          assert re.fullmatch(r"[0-9a-f]{7,40}", suffix)
+          assert os.environ["GITHUB_SHA"].startswith(suffix), version
+          assert any(p.stat().st_size > 0 for p in root.glob("main.dart*.js")), "Missing Dart entrypoint"
+          print("Validated non-deployable candidate:", version["build"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-preflight-not-for-production
+          path: hesabixUI/hesabix_ui/build/web
+          if-no-files-found: error
+          retention-days: 7

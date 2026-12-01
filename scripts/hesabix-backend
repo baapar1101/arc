@@ -148,9 +148,22 @@ case "${command_name}" in
     backup_file="${backup_dir}/hesabix-$(date -u +%Y%m%dT%H%M%SZ).dump"
     db_user="$(env_value DB_USER)"
     db_name="$(env_value DB_NAME)"
-    compose exec -T db pg_dump --username="${db_user}" --format=custom --no-owner "${db_name}" >"${backup_file}"
-    chmod 600 "${backup_file}"
+    # Do not publish a partial dump, or overwrite another run's backup.
+    umask 077
+    backup_tmp="$(mktemp "${backup_dir}/.hesabix-backup.XXXXXXXX")"
+    trap 'rm -f -- "$backup_tmp"' EXIT
+    compose exec -T db pg_dump --username="${db_user}" --format=custom --no-owner "${db_name}" >"${backup_tmp}"
+    [[ -s "${backup_tmp}" ]] || fail "Database dump is empty."
+    # Read the archive TOC and decompress its contents without restoring any data.
+    compose exec -T db pg_restore --list <"${backup_tmp}" >/dev/null
+    compose exec -T db pg_restore --exit-on-error --file=/dev/null <"${backup_tmp}"
+    chmod 600 "${backup_tmp}"
+    ln -- "${backup_tmp}" "${backup_file}" || fail "Backup destination already exists or cannot be created."
+    rm -f -- "${backup_tmp}"
+    trap - EXIT
     echo "Database backup saved to ${backup_file}"
+    sha256sum -- "${backup_file}"
+    echo "Archive read verified; a separate restore rehearsal is still required."
     ;;
   help|-h|--help)
     usage

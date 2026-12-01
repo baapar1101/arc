@@ -118,6 +118,10 @@ def build_invoice_lines(
 		if warehouse_id:
 			extra["warehouse_id"] = int(warehouse_id)
 		src_extra = ln.get("extra_info") if isinstance(ln.get("extra_info"), dict) else {}
+		from app.services.invoice_unit_conversion_service import payload_line_unit
+		unit = payload_line_unit(ln, src_extra)
+		if unit is not None:
+			extra["unit"] = unit
 		if ln.get("lot_allocations"):
 			extra["lot_allocations"] = ln.get("lot_allocations")
 		elif src_extra.get("lot_allocations"):
@@ -169,6 +173,7 @@ def create_distribution_invoice(
 	source_document_id: Optional[int] = None,
 	is_proforma: bool = False,
 	post_inventory: Optional[bool] = None,
+	defer_inventory_workflows: bool = False,
 ) -> Dict[str, Any]:
 	"""ایجاد فاکتور فروش/برگشت — در صورت خطا ApiError پرتاب می‌کند (fail-closed).
 
@@ -221,7 +226,8 @@ def create_distribution_invoice(
 		"extra_info": extra,
 	}
 	with db.begin_nested():
-		result = create_invoice(db, business_id, user_id, payload, commit=False)
+		result = create_invoice(db, business_id, user_id, payload, commit=False,
+			**({"defer_inventory_workflows": True} if defer_inventory_workflows else {}))
 		doc_id = _extract_invoice_id(result)
 		if not doc_id:
 			raise ApiError("VALIDATION_ERROR", "invoice id missing after create", http_status=400)
