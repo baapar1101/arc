@@ -12,6 +12,10 @@ on:
         description: 'Full corresponding master source commit SHA'
         required: true
         type: string
+      expected_backend_version:
+        description: 'Expected version from the operator-verified deployed backend'
+        required: true
+        type: string
       backend_verified:
         description: 'Compatible backend, recoverable backup and staging smoke tests verified'
         required: true
@@ -69,6 +73,44 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"build={build}\n")
           print(f"Verified approved web distribution: {build}")
+          PY
+      - name: Verify production backend health before deployment
+        env:
+          EXPECTED_BACKEND_VERSION: ${{ inputs.expected_backend_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          expected = os.environ["EXPECTED_BACKEND_VERSION"].strip()
+          assert expected, "Expected backend version is required"
+          try:
+              req = Request("https://tamastore.ir/api/v1/health", headers={
+                  "Accept": "application/json", "Cache-Control": "no-cache"
+              })
+              with build_opener(NoRedirect()).open(req, timeout=15) as response:
+                  payload = json.load(response)
+          except (HTTPError, URLError, ValueError, TimeoutError) as exc:
+              raise SystemExit("Could not verify production backend health") from None
+
+          def validate_health(payload, expected):
+              assert isinstance(payload, dict) and payload.get("success") is True, "Backend health response unsuccessful"
+              data = payload.get("data")
+              assert isinstance(data, dict) and data.get("status") == "ok", "Backend is not healthy"
+              services = data.get("services", {})
+              assert services.get("database") == "ok", "Backend database is not healthy"
+              assert services.get("redis") in ("ok", "disabled"), "Backend Redis is not healthy"
+              assert data.get("version") == expected, "Backend version differs from approved version"
+
+          validate_health(payload, expected)
+          print("Production backend health and expected version verified.")
           PY
 
   deploy-production:
