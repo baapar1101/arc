@@ -1,0 +1,104 @@
+name: Validate ARC restore rehearsal tool
+on:
+  push:
+    branches: [ops/arc-production-preflight-20261201]
+    paths:
+      - scripts/arc-restore-rehearsal.sh
+      - .github/workflows/validate-arc-restore-rehearsal.yml
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - scripts/arc-restore-rehearsal.sh
+      - .github/workflows/validate-arc-restore-rehearsal.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exercise the operator tool with real disposable PostgreSQL 17 archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          script="$GITHUB_WORKSPACE/scripts/arc-restore-rehearsal.sh"
+          bash -n "$script"
+          work="$(mktemp -d)"
+          fixture=""
+          cleanup() {
+            if [[ -n "$fixture" ]]; then docker rm -f -v "$fixture" >/dev/null 2>&1 || true; fi
+            # This is a dedicated ephemeral CI runner. Only remove test containers.
+            while read -r id; do
+              if [[ -n "$id" ]]; then docker rm -f -v "$id" >/dev/null 2>&1 || true; fi
+            done < <(docker ps -aq --filter label=arc.restore.rehearsal=true)
+            rm -rf "$work"
+          }
+          trap cleanup EXIT
+          docker pull postgres:17
+          fixture="$(docker run -d --network none \
+            -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=fixture \
+            postgres:17)"
+          ready=no
+          for i in $(seq 1 90); do
+            if docker exec "$fixture" pg_isready -h 127.0.0.1 -U postgres -d fixture >/dev/null 2>&1; then
+              ready=yes
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = yes
+          revision=20261201_000001_ai_skills_repair
+          docker exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d fixture \
+            -c "CREATE TABLE public.alembic_version(version_num varchar(128) PRIMARY KEY); INSERT INTO public.alembic_version VALUES ('$revision'); CREATE TABLE public.rehearsal_fixture(id integer PRIMARY KEY, note text NOT NULL); INSERT INTO public.rehearsal_fixture VALUES (42, 'synthetic test record');"
+          dump() {
+            docker exec "$fixture" pg_dump -U postgres -d fixture --format=custom --no-owner --no-privileges > "$1"
+          }
+          checksum() { sha256sum < "$1" | cut -d' ' -f1; }
+          assert_clean() {
+            test -z "$(docker ps -aq --filter label=arc.restore.rehearsal=true)"
+          }
+          expect_failure() {
+            local expected="$1"
+            shift
+            if bash "$script" "$@" > "$work/result" 2>&1; then
+              echo "Unexpected successful rehearsal" >&2
+              exit 1
+            fi
+            grep -Fq "$expected" "$work/result"
+            if grep -q '^restore_rehearsal=PASS$' "$work/result"; then
+              echo "Failure reported as PASS" >&2
+              exit 1
+            fi
+            assert_clean
+            printf 'PASS: %s\n' "$expected"
+          }
+          dump "$work/valid.dump"
+          hash="$(checksum "$work/valid.dump")"
+          common=(--backup "$work/valid.dump" --sha256 "$hash" --expected-revision "$revision")
+          expect_failure 'explicit non-production host confirmation required' "${common[@]}"
+          expect_failure 'archive checksum mismatch' --backup "$work/valid.dump" --sha256 "$(printf '%064d' 0)" --expected-revision "$revision" --non-production-host
+          bash "$script" "${common[@]}" --non-production-host > "$work/result"
+          grep -Fxq 'restore_rehearsal=PASS' "$work/result"
+          grep -Fxq "backup_sha256=$hash" "$work/result"
+          grep -Fxq "restored_alembic_revision=$revision" "$work/result"
+          grep -Fxq 'restored_public_tables=2' "$work/result"
+          grep -Fxq 'production_release_approved=NO' "$work/result"
+          assert_clean
+          echo 'PASS: real archive restored with expected revision and schema'
+          expect_failure 'restored Alembic revision mismatch or multiple heads' --backup "$work/valid.dump" --sha256 "$hash" --expected-revision wrong_revision --non-production-host
+          printf 'not a PostgreSQL archive' > "$work/corrupt.dump"
+          expect_failure 'archive TOC invalid' --backup "$work/corrupt.dump" --sha256 "$(checksum "$work/corrupt.dump")" --expected-revision "$revision" --non-production-host
+          docker exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d fixture \
+            -c "INSERT INTO public.alembic_version VALUES ('second_head');"
+          dump "$work/multiple.dump"
+          expect_failure 'restored Alembic revision mismatch or multiple heads' --backup "$work/multiple.dump" --sha256 "$(checksum "$work/multiple.dump")" --expected-revision "$revision" --non-production-host
+          docker exec "$fixture" psql -X -v ON_ERROR_STOP=1 -U postgres -d fixture \
+            -c 'DROP TABLE public.alembic_version;'
+          dump "$work/missing.dump"
+          expect_failure 'restored Alembic revision unavailable' --backup "$work/missing.dump" --sha256 "$(checksum "$work/missing.dump")" --expected-revision "$revision" --non-production-host
+          echo 'All real PostgreSQL restore rehearsal scenarios passed. No production access or data used.'
