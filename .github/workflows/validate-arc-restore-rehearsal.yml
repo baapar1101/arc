@@ -5,6 +5,11 @@ on:
     paths:
       - scripts/arc-restore-rehearsal.sh
       - .github/workflows/validate-arc-restore-rehearsal.yml
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - scripts/arc-restore-rehearsal.sh
+      - .github/workflows/validate-arc-restore-rehearsal.yml
   workflow_dispatch:
 permissions:
   contents: read
