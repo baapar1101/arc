@@ -48,7 +48,7 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Verify managed database settings
         working-directory: hesabixAPI
-        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_rq_daemon.py -q
+        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py -q
       - name: Configure certificate-verified TLS on disposable PostgreSQL
         shell: bash
         env:
@@ -156,6 +156,22 @@ jobs:
           from sqlalchemy.engine import make_url
           verify_database(make_url(get_settings().postgresql_dsn))
           print("Managed RQ read-only database identity, TLS and exact revision gate verified.")
+          from app.core.scheduler_lock import SchedulerLock
+          url = make_url(get_settings().postgresql_dsn)
+          first, second = SchedulerLock(url), SchedulerLock(url)
+          try:
+              assert first.acquire()
+              assert first.healthy()
+              assert not second.acquire()
+              first.close()
+              assert second.acquire()
+              assert second.healthy()
+              second.connection.execute(__import__("sqlalchemy").text("SELECT pg_advisory_unlock_all()"))
+              assert not second.healthy()
+              print("Real PostgreSQL scheduler lock contention, handoff and lost ownership verified.")
+          finally:
+              first.close()
+              second.close()
           PY
       - name: Check final revision and application schema
         working-directory: hesabixAPI
