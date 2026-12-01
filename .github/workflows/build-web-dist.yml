@@ -108,6 +108,8 @@ jobs:
             --exclude='.git' \
             "$GITHUB_WORKSPACE/$DIST_DIR/" ./
 
+          # Vercel must publish this distribution only through the approved release workflow.
+          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > vercel.json
           touch .nojekyll
 
           git add -A
