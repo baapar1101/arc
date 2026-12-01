@@ -60,6 +60,19 @@ def health(request: Request, db: Session = Depends(get_db)) -> dict:
 		except Exception:
 			redis_status = "error"
 	
+	if settings.arc_cache_redis_url is not None or settings.arc_queue_redis_url is not None:
+		from app.core.queue import get_redis_connection
+		redis_status = "error"
+		queue_connection = get_redis_connection()
+		if queue_connection is not None:
+			try:
+				if cache.enabled and cache.client.ping() and queue_connection.ping():
+					redis_status = "ok"
+			except Exception:
+				pass
+			finally:
+				queue_connection.close()
+
 	# دریافت Connection Pool Stats
 	pool_stats = None
 	pool_health = None
@@ -70,7 +83,7 @@ def health(request: Request, db: Session = Depends(get_db)) -> dict:
 		# اگر خطا در دریافت Pool Stats بود، از آن صرف نظر می‌کنیم
 		pass
 	
-	overall_status = "ok" if db_status == "ok" else "degraded"
+	overall_status = "ok" if db_status == "ok" and redis_status != "error" else "degraded"
 	
 	# اگر Pool در وضعیت Critical باشد، Overall Status را degraded می‌کنیم
 	if pool_health and not pool_health.get("healthy", True):
