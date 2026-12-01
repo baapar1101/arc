@@ -6503,12 +6503,9 @@ class _MyAppState extends State<MyApp> {
                               );
                               return hesabixNoTransitionPage(
                                 state,
-                                AdvancedAccountingPluginGate(
+                                ReportTemplatesPage(
                                   businessId: businessId,
-                                  child: ReportTemplatesPage(
-                                    businessId: businessId,
-                                    authStore: _authStore!,
-                                  ),
+                                  authStore: _authStore!,
                                 ),
                               );
                             },
@@ -6590,14 +6587,11 @@ class _MyAppState extends State<MyApp> {
                               final q = state.uri.queryParameters;
                               return hesabixNoTransitionPage(
                                 state,
-                                AdvancedAccountingPluginGate(
+                                ReportTemplateStudioPage(
                                   businessId: businessId,
-                                  child: ReportTemplateStudioPage(
-                                    businessId: businessId,
-                                    authStore: _authStore!,
-                                    moduleKey: q['module_key'],
-                                    subtype: q['subtype'],
-                                  ),
+                                  authStore: _authStore!,
+                                  moduleKey: q['module_key'],
+                                  subtype: q['subtype'],
                                 ),
                               );
                             },
@@ -6613,13 +6607,10 @@ class _MyAppState extends State<MyApp> {
                               );
                               return hesabixNoTransitionPage(
                                 state,
-                                AdvancedAccountingPluginGate(
+                                ReportTemplateStudioPage(
                                   businessId: businessId,
-                                  child: ReportTemplateStudioPage(
-                                    businessId: businessId,
-                                    authStore: _authStore!,
-                                    templateId: templateId,
-                                  ),
+                                  authStore: _authStore!,
+                                  templateId: templateId,
                                 ),
                               );
                             },
@@ -6637,15 +6628,12 @@ class _MyAppState extends State<MyApp> {
                                   : null;
                               return hesabixNoTransitionPage(
                                 state,
-                                AdvancedAccountingPluginGate(
+                                ReportTemplateHtmlEditorPage(
                                   businessId: businessId,
-                                  child: ReportTemplateHtmlEditorPage(
-                                    businessId: businessId,
-                                    authStore: _authStore!,
-                                    moduleKey: q['module_key'] ?? seed?.moduleKey,
-                                    subtype: q['subtype'] ?? seed?.subtype,
-                                    seed: seed,
-                                  ),
+                                  authStore: _authStore!,
+                                  moduleKey: q['module_key'] ?? seed?.moduleKey,
+                                  subtype: q['subtype'] ?? seed?.subtype,
+                                  seed: seed,
                                 ),
                               );
                             },
@@ -6665,14 +6653,11 @@ class _MyAppState extends State<MyApp> {
                                   : null;
                               return hesabixNoTransitionPage(
                                 state,
-                                AdvancedAccountingPluginGate(
+                                ReportTemplateHtmlEditorPage(
                                   businessId: businessId,
-                                  child: ReportTemplateHtmlEditorPage(
-                                    businessId: businessId,
-                                    authStore: _authStore!,
-                                    templateId: templateId,
-                                    seed: seed,
-                                  ),
+                                  authStore: _authStore!,
+                                  templateId: templateId,
+                                  seed: seed,
                                 ),
                               );
                             },

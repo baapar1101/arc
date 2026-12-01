@@ -23,7 +23,7 @@ def test_seed_includes_advanced_accounting_plugin():
 	assert "بستن سال مالی" in plugin.description
 	assert "راس‌گیری" in plugin.description
 	assert "پشتیبان" in plugin.description
-	assert "استودیو" in plugin.description
+	assert "استودیو ساخت قالب" not in plugin.description
 
 
 def test_advanced_accounting_has_no_backend_license_gate():

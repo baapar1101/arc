@@ -30,7 +30,6 @@ const Set<String> kAdvancedAccountingMenuKeys = {
   'year-end-closing',
   'currency-revaluation',
   'loan-facilities',
-  'report-templates',
 };
 
 /// مسیرهای تنظیمات کسب‌وکار که فقط با لایسنس این افزونه دیده می‌شوند.
@@ -38,7 +37,6 @@ const Set<String> kAdvancedAccountingSettingsKeys = {
   'backup',
   'ftp_backup',
   'restore',
-  'report_templates',
 };
 
 /// کلید کارت گزارش در hub که با همین افزونه گیت می‌شود.
