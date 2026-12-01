@@ -14,6 +14,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError, RedisError
 from pydantic import BaseModel
 
 from app.core.settings import get_settings
+from app.core.managed_redis import managed_redis_requested, managed_redis_client
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,22 @@ def get_redis_client(force_reconnect: bool = False) -> Optional[redis.Redis]:
 			_redis_client = None
 		if not force_reconnect and now < _redis_retry_at:
 			return None
+
+		settings = get_settings()
+		if managed_redis_requested(settings):
+			client = None
+			try:
+				client = managed_redis_client(settings)
+				client.ping()
+				_redis_client = client
+				_redis_retry_at = 0.0
+				return client
+			except Exception:
+				if client is not None:
+					client.close()
+				logger.warning("Managed Redis cache unavailable; no legacy endpoint fallback.")
+				_redis_retry_at = now + _REDIS_RETRY_DELAY
+				return None
 
 		if _redis_config is None or now >= _redis_config_expires_at:
 			settings = get_settings()
