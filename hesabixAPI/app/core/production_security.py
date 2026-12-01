@@ -33,10 +33,15 @@ def validate_production_security(settings: Settings) -> None:
 
 	# API عمومی: CORS_ALLOWED_ORIGINS=["*"] در production مجاز است (allow_credentials=False در main.py).
 
+	database_password = settings.db_password
+	if settings.arc_database_url is not None:
+		from sqlalchemy.engine import make_url
+		database_password = make_url(settings.postgresql_dsn).password
+
 	for name, value in (
 		("CAPTCHA_SECRET", settings.captcha_secret),
 		("SHARE_LINK_SECRET", settings.share_link_secret),
-		("DB_PASSWORD", settings.db_password),
+		("DB_PASSWORD", database_password),
 	):
 		if (value or "").strip() in _INSECURE_SECRET_VALUES:
 			errors.append(f"{name} must be set to a strong unique value")
