@@ -1,0 +1,37 @@
+# ARC — Vercel migration and release gates
+
+Baseline: PR #8 head f8fee54f9696ad1de68e26bb8dc64f94f17a7825. Keep the current frontend and tamastore.ir backend available until the final approved cutover. This branch must not be merged into master solely because a container builds.
+
+## Phase 1 — isolated HTTP platform validation
+- Vercel project arc-api (prj_IiP4n28OaEFGAclrpFE7zANAHpoW), baapar1101s-projects.
+- Build hesabixAPI/Dockerfile.vercel from the feature/vercel-backend branch; preserve the existing Compose Dockerfiles.
+- Native WeasyPrint dependencies included. Startup runs vercel_entry:app, not app.main.
+- GET /__arc/platform must return 200, mode isolated-platform-preview, business_api_enabled=false, production_ready=false. Business paths must return 503. No live database, migrations, workers, payment integrations, or customer data. Do not point a frontend at this deployment.
+- Confirm container build, native libraries, protected access, and actual runtime response. The project may have a production alias for its own preview-only application; that is NOT ARC's business production release.
+
+## Phase 2 — managed PostgreSQL 17
+- Provision a dedicated non-production Neon/PostgreSQL instance via Vercel Marketplace. Do not reuse existing live stores. Review plan, region, costs, size/extension limits, provider terms and network access.
+- Add secure DSN handling with TLS certificate verification, distinct direct migration and bounded application connections; preserve local DB_* compatibility. Review SQLAlchemy pool and connection listeners before using transaction pooling.
+- Restore schema/synthetic references, run Alembic on a separate controlled runner, verify 20261201_000001_ai_skills_repair and accounting invariants. No automatic migration on cold start.
+
+## Phase 3 — Redis and private files
+- Dedicated Redis instance with TLS; test cache, RQ, distributed rate limits and locks. Keep queue/cache namespaces separated.
+- Private Blob or compatible object storage: implement authenticated read/write/delete and signed download/upload flows; preserve business ownership, metadata, quotas, attachment integrity and migration mappings. Local /tmp only for ephemeral scratch. Verify large uploads, PDF output, backups and cross-instance persistence.
+
+## Phase 4 — runtime and workers
+- Adapt actual app.main runtime startup, disabling embedded periodic loops in HTTP replicas. Audit startup jobs and background tasks, ensure single scheduling/lease and idempotent retry semantics.
+- Run queue and notification workers as dedicated Vercel Daemons if available on the chosen plan. Daemons beta are production-only within their own project; use separate synthetic stores and disable all outbound email/SMS/payment/tax hooks before testing.
+- Test real-time notification, voice and softphone WebSocket semantics; verify Python/container protocol support and duration/reconnection. If any persistent media/voice service cannot run correctly on Vercel, document and resolve via compatible managed service before declaring VPS independence.
+- Require secure app settings and preserved production encryption/pepper keys through protected secret configuration (never via Git or chat).
+
+## Phase 5 — integration and production cutover
+- Run full API regression, auth and tenant isolation, invoices, accounting totals, task management, inventory, files, WebSocket and worker tests on a synthetic environment; build a separate Flutter preview against the new API only after success.
+- Obtain operator-approved consistent database dump, verified restore, private file/voice volume inventory and checksums from tamas. Do not use historical seed as customer data. Preserve encryption keys and review integration/webhook secrets and trusted endpoints.
+- Rehearse restore with real backup in a private isolated environment, compare row counts and financial totals, reconcile file hashes. Plan write freeze, final incremental transfer, verify consistency and avoid split-brain.
+- Confirm commercial plan eligibility and cost approval. Establish protected release workflow, alerting, and rollback/forward-repair plan. Stage and verify exact source and deployment, then switch Frontend/API and webhook destinations. Retain old infrastructure until validation and retention requirements are satisfied.
+- Production release gate: no unresolved feature regressions, verified real data/file migration, tested restore, healthy API/DB/cache/worker/storage, approved cutover. A 200 platform preview is never a substitute.
+
+## Known blockers
+- Actual tamas backup and file volume access unavailable; no customer data has been migrated.
+- Neon and Redis are not installed for this project at initial assessment. Provisioning and paid plan changes require dashboard actions when connector cannot do them or terms/cost approval is needed.
+- Daemon eligibility and all voice/telephony behavior not yet proven. Vercel Hobby is non-commercial; do not operate business production on it.
