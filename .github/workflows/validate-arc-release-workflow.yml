@@ -4,6 +4,8 @@ on:
     branches: [master]
     paths:
       - '.github/workflows/deploy-web-dist-vercel.yml'
+      - '.github/workflows/build-web-dist.yml'
+      - 'vercel.json'
       - '.github/workflows/validate-arc-release-workflow.yml'
   workflow_dispatch:
 permissions:
@@ -33,10 +35,13 @@ jobs:
           python3 -m venv /tmp/arc-release-validation
           /tmp/arc-release-validation/bin/pip install 'PyYAML==6.0.2'
           /tmp/arc-release-validation/bin/python - <<'PY'
-          import os, re, subprocess, tempfile
+          import json, os, re, subprocess, tempfile
           from pathlib import Path
           import yaml
 
+          assert json.loads(Path("candidate/vercel.json").read_text())["git"]["deploymentEnabled"] is False
+          build_workflow = Path("candidate/.github/workflows/build-web-dist.yml").read_text()
+          assert '{"git":{"deploymentEnabled":false}}' in build_workflow
           workflow = yaml.safe_load(Path("candidate/.github/workflows/deploy-web-dist-vercel.yml").read_text())
           triggers = workflow.get("on", workflow.get(True))
           assert set(triggers) == {"workflow_dispatch"}, triggers
