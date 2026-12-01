@@ -1389,8 +1389,7 @@ class _BusinessShellState extends State<BusinessShell> {
     if (path == null) return false;
     return path.contains('/year-end-closing') ||
         path.contains('/currency-revaluation') ||
-        path.contains('/loan-facilities') ||
-        path.contains('/report-templates');
+        path.contains('/loan-facilities');
   }
 
   bool _isPayrollPluginActive() => _isPluginCodeLicensed('payroll');

@@ -277,7 +277,7 @@ class BusinessSettingsCategorizationService {
           categoryId: 'sales_documents',
           order: 6,
         ),
-      if (ctx.canJoinSettings && ctx.canAccessAdvancedAccounting)
+      if (ctx.canJoinSettings)
         _item(
           id: 'report_templates',
           title: 'templates',
