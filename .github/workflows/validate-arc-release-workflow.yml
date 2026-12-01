@@ -67,6 +67,37 @@ jobs:
                   for block in re.findall(r"python3 - <<'PY'\n(.*?)\nPY(?:\n|$)", script, re.S):
                       compile(block, step["name"], "exec")
 
+          # Exercise the health response validator without any production network call.
+          import ast
+          health_step = next(s["run"] for s in jobs["verify-distribution"]["steps"] if s["name"] == "Verify production backend health before deployment")
+          assert "https://tamastore.ir/api/v1/health" in health_step
+          assert triggers["workflow_dispatch"]["inputs"]["expected_backend_version"]["required"] is True
+          health_code = re.search(r"python3 - <<'PY'\n(.*?)\nPY(?:\n|$)", health_step, re.S).group(1)
+          tree = ast.parse(health_code)
+          fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "validate_health")
+          namespace = {}
+          exec(compile(ast.Module(body=[fn], type_ignores=[]), "health validator", "exec"), namespace)
+          validate_health = namespace["validate_health"]
+          healthy = {"success": True, "data": {"status": "ok", "services": {"database": "ok", "redis": "disabled"}, "version": "approved-version"}}
+          validate_health(healthy, "approved-version")
+          validate_health({**healthy, "data": {**healthy["data"], "services": {"database": "ok", "redis": "ok"}}}, "approved-version")
+          bad_payloads = [
+              {},
+              {**healthy, "success": False},
+              {**healthy, "data": {**healthy["data"], "status": "degraded"}},
+              {**healthy, "data": {**healthy["data"], "services": {"database": "error", "redis": "disabled"}}},
+              {**healthy, "data": {**healthy["data"], "services": {"database": "ok", "redis": "error"}}},
+              {**healthy, "data": {**healthy["data"], "version": "different-version"}},
+          ]
+          for payload in bad_payloads:
+              try:
+                  validate_health(payload, "approved-version")
+              except AssertionError:
+                  pass
+              else:
+                  raise AssertionError("Unhealthy or mismatched backend accepted")
+          print("Backend health gate verified with synthetic responses.")
+          
           verify = next(s["run"] for s in jobs["verify-distribution"]["steps"] if s.get("id") == "verify")
           source = "d47308dbaed0579384de5cba6b7322cf6fa91787"
           dist = "1c4203e5fce7a1ad76596a5fa9636d0f493a11e2"
