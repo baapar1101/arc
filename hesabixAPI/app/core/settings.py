@@ -115,7 +115,10 @@ class Settings(BaseSettings):
 	tax_system_retry_max_attempts: int = 3  # حداکثر تعداد تلاش برای retry
 	tax_system_retry_initial_delay_seconds: float = 2.0  # تاخیر اولیه retry (ثانیه)
 
-	# Redis Cache
+	# Redis Cache; managed URLs take precedence over legacy DB configuration.
+	arc_cache_redis_url: SecretStr | None = None
+	arc_queue_redis_url: SecretStr | None = None
+	arc_redis_ssl_root_cert: str = "/etc/ssl/certs/ca-certificates.crt"
 	redis_enabled: bool = False
 	redis_host: str = "localhost"
 	redis_port: int = 6379
