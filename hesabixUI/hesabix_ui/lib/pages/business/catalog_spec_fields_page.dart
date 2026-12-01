@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../services/catalog_spec_field_service.dart';
@@ -80,7 +81,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.hasBusinessPermission('products', 'view')) {
       return const AccessDeniedPage();
     }
@@ -112,7 +113,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       endpoint: '/api/v1/catalog-spec-fields/business/${widget.businessId}/search',
       businessId: widget.businessId,
       persistTableFiltersPageId: ListFilterPageIds.catalogSpecFieldsTable,
-      title: AppLocalizations.of(context).catSpecSupplyNetworkSpecificationTemplates,
+      title: appL10n().catSpecSupplyNetworkSpecificationTemplates,
       showBackButton: true,
       onBack: () {
         if (context.canPop()) context.pop();
@@ -121,10 +122,10 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       columns: [
         TextColumn('title', t.title, width: ColumnWidth.large, formatter: (e) => e.title),
         TextColumn('description', t.description, width: ColumnWidth.extraLarge, formatter: (e) => e.description ?? '-'),
-        TextColumn('data_type', AppLocalizations.of(context).categoryType, width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
-        TextColumn('options', AppLocalizations.of(context).adminStorageFormSectionOptions, width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
-        TextColumn('sort_order', AppLocalizations.of(context).order, width: ColumnWidth.small, formatter: (e) => e.sortOrder.toString()),
-        TextColumn('is_required', AppLocalizations.of(context).psnRequired, width: ColumnWidth.small, formatter: (e) => e.isRequired ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no),
+        TextColumn('data_type', appL10n().categoryType, width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
+        TextColumn('options', appL10n().adminStorageFormSectionOptions, width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
+        TextColumn('sort_order', appL10n().order, width: ColumnWidth.small, formatter: (e) => e.sortOrder.toString()),
+        TextColumn('is_required', appL10n().psnRequired, width: ColumnWidth.small, formatter: (e) => e.isRequired ? appL10n().yes : appL10n().no),
         TextColumn('is_active', t.status, width: ColumnWidth.small, formatter: (e) => e.isActive ? t.active : t.inactive),
         ActionColumn('actions', t.actions, actions: [
           DataTableAction(icon: Icons.edit, label: t.edit, onTap: (e) => _openForm(editing: e)),
@@ -140,7 +141,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
           action: 'edit',
           authStore: widget.authStore,
           child: Tooltip(
-            message: AppLocalizations.of(context).catSpecAddFieldTemplate,
+            message: appL10n().catSpecAddFieldTemplate,
             child: IconButton(onPressed: () => _openForm(), icon: const Icon(Icons.add)),
           ),
         ),
@@ -151,15 +152,15 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
   static String _formatDataType(String dataType) {
     switch (dataType) {
       case 'text':
-        return AppLocalizations.of(context).workflowConfigFieldBody;
+        return appL10n().workflowConfigFieldBody;
       case 'number':
-        return AppLocalizations.of(context).productTaxPiece;
+        return appL10n().productTaxPiece;
       case 'date':
-        return AppLocalizations.of(context).dateLabel;
+        return appL10n().dateLabel;
       case 'select':
-        return AppLocalizations.of(context).crmNotesVisibilityShortShared;
+        return appL10n().crmNotesVisibilityShortShared;
       case 'boolean':
-        return AppLocalizations.of(context).catSpecYesNo;
+        return appL10n().catSpecYesNo;
       default:
         return dataType;
     }
@@ -171,7 +172,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
   }
 
   Future<void> _openForm({CatalogSpecFieldItem? editing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final titleCtrl = TextEditingController(text: editing?.title ?? '');
     final descCtrl = TextEditingController(text: editing?.description ?? '');
     final sortCtrl = TextEditingController(text: (editing?.sortOrder ?? 0).toString());
@@ -192,7 +193,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(editing == null ? AppLocalizations.of(context).catSpecNewFieldTemplate : t.edit),
+          title: Text(editing == null ? appL10n().catSpecNewFieldTemplate : t.edit),
           content: SizedBox(
             width: 480,
             child: SingleChildScrollView(
@@ -203,17 +204,17 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
                   const SizedBox(height: 8),
                   TextField(controller: descCtrl, decoration: InputDecoration(labelText: t.description), maxLines: 2),
                   const SizedBox(height: 8),
-                  TextField(controller: sortCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).categorySortOrderLabel), keyboardType: TextInputType.number),
+                  TextField(controller: sortCtrl, decoration: InputDecoration(labelText: appL10n().categorySortOrderLabel), keyboardType: TextInputType.number),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: selectedDataType,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).catSpecDataType),
+                    decoration: InputDecoration(labelText: appL10n().catSpecDataType),
                     items: [
-                      DropdownMenuItem(value: 'text', child: Text(AppLocalizations.of(context).workflowConfigFieldBody)),
-                      DropdownMenuItem(value: 'number', child: Text(AppLocalizations.of(context).productTaxPiece)),
-                      DropdownMenuItem(value: 'date', child: Text(AppLocalizations.of(context).dateLabel)),
-                      DropdownMenuItem(value: 'select', child: Text(AppLocalizations.of(context).crmNotesVisibilityShortShared)),
-                      DropdownMenuItem(value: 'boolean', child: Text(AppLocalizations.of(context).catSpecYesNo)),
+                      DropdownMenuItem(value: 'text', child: Text(appL10n().workflowConfigFieldBody)),
+                      DropdownMenuItem(value: 'number', child: Text(appL10n().productTaxPiece)),
+                      DropdownMenuItem(value: 'date', child: Text(appL10n().dateLabel)),
+                      DropdownMenuItem(value: 'select', child: Text(appL10n().crmNotesVisibilityShortShared)),
+                      DropdownMenuItem(value: 'boolean', child: Text(appL10n().catSpecYesNo)),
                     ],
                     onChanged: (v) => setLocal(() {
                       selectedDataType = v ?? 'text';
@@ -230,7 +231,7 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
                           Expanded(
                             child: TextField(
                               controller: e.value,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).catSpecOptionP0('${e.key + 1}')),
+                              decoration: InputDecoration(labelText: appL10n().catSpecOptionP0('${e.key + 1}')),
                             ),
                           ),
                           IconButton(
@@ -248,12 +249,12 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
                     TextButton.icon(
                       onPressed: () => setLocal(() => optionControllers.add(TextEditingController())),
                       icon: const Icon(Icons.add),
-                      label: Text(AppLocalizations.of(context).catSpecOption),
+                      label: Text(appL10n().catSpecOption),
                     ),
                   ],
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(AppLocalizations.of(context).catSpecRequiredWhenPublishingToTheSupply),
+                    title: Text(appL10n().catSpecRequiredWhenPublishingToTheSupply),
                     value: isRequired,
                     onChanged: (v) => setLocal(() => isRequired = v == true),
                   ),
@@ -278,14 +279,14 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
 
     final title = titleCtrl.text.trim();
     if (title.isEmpty) {
-      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).monTitleIsRequired);
+      if (mounted) SnackBarHelper.showError(context, message: appL10n().monTitleIsRequired);
       return;
     }
     final options = selectedDataType == 'select'
         ? optionControllers.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList()
         : null;
     if (selectedDataType == 'select' && (options == null || options.isEmpty)) {
-      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).catSpecAtLeastOneOptionIsRequired);
+      if (mounted) SnackBarHelper.showError(context, message: appL10n().catSpecAtLeastOneOptionIsRequired);
       return;
     }
     final sortOrder = int.tryParse(sortCtrl.text.trim()) ?? 0;
@@ -322,12 +323,12 @@ class _CatalogSpecFieldsPageState extends State<CatalogSpecFieldsPage> {
   }
 
   Future<void> _confirmDelete(CatalogSpecFieldItem item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.delete),
-        content: Text(AppLocalizations.of(context).catSpecDeleteTemplateP0('${item.title}')),
+        content: Text(appL10n().catSpecDeleteTemplateP0('${item.title}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),

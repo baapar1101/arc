@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/models/expense_income_document.dart';
@@ -197,7 +198,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (_counterpartyLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).expIncFAtLeastOneCounterpartyRowIs,
+        message: appL10n().expIncFAtLeastOneCounterpartyRowIs,
       );
       return;
     }
@@ -210,7 +211,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).expIncFTheLastCounterpartyRowAmountWould,
+        message: appL10n().expIncFTheLastCounterpartyRowAmountWould,
       );
       return;
     }
@@ -225,7 +226,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (_itemLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).expIncFAtLeastOneAccountItemRow,
+        message: appL10n().expIncFAtLeastOneAccountItemRow,
       );
       return;
     }
@@ -238,7 +239,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).expIncFTheLastItemRowAmountWould,
+        message: appL10n().expIncFTheLastItemRowAmountWould,
       );
       return;
     }
@@ -270,12 +271,12 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
         OutlinedButton.icon(
           onPressed: canMatchItems ? _onBalanceFavoringItemsColumn : null,
           icon: const Icon(Icons.receipt_long, size: 18),
-          label: Text(AppLocalizations.of(context).rpMatchAccounts),
+          label: Text(appL10n().rpMatchAccounts),
         ),
         OutlinedButton.icon(
           onPressed: canMatchCp ? _onBalanceFavoringCounterpartiesColumn : null,
           icon: const Icon(Icons.payments, size: 18),
-          label: Text(AppLocalizations.of(context).expIncFMatchCounterparties),
+          label: Text(appL10n().expIncFMatchCounterparties),
         ),
       ],
     );
@@ -293,7 +294,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
   }
 
   Widget _buildMobileLayout() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final sumItems = _itemLines.fold<double>(0, (p, e) => p + e.amount);
     final sumCounterparties = _counterpartyLines.fold<double>(0, (p, e) => p + e.amount);
     final diff = sumItems - sumCounterparties;
@@ -309,7 +310,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       child: SafeArea(
         child: Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context).expenseAndIncome),
+            title: Text(appL10n().expenseAndIncome),
             toolbarHeight: 48,
             leading: IconButton(
               icon: const Icon(Icons.close),
@@ -337,8 +338,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                               padding: const EdgeInsets.only(bottom: 10),
                               child: SegmentedButton<bool>(
                                 segments: [
-                                  ButtonSegment<bool>(value: false, label: Text(AppLocalizations.of(context).documentTypeExpense)),
-                                  ButtonSegment<bool>(value: true, label: Text(AppLocalizations.of(context).documentTypeIncome)),
+                                  ButtonSegment<bool>(value: false, label: Text(appL10n().documentTypeExpense)),
+                                  ButtonSegment<bool>(value: true, label: Text(appL10n().documentTypeIncome)),
                                 ],
                                 selected: {_isIncome},
                                 onSelectionChanged: _onDocIncomeTypeChanged,
@@ -349,8 +350,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             calendarController: widget.calendarController,
                             isDense: true,
                             onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-                            hintText: AppLocalizations.of(context).selectDate,
+                            labelText: appL10n().yearEndSplitBasisDocumentDate,
+                            hintText: appL10n().selectDate,
                           ),
                           const SizedBox(height: 8),
                           CurrencyPickerWidget(
@@ -359,8 +360,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             isDense: true,
                             onChanged: (currencyId) =>
                                 setState(() => _selectedCurrencyId = currencyId),
-                            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
-                            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+                            label: appL10n().loanFacilitySummaryCurrency,
+                            hintText: appL10n().loanFacilityFieldCurrencyHint,
                           ),
                           const SizedBox(height: 8),
                           ProjectSelectorWidget(
@@ -370,7 +371,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             isDense: true,
                             onChanged: (projectId) => setState(() => _selectedProjectId = projectId),
                             allowNull: true,
-                            labelText: AppLocalizations.of(context).documentProject,
+                            labelText: appL10n().documentProject,
                           ),
                           const SizedBox(height: 8),
                           FrequentDescriptionTextField(
@@ -378,8 +379,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             scope: FrequentDescriptionScope.expenseIncome,
                             controller: _descriptionController,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).rpDocumentDescription,
-                              hintText: AppLocalizations.of(context).rpOptionalDescription,
+                              labelText: appL10n().rpDocumentDescription,
+                              hintText: appL10n().rpOptionalDescription,
                               border: OutlineInputBorder(),
                               isDense: true,
                             ),
@@ -395,8 +396,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                       unselectedLabelColor: scheme.onSurfaceVariant,
                       onTap: (_) => setState(() {}),
                       tabs: [
-                        Tab(text: AppLocalizations.of(context).accounts),
-                        Tab(text: AppLocalizations.of(context).expIncFCounterparties),
+                        Tab(text: appL10n().accounts),
+                        Tab(text: appL10n().expIncFCounterparties),
                       ],
                     ),
                     AnimatedSize(
@@ -434,9 +435,9 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                             runSpacing: 8,
                             alignment: WrapAlignment.center,
                             children: [
-                              _TotalChip(label: AppLocalizations.of(context).accounts, value: sumItems),
-                              _TotalChip(label: AppLocalizations.of(context).expIncFCounterparties, value: sumCounterparties),
-                              _TotalChip(label: AppLocalizations.of(context).rpDifference, value: diff, isError: diff != 0),
+                              _TotalChip(label: appL10n().accounts, value: sumItems),
+                              _TotalChip(label: appL10n().expIncFCounterparties, value: sumCounterparties),
+                              _TotalChip(label: appL10n().rpDifference, value: diff, isError: diff != 0),
                             ],
                           ),
                           Padding(
@@ -472,7 +473,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           ),
                                         )
                                       : const Icon(Icons.save),
-                                  label: Text(_isSaving ? AppLocalizations.of(context).saving : t.save),
+                                  label: Text(_isSaving ? appL10n().saving : t.save),
                                 ),
                               ),
                             ],
@@ -491,7 +492,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
   }
 
   Widget _buildDesktopLayout() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final sumItems = _itemLines.fold<double>(0, (p, e) => p + e.amount);
     final sumCounterparties = _counterpartyLines.fold<double>(0, (p, e) => p + e.amount);
     final diff = sumItems - sumCounterparties;
@@ -521,15 +522,15 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                     child: Row(
                       children: [
                         Text(
-                          AppLocalizations.of(context).expenseAndIncome,
+                          appL10n().expenseAndIncome,
                           style: theme.textTheme.titleLarge,
                         ),
                         const Spacer(),
                         if (widget.initialDocument == null)
                           SegmentedButton<bool>(
                             segments: [
-                              ButtonSegment<bool>(value: false, label: Text(AppLocalizations.of(context).documentTypeExpense)),
-                              ButtonSegment<bool>(value: true, label: Text(AppLocalizations.of(context).documentTypeIncome)),
+                              ButtonSegment<bool>(value: false, label: Text(appL10n().documentTypeExpense)),
+                              ButtonSegment<bool>(value: true, label: Text(appL10n().documentTypeIncome)),
                             ],
                             selected: {_isIncome},
                             onSelectionChanged: _onDocIncomeTypeChanged,
@@ -539,7 +540,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                           visualDensity: VisualDensity.compact,
                           onPressed: _isSaving ? null : () => Navigator.pop(context),
                           icon: const Icon(Icons.close),
-                          tooltip: AppLocalizations.of(context).close,
+                          tooltip: appL10n().close,
                         ),
                       ],
                     ),
@@ -568,8 +569,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           isDense: true,
                                           onChanged: (d) =>
                                               setState(() => _docDate = d ?? DateTime.now()),
-                                          labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-                                          hintText: AppLocalizations.of(context).selectDate,
+                                          labelText: appL10n().yearEndSplitBasisDocumentDate,
+                                          hintText: appL10n().selectDate,
                                         ),
                                       ),
                                       SizedBox(width: padding * 0.5),
@@ -580,8 +581,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           isDense: true,
                                           onChanged: (currencyId) =>
                                               setState(() => _selectedCurrencyId = currencyId),
-                                          label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
-                                          hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+                                          label: appL10n().loanFacilitySummaryCurrency,
+                                          hintText: appL10n().loanFacilityFieldCurrencyHint,
                                         ),
                                       ),
                                       SizedBox(width: padding * 0.5),
@@ -594,7 +595,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                           onChanged: (projectId) =>
                                               setState(() => _selectedProjectId = projectId),
                                           allowNull: true,
-                                          labelText: AppLocalizations.of(context).documentProject,
+                                          labelText: appL10n().documentProject,
                                         ),
                                       ),
                                     ],
@@ -609,8 +610,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                 scope: FrequentDescriptionScope.expenseIncome,
                                 controller: _descriptionController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).rpDocumentDescription,
-                                  hintText: AppLocalizations.of(context).rpOptionalDescription,
+                                  labelText: appL10n().rpDocumentDescription,
+                                  hintText: appL10n().rpOptionalDescription,
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -685,13 +686,13 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                 runSpacing: 6,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  _TotalChip(label: AppLocalizations.of(context).accounts, value: sumItems),
+                                  _TotalChip(label: appL10n().accounts, value: sumItems),
                                   _TotalChip(
-                                    label: AppLocalizations.of(context).expIncFCounterparties,
+                                    label: appL10n().expIncFCounterparties,
                                     value: sumCounterparties,
                                   ),
                                   _TotalChip(
-                                    label: AppLocalizations.of(context).rpDifference,
+                                    label: appL10n().rpDifference,
                                     value: diff,
                                     isError: diff != 0,
                                   ),
@@ -726,7 +727,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
                                   ),
                                 )
                               : const Icon(Icons.save),
-                          label: Text(_isSaving ? AppLocalizations.of(context).saving : t.save),
+                          label: Text(_isSaving ? appL10n().saving : t.save),
                         ),
                       ],
                     ),
@@ -746,14 +747,14 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       if (_parseOptionalInt(line.accountId) == null) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).expIncFSelectingAnAccountForTheCounterparty,
+          message: appL10n().expIncFSelectingAnAccountForTheCounterparty,
         );
         return false;
       }
       if (line.needsPersonDetail && _parseOptionalInt(line.personId) == null) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).expIncFAfterSelectingThisAccountChooseThe,
+          message: appL10n().expIncFAfterSelectingThisAccountChooseThe,
         );
         return false;
       }
@@ -847,8 +848,8 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       SnackBarHelper.showSuccess(
         context,
         message: widget.initialDocument != null
-          ? AppLocalizations.of(context).rpDocumentUpdatedSuccessfully
-          : (_isIncome ? AppLocalizations.of(context).expIncFIncomeDocumentWasSaved : AppLocalizations.of(context).expIncFExpenseDocumentWasSaved),
+          ? appL10n().rpDocumentUpdatedSuccessfully
+          : (_isIncome ? appL10n().expIncFIncomeDocumentWasSaved : appL10n().expIncFExpenseDocumentWasSaved),
       );
     } catch (e) {
       if (!mounted) return;
@@ -856,7 +857,7 @@ class _ExpenseIncomeFormDialogState extends State<ExpenseIncomeFormDialog>
       // نمایش خطا
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -890,7 +891,7 @@ class _ItemLinesPanel extends StatefulWidget {
 class _ItemLinesPanelState extends State<_ItemLinesPanel> {
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final padding = ResponsiveHelper.getPadding(context);
     final spacing = ResponsiveHelper.getGridSpacing(context);
     final defaultPad =
@@ -942,7 +943,7 @@ class _ItemLinesPanelState extends State<_ItemLinesPanel> {
             children: [
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).expIncFExpenseIncomeAccounts,
+                  appL10n().expIncFExpenseIncomeAccounts,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1029,7 +1030,7 @@ class _ItemLineTileState extends State<_ItemLineTile> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final padding = ResponsiveHelper.getPadding(context);
     final tilePad = padding * 0.45;
@@ -1077,7 +1078,7 @@ class _ItemLineTileState extends State<_ItemLineTile> {
               accountName: acc?.displayName ?? acc?.name,
             ));
           },
-          label: AppLocalizations.of(context).ledgerAccount,
+          label: appL10n().ledgerAccount,
           hintText: t.search,
           isRequired: true,
         ),
@@ -1163,7 +1164,7 @@ class _ItemLineTileState extends State<_ItemLineTile> {
                     accountName: acc?.displayName ?? acc?.name,
                   ));
                 },
-                label: AppLocalizations.of(context).ledgerAccount,
+                label: appL10n().ledgerAccount,
                 hintText: t.search,
                 isRequired: true,
               ),
@@ -1244,7 +1245,7 @@ class _CounterpartyLinesPanel extends StatefulWidget {
 class _CounterpartyLinesPanelState extends State<_CounterpartyLinesPanel> {
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final padding = ResponsiveHelper.getPadding(context);
     final spacing = ResponsiveHelper.getGridSpacing(context);
     final defaultPad =
@@ -1295,7 +1296,7 @@ class _CounterpartyLinesPanelState extends State<_CounterpartyLinesPanel> {
             children: [
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).expIncFCounterparties,
+                  appL10n().expIncFCounterparties,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1379,7 +1380,7 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final padding = ResponsiveHelper.getPadding(context);
     final tilePad = padding * 0.45;
@@ -1410,7 +1411,7 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
           value: widget.line.transactionType,
           isDense: true,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).expIncFTransactionType,
+            labelText: appL10n().expIncFTransactionType,
             isDense: true,
             contentPadding: EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           ),
@@ -1487,7 +1488,7 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                 value: widget.line.transactionType,
                 isDense: true,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).expIncFTransactionType,
+                  labelText: appL10n().expIncFTransactionType,
                   isDense: true,
                 ),
                 items: TransactionType.values.map((type) {
@@ -1570,8 +1571,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     bankAccountName: opt?.name,
                   ));
                 },
-                label: AppLocalizations.of(context).accountTypeBank,
-                hintText: AppLocalizations.of(context).walletSelectBankAccountHint,
+                label: appL10n().accountTypeBank,
+                hintText: appL10n().walletSelectBankAccountHint,
                 isRequired: true,
               ),
             ),
@@ -1591,8 +1592,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     cashRegisterName: opt?.name,
                   ));
                 },
-                label: AppLocalizations.of(context).cashBox,
-                hintText: AppLocalizations.of(context).quickSalesPayCashRegisterHint,
+                label: appL10n().cashBox,
+                hintText: appL10n().quickSalesPayCashRegisterHint,
                 isRequired: true,
               ),
             ),
@@ -1612,8 +1613,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     pettyCashName: opt?.name,
                   ));
                 },
-                label: AppLocalizations.of(context).docDlgPettyCash,
-                hintText: AppLocalizations.of(context).expIncFSelectPettyCash,
+                label: appL10n().docDlgPettyCash,
+                hintText: appL10n().expIncFSelectPettyCash,
                 isRequired: true,
               ),
             ),
@@ -1634,8 +1635,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     checkNumber: opt?.number,
                   ));
                 },
-                label: AppLocalizations.of(context).checks,
-                hintText: AppLocalizations.of(context).expIncFSelectCheck,
+                label: appL10n().checks,
+                hintText: appL10n().expIncFSelectCheck,
               ),
             ),
           ],
@@ -1650,8 +1651,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
               allowPersonControlParents: true,
               selectedAccount: widget.line.selectedAccount(widget.businessId),
               onChanged: (acc) => widget.onChanged(widget.line.withAccount(acc)),
-              label: AppLocalizations.of(context).ledgerAccount,
-              hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
+              label: appL10n().ledgerAccount,
+              hintText: appL10n().workflowConfigSelectAccount,
               isRequired: true,
             ),
             if (widget.line.needsPersonDetail) ...[
@@ -1662,8 +1663,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                 showFinancialBalance: true,
                 selectedPerson: widget.line.selectedPerson(widget.businessId),
                 onChanged: (person) => widget.onChanged(widget.line.withPerson(person)),
-                label: AppLocalizations.of(context).expIncFPersonDetail,
-                hintText: AppLocalizations.of(context).expIncFSelectShareholderPartner,
+                label: appL10n().expIncFPersonDetail,
+                hintText: appL10n().expIncFSelectShareholderPartner,
                 isRequired: true,
               ),
             ],
@@ -1692,8 +1693,8 @@ class _CounterpartyLineTileState extends State<_CounterpartyLineTile> {
                     personName: person?.aliasName,
                   ));
                 },
-                label: AppLocalizations.of(context).person,
-                hintText: AppLocalizations.of(context).invTxSelectPerson,
+                label: appL10n().person,
+                hintText: appL10n().invTxSelectPerson,
                 isRequired: true,
               ),
             ),

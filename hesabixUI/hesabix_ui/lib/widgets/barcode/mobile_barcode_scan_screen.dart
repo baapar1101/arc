@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// صفحهٔ تمام‌صفحه برای اسکن بارکد و QR با دوربین (native: اندروید، iOS، macOS).
@@ -90,7 +91,7 @@ class _MobileBarcodeScanScreenState extends State<MobileBarcodeScanScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).barWebScanBarcodeOrQr),
+        title: Text(appL10n().barWebScanBarcodeOrQr),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         leading: IconButton(
@@ -108,13 +109,13 @@ class _MobileBarcodeScanScreenState extends State<MobileBarcodeScanScreen> {
                 children: [
                   IconButton(
                     tooltip: _torchAvailable(s)
-                        ? (torchOn ? AppLocalizations.of(context).barWebTurnFlashOff : AppLocalizations.of(context).barWebTurnFlashOn)
-                        : AppLocalizations.of(context).barWebFlashIsNotAvailable,
+                        ? (torchOn ? appL10n().barWebTurnFlashOff : appL10n().barWebTurnFlashOn)
+                        : appL10n().barWebFlashIsNotAvailable,
                     onPressed: _torchAvailable(s) ? _toggleTorch : null,
                     icon: Icon(_torchIcon(s)),
                   ),
                   IconButton(
-                    tooltip: AppLocalizations.of(context).barWebSwitchCameraFrontBack,
+                    tooltip: appL10n().barWebSwitchCameraFrontBack,
                     onPressed: _canSwitchCamera(s) ? _switchCamera : null,
                     icon: const Icon(Icons.cameraswitch),
                   ),
@@ -137,7 +138,7 @@ class _MobileBarcodeScanScreenState extends State<MobileBarcodeScanScreen> {
             right: 24,
             bottom: 48,
             child: Text(
-              AppLocalizations.of(context).barWebPlaceTheBarcodeOrQrCode,
+              appL10n().barWebPlaceTheBarcodeOrQrCode,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.white70,

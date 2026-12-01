@@ -3,6 +3,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as Hd;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/business_user_model.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
 import 'package:hesabix_ui/services/distribution_service.dart';
@@ -59,7 +60,7 @@ class _DistributionTargetsSectionState extends State<DistributionTargetsSection>
   }
 
   Future<void> _showCreate({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int? userId = int.tryParse('${existing?['user_id'] ?? ''}');
     String periodType = existing?['period_type']?.toString() ?? 'month';
     String metric = existing?['metric']?.toString() ?? 'amount';
@@ -199,7 +200,7 @@ class _DistributionTargetsSectionState extends State<DistributionTargetsSection>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -237,11 +238,11 @@ class _DistributionTargetsSectionState extends State<DistributionTargetsSection>
                 leading: const Icon(Icons.flag),
                 title: Text(m['user_name']?.toString() ?? 'user ${m['user_id']}'),
                 subtitle: Text(
-                  '${distributionPeriodTypeLabel(t, m['period_type']?.toString())}'
-                  ' · ${m['metric'] ?? 'amount'}'
-                  ' · ${m['period_start']} → ${m['period_end']}\n'
-                  '${t.distributionTargetAmount}: ${m['target_amount']} · '
-                  '${t.distributionSalesLinked}: ${m['actual_amount'] ?? 0}'
+                  '${distributionPeriodTypeLabel(t, m['period_type']?.toString())}' +
+                  ' · ${m['metric'] ?? 'amount'}' +
+                  ' · ${m['period_start']} → ${m['period_end']}\n' +
+                  '${t.distributionTargetAmount}: ${m['target_amount']} · ' +
+                  '${t.distributionSalesLinked}: ${m['actual_amount'] ?? 0}' +
                   '${pct != null ? ' ($pct%)' : ''}',
                 ),
                 isThreeLine: true,

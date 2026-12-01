@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/invoice_type_model.dart';
 import 'invoice_form_layout.dart';
 
@@ -103,8 +104,8 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: (widget.label ?? AppLocalizations.of(context).workflowConfigFieldInvoiceType),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoSelectInvoiceType),
+          labelText: (widget.label ?? appL10n().workflowConfigFieldInvoiceType),
+          hintText: (widget.hintText ?? appL10n().invInfoSelectInvoiceType),
           prefixIcon: widget.compact
               ? null
               : (_selectedType != null
@@ -118,8 +119,8 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
                       margin: const EdgeInsets.only(right: 8),
                       child: Tooltip(
                         message: _isDraft
-                            ? AppLocalizations.of(context).invTypDraftModeIsOn
-                            : AppLocalizations.of(context).invTypEnableDraftMode,
+                            ? appL10n().invTypDraftModeIsOn
+                            : appL10n().invTypEnableDraftMode,
                         child: Switch(
                           value: _isDraft,
                           onChanged: widget.enableDraftToggle
@@ -171,7 +172,7 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  type.localizedLabel(AppLocalizations.of(context)),
+                  type.localizedLabel(appL10n()),
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -181,7 +182,7 @@ class _InvoiceTypeComboboxState extends State<InvoiceTypeCombobox> {
       }).toList(),
       validator: (value) {
         if (widget.isRequired && value == null) {
-          return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).workflowConfigFieldInvoiceType)}');
+          return appL10n().detSelSelectingP0IsRequired('${(widget.label ?? appL10n().workflowConfigFieldInvoiceType)}');
         }
         return null;
       },

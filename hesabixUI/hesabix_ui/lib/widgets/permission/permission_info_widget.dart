@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -79,7 +80,7 @@ class PermissionInfoWidget extends StatelessWidget {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        AppLocalizations.of(context).owner,
+                        appL10n().owner,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 11,
@@ -97,7 +98,7 @@ class PermissionInfoWidget extends StatelessWidget {
           // نمایش دسترسی‌ها
           if (showActions) ...[
             Text(
-              AppLocalizations.of(context).permInfoAvailablePermissions,
+              appL10n().permInfoAvailablePermissions,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
@@ -187,86 +188,86 @@ class PermissionInfoWidget extends StatelessWidget {
   String _getSectionTitle(String section) {
     switch (section) {
       case 'people':
-        return AppLocalizations.of(context).people;
+        return appL10n().people;
       case 'products':
-        return AppLocalizations.of(context).taxDataQualityProductsHeader;
+        return appL10n().taxDataQualityProductsHeader;
       case 'price_lists':
-        return AppLocalizations.of(context).priceLists;
+        return appL10n().priceLists;
       case 'categories':
-        return AppLocalizations.of(context).categories;
+        return appL10n().categories;
       case 'product_attributes':
-        return AppLocalizations.of(context).permInfoProductAttributes;
+        return appL10n().permInfoProductAttributes;
       case 'bank_accounts':
-        return AppLocalizations.of(context).bankAccounts;
+        return appL10n().bankAccounts;
       case 'cash':
-        return AppLocalizations.of(context).cashBox;
+        return appL10n().cashBox;
       case 'petty_cash':
-        return AppLocalizations.of(context).pettyCash;
+        return appL10n().pettyCash;
       case 'wallet':
-        return AppLocalizations.of(context).wallet;
+        return appL10n().wallet;
       case 'checks':
-        return AppLocalizations.of(context).reportsChecksTitle;
+        return appL10n().reportsChecksTitle;
       case 'transfers':
-        return AppLocalizations.of(context).permInfoTransfers;
+        return appL10n().permInfoTransfers;
       case 'invoices':
-        return AppLocalizations.of(context).invoices;
+        return appL10n().invoices;
       case 'expenses_income':
-        return AppLocalizations.of(context).expenseAndIncome;
+        return appL10n().expenseAndIncome;
       case 'accounting_documents':
-        return AppLocalizations.of(context).accountingDocuments;
+        return appL10n().accountingDocuments;
       case 'chart_of_accounts':
-        return AppLocalizations.of(context).chartOfAccounts;
+        return appL10n().chartOfAccounts;
       case 'opening_balance':
-        return AppLocalizations.of(context).openingBalance;
+        return appL10n().openingBalance;
       case 'reports':
-        return AppLocalizations.of(context).reports;
+        return appL10n().reports;
       case 'warehouses':
-        return AppLocalizations.of(context).permInfoWarehouses;
+        return appL10n().permInfoWarehouses;
       case 'warehouse_transfers':
-        return AppLocalizations.of(context).permInfoDeliveryNotes;
+        return appL10n().permInfoDeliveryNotes;
       case 'goods_expense_income':
-        return AppLocalizations.of(context).goodsExpenseIncomeMenu;
+        return appL10n().goodsExpenseIncomeMenu;
       case 'storage':
-        return AppLocalizations.of(context).storageSpace;
+        return appL10n().storageSpace;
       case 'settings':
-        return AppLocalizations.of(context).settings;
+        return appL10n().settings;
       case 'marketplace':
-        return AppLocalizations.of(context).pluginMarketplace;
+        return appL10n().pluginMarketplace;
       default:
-        return AppLocalizations.of(context).taxVatUnknown;
+        return appL10n().taxVatUnknown;
     }
   }
 
   String _getActionTitle(String action) {
     switch (action) {
       case 'add':
-        return AppLocalizations.of(context).add;
+        return appL10n().add;
       case 'view':
-        return AppLocalizations.of(context).view;
+        return appL10n().view;
       case 'edit':
-        return AppLocalizations.of(context).reportTemplateEdit;
+        return appL10n().reportTemplateEdit;
       case 'delete':
-        return AppLocalizations.of(context).reportTemplateDelete;
+        return appL10n().reportTemplateDelete;
       case 'draft':
-        return AppLocalizations.of(context).reportTemplateStatusDraft;
+        return appL10n().reportTemplateStatusDraft;
       case 'collect':
-        return AppLocalizations.of(context).collect;
+        return appL10n().collect;
       case 'transfer':
-        return AppLocalizations.of(context).transfers;
+        return appL10n().transfers;
       case 'return':
-        return AppLocalizations.of(context).procReturn;
+        return appL10n().procReturn;
       case 'charge':
-        return AppLocalizations.of(context).charge;
+        return appL10n().charge;
       case 'submit':
-        return AppLocalizations.of(context).geiFmSendToAccounting;
+        return appL10n().geiFmSendToAccounting;
       case 'allocate':
-        return AppLocalizations.of(context).geiFmAssignAccount;
+        return appL10n().geiFmAssignAccount;
       case 'post':
-        return AppLocalizations.of(context).payrollFinalizeRun;
+        return appL10n().payrollFinalizeRun;
       case 'cancel':
-        return AppLocalizations.of(context).procRevoke;
+        return appL10n().procRevoke;
       case 'change_unit_cost':
-        return AppLocalizations.of(context).permInfoUnitCostChange;
+        return appL10n().permInfoUnitCostChange;
       default:
         return action;
     }

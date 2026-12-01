@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 
 import 'invoice_form_layout.dart';
@@ -72,7 +73,7 @@ class _CodeFieldWidgetState extends State<CodeFieldWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     final useDocStyleCode = widget.invoiceDocumentCode || widget.warehouseLocationCode;
     final List<TextInputFormatter> formatters = useDocStyleCode
@@ -94,8 +95,8 @@ class _CodeFieldWidgetState extends State<CodeFieldWidget> {
           suffixIcon: widget.showAutoManualToggle && widget.showInlineAutoToggle
               ? Tooltip(
                   message: _autoGenerateCode
-                      ? AppLocalizations.of(context).codeFldAutomaticCodeGenerationIsOn
-                      : AppLocalizations.of(context).codeFldManualCodeEntryIsOn,
+                      ? appL10n().codeFldAutomaticCodeGenerationIsOn
+                      : appL10n().codeFldManualCodeEntryIsOn,
                   child: Switch(
                     value: _autoGenerateCode,
                     onChanged: (value) {
@@ -125,14 +126,14 @@ class _CodeFieldWidgetState extends State<CodeFieldWidget> {
         if (widget.isRequired && !_autoGenerateCode) {
           if (value == null || value.trim().isEmpty) {
             if (widget.warehouseLocationCode) {
-              return AppLocalizations.of(context).codeFldLocationCodeIsRequired;
+              return appL10n().codeFldLocationCodeIsRequired;
             }
-            return widget.invoiceDocumentCode ? AppLocalizations.of(context).invLeftInvoiceNumberIsRequired : t.personCodeRequired;
+            return widget.invoiceDocumentCode ? appL10n().invLeftInvoiceNumberIsRequired : t.personCodeRequired;
           }
           final trimmed = value.trim();
           if (widget.invoiceDocumentCode || widget.warehouseLocationCode) {
             if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(trimmed)) {
-              return AppLocalizations.of(context).codeFldOnlyEnglishLettersDigitsHyphenAnd;
+              return appL10n().codeFldOnlyEnglishLettersDigitsHyphenAnd;
             }
           } else {
             if (trimmed.length < 3) {

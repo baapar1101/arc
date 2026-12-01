@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Hero header for the user support tickets page.
 class UserSupportPageHeader extends StatelessWidget {
@@ -41,7 +42,7 @@ class UserSupportPageHeader extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          AppLocalizations.of(context).usrSupManageTrackAndCommunicateWithThe,
+          appL10n().usrSupManageTrackAndCommunicateWithThe,
           style: theme.textTheme.bodyMedium?.copyWith(color: subtitleOnHeader),
         ),
         if (totalCount > 0) ...[
@@ -51,7 +52,7 @@ class UserSupportPageHeader extends StatelessWidget {
             runSpacing: 6,
             children: [
               _StatChip(
-                label: AppLocalizations.of(context).usrSupP0Tickets('${totalCount}'),
+                label: appL10n().usrSupP0Tickets('${totalCount}'),
                 icon: Icons.inbox_outlined,
                 foreground: onHeader,
                 background: isDark
@@ -60,7 +61,7 @@ class UserSupportPageHeader extends StatelessWidget {
               ),
               if (openCount > 0)
                 _StatChip(
-                  label: AppLocalizations.of(context).usrSupP0Open('${openCount}'),
+                  label: appL10n().usrSupP0Open('${openCount}'),
                   icon: Icons.pending_actions_outlined,
                   foreground: onHeader,
                   background: isDark

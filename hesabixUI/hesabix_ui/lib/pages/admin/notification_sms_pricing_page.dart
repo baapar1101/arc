@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_system_settings_service.dart';
@@ -121,7 +122,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
       if (mounted) {
         setState(
           () => _error =
-              '${AppLocalizations.of(context).aNotificationSmsPricingPageCouldNotLoadSettings}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().aNotificationSmsPricingPageCouldNotLoadSettings}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     } finally {
@@ -136,7 +137,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
     try {
       final pricePerSms = double.tryParse(_pricePerSmsController.text.trim());
       if (pricePerSms == null || pricePerSms <= 0) {
-        throw Exception(AppLocalizations.of(context).aNotificationSmsPricingPageDefaultPriceMustBeGreaterThan);
+        throw Exception(appL10n().aNotificationSmsPricingPageDefaultPriceMustBeGreaterThan);
       }
 
       final eventTypePrices = <String, double>{};
@@ -158,7 +159,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
       );
 
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).aNotificationSmsPricingPagePricingSaved);
+        SnackBarHelper.show(context, message: appL10n().aNotificationSmsPricingPagePricingSaved);
         _load(); // Reload to get updated values
       }
     } catch (e) {
@@ -166,7 +167,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
         SnackBarHelper.showError(
         context,
         message:
-            '${AppLocalizations.of(context).errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -181,11 +182,11 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aNotificationSmsPricingPageNotificationSmsPricing,
-      subtitle: AppLocalizations.of(context).aNotificationSmsPricingPageRateForSystemNotificationSms,
+      title: appL10n().aNotificationSmsPricingPageNotificationSmsPricing,
+      subtitle: appL10n().aNotificationSmsPricingPageRateForSystemNotificationSms,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).save,
+          tooltip: appL10n().save,
           onPressed: (_loading || _saving || _error != null) ? null : _save,
           icon: _saving
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -201,7 +202,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                     children: [
                       Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -217,19 +218,19 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).aNotificationSmsPricingPageDefaultPrice,
+                      appL10n().aNotificationSmsPricingPageDefaultPrice,
                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      AppLocalizations.of(context).aNotificationSmsPricingPageUsedForEverySmsUnlessAn,
+                      appL10n().aNotificationSmsPricingPageUsedForEverySmsUnlessAn,
                       style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _pricePerSmsController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).aNotificationSmsPricingPagePricePerSms + ' (${_walletCurrencyTitle ?? AppLocalizations.of(context).currencyToman})',
+                        labelText: appL10n().aNotificationSmsPricingPagePricePerSms + ' (${_walletCurrencyTitle ?? appL10n().currencyToman})',
                         hintText: '500',
                         isDense: true,
                         prefixIcon: const Icon(Icons.attach_money, size: 18),
@@ -240,11 +241,11 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                       ],
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return AppLocalizations.of(context).aNotificationSmsPricingPageDefaultPriceIsRequired;
+                          return appL10n().aNotificationSmsPricingPageDefaultPriceIsRequired;
                         }
                         final price = double.tryParse(value.trim());
                         if (price == null || price <= 0) {
-                          return AppLocalizations.of(context).aNotificationSmsPricingPagePriceMustBeGreaterThanZero;
+                          return appL10n().aNotificationSmsPricingPagePriceMustBeGreaterThanZero;
                         }
                         return null;
                       },
@@ -261,12 +262,12 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).aNotificationSmsPricingPageEventPrices,
+                      appL10n().aNotificationSmsPricingPageEventPrices,
                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      AppLocalizations.of(context).aNotificationSmsPricingPageEmptyUsesTheDefaultPrice,
+                      appL10n().aNotificationSmsPricingPageEmptyUsesTheDefaultPrice,
                       style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 16),
@@ -274,7 +275,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          AppLocalizations.of(context).aNotificationSmsPricingPageLoadingEvents,
+                          appL10n().aNotificationSmsPricingPageLoadingEvents,
                           style: theme.textTheme.bodySmall,
                         ),
                       )
@@ -290,7 +291,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                             controller: controller,
                             decoration: InputDecoration(
                               labelText: name,
-                              hintText: AppLocalizations.of(context).aNotificationSmsPricingPageEmptyDefaultPrice,
+                              hintText: appL10n().aNotificationSmsPricingPageEmptyDefaultPrice,
                               prefixIcon: const Icon(Icons.event, size: 18),
                               isDense: true,
                               helperText: code,
@@ -303,7 +304,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                               if (value != null && value.trim().isNotEmpty) {
                                 final price = double.tryParse(value.trim());
                                 if (price == null || price <= 0) {
-                                  return AppLocalizations.of(context).aNotificationSmsPricingPagePriceMustBeGreaterThanZero;
+                                  return appL10n().aNotificationSmsPricingPagePriceMustBeGreaterThanZero;
                                 }
                               }
                               return null;
@@ -329,7 +330,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(AppLocalizations.of(context).repairShopSaveSettings),
+                    : Text(appL10n().repairShopSaveSettings),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 
@@ -46,7 +47,7 @@ class AIChatContextBar extends StatelessWidget {
               Icon(Icons.memory_outlined, size: 14, color: scheme.onSurfaceVariant),
               const SizedBox(width: 6),
               Text(
-                AppLocalizations.of(context).aiCtxConversationCapacityP0('${pct.toStringAsFixed(0)}'),
+                appL10n().aiCtxConversationCapacityP0('${pct.toStringAsFixed(0)}'),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -55,7 +56,7 @@ class AIChatContextBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).aiCtxHistorySummarized,
+                    appL10n().aiCtxHistorySummarized,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.tertiary,
                     ),

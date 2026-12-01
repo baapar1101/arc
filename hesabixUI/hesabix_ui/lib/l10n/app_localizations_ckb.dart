@@ -9,6 +9,17 @@ class AppLocalizationsCkb extends AppLocalizations {
   AppLocalizationsCkb([String locale = 'ckb']) : super(locale);
 
   @override
+  String get quickSalesPluginLocked =>
+      'Activate the Quick Sales plugin for this business to use it.';
+
+  @override
+  String get quickSalesViewInMarketplace => 'View in the plugin marketplace';
+
+  @override
+  String get quickSalesLicenseStatusError =>
+      'Quick Sales access could not be checked. Try again.';
+
+  @override
   String get appTitle => 'حەسابیکس';
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/document_numbering_models.dart';
 import 'package:hesabix_ui/services/document_numbering_api_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -21,7 +22,7 @@ class _DocumentNumberingSettingsPageState
   bool _loading = true;
   List<DocumentNumberingSetting> _settings = [];
   Map<String, String> _documentTypeNames(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     return {
       'invoice_sales': l10n.basalamSyncInvoiceTypeSales,
       'invoice_sales_return': l10n.invoiceTypeSalesReturn,
@@ -66,7 +67,7 @@ class _DocumentNumberingSettingsPageState
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -163,7 +164,7 @@ class _DocumentNumberingSettingsPageState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).docNumDocumentNumberingSettings),
+        title: Text(appL10n().docNumDocumentNumberingSettings),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -216,7 +217,7 @@ class _DocumentNumberingSettingsPageState
             if (!pageContext.mounted) return true;
             SnackBarHelper.show(
               pageContext,
-              message: AppLocalizations.of(context).settingsSavedSuccessfully,
+              message: appL10n().settingsSavedSuccessfully,
             );
             return true;
           } catch (e) {
@@ -224,7 +225,7 @@ class _DocumentNumberingSettingsPageState
             SnackBarHelper.show(
               pageContext,
               message:
-                  AppLocalizations.of(context).docDlgErrorSavingP0('${ErrorExtractor.forContext(e, pageContext)}'),
+                  appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, pageContext)}'),
             );
             return false;
           }
@@ -239,7 +240,7 @@ class _DocumentNumberingSettingsPageState
             if (!pageContext.mounted) return true;
             SnackBarHelper.show(
               pageContext,
-              message: AppLocalizations.of(context).docNumSettingsWereDeletedAndRestoredTo,
+              message: appL10n().docNumSettingsWereDeletedAndRestoredTo,
             );
             return true;
           } catch (e) {
@@ -247,7 +248,7 @@ class _DocumentNumberingSettingsPageState
             SnackBarHelper.show(
               pageContext,
               message:
-                  AppLocalizations.of(context).docNumDeleteErrorP0('${ErrorExtractor.forContext(e, pageContext)}'),
+                  appL10n().docNumDeleteErrorP0('${ErrorExtractor.forContext(e, pageContext)}'),
             );
             return false;
           }
@@ -388,17 +389,17 @@ class _EditDocumentNumberingDialogState
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).docNumDeleteSettings),
+        title: Text(appL10n().docNumDeleteSettings),
         content: Text(
-            AppLocalizations.of(context).docNumAreYouSureYouWantTo),
+            appL10n().docNumAreYouSureYouWantTo),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -422,7 +423,7 @@ class _EditDocumentNumberingDialogState
     final preview = widget.formatPreview(currentSetting);
 
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).monEditSettingsP0('${widget.documentTypeName}')),
+      title: Text(appL10n().monEditSettingsP0('${widget.documentTypeName}')),
       content: SizedBox(
         width: 600,
         child: Form(
@@ -443,7 +444,7 @@ class _EditDocumentNumberingDialogState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).docNumPreview,
+                        appL10n().docNumPreview,
                         style: TextStyle(
                           fontSize: 12,
                           color: cs.onSurfaceVariant,
@@ -467,20 +468,20 @@ class _EditDocumentNumberingDialogState
                 TextFormField(
                   controller: _prefixController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).docNumPrefix,
-                    hintText: AppLocalizations.of(context).docNumForExampleInvRcPy,
+                    labelText: appL10n().docNumPrefix,
+                    hintText: appL10n().docNumForExampleInvRcPy,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).repairShopPrefixRequired : null,
+                      (v == null || v.trim().isEmpty) ? appL10n().repairShopPrefixRequired : null,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
 
                 // شامل تاریخ
                 SwitchListTile(
-                  title: Text(AppLocalizations.of(context).docNumIncludeDate),
+                  title: Text(appL10n().docNumIncludeDate),
                   value: _includeDate,
                   onChanged: (v) => setState(() => _includeDate = v),
                   contentPadding: EdgeInsets.zero,
@@ -492,8 +493,8 @@ class _EditDocumentNumberingDialogState
                   DropdownButtonFormField<String>(
                     value: _calendarType,
                     items: [
-                      DropdownMenuItem(value: 'gregorian', child: Text(AppLocalizations.of(context).gregorian)),
-                      DropdownMenuItem(value: 'jalali', child: Text(AppLocalizations.of(context).jalali)),
+                      DropdownMenuItem(value: 'gregorian', child: Text(appL10n().gregorian)),
+                      DropdownMenuItem(value: 'jalali', child: Text(appL10n().jalali)),
                     ],
                     onChanged: (v) {
                       setState(() {
@@ -505,7 +506,7 @@ class _EditDocumentNumberingDialogState
                       });
                     },
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).calendarType,
+                      labelText: appL10n().calendarType,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -521,7 +522,7 @@ class _EditDocumentNumberingDialogState
                         .toList(),
                     onChanged: (v) => setState(() => _dateFormat = v),
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).docNumDateFormat,
+                      labelText: appL10n().docNumDateFormat,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -532,8 +533,8 @@ class _EditDocumentNumberingDialogState
                 TextFormField(
                   controller: _separatorController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).divider,
-                    hintText: AppLocalizations.of(context).docNumForExample,
+                    labelText: appL10n().divider,
+                    hintText: appL10n().docNumForExample,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -549,7 +550,7 @@ class _EditDocumentNumberingDialogState
                       child: TextFormField(
                         controller: _startNumberController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).docNumStartingNumber,
+                          labelText: appL10n().docNumStartingNumber,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -557,7 +558,7 @@ class _EditDocumentNumberingDialogState
                         validator: (v) {
                           final num = int.tryParse(v ?? '');
                           if (num == null || num < 1) {
-                            return AppLocalizations.of(context).mustBePositiveNumber;
+                            return appL10n().mustBePositiveNumber;
                           }
                           return null;
                         },
@@ -569,7 +570,7 @@ class _EditDocumentNumberingDialogState
                       child: TextFormField(
                         controller: _numberPaddingController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).docNumLeadingZeroCount,
+                          labelText: appL10n().docNumLeadingZeroCount,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -577,7 +578,7 @@ class _EditDocumentNumberingDialogState
                         validator: (v) {
                           final num = int.tryParse(v ?? '');
                           if (num == null || num < 1 || num > 10) {
-                            return AppLocalizations.of(context).docNumMustBeBetween1And10;
+                            return appL10n().docNumMustBeBetween1And10;
                           }
                           return null;
                         },
@@ -592,14 +593,14 @@ class _EditDocumentNumberingDialogState
                 DropdownButtonFormField<String>(
                   value: _resetPeriod,
                   items: [
-                    DropdownMenuItem(value: 'never', child: Text(AppLocalizations.of(context).docNumNever)),
-                    DropdownMenuItem(value: 'daily', child: Text(AppLocalizations.of(context).systemReportGranularityDay)),
-                    DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).systemReportGranularityMonth)),
-                    DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).pluginMarketplacePlanYearly)),
+                    DropdownMenuItem(value: 'never', child: Text(appL10n().docNumNever)),
+                    DropdownMenuItem(value: 'daily', child: Text(appL10n().systemReportGranularityDay)),
+                    DropdownMenuItem(value: 'monthly', child: Text(appL10n().systemReportGranularityMonth)),
+                    DropdownMenuItem(value: 'yearly', child: Text(appL10n().pluginMarketplacePlanYearly)),
                   ],
                   onChanged: (v) => setState(() => _resetPeriod = v),
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).docNumNumberingResetPeriod,
+                    labelText: appL10n().docNumNumberingResetPeriod,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -608,8 +609,8 @@ class _EditDocumentNumberingDialogState
 
                 // فعال/غیرفعال
                 SwitchListTile(
-                  title: Text(AppLocalizations.of(context).isActive),
-                  subtitle: Text(AppLocalizations.of(context).docNumWhenDisabledDefaultSettingsAreUsed),
+                  title: Text(appL10n().isActive),
+                  subtitle: Text(appL10n().docNumWhenDisabledDefaultSettingsAreUsed),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                   contentPadding: EdgeInsets.zero,
@@ -630,12 +631,12 @@ class _EditDocumentNumberingDialogState
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.delete_outline),
-            label: Text(AppLocalizations.of(context).docNumDeleteSettings),
+            label: Text(appL10n().docNumDeleteSettings),
             style: TextButton.styleFrom(foregroundColor: cs.error),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton.icon(
           onPressed: _saving ? null : _handleSave,
@@ -646,7 +647,7 @@ class _EditDocumentNumberingDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save),
-          label: Text(AppLocalizations.of(context).save),
+          label: Text(appL10n().save),
         ),
       ],
     );

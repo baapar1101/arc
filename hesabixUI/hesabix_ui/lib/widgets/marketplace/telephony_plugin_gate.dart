@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/business_nav.dart';
 import '../../services/marketplace_service.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// نمایش محتوا فقط وقتی افزونه استریسک/ایزابل فعال است.
 class TelephonyPluginGate extends StatefulWidget {
@@ -61,7 +62,7 @@ class _TelephonyPluginGateState extends State<TelephonyPluginGate> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));

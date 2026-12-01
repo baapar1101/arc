@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -83,7 +84,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).aiRevAiSkillsRevenue),
+        title: Text(appL10n().aiRevAiSkillsRevenue),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
@@ -105,7 +106,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                       padding: const EdgeInsets.all(16),
                       decoration: AIChatDesign.elevatedCard(theme, alpha: 0.92),
                       child: Text(
-                        AppLocalizations.of(context).aiRevPublisherShareP0('${sharePct.toStringAsFixed(0)}'),
+                        appL10n().aiRevPublisherShareP0('${sharePct.toStringAsFixed(0)}'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -115,19 +116,19 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Expanded(child: _statCard(AppLocalizations.of(context).sales, '${_data['sales_count'] ?? 0}', theme)),
+                        Expanded(child: _statCard(appL10n().sales, '${_data['sales_count'] ?? 0}', theme)),
                         const SizedBox(width: 8),
-                        Expanded(child: _statCard(AppLocalizations.of(context).aiRevYourRevenue, _money(_data['publisher_earnings'] as num?), theme)),
+                        Expanded(child: _statCard(appL10n().aiRevYourRevenue, _money(_data['publisher_earnings'] as num?), theme)),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Expanded(child: _statCard(AppLocalizations.of(context).aiRevTotalSales, _money(_data['gross_sales'] as num?), theme)),
+                        Expanded(child: _statCard(appL10n().aiRevTotalSales, _money(_data['gross_sales'] as num?), theme)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: _statCard(
-                            AppLocalizations.of(context).aiRevWalletBalance,
+                            appL10n().aiRevWalletBalance,
                             _money((_wallet['available_balance'] as num?)?.toDouble()),
                             theme,
                           ),
@@ -138,16 +139,16 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                     OutlinedButton.icon(
                       onPressed: () => context.push('/business/${widget.businessId}/wallet'),
                       icon: const Icon(Icons.account_balance_wallet_outlined),
-                      label: Text(AppLocalizations.of(context).aiRevManageWalletAndPayouts),
+                      label: Text(appL10n().aiRevManageWalletAndPayouts),
                     ),
                     const SizedBox(height: 24),
-                    Text(AppLocalizations.of(context).aiRevBestSellingSkills, style: theme.textTheme.titleMedium),
+                    Text(appL10n().aiRevBestSellingSkills, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     if (top.isEmpty)
                       AIEmptyState(
                         icon: Icons.extension_off_outlined,
-                        title: AppLocalizations.of(context).aiRevYouHaveNoPublishedSkillsYet,
-                        subtitle: AppLocalizations.of(context).aiRevPublishYourSkillFromTheAi,
+                        title: appL10n().aiRevYouHaveNoPublishedSkillsYet,
+                        subtitle: appL10n().aiRevPublishYourSkillFromTheAi,
                       )
                     else
                       ...top.map((p) {
@@ -157,19 +158,19 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                           decoration: AIChatDesign.subtlePanel(theme),
                           child: ListTile(
                             title: Text(m['title']?.toString() ?? ''),
-                            subtitle: Text(AppLocalizations.of(context).aiRevP0Installs('${m['install_count'] ?? 0}')),
+                            subtitle: Text(appL10n().aiRevP0Installs('${m['install_count'] ?? 0}')),
                             trailing: Text(_money(m['price_amount'] as num?)),
                           ),
                         );
                       }),
                     const Divider(height: 32),
-                    Text(AppLocalizations.of(context).aiRevRecentSales, style: theme.textTheme.titleMedium),
+                    Text(appL10n().aiRevRecentSales, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     if (recent.isEmpty)
                       AIEmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: AppLocalizations.of(context).aiRevNoSalesRecorded,
-                        subtitle: AppLocalizations.of(context).aiRevDetailsAppearHereAfterTheFirst,
+                        title: appL10n().aiRevNoSalesRecorded,
+                        subtitle: appL10n().aiRevDetailsAppearHereAfterTheFirst,
                       )
                     else
                       ...recent.map((raw) {
@@ -187,7 +188,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                                 Text(_money(s['publisher_amount'] as num? ?? s['amount'] as num?)),
                                 if (s['publisher_amount'] != null)
                                   Text(
-                                    AppLocalizations.of(context).aiRevFromP0('${_money(s['amount'] as num?)}'),
+                                    appL10n().aiRevFromP0('${_money(s['amount'] as num?)}'),
                                     style: theme.textTheme.labelSmall,
                                   ),
                               ],

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/business_nav.dart';
 import '../../models/ai_stream_event.dart';
 
 /// نام workflow sandbox در API (هم‌نام با بک‌اند).
-const kAiSandboxWorkflowName = AppLocalizations.of(context).aiWfAiTestPreview;
+const kAiSandboxWorkflowName = '[AI] پیش‌نمایش آزمایشی';
 
 final _editorPathInText = RegExp(
   r'(?:/business/\d+/tab\d+/)?workflows/(\d+)/edit',
@@ -154,12 +155,12 @@ class AIWorkflowChatActions extends StatelessWidget {
 
   String _labelFor(WorkflowEditorLink link) {
     if (link.sandboxPreview) {
-      return AppLocalizations.of(context).aiWfViewPreviewInEditor;
+      return appL10n().aiWfViewPreviewInEditor;
     }
     final name = link.workflowName?.trim();
     if (name != null && name.isNotEmpty && name != kAiSandboxWorkflowName) {
-      return AppLocalizations.of(context).aiWfEditorP0('${name}');
+      return appL10n().aiWfEditorP0('${name}');
     }
-    return AppLocalizations.of(context).aiWfOpenInAutomationEditor;
+    return appL10n().aiWfOpenInAutomationEditor;
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../utils/quick_sales_pinned_products.dart';
 
@@ -41,7 +42,7 @@ class QuickSalesProductChipStrip extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final title = pinnedProducts.isNotEmpty && recents.isNotEmpty
         ? t.quickSalesPinnedAndRecentTitle

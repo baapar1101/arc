@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// تأیید خرید مهارت پولی از کیف پول
 class AISkillPurchaseConfirmDialog extends StatelessWidget {
@@ -42,15 +43,15 @@ class AISkillPurchaseConfirmDialog extends StatelessWidget {
     final insufficient = shortfall > 0;
 
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).aiBuyConfirmSkillPurchase),
+      title: Text(appL10n().aiBuyConfirmSkillPurchase),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _row(AppLocalizations.of(context).aAiAdminHubPageSkills, skillTitle),
-          _row(AppLocalizations.of(context).loanFacilityAmount, '$price $currencySymbol'),
+          _row(appL10n().aAiAdminHubPageSkills, skillTitle),
+          _row(appL10n().loanFacilityAmount, '$price $currencySymbol'),
           const Divider(height: 20),
-          _row(AppLocalizations.of(context).aiRevWalletBalance, '$walletBalance $currencySymbol'),
+          _row(appL10n().aiRevWalletBalance, '$walletBalance $currencySymbol'),
           if (insufficient) ...[
             const SizedBox(height: 12),
             Container(
@@ -60,23 +61,23 @@ class AISkillPurchaseConfirmDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                AppLocalizations.of(context).aiBuyInsufficientBalanceShortfallP0P1('${shortfall.toStringAsFixed(0)}', '${currencySymbol}'),
+                appL10n().aiBuyInsufficientBalanceShortfallP0P1('${shortfall.toStringAsFixed(0)}', '${currencySymbol}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: cs.onErrorContainer),
               ),
             ),
           ],
           const SizedBox(height: 8),
           Text(
-            AppLocalizations.of(context).aiBuyTheAmountWillBeDeductedFrom,
+            appL10n().aiBuyTheAmountWillBeDeductedFrom,
             style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).cancel)),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appL10n().cancel)),
         FilledButton(
           onPressed: insufficient ? null : () => Navigator.pop(context, true),
-          child: Text(AppLocalizations.of(context).aiBuyBuyAndInstall),
+          child: Text(appL10n().aiBuyBuyAndInstall),
         ),
       ],
     );

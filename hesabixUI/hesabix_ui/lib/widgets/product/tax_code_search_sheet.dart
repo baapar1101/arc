@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -45,16 +46,16 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        _showSnack(AppLocalizations.of(context).taxCodeTheLinkCouldNotBeOpened);
+        _showSnack(appL10n().taxCodeTheLinkCouldNotBeOpened);
       }
     } catch (_) {
-      _showSnack(AppLocalizations.of(context).taxCodeErrorOpeningTheLinkYouCan);
+      _showSnack(appL10n().taxCodeErrorOpeningTheLinkYouCan);
     }
   }
 
   Future<void> _copyStuffIdLink() async {
     await Clipboard.setData(const ClipboardData(text: _stuffIdUrl));
-    _showSnack(AppLocalizations.of(context).docDlgLinkCopied);
+    _showSnack(appL10n().docDlgLinkCopied);
   }
 
   String _normalizeTaxCodeInput(String input) {
@@ -72,12 +73,12 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setState) => AlertDialog(
-            title: Text(AppLocalizations.of(context).taxCodeEnterTaxCodeManually),
+            title: Text(appL10n().taxCodeEnterTaxCodeManually),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(AppLocalizations.of(context).taxCodeTheTaxCodeMustBeExactly),
+                Text(appL10n().taxCodeTheTaxCodeMustBeExactly),
                 const SizedBox(height: 12),
                 TextField(
                   controller: controller,
@@ -88,8 +89,8 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                     LengthLimitingTextInputFormatter(13),
                   ],
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).taxCode13DigitCode,
-                    hintText: AppLocalizations.of(context).taxCodeEG1234567890123,
+                    labelText: appL10n().taxCode13DigitCode,
+                    hintText: appL10n().taxCodeEG1234567890123,
                     errorText: errorText,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -104,25 +105,25 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                   onPressed: () async {
                     await _openStuffIdSite();
                   },
-                  child: Text(AppLocalizations.of(context).taxCodeOpenStuffidTaxGovIr),
+                  child: Text(appL10n().taxCodeOpenStuffidTaxGovIr),
                 ),
               ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () {
                   final normalized = _normalizeTaxCodeInput(controller.text);
                   if (!RegExp(r'^\d{13}$').hasMatch(normalized)) {
-                    setState(() => errorText = AppLocalizations.of(context).taxCodeTheCodeMustBeExactly13);
+                    setState(() => errorText = appL10n().taxCodeTheCodeMustBeExactly13);
                     return;
                   }
                   Navigator.of(ctx).pop(normalized);
                 },
-                child: Text(AppLocalizations.of(context).submit),
+                child: Text(appL10n().submit),
               ),
             ],
           ),
@@ -213,7 +214,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
       if (!mounted) return;
       setState(() {
         _errorMessage =
-            AppLocalizations.of(context).taxCodeErrorLoadingResultsP0('${ErrorExtractor.forContext(e, context)}');
+            appL10n().taxCodeErrorLoadingResultsP0('${ErrorExtractor.forContext(e, context)}');
       });
     } finally {
       if (mounted) {
@@ -250,7 +251,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
-                  AppLocalizations.of(context).taxCodeSearchProductTaxCode,
+                  appL10n().taxCodeSearchProductTaxCode,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -268,12 +269,12 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                     TextButton.icon(
                       onPressed: _promptManualTaxCode,
                       icon: const Icon(Icons.edit_outlined),
-                      label: Text(AppLocalizations.of(context).taxCodeEnterThe13DigitCodeManually),
+                      label: Text(appL10n().taxCodeEnterThe13DigitCodeManually),
                     ),
                     TextButton.icon(
                       onPressed: _copyStuffIdLink,
                       icon: const Icon(Icons.copy),
-                      label: Text(AppLocalizations.of(context).copyLink),
+                      label: Text(appL10n().copyLink),
                     ),
                   ],
                 ),
@@ -284,7 +285,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                   controller: _searchController,
                   autofocus: true,
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).taxCodeEnterACodeOrProductDescription,
+                    hintText: appL10n().taxCodeEnterACodeOrProductDescription,
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -296,7 +297,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 child: Text(
-                  AppLocalizations.of(context).taxCodeEnterAtLeastTwoCharactersFor,
+                  appL10n().taxCodeEnterAtLeastTwoCharactersFor,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -328,13 +329,13 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                AppLocalizations.of(context).taxCodeNoItemsFound,
+                appL10n().taxCodeNoItemsFound,
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).taxCodeIfTheCodeIsNotIn,
+                appL10n().taxCodeIfTheCodeIsNotIn,
                 style: theme.textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
@@ -342,18 +343,18 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
               FilledButton.icon(
                 onPressed: _promptManualTaxCode,
                 icon: const Icon(Icons.edit_outlined),
-                label: Text(AppLocalizations.of(context).taxCodeEnterThe13DigitCodeManually),
+                label: Text(appL10n().taxCodeEnterThe13DigitCodeManually),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: _openStuffIdSite,
                 icon: const Icon(Icons.open_in_new),
-                label: Text(AppLocalizations.of(context).taxCodeOpenStuffidTaxGovIr),
+                label: Text(appL10n().taxCodeOpenStuffidTaxGovIr),
               ),
               TextButton.icon(
                 onPressed: _copyStuffIdLink,
                 icon: const Icon(Icons.copy),
-                label: Text(AppLocalizations.of(context).copyLink),
+                label: Text(appL10n().copyLink),
               ),
             ],
           ),
@@ -437,7 +438,7 @@ class _TaxCodeSearchSheetState extends State<TaxCodeSearchSheet> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      AppLocalizations.of(context).taxCodeLoading,
+                      appL10n().taxCodeLoading,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

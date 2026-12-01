@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 
@@ -30,7 +31,7 @@ class AISkillMarketplaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isFree = priceLabel == AppLocalizations.of(context).free;
+    final isFree = priceLabel == appL10n().free;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -91,12 +92,12 @@ class AISkillMarketplaceCard extends StatelessWidget {
                 ),
                 if (isOfficial) ...[
                   const SizedBox(width: 6),
-                  _Badge(label: AppLocalizations.of(context).aiMktOfficial, color: scheme.primary),
+                  _Badge(label: appL10n().aiMktOfficial, color: scheme.primary),
                 ],
                 const Spacer(),
                 FilledButton.tonal(
                   onPressed: busy || isPurchased ? null : onInstall,
-                  child: Text(isPurchased ? AppLocalizations.of(context).aiSkillInstalled : AppLocalizations.of(context).aiMktInstall),
+                  child: Text(isPurchased ? appL10n().aiSkillInstalled : appL10n().aiMktInstall),
                 ),
               ],
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -112,7 +113,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
       persistTableFiltersPageId: ListFilterPageIds.inventoryTurnoverReportTable,
       reportModuleKey: 'inventory_turnover',
       reportSubtype: 'list',
-      title: AppLocalizations.of(context).reportsInventoryTurnoverTitle,
+      title: appL10n().reportsInventoryTurnoverTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -124,29 +125,29 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
       columns: [
         TextColumn(
           'product_code',
-          AppLocalizations.of(context).workflowFieldProductCode,
+          appL10n().workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          AppLocalizations.of(context).workflowFieldProductName,
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         NumberColumn(
           'average_stock',
-          AppLocalizations.of(context).invTurnAverageStock,
+          appL10n().invTurnAverageStock,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['average_stock']),
         ),
         NumberColumn(
           'total_out',
-          AppLocalizations.of(context).invTurnTotalOut,
+          appL10n().invTurnTotalOut,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_out']),
         ),
         NumberColumn(
           'turnover_rate',
-          AppLocalizations.of(context).invTurnTurnoverRate,
+          appL10n().invTurnTurnoverRate,
           formatter: (row) {
             final rate = (row as Map<String, dynamic>)['turnover_rate'];
             if (rate == null) return '0';
@@ -156,7 +157,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
         ),
         TextColumn(
           'unit',
-          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
@@ -170,13 +171,13 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).reportsInventoryTurnoverTitle),
+        title: Text(appL10n().reportsInventoryTurnoverTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -204,7 +205,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -218,7 +219,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -240,8 +241,8 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
-                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -256,7 +257,7 @@ class _InventoryTurnoverReportPageState extends State<InventoryTurnoverReportPag
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).category,
+                      label: appL10n().category,
                     ),
                   ),
                 ],

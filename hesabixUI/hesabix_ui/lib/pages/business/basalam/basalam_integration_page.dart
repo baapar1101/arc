@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/basalam_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -27,7 +28,7 @@ class BasalamIntegrationPage extends StatefulWidget {
 
 class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
   final BasalamIntegrationService _svc = BasalamIntegrationService();
-  AppLocalizations get t => AppLocalizations.of(context);
+  AppLocalizations get t => appL10n();
 
   bool _loading = true;
   bool _syncing = false;
@@ -241,7 +242,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
   }
 
   Future<void> _confirmClearDlq() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) {
@@ -313,7 +314,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       });
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamConflictQueueCleared,
+        message: appL10n().basalamConflictQueueCleared,
       );
     } catch (e) {
       if (mounted) {
@@ -346,7 +347,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamConflictResolutionDoneP0('${result['resolved'] ?? 0}'),
+        message: appL10n().basalamConflictResolutionDoneP0('${result['resolved'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -412,7 +413,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
   }
 
   Future<void> _showConflictDetailsDialog(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final conflictId = item['conflict_id']?.toString() ?? '';
     await showDialog<void>(
       context: context,
@@ -677,7 +678,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamManualSyncDoneP0('${result['processed_orders'] ?? 0}'),
+        message: appL10n().basalamManualSyncDoneP0('${result['processed_orders'] ?? 0}'),
       );
       await _refreshBasalamHealth();
     } catch (e) {
@@ -704,7 +705,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       final processed = result['processed'] ?? 0;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamPaymentSyncDoneP0OfP1('${synced}', '${processed}'),
+        message: appL10n().basalamPaymentSyncDoneP0OfP1('${synced}', '${processed}'),
       );
       await _refreshBasalamHealth();
     } catch (e) {
@@ -738,7 +739,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamProductSyncDoneP0('${result['synced_products'] ?? 0}'),
+        message: appL10n().basalamProductSyncDoneP0('${result['synced_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -773,7 +774,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamProductPublishDoneP0('${result['published_products'] ?? 0}'),
+        message: appL10n().basalamProductPublishDoneP0('${result['published_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -800,7 +801,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamPullSyncProductsDoneP0('${result['synced_products'] ?? 0}'),
+        message: appL10n().basalamPullSyncProductsDoneP0('${result['synced_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -828,7 +829,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamIncrementalPushDoneP0('${result['published_products'] ?? 0}'),
+        message: appL10n().basalamIncrementalPushDoneP0('${result['published_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -855,7 +856,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamRetryQueueDoneP0('${result['published_products'] ?? 0}'),
+        message: appL10n().basalamRetryQueueDoneP0('${result['published_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -885,7 +886,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamInboundChatSyncedP0('${result['processed_messages'] ?? 0}'),
+        message: appL10n().basalamInboundChatSyncedP0('${result['processed_messages'] ?? 0}'),
       );
       final convId = result['crm_conversation_id']?.toString() ?? '';
       if (convId.isNotEmpty) {
@@ -922,7 +923,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).basalamReplySentChatP0('${result['chat_id'] ?? '-'}'),
+        message: appL10n().basalamReplySentChatP0('${result['chat_id'] ?? '-'}'),
       );
     } catch (e) {
       if (mounted) {
@@ -938,7 +939,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final canView =
         widget.authStore.hasBusinessPermission('basalam', 'view') ||
         widget.authStore.currentBusiness?.isOwner == true;
@@ -1126,11 +1127,11 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                               value: 'all',
                               child: Text(t.all),
                             ),
-                            const DropdownMenuItem(
+                            DropdownMenuItem(
                               value: 'order_sync',
                               child: Text('order_sync'),
                             ),
-                            const DropdownMenuItem(
+                            DropdownMenuItem(
                               value: 'payment_sync',
                               child: Text('payment_sync'),
                             ),

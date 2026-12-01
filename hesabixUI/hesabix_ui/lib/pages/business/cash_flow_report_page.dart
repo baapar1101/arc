@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -123,9 +124,9 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).reportsCashFlowTitle),
+            Text(appL10n().reportsCashFlowTitle),
             Text(
-              AppLocalizations.of(context).cashFlDirectIndirectMethodIas7,
+              appL10n().cashFlDirectIndirectMethodIas7,
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
             ),
           ],
@@ -184,7 +185,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
                 child: DropdownButtonFormField<int>(
                   value: _fiscalYearId,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                    labelText: appL10n().installmentsFiltersFiscalYear,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -210,7 +211,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
               SizedBox(
                 width: 200,
                 child: DateInputField(
-                  labelText: AppLocalizations.of(context).dateFrom,
+                  labelText: appL10n().dateFrom,
                   value: _fromDate,
                   calendarController: widget.calendarController,
                   onChanged: (v) => setState(() => _fromDate = v),
@@ -219,21 +220,21 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
               SizedBox(
                 width: 200,
                 child: DateInputField(
-                  labelText: AppLocalizations.of(context).dateTo,
+                  labelText: appL10n().dateTo,
                   value: _toDate,
                   calendarController: widget.calendarController,
                   onChanged: (v) => setState(() => _toDate = v),
                 ),
               ),
               FilterChip(
-                label: Text(AppLocalizations.of(context).cashFlIndirectMethod),
+                label: Text(appL10n().cashFlIndirectMethod),
                 selected: _showIndirect,
                 onSelected: (v) => setState(() => _showIndirect = v),
               ),
               FilledButton.icon(
                 onPressed: _loading ? null : _fetch,
                 icon: const Icon(Icons.assessment_outlined),
-                label: Text(AppLocalizations.of(context).cashFlShowReport),
+                label: Text(appL10n().cashFlShowReport),
               ),
             ],
           ),
@@ -247,9 +248,9 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
             spacing: 24,
             runSpacing: 10,
             children: [
-              _metric(AppLocalizations.of(context).glRepOpeningBalance, _data!['opening_cash']),
-              _metric(AppLocalizations.of(context).cashFlNetCashChange, _data!['net_change']),
-              _metric(AppLocalizations.of(context).cashFlClosingBalance, _data!['closing_cash']),
+              _metric(appL10n().glRepOpeningBalance, _data!['opening_cash']),
+              _metric(appL10n().cashFlNetCashChange, _data!['net_change']),
+              _metric(appL10n().cashFlClosingBalance, _data!['closing_cash']),
             ],
           ),
         ),
@@ -259,12 +260,12 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
     final sections = _data!['sections'] is Map
         ? Map<String, dynamic>.from(_data!['sections'] as Map)
         : <String, dynamic>{};
-    const labels = {
-      'operating': AppLocalizations.of(context).cashFlOperatingActivitiesDirectMethod,
-      'investing': AppLocalizations.of(context).cashFlInvestingActivitiesIas7,
-      'financing': AppLocalizations.of(context).cashFlFinancingActivitiesIas7,
-      'transfers': AppLocalizations.of(context).cashFlTransfers,
-      'fx_and_other': AppLocalizations.of(context).cashFlRevaluationAndOther,
+    final labels = {
+      'operating': appL10n().cashFlOperatingActivitiesDirectMethod,
+      'investing': appL10n().cashFlInvestingActivitiesIas7,
+      'financing': appL10n().cashFlFinancingActivitiesIas7,
+      'transfers': appL10n().cashFlTransfers,
+      'fx_and_other': appL10n().cashFlRevaluationAndOther,
     };
     return Card(
       child: Column(
@@ -272,7 +273,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
         children: [
           ListTile(
             title: Text(
-              AppLocalizations.of(context).cashFlDirectMethodCashFlowByCounterparty,
+              appL10n().cashFlDirectMethodCashFlowByCounterparty,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -283,7 +284,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
             return ListTile(
               title: Text(entry.value),
               subtitle: Text(
-                AppLocalizations.of(context).cashFlInP0OutP1('${_number(item['inflows'])}', '${_number(item['outflows'])}'),
+                appL10n().cashFlInP0OutP1('${_number(item['inflows'])}', '${_number(item['outflows'])}'),
               ),
               trailing: Text(
                 _number(item['net']),
@@ -309,10 +310,10 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
         children: [
           ListTile(
             title: Text(
-              AppLocalizations.of(context).cashFlIndirectMethodFromNetIncomeTo,
+              appL10n().cashFlIndirectMethodFromNetIncomeTo,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text(AppLocalizations.of(context).cashFlIas7WorkingCapitalAndDepreciation),
+            subtitle: Text(appL10n().cashFlIas7WorkingCapitalAndDepreciation),
           ),
           ...lines.map((raw) {
             final row = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
@@ -328,7 +329,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
           const Divider(height: 1),
           ListTile(
             title: Text(
-              AppLocalizations.of(context).cashFlOperatingCashFlowIndirect,
+              appL10n().cashFlOperatingCashFlowIndirect,
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             trailing: Text(
@@ -338,7 +339,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
           ),
           ListTile(
             dense: true,
-            title: Text(AppLocalizations.of(context).cashFlDifferenceVsDirectMethodBridge),
+            title: Text(appL10n().cashFlDifferenceVsDirectMethodBridge),
             subtitle: note.isEmpty ? null : Text(note, style: const TextStyle(fontSize: 11)),
             trailing: Text(
               _number(bridge),
@@ -364,7 +365,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
         children: [
           ListTile(
             title: Text(
-              AppLocalizations.of(context).cashFlFlowByDocumentType,
+              appL10n().cashFlFlowByDocumentType,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -404,8 +405,8 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
             children: [
               const Icon(Icons.error_outline),
               const SizedBox(height: 8),
-              Text(_error ?? AppLocalizations.of(context).pnlPerErrorLoadingReport),
-              TextButton(onPressed: _fetch, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+              Text(_error ?? appL10n().pnlPerErrorLoadingReport),
+              TextButton(onPressed: _fetch, child: Text(appL10n().loanFacilityRetry)),
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -23,7 +24,7 @@ class CardInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqCardEnterYourBankCardNumber,
+        appL10n().inqCardEnterYourBankCardNumber,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -32,11 +33,11 @@ class CardInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: cardController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).cardNumber,
+          labelText: appL10n().cardNumber,
           hintText: '6362141234567890',
           prefixIcon: const Icon(Icons.credit_card),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).zohalFld16DigitBankCardNumber,
+          helperText: appL10n().zohalFld16DigitBankCardNumber,
         ),
         keyboardType: TextInputType.number,
         maxLength: 16,
@@ -46,14 +47,14 @@ class CardInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).zohalValCardNumberIsRequired;
+            return appL10n().zohalValCardNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length < 16) {
-            return AppLocalizations.of(context).zohalValCardNumberMustBe16Digits;
+            return appL10n().zohalValCardNumberMustBe16Digits;
           }
           if (!RegExp(r'^\d{16}$').hasMatch(cleaned)) {
-            return AppLocalizations.of(context).zohalValInvalidCardNumber;
+            return appL10n().zohalValInvalidCardNumber;
           }
           return null;
         },

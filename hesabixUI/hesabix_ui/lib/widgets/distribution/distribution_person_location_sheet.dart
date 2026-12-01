@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/distribution_map_tiles.dart';
@@ -128,7 +129,7 @@ class _DistributionPersonLocationSheetState extends State<_DistributionPersonLoc
   }
 
   Future<void> _useGps() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     SnackBarHelper.show(context, message: t.distributionLocationCapturing);
     final loc = await readDistributionVisitLocation();
     if (!mounted) return;
@@ -142,7 +143,7 @@ class _DistributionPersonLocationSheetState extends State<_DistributionPersonLoc
   Future<void> _save() async {
     final p = _picked;
     if (p == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _saving = true);
     try {
       await widget.distributionService.setPersonLocation(
@@ -165,7 +166,7 @@ class _DistributionPersonLocationSheetState extends State<_DistributionPersonLoc
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final bottom = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(

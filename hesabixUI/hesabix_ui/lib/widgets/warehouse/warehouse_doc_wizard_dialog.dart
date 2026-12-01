@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -55,57 +56,57 @@ class WarehouseDocSourceOption {
 List<WarehouseDocSourceOption> _sourceOptions(BuildContext context) => [
   WarehouseDocSourceOption(
     key: 'manual',
-    title: AppLocalizations.of(context).whWizManualTransfer,
+    title: appL10n().whWizManualTransfer,
     description:
-        AppLocalizations.of(context).whWizDefineATransferWithoutAnInvoice,
+        appL10n().whWizDefineATransferWithoutAnInvoice,
     icon: Icons.edit_note,
   ),
   WarehouseDocSourceOption(
     key: 'sales',
-    title: AppLocalizations.of(context).basalamSyncInvoiceTypeSales,
-    description: AppLocalizations.of(context).whWizSelectSalesInvoicesWithNoTransfer,
+    title: appL10n().basalamSyncInvoiceTypeSales,
+    description: appL10n().whWizSelectSalesInvoicesWithNoTransfer,
     icon: Icons.shopping_cart_checkout,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'purchase',
-    title: AppLocalizations.of(context).fixedAssetsViewInvoice,
-    description: AppLocalizations.of(context).whWizReceivePurchasedGoodsIntoTheWarehouse,
+    title: appL10n().fixedAssetsViewInvoice,
+    description: appL10n().whWizReceivePurchasedGoodsIntoTheWarehouse,
     icon: Icons.inventory_2_outlined,
     docType: 'receipt',
   ),
   WarehouseDocSourceOption(
     key: 'sales_return',
-    title: AppLocalizations.of(context).invoiceTypeSalesReturn,
-    description: AppLocalizations.of(context).whWizReturnGoodsFromTheCustomer,
+    title: appL10n().invoiceTypeSalesReturn,
+    description: appL10n().whWizReturnGoodsFromTheCustomer,
     icon: Icons.assignment_return,
     docType: 'receipt',
   ),
   WarehouseDocSourceOption(
     key: 'purchase_return',
-    title: AppLocalizations.of(context).invoiceTypePurchaseReturn,
-    description: AppLocalizations.of(context).whWizSendReturnedGoodsBackToThe,
+    title: appL10n().invoiceTypePurchaseReturn,
+    description: appL10n().whWizSendReturnedGoodsBackToThe,
     icon: Icons.assignment_return_outlined,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'production',
-    title: AppLocalizations.of(context).invoiceTypeProduction,
-    description: AppLocalizations.of(context).whWizTransferLinkedToAProductionOr,
+    title: appL10n().invoiceTypeProduction,
+    description: appL10n().whWizTransferLinkedToAProductionOr,
     icon: Icons.precision_manufacturing,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'waste',
-    title: AppLocalizations.of(context).invoiceTypeWaste,
-    description: AppLocalizations.of(context).whWizRemoveDefectiveWasteGoodsFromThe,
+    title: appL10n().invoiceTypeWaste,
+    description: appL10n().whWizRemoveDefectiveWasteGoodsFromThe,
     icon: Icons.delete_outline,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'direct_consumption',
-    title: AppLocalizations.of(context).invoiceTypeDirectConsumption,
-    description: AppLocalizations.of(context).whWizGoodsConsumedOnAProjectOr,
+    title: appL10n().invoiceTypeDirectConsumption,
+    description: appL10n().whWizGoodsConsumedOnAProjectOr,
     icon: Icons.local_fire_department_outlined,
     docType: 'issue',
   ),
@@ -201,13 +202,13 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
   String _stateLabel(String state) {
     switch (state) {
       case 'draft':
-        return AppLocalizations.of(context).whWizHasADraft;
+        return appL10n().whWizHasADraft;
       case 'posted':
-        return AppLocalizations.of(context).woocommerceOrderStatusCompleted;
+        return appL10n().woocommerceOrderStatusCompleted;
       case 'partial':
-        return AppLocalizations.of(context).whWizIncomplete;
+        return appL10n().whWizIncomplete;
       case 'missing':
-        return AppLocalizations.of(context).invoiceWarehouseReleaseNone;
+        return appL10n().invoiceWarehouseReleaseNone;
       default:
         return state;
     }
@@ -244,7 +245,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              AppLocalizations.of(context).whWizFirstChooseWhatThisTransferIs,
+              appL10n().whWizFirstChooseWhatThisTransferIs,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 12),
@@ -327,17 +328,17 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
         enableMultiRowSelection: false,
         searchFields: ['code'],
         columns: [
-          TextColumn('code', AppLocalizations.of(context).workflowFieldInvoiceCode, width: ColumnWidth.medium),
+          TextColumn('code', appL10n().workflowFieldInvoiceCode, width: ColumnWidth.medium),
           TextColumn(
             'person_name',
-            AppLocalizations.of(context).fixedAssetsCounterparty,
+            appL10n().fixedAssetsCounterparty,
             width: ColumnWidth.medium,
             formatter: (item) =>
-                item['person_name']?.toString() ?? AppLocalizations.of(context).whWizNoCounterparty,
+                item['person_name']?.toString() ?? appL10n().whWizNoCounterparty,
           ),
           DateColumn(
             'document_date',
-            AppLocalizations.of(context).dateLabel,
+            appL10n().dateLabel,
             width: ColumnWidth.medium,
             formatter: (item) {
               final dateStr = item['document_date']?.toString();
@@ -349,7 +350,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
           ),
           NumberColumn(
             'net_amount',
-            AppLocalizations.of(context).loanFacilityAmount,
+            appL10n().loanFacilityAmount,
             width: ColumnWidth.medium,
             decimalPlaces: 0,
             formatter: (item) {
@@ -360,7 +361,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
           ),
           CustomColumn(
             'warehouse_state',
-            AppLocalizations.of(context).loanFacilitySummaryStatus,
+            appL10n().loanFacilitySummaryStatus,
             width: ColumnWidth.small,
             builder: (item, index) {
               final state = item['warehouse_state']?.toString() ?? 'missing';
@@ -402,7 +403,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
             Future.microtask(() => _confirmInvoiceSelection());
           }
         },
-        emptyStateMessage: AppLocalizations.of(context).whWizNoInvoiceMatchesTheFilter,
+        emptyStateMessage: appL10n().whWizNoInvoiceMatchesTheFilter,
       ),
       fromJson: (json) => json,
       calendarController: widget.calendarController,
@@ -417,13 +418,13 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).whWizSelectRelatedInvoiceP0('${_selectedOption?.title ?? ''}'),
+          appL10n().whWizSelectRelatedInvoiceP0('${_selectedOption?.title ?? ''}'),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 12),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).whWizShowInvoicesThatAlreadyHaveA),
+          title: Text(appL10n().whWizShowInvoicesThatAlreadyHaveA),
           value: _includeCompleted,
           onChanged: (val) {
             setState(() {
@@ -444,18 +445,18 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
             _currentStep = 0;
             _selectedInvoice = null;
           }),
-          child: Text(AppLocalizations.of(context).undo),
+          child: Text(appL10n().undo),
         ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: Text(AppLocalizations.of(context).cancel),
+        child: Text(appL10n().cancel),
       ),
       const SizedBox(width: 8),
       FilledButton(
         onPressed: _currentStep == 0
             ? (_selectedOption == null ? null : _goToInvoices)
             : (_selectedInvoice == null ? null : _confirmInvoiceSelection),
-        child: Text(_currentStep == 0 ? AppLocalizations.of(context).authContinue : AppLocalizations.of(context).whWizConfirmAndContinue),
+        child: Text(_currentStep == 0 ? appL10n().authContinue : appL10n().whWizConfirmAndContinue),
       ),
     ];
 
@@ -473,7 +474,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                     : (_selectedInvoice == null
                           ? null
                           : _confirmInvoiceSelection),
-                child: Text(_currentStep == 0 ? AppLocalizations.of(context).authContinue : AppLocalizations.of(context).whWizConfirmAndContinue),
+                child: Text(_currentStep == 0 ? appL10n().authContinue : appL10n().whWizConfirmAndContinue),
               ),
               const SizedBox(height: 8),
               Row(
@@ -485,13 +486,13 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                         _currentStep = 0;
                         _selectedInvoice = null;
                       }),
-                      child: Text(AppLocalizations.of(context).undo),
+                      child: Text(appL10n().undo),
                     )
                   else
                     const SizedBox.shrink(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                 ],
               ),
@@ -534,8 +535,8 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                 : (isMobile ? screenHeight * 0.75 : 580.0))
             .toDouble();
 
-    final titleText = _currentStep == 0 ? AppLocalizations.of(context).whWizCreateANewTransfer : AppLocalizations.of(context).installmentsFiltersInvoiceButton;
-    final stepLabel = AppLocalizations.of(context).whWizStepP0Of2('${_currentStep + 1}');
+    final titleText = _currentStep == 0 ? appL10n().whWizCreateANewTransfer : appL10n().installmentsFiltersInvoiceButton;
+    final stepLabel = appL10n().whWizStepP0Of2('${_currentStep + 1}');
 
     if (isMobile) {
       return PopScope(
@@ -546,7 +547,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
               leading: IconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.of(context).pop(),
-                tooltip: AppLocalizations.of(context).close,
+                tooltip: appL10n().close,
               ),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -648,7 +649,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.of(context).pop(),
-                      tooltip: AppLocalizations.of(context).close,
+                      tooltip: appL10n().close,
                     ),
                   ],
                 ),

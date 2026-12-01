@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -24,7 +25,7 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqIdPleaseEnterTheNationalIdAnd,
+        appL10n().inqIdPleaseEnterTheNationalIdAnd,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -33,11 +34,11 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalCodeController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).nationalId,
+          labelText: appL10n().nationalId,
           hintText: '1234567890',
           prefixIcon: const Icon(Icons.badge),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).nationalIdHint,
+          helperText: appL10n().nationalIdHint,
         ),
         keyboardType: TextInputType.number,
         maxLength: 10,
@@ -47,15 +48,15 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).nationalIdRequired;
+            return appL10n().nationalIdRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 10) {
-            return AppLocalizations.of(context).nationalIdInvalidLength;
+            return appL10n().nationalIdInvalidLength;
           }
           // اعتبارسنجی الگوریتم کد ملی
           if (!_isValidNationalId(cleaned)) {
-            return AppLocalizations.of(context).nationalIdInvalid;
+            return appL10n().nationalIdInvalid;
           }
           return null;
         },
@@ -64,26 +65,26 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: birthDateController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).birthDate,
-          hintText: AppLocalizations.of(context).inqId13700101Or137001,
+          labelText: appL10n().birthDate,
+          hintText: appL10n().inqId13700101Or137001,
           prefixIcon: const Icon(Icons.calendar_today),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).inqIdBirthDateInJalaliFormatYyyy,
+          helperText: appL10n().inqIdBirthDateInJalaliFormatYyyy,
           suffixIcon: IconButton(
             icon: const Icon(Icons.date_range),
             onPressed: () => _selectBirthDate(context, birthDateController),
-            tooltip: AppLocalizations.of(context).selectDate,
+            tooltip: appL10n().selectDate,
           ),
         ),
         keyboardType: TextInputType.datetime,
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).birthDateRequired;
+            return appL10n().birthDateRequired;
           }
           final cleaned = value.trim();
           // اعتبارسنجی فرمت تاریخ شمسی
           if (!_isValidJalaliDate(cleaned)) {
-            return AppLocalizations.of(context).inqIdInvalidDateFormatExample137001;
+            return appL10n().inqIdInvalidDateFormatExample137001;
           }
           return null;
         },
@@ -158,11 +159,11 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
     await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).birthDate),
+        title: Text(appL10n().birthDate),
         content: TextField(
           controller: textController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).inqIdBirthDateYyyyMmDd,
+            labelText: appL10n().inqIdBirthDateYyyyMmDd,
             hintText: '1370-01-01',
           ),
           keyboardType: TextInputType.datetime,
@@ -170,7 +171,7 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -179,7 +180,7 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
               }
               Navigator.pop(context);
             },
-            child: Text(AppLocalizations.of(context).businessConfirmation),
+            child: Text(appL10n().businessConfirmation),
           ),
         ],
       ),

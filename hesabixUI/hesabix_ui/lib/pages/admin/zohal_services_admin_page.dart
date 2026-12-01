@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
@@ -28,13 +29,13 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
   bool? _onlyActive;
 
   final List<String> _categories = [
-    AppLocalizations.of(context).expiryReportAllStatuses,
-    AppLocalizations.of(context).aZohalServicesAdminPageBanking,
-    AppLocalizations.of(context).aZohalServicesAdminPageIdentity,
-    AppLocalizations.of(context).aZohalServicesAdminPageVideoIdentity,
-    AppLocalizations.of(context).service,
-    AppLocalizations.of(context).company,
-    AppLocalizations.of(context).aZohalServicesAdminPageCreditInquiry,
+    'همه',
+    'بانکی',
+    'احراز هویت',
+    'احراز هویت ویدیویی',
+    'خدماتی',
+    'شرکت',
+    'استعلام اعتبارسنجی',
   ];
 
   @override
@@ -53,7 +54,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
     });
     try {
       final services = await _zohalService.listServices(
-        category: _selectedCategory == AppLocalizations.of(context).expiryReportAllStatuses ? null : _selectedCategory,
+        category: _selectedCategory == appL10n().expiryReportAllStatuses ? null : _selectedCategory,
         onlyActive: _onlyActive,
       );
       final currencies = await _currencyService.listCurrencies();
@@ -77,7 +78,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
     try {
       await _zohalService.toggleService(serviceId, !currentStatus);
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).aZohalServicesAdminPageServiceStatusUpdated);
+        SnackBarHelper.show(context, message: appL10n().aZohalServicesAdminPageServiceStatusUpdated);
         _load();
       }
     } catch (e) {
@@ -100,7 +101,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
         builder: (context, setDialogState) {
           final theme = Theme.of(context);
           return AlertDialog(
-            title: Text(AppLocalizations.of(context).aZohalServicesAdminPagePriceForP0('${service['service_name']}'), style: const TextStyle(fontSize: 16)),
+            title: Text(appL10n().aZohalServicesAdminPagePriceForP0('${service['service_name']}'), style: const TextStyle(fontSize: 16)),
             content: Form(
               key: formKey,
               child: Column(
@@ -109,7 +110,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                   TextFormField(
                     controller: priceController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).price,
+                      labelText: appL10n().price,
                       prefixIcon: const Icon(Icons.attach_money),
                       isDense: true,
                     ),
@@ -118,9 +119,9 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                     ],
                     validator: (v) {
-                      if (v?.isEmpty ?? true) return AppLocalizations.of(context).aDocumentMonetizationPagePriceIsRequired;
+                      if (v?.isEmpty ?? true) return appL10n().aDocumentMonetizationPagePriceIsRequired;
                       final val = double.tryParse(v!);
-                      if (val == null || val < 0) return AppLocalizations.of(context).aMarketplacePluginsAdminPageInvalidPrice;
+                      if (val == null || val < 0) return appL10n().aMarketplacePluginsAdminPageInvalidPrice;
                       return null;
                     },
                   ),
@@ -128,7 +129,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                   DropdownButtonFormField<int>(
                     value: selectedCurrencyId,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                      labelText: appL10n().loanFacilitySummaryCurrency,
                       prefixIcon: const Icon(Icons.currency_exchange),
                       isDense: true,
                     ),
@@ -139,7 +140,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                             ))
                         .toList(),
                     onChanged: (v) => setDialogState(() => selectedCurrencyId = v),
-                    validator: (v) => v == null ? AppLocalizations.of(context).aMarketplacePluginsAdminPageCurrencyIsRequired : null,
+                    validator: (v) => v == null ? appL10n().aMarketplacePluginsAdminPageCurrencyIsRequired : null,
                   ),
                 ],
               ),
@@ -147,7 +148,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () async {
@@ -160,7 +161,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                     );
                     if (mounted) {
                       Navigator.pop(context);
-                      SnackBarHelper.show(context, message: AppLocalizations.of(context).aZohalServicesAdminPagePriceSaved);
+                      SnackBarHelper.show(context, message: appL10n().aZohalServicesAdminPagePriceSaved);
                       _load();
                     }
                   } catch (e) {
@@ -169,7 +170,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                     }
                   }
                 },
-                child: Text(AppLocalizations.of(context).save),
+                child: Text(appL10n().save),
               ),
             ],
           );
@@ -179,14 +180,15 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
   }
 
   String _categoryLabel(String cat) {
+    final t = AppLocalizations.of(context);
     return switch (cat) {
-      AppLocalizations.of(context).expiryReportAllStatuses => AppLocalizations.of(context).expiryReportAllStatuses,
-      AppLocalizations.of(context).aZohalServicesAdminPageBanking => AppLocalizations.of(context).aZohalServicesAdminPageBanking,
-      AppLocalizations.of(context).aZohalServicesAdminPageIdentity => AppLocalizations.of(context).aZohalServicesAdminPageIdentity,
-      AppLocalizations.of(context).aZohalServicesAdminPageVideoIdentity => AppLocalizations.of(context).aZohalServicesAdminPageVideoIdentity,
-      AppLocalizations.of(context).service => AppLocalizations.of(context).service,
-      AppLocalizations.of(context).company => AppLocalizations.of(context).company,
-      AppLocalizations.of(context).aZohalServicesAdminPageCreditInquiry => AppLocalizations.of(context).aZohalServicesAdminPageCreditInquiry,
+      'همه' => t.expiryReportAllStatuses,
+      'بانکی' => t.aZohalServicesAdminPageBanking,
+      'احراز هویت' => t.aZohalServicesAdminPageIdentity,
+      'احراز هویت ویدیویی' => t.aZohalServicesAdminPageVideoIdentity,
+      'خدماتی' => t.service,
+      'شرکت' => t.company,
+      'استعلام اعتبارسنجی' => t.aZohalServicesAdminPageCreditInquiry,
       _ => cat,
     };
   }
@@ -196,18 +198,18 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsZohalServices,
-      subtitle: AppLocalizations.of(context).aZohalServicesAdminPageZohalInquiryCatalog,
+      title: appL10n().settingsZohalServices,
+      subtitle: appL10n().aZohalServicesAdminPageZohalInquiryCatalog,
       actions: [
         IconButton(
           icon: const Icon(Icons.bar_chart, size: 20),
           onPressed: () => context.go('/user/profile/system-settings/zohal-statistics'),
-          tooltip: AppLocalizations.of(context).aZohalServicesAdminPageStatistics,
+          tooltip: appL10n().aZohalServicesAdminPageStatistics,
         ),
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: _load,
-          tooltip: AppLocalizations.of(context).reload,
+          tooltip: appL10n().reload,
         ),
       ],
       body: _loading
@@ -224,7 +226,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -246,14 +248,14 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                             child: DropdownButtonFormField<String>(
                               value: _selectedCategory,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).procCategory,
+                                labelText: appL10n().procCategory,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               ),
                               items: _categories
                                   .map((cat) => DropdownMenuItem<String>(
-                                        value: cat == AppLocalizations.of(context).expiryReportAllStatuses ? null : cat,
+                                        value: cat == appL10n().expiryReportAllStatuses ? null : cat,
                                         child: Text(_categoryLabel(cat)),
                                       ))
                                   .toList(),
@@ -268,15 +270,15 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                             child: DropdownButtonFormField<bool?>(
                               value: _onlyActive,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
+                                labelText: appL10n().loanFacilitySummaryStatus,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               ),
                               items: [
-                                DropdownMenuItem<bool?>(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
-                                DropdownMenuItem<bool?>(value: true, child: Text(AppLocalizations.of(context).isActive)),
-                                DropdownMenuItem<bool?>(value: false, child: Text(AppLocalizations.of(context).authChannelUnavailable)),
+                                DropdownMenuItem<bool?>(value: null, child: Text(appL10n().expiryReportAllStatuses)),
+                                DropdownMenuItem<bool?>(value: true, child: Text(appL10n().isActive)),
+                                DropdownMenuItem<bool?>(value: false, child: Text(appL10n().authChannelUnavailable)),
                               ],
                               onChanged: (v) {
                                 setState(() => _onlyActive = v);
@@ -297,7 +299,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                                   Icon(Icons.inbox_outlined, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
                                   const SizedBox(height: 16),
                                   Text(
-                                    AppLocalizations.of(context).aZohalServicesAdminPageNoServices,
+                                    appL10n().aZohalServicesAdminPageNoServices,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                     ),
@@ -344,7 +346,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                                         IconButton(
                                           icon: const Icon(Icons.edit),
                                           onPressed: () => _showPriceDialog(service),
-                                          tooltip: AppLocalizations.of(context).price,
+                                          tooltip: appL10n().price,
                                         ),
                                         Switch(
                                           value: isActive,

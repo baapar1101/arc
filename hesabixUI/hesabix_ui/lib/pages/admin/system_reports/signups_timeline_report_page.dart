@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/date_formatters.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 
@@ -94,7 +95,7 @@ class _SignupsTimelineReportPageState extends State<SignupsTimelineReportPage> {
   }
 
   Future<void> _pickRange() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2020),
@@ -111,7 +112,7 @@ class _SignupsTimelineReportPageState extends State<SignupsTimelineReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 

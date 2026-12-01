@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/bank_account_service.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -103,9 +104,9 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
       if (selected.name.isNotEmpty) {
         return currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name;
       }
-      return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank);
+      return (widget.hintText ?? appL10n().docDlgSearchAndSelectBank);
     }
-    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank);
+    return (widget.hintText ?? appL10n().docDlgSearchAndSelectBank);
   }
 
   void _syncDenseDisplayText() {
@@ -190,7 +191,7 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
       var items = ((itemsRaw as List<dynamic>? ?? const <dynamic>[])).map((e) {
         final m = Map<String, dynamic>.from(e as Map);
         final id = m['id']?.toString();
-        final name = m['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+        final name = m['name']?.toString() ?? appL10n().taxVatUnknown;
         final rawCur = m['currency_id'] ?? m['currencyId'];
         int? optCur;
         if (rawCur is int) {
@@ -243,7 +244,7 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
       SnackBarHelper.showError(
       context,
       message:
-          AppLocalizations.of(context).bankCmbErrorLoadingBanksP0('${ErrorExtractor.forContext(e, context)}'),
+          appL10n().bankCmbErrorLoadingBanksP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
@@ -277,8 +278,8 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _BankPickerBottomSheet(
-            label: (widget.label ?? AppLocalizations.of(context).accountTypeBank),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank),
+            label: (widget.label ?? appL10n().accountTypeBank),
+            hintText: (widget.hintText ?? appL10n().docDlgSearchAndSelectBank),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -308,8 +309,8 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
     final text = (widget.selectedAccountId != null && widget.selectedAccountId!.isNotEmpty)
         ? (selected.name.isNotEmpty
             ? (currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name)
-            : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank))
-        : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank);
+            : (widget.hintText ?? appL10n().docDlgSearchAndSelectBank))
+        : (widget.hintText ?? appL10n().docDlgSearchAndSelectBank);
 
     if (widget.dense) {
       return TextFormField(
@@ -319,14 +320,14 @@ class _BankAccountComboboxWidgetState extends State<BankAccountComboboxWidget> {
         validator: widget.isRequired
             ? (_) {
                 if (widget.selectedAccountId == null || widget.selectedAccountId!.isEmpty) {
-                  return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).accountTypeBank)}');
+                  return appL10n().detSelSelectingP0IsRequired('${(widget.label ?? appL10n().accountTypeBank)}');
                 }
                 return null;
               }
             : null,
         decoration: InputDecoration(
-          labelText: (widget.label ?? AppLocalizations.of(context).accountTypeBank),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectBank),
+          labelText: (widget.label ?? appL10n().accountTypeBank),
+          hintText: (widget.hintText ?? appL10n().docDlgSearchAndSelectBank),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -414,13 +415,13 @@ class _BankPickerBottomSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(label ?? '', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               const Spacer(),
               if (onAddNew != null)
                 IconButton(
                   onPressed: onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: AppLocalizations.of(context).bankCmbAddBankAccount,
+                  tooltip: appL10n().bankCmbAddBankAccount,
                   color: colorScheme.primary,
                 ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -469,7 +470,7 @@ class _BankPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.account_balance, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? AppLocalizations.of(context).bankCmbNoBankMatchedTheseDetails : AppLocalizations.of(context).bankCmbNoBanksAreRecorded,
+                              hasSearched ? appL10n().bankCmbNoBankMatchedTheseDetails : appL10n().bankCmbNoBanksAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -44,7 +45,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
   Map<String, dynamic>? _summary;
 
   bool get _isAr => widget.mode == AgingReportMode.ar;
-  String get _title => _isAr ? AppLocalizations.of(context).reportsArAgingTitle : AppLocalizations.of(context).reportsApAgingTitle;
+  String get _title => _isAr ? appL10n().reportsArAgingTitle : appL10n().reportsApAgingTitle;
   String get _endpoint =>
       '/api/v1/persons/businesses/${widget.businessId}/reports/${_isAr ? 'ar-aging' : 'ap-aging'}';
 
@@ -123,47 +124,47 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
     columns: [
       TextColumn(
         'person_code',
-        AppLocalizations.of(context).code,
+        appL10n().code,
         formatter: (i) => (i as Map)['person_code']?.toString() ?? '',
       ),
       TextColumn(
         'person_name',
-        AppLocalizations.of(context).workflowFieldDescCustomerName,
+        appL10n().workflowFieldDescCustomerName,
         formatter: (i) => (i as Map)['person_name']?.toString() ?? '',
       ),
       NumberColumn(
         'outstanding',
-        AppLocalizations.of(context).installmentsTableRemaining,
+        appL10n().installmentsTableRemaining,
         formatter: (i) => _amount((i as Map)['outstanding']),
       ),
       NumberColumn(
         '0_30',
-        AppLocalizations.of(context).agingSh0To30Days,
+        appL10n().agingSh0To30Days,
         formatter: (i) => _amount((i as Map)['0_30']),
       ),
       NumberColumn(
         '31_60',
-        AppLocalizations.of(context).agingSh31To60Days,
+        appL10n().agingSh31To60Days,
         formatter: (i) => _amount((i as Map)['31_60']),
       ),
       NumberColumn(
         '61_90',
-        AppLocalizations.of(context).agingSh61To90Days,
+        appL10n().agingSh61To90Days,
         formatter: (i) => _amount((i as Map)['61_90']),
       ),
       NumberColumn(
         '91_120',
-        AppLocalizations.of(context).agingSh91To120Days,
+        appL10n().agingSh91To120Days,
         formatter: (i) => _amount((i as Map)['91_120']),
       ),
       NumberColumn(
         '120_plus',
-        AppLocalizations.of(context).agingShOver120Days,
+        appL10n().agingShOver120Days,
         formatter: (i) => _amount((i as Map)['120_plus']),
       ),
       DateColumn(
         'last_transaction_date',
-        AppLocalizations.of(context).agingShLastTransaction,
+        appL10n().agingShLastTransaction,
         formatter: (i) => _date((i as Map)['last_transaction_date']),
       ),
     ],
@@ -197,7 +198,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _asOf,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _asOf = value),
@@ -208,7 +209,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
                     child: TextFormField(
                       controller: _minBalanceController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).agingShMinimumBalance,
+                        labelText: appL10n().agingShMinimumBalance,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -236,7 +237,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
                       _minBalanceController.clear();
                     }),
                     icon: const Icon(Icons.clear),
-                    label: Text(AppLocalizations.of(context).clear),
+                    label: Text(appL10n().clear),
                   ),
                 ],
               ),
@@ -264,7 +265,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
     child: DropdownButtonFormField<int>(
       value: _fiscalYearId,
       decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+        labelText: appL10n().installmentsFiltersFiscalYear,
         border: OutlineInputBorder(),
         isDense: true,
       ),
@@ -285,14 +286,14 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
     child: DropdownButtonFormField<int?>(
       value: _currencyId,
       decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+        labelText: appL10n().loanFacilitySummaryCurrency,
         border: OutlineInputBorder(),
         isDense: true,
       ),
       items: [
         DropdownMenuItem(
           value: null,
-          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
         ),
         ..._currencies.map(
           (item) => DropdownMenuItem<int?>(
@@ -316,12 +317,12 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
           runSpacing: 8,
           children: [
             _summaryValue(
-              AppLocalizations.of(context).installmentsSummaryRemaining,
+              appL10n().installmentsSummaryRemaining,
               values['outstanding'] ?? values['total_outstanding'],
             ),
-            _summaryValue(AppLocalizations.of(context).agingSh0To30Days, values['0_30']),
-            _summaryValue(AppLocalizations.of(context).agingSh31To60Days, values['31_60']),
-            _summaryValue(AppLocalizations.of(context).agingShOver120Days, values['120_plus']),
+            _summaryValue(appL10n().agingSh0To30Days, values['0_30']),
+            _summaryValue(appL10n().agingSh31To60Days, values['31_60']),
+            _summaryValue(appL10n().agingShOver120Days, values['120_plus']),
           ],
         ),
       ),

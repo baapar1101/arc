@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 
@@ -22,7 +23,7 @@ class AIErrorRecoveryBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -174,7 +175,7 @@ class AIChatCreditHint extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: Text(AppLocalizations.of(context).aiSubUpgrade),
+                  child: Text(appL10n().aiSubUpgrade),
                 ),
             ],
           ),
@@ -201,7 +202,7 @@ class AIContinueRunBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(

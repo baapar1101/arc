@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../category/category_picker_field.dart';
 import '../../../models/product_form_data.dart';
@@ -160,7 +161,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final isDesktop = ResponsiveHelper.isDesktop(context);
     final spacing = ResponsiveHelper.getGridSpacing(context);
@@ -293,9 +294,9 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
           SizedBox(height: spacing),
           _buildUnitsSection(context),
         ],
-        if (widget.formData.itemType == AppLocalizations.of(context).product && widget.controller != null) ...[
+        if (widget.formData.itemType == appL10n().product && widget.controller != null) ...[
           SizedBox(height: spacing * 2),
-          Text(AppLocalizations.of(context).prodPgPhysicalSpecifications, style: Theme.of(context).textTheme.titleSmall),
+          Text(appL10n().prodPgPhysicalSpecifications, style: Theme.of(context).textTheme.titleSmall),
           SizedBox(height: spacing),
           _buildMeasurements(widget.controller!, spacing),
         ],
@@ -317,7 +318,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
             runSpacing: spacing,
             children: widget.attributes.map((attr) {
               final id = (attr['id'] as num).toInt();
-              final title = (attr['title'] ?? AppLocalizations.of(context).prodBasAttributeP0('${attr['id']}')).toString();
+              final title = (attr['title'] ?? appL10n().prodBasAttributeP0('${attr['id']}')).toString();
               final selected = widget.formData.selectedAttributeIds.contains(id);
               return FilterChip(
                 label: Text(title),
@@ -358,7 +359,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
 
   Widget _buildMeasurements(ProductFormController controller, double spacing) {
     if (controller.measurementUnit(ProductMeasurement.length) == null) {
-      return Text(AppLocalizations.of(context).prodBasProductUnitsWereNotLoadedReopen);
+      return Text(appL10n().prodBasProductUnitsWereNotLoadedReopen);
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -388,9 +389,9 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
       key: ValueKey(field.apiKey),
       initialValue: controller.measurementInput(field),
       decoration: InputDecoration(
-        labelText: '${field.localizedLabel(AppLocalizations.of(context))} (${unit.localizedLabel(AppLocalizations.of(context))})',
+        labelText: '${field.localizedLabel(appL10n())} (${unit.localizedLabel(appL10n())})',
         helperText: controller.isMeasurementApproximate(field)
-            ? AppLocalizations.of(context).prodBasApproximateDisplay
+            ? appL10n().prodBasApproximateDisplay
             : null,
       ),
       textDirection: TextDirection.ltr,
@@ -402,7 +403,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
   }
 
   Widget _buildProductCodeBlock(BuildContext context, double spacing) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final editing = widget.controller?.isEditingProduct == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,8 +422,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 _updateFormData(widget.formData.copyWith(autoGenerateCode: false));
               }
             },
-            title: Text(AppLocalizations.of(context).whFrmGenerateCodeAutomatically),
-            subtitle: Text(AppLocalizations.of(context).prodBasTheProductCodeIsGeneratedUniquely),
+            title: Text(appL10n().whFrmGenerateCodeAutomatically),
+            subtitle: Text(appL10n().prodBasTheProductCodeIsGeneratedUniquely),
           ),
           SizedBox(height: spacing),
         ],
@@ -430,8 +431,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
           controller: _codeController,
           enabled: !widget.formData.autoGenerateCode,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).prodBasP0Optional('${t.code}'),
-            hintText: widget.formData.autoGenerateCode ? AppLocalizations.of(context).prodBasTheCodeIsGeneratedAutomaticallyAfter : null,
+            labelText: appL10n().prodBasP0Optional('${t.code}'),
+            hintText: widget.formData.autoGenerateCode ? appL10n().prodBasTheCodeIsGeneratedAutomaticallyAfter : null,
             filled: widget.formData.autoGenerateCode,
           ),
           validator: (value) {
@@ -451,7 +452,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
   }
 
   Widget _buildUnitsSection(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final spacing = ResponsiveHelper.getGridSpacing(context);
     return Column(
@@ -487,7 +488,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 initialValue: widget.formData.unitConversionFactor.toString(),
                 decoration: InputDecoration(
                   labelText: t.unitConversionFactor,
-                  helperText: AppLocalizations.of(context).prodBas1MainUnitFactorXSubunit,
+                  helperText: appL10n().prodBas1MainUnitFactorXSubunit,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -538,7 +539,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                   initialValue: widget.formData.unitConversionFactor.toString(),
                   decoration: InputDecoration(
                     labelText: t.unitConversionFactor,
-                    helperText: AppLocalizations.of(context).prodBas1MainUnitFactorXSubunit,
+                    helperText: appL10n().prodBas1MainUnitFactorXSubunit,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
@@ -563,7 +564,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
 
 
   Widget _buildItemTypeSelector(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final spacing = ResponsiveHelper.getGridSpacing(context);
     return Column(
@@ -584,8 +585,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 title: t.product,
                 subtitle: t.productPhysicalDesc,
                 icon: Icons.inventory_2_outlined,
-                value: AppLocalizations.of(context).product,
-                isSelected: widget.formData.itemType == AppLocalizations.of(context).product,
+                value: appL10n().product,
+                isSelected: widget.formData.itemType == appL10n().product,
               ),
             ),
             SizedBox(width: spacing),
@@ -595,8 +596,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
                 title: t.services,
                 subtitle: t.serviceDesc,
                 icon: Icons.handyman_outlined,
-                value: AppLocalizations.of(context).serviceType,
-                isSelected: widget.formData.itemType == AppLocalizations.of(context).serviceType,
+                value: appL10n().serviceType,
+                isSelected: widget.formData.itemType == appL10n().serviceType,
               ),
             ),
           ],
@@ -618,8 +619,8 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
         // اگر نوع کالا به "خدمت" تغییر کرد، کنترل موجودی را غیرفعال کن
         final newData = widget.formData.copyWith(
           itemType: value,
-          trackInventory: value == AppLocalizations.of(context).serviceType ? false : widget.formData.trackInventory,
-          defaultWarehouseId: value == AppLocalizations.of(context).serviceType ? null : widget.formData.defaultWarehouseId,
+          trackInventory: value == appL10n().serviceType ? false : widget.formData.trackInventory,
+          defaultWarehouseId: value == appL10n().serviceType ? null : widget.formData.defaultWarehouseId,
         );
         _updateFormData(newData);
       },
@@ -672,7 +673,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
   }
   
   Widget _buildImagePicker(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final controller = widget.controller;
     final hasImage = widget.controller?.hasSelectedImage == true || widget.formData.imageUrl != null;
     Uint8List? imageBytes;
@@ -809,7 +810,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
       _selectProductImage(file.bytes, file.name);
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: '${t.pickFileError}\n${ErrorExtractor.forContext(e, context)}',
@@ -827,7 +828,7 @@ class _ProductBasicInfoSectionState extends State<ProductBasicInfoSection> {
   }
 
   void _selectProductImage(Uint8List? bytes, String filename) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (bytes == null || bytes.isEmpty) {
       SnackBarHelper.showError(context, message: t.productPhotoEmpty);
       return;

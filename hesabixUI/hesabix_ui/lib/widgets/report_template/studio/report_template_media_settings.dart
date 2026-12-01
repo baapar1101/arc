@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../utils/number_normalizer.dart';
 
@@ -225,12 +226,12 @@ class ReportTemplateMediaSettings extends StatelessWidget {
             ButtonSegment(
               value: 'sheet',
               icon: Icon(Icons.description_outlined),
-              label: Text(AppLocalizations.of(context).rptMedPagedPaper),
+              label: Text(appL10n().rptMedPagedPaper),
             ),
             ButtonSegment(
               value: 'roll',
               icon: Icon(Icons.receipt_long_outlined),
-              label: Text(AppLocalizations.of(context).productTaxRoll),
+              label: Text(appL10n().productTaxRoll),
             ),
           ],
           selected: {isRoll ? 'roll' : 'sheet'},
@@ -243,7 +244,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
           key: ValueKey('media-preset-$isRoll-$selectedPreset'),
           initialValue: selectedPreset,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).oaPaperSize,
+            labelText: appL10n().oaPaperSize,
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -251,7 +252,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
               .map(
                 (value) => DropdownMenuItem(
                   value: value,
-                  child: Text(value == 'custom' ? AppLocalizations.of(context).rptMedCustomSize : value),
+                  child: Text(value == 'custom' ? appL10n().rptMedCustomSize : value),
                 ),
               )
               .toList(),
@@ -266,7 +267,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
               Expanded(
                 child: _numberField(
                   keyName: 'media-width',
-                  label: AppLocalizations.of(context).rptMedWidthMm,
+                  label: appL10n().rptMedWidthMm,
                   value: media['width_mm'],
                   onSubmitted: (value) => _setDimension('width_mm', value),
                 ),
@@ -276,7 +277,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
                 Expanded(
                   child: _numberField(
                     keyName: 'media-height',
-                    label: AppLocalizations.of(context).rptMedHeightMm,
+                    label: appL10n().rptMedHeightMm,
                     value: media['height_mm'],
                     onSubmitted: (value) => _setDimension('height_mm', value),
                   ),
@@ -289,8 +290,8 @@ class ReportTemplateMediaSettings extends StatelessWidget {
           const SizedBox(height: 12),
           SegmentedButton<String>(
             segments: [
-              ButtonSegment(value: 'portrait', label: Text(AppLocalizations.of(context).labelPdfOrientationPortrait)),
-              ButtonSegment(value: 'landscape', label: Text(AppLocalizations.of(context).labelPdfOrientationLandscape)),
+              ButtonSegment(value: 'portrait', label: Text(appL10n().labelPdfOrientationPortrait)),
+              ButtonSegment(value: 'landscape', label: Text(appL10n().labelPdfOrientationLandscape)),
             ],
             selected: {
               media['orientation'] == 'landscape' ? 'landscape' : 'portrait',
@@ -301,17 +302,17 @@ class ReportTemplateMediaSettings extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         Text(
-          AppLocalizations.of(context).rptMedPrintMarginMm,
+          appL10n().rptMedPrintMarginMm,
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
         Row(
           children: [
             for (final entry in [
-              ('top', AppLocalizations.of(context).high),
-              ('right', AppLocalizations.of(context).right),
-              ('bottom', AppLocalizations.of(context).down),
-              ('left', AppLocalizations.of(context).left),
+              ('top', appL10n().high),
+              ('right', appL10n().right),
+              ('bottom', appL10n().down),
+              ('left', appL10n().left),
             ]) ...[
               Expanded(
                 child: _numberField(
@@ -328,7 +329,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
         if (isRoll) ...[
           const SizedBox(height: 8),
           Text(
-            AppLocalizations.of(context).rptMedRollHeightGrowsWithInvoiceContent,
+            appL10n().rptMedRollHeightGrowsWithInvoiceContent,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

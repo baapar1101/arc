@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/business_api_service.dart';
 import '../../utils/error_extractor.dart';
@@ -31,7 +32,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
     final s = raw.trim();
     if (s.isEmpty) return false;
     if (s.toLowerCase() == 'delete') return true;
-    return s == AppLocalizations.of(context).reportTemplateDelete;
+    return s == appL10n().reportTemplateDelete;
   }
   
   @override
@@ -61,7 +62,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -77,7 +78,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
     }
     
     final businessName = _deleteInfo!['business']['name'] as String;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     _deleteConfirmController.clear();
 
     // تایید اول: نمایش دیالوگ هشدار
@@ -106,7 +107,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            AppLocalizations.of(context).delBizDeleteBusinessWarning,
+                            appL10n().delBizDeleteBusinessWarning,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -120,7 +121,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                   SizedBox(height: 24),
                   // متن هشدار
                   Text(
-                    AppLocalizations.of(context).delBizAreYouSureYouWantTo('${businessName}'),
+                    appL10n().delBizAreYouSureYouWantTo('${businessName}'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -142,24 +143,24 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                             Icon(Icons.info_outline, color: SemanticColorResolver.warning(context), size: 20),
                             SizedBox(width: 8),
                             Text(
-                              AppLocalizations.of(context).delBizThisAction,
+                              appL10n().delBizThisAction,
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        _buildWarningItem(Icons.backup, AppLocalizations.of(context).delBizAnAutomaticBackupIsCreatedBefore),
+                        _buildWarningItem(Icons.backup, appL10n().delBizAnAutomaticBackupIsCreatedBefore),
                         if (_skipRestorePeriod) ...[
                           const SizedBox(height: 8),
                           _buildWarningItem(
                             Icons.timer_off,
-                            AppLocalizations.of(context).delBizNoRecoveryWindowItCannotBe,
+                            appL10n().delBizNoRecoveryWindowItCannotBe,
                           ),
                         ] else ...[
                           const SizedBox(height: 8),
-                          _buildWarningItem(Icons.delete_forever, AppLocalizations.of(context).delBizItCannotBeUndoneAfter30),
+                          _buildWarningItem(Icons.delete_forever, appL10n().delBizItCannotBeUndoneAfter30),
                           const SizedBox(height: 8),
-                          _buildWarningItem(Icons.restore, AppLocalizations.of(context).delBizYouHave30DaysToRestore),
+                          _buildWarningItem(Icons.restore, appL10n().delBizYouHave30DaysToRestore),
                         ],
                       ],
                     ),
@@ -192,7 +193,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(false),
-                        child: Text(AppLocalizations.of(context).cancel),
+                        child: Text(appL10n().cancel),
                       ),
                       const SizedBox(width: 8),
                       Builder(
@@ -206,7 +207,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                                 ? () => Navigator.of(ctx).pop(true)
                                 : null,
                             icon: Icon(Icons.delete_forever),
-                            label: Text(AppLocalizations.of(context).authContinue),
+                            label: Text(appL10n().authContinue),
                             style: FilledButton.styleFrom(
                               backgroundColor: SemanticColorResolver.negative(context),
                               foregroundColor: Colors.white,
@@ -251,7 +252,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
               ),
               SizedBox(height: 24),
               Text(
-                AppLocalizations.of(context).delBizFinalConfirmation,
+                appL10n().delBizFinalConfirmation,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -259,13 +260,13 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
               ),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).delBizDoYouReallyWantToDelete,
+                appL10n().delBizDoYouReallyWantToDelete,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16),
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).delBizThisIsYourLastChance,
+                appL10n().delBizThisIsYourLastChance,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -279,13 +280,13 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(false),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton.icon(
                     onPressed: () => Navigator.of(ctx).pop(true),
                     icon: const Icon(Icons.delete_forever),
-                    label: Text(AppLocalizations.of(context).chkRecYesDelete),
+                    label: Text(appL10n().chkRecYesDelete),
                     style: FilledButton.styleFrom(
                       backgroundColor: SemanticColorResolver.negative(context),
                       foregroundColor: Colors.white,
@@ -317,8 +318,8 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
         SnackBarHelper.show(
           context,
           message: _skipRestorePeriod
-              ? AppLocalizations.of(context).delBizTheBusinessWasDeletedThereIs
-              : AppLocalizations.of(context).delBizTheBusinessWasDeletedYouHave,
+              ? appL10n().delBizTheBusinessWasDeletedThereIs
+              : appL10n().delBizTheBusinessWasDeletedYouHave,
         );
         // هدایت به صفحه لیست کسب و کارها
         context.go('/user/profile/businesses');
@@ -328,7 +329,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).delBizErrorDeletingTheBusinessP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().delBizErrorDeletingTheBusinessP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -358,19 +359,19 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
     if (restrictions['has_finalized_invoices'] == true) {
       errors.add(_buildErrorItem(
         Icons.receipt_long,
-        AppLocalizations.of(context).delBizThereAreP0PostedInvoices('${restrictions['finalized_invoices_count']}'),
+        appL10n().delBizThereAreP0PostedInvoices('${restrictions['finalized_invoices_count']}'),
       ));
     }
     if (restrictions['has_tax_workspace_invoices'] == true) {
       errors.add(_buildErrorItem(
         Icons.workspace_premium,
-        AppLocalizations.of(context).delBizThereAreP0InvoicesInThe('${restrictions['tax_workspace_invoices_count']}'),
+        appL10n().delBizThereAreP0InvoicesInThe('${restrictions['tax_workspace_invoices_count']}'),
       ));
     }
     if (restrictions['has_locked_documents'] == true) {
       errors.add(_buildErrorItem(
         Icons.lock,
-        AppLocalizations.of(context).delBizThereAreP0LockedDocuments('${restrictions['locked_documents_count']}'),
+        appL10n().delBizThereAreP0LockedDocuments('${restrictions['locked_documents_count']}'),
       ));
     }
     
@@ -396,7 +397,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).delBizCannotDelete,
+                        appL10n().delBizCannotDelete,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -409,7 +410,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
               ),
               const SizedBox(height: 24),
               Text(
-                AppLocalizations.of(context).delBizTheBusinessCannotBeDeletedBecause,
+                appL10n().delBizTheBusinessCannotBeDeletedBecause,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -422,7 +423,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(AppLocalizations.of(context).gotIt),
+                  child: Text(appL10n().gotIt),
                 ),
               ),
             ],
@@ -452,7 +453,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
   
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     if (_loading) {
@@ -484,7 +485,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
               Icon(Icons.error_outline, size: 64, color: cs.error),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).delBizErrorLoadingInformation,
+                appL10n().delBizErrorLoadingInformation,
                 style: TextStyle(color: cs.error, fontSize: 16),
               ),
             ],
@@ -533,7 +534,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                   ),
                   SizedBox(height: 16),
                   Text(
-                    AppLocalizations.of(context).delBizPermanentlyDeleteBusiness,
+                    appL10n().delBizPermanentlyDeleteBusiness,
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -542,7 +543,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                   ),
                   SizedBox(height: 8),
                   Text(
-                    AppLocalizations.of(context).delBizThisActionCannotBeUndone,
+                    appL10n().delBizThisActionCannotBeUndone,
                     style: TextStyle(
                       fontSize: 14,
                       color: SemanticColorResolver.negative(context),
@@ -578,7 +579,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context).business,
+                                appL10n().business,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: cs.onSurfaceVariant,
@@ -606,7 +607,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
             
             // آمار کسب و کار
             Text(
-              AppLocalizations.of(context).businessStatistics,
+              appL10n().businessStatistics,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -619,7 +620,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                 Expanded(
                   child: _buildStatCard(
                     icon: Icons.description,
-                    label: AppLocalizations.of(context).documents,
+                    label: appL10n().documents,
                     value: '${stats['total_documents']}',
                     color: SemanticColorResolver.info(context),
                   ),
@@ -628,7 +629,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                 Expanded(
                   child: _buildStatCard(
                     icon: Icons.person,
-                    label: AppLocalizations.of(context).people,
+                    label: appL10n().people,
                     value: '${stats['total_persons']}',
                     color: SemanticColorResolver.positive(context),
                   ),
@@ -637,7 +638,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                 Expanded(
                   child: _buildStatCard(
                     icon: Icons.inventory_2,
-                    label: AppLocalizations.of(context).pluginMarketplaceCategoryProductManagement,
+                    label: appL10n().pluginMarketplaceCategoryProductManagement,
                     value: '${stats['total_products']}',
                     color: Colors.purple,
                   ),
@@ -664,7 +665,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                         Icon(Icons.block, color: SemanticColorResolver.negative(context), size: 28),
                         SizedBox(width: 12),
                         Text(
-                          AppLocalizations.of(context).delBizCannotDelete,
+                          appL10n().delBizCannotDelete,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -677,17 +678,17 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                     if (restrictions['has_finalized_invoices'] == true)
                       _buildRestrictionItem(
                         Icons.receipt_long,
-                        AppLocalizations.of(context).delBizP0PostedInvoices('${restrictions['finalized_invoices_count']}'),
+                        appL10n().delBizP0PostedInvoices('${restrictions['finalized_invoices_count']}'),
                       ),
                     if (restrictions['has_tax_workspace_invoices'] == true)
                       _buildRestrictionItem(
                         Icons.workspace_premium,
-                        AppLocalizations.of(context).delBizP0InvoicesInTheTaxWorkbox('${restrictions['tax_workspace_invoices_count']}'),
+                        appL10n().delBizP0InvoicesInTheTaxWorkbox('${restrictions['tax_workspace_invoices_count']}'),
                       ),
                     if (restrictions['has_locked_documents'] == true)
                       _buildRestrictionItem(
                         Icons.lock,
-                        AppLocalizations.of(context).delBizP0LockedDocuments('${restrictions['locked_documents_count']}'),
+                        appL10n().delBizP0LockedDocuments('${restrictions['locked_documents_count']}'),
                       ),
                   ],
                 ),
@@ -711,7 +712,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                       Icon(Icons.info_outline, color: cs.primary, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        AppLocalizations.of(context).delBizImportantInformation,
+                        appL10n().delBizImportantInformation,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -721,17 +722,17 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _buildInfoItem(Icons.backup, AppLocalizations.of(context).delBizAnAutomaticBackupIsCreatedBefore2),
+                  _buildInfoItem(Icons.backup, appL10n().delBizAnAutomaticBackupIsCreatedBefore2),
                   const SizedBox(height: 8),
                   if (_skipRestorePeriod)
                     _buildInfoItem(
                       Icons.timer_off,
-                      AppLocalizations.of(context).delBizQuickDeleteNo30DayRecovery,
+                      appL10n().delBizQuickDeleteNo30DayRecovery,
                     )
                   else ...[
-                    _buildInfoItem(Icons.restore, AppLocalizations.of(context).delBizYouHave30DaysToRestore2),
+                    _buildInfoItem(Icons.restore, appL10n().delBizYouHave30DaysToRestore2),
                     const SizedBox(height: 8),
-                    _buildInfoItem(Icons.delete_forever, AppLocalizations.of(context).delBizAfter30DaysItIsPermanently),
+                    _buildInfoItem(Icons.delete_forever, appL10n().delBizAfter30DaysItIsPermanently),
                   ],
                 ],
               ),
@@ -750,11 +751,11 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                     : null,
                 controlAffinity: ListTileControlAffinity.leading,
                 title: Text(
-                  AppLocalizations.of(context).delBizQuickDeleteNoRecoveryWindow,
+                  appL10n().delBizQuickDeleteNoRecoveryWindow,
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
-                  AppLocalizations.of(context).delBizTheBusinessIsDeletedImmediatelyAnd,
+                  appL10n().delBizTheBusinessIsDeletedImmediatelyAnd,
                   style: TextStyle(fontSize: 13),
                 ),
                 secondary: Icon(Icons.flash_on, color: _skipRestorePeriod ? SemanticColorResolver.warning(context) : cs.onSurfaceVariant),
@@ -779,7 +780,7 @@ class _DeleteBusinessPageState extends State<DeleteBusinessPage> {
                       )
                     : Icon(Icons.delete_forever),
                 label: Text(
-                  _confirming ? AppLocalizations.of(context).delBizDeleting : t.deleteBusiness,
+                  _confirming ? appL10n().delBizDeleting : t.deleteBusiness,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 style: FilledButton.styleFrom(

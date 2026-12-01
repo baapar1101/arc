@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
 
@@ -25,7 +26,7 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
     if (data == null) {
       return [
         Text(
-          AppLocalizations.of(context).zohVehNoDataWasFound,
+          appL10n().zohVehNoDataWasFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -49,7 +50,7 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
 
   List<Widget> _buildTotalViolationsContent(BuildContext context, Map<String, dynamic> data) {
     final theme = Theme.of(context);
-    final plate = data['plate']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+    final plate = data['plate']?.toString() ?? appL10n().taxVatUnknown;
     final inquirePrice = data['inquire_price']?.toString() ?? '0';
     final warningPrice = data['warning_price']?.toString() ?? '0';
     final pageCount = data['page_count'] as num? ?? 0;
@@ -73,7 +74,7 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
                 Icon(Icons.directions_car, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).zohVehPlateP0('${plate}'),
+                  appL10n().zohVehPlateP0('${plate}'),
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -81,13 +82,13 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
               ],
             ),
             const Divider(),
-            _buildInfoRow(context, AppLocalizations.of(context).workflowFieldDescFinalAmount, formatWithThousands(num.tryParse(inquirePrice) ?? 0), Icons.attach_money),
-            _buildInfoRow(context, AppLocalizations.of(context).zohVehAlertAmount, formatWithThousands(num.tryParse(warningPrice) ?? 0), Icons.warning),
-            _buildInfoRow(context, AppLocalizations.of(context).zohVehPageCount, pageCount.toString(), Icons.description),
+            _buildInfoRow(context, appL10n().workflowFieldDescFinalAmount, formatWithThousands(num.tryParse(inquirePrice) ?? 0), Icons.attach_money),
+            _buildInfoRow(context, appL10n().zohVehAlertAmount, formatWithThousands(num.tryParse(warningPrice) ?? 0), Icons.warning),
+            _buildInfoRow(context, appL10n().zohVehPageCount, pageCount.toString(), Icons.description),
             if (paymentId != null && paymentId.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).personPaymentId, paymentId, Icons.payment),
+              _buildInfoRow(context, appL10n().personPaymentId, paymentId, Icons.payment),
             if (ejrInquireNo != null && ejrInquireNo.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).zohVehEnforcementTrackingNumber, ejrInquireNo, Icons.receipt),
+              _buildInfoRow(context, appL10n().zohVehEnforcementTrackingNumber, ejrInquireNo, Icons.receipt),
           ],
         ),
       ),
@@ -111,7 +112,7 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
               Icon(Icons.check_circle, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
               Text(
-                AppLocalizations.of(context).zohVehNoViolationsAreRecorded,
+                appL10n().zohVehNoViolationsAreRecorded,
                 style: theme.textTheme.bodyLarge,
               ),
             ],
@@ -122,7 +123,7 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).zohVehRecordedViolationsP0('${warnings.length}'),
+        appL10n().zohVehRecordedViolationsP0('${warnings.length}'),
         style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.bold,
         ),
@@ -139,10 +140,10 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
   Widget _buildViolationCard(BuildContext context, Map<String, dynamic> warning, int index) {
     final theme = Theme.of(context);
     final violationType = warning['violation_type'] as Map<String, dynamic>?;
-    final violationTypeName = violationType?['violation_type']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+    final violationTypeName = violationType?['violation_type']?.toString() ?? appL10n().taxVatUnknown;
     final finalPrice = warning['final_price']?.toString() ?? '0';
-    final occurrenceDate = warning['violation_occure_date']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final violationAddress = warning['violatoin_address']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+    final occurrenceDate = warning['violation_occure_date']?.toString() ?? appL10n().taxVatUnknown;
+    final violationAddress = warning['violatoin_address']?.toString() ?? appL10n().taxVatUnknown;
     final paperId = warning['paper_id']?.toString();
     final serialNo = warning['serial_no']?.toString();
     final hasImage = warning['has_image'] as bool? ?? false;
@@ -183,26 +184,26 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
               ],
             ),
             const Divider(),
-            _buildInfoRow(context, AppLocalizations.of(context).zohVehFineAmount, formatWithThousands(num.tryParse(finalPrice) ?? 0), Icons.attach_money),
-            _buildInfoRow(context, AppLocalizations.of(context).dateTimeLabel, occurrenceDate, Icons.calendar_today),
-            _buildInfoRow(context, AppLocalizations.of(context).zohVehViolationLocation, violationAddress, Icons.location_on),
+            _buildInfoRow(context, appL10n().zohVehFineAmount, formatWithThousands(num.tryParse(finalPrice) ?? 0), Icons.attach_money),
+            _buildInfoRow(context, appL10n().dateTimeLabel, occurrenceDate, Icons.calendar_today),
+            _buildInfoRow(context, appL10n().zohVehViolationLocation, violationAddress, Icons.location_on),
             if (paperId != null && paperId.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).zohVehDocumentId, paperId, Icons.description),
+              _buildInfoRow(context, appL10n().zohVehDocumentId, paperId, Icons.description),
             if (serialNo != null && serialNo.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).fixedAssetsSerial, serialNo, Icons.confirmation_number),
+              _buildInfoRow(context, appL10n().fixedAssetsSerial, serialNo, Icons.confirmation_number),
             const SizedBox(height: 8),
             Row(
               children: [
                 if (hasImage)
                   Chip(
-                    label: Text(AppLocalizations.of(context).zohVehHasImage),
+                    label: Text(appL10n().zohVehHasImage),
                     avatar: const Icon(Icons.image, size: 16),
                     backgroundColor: theme.colorScheme.primaryContainer,
                   ),
                 const SizedBox(width: 8),
                 if (investigationAbility)
                   Chip(
-                    label: Text(AppLocalizations.of(context).zohVehCanBeAppealed),
+                    label: Text(appL10n().zohVehCanBeAppealed),
                     avatar: const Icon(Icons.gavel, size: 16),
                     backgroundColor: theme.colorScheme.secondaryContainer,
                   ),
@@ -243,7 +244,7 @@ class VehicleInquiryResultWidget extends ZohalResultWidget {
                   Expanded(
                     flex: 3,
                     child: Text(
-                      entry.value?.toString() ?? AppLocalizations.of(context).taxVatUnknown,
+                      entry.value?.toString() ?? appL10n().taxVatUnknown,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),

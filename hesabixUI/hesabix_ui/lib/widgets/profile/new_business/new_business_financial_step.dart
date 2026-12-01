@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/calendar_controller.dart';
 import '../../../core/date_utils.dart';
@@ -37,7 +38,7 @@ class NewBusinessFinancialStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final spacing = ResponsiveHelper.responsiveValue(
       context,
@@ -271,7 +272,7 @@ class _NewBusinessCurrencyMultiSelectState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final filtered = widget.currencies.where((c) {

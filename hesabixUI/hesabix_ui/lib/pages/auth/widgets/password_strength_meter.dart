@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// نوار قدرت رمز عبور — real-time feedback.
 class PasswordStrengthMeter extends StatelessWidget {
@@ -28,13 +29,13 @@ class PasswordStrengthMeter extends StatelessWidget {
       case 0:
         return (scheme.outline, '');
       case 1:
-        return (scheme.error, AppLocalizations.of(context).pwdStrWeak);
+        return (scheme.error, appL10n().pwdStrWeak);
       case 2:
-        return (const Color(0xFFE65100), AppLocalizations.of(context).medium);
+        return (const Color(0xFFE65100), appL10n().medium);
       case 3:
-        return (const Color(0xFFF9A825), AppLocalizations.of(context).pwdStrGood);
+        return (const Color(0xFFF9A825), appL10n().pwdStrGood);
       default:
-        return (const Color(0xFF2E7D32), AppLocalizations.of(context).pwdStrStrong);
+        return (const Color(0xFF2E7D32), appL10n().pwdStrStrong);
     }
   }
 

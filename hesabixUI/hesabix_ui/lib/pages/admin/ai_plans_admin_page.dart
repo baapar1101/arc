@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -40,15 +41,15 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
   String _planTypeLabel(AIPlanType type) {
     switch (type) {
       case AIPlanType.free:
-        return AppLocalizations.of(context).free;
+        return appL10n().free;
       case AIPlanType.subscription:
-        return AppLocalizations.of(context).labelPdfShare;
+        return appL10n().labelPdfShare;
       case AIPlanType.payAsGo:
-        return AppLocalizations.of(context).aAiPlansAdminPagePayAsYouGo;
+        return appL10n().aAiPlansAdminPagePayAsYouGo;
       case AIPlanType.hybrid:
-        return AppLocalizations.of(context).policyTypeHybrid;
+        return appL10n().policyTypeHybrid;
       case AIPlanType.byok:
-        return AppLocalizations.of(context).aAiPlansAdminPageBringYourOwnKey;
+        return appL10n().aAiPlansAdminPageBringYourOwnKey;
     }
   }
 
@@ -252,8 +253,8 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
         builder: (context, setDialogState) {
           final currencySuffix = _walletCurrencyLabel.isNotEmpty ? ' ($_walletCurrencyLabel)' : '';
           final pricingHint = _walletCurrencyLabel.isEmpty
-              ? AppLocalizations.of(context).aAiPlansAdminPageSubscriptionPricesAndTokenRatesUse
-              : AppLocalizations.of(context).aAiPlansAdminPageAmountsBelowUseTheWalletCurrency('${_walletCurrencyLabel}');
+              ? appL10n().aAiPlansAdminPageSubscriptionPricesAndTokenRatesUse
+              : appL10n().aAiPlansAdminPageAmountsBelowUseTheWalletCurrency('${_walletCurrencyLabel}');
 
           return Dialog(
             child: Container(
@@ -269,7 +270,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            isEdit ? AppLocalizations.of(context).monEditPlan : AppLocalizations.of(context).newInstallmentPlan,
+                            isEdit ? appL10n().monEditPlan : appL10n().newInstallmentPlan,
                             style: context.settingsHub.cardTitleStyle(
                               Theme.of(context).textTheme,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -314,21 +315,21 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: nameController,
-                              decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).planName),
-                              validator: (v) => (v?.isEmpty ?? true) ? AppLocalizations.of(context).aAiPlansAdminPageRequired : null,
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().planName),
+                              validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiPlansAdminPageRequired : null,
                             ),
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: codeController,
-                              decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).monPlanCode),
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().monPlanCode),
                               enabled: !isEdit,
-                              validator: (v) => (v?.isEmpty ?? true) ? AppLocalizations.of(context).aAiPlansAdminPageRequired : null,
+                              validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiPlansAdminPageRequired : null,
                             ),
                             const SizedBox(height: 16),
                             DropdownButtonFormField<AIPlanType>(
                               key: ValueKey<AIPlanType>(selectedPlanType),
                               initialValue: selectedPlanType,
-                              decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aAiPlansAdminPagePlanType),
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().aAiPlansAdminPagePlanType),
                               items: AIPlanType.values.map((type) {
                                 return DropdownMenuItem(value: type, child: Text(_planTypeLabel(type)));
                               }).toList(),
@@ -337,19 +338,19 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             if (selectedPlanType == AIPlanType.byok) ...[
                               const SizedBox(height: 12),
                               Text(
-                                AppLocalizations.of(context).aAiPlansAdminPageTheBusinessOwnerSetsTheirOwn,
+                                appL10n().aAiPlansAdminPageTheBusinessOwnerSetsTheirOwn,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                AppLocalizations.of(context).aAiPlansAdminPagePlatformFeeOptionalP0('${currencySuffix}'),
+                                appL10n().aAiPlansAdminPagePlatformFeeOptionalP0('${currencySuffix}'),
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: monthlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageMonthlyFeeP0('${currencySuffix}'),
+                                  labelText: appL10n().aAiPlansAdminPageMonthlyFeeP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -360,7 +361,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               TextFormField(
                                 controller: yearlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageYearlyFeeP0('${currencySuffix}'),
+                                  labelText: appL10n().aAiPlansAdminPageYearlyFeeP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -368,7 +369,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              Text(AppLocalizations.of(context).aAiPlansAdminPageAllowedProviders, style: Theme.of(context).textTheme.titleSmall),
+                              Text(appL10n().aAiPlansAdminPageAllowedProviders, style: Theme.of(context).textTheme.titleSmall),
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
@@ -391,7 +392,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               ),
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: Text(AppLocalizations.of(context).aAiPlansAdminPageRequireASuccessfulConnectionTestBefore),
+                                title: Text(appL10n().aAiPlansAdminPageRequireASuccessfulConnectionTestBefore),
                                 value: requireConnectionTest,
                                 onChanged: (v) => setDialogState(() => requireConnectionTest = v),
                               ),
@@ -400,14 +401,14 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 selectedPlanType == AIPlanType.hybrid) ...[
                               const SizedBox(height: 16),
                               Text(
-                                AppLocalizations.of(context).aAiPlansAdminPageSubscriptionPriceP0('${currencySuffix}'),
+                                appL10n().aAiPlansAdminPageSubscriptionPriceP0('${currencySuffix}'),
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: monthlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageMonthlyPriceP0('${currencySuffix}'),
+                                  labelText: appL10n().aAiPlansAdminPageMonthlyPriceP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -418,7 +419,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               TextFormField(
                                 controller: yearlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageYearlyPriceP0('${currencySuffix}'),
+                                  labelText: appL10n().aAiPlansAdminPageYearlyPriceP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -430,19 +431,19 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 selectedPlanType == AIPlanType.hybrid) ...[
                               const SizedBox(height: 16),
                               Text(
-                                AppLocalizations.of(context).aAiPlansAdminPagePayAsYouGoRatePer('${currencySuffix}'),
+                                appL10n().aAiPlansAdminPagePayAsYouGoRatePer('${currencySuffix}'),
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                AppLocalizations.of(context).aAiPlansAdminPageDefaultRateWhenAModelHas,
+                                appL10n().aAiPlansAdminPageDefaultRateWhenAModelHas,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: payInput1kController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPagePricePer1000InputTokens('${currencySuffix}'),
+                                  labelText: appL10n().aAiPlansAdminPagePricePer1000InputTokens('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -453,7 +454,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               TextFormField(
                                 controller: payOutput1kController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPagePricePer1000OutputTokens('${currencySuffix}'),
+                                  labelText: appL10n().aAiPlansAdminPagePricePer1000OutputTokens('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -463,7 +464,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               if (modelRates.isNotEmpty) ...[
                                 const SizedBox(height: 16),
                                 Text(
-                                  AppLocalizations.of(context).aAiPlansAdminPageRateForEachModel,
+                                  appL10n().aAiPlansAdminPageRateForEachModel,
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
                                 const SizedBox(height: 8),
@@ -482,7 +483,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                               child: TextFormField(
                                                 controller: entry.value['input'],
                                                 decoration: InputDecoration(
-                                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageInput1kP0('${currencySuffix}'),
+                                                  labelText: appL10n().aAiPlansAdminPageInput1kP0('${currencySuffix}'),
                                                 ),
                                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                               ),
@@ -492,7 +493,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                               child: TextFormField(
                                                 controller: entry.value['output'],
                                                 decoration: InputDecoration(
-                                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageOutput1kP0('${currencySuffix}'),
+                                                  labelText: appL10n().aAiPlansAdminPageOutput1kP0('${currencySuffix}'),
                                                 ),
                                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                               ),
@@ -508,13 +509,13 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             if (selectedPlanType != AIPlanType.byok) ...[
                             const SizedBox(height: 16),
                             Text(
-                              AppLocalizations.of(context).aAiPlansAdminPageModelsAllowedOnThisPlan,
+                              appL10n().aAiPlansAdminPageModelsAllowedOnThisPlan,
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             const SizedBox(height: 8),
                             if (_catalogModels.isEmpty)
                               Text(
-                                AppLocalizations.of(context).aAiPlansAdminPageDefineAtLeastOneModelOn,
+                                appL10n().aAiPlansAdminPageDefineAtLeastOneModelOn,
                                 style: Theme.of(context).textTheme.bodySmall,
                               )
                             else
@@ -557,7 +558,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 value: selectedDefault,
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: AppLocalizations.of(context).aAiPlansAdminPageDefaultPlanModel,
+                                  labelText: appL10n().aAiPlansAdminPageDefaultPlanModel,
                                 ),
                                 items: selectedAllowed
                                     .map(
@@ -575,8 +576,8 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               controller: tokensLimitController,
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: AppLocalizations.of(context).aAiPlansAdminPageTokenLimit,
-                                helperText: AppLocalizations.of(context).aAiPlansAdminPageOptionalUsedAsTheMonthlyQuota,
+                                labelText: appL10n().aAiPlansAdminPageTokenLimit,
+                                helperText: appL10n().aAiPlansAdminPageOptionalUsedAsTheMonthlyQuota,
                               ),
                               keyboardType: TextInputType.number,
                             ),
@@ -585,8 +586,8 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               controller: monthlyTokensLimitController,
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: AppLocalizations.of(context).aAiPlansAdminPageMonthlyTokenLimit,
-                                helperText: AppLocalizations.of(context).aAiPlansAdminPageForFreeSubscriptionAndHybridPlans,
+                                labelText: appL10n().aAiPlansAdminPageMonthlyTokenLimit,
+                                helperText: appL10n().aAiPlansAdminPageForFreeSubscriptionAndHybridPlans,
                               ),
                               keyboardType: TextInputType.number,
                             ),
@@ -594,17 +595,17 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: descriptionController,
-                              decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).reportTemplateFieldDescription),
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().reportTemplateFieldDescription),
                               maxLines: 3,
                             ),
                             const SizedBox(height: 16),
                             SwitchListTile(
-                              title: Text(AppLocalizations.of(context).isActive),
+                              title: Text(appL10n().isActive),
                               value: isActive,
                               onChanged: (v) => setDialogState(() => isActive = v),
                             ),
                             SwitchListTile(
-                              title: Text(AppLocalizations.of(context).aAiPlansAdminPageAutoRenew),
+                              title: Text(appL10n().aAiPlansAdminPageAutoRenew),
                               value: autoRenew,
                               onChanged: (v) => setDialogState(() => autoRenew = v),
                             ),
@@ -620,7 +621,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                       children: [
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                          child: Text(appL10n().aiVoiceAdminCancel),
                         ),
                         const SizedBox(width: 12),
                         FilledButton(
@@ -674,11 +675,11 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             } catch (e) {
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('${AppLocalizations.of(context).error}: ${ErrorExtractor.forContext(e, context)}')),
+                                SnackBar(content: Text('${appL10n().error}: ${ErrorExtractor.forContext(e, context)}')),
                               );
                             }
                           },
-                          child: Text(isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
+                          child: Text(isEdit ? appL10n().save : appL10n().create),
                         ),
                       ],
                     ),
@@ -708,7 +709,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
       return Scaffold(
         appBar: aiHubAppBar(
           embedded: widget.embedded,
-          title: Text(AppLocalizations.of(context).settingsAIPlans),
+          title: Text(appL10n().settingsAIPlans),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -718,17 +719,17 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
       return Scaffold(
         appBar: aiHubAppBar(
           embedded: widget.embedded,
-          title: Text(AppLocalizations.of(context).settingsAIPlans),
+          title: Text(appL10n().settingsAIPlans),
         ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('${AppLocalizations.of(context).error}: $_error'),
+              Text('${appL10n().error}: $_error'),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _load,
-                child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                child: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -739,19 +740,19 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(AppLocalizations.of(context).settingsAIPlans),
+        title: Text(appL10n().settingsAIPlans),
         actions: [
           IconButton(
             icon: const Icon(Icons.add, size: 20),
             onPressed: () => _showPlanFormDialog(),
-            tooltip: AppLocalizations.of(context).newInstallmentPlan,
+            tooltip: appL10n().newInstallmentPlan,
           ),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: _plans.isEmpty
-            ? Center(child: Text(AppLocalizations.of(context).aAiPlansAdminPageNoPlansYet))
+            ? Center(child: Text(appL10n().aAiPlansAdminPageNoPlansYet))
             : ListView.builder(
                 padding: context.settingsHub.pagePadding,
                 itemCount: _plans.length,
@@ -788,16 +789,16 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               if (await showDialog<bool>(
                                     context: context,
                                     builder: (dialogContext) => AlertDialog(
-                                      title: Text(AppLocalizations.of(context).monDeletePlan),
-                                      content: Text(AppLocalizations.of(context).aAiPlansAdminPageDeleteThisPlan),
+                                      title: Text(appL10n().monDeletePlan),
+                                      content: Text(appL10n().aAiPlansAdminPageDeleteThisPlan),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(dialogContext, false),
-                                          child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                                          child: Text(appL10n().aiVoiceAdminCancel),
                                         ),
                                         FilledButton(
                                           onPressed: () => Navigator.pop(dialogContext, true),
-                                          child: Text(AppLocalizations.of(context).reportTemplateDelete),
+                                          child: Text(appL10n().reportTemplateDelete),
                                         ),
                                       ],
                                     ),
@@ -811,7 +812,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('${AppLocalizations.of(context).error}: ${ErrorExtractor.forContext(e, context)}')),
+                                      SnackBar(content: Text('${appL10n().error}: ${ErrorExtractor.forContext(e, context)}')),
                                     );
                                   }
                                 }

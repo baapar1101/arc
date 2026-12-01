@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../models/business_dashboard_models.dart';
 import '../../utils/responsive_helper.dart';
@@ -88,7 +89,7 @@ class _BusinessSwitcherRowState extends State<BusinessSwitcherRow> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final highlight = _hovered || _menuOpen || widget.isActive;
 
     if (b.isDeletionPending && b.isOwner) {
@@ -233,7 +234,7 @@ class _PendingDeletionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     String? remaining;
     if (business.autoDeleteAt != null) {
@@ -340,7 +341,7 @@ class BusinessSwitcherMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final blocked = businessBlocksAccess(business.isDeleted, business.isDeletionPending);
     final touch = ResponsiveHelper.isMobile(context);

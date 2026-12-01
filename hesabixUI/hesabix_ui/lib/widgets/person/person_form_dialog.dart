@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/person_group_model.dart';
 import '../../models/person_model.dart';
@@ -127,16 +128,16 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
   /// خالی = بدون پیشوند (هم‌نام با API)
   static const List<String> _personNamePrefixChoices = [
     '',
-    AppLocalizations.of(context).pgrpFormMr,
-    AppLocalizations.of(context).pgrpFormMs,
-    AppLocalizations.of(context).company,
-    AppLocalizations.of(context).pgrpFormDr,
-    AppLocalizations.of(context).pgrpFormEng,
-    AppLocalizations.of(context).institute,
-    AppLocalizations.of(context).pgrpFormOffice,
-    AppLocalizations.of(context).crmLdROrganization,
-    AppLocalizations.of(context).pgrpFormFoundation,
-    AppLocalizations.of(context).pgrpFormAssociation,
+    'آقای',
+    'خانم',
+    'شرکت',
+    'دکتر',
+    'مهندس',
+    'موسسه',
+    'اداره',
+    'سازمان',
+    'بنیاد',
+    'انجمن',
   ];
   String _namePrefixSelection = '';
   String _legalEntityType = 'natural';
@@ -543,7 +544,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
   }
 
   Future<void> _savePerson() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     // حداقل یک نوع شخص باید انتخاب شود
     if (_selectedPersonTypes.isEmpty) {
@@ -733,8 +734,8 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
           context,
           message: widget.person == null
               ? (openingBalanceInput != null
-                  ? '${AppLocalizations.of(context).personCreatedSuccessfully} — ${AppLocalizations.of(context).personOpeningBalanceSaved}'
-                  : AppLocalizations.of(context).personCreatedSuccessfully)
+                  ? '${appL10n().personCreatedSuccessfully} — ${appL10n().personOpeningBalanceSaved}'
+                  : appL10n().personCreatedSuccessfully)
               : _successMessageForUpdate(openingBalanceInput),
         );
       }
@@ -742,7 +743,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -780,7 +781,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isEditing = widget.person != null;
     final isMobile = ResponsiveHelper.isMobile(context);
     final padding = ResponsiveHelper.getPadding(context);
@@ -976,7 +977,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
   }
 
   Widget _buildCommissionTab(bool isMobile) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final spacing = ResponsiveHelper.getGridSpacing(context);
     final isMarketer = _selectedPersonTypes.contains(PersonType.marketer);
     final isSeller = _selectedPersonTypes.contains(PersonType.seller);
@@ -1216,7 +1217,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
   }
 
   String _successMessageForUpdate(PersonOpeningBalanceInput? ob) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (ob == null) return t.personUpdatedSuccessfully;
     if (ob.clear) {
       return '${t.personUpdatedSuccessfully} — ${t.personOpeningBalanceRemoved}';
@@ -1369,7 +1370,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
   }
 
   Widget _buildCreditOverrideSection() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FutureBuilder<String?>(
       future: _getCurrencyLabel(),
       builder: (context, snapshot) {
@@ -1446,7 +1447,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
     if (first.isEmpty && last.isNotEmpty) return [last];
     final withSpace = '$first $last';
     final withSpaceReversed = '$last $first';
-    final withComma = AppLocalizations.of(context).stV3P0P1('${first}', '${last}');
+    final withComma = appL10n().stV3P0P1('${first}', '${last}');
     final seen = <String>{};
     final out = <String>[];
     for (final s in [first, last, withSpace, withSpaceReversed, withComma]) {
@@ -1680,7 +1681,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
                 }
                 final parsed = int.tryParse(value.trim());
                 if (parsed == null || parsed <= 0) {
-                  return AppLocalizations.of(context).perFormShareCountMustBeAnInteger;
+                  return appL10n().perFormShareCountMustBeAnInteger;
                 }
               }
               return null;
@@ -1780,6 +1781,33 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
     );
   }
 
+
+  String _personPrefixLabel(String e, AppLocalizations t) {
+    switch (e) {
+      case 'آقای':
+        return t.pgrpFormMr;
+      case 'خانم':
+        return t.pgrpFormMs;
+      case 'شرکت':
+        return t.company;
+      case 'دکتر':
+        return t.pgrpFormDr;
+      case 'مهندس':
+        return t.pgrpFormEng;
+      case 'موسسه':
+        return t.institute;
+      case 'اداره':
+        return t.pgrpFormOffice;
+      case 'سازمان':
+        return t.crmLdROrganization;
+      case 'بنیاد':
+        return t.pgrpFormFoundation;
+      case 'انجمن':
+        return t.pgrpFormAssociation;
+      default:
+        return e;
+    }
+  }
   Widget _buildNamePrefixAndLegalEntityRow(AppLocalizations t, double spacing, bool isMobile) {
     final prefixField = DropdownButtonFormField<String>(
       value: _personNamePrefixChoices.contains(_namePrefixSelection) ? _namePrefixSelection : '',
@@ -1791,7 +1819,7 @@ class _PersonFormDialogState extends State<PersonFormDialog> {
           .map(
             (e) => DropdownMenuItem<String>(
               value: e,
-              child: Text(e.isEmpty ? t.personNamePrefixNone : e),
+              child: Text(e.isEmpty ? t.personNamePrefixNone : _personPrefixLabel(e, t)),
             ),
           )
           .toList(),

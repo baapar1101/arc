@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -34,7 +35,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
       widget.authStore.hasBusinessPermission('currency_revaluation', 'add');
 
   Map<String, String> _kindLabels(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return {
       'bank': t.accountTypeBank,
       'cash_register': t.cashBox,
@@ -79,18 +80,18 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).fxPerCreateRevaluationDocument),
+        title: Text(appL10n().fxPerCreateRevaluationDocument),
         content: Text(
-          '${AppLocalizations.of(context).fxPerAManualAdjustingDocumentIsCreated}${AppLocalizations.of(context).fxPerTheNativeCurrencyBalanceDoesNot}',
+          '${appL10n().fxPerAManualAdjustingDocumentIsCreated}${appL10n().fxPerTheNativeCurrencyBalanceDoesNot}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).create),
+            child: Text(appL10n().create),
           ),
         ],
       ),
@@ -110,8 +111,8 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
         SnackBarHelper.show(
           context,
           message: code != null
-              ? AppLocalizations.of(context).fxPerRevaluationDocumentP0WasCreated('${code}')
-              : AppLocalizations.of(context).fxPerRevaluationDocumentCreated,
+              ? appL10n().fxPerRevaluationDocumentP0WasCreated('${code}')
+              : appL10n().fxPerRevaluationDocumentCreated,
         );
         await _loadPreview();
       }
@@ -140,13 +141,13 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).fxPerPeriodEndRevaluation),
+        title: Text(appL10n().fxPerPeriodEndRevaluation),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           IconButton(
             onPressed: _loading ? null : _loadPreview,
             icon: const Icon(Icons.refresh),
-            tooltip: AppLocalizations.of(context).workflowRefresh,
+            tooltip: appL10n().workflowRefresh,
           ),
         ],
       ),
@@ -156,7 +157,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              AppLocalizations.of(context).fxPerThisSectionIsOnlyActiveFor,
+              appL10n().fxPerThisSectionIsOnlyActiveFor,
               textAlign: TextAlign.center,
             ),
           ),
@@ -175,7 +176,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.post_add),
-              label: Text(AppLocalizations.of(context).fxPerCreateRevaluationDocument),
+              label: Text(appL10n().fxPerCreateRevaluationDocument),
             )
           : null,
     );
@@ -184,13 +185,13 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
   Widget _buildBody(ThemeData theme) {
     final p = _preview;
     if (p == null) {
-      return Center(child: Text(AppLocalizations.of(context).barcodeLabelPreviewEmpty));
+      return Center(child: Text(appL10n().barcodeLabelPreviewEmpty));
     }
     final positions = (p['positions'] as List?) ?? const [];
     final base = p['base_currency'] is Map
         ? Map<String, dynamic>.from(p['base_currency'] as Map)
         : <String, dynamic>{};
-    final baseCode = base['code']?.toString() ?? AppLocalizations.of(context).invLeftBase;
+    final baseCode = base['code']?.toString() ?? appL10n().invLeftBase;
 
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final raw in positions) {
@@ -208,7 +209,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          '${AppLocalizations.of(context).fxPerMonetaryFxBalancesBankCashPetty('${baseCode}')}${AppLocalizations.of(context).fxPerTheNativeCurrencyStockDoesNot}',
+          '${appL10n().fxPerMonetaryFxBalancesBankCashPetty('${baseCode}')}${appL10n().fxPerTheNativeCurrencyStockDoesNot}',
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 12),
@@ -218,12 +219,12 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
           children: [
             _chip(
               theme,
-              AppLocalizations.of(context).fxPerAdjustableItems,
+              appL10n().fxPerAdjustableItems,
               '${p['adjustable_count'] ?? 0}',
             ),
             _chip(
               theme,
-              AppLocalizations.of(context).fxPerUnrealizedGain,
+              appL10n().fxPerUnrealizedGain,
               formatWithThousands(
                 num.tryParse('${p['total_unrealized_gain_base']}') ?? 0,
                 decimalPlaces: 0,
@@ -231,7 +232,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
             ),
             _chip(
               theme,
-              AppLocalizations.of(context).fxPerUnrealizedLoss,
+              appL10n().fxPerUnrealizedLoss,
               formatWithThousands(
                 num.tryParse('${p['total_unrealized_loss_base']}') ?? 0,
                 decimalPlaces: 0,
@@ -244,7 +245,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 32),
             child: Text(
-              AppLocalizations.of(context).fxPerNoOpenFxBalanceWasFound,
+              appL10n().fxPerNoOpenFxBalanceWasFound,
               style: theme.textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
@@ -282,15 +283,15 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
         subtitle: Text(
           [
             '${row['currency_code'] ?? row['currency_id']}',
-            AppLocalizations.of(context).fxPerNativeBalanceP0('${formatWithThousands(num.tryParse('${row['native_balance']}') ?? 0, decimalPlaces: 2)}'),
-            if (err != null) AppLocalizations.of(context).docDlgErrorP0('${err}'),
+            appL10n().fxPerNativeBalanceP0('${formatWithThousands(num.tryParse('${row['native_balance']}') ?? 0, decimalPlaces: 2)}'),
+            if (err != null) appL10n().docDlgErrorP0('${err}'),
             if (row['needs_backfill_warning'] == true)
-              AppLocalizations.of(context).fxPerWarningBaseBookValueIsIncomplete,
+              appL10n().fxPerWarningBaseBookValueIsIncomplete,
           ].join('\n'),
         ),
         isThreeLine: true,
         trailing: Text(
-          skipped ? AppLocalizations.of(context).fxPerNoAdjustment : formatWithThousands(adj, decimalPlaces: 0),
+          skipped ? appL10n().fxPerNoAdjustment : formatWithThousands(adj, decimalPlaces: 0),
           style: theme.textTheme.titleSmall?.copyWith(
             color: skipped
                 ? theme.colorScheme.outline

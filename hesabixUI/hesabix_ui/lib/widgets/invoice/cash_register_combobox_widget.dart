@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/cash_register_service.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -101,9 +102,9 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
       if (selected.name.isNotEmpty) {
         return currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name;
       }
-      return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister);
+      return (widget.hintText ?? appL10n().docDlgSearchAndSelectCashRegister);
     }
-    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister);
+    return (widget.hintText ?? appL10n().docDlgSearchAndSelectCashRegister);
   }
 
   void _syncDenseDisplayText() {
@@ -190,7 +191,7 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
         final balanceValue = balance is num ? balance.toDouble() : (balance != null ? double.tryParse(balance.toString()) : null);
         return CashRegisterOption(
           '${m['id']}',
-          (m['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown),
+          (m['name']?.toString() ?? appL10n().taxVatUnknown),
           currencyId: currencyId is int ? currencyId : int.tryParse('${currencyId ?? ''}'),
           balance: balanceValue,
         );
@@ -227,7 +228,7 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
       SnackBarHelper.showError(
       context,
       message:
-          AppLocalizations.of(context).cashCmbErrorLoadingCashRegistersP0('${ErrorExtractor.forContext(e, context)}'),
+          appL10n().cashCmbErrorLoadingCashRegistersP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
@@ -261,8 +262,8 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _CashRegisterPickerBottomSheet(
-            label: (widget.label ?? AppLocalizations.of(context).cashBox),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister),
+            label: (widget.label ?? appL10n().cashBox),
+            hintText: (widget.hintText ?? appL10n().docDlgSearchAndSelectCashRegister),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -292,8 +293,8 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
     final text = (widget.selectedRegisterId != null && widget.selectedRegisterId!.isNotEmpty)
         ? (selected.name.isNotEmpty
             ? (currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name)
-            : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister))
-        : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister);
+            : (widget.hintText ?? appL10n().docDlgSearchAndSelectCashRegister))
+        : (widget.hintText ?? appL10n().docDlgSearchAndSelectCashRegister);
 
     if (widget.dense) {
       return TextFormField(
@@ -303,14 +304,14 @@ class _CashRegisterComboboxWidgetState extends State<CashRegisterComboboxWidget>
         validator: widget.isRequired
             ? (_) {
                 if (widget.selectedRegisterId == null || widget.selectedRegisterId!.isEmpty) {
-                  return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).cashBox)}');
+                  return appL10n().detSelSelectingP0IsRequired('${(widget.label ?? appL10n().cashBox)}');
                 }
                 return null;
               }
             : null,
         decoration: InputDecoration(
-          labelText: (widget.label ?? AppLocalizations.of(context).cashBox),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectCashRegister),
+          labelText: (widget.label ?? appL10n().cashBox),
+          hintText: (widget.hintText ?? appL10n().docDlgSearchAndSelectCashRegister),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -398,13 +399,13 @@ class _CashRegisterPickerBottomSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(label ?? '', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               const Spacer(),
               if (onAddNew != null)
                 IconButton(
                   onPressed: onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: AppLocalizations.of(context).cashCmbAddCashRegister,
+                  tooltip: appL10n().cashCmbAddCashRegister,
                   color: colorScheme.primary,
                 ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -453,7 +454,7 @@ class _CashRegisterPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.point_of_sale, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? AppLocalizations.of(context).cashCmbNoCashRegisterMatchedTheseDetails : AppLocalizations.of(context).cashCmbNoCashRegistersAreRecorded,
+                              hasSearched ? appL10n().cashCmbNoCashRegisterMatchedTheseDetails : appL10n().cashCmbNoCashRegistersAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],

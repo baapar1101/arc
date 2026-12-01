@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -107,9 +108,9 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
 
   String _priceLabel(Map<String, dynamic> item) {
     final price = item['price_amount'];
-    if (price == null || (price is num && price <= 0)) return AppLocalizations.of(context).free;
-    if (item['is_purchased'] == true) return AppLocalizations.of(context).pluginMarketplacePlanPurchased;
-    return AppLocalizations.of(context).aiMktPriceP0('${price}');
+    if (price == null || (price is num && price <= 0)) return appL10n().free;
+    if (item['is_purchased'] == true) return appL10n().pluginMarketplacePlanPurchased;
+    return appL10n().aiMktPriceP0('${price}');
   }
 
   Future<void> _installPackage(Map<String, dynamic> item) async {
@@ -153,7 +154,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
     try {
       await _aiService.installSkill(businessId: widget.businessId, packageId: packageId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiMktSkillInstalled);
+      SnackBarHelper.show(context, message: appL10n().aiMktSkillInstalled);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -176,7 +177,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
         anthropicSkillId: skillId,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillAnthropicSkillInstalled);
+      SnackBarHelper.show(context, message: appL10n().aiSkillAnthropicSkillInstalled);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -224,7 +225,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
         action: OutlinedButton.icon(
           onPressed: _busy ? null : _load,
           icon: const Icon(Icons.refresh_rounded),
-          label: Text(AppLocalizations.of(context).crmSeqReload),
+          label: Text(appL10n().crmSeqReload),
         ),
       );
     }
@@ -246,8 +247,8 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
     if (_anthropicItems.isEmpty) {
       return AIEmptyState(
         icon: Icons.auto_awesome_outlined,
-        title: AppLocalizations.of(context).aiMktNoSkillIsInTheAnthropic,
-        subtitle: AppLocalizations.of(context).aiMktCheckAgainLaterOrUseThe,
+        title: appL10n().aiMktNoSkillIsInTheAnthropic,
+        subtitle: appL10n().aiMktCheckAgainLaterOrUseThe,
       );
     }
 
@@ -260,7 +261,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
                 item['anthropic_skill_id']?.toString() ??
                 '',
             description: item['description']?.toString() ?? '',
-            priceLabel: AppLocalizations.of(context).free,
+            priceLabel: appL10n().free,
             busy: _busy,
             leadingIcon: Icons.auto_awesome_outlined,
             onInstall: () {
@@ -279,12 +280,12 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).aiMktAiSkillsMarketplace),
+        title: Text(appL10n().aiMktAiSkillsMarketplace),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: AppLocalizations.of(context).aiMktCommunity),
+            Tab(text: appL10n().aiMktCommunity),
             Tab(text: BrandConfig.displayName()),
             const Tab(text: 'Anthropic'),
           ],
@@ -306,7 +307,7 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).aiMktSearchSkills,
+                    hintText: appL10n().aiMktSearchSkills,
                     prefixIcon: const Icon(Icons.search_rounded),
                     isDense: true,
                     filled: true,
@@ -327,16 +328,16 @@ class _AISkillsMarketplacePageState extends State<AISkillsMarketplacePage>
                         _buildPackageList(
                           _marketItems,
                           isOfficial: false,
-                          emptyTitle: AppLocalizations.of(context).aiMktNoSkillFound,
+                          emptyTitle: appL10n().aiMktNoSkillFound,
                           emptySubtitle:
-                              AppLocalizations.of(context).aiMktChangeTheSearchTermOrTry,
+                              appL10n().aiMktChangeTheSearchTermOrTry,
                         ),
                         _buildPackageList(
                           _officialItems,
                           isOfficial: true,
-                          emptyTitle: AppLocalizations.of(context).aiMktNoOfficialSkillFound,
+                          emptyTitle: appL10n().aiMktNoOfficialSkillFound,
                           emptySubtitle: BrandConfig.rebrand(
-                            AppLocalizations.of(context).aiMktOfficialHesabixSkillsWillAppearHere,
+                            appL10n().aiMktOfficialHesabixSkillsWillAppearHere,
                           ),
                         ),
                         _buildAnthropicList(),

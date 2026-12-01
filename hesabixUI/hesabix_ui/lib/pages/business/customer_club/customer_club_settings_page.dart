@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/customer_club_service.dart';
@@ -205,7 +206,7 @@ class _CustomerClubSettingsPageState extends State<CustomerClubSettingsPage> {
   }
 
   Future<void> _saveSettings() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final payload = <String, dynamic>{
         'enabled': _enabled,
@@ -258,7 +259,7 @@ class _CustomerClubSettingsPageState extends State<CustomerClubSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final canManage = _computeCanManage();
 

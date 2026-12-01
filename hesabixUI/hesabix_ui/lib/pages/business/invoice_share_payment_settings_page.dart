@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/payment_gateway_service.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
@@ -89,12 +90,12 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
       if (_gateways.isEmpty) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).invShareThisBusinessHasNoActivePayment,
+          message: appL10n().invShareThisBusinessHasNoActivePayment,
         );
         return;
       }
       if (_gatewayId == null) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).invShareSelectingAGatewayIsRequired);
+        SnackBarHelper.showError(context, message: appL10n().invShareSelectingAGatewayIsRequired);
         return;
       }
     }
@@ -109,7 +110,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
         },
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).advancedProductionSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().advancedProductionSaved);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -127,7 +128,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).businessSettingsInvoiceSharePayment),
+        title: Text(appL10n().businessSettingsInvoiceSharePayment),
         leading: businessSubpageBackLeading(context, widget.businessId),
       ),
       body: _loading
@@ -144,7 +145,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                         FilledButton.icon(
                           onPressed: _loadAll,
                           icon: const Icon(Icons.refresh),
-                          label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                          label: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -154,16 +155,16 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      AppLocalizations.of(context).invShareTheseValuesAreAppliedAsThe
-                      AppLocalizations.of(context).invShareAfterTheCustomerReturnsFromThe,
+                      appL10n().invShareTheseValuesAreAppliedAsThe +
+                      appL10n().invShareAfterTheCustomerReturnsFromThe,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 20),
                     SwitchListTile(
-                      title: Text(AppLocalizations.of(context).invShareDefaultOnlinePaymentEnabled),
-                      subtitle: Text(AppLocalizations.of(context).invShareYouCanChangeThisForEach),
+                      title: Text(appL10n().invShareDefaultOnlinePaymentEnabled),
+                      subtitle: Text(appL10n().invShareYouCanChangeThisForEach),
                       value: _enabled,
                       onChanged: _saving
                           ? null
@@ -181,7 +182,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                       )
                     else if (_gateways.isEmpty)
                       Text(
-                        AppLocalizations.of(context).docDlgNoPaymentGatewayIsDefinedFor,
+                        appL10n().docDlgNoPaymentGatewayIsDefinedFor,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                       )
                     else ...[
@@ -189,7 +190,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                       DropdownButtonFormField<int?>(
                         value: dropdownValue,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).invShareDefaultGateway,
+                          labelText: appL10n().invShareDefaultGateway,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -218,7 +219,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save_outlined),
-                      label: Text(_saving ? AppLocalizations.of(context).adminStorageSaveInProgress : AppLocalizations.of(context).save),
+                      label: Text(_saving ? appL10n().adminStorageSaveInProgress : appL10n().save),
                     ),
                   ],
                 ),

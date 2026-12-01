@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../models/person_model.dart';
@@ -36,7 +37,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
   bool _canManage = false;
   bool _canRedeem = false;
 
-  AppLocalizations get t => AppLocalizations.of(context);
+  AppLocalizations get t => appL10n();
 
   @override
   void initState() {

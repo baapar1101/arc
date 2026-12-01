@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/currency_service.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -86,7 +87,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).bizInfoErrorLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().bizInfoErrorLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -126,7 +127,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       await _syncAuthStoreCurrencies();
       
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurTheCurrencyWasAdded);
+        SnackBarHelper.show(context, message: appL10n().bizCurTheCurrencyWasAdded);
         if (wasFirstSecondary && _businessCurrencies.isNotEmpty) {
           await _showMultiCurrencyOnboarding();
         }
@@ -148,40 +149,40 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       builder: (ctx) {
         final theme = Theme.of(ctx);
         return AlertDialog(
-          title: Text(AppLocalizations.of(context).bizCurMultiCurrencyIsOn),
+          title: Text(appL10n().bizCurMultiCurrencyIsOn),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  AppLocalizations.of(context).bizCurCurrencyFeaturesNowAppearInThe,
+                  appL10n().bizCurCurrencyFeaturesNowAppearInThe,
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 14),
                 _onboardingStep(
                   theme,
                   Icons.currency_exchange,
-                  AppLocalizations.of(context).bizCur1DailyReferenceRate,
-                  AppLocalizations.of(context).bizCurUseTheFxRateChipIn,
+                  appL10n().bizCur1DailyReferenceRate,
+                  appL10n().bizCurUseTheFxRateChipIn,
                 ),
                 _onboardingStep(
                   theme,
                   Icons.receipt_long,
-                  AppLocalizations.of(context).bizCur2InvoiceAndPayment,
-                  AppLocalizations.of(context).bizCurPickTheCurrencyAndRateOn,
+                  appL10n().bizCur2InvoiceAndPayment,
+                  appL10n().bizCurPickTheCurrencyAndRateOn,
                 ),
                 _onboardingStep(
                   theme,
                   Icons.filter_alt_outlined,
-                  AppLocalizations.of(context).bizCur3DocumentsAndReports,
-                  AppLocalizations.of(context).bizCurUseTheCurrencyFilterAtThe,
+                  appL10n().bizCur3DocumentsAndReports,
+                  appL10n().bizCurUseTheCurrencyFilterAtThe,
                 ),
                 _onboardingStep(
                   theme,
                   Icons.people_outline,
-                  AppLocalizations.of(context).bizCur4People,
-                  AppLocalizations.of(context).bizCurEachCurrencyBalanceAndTheBase,
+                  appL10n().bizCur4People,
+                  appL10n().bizCurEachCurrencyBalanceAndTheBase,
                 ),
               ],
             ),
@@ -189,12 +190,12 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).verificationLater),
+              child: Text(appL10n().verificationLater),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx),
               icon: const Icon(Icons.check),
-              label: Text(AppLocalizations.of(context).gotIt),
+              label: Text(appL10n().gotIt),
             ),
           ],
         );
@@ -242,21 +243,21 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
         final count = usage['document_count'] as int? ?? usage['total'] as int? ?? 0;
         final detail = blockers.isNotEmpty
             ? blockers.join('\n• ')
-            : AppLocalizations.of(context).bizCurThisCurrencyIsUsedInP0('${count}');
+            : appL10n().bizCurThisCurrencyIsUsedInP0('${count}');
         if (mounted) {
           await showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text(AppLocalizations.of(context).bizCurCannotDelete),
+              title: Text(appL10n().bizCurCannotDelete),
               content: Text(
                 blockers.isNotEmpty
-                    ? AppLocalizations.of(context).bizCurThisCurrencyCannotBeDeletedP0('${detail}')
+                    ? appL10n().bizCurThisCurrencyCannotBeDeletedP0('${detail}')
                     : detail,
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text(AppLocalizations.of(context).gotIt),
+                  child: Text(appL10n().gotIt),
                 ),
               ],
             ),
@@ -269,16 +270,16 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(AppLocalizations.of(context).bizCurConfirmCurrencyDeletion),
-          content: Text(AppLocalizations.of(context).bizCurAreYouSureYouWantTo('${currencyTitle}')),
+          title: Text(appL10n().bizCurConfirmCurrencyDeletion),
+          content: Text(appL10n().bizCurAreYouSureYouWantTo('${currencyTitle}')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(AppLocalizations.of(context).reportTemplateDelete),
+              child: Text(appL10n().reportTemplateDelete),
             ),
           ],
         ),
@@ -297,7 +298,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       await _syncAuthStoreCurrencies();
       
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurTheCurrencyWasDeleted);
+        SnackBarHelper.show(context, message: appL10n().bizCurTheCurrencyWasDeleted);
       }
     } catch (e) {
       if (mounted) {
@@ -322,7 +323,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
     
     if (availableCurrencies.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurAllAvailableCurrenciesHaveAlreadyBeen);
+        SnackBarHelper.show(context, message: appL10n().bizCurAllAvailableCurrenciesHaveAlreadyBeen);
       }
       return;
     }
@@ -355,7 +356,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
       await _loadCurrencies();
       
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizCurTheDefaultCurrencyWasSet);
+        SnackBarHelper.show(context, message: appL10n().bizCurTheDefaultCurrencyWasSet);
       }
     } catch (e) {
       if (mounted) {
@@ -376,7 +377,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     if (_loading) {
@@ -403,7 +404,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _loadCurrencies,
-                child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                child: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -449,7 +450,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(context).defaultCurrency,
+                                    appL10n().defaultCurrency,
                                     style: TextStyle(fontSize: 12),
                                   ),
                                 ),
@@ -460,19 +461,19 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       ),
                       IconButton(
                         icon: const Icon(Icons.info_outline),
-                        tooltip: AppLocalizations.of(context).bizCurThisCurrencyWasChosenWhenThe,
+                        tooltip: appL10n().bizCurThisCurrencyWasChosenWhenThe,
                         onPressed: () {
                           showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: Text(AppLocalizations.of(context).defaultCurrency),
+                              title: Text(appL10n().defaultCurrency),
                               content: Text(
-                                AppLocalizations.of(context).bizCurThisCurrencyWasChosenWhenThe2,
+                                appL10n().bizCurThisCurrencyWasChosenWhenThe2,
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context),
-                                  child: Text(AppLocalizations.of(context).gotIt),
+                                  child: Text(appL10n().gotIt),
                                 ),
                               ],
                             ),
@@ -499,7 +500,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                           SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              AppLocalizations.of(context).bizCurThisBusinessHasNoDefaultCurrency,
+                              appL10n().bizCurThisBusinessHasNoDefaultCurrency,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: SemanticColorResolver.warning(context),
@@ -511,7 +512,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       ),
                       SizedBox(height: 12),
                       Text(
-                        AppLocalizations.of(context).bizCurSelectADefaultCurrencySoYou,
+                        appL10n().bizCurSelectADefaultCurrencySoYou,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 13,
@@ -521,9 +522,9 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                       DropdownButtonFormField<int>(
                         value: _selectedDefaultCurrencyId,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).bizInfoDefaultCurrency,
+                          labelText: appL10n().bizInfoDefaultCurrency,
                           border: const OutlineInputBorder(),
-                          helperText: AppLocalizations.of(context).bizInfoThisCurrencyIsUsedByDefault,
+                          helperText: appL10n().bizInfoThisCurrencyIsUsedByDefault,
                           filled: true,
                           fillColor: Colors.white,
                         ),
@@ -555,7 +556,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : Icon(Icons.check),
-                          label: Text(_savingDefaultCurrency ? AppLocalizations.of(context).saving : AppLocalizations.of(context).bizCurSetDefaultCurrency),
+                          label: Text(_savingDefaultCurrency ? appL10n().saving : appL10n().bizCurSetDefaultCurrency),
                           style: FilledButton.styleFrom(
                             backgroundColor: SemanticColorResolver.warning(context),
                             foregroundColor: Colors.white,
@@ -582,7 +583,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                         Icon(Icons.currency_exchange, color: cs.primary),
                         const SizedBox(width: 8),
                         Text(
-                          AppLocalizations.of(context).extraCurrencies,
+                          appL10n().extraCurrencies,
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -593,7 +594,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                         padding: const EdgeInsets.all(16),
                         child: Center(
                           child: Text(
-                            AppLocalizations.of(context).bizCurNoExtraCurrencyHasBeenAdded,
+                            appL10n().bizCurNoExtraCurrencyHasBeenAdded,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         ),
@@ -612,7 +613,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                               IconButton(
                                 icon: const Icon(Icons.delete_outline),
                                 color: cs.error,
-                                tooltip: AppLocalizations.of(context).aCurrenciesAdminPageDeleteCurrency,
+                                tooltip: appL10n().aCurrenciesAdminPageDeleteCurrency,
                                 onPressed: () => _removeCurrency(
                                   currency['id'] as int,
                                   currency['title'] ?? currency['code'] ?? '',
@@ -626,7 +627,7 @@ class _BusinessCurrenciesSettingsPageState extends State<BusinessCurrenciesSetti
                     OutlinedButton.icon(
                       onPressed: _showAddCurrencyDialog,
                       icon: const Icon(Icons.add),
-                      label: Text(AppLocalizations.of(context).bizCurAddCurrency),
+                      label: Text(appL10n().bizCurAddCurrency),
                     ),
                   ],
                 ),
@@ -734,14 +735,14 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).bizCurSelectANewCurrency,
+                          appL10n().bizCurSelectANewCurrency,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          AppLocalizations.of(context).bizCurP0CurrenciesAvailable('${widget.availableCurrencies.length}'),
+                          appL10n().bizCurP0CurrenciesAvailable('${widget.availableCurrencies.length}'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -752,7 +753,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -768,7 +769,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context).bizCurSearchByNameCodeOrCurrency,
+                        hintText: appL10n().bizCurSearchByNameCodeOrCurrency,
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -788,7 +789,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                           Icons.clear,
                           color: hasText ? null : Colors.transparent,
                         ),
-                        tooltip: AppLocalizations.of(context).clear,
+                        tooltip: appL10n().clear,
                         onPressed: hasText ? () => _searchController.clear() : null,
                       );
                     },
@@ -812,14 +813,14 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            AppLocalizations.of(context).businessesHubNoSearchResults,
+                            appL10n().businessesHubNoSearchResults,
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            AppLocalizations.of(context).bizCurTryADifferentSearch,
+                            appL10n().bizCurTryADifferentSearch,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                             ),
@@ -955,7 +956,7 @@ class _AddCurrencyDialogState extends State<_AddCurrencyDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                 ],
               ),

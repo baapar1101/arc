@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
@@ -396,7 +397,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsP0PreviousSalesAreStillBeing('${pending.length}'),
+              appL10n().qsP0PreviousSalesAreStillBeing('${pending.length}'),
         );
         for (final job in pending) {
           final requestId = job['request_id']?.toString();
@@ -440,8 +441,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message: message == null || message.isEmpty
-              ? AppLocalizations.of(context).qsAPreviousSaleWasNotSaved
-              : AppLocalizations.of(context).qsAPreviousSaleWasNotSaved2('${message}'),
+              ? appL10n().qsAPreviousSaleWasNotSaved
+              : appL10n().qsAPreviousSaleWasNotSaved2('${message}'),
           isError: true,
         );
       }
@@ -462,8 +463,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message: invoiceCode == null || invoiceCode.isEmpty
-              ? AppLocalizations.of(context).qsThePreviousSaleWasSaved
-              : AppLocalizations.of(context).qsThePreviousSaleWasSavedP0('${invoiceCode}'),
+              ? appL10n().qsThePreviousSaleWasSaved
+              : appL10n().qsThePreviousSaleWasSavedP0('${invoiceCode}'),
         );
       }
     } catch (_) {
@@ -566,7 +567,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).quickSalesPinnedLimitReached(
+        message: appL10n().quickSalesPinnedLimitReached(
           _pinnedMaxCount,
         ),
         isError: true,
@@ -580,7 +581,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).quickSalesProductPinned,
+        message: appL10n().quickSalesProductPinned,
       );
     } catch (e) {
       if (!mounted) return;
@@ -605,7 +606,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).quickSalesProductUnpinned,
+        message: appL10n().quickSalesProductUnpinned,
       );
     } catch (e) {
       if (!mounted) return;
@@ -878,7 +879,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
         setState(() {
@@ -960,7 +961,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       _parkedStorageWarningShown = true;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).qsParkedSalesCouldNotBeSaved,
+        message: appL10n().qsParkedSalesCouldNotBeSaved,
         isError: true,
       );
     }
@@ -1156,7 +1157,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   void _startNewSale() {
     if (_isSaving) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_isActiveSaleBlank) {
       SnackBarHelper.show(
         context,
@@ -1262,7 +1263,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).qsTheSaleCartWasKeptYou,
+            appL10n().qsTheSaleCartWasKeptYou,
       );
     }
     return renewedSaleId;
@@ -1274,7 +1275,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).qsThisCartIsStillBeingSaved,
+            appL10n().qsThisCartIsStillBeingSaved,
       );
       return;
     }
@@ -1307,7 +1308,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ? _isActiveSaleBlank
         : sale.isBlank(anonymousCustomerId: _anonymousCustomer?.id);
     if (!isBlank) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -1316,7 +1317,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text(AppLocalizations.of(context).qsCancel),
+              child: Text(appL10n().qsCancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
@@ -1406,20 +1407,20 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (!_shouldShowParkedSalesBar && _deferredStockShortages.isEmpty) {
       return child;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       children: [
         if (_deferredStockShortages.isNotEmpty)
           MaterialBanner(
             content: Text(
-              AppLocalizations.of(context).qsP0SalesWithStockShortageAre('${_deferredStockShortages.length}'),
+              appL10n().qsP0SalesWithStockShortageAre('${_deferredStockShortages.length}'),
             ),
             actions: [
               TextButton(
                 onPressed: _isSaving || _reviewingStockShortage
                     ? null
                     : () => unawaited(_reviewDeferredStockShortage()),
-                child: Text(AppLocalizations.of(context).qsReviewShortage),
+                child: Text(appL10n().qsReviewShortage),
               ),
             ],
           ),
@@ -1701,7 +1702,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         overpaymentAmount: _changeAmount,
         currencyUnit: _paymentCurrencyUnit,
         decimalPlaces: _invoiceCurrencyDecimalPlaces,
-        customerName: _selectedCustomer?.name ?? AppLocalizations.of(context).quickSalesParkedAnonymousCustomer,
+        customerName: _selectedCustomer?.name ?? appL10n().quickSalesParkedAnonymousCustomer,
         customerId: _selectedCustomer?.id,
         isAnonymousCustomer: _isAnonymousSelected,
         initialValue: _validChangeResolution,
@@ -1730,7 +1731,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         _defaultCurrencyId,
         _businessCurrenciesCache,
       ) ??
-      AppLocalizations.of(context).taxCurrencyRial;
+      appL10n().taxCurrencyRial;
 
   void _onPaymentsChanged(List<InvoiceTransaction> payments) {
     setState(() {
@@ -1874,7 +1875,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     required num totalAmount,
     required _QuickSalesShareSnapshot shareSnapshot,
   }) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final notes = <String>[];
 
     if (!widget.authStore.canWriteSection('invoices')) {
@@ -1940,8 +1941,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               notes.add(t.personShareSmsSent);
             } else {
               final error = smsResult?['error']?.toString() ?? '';
-              if (error.contains(AppLocalizations.of(context).workflowTemplateDefault) ||
-                  error.contains(AppLocalizations.of(context).isActive) ||
+              if (error.contains(appL10n().workflowTemplateDefault) ||
+                  error.contains(appL10n().isActive) ||
                   error.contains('template')) {
                 notes.add(t.quickSalesShareNoTemplateHint);
               } else if (error.isNotEmpty) {
@@ -1979,8 +1980,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               notes.add(t.quickSalesShareEmailSent);
             } else {
               final error = emailResult?['error']?.toString() ?? '';
-              if (error.contains(AppLocalizations.of(context).workflowTemplateDefault) ||
-                  error.contains(AppLocalizations.of(context).isActive) ||
+              if (error.contains(appL10n().workflowTemplateDefault) ||
+                  error.contains(appL10n().isActive) ||
                   error.contains('template')) {
                 notes.add(t.quickSalesShareNoTemplateHint);
               } else if (error.isNotEmpty) {
@@ -2031,7 +2032,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsErrorAddingProductP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().qsErrorAddingProductP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -2083,7 +2084,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             : await showDialog<Map<String, dynamic>>(
                 context: context,
                 builder: (_) => QuickSalesVariantPicker(
-                  title: AppLocalizations.of(context).qsSeveralResultsForP0('${code.trim()}'),
+                  title: appL10n().qsSeveralResultsForP0('${code.trim()}'),
                   matches: exact,
                 ),
               );
@@ -2214,7 +2215,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           });
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).qsNoProductFound,
+            message: appL10n().qsNoProductFound,
             isError: true,
           );
         }
@@ -2261,7 +2262,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).qsSearchErrorP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().qsSearchErrorP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -2281,7 +2282,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).qsYouDoNotHavePermissionTo,
+          message: appL10n().qsYouDoNotHavePermissionTo,
           isError: true,
         );
       }
@@ -2334,7 +2335,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           } catch (e) {
             SnackBarHelper.show(
               context,
-              message: AppLocalizations.of(context).qsTheProductWasSavedButAdding('${_errorText(e)}'),
+              message: appL10n().qsTheProductWasSavedButAdding('${_errorText(e)}'),
               isError: true,
             );
           }
@@ -2355,7 +2356,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsErrorOpeningTheAddProductDialog('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().qsErrorOpeningTheAddProductDialog('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -2414,7 +2415,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       }
     } catch (e) {
       // در صورت خطا، null برگردان تا از قیمت پایه استفاده شود
-      debugPrint(AppLocalizations.of(context).qsPageErrorLoadingPriceFromPriceList('${e}'));
+      debugPrint(appL10n().qsPageErrorLoadingPriceFromPriceList('${e}'));
     }
 
     _priceListCache[productId] = null;
@@ -2441,7 +2442,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsTheCartHasUniqueItemsFrom,
+              appL10n().qsTheCartHasUniqueItemsFrom,
           isError: true,
         );
         return;
@@ -2598,7 +2599,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         instanceExpired &&
         !_canSellExpiredUnique(product)) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: t.quickSalesExpiredInstanceBlocked,
@@ -2936,14 +2937,14 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).qsClearCart),
+        title: Text(appL10n().qsClearCart),
         content: Text(
-          AppLocalizations.of(context).qsRemoveAllP0ProductsFromThe('${_cartItems.length}'),
+          appL10n().qsRemoveAllP0ProductsFromThe('${_cartItems.length}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).qsCancel),
+            child: Text(appL10n().qsCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -2951,7 +2952,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: Text(AppLocalizations.of(context).qsClear),
+            child: Text(appL10n().qsClear),
           ),
         ],
       ),
@@ -2965,7 +2966,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         _globalDiscountValueController.clear();
       });
       _barcodeFocus.requestFocus();
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).qsCartCleared);
+      SnackBarHelper.show(context, message: appL10n().qsCartCleared);
     }
   }
 
@@ -3050,7 +3051,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       builder: (dialogContext) => QuickSalesStockShortageDialog(
         shortages: shortages,
         saleLabel:
-            AppLocalizations.of(context).qsP0P1Items('${_selectedCustomer?.name ?? AppLocalizations.of(context).qsUnknownCustomer}', '${_cartItems.length}'),
+            appL10n().qsP0P1Items('${_selectedCustomer?.name ?? appL10n().qsUnknownCustomer}', '${_cartItems.length}'),
         workflowEnabled: _enableStockShortageOverride,
         canOverride: widget.authStore.hasBusinessPermission(
           'inventory',
@@ -3085,24 +3086,24 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           scrollable: true,
-          title: Text(AppLocalizations.of(context).qsSubmitOnceWithNegativeStock),
+          title: Text(appL10n().qsSubmitOnceWithNegativeStock),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 value: reason,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).qsReason),
+                decoration: InputDecoration(labelText: appL10n().qsReason),
                 items: [
                   DropdownMenuItem(
                     value: 'physical_stock_exists',
-                    child: Text(AppLocalizations.of(context).qsTheItemIsPhysicallyInStock),
+                    child: Text(appL10n().qsTheItemIsPhysicallyInStock),
                   ),
                   DropdownMenuItem(
                     value: 'urgent_sale',
-                    child: Text(AppLocalizations.of(context).qsUrgentSaleAdjustmentWillBeDone),
+                    child: Text(appL10n().qsUrgentSaleAdjustmentWillBeDone),
                   ),
-                  DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context).qsOther)),
+                  DropdownMenuItem(value: 'other', child: Text(appL10n().qsOther)),
                 ],
                 onChanged: (value) => setDialogState(
                   () => reason = value ?? 'physical_stock_exists',
@@ -3113,8 +3114,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 controller: note,
                 decoration: InputDecoration(
                   labelText: reason == 'other'
-                      ? AppLocalizations.of(context).qsNoteRequired
-                      : AppLocalizations.of(context).qsNoteOptional,
+                      ? appL10n().qsNoteRequired
+                      : appL10n().qsNoteOptional,
                 ),
                 maxLines: 2,
               ),
@@ -3123,7 +3124,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(AppLocalizations.of(context).qsCancel),
+              child: Text(appL10n().qsCancel),
             ),
             FilledButton(
               onPressed: () {
@@ -3135,7 +3136,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       'qs-${widget.businessId}-${DateTime.now().microsecondsSinceEpoch}',
                 });
               },
-              child: Text(AppLocalizations.of(context).qsConfirmAndSubmit),
+              child: Text(appL10n().qsConfirmAndSubmit),
             ),
           ],
         ),
@@ -3181,7 +3182,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     });
     // اعتبارسنجی سبد خرید
     if (_cartItems.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).qsTheCartIsEmpty, isError: true);
+      SnackBarHelper.show(context, message: appL10n().qsTheCartIsEmpty, isError: true);
       setState(() => _saveAction = _QuickSalesSaveAction.none);
       return;
     }
@@ -3191,7 +3192,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).qsDefaultCurrencyIsNotSetSet,
+            appL10n().qsDefaultCurrencyIsNotSetSet,
         isError: true,
       );
       setState(() => _saveAction = _QuickSalesSaveAction.none);
@@ -3202,7 +3203,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (_enableWarehouseDocument && _defaultWarehouseId == null) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).qsSelectingAWarehouseIsRequiredTo,
+        message: appL10n().qsSelectingAWarehouseIsRequiredTo,
         isError: true,
       );
       setState(() => _saveAction = _QuickSalesSaveAction.none);
@@ -3210,7 +3211,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     }
 
     // اعتبارسنجی پرداخت
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_autoCreatePaymentDocument) {
       final paymentError = _validatePayments(t);
       if (paymentError != null) {
@@ -3226,18 +3227,18 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(AppLocalizations.of(context).qsSubmitWithoutReceipt),
+          title: Text(appL10n().qsSubmitWithoutReceipt),
           content: Text(
-            AppLocalizations.of(context).qsNoPaymentIsRecordedAndP0('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}'),
+            appL10n().qsNoPaymentIsRecordedAndP0('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(AppLocalizations.of(context).qsCancel),
+              child: Text(appL10n().qsCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(AppLocalizations.of(context).qsSubmitOnCredit),
+              child: Text(appL10n().qsSubmitOnCredit),
             ),
           ],
         ),
@@ -3383,7 +3384,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsErrorAnonymousCustomerIsNotSet,
+              appL10n().qsErrorAnonymousCustomerIsNotSet,
           isError: true,
         );
         setState(() {
@@ -3464,8 +3465,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message: errorMessage == null || errorMessage.isEmpty
-              ? AppLocalizations.of(context).qsThePreviousSubmitForThisSale
-              : AppLocalizations.of(context).qsThePreviousSubmitForThisSale2('${errorMessage}'),
+              ? appL10n().qsThePreviousSubmitForThisSale
+              : appL10n().qsThePreviousSubmitForThisSale2('${errorMessage}'),
           isError: true,
         );
         if (appliedStockCorrectionToken == null) _markCurrentSaleRequestForRetry();
@@ -3476,7 +3477,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsTheSaleWasSentForSaving,
+              appL10n().qsTheSaleWasSentForSaving,
         );
         unawaited(
           _watchQuickSaleInvoiceJob(
@@ -3500,7 +3501,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       _openBlankSaleAfterSuccessfulSave();
 
-      final successMsg = StringBuffer(AppLocalizations.of(context).invoiceCreatedSuccess);
+      final successMsg = StringBuffer(appL10n().invoiceCreatedSuccess);
       if (invoiceCode != null) successMsg.write(' ($invoiceCode)');
       SnackBarHelper.show(context, message: successMsg.toString());
 
@@ -3519,7 +3520,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       } else if (shouldPrint && resolvedInvoiceId == null) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).qsTheInvoiceWasSavedButThe,
+          message: appL10n().qsTheInvoiceWasSavedButThe,
           isError: true,
         );
       }
@@ -3530,7 +3531,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           SnackBarHelper.show(
             context,
             message:
-                AppLocalizations.of(context).qsInventoryWasAdjustedButTheInvoice,
+                appL10n().qsInventoryWasAdjustedButTheInvoice,
             isError: true,
           );
         } else if (shortages.isNotEmpty && stockOverride == null) {
@@ -3550,7 +3551,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               SnackBarHelper.show(
                 context,
                 message:
-                    AppLocalizations.of(context).qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(correctionError, context)}'),
+                    appL10n().qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(correctionError, context)}'),
                 isError: true,
               );
             }
@@ -3563,20 +3564,20 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             return;
           }
         } else {
-          String errorMessage = AppLocalizations.of(context).qsPageErrorPostingInvoice;
+          String errorMessage = appL10n().qsPageErrorPostingInvoice;
           if (e.toString().contains('INSUFFICIENT_STOCK')) {
-            errorMessage = AppLocalizations.of(context).qsPageStockIsNotEnoughForSome;
+            errorMessage = appL10n().qsPageStockIsNotEnoughForSome;
           } else if (e.toString().contains(
             'QUICK_SALE_CUSTOMER_BALANCE_CHANGED',
           )) {
             errorMessage =
-                AppLocalizations.of(context).qsPageTheCustomerBalanceHasChangedReview;
+                appL10n().qsPageTheCustomerBalanceHasChangedReview;
             unawaited(_refreshCustomerBalance());
           } else if (e.toString().contains('CURRENCY')) {
-            errorMessage = AppLocalizations.of(context).qsPageCurrencySettingsError;
+            errorMessage = appL10n().qsPageCurrencySettingsError;
           } else {
             errorMessage =
-                AppLocalizations.of(context).qsPageErrorPostingInvoiceP0('${ErrorExtractor.forContext(e, context)}');
+                appL10n().qsPageErrorPostingInvoiceP0('${ErrorExtractor.forContext(e, context)}');
           }
           SnackBarHelper.show(context, message: errorMessage, isError: true);
         }
@@ -3653,7 +3654,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).qsAPreviousInventoryAdjustmentExistsBut,
+            appL10n().qsAPreviousInventoryAdjustmentExistsBut,
         isError: true,
       );
     }
@@ -3690,7 +3691,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(error, context)}'),
+            appL10n().qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(error, context)}'),
         isError: true,
       );
     }
@@ -3734,13 +3735,13 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         if (invoiceId == null) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).qsTheSaleWasSavedButNo,
+            message: appL10n().qsTheSaleWasSavedButNo,
             isError: true,
           );
           return;
         }
         _completeQueuedSale(requestId);
-        var message = AppLocalizations.of(context).invoiceCreatedSuccess;
+        var message = appL10n().invoiceCreatedSuccess;
         if (invoiceCode != null && invoiceCode.isNotEmpty) {
           message += ' ($invoiceCode)';
         }
@@ -3776,16 +3777,16 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           return;
         }
         final message = quickSalesStockShortageCodes.contains(errorCode)
-            ? AppLocalizations.of(context).qsPageSaleWasNotPostedStockIs
+            ? appL10n().qsPageSaleWasNotPostedStockIs
             : (job['error_message']?.toString().trim().isNotEmpty == true
                   ? job['error_message'].toString()
-                  : AppLocalizations.of(context).qsPageSaleFailedPleaseTryAgain);
+                  : appL10n().qsPageSaleFailedPleaseTryAgain);
         SnackBarHelper.show(context, message: message, isError: true);
         if (failedSaleId != null) {
           SnackBarHelper.show(
             context,
             message:
-                AppLocalizations.of(context).qsTheSaleCartWasKeptYou,
+                appL10n().qsTheSaleCartWasKeptYou,
           );
         }
         return;
@@ -3803,7 +3804,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).qsTheSaleIsStillBeingSaved,
+            appL10n().qsTheSaleIsStillBeingSaved,
       );
     }
   }
@@ -3842,7 +3843,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       try {
         await _printInvoice(invoiceId: invoiceId, invoiceCode: invoiceCode);
       } catch (e) {
-        followUpNotes.add(AppLocalizations.of(context).qsPagePrintErrorP0('${_errorText(e)}'));
+        followUpNotes.add(appL10n().qsPagePrintErrorP0('${_errorText(e)}'));
       }
     }
 
@@ -3903,7 +3904,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).qsErrorPrintingInvoiceP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().qsErrorPrintingInvoiceP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -4031,7 +4032,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   Widget _cartLotRow(int index, InvoiceLineItem item) {
     if (!_cartItemTracksExpiry(item)) return const SizedBox.shrink();
     final allocs = lotAllocationsFromExtra(item.extraInfo);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final summary = allocs.isEmpty
         ? t.quickSalesFefoSummary
         : allocs.map((e) {
@@ -4075,8 +4076,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           SnackBarHelper.show(
             context,
             message: _enableStockShortageOverride
-                ? AppLocalizations.of(context).qsStockShortageWarningYouWillChoose('${_formatNumber(stock)}')
-                : AppLocalizations.of(context).qsNotEnoughStockAvailableP0('${_formatNumber(stock)}'),
+                ? appL10n().qsStockShortageWarningYouWillChoose('${_formatNumber(stock)}')
+                : appL10n().qsNotEnoughStockAvailableP0('${_formatNumber(stock)}'),
             isError: true,
           );
           if (!_enableStockShortageOverride) return;
@@ -4252,7 +4253,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (!_barcodeSuggestionsLoading && _barcodeSuggestions.isEmpty) {
       return SizedBox(
         height: 90,
-        child: Center(child: Text(AppLocalizations.of(context).qsNoItemFound)),
+        child: Center(child: Text(appL10n().qsNoItemFound)),
       );
     }
     return Column(
@@ -4312,8 +4313,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (code.isNotEmpty)
-                              Text(AppLocalizations.of(context).qsCodeP0('${code}'), style: subStyle),
-                            if (gb != null) Text(AppLocalizations.of(context).qsBarcodeP0('${gb}'), style: subStyle),
+                              Text(appL10n().qsCodeP0('${code}'), style: subStyle),
+                            if (gb != null) Text(appL10n().qsBarcodeP0('${gb}'), style: subStyle),
                           ],
                         )
                       : null,
@@ -4677,11 +4678,11 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           isRequired: false,
           enableQuickCreateOnSubmit: true,
           quickCreateHint: _settings?['quick_customer_group_id'] == null
-              ? AppLocalizations.of(context).qsTheNewCustomerWillBeSaved
-              : AppLocalizations.of(context).qsTheNewCustomerWillBeSaved2,
+              ? appL10n().qsTheNewCustomerWillBeSaved
+              : appL10n().qsTheNewCustomerWillBeSaved2,
           dense: dense,
-          label: AppLocalizations.of(context).qsCustomer,
-          hintText: AppLocalizations.of(context).qsAnonymousCustomer,
+          label: appL10n().qsCustomer,
+          hintText: appL10n().qsAnonymousCustomer,
         ),
         if (!_isAnonymousSelected) ...[
           const SizedBox(height: 6),
@@ -4708,7 +4709,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 8),
-            Expanded(child: Text(AppLocalizations.of(context).qsLoadingAccountBalance)),
+            Expanded(child: Text(appL10n().qsLoadingAccountBalance)),
           ],
         ),
       );
@@ -4724,12 +4725,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           children: [
             Expanded(
               child: Text(
-                AppLocalizations.of(context).qsAccountBalanceCouldNotBeLoaded,
+                appL10n().qsAccountBalanceCouldNotBeLoaded,
                 style: TextStyle(color: cs.onErrorContainer),
               ),
             ),
             IconButton(
-              tooltip: AppLocalizations.of(context).qsTryAgain,
+              tooltip: appL10n().qsTryAgain,
               onPressed: () => unawaited(_refreshCustomerBalance()),
               icon: const Icon(Icons.refresh),
             ),
@@ -4765,12 +4766,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ),
         title: Text.rich(
           TextSpan(
-            text: AppLocalizations.of(context).qsAccountBalance,
+            text: appL10n().qsAccountBalance,
             children: [
               TextSpan(
                 text: isSettled
-                    ? AppLocalizations.of(context).qsSettle
-                    : '${_formatNumber(balance.abs())} $_paymentCurrencyUnit — ${personBalanceStatusLabel(status, AppLocalizations.of(context))}',
+                    ? appL10n().qsSettle
+                    : '${_formatNumber(balance.abs())} $_paymentCurrencyUnit — ${personBalanceStatusLabel(status, appL10n())}',
                 style: TextStyle(
                   color: statusColor,
                   fontWeight: FontWeight.w700,
@@ -4782,9 +4783,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         subtitle: Text(
           _applyCustomerBalance
               ? remainingCredit > _paymentEpsilon
-                    ? AppLocalizations.of(context).qsPayableP0P1RemainingCreditP2('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}', '${_formatNumber(remainingCredit)}')
-                    : AppLocalizations.of(context).qsPageAmountToSettleP0P1('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}')
-              : AppLocalizations.of(context).qsPageApplyTheBalanceToTheAmount,
+                    ? appL10n().qsPayableP0P1RemainingCreditP2('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}', '${_formatNumber(remainingCredit)}')
+                    : appL10n().qsPageAmountToSettleP0P1('${_formatNumber(_paymentTargetAmount)}', '${_paymentCurrencyUnit}')
+              : appL10n().qsPageApplyTheBalanceToTheAmount,
         ),
         value: _applyCustomerBalance,
         onChanged: isSettled || _isSaving
@@ -4807,8 +4808,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }) {
     final dateWidget = DateInputField(
       value: _documentDate,
-      labelText: AppLocalizations.of(context).qsInvoiceDate,
-      hintText: AppLocalizations.of(context).qsSelectDate,
+      labelText: appL10n().qsInvoiceDate,
+      hintText: appL10n().qsSelectDate,
       calendarController: widget.calendarController,
       isDense: true,
       contentPadding: const EdgeInsetsDirectional.only(
@@ -4835,8 +4836,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           (context, {required currentLength, required isFocused, maxLength}) =>
               null,
       decoration: InputDecoration(
-        labelText: AppLocalizations.of(context).qsDescription,
-        hintText: AppLocalizations.of(context).qsOptional,
+        labelText: appL10n().qsDescription,
+        hintText: appL10n().qsOptional,
         border: const OutlineInputBorder(),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
@@ -4866,7 +4867,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(bottom: 4),
                 title: Text(
-                  AppLocalizations.of(context).qsDocumentDescriptionOptional,
+                  appL10n().qsDocumentDescriptionOptional,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -4953,12 +4954,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ),
         if (item.discountValue > 0)
           Text(
-            AppLocalizations.of(context).qsDiscountP0('${item.discountType == 'percent' ? '${item.discountValue}%' : _formatNumber(item.discountValue)}'),
+            appL10n().qsDiscountP0('${item.discountType == 'percent' ? '${item.discountValue}%' : _formatNumber(item.discountValue)}'),
             style: TextStyle(fontSize: compact ? 10 : 11, color: cs.error),
           ),
         if (item.taxRate > 0)
           Text(
-            AppLocalizations.of(context).qsTaxP0('${item.taxRate}'),
+            appL10n().qsTaxP0('${item.taxRate}'),
             style: TextStyle(
               fontSize: compact ? 10 : 11,
               color: cs.onSurface.withOpacity(0.6),
@@ -5020,14 +5021,14 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).qsQuickSales)),
+        appBar: AppBar(title: Text(appL10n().qsQuickSales)),
         body: Column(
           children: [
             const LinearProgressIndicator(),
             Expanded(
               child: Center(
                 child: Text(
-                  AppLocalizations.of(context).qsLoadingQuickSalesSettings,
+                  appL10n().qsLoadingQuickSalesSettings,
                   style: TextStyle(color: cs.onSurface.withOpacity(0.7)),
                 ),
               ),
@@ -5041,7 +5042,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       action: 'add',
     )) {
       return AccessDeniedPage(
-        message: AppLocalizations.of(context).qsYourAccessToQuickSalesIs,
+        message: appL10n().qsYourAccessToQuickSalesIs,
       );
     }
 
@@ -5058,7 +5059,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       children: [
                         Expanded(
                           child: Text(
-                            AppLocalizations.of(context).qsQuickSales,
+                            appL10n().qsQuickSales,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -5083,10 +5084,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppLocalizations.of(context).qsQuickSales),
+                        Text(appL10n().qsQuickSales),
                         if (_cartItems.isNotEmpty)
                           Text(
-                            AppLocalizations.of(context).qsP0ItemsP1('${_cartItems.length}', '${_formatNumber(_totalAmount)}'),
+                            appL10n().qsP0ItemsP1('${_cartItems.length}', '${_formatNumber(_totalAmount)}'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -5099,7 +5100,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                     ))
             : Row(
                 children: [
-                  Text(AppLocalizations.of(context).qsQuickSales),
+                  Text(appL10n().qsQuickSales),
                   if (_cartItems.isNotEmpty) ...[
                     const SizedBox(width: 16),
                     Container(
@@ -5112,7 +5113,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        AppLocalizations.of(context).qsP0Items('${_cartItems.length}'),
+                        appL10n().qsP0Items('${_cartItems.length}'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -5145,7 +5146,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           if (_cartItems.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.clear_all),
-              tooltip: AppLocalizations.of(context).qsClearCartCtrlK,
+              tooltip: appL10n().qsClearCartCtrlK,
               onPressed: _clearCart,
             ),
           if (widget.authStore.hasBusinessPermission('settings', 'business') ||
@@ -5155,7 +5156,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               ))
             IconButton(
               icon: const Icon(Icons.settings),
-              tooltip: AppLocalizations.of(context).qsSettings,
+              tooltip: appL10n().qsSettings,
               onPressed: _isSaving
                   ? null
                   : () async {
@@ -5211,7 +5212,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                   onPressed: _loadingStocksBulk
                                       ? null
                                       : () => _refreshAllStocks(),
-                                  tooltip: AppLocalizations.of(context).qsUpdateInventory,
+                                  tooltip: appL10n().qsUpdateInventory,
                                 ),
                               Expanded(
                                 child: _buildBarcodeSearchField(
@@ -5256,7 +5257,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                   onPressed: _loadingStocksBulk
                                       ? null
                                       : () => _refreshAllStocks(),
-                                  tooltip: AppLocalizations.of(context).qsUpdateInventory,
+                                  tooltip: appL10n().qsUpdateInventory,
                                 ),
                               Expanded(
                                 child: _buildBarcodeSearchField(compact: false),
@@ -5284,7 +5285,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                AppLocalizations.of(context).qsTheCartIsEmpty,
+                                appL10n().qsTheCartIsEmpty,
                                 style: TextStyle(color: cs.outline),
                               ),
                             ],
@@ -5342,7 +5343,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: Text(
-                                                  AppLocalizations.of(context).qsNotEnoughStockAvailableP0Requested('${_formatNumber(_getCartStock(item) ?? 0)}', '${_formatNumber(item.quantity)}'),
+                                                  appL10n().qsNotEnoughStockAvailableP0Requested('${_formatNumber(_getCartStock(item) ?? 0)}', '${_formatNumber(item.quantity)}'),
                                                   style: TextStyle(
                                                     fontSize: isCompact
                                                         ? 11
@@ -5373,7 +5374,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                 ),
                                                 const SizedBox(height: 4),
                                                 Text(
-                                                  AppLocalizations.of(context).qsCodeP0('${item.productCode ?? '-'}'),
+                                                  appL10n().qsCodeP0('${item.productCode ?? '-'}'),
                                                   style: TextStyle(
                                                     color: cs.onSurface
                                                         .withOpacity(0.7),
@@ -5390,7 +5391,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                           top: 4,
                                                         ),
                                                     child: Text(
-                                                      AppLocalizations.of(context).qsPurchasePriceP0('${_formatNumber(item.basePurchasePriceMainUnit!)}'),
+                                                      appL10n().qsPurchasePriceP0('${_formatNumber(item.basePurchasePriceMainUnit!)}'),
                                                       style: TextStyle(
                                                         fontSize: 11,
                                                         color: cs.onSurface
@@ -5466,10 +5467,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                             ),
                                                             Text(
                                                               stock != null
-                                                                  ? AppLocalizations.of(context).qsStockP0('${_formatNumber(stock)}')
+                                                                  ? appL10n().qsStockP0('${_formatNumber(stock)}')
                                                                   : (isStockPending
-                                                                        ? AppLocalizations.of(context).qsPageCheckingStock
-                                                                        : AppLocalizations.of(context).qsPageStockUnknown),
+                                                                        ? appL10n().qsPageCheckingStock
+                                                                        : appL10n().qsPageStockUnknown),
                                                               style: TextStyle(
                                                                 fontSize: 11,
                                                                 color:
@@ -5502,7 +5503,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                             ),
                                             onPressed: () =>
                                                 _editCartItem(index),
-                                            tooltip: AppLocalizations.of(context).qsEdit,
+                                            tooltip: appL10n().qsEdit,
                                             visualDensity: isCompact
                                                 ? VisualDensity.compact
                                                 : VisualDensity.standard,
@@ -5514,7 +5515,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                             ),
                                             onPressed: () =>
                                                 _removeFromCart(index),
-                                            tooltip: AppLocalizations.of(context).qsDelete,
+                                            tooltip: appL10n().qsDelete,
                                             visualDensity: isCompact
                                                 ? VisualDensity.compact
                                                 : VisualDensity.standard,
@@ -5611,9 +5612,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           child: TabBar(
             controller: _mobileTabController,
             tabs: [
-              Tab(icon: Icon(Icons.shopping_cart_outlined), text: AppLocalizations.of(context).qsItems),
-              Tab(icon: Icon(Icons.description_outlined), text: AppLocalizations.of(context).qsDocumentInfo),
-              Tab(icon: Icon(Icons.payments_outlined), text: AppLocalizations.of(context).qsPayAndSubmit),
+              Tab(icon: Icon(Icons.shopping_cart_outlined), text: appL10n().qsItems),
+              Tab(icon: Icon(Icons.description_outlined), text: appL10n().qsDocumentInfo),
+              Tab(icon: Icon(Icons.payments_outlined), text: appL10n().qsPayAndSubmit),
             ],
           ),
         ),
@@ -5660,7 +5661,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                       onPressed: _loadingStocksBulk
                           ? null
                           : () => _refreshAllStocks(),
-                      tooltip: AppLocalizations.of(context).qsUpdateInventory,
+                      tooltip: appL10n().qsUpdateInventory,
                     ),
                   Expanded(child: _buildBarcodeSearchField(compact: isCompact)),
                 ],
@@ -5685,7 +5686,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          AppLocalizations.of(context).qsTheCartIsEmpty,
+                          appL10n().qsTheCartIsEmpty,
                           style: TextStyle(color: cs.outline),
                         ),
                       ],
@@ -5734,7 +5735,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            AppLocalizations.of(context).qsNotEnoughStockAvailableP0Requested('${_formatNumber(_getCartStock(item) ?? 0)}', '${_formatNumber(item.quantity)}'),
+                                            appL10n().qsNotEnoughStockAvailableP0Requested('${_formatNumber(_getCartStock(item) ?? 0)}', '${_formatNumber(item.quantity)}'),
                                             style: TextStyle(
                                               fontSize: isCompact ? 11 : 12,
                                               color: cs.onErrorContainer,
@@ -5761,7 +5762,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            AppLocalizations.of(context).qsCodeP0('${item.productCode ?? '-'}'),
+                                            appL10n().qsCodeP0('${item.productCode ?? '-'}'),
                                             style: TextStyle(
                                               color: cs.onSurface.withOpacity(
                                                 0.7,
@@ -5777,7 +5778,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                 top: 4,
                                               ),
                                               child: Text(
-                                                AppLocalizations.of(context).qsPurchasePriceP0('${_formatNumber(item.basePurchasePriceMainUnit!)}'),
+                                                appL10n().qsPurchasePriceP0('${_formatNumber(item.basePurchasePriceMainUnit!)}'),
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   color: cs.onSurface
@@ -5844,10 +5845,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                                       const SizedBox(width: 4),
                                                       Text(
                                                         stock != null
-                                                            ? AppLocalizations.of(context).qsStockP0('${_formatNumber(stock)}')
+                                                            ? appL10n().qsStockP0('${_formatNumber(stock)}')
                                                             : (isStockPending
-                                                                  ? AppLocalizations.of(context).qsPageCheckingStock
-                                                                  : AppLocalizations.of(context).qsPageStockUnknown),
+                                                                  ? appL10n().qsPageCheckingStock
+                                                                  : appL10n().qsPageStockUnknown),
                                                         style: TextStyle(
                                                           fontSize: 11,
                                                           color: insufficient
@@ -5874,7 +5875,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                     IconButton(
                                       icon: const Icon(Icons.edit, size: 20),
                                       onPressed: () => _editCartItem(index),
-                                      tooltip: AppLocalizations.of(context).qsEdit,
+                                      tooltip: appL10n().qsEdit,
                                       visualDensity: isCompact
                                           ? VisualDensity.compact
                                           : VisualDensity.standard,
@@ -5882,7 +5883,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                                     IconButton(
                                       icon: const Icon(Icons.delete, size: 20),
                                       onPressed: () => _removeFromCart(index),
-                                      tooltip: AppLocalizations.of(context).qsDelete,
+                                      tooltip: appL10n().qsDelete,
                                       visualDensity: isCompact
                                           ? VisualDensity.compact
                                           : VisualDensity.standard,
@@ -5936,12 +5937,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.person_outline),
-                title: Text(_selectedCustomer?.name ?? AppLocalizations.of(context).qsAnonymousCustomer),
+                title: Text(_selectedCustomer?.name ?? appL10n().qsAnonymousCustomer),
                 trailing: TextButton(
                   onPressed: _isSaving
                       ? null
                       : () => _mobileTabController.animateTo(1),
-                  child: Text(AppLocalizations.of(context).qsChangeCustomer),
+                  child: Text(appL10n().qsChangeCustomer),
                 ),
               ),
               _buildCheckoutScrollBody(
@@ -5969,7 +5970,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             ? Icons.filter_alt
             : Icons.filter_alt_outlined,
       ),
-      tooltip: AppLocalizations.of(context).qsCategoryFilter,
+      tooltip: appL10n().qsCategoryFilter,
       color: _selectedCategoryId != null
           ? cs.primary
           : cs.onSurface.withOpacity(0.6),
@@ -5985,10 +5986,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         focusNode: _barcodeFocus,
         enabled: !_barcodeSearching,
         decoration: InputDecoration(
-          labelText: compact ? AppLocalizations.of(context).qsSearchProducts : AppLocalizations.of(context).qsBarcodeCodeProductName,
+          labelText: compact ? appL10n().qsSearchProducts : appL10n().qsBarcodeCodeProductName,
           hintText: compact
-              ? AppLocalizations.of(context).qsCodeNameOrBarcode
-              : AppLocalizations.of(context).qsScanOrEnterBarcodeCodeOr,
+              ? appL10n().qsCodeNameOrBarcode
+              : appL10n().qsScanOrEnterBarcodeCodeOr,
           prefixIcon: compact ? null : Icon(Icons.qr_code_scanner),
           isDense: compact,
           border: const OutlineInputBorder(),
@@ -6014,7 +6015,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               if (_canCreateProducts)
                 IconButton(
                   icon: Icon(Icons.add),
-                  tooltip: AppLocalizations.of(context).qsAddNewProduct,
+                  tooltip: appL10n().qsAddNewProduct,
                   onPressed: () => _openAddProductDialog(),
                   visualDensity: compact
                       ? VisualDensity.compact
@@ -6023,7 +6024,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               if (_supportsCameraScanButton)
                 IconButton(
                   icon: const Icon(Icons.photo_camera_outlined),
-                  tooltip: AppLocalizations.of(context).qsScanBarcodeOrQrWithCamera,
+                  tooltip: appL10n().qsScanBarcodeOrQrWithCamera,
                   onPressed: _scanBarcodeWithCamera,
                   visualDensity: compact
                       ? VisualDensity.compact
@@ -6037,7 +6038,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                     Icons.add_circle,
                     color: SemanticColorResolver.positive(context),
                   ),
-                  tooltip: AppLocalizations.of(context).qsAddNewProductP0('${_lastFailedSearchQuery}'),
+                  tooltip: appL10n().qsAddNewProductP0('${_lastFailedSearchQuery}'),
                   onPressed: () =>
                       _openAddProductDialog(presetName: _lastFailedSearchQuery),
                   visualDensity: compact
@@ -6047,7 +6048,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               IconButton(
                 icon: const Icon(Icons.search),
                 onPressed: () => _searchByBarcode(_barcodeController.text),
-                tooltip: AppLocalizations.of(context).qsSearch,
+                tooltip: appL10n().qsSearch,
                 visualDensity: compact
                     ? VisualDensity.compact
                     : VisualDensity.standard,
@@ -6158,7 +6159,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   String _getCategoryLabel(int categoryId) {
     final node = findCategoryNode(_categoryTree, categoryId);
-    return node?.label ?? AppLocalizations.of(context).category;
+    return node?.label ?? appL10n().category;
   }
 
   void _showCategoryFilter(BuildContext context) {
@@ -6182,7 +6183,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 Row(
                   children: [
                     Text(
-                      AppLocalizations.of(context).qsSelectCategory,
+                      appL10n().qsSelectCategory,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -6243,7 +6244,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                     child: Row(
                       children: [
                         Text(
-                          AppLocalizations.of(context).qsSelectCategory,
+                          appL10n().qsSelectCategory,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
@@ -6339,7 +6340,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }
 
   Widget _buildDesktopShareControls(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_autoCreatePaymentDocument) return _buildShareSection(cs, t);
     if (_remainingAmount <= 0 || _isOverpaid) return const SizedBox.shrink();
     return Column(
@@ -6368,7 +6369,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }
 
   Widget _buildCheckoutTotalHero(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Material(
       color: cs.primaryContainer.withValues(alpha: 0.55),
       borderRadius: BorderRadius.circular(12),
@@ -6413,7 +6414,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }
 
   Widget _buildCheckoutDiscountBlock(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final expanded = _checkoutDiscountExpanded || _hasGlobalDiscount;
     if (!expanded) {
       return Align(
@@ -6441,7 +6442,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     ColorScheme cs, {
     required bool includeDocumentMeta,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
@@ -6475,8 +6476,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             businessId: widget.businessId,
             selectedWarehouseId: _defaultWarehouseId,
             onChanged: _onWarehouseForInvoiceChanged,
-            label: AppLocalizations.of(context).qsItemWarehouse,
-            hintText: AppLocalizations.of(context).qsSelectWarehouseForInvoiceItems,
+            label: appL10n().qsItemWarehouse,
+            hintText: appL10n().qsSelectWarehouseForInvoiceItems,
             isRequired: _enableWarehouseDocument,
             selectDefaultWhenUnset: true,
           ),
@@ -6499,7 +6500,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   Widget _buildCheckoutBreakdown(ColorScheme cs, AppLocalizations t) {
     return Column(
       children: [
-        _buildSummaryRow(AppLocalizations.of(context).qsPageItemCount, '${_cartItems.length}'),
+        _buildSummaryRow(appL10n().qsPageItemCount, '${_cartItems.length}'),
         _buildSummaryRow(
           t.invoiceSummarySubtotal,
           _formatNumber(_subtotalAmount),
@@ -6519,7 +6520,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     ColorScheme cs, {
     bool showHeading = true,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final g = _totalsWithGlobal;
     final lineDisc = _lineDiscountOnly;
     final narrow = MediaQuery.sizeOf(context).width < _compactBreakpoint;
@@ -6619,12 +6620,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   }
 
   Widget _buildPaymentSection(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).qsPayment,
+          appL10n().qsPayment,
           style: Theme.of(
             context,
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -6668,8 +6669,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 ),
                 title: Text(
                   _validChangeResolution == null
-                      ? AppLocalizations.of(context).qsHandleOverpayment
-                      : AppLocalizations.of(context).qsRefundP0CreditP1('${_formatNumber(_validChangeResolution!.returnedAmount)}', '${_formatNumber(_validChangeResolution!.creditAmount)}'),
+                      ? appL10n().qsHandleOverpayment
+                      : appL10n().qsRefundP0CreditP1('${_formatNumber(_validChangeResolution!.returnedAmount)}', '${_formatNumber(_validChangeResolution!.creditAmount)}'),
                   style: TextStyle(
                     color: cs.onErrorContainer,
                     fontWeight: FontWeight.w700,
@@ -6860,7 +6861,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                         ),
                       )
                     : const Icon(Icons.save, size: 20),
-                label: Text(AppLocalizations.of(context).qsSubmit),
+                label: Text(appL10n().qsSubmit),
               ),
             ),
           ),
@@ -6874,7 +6875,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
                 icon: _saveAction == _QuickSalesSaveAction.saveAndPrint
                     ? saveSpinner()
                     : const Icon(Icons.print, size: 20),
-                label: Text(AppLocalizations.of(context).qsSubmitAndPrint),
+                label: Text(appL10n().qsSubmitAndPrint),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: cs.primary,
                   foregroundColor: cs.onPrimary,
@@ -7047,7 +7048,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).qsEditProduct,
+                          appL10n().qsEditProduct,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -7082,8 +7083,8 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                     TextField(
                       controller: _quantityController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).qsQuantity,
-                        hintText: AppLocalizations.of(context).qsExample5,
+                        labelText: appL10n().qsQuantity,
+                        hintText: appL10n().qsExample5,
                         prefixIcon: const Icon(Icons.numbers),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -7115,9 +7116,9 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).qsUnitPrice,
+                        labelText: appL10n().qsUnitPrice,
                         hintText: widget.allowEditUnitPrice
-                            ? AppLocalizations.of(context).qsExample100000
+                            ? appL10n().qsExample100000
                             : AppLocalizations.of(
                                 context,
                               ).unitPriceReadOnlyFieldHint,
@@ -7128,7 +7129,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                               ).unitPriceReadOnlyFieldHint,
                         helperMaxLines: 2,
                         prefixIcon: const Icon(Icons.attach_money),
-                        suffixText: AppLocalizations.of(context).qsRial,
+                        suffixText: appL10n().qsRial,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -7161,7 +7162,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                             DropdownButtonFormField<String>(
                               value: _discountType,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).qsDiscountType,
+                                labelText: appL10n().qsDiscountType,
                                 prefixIcon: const Icon(Icons.percent),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
@@ -7172,11 +7173,11 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                               items: [
                                 DropdownMenuItem(
                                   value: 'amount',
-                                  child: Text(AppLocalizations.of(context).qsAmount),
+                                  child: Text(appL10n().qsAmount),
                                 ),
                                 DropdownMenuItem(
                                   value: 'percent',
-                                  child: Text(AppLocalizations.of(context).qsPercent),
+                                  child: Text(appL10n().qsPercent),
                                 ),
                               ],
                               onChanged: (value) {
@@ -7191,11 +7192,11 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           controller: _discountController,
                           decoration: InputDecoration(
                             labelText: _discountType == 'percent'
-                                ? AppLocalizations.of(context).qsDiscountPercent
-                                : AppLocalizations.of(context).qsDiscountAmount,
+                                ? appL10n().qsDiscountPercent
+                                : appL10n().qsDiscountAmount,
                             hintText: _discountType == 'percent'
-                                ? AppLocalizations.of(context).qsExample10
-                                : AppLocalizations.of(context).qsExample5000,
+                                ? appL10n().qsExample10
+                                : appL10n().qsExample5000,
                             prefixIcon: Icon(
                               _discountType == 'percent'
                                   ? Icons.percent
@@ -7203,7 +7204,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                             ),
                             suffixText: _discountType == 'percent'
                                 ? '%'
-                                : AppLocalizations.of(context).qsRial,
+                                : appL10n().qsRial,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -7247,8 +7248,8 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                     TextField(
                       controller: _taxRateController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).qsTaxRate,
-                        hintText: AppLocalizations.of(context).qsExample9,
+                        labelText: appL10n().qsTaxRate,
+                        hintText: appL10n().qsExample9,
                         prefixIcon: const Icon(Icons.receipt_long),
                         suffixText: '%',
                         border: OutlineInputBorder(
@@ -7292,7 +7293,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                AppLocalizations.of(context).qsCalculationSummary,
+                                appL10n().qsCalculationSummary,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -7303,7 +7304,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           ),
                           const SizedBox(height: 16),
                           _buildSummaryRow(
-                            AppLocalizations.of(context).installmentsSummaryTotal,
+                            appL10n().installmentsSummaryTotal,
                             formatWithThousands(
                               updatedItem.subtotal,
                               decimalPlaces: widget.currencyDecimalPlaces,
@@ -7313,7 +7314,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           if (updatedItem.discountValue > 0) ...[
                             const SizedBox(height: 8),
                             _buildSummaryRow(
-                              AppLocalizations.of(context).publicProcurementDiscount,
+                              appL10n().publicProcurementDiscount,
                               '-${formatWithThousands(updatedItem.discountAmount, decimalPlaces: widget.currencyDecimalPlaces)}',
                               icon: Icons.discount,
                               isDiscount: true,
@@ -7322,7 +7323,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           if (updatedItem.taxRate > 0) ...[
                             const SizedBox(height: 8),
                             _buildSummaryRow(
-                              AppLocalizations.of(context).tax,
+                              appL10n().tax,
                               formatWithThousands(
                                 updatedItem.taxAmount,
                                 decimalPlaces: widget.currencyDecimalPlaces,
@@ -7332,7 +7333,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                           ],
                           const Divider(height: 24),
                           _buildSummaryRow(
-                            AppLocalizations.of(context).workflowFieldFinalAmount,
+                            appL10n().workflowFieldFinalAmount,
                             formatWithThousands(
                               updatedItem.total,
                               decimalPlaces: widget.currencyDecimalPlaces,
@@ -7363,7 +7364,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                   TextButton.icon(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.cancel_outlined),
-                    label: Text(AppLocalizations.of(context).qsCancel),
+                    label: Text(appL10n().qsCancel),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -7377,7 +7378,7 @@ class _CartItemEditDialogState extends State<_CartItemEditDialog> {
                       Navigator.of(context).pop(_buildUpdatedItem());
                     },
                     icon: const Icon(Icons.check),
-                    label: Text(AppLocalizations.of(context).qsSaveChanges),
+                    label: Text(appL10n().qsSaveChanges),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: cs.primary,
                       foregroundColor: cs.onPrimary,
@@ -7487,7 +7488,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).qsMultipleResultsFound,
+                          appL10n().qsMultipleResultsFound,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -7496,7 +7497,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          AppLocalizations.of(context).qsForP0('${searchCode}'),
+                          appL10n().qsForP0('${searchCode}'),
                           style: TextStyle(
                             fontSize: 14,
                             color: cs.onPrimaryContainer.withOpacity(0.8),
@@ -7525,7 +7526,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                       instance['serial_number']?.toString() ?? '-';
                   final barcode = instance['barcode']?.toString() ?? '-';
                   final productName =
-                      instance['product_name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+                      instance['product_name']?.toString() ?? appL10n().taxVatUnknown;
                   final warehouseName = instance['warehouse_name']?.toString();
 
                   return ListTile(
@@ -7534,10 +7535,10 @@ class _InstanceSelectionDialog extends StatelessWidget {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (serialNumber != '-') Text(AppLocalizations.of(context).qsSerialP0('${serialNumber}')),
-                        if (barcode != '-') Text(AppLocalizations.of(context).qsBarcodeP0('${barcode}')),
+                        if (serialNumber != '-') Text(appL10n().qsSerialP0('${serialNumber}')),
+                        if (barcode != '-') Text(appL10n().qsBarcodeP0('${barcode}')),
                         if (warehouseName != null)
-                          Text(AppLocalizations.of(context).qsWarehouseP0('${warehouseName}')),
+                          Text(appL10n().qsWarehouseP0('${warehouseName}')),
                       ],
                     ),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -7555,7 +7556,7 @@ class _InstanceSelectionDialog extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context).qsCancel),
+                  child: Text(appL10n().qsCancel),
                 ),
               ),
             ),
@@ -7616,7 +7617,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).qsMultipleResultsFound,
+                          appL10n().qsMultipleResultsFound,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -7625,7 +7626,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          AppLocalizations.of(context).qsForP0('${searchCode}'),
+                          appL10n().qsForP0('${searchCode}'),
                           style: TextStyle(
                             fontSize: 14,
                             color: cs.onPrimaryContainer.withOpacity(0.8),
@@ -7648,7 +7649,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                 itemCount: products.length,
                 itemBuilder: (context, index) {
                   final product = products[index];
-                  final productName = product['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+                  final productName = product['name']?.toString() ?? appL10n().taxVatUnknown;
                   final productCode = _quickSalesDisplayProductBusinessCode(
                     product,
                   );
@@ -7666,12 +7667,12 @@ class _ProductSelectionDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (productCode != null && productCode.isNotEmpty)
-                          Text(AppLocalizations.of(context).qsCodeP0('${productCode}')),
+                          Text(appL10n().qsCodeP0('${productCode}')),
                         if (barcodeLine != null && barcodeLine.isNotEmpty)
-                          Text(AppLocalizations.of(context).qsBarcodeP0('${barcodeLine}')),
+                          Text(appL10n().qsBarcodeP0('${barcodeLine}')),
                         if (salesPrice != null)
                           Text(
-                            AppLocalizations.of(context).qsPriceP0Rial('${_formatNumber(_toNum(salesPrice))}'),
+                            appL10n().qsPriceP0Rial('${_formatNumber(_toNum(salesPrice))}'),
                             style: TextStyle(
                               color: cs.primary,
                               fontWeight: FontWeight.bold,
@@ -7694,7 +7695,7 @@ class _ProductSelectionDialog extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context).qsCancel),
+                  child: Text(appL10n().qsCancel),
                 ),
               ),
             ),

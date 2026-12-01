@@ -69,19 +69,19 @@ class TicketStatusChip extends StatelessWidget {
 
     final semantics = SemanticColorResolver.of(context);
     switch (status.name.toLowerCase()) {
-      case AppLocalizations.of(context).open:
+      case 'باز':
       case 'open':
         return semantics.info;
-      case AppLocalizations.of(context).inProgress:
+      case 'در حال پیگیری':
       case 'in progress':
         return theme.colorScheme.tertiary;
-      case AppLocalizations.of(context).waitingForUser:
+      case 'در انتظار کاربر':
       case 'waiting':
         return semantics.warning;
-      case AppLocalizations.of(context).closed:
+      case 'بسته':
       case 'closed':
         return theme.colorScheme.outline;
-      case AppLocalizations.of(context).resolved:
+      case 'حل شده':
       case 'resolved':
         return semantics.positive;
       default:

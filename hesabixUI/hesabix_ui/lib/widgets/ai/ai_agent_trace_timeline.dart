@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'package:hesabix_ui/utils/ai_markdown_normalize.dart';
 import 'ai_chat_l10n.dart';
@@ -52,7 +53,7 @@ class _AIAgentTraceTimelineState extends State<AIAgentTraceTimeline> {
   @override
   Widget build(BuildContext context) {
     if (widget.steps.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final roots = timelineRootSteps(widget.steps);

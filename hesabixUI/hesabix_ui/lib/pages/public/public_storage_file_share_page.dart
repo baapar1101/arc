@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/public_storage_file_share_service.dart';
@@ -92,7 +93,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).pubShareTheLinkCannotBeOpened);
+        SnackBarHelper.showError(context, message: appL10n().pubShareTheLinkCannotBeOpened);
       }
     }
   }
@@ -102,7 +103,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).pubShareFileShare),
+        title: Text(appL10n().pubShareFileShare),
       ),
       body: SafeArea(
         child: Center(
@@ -125,7 +126,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
         children: [
           CircularProgressIndicator(),
           SizedBox(height: 16),
-          Text(AppLocalizations.of(context).loading),
+          Text(appL10n().loading),
         ],
       );
     }
@@ -137,13 +138,13 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
           const SizedBox(height: 12),
           Text(_error!, textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+          FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
         ],
       );
     }
 
     final info = _info!;
-    final name = info['original_name'] as String? ?? AppLocalizations.of(context).aiKnowledgeFile;
+    final name = info['original_name'] as String? ?? appL10n().aiKnowledgeFile;
     final mime = (info['mime_type'] as String?) ?? '';
     final requiresPassword = info['requires_password'] == true;
     final fileSize = info['file_size'];
@@ -156,14 +157,14 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
         children: [
           Text(name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          if (fileSize != null) Text(AppLocalizations.of(context).pubShareSizeP0Bytes('${fileSize}'), style: theme.textTheme.bodySmall),
+          if (fileSize != null) Text(appL10n().pubShareSizeP0Bytes('${fileSize}'), style: theme.textTheme.bodySmall),
           const SizedBox(height: 24),
           if (needUnlock) ...[
             TextField(
               controller: _passwordController,
               obscureText: true,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).pubShareLinkPassword,
+                labelText: appL10n().pubShareLinkPassword,
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (_) => _unlock(),
@@ -173,7 +174,7 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
               onPressed: _unlocking ? null : _unlock,
               child: _unlocking
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(AppLocalizations.of(context).pubShareConfirmPassword),
+                  : Text(appL10n().pubShareConfirmPassword),
             ),
             const SizedBox(height: 24),
           ],
@@ -202,24 +203,24 @@ class _PublicStorageFileSharePageState extends State<PublicStorageFileSharePage>
                     children: [
                       const Icon(Icons.video_file, size: 64),
                       const SizedBox(height: 12),
-                      Text(AppLocalizations.of(context).pubShareOpenTheVideoInABrowser),
+                      Text(appL10n().pubShareOpenTheVideoInABrowser),
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         onPressed: _openFileExternally,
                         icon: const Icon(Icons.open_in_new),
-                        label: Text(AppLocalizations.of(context).pubShareOpenVideo),
+                        label: Text(appL10n().pubShareOpenVideo),
                       ),
                     ],
                   ),
                 ),
               )
             else ...[
-              Text(AppLocalizations.of(context).pubShareOpenTheFileInANew),
+              Text(appL10n().pubShareOpenTheFileInANew),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: _openFileExternally,
                 icon: const Icon(Icons.download),
-                label: Text(AppLocalizations.of(context).pubShareOpenDownload),
+                label: Text(appL10n().pubShareOpenDownload),
               ),
             ],
           ],

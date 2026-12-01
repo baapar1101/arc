@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../system_settings/models/settings_category.dart';
 import '../system_settings/models/settings_item.dart';
@@ -133,7 +134,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _onSearchChanged(String query) {
     if (!mounted) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() {
       _searchQuery = query;
       _isSearching = query.trim().isNotEmpty;
@@ -179,7 +180,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final authStore = _authStore;
@@ -545,7 +546,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _handleLeave(BuildContext context) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final confirmed = await showDialog<bool>(
       context: context,

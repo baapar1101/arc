@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:go_router/go_router.dart';
 
@@ -50,9 +51,9 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
   bool _isFirstLoad = true;
 
   static const Map<String, String> _statusApiValues = {
-    'active': AppLocalizations.of(context).isActive,
-    'inactive': AppLocalizations.of(context).authChannelUnavailable,
-    'draft': AppLocalizations.of(context).reportTemplateStatusDraft,
+    'active': 'فعال',
+    'inactive': 'غیرفعال',
+    'draft': 'پیش‌نویس',
   };
 
   @override
@@ -143,10 +144,10 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
         _workflows = raw.where((w) => !isAiSandboxWorkflow(w)).toList();
       });
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfPageErrorLoadingWorkflowsP0('${e}'));
+      debugPrint(appL10n().wfPageErrorLoadingWorkflowsP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflowErrorLoading);
+      SnackBarHelper.showError(context, message: appL10n().workflowErrorLoading);
     } finally {
       if (!mounted) return;
       setState(() {
@@ -158,7 +159,7 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final canAccess = widget.authStore.currentBusiness?.isOwner == true ||
         widget.authStore.canReadSection('settings');
     if (!canAccess) {
@@ -173,7 +174,7 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).workflowAnalyticsTitle,
+            tooltip: appL10n().workflowAnalyticsTitle,
             icon: const Icon(Icons.analytics_outlined),
             onPressed: () {
               showDialog(
@@ -390,7 +391,7 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
                   onPressed: () => _openWorkflowEditor(t, workflow: workflow),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).workflowDeleteWorkflow,
+                  tooltip: appL10n().workflowDeleteWorkflow,
                   icon: const Icon(Icons.delete_rounded),
                   color: SemanticColorResolver.negative(context),
                   onPressed: () => _deleteWorkflow(workflow, t),
@@ -493,13 +494,13 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
         payload: {'status': statusValue},
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).workflowStatusUpdated);
+      SnackBarHelper.showSuccess(context, message: appL10n().workflowStatusUpdated);
       _loadAll(showSpinner: false);
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfPageErrorChangingWorkflowStatusP0('${e}'));
+      debugPrint(appL10n().wfPageErrorChangingWorkflowStatusP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflowErrorUpdatingStatus);
+      SnackBarHelper.showError(context, message: appL10n().workflowErrorUpdatingStatus);
     }
   }
 
@@ -537,7 +538,7 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
       SnackBarHelper.showSuccess(context, message: t.workflowDeletedSuccess);
       _loadAll(showSpinner: false);
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfPageErrorDeletingWorkflowP0('${e}'));
+      debugPrint(appL10n().wfPageErrorDeletingWorkflowP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
       SnackBarHelper.showError(context, message: t.workflowErrorDelete);
@@ -552,14 +553,14 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
         triggerData: const {},
       );
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       final message = result['message']?.toString() ?? t.workflowExecuted;
       SnackBarHelper.show(context, message: message);
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfPageErrorRunningWorkflowP0('${e}'));
+      debugPrint(appL10n().wfPageErrorRunningWorkflowP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflowErrorExecuting);
+      SnackBarHelper.showError(context, message: appL10n().workflowErrorExecuting);
     }
   }
 
@@ -668,7 +669,7 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
                             return ListTile(
                               title: Text(statusLabel),
                               subtitle: Text(
-                                '${t.workflowStarted}: ${_formatDate(startedAt)}\n'
+                                '${t.workflowStarted}: ${_formatDate(startedAt)}\n' +
                                 '${t.workflowCompleted}: ${_formatDate(completedAt)}',
                               ),
                               trailing: TextButton.icon(
@@ -879,10 +880,10 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
         },
       );
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfPageErrorLoadingRunLogsP0('${e}'));
+      debugPrint(appL10n().wfPageErrorLoadingRunLogsP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).workflowErrorLoadingLogs);
+      SnackBarHelper.showError(context, message: appL10n().workflowErrorLoadingLogs);
     }
   }
 
@@ -903,15 +904,15 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
       }
     }
     switch (value) {
-      case AppLocalizations.of(context).woocommerceOrderStatusCompleted:
+      case 'تکمیل شده':
         return t.workflowExecutionCompleted;
-      case AppLocalizations.of(context).statusFailed:
+      case 'ناموفق':
         return t.workflowExecutionFailed;
-      case AppLocalizations.of(context).aiSubagentStatusRunning:
+      case 'در حال اجرا':
         return t.workflowExecutionRunning;
-      case AppLocalizations.of(context).pending:
+      case 'در انتظار':
         return t.workflowExecutionPending;
-      case AppLocalizations.of(context).statusCanceled:
+      case 'لغو شده':
         return t.workflowExecutionCancelled;
       default:
         return value.isEmpty ? t.unknown : value;
@@ -969,13 +970,13 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
     // ساخت خلاصه کوتاه و واضح
     final parts = <String>[];
     if (triggerCount > 0) {
-      parts.add(AppLocalizations.of(context).wfPageP0Triggers('${triggerCount}'));
+      parts.add(appL10n().wfPageP0Triggers('${triggerCount}'));
     }
     if (actionCount > 0) {
-      parts.add(AppLocalizations.of(context).wfPageP0Actions('${actionCount}'));
+      parts.add(appL10n().wfPageP0Actions('${actionCount}'));
     }
     if (conditionCount > 0) {
-      parts.add(AppLocalizations.of(context).wfPageP0Conditions('${conditionCount}'));
+      parts.add(appL10n().wfPageP0Conditions('${conditionCount}'));
     }
     
     return parts.isEmpty ? t.workflowEmpty : parts.join(' • ');
@@ -998,8 +999,8 @@ class _WorkflowsPageState extends State<WorkflowsPage> {
           'label': 'Send Notification',
           'config': {
             'action_type': 'create_notification',
-            'title': AppLocalizations.of(context).mobileLauncherNewInvoiceTile,
-            'message': AppLocalizations.of(context).wfPageANewInvoiceWasIssued,
+            'title': appL10n().mobileLauncherNewInvoiceTile,
+            'message': appL10n().wfPageANewInvoiceWasIssued,
           },
         },
       ],

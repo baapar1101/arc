@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// انتخاب کانال OTP — کارت‌های قابل کلیک به‌جای RadioListTile.
 class OtpChannelPicker extends StatelessWidget {
@@ -20,14 +21,14 @@ class OtpChannelPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
 
     final names = {
       'sms': t.otpChannelSms,
       'email': t.otpChannelEmail,
       'telegram': t.otpChannelTelegram,
-      'bale': AppLocalizations.of(context).yes,
+      'bale': appL10n().yes,
     };
     final icons = {
       'sms': Icons.sms_outlined,

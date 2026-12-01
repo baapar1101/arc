@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/calendar_controller.dart';
@@ -88,7 +89,7 @@ class _QuickSalesStockDiscrepanciesPageState
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).qsDiscErrorLoadingDiscrepanciesP0('${ErrorExtractor.forContext(error, context)}'),
+            appL10n().qsDiscErrorLoadingDiscrepanciesP0('${ErrorExtractor.forContext(error, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -119,7 +120,7 @@ class _QuickSalesStockDiscrepanciesPageState
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).qsDiscTheDiscrepancyWasResolvedAndThe,
+        message: appL10n().qsDiscTheDiscrepancyWasResolvedAndThe,
       );
       await _load();
     } catch (error) {
@@ -127,7 +128,7 @@ class _QuickSalesStockDiscrepanciesPageState
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(error, context)}'),
+            appL10n().qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(error, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -137,11 +138,11 @@ class _QuickSalesStockDiscrepanciesPageState
   String _reasonLabel(String? code) {
     switch (code) {
       case 'physical_stock_exists':
-        return AppLocalizations.of(context).qsDiscTheGoodsWerePhysicallyOnHand;
+        return appL10n().qsDiscTheGoodsWerePhysicallyOnHand;
       case 'urgent_sale':
-        return AppLocalizations.of(context).qsDiscImmediateSaleAdjustLater;
+        return appL10n().qsDiscImmediateSaleAdjustLater;
       case 'other':
-        return AppLocalizations.of(context).other;
+        return appL10n().other;
       default:
         return code ?? '-';
     }
@@ -159,10 +160,10 @@ class _QuickSalesStockDiscrepanciesPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).quickSalesStockDiscrepanciesMenu),
+        title: Text(appL10n().quickSalesStockDiscrepanciesMenu),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).workflowRefresh,
+            tooltip: appL10n().workflowRefresh,
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
@@ -179,16 +180,16 @@ class _QuickSalesStockDiscrepanciesPageState
                   child: DropdownButtonFormField<String>(
                     initialValue: _status,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).qsDiscCaseStatus,
+                      labelText: appL10n().qsDiscCaseStatus,
                       isDense: true,
                     ),
                     items: [
-                      DropdownMenuItem(value: 'open', child: Text(AppLocalizations.of(context).open)),
+                      DropdownMenuItem(value: 'open', child: Text(appL10n().open)),
                       DropdownMenuItem(
                         value: 'resolved',
-                        child: Text(AppLocalizations.of(context).qsDiscResolved),
+                        child: Text(appL10n().qsDiscResolved),
                       ),
-                      DropdownMenuItem(value: 'all', child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                      DropdownMenuItem(value: 'all', child: Text(appL10n().expiryReportAllStatuses)),
                     ],
                     onChanged: _loading
                         ? null
@@ -202,7 +203,7 @@ class _QuickSalesStockDiscrepanciesPageState
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).qsDiscSalesRecordedWithAOneTime,
+                    appL10n().qsDiscSalesRecordedWithAOneTime,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -254,7 +255,7 @@ class _QuickSalesStockDiscrepanciesPageState
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  AppLocalizations.of(context).qsDiscCaseP0('${item['id']}'),
+                  appL10n().qsDiscCaseP0('${item['id']}'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -266,27 +267,27 @@ class _QuickSalesStockDiscrepanciesPageState
                         : Icons.check_circle_outline,
                     size: 18,
                   ),
-                  label: Text(isOpen ? AppLocalizations.of(context).open : AppLocalizations.of(context).qsDiscResolved),
+                  label: Text(isOpen ? appL10n().open : appL10n().qsDiscResolved),
                   side: BorderSide.none,
                 ),
-                Text(AppLocalizations.of(context).rpInvoiceP0('${invoiceCode ?? '#$invoiceId'}')),
-                Text(AppLocalizations.of(context).qsDiscRecordedP0('${_dateTime(item['created_at'])}')),
+                Text(appL10n().rpInvoiceP0('${invoiceCode ?? '#$invoiceId'}')),
+                Text(appL10n().qsDiscRecordedP0('${_dateTime(item['created_at'])}')),
                 if (!isOpen && item['resolved_at'] != null)
-                  Text(AppLocalizations.of(context).qsDiscResolvedP0('${_dateTime(item['resolved_at'])}')),
+                  Text(appL10n().qsDiscResolvedP0('${_dateTime(item['resolved_at'])}')),
               ],
             ),
             const SizedBox(height: 6),
-            Text(AppLocalizations.of(context).qsDiscReasonP0('${_reasonLabel(item['reason_code']?.toString())}')),
+            Text(appL10n().qsDiscReasonP0('${_reasonLabel(item['reason_code']?.toString())}')),
             if (note.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).qsDiscNoteP0('${note}')),
+              Text(appL10n().qsDiscNoteP0('${note}')),
             ],
             const SizedBox(height: 12),
             _DiscrepancyLinesTable(lines: lines),
             if (!isOpen && item['resolution_document_id'] != null) ...[
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).qsDiscAdjustmentDocumentP0('${item['resolution_document_id']}'),
+                appL10n().qsDiscAdjustmentDocumentP0('${item['resolution_document_id']}'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -297,13 +298,13 @@ class _QuickSalesStockDiscrepanciesPageState
                 child: FilledButton.icon(
                   onPressed: _loading ? null : () => _resolve(item),
                   icon: const Icon(Icons.inventory_2_outlined),
-                  label: Text(AppLocalizations.of(context).qsDiscResolveDiscrepancy),
+                  label: Text(appL10n().qsDiscResolveDiscrepancy),
                 ),
               ),
             ] else if (isOpen) ...[
               const SizedBox(height: 12),
               Text(
-                AppLocalizations.of(context).qsDiscResolvingADiscrepancyRequiresCreateAnd,
+                appL10n().qsDiscResolvingADiscrepancyRequiresCreateAnd,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
@@ -332,16 +333,16 @@ class _DiscrepancyLinesTable extends StatelessWidget {
         dataRowMinHeight: 42,
         dataRowMaxHeight: 56,
         columns: [
-          DataColumn(label: Text(AppLocalizations.of(context).product)),
-          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
-          DataColumn(label: Text(AppLocalizations.of(context).qsDiscStockAtSaleTime), numeric: true),
-          DataColumn(label: Text(AppLocalizations.of(context).productCommercialInsightsSaleQuantity), numeric: true),
-          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColShortage), numeric: true),
-          DataColumn(label: Text(AppLocalizations.of(context).qsDiscAdjusted), numeric: true),
+          DataColumn(label: Text(appL10n().product)),
+          DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+          DataColumn(label: Text(appL10n().qsDiscStockAtSaleTime), numeric: true),
+          DataColumn(label: Text(appL10n().productCommercialInsightsSaleQuantity), numeric: true),
+          DataColumn(label: Text(appL10n().advancedProductionColShortage), numeric: true),
+          DataColumn(label: Text(appL10n().qsDiscAdjusted), numeric: true),
         ],
         rows: lines.map((line) {
           final productName =
-              line['product_name'] ?? AppLocalizations.of(context).qsDiscItemP0('${line['product_id']}');
+              line['product_name'] ?? appL10n().qsDiscItemP0('${line['product_id']}');
           final productCode = line['product_code']?.toString();
           return DataRow(
             cells: [
@@ -457,7 +458,7 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
       if (rawCost.isNotEmpty && (unitCost == null || unitCost < 0)) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).qsDiscTheUnitCostOnRowP0('${index + 1}'),
+          message: appL10n().qsDiscTheUnitCostOnRowP0('${index + 1}'),
         );
         return;
       }
@@ -481,7 +482,7 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).qsDiscResolveDiscrepancyCaseP0('${widget.discrepancy['id']}')),
+      title: Text(appL10n().qsDiscResolveDiscrepancyCaseP0('${widget.discrepancy['id']}')),
       content: SizedBox(
         width: 700,
         child: SingleChildScrollView(
@@ -490,11 +491,11 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).qsDiscThisPostsAGoodsReceivedDocument,
+                appL10n().qsDiscThisPostsAGoodsReceivedDocument,
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).qsDiscTheAdjustmentDateMustBeThe,
+                appL10n().qsDiscTheAdjustmentDateMustBeThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
@@ -503,7 +504,7 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                 child: DateInputField(
                   value: _documentDate,
                   onChanged: (value) => setState(() => _documentDate = value),
-                  labelText: AppLocalizations.of(context).qsDiscAdjustmentDate,
+                  labelText: appL10n().qsDiscAdjustmentDate,
                   calendarController: widget.calendarController,
                   isDense: true,
                 ),
@@ -527,14 +528,14 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${line['product_name'] ?? AppLocalizations.of(context).productHashP0('${line['product_id']}')}',
+                                '${line['product_name'] ?? appL10n().productHashP0('${line['product_id']}')}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                AppLocalizations.of(context).qsDiscWarehouseP0AdjustmentQtyP1('${line['warehouse_name'] ?? '#${line['warehouse_id']}'}', '${formatWithThousands(remaining)}'),
+                                appL10n().qsDiscWarehouseP0AdjustmentQtyP1('${line['warehouse_name'] ?? '#${line['warehouse_id']}'}', '${formatWithThousands(remaining)}'),
                               ),
                             ],
                           ),
@@ -555,14 +556,14 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                             ],
                             decoration: InputDecoration(
                               labelText: widget.allowManualUnitCost
-                                  ? AppLocalizations.of(context).qsDiscUnitCostOptional
-                                  : AppLocalizations.of(context).qsDiscBaseUnitCost,
+                                  ? appL10n().qsDiscUnitCostOptional
+                                  : appL10n().qsDiscBaseUnitCost,
                               hintText: suggested > 0
                                   ? formatWithThousands(suggested)
-                                  : AppLocalizations.of(context).qsDiscBasePurchasePrice,
+                                  : appL10n().qsDiscBasePurchasePrice,
                               helperText: widget.allowManualUnitCost
-                                  ? AppLocalizations.of(context).qsDiscEmptyItemBaseCost
-                                  : AppLocalizations.of(context).qsDiscReadFromTheItemSBase,
+                                  ? appL10n().qsDiscEmptyItemBaseCost
+                                  : appL10n().qsDiscReadFromTheItemSBase,
                               isDense: true,
                             ),
                           ),
@@ -578,10 +579,10 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                 onChanged: (value) =>
                     setState(() => _confirmed = value == true),
                 title: Text(
-                  AppLocalizations.of(context).qsDiscIConfirmThisPhysicalStockIs,
+                  appL10n().qsDiscIConfirmThisPhysicalStockIs,
                 ),
                 subtitle: Text(
-                  AppLocalizations.of(context).qsDiscThisIsNotASubstituteFor,
+                  appL10n().qsDiscThisIsNotASubstituteFor,
                 ),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
@@ -592,11 +593,11 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _confirmed && _documentDate != null ? _submit : null,
-          child: Text(AppLocalizations.of(context).qsDiscPostTheAdjustmentAndCloseThe),
+          child: Text(appL10n().qsDiscPostTheAdjustmentAndCloseThe),
         ),
       ],
     );
@@ -624,8 +625,8 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               status == 'open'
-                  ? AppLocalizations.of(context).qsDiscThereIsNoOpenDiscrepancyCase
-                  : AppLocalizations.of(context).qsDiscNothingToShow,
+                  ? appL10n().qsDiscThereIsNoOpenDiscrepancyCase
+                  : appL10n().qsDiscNothingToShow,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

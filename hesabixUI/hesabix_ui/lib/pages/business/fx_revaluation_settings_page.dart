@@ -3,6 +3,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/permission_guard.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -54,7 +55,7 @@ class _FxRevaluationSettingsPageState extends State<FxRevaluationSettingsPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: t.fxRevaluationSettingsLoadError(ErrorExtractor.forContext(e, context)));
       }
     } finally {
@@ -78,12 +79,12 @@ class _FxRevaluationSettingsPageState extends State<FxRevaluationSettingsPage> {
         },
       );
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.savedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: t.fxRevaluationSettingsSaveError(ErrorExtractor.forContext(e, context)));
       }
     } finally {
@@ -93,7 +94,7 @@ class _FxRevaluationSettingsPageState extends State<FxRevaluationSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.hasBusinessPermission('settings', 'business')) {
       return PermissionGuard.buildAccessDeniedPage();
     }
@@ -199,22 +200,22 @@ class _FxRevaluationSettingsPageState extends State<FxRevaluationSettingsPage> {
                 DropdownButtonFormField<String>(
                   value: _rateDisplayUnit,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).fxSetRateDisplayUnitUiOnly,
-                    helperText: AppLocalizations.of(context).fxSetTheStoredRateIsAlwaysAgainst,
+                    labelText: appL10n().fxSetRateDisplayUnitUiOnly,
+                    helperText: appL10n().fxSetTheStoredRateIsAlwaysAgainst,
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem(
                       value: 'as_base',
-                      child: Text(AppLocalizations.of(context).fxSetSameAsTheBusinessBaseCurrency),
+                      child: Text(appL10n().fxSetSameAsTheBusinessBaseCurrency),
                     ),
                     DropdownMenuItem(
                       value: 'irr',
-                      child: Text(AppLocalizations.of(context).fxSetShowAsRial),
+                      child: Text(appL10n().fxSetShowAsRial),
                     ),
                     DropdownMenuItem(
                       value: 'toman',
-                      child: Text(AppLocalizations.of(context).fxSetShowAsToman),
+                      child: Text(appL10n().fxSetShowAsToman),
                     ),
                   ],
                   onChanged: _canEdit

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -183,7 +184,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
 
   Future<void> _assignToMe() async {
     if (_selectedRows.isEmpty || _currentUserId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).opTktPleaseSelectAtLeastOneTicket)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().opTktPleaseSelectAtLeastOneTicket)));
       return;
     }
     try {
@@ -196,7 +197,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).opTktP0TicketsWereAssignedToYou('${result['updated_count']}'),
+          message: appL10n().opTktP0TicketsWereAssignedToYou('${result['updated_count']}'),
         );
       }
     } catch (e) {
@@ -211,12 +212,12 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
 
   Future<void> _markResolved() async {
     if (_selectedRows.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).opTktPleaseSelectAtLeastOneTicket)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().opTktPleaseSelectAtLeastOneTicket)));
       return;
     }
     if (_statuses.isEmpty) return;
     final resolvedStatus = _statuses.firstWhere(
-      (s) => s.name.toLowerCase().contains(AppLocalizations.of(context).opTktResolve) || s.name.toLowerCase().contains('resolved'),
+      (s) => s.name.toLowerCase().contains(appL10n().opTktResolve) || s.name.toLowerCase().contains('resolved'),
       orElse: () => _statuses.firstWhere((s) => s.isFinal, orElse: () => _statuses.last),
     );
     try {
@@ -233,7 +234,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).opTktP0TicketsWereResolved('${result['updated_count']}'),
+          message: appL10n().opTktP0TicketsWereResolved('${result['updated_count']}'),
         );
       }
     } catch (e) {
@@ -297,12 +298,12 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
   }
 
   Future<void> _deleteTicket(int ticketId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
-        content: Text(AppLocalizations.of(context).opTktDeleteThisTicket),
+        title: Text(appL10n().deleteConfirmTitle),
+        content: Text(appL10n().opTktDeleteThisTicket),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),
@@ -379,7 +380,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Shortcuts(
@@ -443,7 +444,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: _selectionMode ? AppLocalizations.of(context).documentCancelSelection : AppLocalizations.of(context).opTktMultiSelect,
+                  tooltip: _selectionMode ? appL10n().documentCancelSelection : appL10n().opTktMultiSelect,
                   icon: Icon(
                     _selectionMode ? Icons.checklist_rtl : Icons.checklist,
                     size: 20,
@@ -455,19 +456,19 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                   }),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).operatorQuickCommandsCtrlK,
+                  tooltip: appL10n().operatorQuickCommandsCtrlK,
                   icon: const Icon(Icons.bolt_outlined, size: 20),
                   visualDensity: VisualDensity.compact,
                   onPressed: _showCommandPalette,
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).aSupportMcpConnectionsPageSupportMcp,
+                  tooltip: appL10n().aSupportMcpConnectionsPageSupportMcp,
                   icon: const Icon(Icons.smart_toy_outlined, size: 20),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => context.push('/user/profile/operator/mcp-connections'),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).refresh,
+                  tooltip: appL10n().refresh,
                   icon: const Icon(Icons.refresh, size: 20),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _bumpRefresh(immediate: true),
@@ -498,7 +499,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                   Padding(
                     padding: const EdgeInsets.only(left: 4),
                     child: PopupMenuButton<OperatorInboxView>(
-                      tooltip: AppLocalizations.of(context).opTktMoreFilters,
+                      tooltip: appL10n().opTktMoreFilters,
                       initialValue: secondarySelected ? _inboxView : null,
                       onSelected: (view) => _safeSetState(() => _inboxView = view),
                       itemBuilder: (context) => _kSecondaryInboxViews
@@ -521,7 +522,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                           size: 14,
                         ),
                         label: Text(
-                          secondarySelected ? _inboxView.label : AppLocalizations.of(context).loanFacilityLoadMore,
+                          secondarySelected ? _inboxView.label : appL10n().loanFacilityLoadMore,
                           style: const TextStyle(fontSize: 11),
                         ),
                         visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
@@ -546,7 +547,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                 child: Row(
                   children: [
                     Text(
-                      AppLocalizations.of(context).opTktP0Selected('${_selectedRows.length}'),
+                      appL10n().opTktP0Selected('${_selectedRows.length}'),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -556,7 +557,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                     FilledButton.tonalIcon(
                       onPressed: _assignToMe,
                       icon: const Icon(Icons.person_add_outlined, size: 16),
-                      label: Text(AppLocalizations.of(context).opTktAssignToMe),
+                      label: Text(appL10n().opTktAssignToMe),
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -566,7 +567,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                     FilledButton.tonalIcon(
                       onPressed: _markResolved,
                       icon: const Icon(Icons.check_circle_outline, size: 16),
-                      label: Text(AppLocalizations.of(context).crmWebChatStatusResolved),
+                      label: Text(appL10n().crmWebChatStatusResolved),
                       style: FilledButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -577,7 +578,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                       FilledButton.tonalIcon(
                         onPressed: () => _deleteTicket(_selectedRows.first),
                         icon: const Icon(Icons.delete_outline, size: 16),
-                        label: Text(AppLocalizations.of(context).reportTemplateDelete),
+                        label: Text(appL10n().reportTemplateDelete),
                         style: FilledButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -590,7 +591,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
                         _selectedRows.clear();
                         _selectionMode = false;
                       }),
-                      child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                      child: Text(appL10n().aiVoiceAdminCancel),
                     ),
                   ],
                 ),
@@ -611,10 +612,10 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
           children: [
             Icon(Icons.inbox_outlined, size: 44, color: theme.colorScheme.outlineVariant),
             const SizedBox(height: 10),
-            Text(AppLocalizations.of(context).opTktNoTicketSelected, style: theme.textTheme.titleSmall),
+            Text(appL10n().opTktNoTicketSelected, style: theme.textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(
-              AppLocalizations.of(context).opTktSelectATicketFromTheList,
+              appL10n().opTktSelectATicketFromTheList,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],

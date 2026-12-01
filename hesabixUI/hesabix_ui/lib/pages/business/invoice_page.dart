@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../widgets/permission/access_denied_page.dart';
 
@@ -20,7 +21,7 @@ class InvoicePage extends StatefulWidget {
 class _InvoicePageState extends State<InvoicePage> {
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('invoices')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -45,7 +46,7 @@ class _InvoicePageState extends State<InvoicePage> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).invPageTheInvoicePageIsUnderDevelopment,
+              appL10n().invPageTheInvoicePageIsUnderDevelopment,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
               ),

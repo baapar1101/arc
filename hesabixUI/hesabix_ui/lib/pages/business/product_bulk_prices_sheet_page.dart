@@ -3,7 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
-
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../services/product_service.dart';
 import '../../services/price_list_service.dart';
@@ -100,7 +100,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       setState(() {
         _priceLists = [];
         _priceListsLoadError = ErrorExtractor.extractErrorMessage(e, t);
@@ -247,7 +247,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       setState(() {
         _loading = false;
         _loadError = ErrorExtractor.extractErrorMessage(e, t);
@@ -346,7 +346,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
 
   Future<bool> _confirmDiscardIfDirty() async {
     if (_collectDirtyItems().isEmpty) return true;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -374,7 +374,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
   }
 
   Future<void> _savePage() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final items = _collectDirtyItems();
     if (items.isEmpty) {
       SnackBarHelper.show(context, message: t.bulkProductPricesSheetNoChanges);
@@ -400,7 +400,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
   }
 
   Future<void> _exportExcel() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _loading = true);
     try {
       final bytes = await _productService.exportBulkPriceSheetExcel(
@@ -436,7 +436,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
   }
 
   Future<void> _importExcel() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final picked = await FilePickerBridge.pickExcel();
       if (picked == null || picked.bytes.isEmpty) return;
@@ -1218,7 +1218,7 @@ class _ProductBulkPricesSheetPageState extends State<ProductBulkPricesSheetPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 

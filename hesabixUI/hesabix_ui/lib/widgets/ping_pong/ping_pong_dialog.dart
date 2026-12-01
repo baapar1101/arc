@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'ping_pong_game.dart';
 import '../../services/ping_pong_service.dart';
 import '../../models/ping_pong_score_model.dart';
@@ -62,7 +63,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
         SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).pingPongErrorLoadingHighScoreP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().pingPongErrorLoadingHighScoreP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -112,14 +113,14 @@ class _PingPongDialogState extends State<PingPongDialog> {
       await _loadBestScore();
 
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).pingPongYourScoreWasSaved);
+        SnackBarHelper.showSuccess(context, message: appL10n().pingPongYourScoreWasSaved);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).pingPongErrorSavingScoreP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().pingPongErrorSavingScoreP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -202,7 +203,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Text(
-                              AppLocalizations.of(context).pingPongLeaderboard,
+                              appL10n().pingPongLeaderboard,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -246,7 +247,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
-                                          AppLocalizations.of(context).pingPongBest,
+                                          appL10n().pingPongBest,
                                           style: theme.textTheme.labelSmall?.copyWith(
                                             color: theme.colorScheme.secondary,
                                             fontWeight: FontWeight.w700,
@@ -268,21 +269,21 @@ class _PingPongDialogState extends State<PingPongDialog> {
                           // Live stats
                           _buildInfoCard(
                             theme,
-                            AppLocalizations.of(context).customerClubPointsShort,
+                            appL10n().customerClubPointsShort,
                             _currentScore.toString(),
                             Icons.stars,
                           ),
                           const SizedBox(height: 8),
                           _buildInfoCard(
                             theme,
-                            AppLocalizations.of(context).timeLabel,
+                            appL10n().timeLabel,
                             _formatTime(_survivalTime),
                             Icons.timer,
                           ),
                           const SizedBox(height: 8),
                           _buildInfoCard(
                             theme,
-                            AppLocalizations.of(context).pingPongChampion,
+                            appL10n().pingPongChampion,
                             '🔥x$_heroModeUsesRemaining',
                             Icons.shield,
                             isActive: _heroModeActive,
@@ -291,11 +292,11 @@ class _PingPongDialogState extends State<PingPongDialog> {
                           Divider(color: theme.colorScheme.outlineVariant),
                           const SizedBox(height: 8),
                           // Controls help (vertical)
-                          _buildControlHint(theme, '← →', AppLocalizations.of(context).pingPongMove),
+                          _buildControlHint(theme, '← →', appL10n().pingPongMove),
                           const SizedBox(height: 6),
-                          _buildControlHint(theme, 'Space', AppLocalizations.of(context).pingPongChampion),
+                          _buildControlHint(theme, 'Space', appL10n().pingPongChampion),
                           const SizedBox(height: 6),
-                          _buildControlHint(theme, 'ESC', AppLocalizations.of(context).close),
+                          _buildControlHint(theme, 'ESC', appL10n().close),
                           const Spacer(),
                           if (_isSaving)
                             const Align(
@@ -311,7 +312,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                             height: 36,
                             child: FilledButton.tonal(
                               onPressed: () => Navigator.of(context).pop(),
-                              child: Text(AppLocalizations.of(context).close),
+                              child: Text(appL10n().close),
                             ),
                           ),
                         ],
@@ -331,7 +332,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
     final items = _leaderboard ?? const <LeaderboardEntry>[];
     if (items.isEmpty) {
       return Text(
-        AppLocalizations.of(context).pingPongNoRecordsYet,
+        appL10n().pingPongNoRecordsYet,
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.outline,
         ),
@@ -366,7 +367,7 @@ class _PingPongDialogState extends State<PingPongDialog> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    e.userName.isNotEmpty ? e.userName : AppLocalizations.of(context).whDocPageUserP0('${e.userId}'),
+                    e.userName.isNotEmpty ? e.userName : appL10n().whDocPageUserP0('${e.userId}'),
                     style: theme.textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'payroll_ui.dart';
 
@@ -69,7 +70,7 @@ class _PayrollDepartmentFormDialogState extends State<PayrollDepartmentFormDialo
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return PayrollUi.dialogShell(
       context: context,
       title: _isEdit ? t.payrollEditDepartment : t.payrollAddDepartment,

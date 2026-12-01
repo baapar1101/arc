@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/referral_store.dart';
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
@@ -318,9 +319,9 @@ class _MarketingPageState extends State<MarketingPage> {
                 pageSizeOptions: const [10, 20, 50, 100],
                 showRefreshButton: true,
                 showClearFiltersButton: true,
-                emptyStateMessage: AppLocalizations.of(context).mktPageNoReferralsFound,
-                loadingMessage: AppLocalizations.of(context).mktPageLoadingReferrals,
-                errorMessage: AppLocalizations.of(context).mktPageErrorLoadingReferrals,
+                emptyStateMessage: appL10n().mktPageNoReferralsFound,
+                loadingMessage: appL10n().mktPageLoadingReferrals,
+                errorMessage: appL10n().mktPageErrorLoadingReferrals,
                 enableHorizontalScroll: true,
                 minTableWidth: 600,
                 showBorder: true,

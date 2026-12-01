@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../utils/quick_sales_stock_correction.dart';
 
@@ -39,7 +40,7 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: Text(AppLocalizations.of(context).qsShortStockShortage),
+      title: Text(appL10n().qsShortStockShortage),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
@@ -48,10 +49,10 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
           children: [
             if (saleLabel != null)
               Text(
-                AppLocalizations.of(context).qsShortSaleP0('${saleLabel}'),
+                appL10n().qsShortSaleP0('${saleLabel}'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-            Text(AppLocalizations.of(context).qsShortSystemStockForTheProductsBelow),
+            Text(appL10n().qsShortSystemStockForTheProductsBelow),
             const SizedBox(height: 12),
             for (final item in shortages)
               ListTile(
@@ -59,44 +60,44 @@ class QuickSalesStockShortageDialog extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(quickSalesShortageLabel(item)),
                 subtitle: Text(
-                  AppLocalizations.of(context).qsShortP0StockP1NeededP2Shortage('${item['warehouse_name'] ?? AppLocalizations.of(context).warehouse}', '${item['available_quantity'] ?? 0}', '${item['requested_quantity'] ?? 0}', '${item['shortage_quantity'] ?? '—'}'),
+                  appL10n().qsShortP0StockP1NeededP2Shortage('${item['warehouse_name'] ?? appL10n().warehouse}', '${item['available_quantity'] ?? 0}', '${item['requested_quantity'] ?? 0}', '${item['shortage_quantity'] ?? '—'}'),
                 ),
               ),
             if (!workflowEnabled)
               Text(
-                AppLocalizations.of(context).qsShortTheStockShortageWorkflowIsNot,
+                appL10n().qsShortTheStockShortageWorkflowIsNot,
               ),
             if (_hasUnique)
               Text(
-                AppLocalizations.of(context).qsShortNegativeStockIsNotAllowedFor,
+                appL10n().qsShortNegativeStockIsNotAllowedFor,
               ),
             if (workflowEnabled && !canOverride && !_hasUnique)
               Text(
-                AppLocalizations.of(context).qsShortPostingNegativeStockRequiresTheNegative,
+                appL10n().qsShortPostingNegativeStockRequiresTheNegative,
               ),
             if (workflowEnabled && !canCorrect)
               Text(
-                AppLocalizations.of(context).qsShortStockCorrectionNeedsPermissionToCreate,
+                appL10n().qsShortStockCorrectionNeedsPermissionToCreate,
               ),
             if (correctionAlreadyApplied)
               Text(
-                AppLocalizations.of(context).qsShortStockCorrectionForThisSaleIs,
+                appL10n().qsShortStockCorrectionForThisSaleIs,
               ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: onCancel, child: Text(AppLocalizations.of(context).cancel)),
-        TextButton(onPressed: onPark, child: Text(AppLocalizations.of(context).qsShortParkSale)),
+        TextButton(onPressed: onCancel, child: Text(appL10n().cancel)),
+        TextButton(onPressed: onPark, child: Text(appL10n().qsShortParkSale)),
         if (workflowEnabled && canCorrect && !correctionAlreadyApplied)
           OutlinedButton(
             onPressed: onCorrect,
-            child: Text(AppLocalizations.of(context).qsAdjustInventory),
+            child: Text(appL10n().qsAdjustInventory),
           ),
         if (workflowEnabled && canOverride && !_hasUnique)
           FilledButton(
             onPressed: onOverride,
-            child: Text(AppLocalizations.of(context).qsShortPostWithNegativeStock),
+            child: Text(appL10n().qsShortPostWithNegativeStock),
           ),
       ],
     );

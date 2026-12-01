@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../controllers/product_form_controller.dart';
 import 'sections/product_basic_info_section.dart';
@@ -33,7 +34,7 @@ class ProductFormDialog extends StatefulWidget {
     this.onSuccess,
   }) : assert(
           product == null || cloneSourceProductId == null,
-          AppLocalizations.of(context).prodDlgProductAndClonesourceproductidCannotBothBe,
+          'product and cloneSourceProductId cannot both be set',
         );
 
   @override
@@ -85,7 +86,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final padding = ResponsiveHelper.getPadding(context);
     final dialogConstraints = ResponsiveHelper.getDialogConstraints(context);
@@ -163,7 +164,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           const CircularProgressIndicator(),
           const SizedBox(height: 16),
           Text(
-            AppLocalizations.of(context).pubShareLoading,
+            appL10n().pubShareLoading,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -204,7 +205,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   Widget _buildTabBar() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     return TabBar(
       isScrollable: isMobile,
@@ -212,8 +213,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         Tab(text: t.productGeneralInfo),
         Tab(text: t.pricingAndInventory),
         Tab(text: t.tax),
-        Tab(text: AppLocalizations.of(context).prodDlgSupplyNetwork),
-        Tab(text: AppLocalizations.of(context).prodFmProductionFormula),
+        Tab(text: appL10n().prodDlgSupplyNetwork),
+        Tab(text: appL10n().prodFmProductionFormula),
       ],
     );
   }
@@ -321,7 +322,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).error,
+                  appL10n().error,
                   style: TextStyle(
                     color: SemanticColorResolver.negative(context),
                     fontWeight: FontWeight.bold,
@@ -443,7 +444,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   Future<void> _printWithTemplate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.hasBusinessPermission('barcode_labels', 'print') &&
         !widget.authStore.hasBusinessPermission('barcode_labels', 'view') &&
         !widget.authStore.hasBusinessPermission('products', 'view')) {
@@ -491,7 +492,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   Future<void> _handleSubmit() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_controller.validateForm(_formKey)) {
       return;
     }
@@ -511,10 +512,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       SnackBarHelper.show(
         context,
         message: widget.product != null
-            ? AppLocalizations.of(context).prodDlgProductServiceUpdated
+            ? appL10n().prodDlgProductServiceUpdated
             : (_isCloneMode
                 ? t.productDuplicatedSuccessfully
-                : AppLocalizations.of(context).prodDlgProductServiceCreated),
+                : appL10n().prodDlgProductServiceCreated),
       );
       // پاک کردن فرم
       _controller.resetForm();

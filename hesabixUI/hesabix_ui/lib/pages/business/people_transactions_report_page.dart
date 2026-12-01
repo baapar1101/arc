@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -155,7 +156,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
       columns: [
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          appL10n().yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return HesabixDateUtils.formatApiDateForDisplay(
@@ -168,12 +169,12 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
         ),
         TextColumn(
           'document_code',
-          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
+          appL10n().productCommercialInsightsDocumentCode,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'person_name',
-          AppLocalizations.of(context).pplTxPersonName,
+          appL10n().pplTxPersonName,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return m['person_name']?.toString() ?? 
@@ -184,13 +185,13 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
         ),
         TextColumn(
           'document_type_name',
-          AppLocalizations.of(context).documentType,
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         if (isComprehensive)
           TextColumn(
             'product_name',
-            AppLocalizations.of(context).productsAndServices,
+            appL10n().productsAndServices,
             formatter: (item) {
               final m = item as Map<String, dynamic>;
               final name = m['product_name']?.toString();
@@ -203,33 +204,33 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
         if (isComprehensive)
           NumberColumn(
             'quantity',
-            AppLocalizations.of(context).quantity,
+            appL10n().quantity,
             formatter: (item) => _formatOptionalNumber((item as Map<String, dynamic>)['quantity']),
           ),
         if (isComprehensive)
           NumberColumn(
             'unit_price',
-            AppLocalizations.of(context).docDetailsUnitPrice,
+            appL10n().docDetailsUnitPrice,
             formatter: (item) => _formatOptionalNumber((item as Map<String, dynamic>)['unit_price']),
           ),
         NumberColumn(
           'debit',
-          AppLocalizations.of(context).debit,
+          appL10n().debit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['debit']),
         ),
         NumberColumn(
           'credit',
-          AppLocalizations.of(context).credit,
+          appL10n().credit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['credit']),
         ),
         NumberColumn(
           'running_balance',
-          AppLocalizations.of(context).pplTxRunningBalance,
+          appL10n().pplTxRunningBalance,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['running_balance']),
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -241,8 +242,8 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
       pdfEndpoint: '/api/v1/persons/businesses/${widget.businessId}/reports/people-transactions/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'debit': AppLocalizations.of(context).totalsDebit,
-        'credit': AppLocalizations.of(context).totalsCredit,
+        'debit': appL10n().totalsDebit,
+        'credit': appL10n().totalsCredit,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -250,7 +251,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -284,7 +285,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -311,7 +312,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -326,7 +327,7 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -344,14 +345,14 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<int?>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).currency,
+                        labelText: appL10n().currency,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
                         DropdownMenuItem<int?>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                         final code = curr['code']?.toString() ?? '';
@@ -388,9 +389,9 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).person,
-                      hintText: AppLocalizations.of(context).documentAllPersons,
-                      searchHint: AppLocalizations.of(context).documentSearchPersons,
+                      label: appL10n().person,
+                      hintText: appL10n().documentAllPersons,
+                      searchHint: appL10n().documentSearchPersons,
                     ),
                   ),
                   
@@ -400,86 +401,86 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<String>(
                       value: _selectedDocumentType,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).documentType,
+                        labelText: appL10n().documentType,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
                         DropdownMenuItem<String>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                          child: Text(appL10n().expiryReportAllStatuses),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_sales',
-                          child: Text(AppLocalizations.of(context).sales),
+                          child: Text(appL10n().sales),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_sales_return',
-                          child: Text(AppLocalizations.of(context).invoiceTypeSalesReturn),
+                          child: Text(appL10n().invoiceTypeSalesReturn),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_purchase',
-                          child: Text(AppLocalizations.of(context).buy),
+                          child: Text(appL10n().buy),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_purchase_return',
-                          child: Text(AppLocalizations.of(context).invoiceTypePurchaseReturn),
+                          child: Text(appL10n().invoiceTypePurchaseReturn),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_direct_consumption',
-                          child: Text(AppLocalizations.of(context).invoiceTypeDirectConsumption),
+                          child: Text(appL10n().invoiceTypeDirectConsumption),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_production',
-                          child: Text(AppLocalizations.of(context).invoiceTypeProduction),
+                          child: Text(appL10n().invoiceTypeProduction),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice_waste',
-                          child: Text(AppLocalizations.of(context).invoiceTypeWaste),
+                          child: Text(appL10n().invoiceTypeWaste),
                         ),
                         DropdownMenuItem<String>(
                           value: 'inventory_transfer',
-                          child: Text(AppLocalizations.of(context).pplTxBalanceTransfer),
+                          child: Text(appL10n().pplTxBalanceTransfer),
                         ),
                         DropdownMenuItem<String>(
                           value: 'production',
-                          child: Text(AppLocalizations.of(context).invoiceTypeProduction),
+                          child: Text(appL10n().invoiceTypeProduction),
                         ),
                         DropdownMenuItem<String>(
                           value: 'opening_balance',
-                          child: Text(AppLocalizations.of(context).documentTypeOpeningBalance),
+                          child: Text(appL10n().documentTypeOpeningBalance),
                         ),
                         DropdownMenuItem<String>(
                           value: 'expense',
-                          child: Text(AppLocalizations.of(context).documentTypeExpense),
+                          child: Text(appL10n().documentTypeExpense),
                         ),
                         DropdownMenuItem<String>(
                           value: 'income',
-                          child: Text(AppLocalizations.of(context).documentTypeIncome),
+                          child: Text(appL10n().documentTypeIncome),
                         ),
                         DropdownMenuItem<String>(
                           value: 'receipt',
-                          child: Text(AppLocalizations.of(context).repairShopReceived),
+                          child: Text(appL10n().repairShopReceived),
                         ),
                         DropdownMenuItem<String>(
                           value: 'payment',
-                          child: Text(AppLocalizations.of(context).installmentsTablePaid),
+                          child: Text(appL10n().installmentsTablePaid),
                         ),
                         DropdownMenuItem<String>(
                           value: 'transfer',
-                          child: Text(AppLocalizations.of(context).transfers),
+                          child: Text(appL10n().transfers),
                         ),
                         DropdownMenuItem<String>(
                           value: 'manual',
-                          child: Text(AppLocalizations.of(context).documentTypeManual),
+                          child: Text(appL10n().documentTypeManual),
                         ),
                         DropdownMenuItem<String>(
                           value: 'invoice',
-                          child: Text(AppLocalizations.of(context).invoice),
+                          child: Text(appL10n().invoice),
                         ),
                         DropdownMenuItem<String>(
                           value: 'check',
-                          child: Text(AppLocalizations.of(context).checks),
+                          child: Text(appL10n().checks),
                         ),
                       ],
                       onChanged: (value) {
@@ -496,18 +497,18 @@ class _PeopleTransactionsReportPageState extends State<PeopleTransactionsReportP
                     child: DropdownButtonFormField<String>(
                       value: _detailLevel,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).pplTxDetailLevel,
+                        labelText: appL10n().pplTxDetailLevel,
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
                         DropdownMenuItem<String>(
                           value: 'comprehensive',
-                          child: Text(AppLocalizations.of(context).pplTxFullLedgerLineItems),
+                          child: Text(appL10n().pplTxFullLedgerLineItems),
                         ),
                         DropdownMenuItem<String>(
                           value: 'summary',
-                          child: Text(AppLocalizations.of(context).pplTxSummaryDocumentTotal),
+                          child: Text(appL10n().pplTxSummaryDocumentTotal),
                         ),
                       ],
                       onChanged: (value) {

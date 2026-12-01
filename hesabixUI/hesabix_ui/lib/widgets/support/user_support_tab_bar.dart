@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/support/user_support_types.dart';
 
 /// Material 3 pill-style tab selector for user support inbox views.
@@ -13,12 +14,12 @@ class UserSupportTabBar extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const _tabs = <(UserSupportTab, String, IconData)>[
-    (UserSupportTab.all, AppLocalizations.of(context).expiryReportAllStatuses, Icons.inbox_rounded),
-    (UserSupportTab.open, AppLocalizations.of(context).open, Icons.lock_open_rounded),
-    (UserSupportTab.unread, AppLocalizations.of(context).payPageAbuseStatusNew, Icons.mark_email_unread_rounded),
-    (UserSupportTab.waiting, AppLocalizations.of(context).usrSupAwaitingReply, Icons.schedule_rounded),
-    (UserSupportTab.resolved, AppLocalizations.of(context).oaClosed, Icons.check_circle_outline_rounded),
+  static get _tabs => <(UserSupportTab, String, IconData)>[
+    (UserSupportTab.all, appL10n().expiryReportAllStatuses, Icons.inbox_rounded),
+    (UserSupportTab.open, appL10n().open, Icons.lock_open_rounded),
+    (UserSupportTab.unread, appL10n().payPageAbuseStatusNew, Icons.mark_email_unread_rounded),
+    (UserSupportTab.waiting, appL10n().usrSupAwaitingReply, Icons.schedule_rounded),
+    (UserSupportTab.resolved, appL10n().oaClosed, Icons.check_circle_outline_rounded),
   ];
 
   @override

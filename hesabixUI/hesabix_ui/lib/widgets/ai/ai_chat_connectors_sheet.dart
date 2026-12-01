@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart' show SnackBarHelper;
@@ -71,7 +72,7 @@ class _AIChatConnectorsSheetState extends State<_AIChatConnectorsSheet> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
-          title: Text(AppLocalizations.of(context).aiConnHttpConnector),
+          title: Text(appL10n().aiConnHttpConnector),
           content: SizedBox(
             width: 440,
             child: Column(
@@ -79,7 +80,7 @@ class _AIChatConnectorsSheetState extends State<_AIChatConnectorsSheet> {
               children: [
                 TextField(
                   controller: titleCtrl,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).title),
+                  decoration: InputDecoration(labelText: appL10n().title),
                 ),
                 TextField(
                   controller: urlCtrl,
@@ -90,7 +91,7 @@ class _AIChatConnectorsSheetState extends State<_AIChatConnectorsSheet> {
                 ),
                 DropdownButtonFormField<String>(
                   value: method,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).aiConnMethod),
+                  decoration: InputDecoration(labelText: appL10n().aiConnMethod),
                   items: const [
                     DropdownMenuItem(value: 'GET', child: Text('GET')),
                     DropdownMenuItem(value: 'POST', child: Text('POST')),
@@ -100,14 +101,14 @@ class _AIChatConnectorsSheetState extends State<_AIChatConnectorsSheet> {
                 TextField(
                   controller: descCtrl,
                   maxLines: 2,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).aiConnDescriptionForAi),
+                  decoration: InputDecoration(labelText: appL10n().aiConnDescriptionForAi),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).save)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().save)),
           ],
         ),
       ),
@@ -122,7 +123,7 @@ class _AIChatConnectorsSheetState extends State<_AIChatConnectorsSheet> {
         businessId: widget.businessId,
       );
       await _load();
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).aiConnConnectorAdded);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().aiConnConnectorAdded);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -144,25 +145,25 @@ class _AIChatConnectorsSheetState extends State<_AIChatConnectorsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            AppLocalizations.of(context).aiConnExternalConnectors,
+            appL10n().aiConnExternalConnectors,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 4),
           Text(
-            AppLocalizations.of(context).aiConnTheAssistantCanCallTheseApis,
+            appL10n().aiConnTheAssistantCanCallTheseApis,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
           FilledButton.tonalIcon(
             onPressed: _addConnector,
             icon: const Icon(Icons.add_link, size: 20),
-            label: Text(AppLocalizations.of(context).aiConnNewConnector),
+            label: Text(appL10n().aiConnNewConnector),
           ),
           const SizedBox(height: 12),
           if (_loading)
             const Center(child: CircularProgressIndicator())
           else if (_items.isEmpty)
-            Text(AppLocalizations.of(context).aiConnNoConnectorIsDefined)
+            Text(appL10n().aiConnNoConnectorIsDefined)
           else
             Flexible(
               child: ListView.builder(

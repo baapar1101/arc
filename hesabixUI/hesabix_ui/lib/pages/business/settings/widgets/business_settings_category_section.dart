@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../../theme/tokens/extensions.dart';
 import '../../../system_settings/models/settings_category.dart';
@@ -126,7 +127,7 @@ class _BusinessSettingsCategorySectionState
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final hub = context.settingsHub;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final items = widget.category.items;
     final categoryColor =
         _isDangerCategory ? colorScheme.error : widget.category.color;
@@ -296,7 +297,7 @@ class _BusinessSettingsCategorySectionState
           ),
           SizedBox(width: hub.cardIconGap),
           Text(
-            AppLocalizations.of(context).businessSettingsPluginsLoadingHint,
+            appL10n().businessSettingsPluginsLoadingHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.6),
                   fontSize: hub.cardSubtitleFontSize,

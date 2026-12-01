@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../config/brand_config.dart';
@@ -95,7 +96,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
     if (value && !running && mounted) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).andNotifTheBackgroundServiceDidNotStart,
+        message: appL10n().andNotifTheBackgroundServiceDidNotStart,
       );
     }
   }
@@ -131,26 +132,26 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         const Divider(),
         const SizedBox(height: 8),
         Text(
-          AppLocalizations.of(context).andNotifAndroidSystemNotification,
+          appL10n().andNotifAndroidSystemNotification,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
           BrandConfig.rebrand(
-            AppLocalizations.of(context).andNotifCustomizeIncomingNotificationsAndThePersistent,
+            appL10n().andNotifCustomizeIncomingNotificationsAndThePersistent,
           ),
           style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).andNotifReceiveNotificationsInTheBackground),
+          title: Text(appL10n().andNotifReceiveNotificationsInTheBackground),
           subtitle: Text(
             _keepAlive
                 ? (_keepAliveRunning
-                    ? AppLocalizations.of(context).andNotifTheServiceIsActiveALow
-                    : AppLocalizations.of(context).andNotifEnabledStartingTheService)
-                : AppLocalizations.of(context).andNotifTurningThisOnKeepsTheNotification,
+                    ? appL10n().andNotifTheServiceIsActiveALow
+                    : appL10n().andNotifEnabledStartingTheService)
+                : appL10n().andNotifTurningThisOnKeepsTheNotification,
           ),
           value: _keepAlive,
           onChanged: _busy ? null : _setKeepAlive,
@@ -161,12 +162,12 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
             child: TextButton.icon(
               onPressed: _openBatterySettings,
               icon: const Icon(Icons.battery_saver_outlined, size: 18),
-              label: Text(AppLocalizations.of(context).andNotifUnrestrictedBatteryPermission),
+              label: Text(appL10n().andNotifUnrestrictedBatteryPermission),
             ),
           ),
         ],
         const SizedBox(height: 8),
-        Text(AppLocalizations.of(context).andNotifNotificationAccentColor, style: theme.textTheme.labelLarge),
+        Text(appL10n().andNotifNotificationAccentColor, style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         Wrap(
           spacing: 10,
@@ -198,22 +199,22 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         const SizedBox(height: 16),
         Text(
-          AppLocalizations.of(context).andNotifNotificationContentIncomingAndPersistent,
+          appL10n().andNotifNotificationContentIncomingAndPersistent,
           style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: _dateStyle,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).andNotifShowDate,
+            labelText: appL10n().andNotifShowDate,
             border: OutlineInputBorder(),
           ),
           items: [
-            DropdownMenuItem(value: 'both', child: Text(AppLocalizations.of(context).andNotifJalaliAndGregorian)),
-            DropdownMenuItem(value: 'jalali', child: Text(AppLocalizations.of(context).andNotifJalaliOnly)),
-            DropdownMenuItem(value: 'gregorian', child: Text(AppLocalizations.of(context).andNotifGregorianOnly)),
-            DropdownMenuItem(value: 'app', child: Text(AppLocalizations.of(context).andNotifMatchTheAppCalendar)),
-            DropdownMenuItem(value: 'none', child: Text(AppLocalizations.of(context).andNotifNoDate)),
+            DropdownMenuItem(value: 'both', child: Text(appL10n().andNotifJalaliAndGregorian)),
+            DropdownMenuItem(value: 'jalali', child: Text(appL10n().andNotifJalaliOnly)),
+            DropdownMenuItem(value: 'gregorian', child: Text(appL10n().andNotifGregorianOnly)),
+            DropdownMenuItem(value: 'app', child: Text(appL10n().andNotifMatchTheAppCalendar)),
+            DropdownMenuItem(value: 'none', child: Text(appL10n().andNotifNoDate)),
           ],
           onChanged: (v) async {
             if (v == null) return;
@@ -224,8 +225,8 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).andNotifShowTime),
-          subtitle: Text(AppLocalizations.of(context).andNotifOnIncomingNotificationsAndThePersistent),
+          title: Text(appL10n().andNotifShowTime),
+          subtitle: Text(appL10n().andNotifOnIncomingNotificationsAndThePersistent),
           value: _showTime,
           onChanged: (v) async {
             setState(() => _showTime = v);
@@ -235,8 +236,8 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).andNotifEventTypeLabelForExampleTicket),
-          subtitle: Text(AppLocalizations.of(context).andNotifIncomingNotificationsOnly),
+          title: Text(appL10n().andNotifEventTypeLabelForExampleTicket),
+          subtitle: Text(appL10n().andNotifIncomingNotificationsOnly),
           value: _showEventLabel,
           onChanged: (v) async {
             setState(() => _showEventLabel = v);
@@ -245,7 +246,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).andNotifBrandNameP0InTheTitle('${BrandConfig.displayName()}')),
+          title: Text(appL10n().andNotifBrandNameP0InTheTitle('${BrandConfig.displayName()}')),
           value: _showAppBrand,
           onChanged: (v) async {
             setState(() => _showAppBrand = v);
@@ -255,7 +256,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).andNotifNotificationLed),
+          title: Text(appL10n().andNotifNotificationLed),
           value: _led,
           onChanged: (v) async {
             setState(() => _led = v);
@@ -264,7 +265,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).andNotifSystemNotificationVibration),
+          title: Text(appL10n().andNotifSystemNotificationVibration),
           value: _vibrate,
           onChanged: (v) async {
             setState(() => _vibrate = v);
@@ -274,7 +275,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         const SizedBox(height: 4),
         Text(
           BrandConfig.rebrand(
-            AppLocalizations.of(context).andNotifNotificationIconWhiteHesabixSilhouetteIn,
+            appL10n().andNotifNotificationIconWhiteHesabixSilhouetteIn,
           ),
           style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),

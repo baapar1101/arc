@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/person_group_model.dart';
 import '../../services/person_group_service.dart';
@@ -65,12 +66,12 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
   }
 
   Future<void> _confirmDelete(PersonGroup g) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.delete),
-        content: Text(AppLocalizations.of(context).pGrpDeleteGroupP0('${g.name}')),
+        content: Text(appL10n().pGrpDeleteGroupP0('${g.name}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),
@@ -92,7 +93,7 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Dialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520, maxHeight: 560),
@@ -131,7 +132,7 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
                                   subtitle: Text(
                                     [
                                       if (g.code != null) '${t.personCode}: ${g.code}',
-                                      if (!g.isActive) AppLocalizations.of(context).authChannelUnavailable,
+                                      if (!g.isActive) appL10n().authChannelUnavailable,
                                     ].where((s) => s.isNotEmpty).join(' · '),
                                   ),
                                   trailing: Row(
@@ -157,7 +158,7 @@ class _PersonGroupsManageDialogState extends State<PersonGroupsManageDialog> {
               child: FilledButton.icon(
                 onPressed: () => _openForm(),
                 icon: const Icon(Icons.add),
-                label: Text(AppLocalizations.of(context).pGrpNewGroup),
+                label: Text(appL10n().pGrpNewGroup),
               ),
             ),
           ],

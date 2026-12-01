@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -82,7 +83,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
         'min_pass_rate': minPass,
       });
       await _load();
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiEvalAdminPageScheduleSaved);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().aAiEvalAdminPageScheduleSaved);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -100,7 +101,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
     try {
       await _ai.seedDefaultEvalCases();
       await _load();
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiEvalAdminPageDefaultScenariosAdded);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().aAiEvalAdminPageDefaultScenariosAdded);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -125,7 +126,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
       final run = result['run'] as Map<String, dynamic>?;
       SnackBarHelper.show(
         context,
-        message: '${AppLocalizations.of(context).results}: ${run?['passed_cases']}/${run?['total_cases']} ${AppLocalizations.of(context).statusSucceeded}',
+        message: '${appL10n().results}: ${run?['passed_cases']}/${run?['total_cases']} ${appL10n().statusSucceeded}',
       );
     } catch (e) {
       if (mounted) {
@@ -145,14 +146,14 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(AppLocalizations.of(context).aAiEvalAdminPageQualityEvaluation),
+        title: Text(appL10n().aAiEvalAdminPageQualityEvaluation),
         actions: [
-          TextButton(onPressed: _seed, child: Text(AppLocalizations.of(context).aAiEvalAdminPageDefaultCases)),
+          TextButton(onPressed: _seed, child: Text(appL10n().aAiEvalAdminPageDefaultCases)),
           FilledButton(
             onPressed: _running ? null : _run,
             child: _running
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(AppLocalizations.of(context).clubManualRun),
+                : Text(appL10n().clubManualRun),
           ),
           const SizedBox(width: 8),
         ],
@@ -169,7 +170,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          AppLocalizations.of(context).aAiEvalAdminPageAutomaticSchedule,
+                          appL10n().aAiEvalAdminPageAutomaticSchedule,
                           style: context.settingsHub.cardTitleStyle(
                             Theme.of(context).textTheme,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -178,11 +179,11 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                         SwitchListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          title: Text(AppLocalizations.of(context).isActive),
+                          title: Text(appL10n().isActive),
                           subtitle: Text(
                             _schedule?['last_run_at'] != null
-                                ? '${AppLocalizations.of(context).fxAutoSyncLastRun}: ${_schedule!['last_run_at']} — ${AppLocalizations.of(context).aAiEvalAdminPageRate}: ${_schedule!['last_pass_rate']}%'
-                                : AppLocalizations.of(context).aAiEvalAdminPageDefaultEveryDayAt0300,
+                                ? '${appL10n().fxAutoSyncLastRun}: ${_schedule!['last_run_at']} — ${appL10n().aAiEvalAdminPageRate}: ${_schedule!['last_pass_rate']}%'
+                                : appL10n().aAiEvalAdminPageDefaultEveryDayAt0300,
                           ),
                           value: _scheduleEnabled,
                           onChanged: (v) => setState(() => _scheduleEnabled = v),
@@ -191,7 +192,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                           controller: _cronCtrl,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: AppLocalizations.of(context).aAiEvalAdminPageCronExpression,
+                            labelText: appL10n().aAiEvalAdminPageCronExpression,
                             hintText: '0 3 * * *',
                           ),
                         ),
@@ -201,7 +202,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: AppLocalizations.of(context).aAiEvalAdminPageMinimumPassRate,
+                            labelText: appL10n().aAiEvalAdminPageMinimumPassRate,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -209,7 +210,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                           onPressed: _savingSchedule ? null : _saveSchedule,
                           child: _savingSchedule
                               ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(AppLocalizations.of(context).aAiEvalAdminPageSaveSchedule),
+                              : Text(appL10n().aAiEvalAdminPageSaveSchedule),
                         ),
                       ],
                     ),
@@ -217,7 +218,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${AppLocalizations.of(context).aAiEvalAdminPageCases} (${_cases.length})',
+                  '${appL10n().aAiEvalAdminPageCases} (${_cases.length})',
                   style: context.settingsHub.cardTitleStyle(
                     Theme.of(context).textTheme,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -243,7 +244,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 const SizedBox(height: 24),
                 if (_lastResult != null) ...[
                   Text(
-                    AppLocalizations.of(context).fxAutoSyncLastRun,
+                    appL10n().fxAutoSyncLastRun,
                     style: context.settingsHub.cardTitleStyle(
                       Theme.of(context).textTheme,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -265,7 +266,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 ],
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).aAiEvalAdminPageRecentRuns,
+                  appL10n().aAiEvalAdminPageRecentRuns,
                   style: context.settingsHub.cardTitleStyle(
                     Theme.of(context).textTheme,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -274,7 +275,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 ..._runs.take(10).map(
                       (r) => ListTile(
                         dense: true,
-                        title: Text('${AppLocalizations.of(context).execute} #${r['id']} — ${r['status']}'),
+                        title: Text('${appL10n().execute} #${r['id']} — ${r['status']}'),
                         trailing: Text('${r['passed_cases']}/${r['total_cases']}'),
                       ),
                     ),

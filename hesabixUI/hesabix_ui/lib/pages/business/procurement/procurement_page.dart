@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/procurement_api.dart';
@@ -34,7 +35,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
   Map<String, dynamic> _settings = {};
   Map<String, dynamic>? _event;
 
-  AppLocalizations get t => AppLocalizations.of(context);
+  AppLocalizations get t => appL10n();
   bool _can(String action) {
     if (widget.authStore.hasBusinessPermission('procurement', 'admin')) return true;
     if (widget.authStore.hasBusinessPermission('procurement', action)) return true;

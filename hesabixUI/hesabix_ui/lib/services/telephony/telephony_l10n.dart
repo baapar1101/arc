@@ -2,11 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'softphone_engine.dart';
 
 AppLocalizations telephonyL10n([BuildContext? context]) {
   if (context != null) {
-    return AppLocalizations.of(context);
+    return appL10n();
   }
   final loc = ApiClient.currentLocale;
   if (loc != null) return lookupAppLocalizations(loc);

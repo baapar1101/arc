@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/bom_models.dart';
 import '../../models/invoice_line_item.dart';
 import '../../models/production_order_models.dart';
@@ -127,7 +128,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).bomExpErrorLoadingOrderFormulaP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().bomExpErrorLoadingOrderFormulaP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -155,14 +156,14 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).bomExpExplodeProductionFormula,
+                        appL10n().bomExpExplodeProductionFormula,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        AppLocalizations.of(context).bomExpExplodeTheProductionFormulaToAdd,
+                        appL10n().bomExpExplodeTheProductionFormulaToAdd,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -188,7 +189,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     }
                   });
                 },
-                hintText: AppLocalizations.of(context).prodFmSelectTheFinishedProduct,
+                hintText: appL10n().prodFmSelectTheFinishedProduct,
               ),
             SizedBox(height: 16),
             // انتخاب فرمول (اگر کالا انتخاب شده باشد)
@@ -225,7 +226,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).bomExpNoProductionFormulaIsDefinedFor,
+                          appL10n().bomExpNoProductionFormulaIsDefinedFor,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: Theme.of(
@@ -241,8 +242,8 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                 DropdownButtonFormField<ProductBOM>(
                   value: _selectedBom,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).prodFmProductionFormula,
-                    hintText: AppLocalizations.of(context).bomExpSelectAFormula,
+                    labelText: appL10n().prodFmProductionFormula,
+                    hintText: appL10n().bomExpSelectAFormula,
                     prefixIcon: Icon(Icons.assignment_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -286,7 +287,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                AppLocalizations.of(context).reportTemplateDefaultBadge,
+                                appL10n().reportTemplateDefaultBadge,
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: SemanticColorResolver.warning(
@@ -312,10 +313,10 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    _selectedProduct?['name']?.toString() ?? AppLocalizations.of(context).bomExpOrderProduct,
+                    _selectedProduct?['name']?.toString() ?? appL10n().bomExpOrderProduct,
                   ),
                   subtitle: Text(
-                    AppLocalizations.of(context).bomExpOrderFormulaP0RemainingBaseQty('${widget.productionOrder!.code}', '${_remainingOrderQuantity(widget.productionOrder!)}'),
+                    appL10n().bomExpOrderFormulaP0RemainingBaseQty('${widget.productionOrder!.code}', '${_remainingOrderQuantity(widget.productionOrder!)}'),
                   ),
                 ),
               TextFormField(
@@ -323,10 +324,10 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     ? null
                     : _productionQuantity?.toString(),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomExpProductionQuantity,
-                  hintText: AppLocalizations.of(context).bomExpExample100,
+                  labelText: appL10n().bomExpProductionQuantity,
+                  hintText: appL10n().bomExpExample100,
                   prefixIcon: const Icon(Icons.numbers_outlined),
-                  suffixText: AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
+                  suffixText: appL10n().productCommercialInsightsUnitShortLabel,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -360,8 +361,8 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
                     : const Icon(Icons.auto_awesome),
                 label: Text(
                   _isExploding
-                      ? AppLocalizations.of(context).bomExpExploding
-                      : AppLocalizations.of(context).bomExpExplodeAndAddToInvoice,
+                      ? appL10n().bomExpExploding
+                      : appL10n().bomExpExplodeAndAddToInvoice,
                 ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -413,7 +414,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).bomExpErrorLoadingFormulasP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().bomExpErrorLoadingFormulasP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -452,7 +453,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showSuccess(
         context,
         message:
-            AppLocalizations.of(context).bomExpFormulaExplodedAndP0RowsWere('${lineItems.length}'),
+            appL10n().bomExpFormulaExplodedAndP0RowsWere('${lineItems.length}'),
       );
 
       // پاک کردن فیلدها
@@ -468,7 +469,7 @@ class _BomExplosionWidgetState extends State<BomExplosionWidget> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).bomExpErrorExplodingFormulaP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().bomExpErrorExplodingFormulaP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }

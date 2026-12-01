@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/calendar_controller.dart';
@@ -77,7 +78,7 @@ class _OaProcessesPageState extends State<OaProcessesPage> {
     if (_positionId == null || !_canRefer) return;
     try {
       await _svc.startProcess(businessId: widget.businessId, versionId: versionId, positionId: _positionId!);
-      if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).oaStartProcess);
+      if (mounted) SnackBarHelper.showSuccess(context, message: appL10n().oaStartProcess);
       await _load();
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -85,7 +86,7 @@ class _OaProcessesPageState extends State<OaProcessesPage> {
   }
 
   Future<void> _publish() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = TextEditingController();
     final label = TextEditingController();
     Map<String, dynamic>? assignee;
@@ -140,7 +141,7 @@ class _OaProcessesPageState extends State<OaProcessesPage> {
 
   Future<void> _complete(Map<String, dynamic> task) async {
     if (_positionId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final form = task['form'];
     final fields = form is List ? form.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
     final controllers = {for (final field in fields) '${field['key']}': TextEditingController()};
@@ -196,7 +197,7 @@ class _OaProcessesPageState extends State<OaProcessesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.oaProcesses),

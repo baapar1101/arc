@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../models/customer_model.dart';
 import '../../services/customer_service.dart';
@@ -294,7 +295,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
     if (!state.isLoading && state.customers.isEmpty) {
       return SizedBox(
         height: 90,
-        child: Center(child: Text(AppLocalizations.of(context).custNoCounterpartyFound)),
+        child: Center(child: Text(appL10n().custNoCounterpartyFound)),
       );
     }
     return Column(
@@ -341,7 +342,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: customer.code != null
-                        ? Text('${AppLocalizations.of(context).code}: ${customer.code}')
+                        ? Text('${appL10n().code}: ${customer.code}')
                         : null,
                   ),
                 ),
@@ -648,7 +649,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
         if (mounted && !searched) {
           SnackBarHelper.showError(
             context,
-            message: AppLocalizations.of(context).custSearchFailedRetry,
+            message: appL10n().custSearchFailedRetry,
           );
         }
         return;
@@ -683,7 +684,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
     if (entry == null) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).custAmbiguousInput,
+        message: appL10n().custAmbiguousInput,
       );
       return;
     }
@@ -710,7 +711,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
         if (created) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).custRegisteredAndSelectedP0(customer.name),
+            message: appL10n().custRegisteredAndSelectedP0(customer.name),
           );
         }
         return;
@@ -740,14 +741,14 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
         _desktopOverlayEntry?.markNeedsBuild();
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).custMultipleMatches,
+          message: appL10n().custMultipleMatches,
         );
         return;
       }
 
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).custCreateFailedRetry,
+        message: appL10n().custCreateFailedRetry,
       );
     } catch (e) {
       if (mounted) {
@@ -950,7 +951,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                               maxLines: 1,
                             ))
                     : Text(
-                        (widget.hintText ?? AppLocalizations.of(context).invInfoSelectCounterparty)!,
+                        (widget.hintText ?? appL10n().invInfoSelectCounterparty)!,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
@@ -959,7 +960,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                       ),
               ),
               Tooltip(
-                message: AppLocalizations.of(context).custAddNewCounterparty,
+                message: appL10n().custAddNewCounterparty,
                 child: IconButton(
                   visualDensity: VisualDensity.compact,
                   icon: Icon(Icons.add, color: colorScheme.primary, size: 22),
@@ -1005,8 +1006,8 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                   ? InvoiceFormFieldMetrics.mergeDecoration(
                       context,
                       InputDecoration(
-                        labelText: (widget.label ?? AppLocalizations.of(context).fixedAssetsCounterparty),
-                        hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoSelectCounterparty),
+                        labelText: (widget.label ?? appL10n().fixedAssetsCounterparty),
+                        hintText: (widget.hintText ?? appL10n().invInfoSelectCounterparty),
                         suffixIconConstraints: const BoxConstraints(
                           minHeight: 36,
                           maxHeight: 36,
@@ -1030,7 +1031,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                                   ),
                                 ),
                               IconButton(
-                                tooltip: AppLocalizations.of(context).custAddNewCounterparty,
+                                tooltip: appL10n().custAddNewCounterparty,
                                 icon: Icon(
                                   Icons.add,
                                   color: colorScheme.primary,
@@ -1043,7 +1044,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                                     .compactSuffixIconConstraints,
                               ),
                               IconButton(
-                                tooltip: AppLocalizations.of(context).custAdvancedSelect,
+                                tooltip: appL10n().custAdvancedSelect,
                                 icon: Icon(
                                   Icons.manage_search_rounded,
                                   color: colorScheme.primary,
@@ -1061,8 +1062,8 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                       ),
                     )
                   : InputDecoration(
-                      labelText: (widget.label ?? AppLocalizations.of(context).fixedAssetsCounterparty),
-                      hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoSelectCounterparty),
+                      labelText: (widget.label ?? appL10n().fixedAssetsCounterparty),
+                      hintText: (widget.hintText ?? appL10n().invInfoSelectCounterparty),
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.person_search),
                       suffixIconConstraints: const BoxConstraints(
@@ -1088,7 +1089,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                                 ),
                               ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).custAddNewCounterparty,
+                              tooltip: appL10n().custAddNewCounterparty,
                               icon: Icon(Icons.add, color: colorScheme.primary),
                               onPressed: _addNewCustomerFromField,
                               visualDensity: VisualDensity.compact,
@@ -1099,7 +1100,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                               ),
                             ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).custAdvancedSelect,
+                              tooltip: appL10n().custAdvancedSelect,
                               icon: Icon(
                                 Icons.manage_search_rounded,
                                 color: colorScheme.primary,
@@ -1237,7 +1238,7 @@ class _CustomerPickerBottomSheetState
                           children: [
                             Expanded(
                               child: Text(
-                                AppLocalizations.of(context).custSelectCounterparty,
+                                appL10n().custSelectCounterparty,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1247,7 +1248,7 @@ class _CustomerPickerBottomSheetState
                               IconButton(
                                 onPressed: resolving ? null : widget.onAddNew,
                                 icon: const Icon(Icons.add),
-                                tooltip: AppLocalizations.of(context).custAddNewPerson,
+                                tooltip: appL10n().custAddNewPerson,
                                 color: theme.colorScheme.primary,
                               ),
                             IconButton(
@@ -1269,8 +1270,8 @@ class _CustomerPickerBottomSheetState
                                 onEditingComplete: () {},
                                 decoration: InputDecoration(
                                   hintText: widget.quickCreateEnabled
-                                      ? AppLocalizations.of(context).custHintNameMobile
-                                      : AppLocalizations.of(context).custSearchCounterparties,
+                                      ? appL10n().custHintNameMobile
+                                      : appL10n().custSearchCounterparties,
                                   prefixIcon: const Icon(Icons.search),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
@@ -1331,8 +1332,8 @@ class _CustomerPickerBottomSheetState
                                 : const Icon(Icons.person_add_alt_1),
                             label: Text(
                               resolving
-                                  ? AppLocalizations.of(context).custResolvingCustomer
-                                  : AppLocalizations.of(context).custFindRegisterSelect,
+                                  ? appL10n().custResolvingCustomer
+                                  : appL10n().custFindRegisterSelect,
                             ),
                           ),
                         ],
@@ -1384,8 +1385,8 @@ class _CustomerPickerBottomSheetState
               const SizedBox(height: 16),
               Text(
                 pickerState.hasSearched
-                    ? AppLocalizations.of(context).custNoCounterpartyFound
-                    : AppLocalizations.of(context).custNoCounterpartiesRegistered,
+                    ? appL10n().custNoCounterpartyFound
+                    : appL10n().custNoCounterpartiesRegistered,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -1443,8 +1444,8 @@ class _CustomerPickerBottomSheetState
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (customer.code != null) Text('${AppLocalizations.of(context).code}: ${customer.code}'),
-                    if (customer.phone != null) Text('${AppLocalizations.of(context).phone}: ${customer.phone}'),
+                    if (customer.code != null) Text('${appL10n().code}: ${customer.code}'),
+                    if (customer.phone != null) Text('${appL10n().phone}: ${customer.phone}'),
                   ],
                 ),
                 trailing: isSelected

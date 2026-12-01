@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:printing/printing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -184,7 +185,7 @@ class PdfOutputService {
       );
     } else {
       if (selectedPrinter != null && context.mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
           SnackBar(content: Text(t.pdfSavedPrinterUnavailable)),
         );
@@ -196,14 +197,14 @@ class PdfOutputService {
     }
 
     if (!context.mounted || !printed) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(content: Text(t.pdfDocumentSentToPrinter)),
     );
   }
 
   static Future<PdfOutputAction?> _askOutputAction(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return showModalBottomSheet<PdfOutputAction>(
       context: context,
       showDragHandle: true,

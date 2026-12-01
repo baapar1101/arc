@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/wallet_service.dart';
 import '../../services/payment_gateway_service.dart';
 import '../../core/api_client.dart';
@@ -62,12 +63,12 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
   bool _loadingGateways = true;
   List<Map<String, dynamic>> _gateways = const <Map<String, dynamic>>[];
   int? _gatewayId;
-  String _currencyLabel = AppLocalizations.of(context).currencyToman;
+  late String _currencyLabel;
 
   @override
   void initState() {
     super.initState();
-    _currencyLabel = widget.currencyLabel ?? AppLocalizations.of(context).currencyToman;
+    _currencyLabel = widget.currencyLabel ?? appL10n().currencyToman;
     _loadData();
   }
 
@@ -114,14 +115,14 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
     // بررسی وجود درگاه پرداخت
     if (_gateways.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).walTopNoPaymentGatewayIsConfiguredAdd);
+        SnackBarHelper.show(context, message: appL10n().walTopNoPaymentGatewayIsConfiguredAdd);
       }
       return;
     }
     
     if (_gatewayId == null) {
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).walTopPleaseSelectAPaymentGateway);
+        SnackBarHelper.show(context, message: appL10n().walTopPleaseSelectAPaymentGateway);
       }
       return;
     }
@@ -131,7 +132,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
       final amount = double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
       if (amount <= 0) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).walTopAmountMustBeGreaterThanZero);
+          SnackBarHelper.showError(context, message: appL10n().walTopAmountMustBeGreaterThanZero);
         }
         return;
       }
@@ -164,11 +165,11 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
           showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: Text(AppLocalizations.of(context).walTopPaymentLink),
+              title: Text(appL10n().walTopPaymentLink),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(AppLocalizations.of(context).walTopPaymentLinkCreatedCopyTheLink),
+                  Text(appL10n().walTopPaymentLinkCreatedCopyTheLink),
                   const SizedBox(height: 12),
                   SelectableText(
                     paymentUrl,
@@ -179,14 +180,14 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(AppLocalizations.of(context).close),
+                  child: Text(appL10n().close),
                 ),
                 FilledButton(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: paymentUrl));
-                    SnackBarHelper.show(ctx, message: AppLocalizations.of(context).docDlgLinkCopied);
+                    SnackBarHelper.show(ctx, message: appL10n().docDlgLinkCopied);
                   },
-                  child: Text(AppLocalizations.of(context).copyLink),
+                  child: Text(appL10n().copyLink),
                 ),
               ],
             ),
@@ -194,7 +195,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
         }
       } else {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.show(context, message: t.walletTopUpNoPaymentLink);
         }
       }
@@ -207,7 +208,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
       if (mounted) {
         final errorMsg = e.toString();
         widget.onError?.call(errorMsg);
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).walTopErrorToppingUpP0('${errorMsg}'));
+        SnackBarHelper.showError(context, message: appL10n().walTopErrorToppingUpP0('${errorMsg}'));
       }
     } finally {
       if (mounted) {
@@ -218,7 +219,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -286,7 +287,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          AppLocalizations.of(context).walTopAddCreditToTheBusinessWallet,
+                          appL10n().walTopAddCreditToTheBusinessWallet,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
                           ),
@@ -324,7 +325,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             enabled: !_loading,
                             decoration: InputDecoration(
                               labelText: '${t.moneyAmount} ($_currencyLabel)',
-                              hintText: AppLocalizations.of(context).walTopEnterTheAmount,
+                              hintText: appL10n().walTopEnterTheAmount,
                               prefixIcon: const Icon(Icons.currency_exchange),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -339,11 +340,11 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             ],
                             validator: (v) {
                               if (v == null || v.isEmpty) {
-                                return AppLocalizations.of(context).walTopAmountIsRequired;
+                                return appL10n().walTopAmountIsRequired;
                               }
                               final amount = double.tryParse(v.replaceAll(',', ''));
                               if (amount == null || amount <= 0) {
-                                return AppLocalizations.of(context).loanFacilityValidationAmountInvalid;
+                                return appL10n().loanFacilityValidationAmountInvalid;
                               }
                               return null;
                             },
@@ -356,7 +357,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             enabled: !_loading,
                             decoration: InputDecoration(
                               labelText: t.descriptionOptional,
-                              hintText: AppLocalizations.of(context).walTopNotesForThisTransaction,
+                              hintText: appL10n().walTopNotesForThisTransaction,
                               prefixIcon: Icon(Icons.description_outlined),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -378,7 +379,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                   value: _gatewayId,
                               decoration: InputDecoration(
                                 labelText: t.walletPaymentGateway,
-                                hintText: AppLocalizations.of(context).walTopSelectAPaymentGateway,
+                                hintText: appL10n().walTopSelectAPaymentGateway,
                                 prefixIcon: const Icon(Icons.payment),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -403,7 +404,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                       ))
                                   .toList(),
                               onChanged: (v) => setState(() => _gatewayId = v),
-                              validator: (v) => (_gateways.isNotEmpty && v == null) ? AppLocalizations.of(context).walTopSelectingAGatewayIsRequired : null,
+                              validator: (v) => (_gateways.isNotEmpty && v == null) ? appL10n().walTopSelectingAGatewayIsRequired : null,
                                 ),
                               ),
                             ),
@@ -423,7 +424,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                   SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      AppLocalizations.of(context).walTopNoPaymentGatewayIsConfiguredAdd,
+                                      appL10n().walTopNoPaymentGatewayIsConfiguredAdd,
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: SemanticColorResolver.warning(context),
                                       ),

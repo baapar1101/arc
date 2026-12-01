@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -109,7 +110,7 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       if (_toDate != null) 'date_to': _toDate!.toIso8601String().split('T').first,
       if (_selectedFiscalYearId != null) 'fiscal_year_id': _selectedFiscalYearId,
       if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
-      if (_selectedBankAccountIds != null && _selectedBankAccountIds!.isNotEmpty) 
+      if (_selectedBankAccountIds != null && _selectedBankAccountIds!.isNotEmpty)
         'bank_account_ids': _selectedBankAccountIds,
     };
   }
@@ -140,47 +141,47 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       columns: [
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).dateLabel,
+          appL10n().dateLabel,
           formatter: (item) => _formatDate((item as Map<String, dynamic>)['document_date']),
         ),
         TextColumn(
           'document_type_name',
-          AppLocalizations.of(context).documentType,
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          AppLocalizations.of(context).docDetailsDocumentNumber,
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'bank_account_code',
-          AppLocalizations.of(context).pnlPerAccountCode,
+          appL10n().pnlPerAccountCode,
           formatter: (item) => (item as Map<String, dynamic>)['bank_account_code']?.toString() ?? '',
         ),
         TextColumn(
           'bank_account_name',
-          AppLocalizations.of(context).pnlPerAccountName,
+          appL10n().pnlPerAccountName,
           formatter: (item) => (item as Map<String, dynamic>)['bank_account_name']?.toString() ?? '',
         ),
         NumberColumn(
           'deposit',
-          AppLocalizations.of(context).smsBankDeposit,
+          appL10n().smsBankDeposit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['deposit']),
         ),
         NumberColumn(
           'withdrawal',
-          AppLocalizations.of(context).smsBankWithdrawal,
+          appL10n().smsBankWithdrawal,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['withdrawal']),
         ),
         NumberColumn(
           'balance',
-          AppLocalizations.of(context).installmentsTableRemaining,
+          appL10n().installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -192,9 +193,9 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       pdfEndpoint: '/api/v1/bank-accounts/businesses/${widget.businessId}/reports/bank-accounts-turnover/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'deposit': AppLocalizations.of(context).cashPtTotalDeposit,
-        'withdrawal': AppLocalizations.of(context).cashPtTotalWithdrawal,
-        'balance': AppLocalizations.of(context).workflowFieldCurrentQuantity,
+        'deposit': appL10n().cashPtTotalDeposit,
+        'withdrawal': appL10n().cashPtTotalWithdrawal,
+        'balance': appL10n().workflowFieldCurrentQuantity,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -202,7 +203,7 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -271,9 +272,9 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(
+                        DropdownMenuItem<int?>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                         final id = c['id'] as int?;
@@ -303,16 +304,16 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
                     child: DropdownButtonFormField<List<int>>(
                       value: _selectedBankAccountIds?.isEmpty == false ? _selectedBankAccountIds : null,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).bankAccounts,
+                        labelText: appL10n().bankAccounts,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
-                      hint: Text(AppLocalizations.of(context).bankTurnAllAccounts),
+                      hint: Text(appL10n().bankTurnAllAccounts),
                       items: [
-                        const DropdownMenuItem<List<int>>(
+                        DropdownMenuItem<List<int>>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).bankTurnAllAccounts),
+                          child: Text(appL10n().bankTurnAllAccounts),
                         ),
                         ..._bankAccounts.map<DropdownMenuItem<List<int>>>((ba) {
                           final id = ba['id'] as int?;

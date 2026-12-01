@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -138,7 +139,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
         ),
         TextColumn(
           'display_name',
-          AppLocalizations.of(context).firstName,
+          appL10n().firstName,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return m['display_name']?.toString() ?? 
@@ -163,7 +164,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
         ),
         DateColumn(
           'last_transaction_date',
-          AppLocalizations.of(context).credRptLastTransactionDate,
+          appL10n().credRptLastTransactionDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             // استفاده از فیلد فرمت شده یا raw
@@ -230,7 +231,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -299,9 +300,9 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(
+                        DropdownMenuItem<int?>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                           final id = c['id'] as int?;
@@ -311,7 +312,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
                           return DropdownMenuItem<int?>(
                             value: id,
                             child: Text(
-                              isDefault ? AppLocalizations.of(context).credRptP0Base('${title}') : title,
+                              isDefault ? appL10n().credRptP0Base('${title}') : title,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
                             ),
@@ -356,7 +357,7 @@ class _CreditorsReportPageState extends State<CreditorsReportPage> {
                     child: TextFormField(
                       controller: _minBalanceController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).credRptMinimumCredit,
+                        labelText: appL10n().credRptMinimumCredit,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),

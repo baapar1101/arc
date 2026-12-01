@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
@@ -26,7 +27,7 @@ class IbanInquiryResultWidget extends ZohalResultWidget {
     if (name.isEmpty) {
       return [
         Text(
-          AppLocalizations.of(context).zohIbanAccountInformationWasNotFound,
+          appL10n().zohIbanAccountInformationWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -52,10 +53,10 @@ class IbanInquiryResultWidget extends ZohalResultWidget {
               color: theme.colorScheme.primary,
             ),
             const SizedBox(height: 16),
-            _buildInfoRow(context, theme, AppLocalizations.of(context).zohIbanAccountHolderName, name),
+            _buildInfoRow(context, theme, appL10n().zohIbanAccountHolderName, name),
             const SizedBox(height: 12),
             if (bankName.isNotEmpty)
-              _buildInfoRow(context, theme, AppLocalizations.of(context).bankName, bankName),
+              _buildInfoRow(context, theme, appL10n().bankName, bankName),
             const SizedBox(height: 12),
             _buildTransferableRow(context, theme, isTransferable),
           ],
@@ -121,7 +122,7 @@ class IbanInquiryResultWidget extends ZohalResultWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              isTransferable ? AppLocalizations.of(context).zohIbanFundsCanBeTransferred : AppLocalizations.of(context).zohIbanFundsCannotBeTransferred,
+              isTransferable ? appL10n().zohIbanFundsCanBeTransferred : appL10n().zohIbanFundsCannotBeTransferred,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: isTransferable

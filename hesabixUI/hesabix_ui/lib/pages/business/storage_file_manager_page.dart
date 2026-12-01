@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
@@ -84,7 +85,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               Icon(Icons.help_outline, color: theme.colorScheme.primary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(AppLocalizations.of(context).storFileManagerGuide),
+                child: Text(appL10n().storFileManagerGuide),
               ),
             ],
           ),
@@ -95,36 +96,36 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               children: [
                 _buildHelpItem(
                   icon: Icons.folder,
-                  title: AppLocalizations.of(context).storOpenFolder,
-                  description: AppLocalizations.of(context).storClickAFolderToSeeIts,
+                  title: appL10n().storOpenFolder,
+                  description: appL10n().storClickAFolderToSeeIts,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.edit,
-                  title: AppLocalizations.of(context).storRenameFile,
-                  description: AppLocalizations.of(context).storToRenameAFileRightClick,
+                  title: appL10n().storRenameFile,
+                  description: appL10n().storToRenameAFileRightClick,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.download,
-                  title: AppLocalizations.of(context).storDownloadFile,
-                  description: AppLocalizations.of(context).storToDownloadAFileRightClick,
+                  title: appL10n().storDownloadFile,
+                  description: appL10n().storToDownloadAFileRightClick,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.delete,
-                  title: AppLocalizations.of(context).storageFilesDeleteFile,
-                  description: AppLocalizations.of(context).storToDeleteAFileRightClick,
+                  title: appL10n().storageFilesDeleteFile,
+                  description: appL10n().storToDeleteAFileRightClick,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
                 _buildHelpItem(
                   icon: Icons.image,
-                  title: AppLocalizations.of(context).storPhotoPreview,
-                  description: AppLocalizations.of(context).storClickAnImageFileToPreview,
+                  title: appL10n().storPhotoPreview,
+                  description: appL10n().storClickAnImageFileToPreview,
                   theme: theme,
                 ),
                 const SizedBox(height: 16),
@@ -135,7 +136,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                       dontShowAgain = value ?? false;
                     });
                   },
-                  title: Text(AppLocalizations.of(context).storDonTShowAgain),
+                  title: Text(appL10n().storDonTShowAgain),
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                 ),
@@ -152,7 +153,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 }
                 Navigator.pop(context);
               },
-              child: Text(AppLocalizations.of(context).gotIt),
+              child: Text(appL10n().gotIt),
             ),
           ],
         ),
@@ -270,7 +271,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         );
 
         if (mounted) {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileUploadedSuccessfully);
+          SnackBarHelper.showSuccess(context, message: appL10n().storageFilesFileUploadedSuccessfully);
           _load();
         }
       } catch (e) {
@@ -278,7 +279,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
           SnackBarHelper.showError(
             context,
             message:
-                AppLocalizations.of(context).docDlgErrorUploadingFileP0('${ErrorExtractor.forContext(e, context)}'),
+                appL10n().docDlgErrorUploadingFileP0('${ErrorExtractor.forContext(e, context)}'),
           );
         }
       } finally {
@@ -288,7 +289,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
         setState(() => _uploading = false);
       }
     }
@@ -307,11 +308,11 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       );
       if (mounted) {
         _load();
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileDeletedSuccessfully);
+        SnackBarHelper.showSuccess(context, message: appL10n().storageFilesFileDeletedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -339,29 +340,29 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).storageFilesDeleteFile),
+        title: Text(appL10n().storageFilesDeleteFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).monDeleteP0('${file['original_name'] ?? ''}'),
+              appL10n().monDeleteP0('${file['original_name'] ?? ''}'),
               style: theme.textTheme.bodyMedium,
             ),
             SizedBox(height: 16),
             if (usageError != null)
               Text(
-                AppLocalizations.of(context).storageFilesErrorLoadingDependenciesP0('${usageError}'),
+                appL10n().storageFilesErrorLoadingDependenciesP0('${usageError}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: SemanticColorResolver.negative(context)),
               )
             else if (dependencies.isEmpty)
               Text(
-                AppLocalizations.of(context).storageFilesThisFileIsNotUsedIn,
+                appL10n().storageFilesThisFileIsNotUsedIn,
                 style: theme.textTheme.bodySmall,
               )
             else ...[
               Text(
-                AppLocalizations.of(context).storageFilesThisFileIsUsedInThe,
+                appL10n().storageFilesThisFileIsUsedInThe,
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -388,7 +389,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               ),
               SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).storageFilesDeletingTheFileWillRemoveThe,
+                appL10n().storageFilesDeletingTheFileWillRemoveThe,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -397,12 +398,12 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -422,7 +423,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).storRenameFile),
+        title: Text(appL10n().storRenameFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -430,8 +431,8 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             TextField(
               controller: newNameController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).storNewName,
-                hintText: AppLocalizations.of(context).storFileNameWithoutExtension,
+                labelText: appL10n().storNewName,
+                hintText: appL10n().storFileNameWithoutExtension,
                 border: const OutlineInputBorder(),
                 suffixText: extension.isNotEmpty ? extension : null,
               ),
@@ -440,7 +441,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             if (extension.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).storFileTypeP0('${extension}'),
+                appL10n().storFileTypeP0('${extension}'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -451,7 +452,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () {
@@ -464,7 +465,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 Navigator.pop(context, finalName);
               }
             },
-            child: Text(AppLocalizations.of(context).save),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -483,13 +484,13 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       );
       if (mounted) {
         _load();
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storTheFileWasRenamed);
+        SnackBarHelper.showSuccess(context, message: appL10n().storTheFileWasRenamed);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).storRenameErrorP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().storRenameErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -538,7 +539,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       );
 
       if (bytes.isEmpty) {
-        throw Exception(AppLocalizations.of(context).storTheFileIsEmpty);
+        throw Exception(appL10n().storTheFileIsEmpty);
       }
 
       final result = await BytesExportService.export(
@@ -552,7 +553,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
         SnackBarHelper.showError(
           context,
           message:
-              AppLocalizations.of(context).storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -591,11 +592,11 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
   String _getFolderName(String moduleContext) {
     switch (moduleContext) {
       case 'accounting':
-        return AppLocalizations.of(context).accounting;
+        return appL10n().accounting;
       case 'tickets':
-        return AppLocalizations.of(context).storageFilesTickets;
+        return appL10n().storageFilesTickets;
       case 'business_logo':
-        return AppLocalizations.of(context).storageFilesBusinessLogo;
+        return appL10n().storageFilesBusinessLogo;
       default:
         return moduleContext;
     }
@@ -639,9 +640,9 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
 
   String _getBreadcrumbText() {
     if (_currentModuleContext == null) {
-      return AppLocalizations.of(context).storAllFiles;
+      return appL10n().storAllFiles;
     } else {
-      return AppLocalizations.of(context).storAllFilesP0('${_getFolderName(_currentModuleContext!)}');
+      return appL10n().storAllFilesP0('${_getFolderName(_currentModuleContext!)}');
     }
   }
 
@@ -700,7 +701,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).storageFilesFileManager),
+        title: Text(appL10n().storageFilesFileManager),
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: theme.colorScheme.onPrimary,
         elevation: 0,
@@ -709,17 +710,17 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
           IconButton(
             onPressed: _showBusinessSharesSheet,
             icon: Icon(Icons.link),
-            tooltip: AppLocalizations.of(context).storManageShareLinks,
+            tooltip: appL10n().storManageShareLinks,
           ),
           IconButton(
             onPressed: _showHelpDialog,
             icon: const Icon(Icons.help_outline),
-            tooltip: AppLocalizations.of(context).taxSettingsTabGuide,
+            tooltip: appL10n().taxSettingsTabGuide,
           ),
           IconButton(
             onPressed: _load,
             icon: const Icon(Icons.refresh),
-            tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+            tooltip: appL10n().pluginMarketplaceRefresh,
           ),
         ],
       ),
@@ -736,7 +737,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _load,
-                        child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        child: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -760,7 +761,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
               )
             : const Icon(Icons.upload_file),
-        label: Text(_uploading ? AppLocalizations.of(context).docDlgUploading : AppLocalizations.of(context).jobUploadingFile),
+        label: Text(_uploading ? appL10n().docDlgUploading : appL10n().jobUploadingFile),
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: theme.colorScheme.onPrimary,
       ),
@@ -784,7 +785,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: _goBack,
-              tooltip: AppLocalizations.of(context).undo,
+              tooltip: appL10n().undo,
             ),
           Expanded(
             child: Text(
@@ -815,12 +816,12 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).noFilesFound,
+              appL10n().noFilesFound,
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).storClickToUploadAFile,
+              appL10n().storClickToUploadAFile,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -886,7 +887,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             const SizedBox(height: 4),
             Text(
-              AppLocalizations.of(context).storP0Files('${count}'),
+              appL10n().storP0Files('${count}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -1046,7 +1047,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).storFileShareLink),
+          title: Text(appL10n().storFileShareLink),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1061,9 +1062,9 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                   controller: pwdController,
                   obscureText: true,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).storLinkPasswordOptional,
+                    labelText: appL10n().storLinkPasswordOptional,
                     border: OutlineInputBorder(),
-                    helperText: AppLocalizations.of(context).storIfEmptyAnyoneWithTheLink,
+                    helperText: appL10n().storIfEmptyAnyoneWithTheLink,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1071,15 +1072,15 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                   key: ValueKey(expiryDays),
                   initialValue: expiryDays,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).quickSalesSettingsShareExpiryLabel,
+                    labelText: appL10n().quickSalesSettingsShareExpiryLabel,
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    DropdownMenuItem(value: 7, child: Text(AppLocalizations.of(context).quickSalesSettingsShareExpiry7Days)),
-                    DropdownMenuItem(value: 30, child: Text(AppLocalizations.of(context).productCommercialInsightsPreset30Days)),
-                    DropdownMenuItem(value: 90, child: Text(AppLocalizations.of(context).productCommercialInsightsPreset90Days)),
-                    DropdownMenuItem(value: 365, child: Text(AppLocalizations.of(context).productCommercialInsightsPreset1Year)),
-                    DropdownMenuItem(value: 0, child: Text(AppLocalizations.of(context).personShareExpiryNone)),
+                    DropdownMenuItem(value: 7, child: Text(appL10n().quickSalesSettingsShareExpiry7Days)),
+                    DropdownMenuItem(value: 30, child: Text(appL10n().productCommercialInsightsPreset30Days)),
+                    DropdownMenuItem(value: 90, child: Text(appL10n().productCommercialInsightsPreset90Days)),
+                    DropdownMenuItem(value: 365, child: Text(appL10n().productCommercialInsightsPreset1Year)),
+                    DropdownMenuItem(value: 0, child: Text(appL10n().personShareExpiryNone)),
                   ],
                   onChanged: (v) {
                     if (v != null) setDialogState(() => expiryDays = v);
@@ -1089,7 +1090,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().aiVoiceAdminCancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -1103,11 +1104,11 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
                   if (context.mounted) Navigator.pop(context, data);
                 } catch (e) {
                   if (context.mounted) {
-                    SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+                    SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
                   }
                 }
               },
-              child: Text(AppLocalizations.of(context).personShareCreateButton),
+              child: Text(appL10n().personShareCreateButton),
             ),
           ],
         ),
@@ -1125,7 +1126,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).storTheLinkIsReady),
+        title: Text(appL10n().storTheLinkIsReady),
         content: SelectableText(
           (publicUrl != null && publicUrl.isNotEmpty) ? publicUrl : pageUrl,
           style: const TextStyle(fontSize: 13),
@@ -1137,12 +1138,12 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
               await Clipboard.setData(ClipboardData(text: text));
               if (context.mounted) {
                 Navigator.pop(context);
-                SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aAdminUserPasswordDialogCopied);
+                SnackBarHelper.showSuccess(context, message: appL10n().aAdminUserPasswordDialogCopied);
               }
             },
-            child: Text(AppLocalizations.of(context).copyLink),
+            child: Text(appL10n().copyLink),
           ),
-          FilledButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).close)),
+          FilledButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().close)),
         ],
       ),
     );
@@ -1177,7 +1178,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.edit),
-              title: Text(AppLocalizations.of(context).renameCategory),
+              title: Text(appL10n().renameCategory),
               onTap: () {
                 Navigator.pop(context);
                 _renameFile(file);
@@ -1185,7 +1186,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             ListTile(
               leading: const Icon(Icons.download),
-              title: Text(AppLocalizations.of(context).reportTemplateDownload),
+              title: Text(appL10n().reportTemplateDownload),
               onTap: () {
                 Navigator.pop(context);
                 _downloadFile(file);
@@ -1193,7 +1194,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             ),
             ListTile(
               leading: const Icon(Icons.share),
-              title: Text(AppLocalizations.of(context).storSharePublicLink),
+              title: Text(appL10n().storSharePublicLink),
               onTap: () {
                 Navigator.pop(context);
                 _showCreateShareDialog(file);
@@ -1202,7 +1203,7 @@ class _StorageFileManagerPageState extends State<StorageFileManagerPage> {
             const Divider(),
             ListTile(
               leading: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
-              title: Text(AppLocalizations.of(context).reportTemplateDelete, style: TextStyle(color: SemanticColorResolver.negative(context))),
+              title: Text(appL10n().reportTemplateDelete, style: TextStyle(color: SemanticColorResolver.negative(context))),
               onTap: () {
                 Navigator.pop(context);
                 _deleteFile(file);
@@ -1282,11 +1283,11 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).storFileShareLinks,
+                    appL10n().storFileShareLinks,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-                IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: AppLocalizations.of(context).storRefresh),
+                IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: appL10n().storRefresh),
               ],
             ),
           ),
@@ -1297,13 +1298,13 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
-                    title: Text(AppLocalizations.of(context).storRevokeAllLinks),
+                    title: Text(appL10n().storRevokeAllLinks),
                     content: Text(
-                      AppLocalizations.of(context).storAllActiveShareLinksForThis,
+                      appL10n().storAllActiveShareLinksForThis,
                     ),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.of(context).no)),
-                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.of(context).yes)),
+                      TextButton(onPressed: () => Navigator.pop(c, false), child: Text(appL10n().no)),
+                      FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(appL10n().yes)),
                     ],
                   ),
                 );
@@ -1312,7 +1313,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                 try {
                   final n = await widget.storageService.revokeAllFileShares(businessId: widget.businessId);
                   if (!context.mounted) return;
-                  SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storP0LinksWereRevoked('${n}'));
+                  SnackBarHelper.showSuccess(context, message: appL10n().storP0LinksWereRevoked('${n}'));
                   _load();
                 } catch (e) {
                   if (!context.mounted) return;
@@ -1322,7 +1323,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                   );
                 }
               },
-              child: Text(AppLocalizations.of(context).storRevokeAllSharedAccess),
+              child: Text(appL10n().storRevokeAllSharedAccess),
             ),
           ),
           const Divider(height: 1),
@@ -1332,7 +1333,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                 : _error != null
                     ? Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(_error!)))
                     : _items.isEmpty
-                        ? Center(child: Text(AppLocalizations.of(context).storNoShareLinkIsRecorded))
+                        ? Center(child: Text(appL10n().storNoShareLinkIsRecorded))
                         : ListView.builder(
                             controller: widget.scrollController,
                             itemCount: _items.length,
@@ -1343,13 +1344,13 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                               return ListTile(
                                 title: Text(row['file_name'] as String? ?? '-'),
                                 subtitle: Text(
-                                  AppLocalizations.of(context).storLinkIdP0P1('${sid}', '${active ? AppLocalizations.of(context).active : AppLocalizations.of(context).inactive}'),
+                                  appL10n().storLinkIdP0P1('${sid}', '${active ? appL10n().active : appL10n().inactive}'),
                                   style: theme.textTheme.bodySmall,
                                 ),
                                 trailing: active && sid != null
                                     ? IconButton(
                                         icon: const Icon(Icons.link_off),
-                                        tooltip: AppLocalizations.of(context).storRevokeThisLink,
+                                        tooltip: appL10n().storRevokeThisLink,
                                         onPressed: () async {
                                           try {
                                             await widget.storageService.revokeFileShare(
@@ -1357,7 +1358,7 @@ class _BusinessSharesSheetState extends State<_BusinessSharesSheet> {
                                               shareId: sid,
                                             );
                                             if (!context.mounted) return;
-                                            SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCancelled);
+                                            SnackBarHelper.showSuccess(context, message: appL10n().docDlgLinkCancelled);
                                             _load();
                                           } catch (e) {
                                             if (!context.mounted) return;

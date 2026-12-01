@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../services/product_service.dart';
 import '../../services/category_service.dart';
@@ -70,9 +71,9 @@ class _ProductSearchSuggestionTile extends StatelessWidget {
         : _pickerFormatMoney(item['base_sales_price']);
     final trackInventory = item['track_inventory'] == true;
     final String metricsLine;
-    final purchaseSeg = showPurchaseInMetrics ? AppLocalizations.of(context).prodCmbPurchaseP0('${purchaseStr}') : '';
+    final purchaseSeg = showPurchaseInMetrics ? appL10n().prodCmbPurchaseP0('${purchaseStr}') : '';
     if (!trackInventory) {
-      metricsLine = AppLocalizations.of(context).prodCmbP0SalesP1NoWarehouseStock('${purchaseSeg}', '${salesStr}');
+      metricsLine = appL10n().prodCmbP0SalesP1NoWarehouseStock('${purchaseSeg}', '${salesStr}');
     } else {
       final sellable = item['inventory_stock_sellable'];
       final wh = item['track_expiry'] == true && sellable != null
@@ -81,9 +82,9 @@ class _ProductSearchSuggestionTile extends StatelessWidget {
       final acc = item['inventory_stock_accounting'];
       final hasLoaded = wh != null || acc != null;
       final stockPart = !hasLoaded
-          ? AppLocalizations.of(context).prodCmbStock
-          : AppLocalizations.of(context).prodCmbWarehouseStockP0AccountP1('${_pickerFormatQty(wh ?? acc ?? 0)}', '${_pickerFormatQty(acc ?? wh ?? 0)}');
-      metricsLine = AppLocalizations.of(context).prodCmbP0SalesP1P2('${purchaseSeg}', '${salesStr}', '${stockPart}');
+          ? appL10n().prodCmbStock
+          : appL10n().prodCmbWarehouseStockP0AccountP1('${_pickerFormatQty(wh ?? acc ?? 0)}', '${_pickerFormatQty(acc ?? wh ?? 0)}');
+      metricsLine = appL10n().prodCmbP0SalesP1P2('${purchaseSeg}', '${salesStr}', '${stockPart}');
     }
     final barcodeLine = showGeneralBarcodeLine
         ? productPrimaryBarcodeForSearchDisplay(item)
@@ -149,7 +150,7 @@ class _ProductSearchSuggestionTile extends StatelessWidget {
                   if (barcodeLine != null && barcodeLine.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      AppLocalizations.of(context).qsBarcodeP0('${barcodeLine}'),
+                      appL10n().qsBarcodeP0('${barcodeLine}'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                         height: 1.2,
@@ -225,7 +226,7 @@ Widget _buildProductSuggestionsScrollArea({
               ),
               const SizedBox(height: 12),
               Text(
-                AppLocalizations.of(context).qsNoItemFound,
+                appL10n().qsNoItemFound,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.72),
                 ),
@@ -352,7 +353,7 @@ class ProductComboboxWidget extends StatefulWidget {
 class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
   List<Map<String, dynamic>>? get _typeFilters => widget.productsOnly
       ? [
-          {'property': 'item_type', 'operator': '=', 'value': AppLocalizations.of(context).product},
+          {'property': 'item_type', 'operator': '=', 'value': appL10n().product},
           {'property': 'is_active', 'operator': '=', 'value': true},
         ]
       : null;
@@ -591,7 +592,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
       } catch (e) {
         debugPrint('Error loading product info: $e');
         if (mounted) {
-          _setFieldQuiet(AppLocalizations.of(context).invLeftProductP0('${productId}'));
+          _setFieldQuiet(appL10n().invLeftProductP0('${productId}'));
         }
       }
     } else {
@@ -1234,8 +1235,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
         isScrollControlled: true,
         builder: (ctx) {
           return _ProductPickerBottomSheet(
-            label: (widget.label ?? AppLocalizations.of(context).productsAndServices),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
+            label: (widget.label ?? appL10n().productsAndServices),
+            hintText: (widget.hintText ?? appL10n().workflowConfigSearchSelectProduct),
             pickerStateNotifier: _pickerStateNotifier,
             scrollController: _scrollController,
             searchController: _searchCtrl,
@@ -1271,8 +1272,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
         context: context,
         builder: (ctx) {
           return _ProductPickerDialog(
-            label: (widget.label ?? AppLocalizations.of(context).productsAndServices),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
+            label: (widget.label ?? appL10n().productsAndServices),
+            hintText: (widget.hintText ?? appL10n().workflowConfigSearchSelectProduct),
             pickerStateNotifier: _pickerStateNotifier,
             scrollController: _scrollController,
             searchController: _searchCtrl,
@@ -1317,9 +1318,9 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
       displayTooltip = _pickerProductDisplayLine(
         Map<String, dynamic>.from(widget.selectedProduct!),
       );
-      if (displayTooltip.isEmpty) displayTooltip = (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct);
+      if (displayTooltip.isEmpty) displayTooltip = (widget.hintText ?? appL10n().workflowConfigSearchSelectProduct);
     } else {
-      displayTooltip = (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct);
+      displayTooltip = (widget.hintText ?? appL10n().workflowConfigSearchSelectProduct);
     }
 
     if (isMobileUi) {
@@ -1362,7 +1363,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                 ),
                 if (_canCreateProducts) ...[
                   Tooltip(
-                    message: AppLocalizations.of(context).qsAddNewProduct,
+                    message: appL10n().qsAddNewProduct,
                     child: IconButton(
                       visualDensity: VisualDensity.compact,
                       icon: Icon(
@@ -1428,8 +1429,8 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                 maxLines: 1,
                 decoration: InputDecoration(
                   isDense: false,
-                  hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
-                  labelText: (widget.label ?? AppLocalizations.of(context).productsAndServices),
+                  hintText: (widget.hintText ?? appL10n().workflowConfigSearchSelectProduct),
+                  labelText: (widget.label ?? appL10n().productsAndServices),
                   floatingLabelBehavior: FloatingLabelBehavior.auto,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -1469,7 +1470,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                       if (_canCreateProducts)
                         IconButton(
                           visualDensity: VisualDensity.compact,
-                          tooltip: AppLocalizations.of(context).qsAddNewProduct,
+                          tooltip: appL10n().qsAddNewProduct,
                           icon: Icon(Icons.add, color: colorScheme.primary),
                           onPressed: _addNewProductFromField,
                           padding: EdgeInsets.zero,
@@ -1480,7 +1481,7 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
                         ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        tooltip: AppLocalizations.of(context).prodCmbAdvancedSelectionCategoriesAndAdd,
+                        tooltip: appL10n().prodCmbAdvancedSelectionCategoriesAndAdd,
                         icon: Icon(
                           Icons.manage_search_rounded,
                           color: colorScheme.primary,
@@ -1566,7 +1567,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
 
   String _getCategoryLabel(int categoryId) {
     final node = findCategoryNode(widget.categoryTree, categoryId);
-    return node?.label ?? AppLocalizations.of(context).category;
+    return node?.label ?? appL10n().category;
   }
 
   void _showCategoryFilter(BuildContext context) {
@@ -1582,7 +1583,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
               Row(
                 children: [
                   Text(
-                    AppLocalizations.of(context).qsSelectCategory,
+                    appL10n().qsSelectCategory,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -1629,7 +1630,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
             Row(
               children: [
                 Text(
-                  (widget.label ?? AppLocalizations.of(context).productsAndServices),
+                  (widget.label ?? appL10n().productsAndServices),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -1639,7 +1640,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
                   IconButton(
                     onPressed: () => widget.onAddNewProduct!(context),
                     icon: const Icon(Icons.add),
-                    tooltip: AppLocalizations.of(context).prodCmbAddProductService,
+                    tooltip: appL10n().prodCmbAddProductService,
                     color: colorScheme.primary,
                   ),
                 IconButton(
@@ -1680,7 +1681,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
                             ? Icons.filter_alt
                             : Icons.filter_alt_outlined,
                       ),
-                      tooltip: AppLocalizations.of(context).qsCategoryFilter,
+                      tooltip: appL10n().qsCategoryFilter,
                       color: widget.selectedCategoryId != null
                           ? colorScheme.primary
                           : colorScheme.onSurface.withValues(alpha: 0.6),
@@ -1691,7 +1692,7 @@ class _ProductPickerBottomSheetState extends State<_ProductPickerBottomSheet> {
                     controller: widget.searchController,
                     focusNode: _searchFocus,
                     decoration: InputDecoration(
-                      hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSearchSelectProduct),
+                      hintText: (widget.hintText ?? appL10n().workflowConfigSearchSelectProduct),
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -1810,7 +1811,7 @@ class _ProductPickerDialog extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    label,
+                    label ?? '',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -1820,7 +1821,7 @@ class _ProductPickerDialog extends StatelessWidget {
                     IconButton(
                       onPressed: () => onAddNewProduct!(context),
                       icon: const Icon(Icons.add),
-                      tooltip: AppLocalizations.of(context).prodCmbAddProductService,
+                      tooltip: appL10n().prodCmbAddProductService,
                       color: colorScheme.primary,
                     ),
                   IconButton(onPressed: onClose, icon: const Icon(Icons.close)),
@@ -1876,7 +1877,7 @@ class _ProductPickerDialog extends StatelessWidget {
                               const Icon(Icons.category, size: 20),
                               const SizedBox(width: 8),
                               Text(
-                                AppLocalizations.of(context).categories,
+                                appL10n().categories,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -69,7 +70,7 @@ class _PersonBalancesByCurrencyReportPageState
     endpoint:
         '/api/v1/persons/businesses/${widget.businessId}/reports/person-balances-by-currency',
     businessId: widget.businessId,
-    title: AppLocalizations.of(context).reportsPersonBalancesByCurrencyTitle,
+    title: appL10n().reportsPersonBalancesByCurrencyTitle,
     reportModuleKey: 'person_balances_by_currency',
     reportSubtype: 'list',
     showRowNumbers: true,
@@ -85,32 +86,32 @@ class _PersonBalancesByCurrencyReportPageState
     columns: [
       TextColumn(
         'person_code',
-        AppLocalizations.of(context).personCode,
+        appL10n().personCode,
         formatter: (item) => (item as Map)['person_code']?.toString() ?? '',
       ),
       TextColumn(
         'person_name',
-        AppLocalizations.of(context).pplTxPersonName,
+        appL10n().pplTxPersonName,
         formatter: (item) => (item as Map)['person_name']?.toString() ?? '',
       ),
       TextColumn(
         'currency_code',
-        AppLocalizations.of(context).loanFacilitySummaryCurrency,
+        appL10n().loanFacilitySummaryCurrency,
         formatter: (item) => (item as Map)['currency_code']?.toString() ?? '',
       ),
       NumberColumn(
         'balance',
-        AppLocalizations.of(context).perBalNativeBalance,
+        appL10n().perBalNativeBalance,
         formatter: (item) => _amount((item as Map)['balance']),
       ),
       NumberColumn(
         'base_equivalent',
-        AppLocalizations.of(context).pnlPerBaseEquivalent,
+        appL10n().pnlPerBaseEquivalent,
         formatter: (item) => _amount((item as Map)['base_equivalent']),
       ),
       CustomColumn(
         'status',
-        AppLocalizations.of(context).loanFacilitySummaryStatus,
+        appL10n().loanFacilitySummaryStatus,
         builder: (item, _) {
           final row = item as Map;
           final status = row['status']?.toString() ?? '';
@@ -136,7 +137,7 @@ class _PersonBalancesByCurrencyReportPageState
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: Text(AppLocalizations.of(context).reportsPersonBalancesByCurrencyTitle),
+        title: Text(appL10n().reportsPersonBalancesByCurrencyTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -160,7 +161,7 @@ class _PersonBalancesByCurrencyReportPageState
                     child: DropdownButtonFormField<int>(
                       value: _fiscalYearId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -177,14 +178,14 @@ class _PersonBalancesByCurrencyReportPageState
                     ),
                   ),
                   FilterChip(
-                    label: Text(AppLocalizations.of(context).perBalOnlyPeopleWithABalance),
+                    label: Text(appL10n().perBalOnlyPeopleWithABalance),
                     selected: _onlyWithBalance,
                     onSelected: (value) =>
                         setState(() => _onlyWithBalance = value),
                   ),
                   Chip(
                     avatar: Icon(Icons.currency_exchange_outlined, size: 18),
-                    label: Text(AppLocalizations.of(context).perBalNativeBalancePerCurrencyPlusBase),
+                    label: Text(appL10n().perBalNativeBalancePerCurrencyPlusBase),
                   ),
                 ],
               ),
@@ -217,13 +218,13 @@ class _PersonBalancesByCurrencyReportPageState
           spacing: 20,
           runSpacing: 8,
           children: [
-            _summaryValue(AppLocalizations.of(context).perBalPeopleCount, summary['person_count'], isCount: true),
-            _summaryValue(AppLocalizations.of(context).perBalTotalDebitBase, summary['total_debtor_base']),
+            _summaryValue(appL10n().perBalPeopleCount, summary['person_count'], isCount: true),
+            _summaryValue(appL10n().perBalTotalDebitBase, summary['total_debtor_base']),
             _summaryValue(
-              AppLocalizations.of(context).perBalTotalCreditBase,
+              appL10n().perBalTotalCreditBase,
               summary['total_creditor_base'],
             ),
-            _summaryValue(AppLocalizations.of(context).perBalGrandTotalBase, summary['total_base']),
+            _summaryValue(appL10n().perBalGrandTotalBase, summary['total_base']),
           ],
         ),
       ),

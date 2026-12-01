@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 import 'ai_execution_mode.dart';
@@ -23,7 +24,7 @@ class AIChatExecutionModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final mode = AIExecutionMode.normalize(selectedMode);
     final accent = AIExecutionMode.accentColor(context, mode);
 
@@ -87,7 +88,7 @@ class _ModeMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final accent = AIExecutionMode.accentColor(context, mode);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

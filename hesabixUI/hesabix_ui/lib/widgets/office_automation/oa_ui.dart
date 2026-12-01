@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/office_automation_service.dart';
 import 'oa_searchable_field.dart';
@@ -203,7 +204,7 @@ class OaPositionPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final svc = service ?? OfficeAutomationService();
     final selected = value ?? (valueId == null ? null : {'id': valueId});
     return OaSearchableField(
@@ -256,7 +257,7 @@ class OaLetterPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final svc = service ?? OfficeAutomationService();
     return OaSearchableField(
       label: label,

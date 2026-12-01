@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/business_user_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
@@ -54,7 +55,7 @@ class _SetupWizardState extends State<_SetupWizard> {
     super.didChangeDependencies();
     if (_seededDefaults) return;
     _seededDefaults = true;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     _territoryCtl.text = t.distWzTerritory1;
     _routeCtl.text = t.distWzRoute1;
   }
@@ -105,7 +106,7 @@ class _SetupWizardState extends State<_SetupWizard> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     Widget body;
     switch (_step) {

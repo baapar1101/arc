@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_system_settings_service.dart';
@@ -260,7 +261,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final err = ErrorExtractor.forContext(e, context);
         setState(() {
           _error = '${t.errorLoadingSettings}: $err';
@@ -284,7 +285,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (_isLoadingData) {
       return AdminCompactScaffold(
@@ -318,10 +319,10 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
 
     return AdminCompactScaffold(
       title: t.systemConfiguration,
-      subtitle: AppLocalizations.of(context).aSystemConfigurationPageEachSectionSavesOnItsOwn,
+      subtitle: appL10n().aSystemConfigurationPageEachSectionSavesOnItsOwn,
       actions: [
         IconButton(
-          tooltip: _isLoading ? t.saving : AppLocalizations.of(context).aSystemConfigurationPageSaveThisSection,
+          tooltip: _isLoading ? t.saving : appL10n().aSystemConfigurationPageSaveThisSection,
           onPressed: _isLoading ? null : _saveConfiguration,
           icon: _isLoading
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -339,10 +340,10 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                   spacing: 6,
                   children: [
                     for (final entry in [
-                      (0, AppLocalizations.of(context).aSystemConfigurationPageGeneral),
-                      (1, AppLocalizations.of(context).aSystemConfigurationPageRegistration),
-                      (2, AppLocalizations.of(context).support),
-                      (3, AppLocalizations.of(context).authStepSecurity),
+                      (0, appL10n().aSystemConfigurationPageGeneral),
+                      (1, appL10n().aSystemConfigurationPageRegistration),
+                      (2, appL10n().support),
+                      (3, appL10n().authStepSecurity),
                     ])
                       ChoiceChip(
                         label: Text(entry.$2, style: const TextStyle(fontSize: 12)),
@@ -412,14 +413,14 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       ),
                     ),
                     _buildTextField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageDisplayTimezoneIana,
+                      label: appL10n().aSystemConfigurationPageDisplayTimezoneIana,
                       value: _defaultDisplayTimezone,
                       onChanged: (value) => setState(() => _defaultDisplayTimezone = value),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        AppLocalizations.of(context).aSystemConfigurationPageExampleAsiaTehranUtcEuropeBerlin,
+                        appL10n().aSystemConfigurationPageExampleAsiaTehranUtcEuropeBerlin,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -455,7 +456,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       unlimitedLabel: t.unlimited,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageChatgptAndAiToolSessionDays,
+                      label: appL10n().aSystemConfigurationPageChatgptAndAiToolSessionDays,
                       value: _mcpOauthSessionDays,
                       onChanged: (value) => setState(() => _mcpOauthSessionDays = value),
                       min: 1,
@@ -464,35 +465,35 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        AppLocalizations.of(context).aSystemConfigurationPageAfterThisTheUserMustApprove,
+                        appL10n().aSystemConfigurationPageAfterThisTheUserMustApprove,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
                     _buildDropdownField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageWhoCanCreateABusiness,
+                      label: appL10n().aSystemConfigurationPageWhoCanCreateABusiness,
                       value: _businessCreationRequirement,
                       items: [
                         DropdownMenuItem(
                           value: 'none',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageNoRestriction),
+                          child: Text(appL10n().aSystemConfigurationPageNoRestriction),
                         ),
                         DropdownMenuItem(
                           value: 'email_only',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageVerifiedEmailOnly),
+                          child: Text(appL10n().aSystemConfigurationPageVerifiedEmailOnly),
                         ),
                         DropdownMenuItem(
                           value: 'mobile_only',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageVerifiedMobileOnly),
+                          child: Text(appL10n().aSystemConfigurationPageVerifiedMobileOnly),
                         ),
                         DropdownMenuItem(
                           value: 'both',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageBothEmailAndMobile),
+                          child: Text(appL10n().aSystemConfigurationPageBothEmailAndMobile),
                         ),
                         DropdownMenuItem(
                           value: 'either',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageEitherEmailOrMobile),
+                          child: Text(appL10n().aSystemConfigurationPageEitherEmailOrMobile),
                         ),
                       ],
                       onChanged: (value) => setState(() => _businessCreationRequirement = value!),
@@ -500,7 +501,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        AppLocalizations.of(context).aSystemConfigurationPageThisControlsWhichUsersCanCreate,
+                        appL10n().aSystemConfigurationPageThisControlsWhichUsersCanCreate,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -612,35 +613,35 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     DropdownButtonFormField<String>(
                       value: _supportBillingMode,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).aSystemConfigurationPageSupportBillingMode,
+                        labelText: appL10n().aSystemConfigurationPageSupportBillingMode,
                         border: const OutlineInputBorder(),
                       ),
                       items: [
                         DropdownMenuItem(
                           value: 'free',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageFreeForEveryone),
+                          child: Text(appL10n().aSystemConfigurationPageFreeForEveryone),
                         ),
                         DropdownMenuItem(
                           value: 'paid',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPagePaidSupport),
+                          child: Text(appL10n().aSystemConfigurationPagePaidSupport),
                         ),
                         DropdownMenuItem(
                           value: 'hybrid',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageHybridQuotaSubscription),
+                          child: Text(appL10n().aSystemConfigurationPageHybridQuotaSubscription),
                         ),
                       ],
                       onChanged: (v) => setState(() => _supportBillingMode = v ?? 'free'),
                     ),
                     if (_supportBillingMode == 'hybrid')
                       _buildNumberField(
-                        label: AppLocalizations.of(context).aSystemConfigurationPageFreeMonthlyTicketQuota,
+                        label: appL10n().aSystemConfigurationPageFreeMonthlyTicketQuota,
                         value: _supportFreeQuotaPerMonth,
                         onChanged: (value) => setState(() => _supportFreeQuotaPerMonth = value),
                         min: 0,
                         max: 1000,
                       ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageGracePeriodAfterExpiryDays,
+                      label: appL10n().aSystemConfigurationPageGracePeriodAfterExpiryDays,
                       value: _supportGracePeriodDays,
                       onChanged: (value) => setState(() => _supportGracePeriodDays = value),
                       min: 0,
@@ -649,22 +650,22 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     TextFormField(
                       controller: _supportInvoicePrefixCtrl,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).aSystemConfigurationPageInvoiceCodePrefix,
+                        labelText: appL10n().aSystemConfigurationPageInvoiceCodePrefix,
                         border: const OutlineInputBorder(),
                       ),
                     ),
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageReadOldTicketsWithoutASubscription,
+                      label: appL10n().aSystemConfigurationPageReadOldTicketsWithoutASubscription,
                       value: _supportAllowReadWithoutSub,
                       onChanged: (value) => setState(() => _supportAllowReadWithoutSub = value),
                     ),
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageRequireASubscriptionToReply,
+                      label: appL10n().aSystemConfigurationPageRequireASubscriptionToReply,
                       value: _supportRequireSubToReply,
                       onChanged: (value) => setState(() => _supportRequireSubToReply = value),
                     ),
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPagePrioritizeSubscriberTicketsInTheOperator,
+                      label: appL10n().aSystemConfigurationPagePrioritizeSubscriberTicketsInTheOperator,
                       value: _supportPaidPriorityBoost,
                       onChanged: (value) => setState(() => _supportPaidPriorityBoost = value),
                     ),
@@ -707,64 +708,64 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                 const SizedBox(height: 24),
                 _buildSectionCard(
                   theme,
-                  AppLocalizations.of(context).aSystemConfigurationPageCaptchaAndSignInRateLimits,
+                  appL10n().aSystemConfigurationPageCaptchaAndSignInRateLimits,
                   Icons.shield_outlined,
                   [
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageWrongAttemptsPerCaptcha,
+                      label: appL10n().aSystemConfigurationPageWrongAttemptsPerCaptcha,
                       value: _captchaMaxAttempts,
                       onChanged: (v) => setState(() => _captchaMaxAttempts = v),
                       min: 1,
                       max: 30,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaLength48,
+                      label: appL10n().aSystemConfigurationPageCaptchaLength48,
                       value: _captchaLength,
                       onChanged: (v) => setState(() => _captchaLength = v),
                       min: 4,
                       max: 8,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaExpirySeconds60600,
+                      label: appL10n().aSystemConfigurationPageCaptchaExpirySeconds60600,
                       value: _captchaTtlSeconds,
                       onChanged: (v) => setState(() => _captchaTtlSeconds = v),
                       min: 60,
                       max: 600,
                     ),
                     _buildDropdownField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaCharacterSet,
+                      label: appL10n().aSystemConfigurationPageCaptchaCharacterSet,
                       value: _captchaMode,
                       items: [
                         DropdownMenuItem(
                           value: 'numeric',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageDigitsOnly),
+                          child: Text(appL10n().aSystemConfigurationPageDigitsOnly),
                         ),
                         DropdownMenuItem(
                           value: 'alphanumeric',
-                          child: Text(AppLocalizations.of(context).aSystemConfigurationPageLettersAndDigits),
+                          child: Text(appL10n().aSystemConfigurationPageLettersAndDigits),
                         ),
                       ],
                       onChanged: (v) => setState(() => _captchaMode = v ?? 'numeric'),
                     ),
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageBindCaptchaToClientIp,
+                      label: appL10n().aSystemConfigurationPageBindCaptchaToClientIp,
                       value: _captchaBindIp,
                       onChanged: (v) => setState(() => _captchaBindIp = v),
                     ),
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageStrongerCaptchaImage,
+                      label: appL10n().aSystemConfigurationPageStrongerCaptchaImage,
                       value: _captchaStrongImage,
                       onChanged: (v) => setState(() => _captchaStrongImage = v),
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaRequestsPerIpInThe,
+                      label: appL10n().aSystemConfigurationPageCaptchaRequestsPerIpInThe,
                       value: _captchaRateMax,
                       onChanged: (v) => setState(() => _captchaRateMax = v),
                       min: 1,
                       max: 200,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageCaptchaRateWindowSeconds,
+                      label: appL10n().aSystemConfigurationPageCaptchaRateWindowSeconds,
                       value: _captchaRateWindowSec,
                       onChanged: (v) => setState(() => _captchaRateWindowSec = v),
                       min: 10,
@@ -772,33 +773,33 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                     const Divider(height: 32),
                     Text(
-                      AppLocalizations.of(context).aSystemConfigurationPagePasswordSignInLimitPerIp,
+                      appL10n().aSystemConfigurationPagePasswordSignInLimitPerIp,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageShortWindowMaxRequests,
+                      label: appL10n().aSystemConfigurationPageShortWindowMaxRequests,
                       value: _loginRateMaxShort,
                       onChanged: (v) => setState(() => _loginRateMaxShort = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageShortWindowSeconds,
+                      label: appL10n().aSystemConfigurationPageShortWindowSeconds,
                       value: _loginRateWindowShortSec,
                       onChanged: (v) => setState(() => _loginRateWindowShortSec = v),
                       min: 10,
                       max: 3600,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageLongWindowMaxRequests,
+                      label: appL10n().aSystemConfigurationPageLongWindowMaxRequests,
                       value: _loginRateMaxLong,
                       onChanged: (v) => setState(() => _loginRateMaxLong = v),
                       min: 1,
                       max: 500,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageLongWindowSeconds,
+                      label: appL10n().aSystemConfigurationPageLongWindowSeconds,
                       value: _loginRateWindowLongSec,
                       onChanged: (v) => setState(() => _loginRateWindowLongSec = v),
                       min: 60,
@@ -806,17 +807,17 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                     const Divider(height: 32),
                     Text(
-                      AppLocalizations.of(context).aSystemConfigurationPageBackoffAfterFailedSignInIp,
+                      appL10n().aSystemConfigurationPageBackoffAfterFailedSignInIp,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      AppLocalizations.of(context).aSystemConfigurationPageSetTheFailureLimitTo0,
+                      appL10n().aSystemConfigurationPageSetTheFailureLimitTo0,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPagePasswordFailuresInTheWindow0,
+                      label: appL10n().aSystemConfigurationPagePasswordFailuresInTheWindow0,
                       value: _loginBackoffMaxFails,
                       onChanged: (v) => setState(() => _loginBackoffMaxFails = v),
                       min: 0,
@@ -824,34 +825,34 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       allowUnlimited: false,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageFailureCountingWindowMinutes,
+                      label: appL10n().aSystemConfigurationPageFailureCountingWindowMinutes,
                       value: _loginBackoffWindowMinutes,
                       onChanged: (v) => setState(() => _loginBackoffWindowMinutes = v),
                       min: 1,
                       max: 1440,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageLockoutAfterTheLimitSeconds,
+                      label: appL10n().aSystemConfigurationPageLockoutAfterTheLimitSeconds,
                       value: _loginBackoffSeconds,
                       onChanged: (v) => setState(() => _loginBackoffSeconds = v),
                       min: 0,
                       max: 3600,
                       allowUnlimited: true,
-                      unlimitedLabel: AppLocalizations.of(context).aSystemConfigurationPageNoForcedWait,
+                      unlimitedLabel: appL10n().aSystemConfigurationPageNoForcedWait,
                     ),
                     const SizedBox(height: 12),
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageFirewallAutoBanIpAfterThat,
+                      label: appL10n().aSystemConfigurationPageFirewallAutoBanIpAfterThat,
                       value: _firewallAutoBanOnLoginFail,
                       onChanged: (v) => setState(() => _firewallAutoBanOnLoginFail = v),
                     ),
                     Text(
-                      AppLocalizations.of(context).aSystemConfigurationPageRequiresBackoffFailureLimit0Ban,
+                      appL10n().aSystemConfigurationPageRequiresBackoffFailureLimit0Ban,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 8),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageAutoBanDurationSeconds6086400,
+                      label: appL10n().aSystemConfigurationPageAutoBanDurationSeconds6086400,
                       value: _firewallAutoBanDurationSec,
                       onChanged: (v) => setState(() => _firewallAutoBanDurationSec = v),
                       min: 60,
@@ -859,61 +860,61 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                     ),
                     const Divider(height: 32),
                     Text(
-                      AppLocalizations.of(context).aSystemConfigurationPageOtherLimitsPerIp,
+                      appL10n().aSystemConfigurationPageOtherLimitsPerIp,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageSignUpMaxRequestsWindowIs,
+                      label: appL10n().aSystemConfigurationPageSignUpMaxRequestsWindowIs,
                       value: _registerRateMax,
                       onChanged: (v) => setState(() => _registerRateMax = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageSignUpWindowSeconds,
+                      label: appL10n().aSystemConfigurationPageSignUpWindowSeconds,
                       value: _registerRateWindowSec,
                       onChanged: (v) => setState(() => _registerRateWindowSec = v),
                       min: 60,
                       max: 86400,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageForgotPasswordMaxRequests,
+                      label: appL10n().aSystemConfigurationPageForgotPasswordMaxRequests,
                       value: _forgotPasswordRateMax,
                       onChanged: (v) => setState(() => _forgotPasswordRateMax = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageForgotPasswordWindowSeconds,
+                      label: appL10n().aSystemConfigurationPageForgotPasswordWindowSeconds,
                       value: _forgotPasswordRateWindowSec,
                       onChanged: (v) => setState(() => _forgotPasswordRateWindowSec = v),
                       min: 60,
                       max: 86400,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageTokenResetMaxRequests,
+                      label: appL10n().aSystemConfigurationPageTokenResetMaxRequests,
                       value: _resetPasswordRateMax,
                       onChanged: (v) => setState(() => _resetPasswordRateMax = v),
                       min: 1,
                       max: 200,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPageTokenResetWindowSeconds,
+                      label: appL10n().aSystemConfigurationPageTokenResetWindowSeconds,
                       value: _resetPasswordRateWindowSec,
                       onChanged: (v) => setState(() => _resetPasswordRateWindowSec = v),
                       min: 60,
                       max: 86400,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPagePasswordOtpMaxRequests,
+                      label: appL10n().aSystemConfigurationPagePasswordOtpMaxRequests,
                       value: _passwordResetOtpRateMax,
                       onChanged: (v) => setState(() => _passwordResetOtpRateMax = v),
                       min: 1,
                       max: 100,
                     ),
                     _buildNumberField(
-                      label: AppLocalizations.of(context).aSystemConfigurationPagePasswordOtpWindowSeconds,
+                      label: appL10n().aSystemConfigurationPagePasswordOtpWindowSeconds,
                       value: _passwordResetOtpRateWindowSec,
                       onChanged: (v) => setState(() => _passwordResetOtpRateWindowSec = v),
                       min: 60,
@@ -924,7 +925,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                 const SizedBox(height: 24),
                 _buildSectionCard(
                   theme,
-                  AppLocalizations.of(context).aSystemConfigurationPageSignInSecurityReportLast24,
+                  appL10n().aSystemConfigurationPageSignInSecurityReportLast24,
                   Icons.analytics_outlined,
                   [
                     Row(
@@ -938,25 +939,25 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.refresh, size: 20),
-                          label: Text(AppLocalizations.of(context).aSystemConfigurationPageRefreshReport),
+                          label: Text(appL10n().aSystemConfigurationPageRefreshReport),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
                     if (_authReport == null && !_authReportLoading)
                       Text(
-                        AppLocalizations.of(context).aSystemConfigurationPageNothingToShowYet,
+                        appL10n().aSystemConfigurationPageNothingToShowYet,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       )
                     else if (_authReport != null) ...[
-                      Text(AppLocalizations.of(context).aSystemConfigurationPageTotalEventsP0('${_authReport!['total'] ?? 0}')),
+                      Text(appL10n().aSystemConfigurationPageTotalEventsP0('${_authReport!['total'] ?? 0}')),
                       const SizedBox(height: 8),
                       if (_authReport!['by_type'] is Map &&
                           (_authReport!['by_type'] as Map).isNotEmpty) ...[
                         Text(
-                          AppLocalizations.of(context).aSystemConfigurationPageByType,
+                          appL10n().aSystemConfigurationPageByType,
                           style: theme.textTheme.labelLarge,
                         ),
                         const SizedBox(height: 4),
@@ -969,7 +970,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                         const SizedBox(height: 12),
                       ],
                       Text(
-                        AppLocalizations.of(context).aSystemConfigurationPageLatestEvents,
+                        appL10n().aSystemConfigurationPageLatestEvents,
                         style: theme.textTheme.labelLarge,
                       ),
                       const SizedBox(height: 4),
@@ -1008,7 +1009,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.save, size: 18),
                     label: Text(
-                      _isLoading ? t.saving : AppLocalizations.of(context).aSystemConfigurationPageSaveThisSection,
+                      _isLoading ? t.saving : appL10n().aSystemConfigurationPageSaveThisSection,
                     ),
                   ),
                 ),
@@ -1126,7 +1127,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
     bool allowUnlimited = false,
     String? unlimitedLabel,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final effectiveMin = allowUnlimited && min == 0 ? 0 : min;
     final displayValue = value.toString();
     final finalUnlimitedLabel = unlimitedLabel ?? t.unlimited;
@@ -1311,12 +1312,12 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
       });
 
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showSuccess(context, message: t.settingsSavedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final err = ErrorExtractor.forContext(e, context);
         SnackBarHelper.showError(context, message: '${t.errorSavingSettings}: $err');
       }

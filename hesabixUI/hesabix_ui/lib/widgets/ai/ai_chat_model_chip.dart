@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
 
 import 'ai_chat_design.dart';
@@ -39,7 +40,7 @@ class AIChatModelChip extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return PopupMenuButton<String>(
-      tooltip: AppLocalizations.of(context).aiMdlChooseAiModel,
+      tooltip: appL10n().aiMdlChooseAiModel,
       enabled: enabled && !loading && onChanged != null,
       onSelected: onChanged,
       position: PopupMenuPosition.over,
@@ -110,6 +111,6 @@ class AIChatModelChip extends StatelessWidget {
     for (final m in models) {
       if (m.code == selectedCode) return m.displayName;
     }
-    return AppLocalizations.of(context).aiUseModel;
+    return appL10n().aiUseModel;
   }
 }

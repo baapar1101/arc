@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../models/invoice_line_item.dart';
@@ -29,7 +30,7 @@ Future<void> showBarcodePrintFromInvoiceLines({
   required AuthStore authStore,
   required List<InvoiceLineItem> lines,
 }) async {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   if (!authStore.hasBusinessPermission('barcode_labels', 'print') &&
       !authStore.hasBusinessPermission('barcode_labels', 'view') &&
       !authStore.hasBusinessPermission('products', 'view')) {

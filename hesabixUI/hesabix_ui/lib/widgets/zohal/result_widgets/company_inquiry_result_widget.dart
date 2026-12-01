@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
 /// ویجت نمایش نتیجه برای استعلام اطلاعات شرکت
@@ -21,7 +22,7 @@ class CompanyInquiryResultWidget extends ZohalResultWidget {
     if (data == null) {
       return [
         Text(
-          AppLocalizations.of(context).zohCoCompanyInformationWasNotFound,
+          appL10n().zohCoCompanyInformationWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -29,14 +30,14 @@ class CompanyInquiryResultWidget extends ZohalResultWidget {
       ];
     }
 
-    final name = data['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final nationalId = data['national_id']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final companyType = data['company_type']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final registerNumber = data['register_number']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final registerDate = data['register_date']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final issuanceDate = data['issuance_date']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final address = data['address']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
-    final postalCode = data['postal_code']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+    final name = data['name']?.toString() ?? appL10n().taxVatUnknown;
+    final nationalId = data['national_id']?.toString() ?? appL10n().taxVatUnknown;
+    final companyType = data['company_type']?.toString() ?? appL10n().taxVatUnknown;
+    final registerNumber = data['register_number']?.toString() ?? appL10n().taxVatUnknown;
+    final registerDate = data['register_date']?.toString() ?? appL10n().taxVatUnknown;
+    final issuanceDate = data['issuance_date']?.toString() ?? appL10n().taxVatUnknown;
+    final address = data['address']?.toString() ?? appL10n().taxVatUnknown;
+    final postalCode = data['postal_code']?.toString() ?? appL10n().taxVatUnknown;
     final phoneNumber = data['phone_number']?.toString();
     final faxNumber = data['fax_number']?.toString();
     final emailAddress = data['email_address']?.toString();
@@ -96,19 +97,19 @@ class CompanyInquiryResultWidget extends ZohalResultWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).zohCoRegisteredInformation,
+              appL10n().zohCoRegisteredInformation,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const Divider(),
-            _buildInfoRow(context, AppLocalizations.of(context).personNationalId, nationalId, Icons.badge),
-            _buildInfoRow(context, AppLocalizations.of(context).registrationNumber, registerNumber, Icons.confirmation_number),
-            _buildInfoRow(context, AppLocalizations.of(context).registrationDate, registerDate, Icons.calendar_today),
+            _buildInfoRow(context, appL10n().personNationalId, nationalId, Icons.badge),
+            _buildInfoRow(context, appL10n().registrationNumber, registerNumber, Icons.confirmation_number),
+            _buildInfoRow(context, appL10n().registrationDate, registerDate, Icons.calendar_today),
             if (issuanceDate.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).chkLeftIssueDate, issuanceDate, Icons.date_range),
+              _buildInfoRow(context, appL10n().chkLeftIssueDate, issuanceDate, Icons.date_range),
             if (activityEndDate != null && activityEndDate.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).zohCoActivityEndDate, activityEndDate, Icons.event_busy),
+              _buildInfoRow(context, appL10n().zohCoActivityEndDate, activityEndDate, Icons.event_busy),
           ],
         ),
       ),
@@ -125,21 +126,21 @@ class CompanyInquiryResultWidget extends ZohalResultWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).businessContactInfo,
+              appL10n().businessContactInfo,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const Divider(),
-            _buildInfoRow(context, AppLocalizations.of(context).address, address, Icons.location_on, isMultiline: true),
+            _buildInfoRow(context, appL10n().address, address, Icons.location_on, isMultiline: true),
             if (postalCode.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).postalCode, postalCode, Icons.markunread_mailbox),
+              _buildInfoRow(context, appL10n().postalCode, postalCode, Icons.markunread_mailbox),
             if (phoneNumber != null && phoneNumber.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).userPhone, phoneNumber, Icons.phone),
+              _buildInfoRow(context, appL10n().userPhone, phoneNumber, Icons.phone),
             if (faxNumber != null && faxNumber.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).personFax, faxNumber, Icons.print),
+              _buildInfoRow(context, appL10n().personFax, faxNumber, Icons.print),
             if (emailAddress != null && emailAddress.isNotEmpty)
-              _buildInfoRow(context, AppLocalizations.of(context).email, emailAddress, Icons.email),
+              _buildInfoRow(context, appL10n().email, emailAddress, Icons.email),
           ],
         ),
       ),

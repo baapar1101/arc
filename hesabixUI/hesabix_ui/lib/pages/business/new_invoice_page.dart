@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:math' as math;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/web/web_utils.dart' as web_utils;
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -311,7 +312,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
           defId,
           _businessCurrenciesCache,
         ) ??
-        AppLocalizations.of(context).invLeftBase;
+        appL10n().invLeftBase;
   }
 
   int get _baseCurrencyDecimalPlaces {
@@ -446,7 +447,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       if (!order.isInProgress) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).invLeftOnlyAnInProgressOrderCan,
+          message: appL10n().invLeftOnlyAnInProgressOrderCan,
         );
         return;
       }
@@ -500,7 +501,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       if (!order.isInProgress) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).invLeftOnlyAnInProgressOrderCan,
+          message: appL10n().invLeftOnlyAnInProgressOrderCan,
         );
         return;
       }
@@ -1169,7 +1170,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     } catch (e) {
       if (mounted) {
         _showError(
-          AppLocalizations.of(context).invLeftErrorLoadingPrintSettingsP0('${ErrorExtractor.forContext(e, context)}'),
+          appL10n().invLeftErrorLoadingPrintSettingsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -1570,7 +1571,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                     return DropdownMenuItem(
                       value: p,
                       child: Text(
-                        '${p.name} • ${p.numInstallments} ${AppLocalizations.of(context).installmentsCount} / ${p.periodDays} ${AppLocalizations.of(context).installmentDaysLength}',
+                        '${p.name} • ${p.numInstallments} ${appL10n().installmentsCount} / ${p.periodDays} ${appL10n().installmentDaysLength}',
                       ),
                     );
                   }).toList(),
@@ -1650,7 +1651,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   autoDistribute();
                 },
                 icon: const Icon(Icons.playlist_add_check),
-                label: Text(AppLocalizations.of(context).applyPlan),
+                label: Text(appL10n().applyPlan),
               ),
             ],
           ),
@@ -1692,7 +1693,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         child: TextFormField(
                           controller: _downPaymentController,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).downPayment,
+                            labelText: appL10n().downPayment,
                             border: const OutlineInputBorder(),
                           ),
                           keyboardType: const TextInputType.numberWithOptions(
@@ -1838,7 +1839,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(AppLocalizations.of(context).rpCustomerP0('${_selectedCustomer!.name}')),
+                          Text(appL10n().rpCustomerP0('${_selectedCustomer!.name}')),
                           if (_customerCreditInfo != null) ...[
                             const SizedBox(height: 4),
                             Builder(
@@ -1856,10 +1857,10 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                 final creditEnabled =
                                     _customerCreditInfo!['credit_check_enabled'];
                                 final enabledText = (creditEnabled == null)
-                                    ? AppLocalizations.of(context).invLeftFollowSystemSettings
+                                    ? appL10n().invLeftFollowSystemSettings
                                     : (creditEnabled == true
-                                          ? AppLocalizations.of(context).invLeftCreditControlOn
-                                          : AppLocalizations.of(context).invLeftCreditControlOff);
+                                          ? appL10n().invLeftCreditControlOn
+                                          : appL10n().invLeftCreditControlOff);
                                 final limitExceeded =
                                     _isCreditLimitExceededApprox;
                                 return Column(
@@ -1867,11 +1868,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                   children: [
                                     if (effectiveLimit != null)
                                       Text(
-                                        AppLocalizations.of(context).invLeftEffectiveCreditLimitP0('${effectiveLimit.toStringAsFixed(0)}'),
+                                        appL10n().invLeftEffectiveCreditLimitP0('${effectiveLimit.toStringAsFixed(0)}'),
                                       ),
                                     if (remaining != null)
                                       Text(
-                                        AppLocalizations.of(context).invLeftApproximateRemainingCreditP0('${remaining.toStringAsFixed(0)}'),
+                                        appL10n().invLeftApproximateRemainingCreditP0('${remaining.toStringAsFixed(0)}'),
                                       ),
                                     Text(
                                       enabledText,
@@ -1883,7 +1884,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
-                                          AppLocalizations.of(context).invLeftSavingThisInvoiceWillLikelyExceed,
+                                          appL10n().invLeftSavingThisInvoiceWillLikelyExceed,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -1899,7 +1900,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
-                                          AppLocalizations.of(context).invLeftWarningThisInvoiceWillBeSaved,
+                                          appL10n().invLeftWarningThisInvoiceWillBeSaved,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -1920,7 +1921,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       ),
                     ),
                     if (_customerBalance != null)
-                      Text(AppLocalizations.of(context).invLeftBalanceP0('${_customerBalance!.toStringAsFixed(0)}')),
+                      Text(appL10n().invLeftBalanceP0('${_customerBalance!.toStringAsFixed(0)}')),
                     const SizedBox(width: 8),
                     if (_customerStatus != null)
                       Chip(label: Text(_customerStatus!)),
@@ -1935,7 +1936,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
               ElevatedButton.icon(
                 onPressed: autoDistribute,
                 icon: const Icon(Icons.auto_fix_high),
-                label: Text(AppLocalizations.of(context).invLeftAutoGenerateInstallments),
+                label: Text(appL10n().invLeftAutoGenerateInstallments),
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
@@ -1972,7 +1973,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   });
                 },
                 icon: const Icon(Icons.add),
-                label: Text(AppLocalizations.of(context).invLeftAddInstallment),
+                label: Text(appL10n().invLeftAddInstallment),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
@@ -2022,11 +2023,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   setState(() {});
                   SnackBarHelper.show(
                     context,
-                    message: AppLocalizations.of(context).invLeftInstallmentPrincipalDifferenceBalanced,
+                    message: appL10n().invLeftInstallmentPrincipalDifferenceBalanced,
                   );
                 },
                 icon: const Icon(Icons.tune),
-                label: Text(AppLocalizations.of(context).invLeftBalancePrincipalDifference),
+                label: Text(appL10n().invLeftBalancePrincipalDifference),
               ),
             ],
           ),
@@ -2040,12 +2041,12 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                     children: [
                       SizedBox(
                         width: 50,
-                        child: Text(AppLocalizations.of(context).rowNumber, textAlign: TextAlign.center),
+                        child: Text(appL10n().rowNumber, textAlign: TextAlign.center),
                       ),
-                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableDueDate)),
-                      Expanded(child: Text(AppLocalizations.of(context).installmentsTablePrincipal)),
-                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableInterest)),
-                      Expanded(child: Text(AppLocalizations.of(context).woocommerceStatsTotalLabel)),
+                      Expanded(child: Text(appL10n().installmentsTableDueDate)),
+                      Expanded(child: Text(appL10n().installmentsTablePrincipal)),
+                      Expanded(child: Text(appL10n().installmentsTableInterest)),
+                      Expanded(child: Text(appL10n().woocommerceStatsTotalLabel)),
                       SizedBox(width: 40),
                     ],
                   ),
@@ -2079,7 +2080,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                             child: DateInputField(
                               value: due,
                               calendarController: widget.calendarController,
-                              labelText: AppLocalizations.of(context).dateLabel,
+                              labelText: appL10n().dateLabel,
                               isDense: true,
                               onChanged: (d) {
                                 setState(
@@ -2274,7 +2275,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                               });
                             },
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                            tooltip: appL10n().reportTemplateDelete,
                           ),
                         ],
                       ),
@@ -2302,22 +2303,22 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                           children: [
                             Chip(
                               label: Text(
-                                AppLocalizations.of(context).invLeftPrincipalTotalP0('${formatWithThousands(sumPrincipal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                                appL10n().invLeftPrincipalTotalP0('${formatWithThousands(sumPrincipal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                             ),
                             Chip(
                               label: Text(
-                                AppLocalizations.of(context).invLeftInterestTotalP0('${formatWithThousands(sumInterest, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                                appL10n().invLeftInterestTotalP0('${formatWithThousands(sumInterest, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                             ),
                             Chip(
                               label: Text(
-                                AppLocalizations.of(context).invLeftInstallmentsTotalP0('${formatWithThousands(sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                                appL10n().invLeftInstallmentsTotalP0('${formatWithThousands(sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                             ),
                             Chip(
                               label: Text(
-                                AppLocalizations.of(context).invLeftPrincipalDifferenceP0('${formatWithThousands(diff, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                                appL10n().invLeftPrincipalDifferenceP0('${formatWithThousands(diff, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                               ),
                               backgroundColor: diffColor.withValues(
                                 alpha: 0.12,
@@ -2356,7 +2357,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     }
     _invoiceCurrencyDecimalPlaces = dp;
     _invoiceCurrencyRoundMonetary = rm;
-    _invoiceCurrencyUnitLabel = unitLabel ?? AppLocalizations.of(context).taxCurrencyRial;
+    _invoiceCurrencyUnitLabel = unitLabel ?? appL10n().taxCurrencyRial;
   }
 
   Future<void> _loadBusinessCurrenciesAndMeta() async {
@@ -2613,7 +2614,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canWriteSection('invoices')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -2700,11 +2701,11 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                 text: t.transactionsTab,
               ),
             if (_adjustmentsTabVisibleForType(_selectedInvoiceType))
-              Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).invLeftAdditionsAndDeductions),
+              Tab(icon: Icon(Icons.tune), text: appL10n().invLeftAdditionsAndDeductions),
             if (_useInstallments &&
                 (_selectedInvoiceType == InvoiceType.sales ||
                     _selectedInvoiceType == InvoiceType.salesReturn))
-              Tab(icon: Icon(Icons.payments_outlined), text: AppLocalizations.of(context).loanFacilityScheduleSection),
+              Tab(icon: Icon(Icons.payments_outlined), text: appL10n().loanFacilityScheduleSection),
             Tab(icon: const Icon(Icons.settings_outlined), text: t.settingsTab),
           ],
         ),
@@ -2955,7 +2956,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         if (!bomProductInOutputs) {
           // این یک هشدار است، نه خطا - در لاگ ثبت می‌شود
           debugPrint(
-            '${AppLocalizations.of(context).invLeftWarningBomProductP0ProductId('${bom.name}', '${bom.productId}')}${AppLocalizations.of(context).invLeftIsNotDefinedInTheBom}',
+            '${appL10n().invLeftWarningBomProductP0ProductId('${bom.name}', '${bom.productId}')}${appL10n().invLeftIsNotDefinedInTheBom}',
           );
         }
 
@@ -2966,18 +2967,18 @@ class _NewInvoicePageState extends State<NewInvoicePage>
             final productName =
                 output.outputProductName ??
                 output.outputProductCode ??
-                AppLocalizations.of(context).invLeftProductP0('${output.outputProductId}');
+                appL10n().invLeftProductP0('${output.outputProductId}');
             missingOutputs.add(productName);
           }
         }
 
         if (missingOutputs.isNotEmpty) {
           final missingNames = missingOutputs.join('، ');
-          return '${AppLocalizations.of(context).invLeftBomOutputsOfP0VersionP1('${bom.name}', '${bom.version}')}${AppLocalizations.of(context).invLeftMissingFromTheInvoiceP0('${missingNames}')}${AppLocalizations.of(context).invLeftPleaseIncludeAllBomOutputsOn}';
+          return '${appL10n().invLeftBomOutputsOfP0VersionP1('${bom.name}', '${bom.version}')}${appL10n().invLeftMissingFromTheInvoiceP0('${missingNames}')}${appL10n().invLeftPleaseIncludeAllBomOutputsOn}';
         }
       } catch (e) {
         // در صورت خطا در دریافت فرمول، ادامه می‌دهیم (اعتبارسنجی در بک‌اند انجام می‌شود)
-        debugPrint(AppLocalizations.of(context).invLeftErrorLoadingBomP0P1('${bomId}', '${e}'));
+        debugPrint(appL10n().invLeftErrorLoadingBomP0P1('${bomId}', '${e}'));
       }
     }
 
@@ -2987,7 +2988,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
   Future<void> _saveInvoice() async {
     if (_isSaving) return;
     setState(() => _isSaving = true);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       // اعتبارسنجی BOM outputs (async)
       if (_selectedInvoiceType == InvoiceType.production) {
@@ -3032,7 +3033,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
         if (_printAfterSave) {
           if (invoiceId == null) {
-            _showError(AppLocalizations.of(context).invLeftInvoiceIdIsNotAvailableFor);
+            _showError(appL10n().invLeftInvoiceIdIsNotAvailableFor);
           } else {
             await _printInvoiceAfterSave(
               service: service,
@@ -3098,7 +3099,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       BytesExportService.showFeedback(context, result);
     } catch (e) {
       if (!mounted) return;
-      _showError(AppLocalizations.of(context).qsErrorPrintingInvoiceP0('${ErrorExtractor.forContext(e, context)}'));
+      _showError(appL10n().qsErrorPrintingInvoiceP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -3226,21 +3227,21 @@ class _NewInvoicePageState extends State<NewInvoicePage>
           color: theme.colorScheme.error,
           size: 48,
         ),
-        title: Text(AppLocalizations.of(context).invLeftWarningInvoiceAmountIsZero),
+        title: Text(appL10n().invLeftWarningInvoiceAmountIsZero),
         content: Text(
-          '${AppLocalizations.of(context).invLeftTheInvoiceTotalIsZeroThis}${AppLocalizations.of(context).invLeftFreeOrSampleItem}${AppLocalizations.of(context).invLeft100Discount}${AppLocalizations.of(context).invLeftPromotionalItem}${AppLocalizations.of(context).invLeftAreYouSureYouWantTo}${AppLocalizations.of(context).invLeftNoteAZeroAmountInvoiceAppears}',
+          '${appL10n().invLeftTheInvoiceTotalIsZeroThis}${appL10n().invLeftFreeOrSampleItem}${appL10n().invLeft100Discount}${appL10n().invLeftPromotionalItem}${appL10n().invLeftAreYouSureYouWantTo}${appL10n().invLeftNoteAZeroAmountInvoiceAppears}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
             ),
-            child: Text(AppLocalizations.of(context).invLeftYesSave),
+            child: Text(appL10n().invLeftYesSave),
           ),
         ],
       ),
@@ -3251,42 +3252,42 @@ class _NewInvoicePageState extends State<NewInvoicePage>
   dynamic _validateAndBuildPayload(AppLocalizations t) {
     // اعتبارسنجی‌های پایه
     if (_selectedInvoiceType == null) {
-      return AppLocalizations.of(context).invLeftInvoiceTypeIsRequired;
+      return appL10n().invLeftInvoiceTypeIsRequired;
     }
     if (_invoiceDate == null) {
-      return AppLocalizations.of(context).invLeftInvoiceDateIsRequired;
+      return appL10n().invLeftInvoiceDateIsRequired;
     }
     if (_selectedCurrencyId == null) {
-      return AppLocalizations.of(context).invLeftInvoiceCurrencyIsRequired;
+      return appL10n().invLeftInvoiceCurrencyIsRequired;
     }
     String? manualInvoiceCode;
     if (!_autoGenerateInvoiceNumber) {
       final raw = _invoiceNumber?.trim();
       if (raw == null || raw.isEmpty) {
-        return AppLocalizations.of(context).invLeftInvoiceNumberIsRequired;
+        return appL10n().invLeftInvoiceNumberIsRequired;
       }
       if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(raw)) {
-        return AppLocalizations.of(context).invLeftInvoiceNumberMayOnlyContainEnglish;
+        return appL10n().invLeftInvoiceNumberMayOnlyContainEnglish;
       }
       manualInvoiceCode = raw;
     } else {
       if (_loadingReservedCode) {
-        return AppLocalizations.of(context).invLeftInvoiceNumberIsBeingPrepared;
+        return appL10n().invLeftInvoiceNumberIsBeingPrepared;
       }
       final reservationId = _codeReservationId?.trim();
       if (reservationId == null || reservationId.isEmpty) {
-        return _reserveCodeError ?? AppLocalizations.of(context).invLeftInvoiceNumberIsNotReadyYet;
+        return _reserveCodeError ?? appL10n().invLeftInvoiceNumberIsNotReadyYet;
       }
     }
     if (_lineItems.isEmpty) {
-      return AppLocalizations.of(context).invLeftEnterAtLeastOneProductService;
+      return appL10n().invLeftEnterAtLeastOneProductService;
     }
 
     // اعتبارسنجی ویژه برای فاکتور تولید
     if (_selectedInvoiceType == InvoiceType.production) {
       // بررسی اینکه حداقل یک فرمول منفجر شده باشد
       if (_bomIds.isEmpty) {
-        return AppLocalizations.of(context).invLeftForAProductionInvoiceYouMust;
+        return appL10n().invLeftForAProductionInvoiceYouMust;
       }
 
       // بررسی وجود movement در تمام ردیف‌ها
@@ -3297,7 +3298,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         final movement = r.extraInfo?['movement']?.toString();
 
         if (movement == null || (movement != 'in' && movement != 'out')) {
-          return AppLocalizations.of(context).invLeftRowP0MustHaveAMovement('${i + 1}');
+          return appL10n().invLeftRowP0MustHaveAMovement('${i + 1}');
         }
 
         if (movement == 'out') {
@@ -3309,12 +3310,12 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
       // بررسی وجود حداقل یک ردیف با movement: "out" (مواد اولیه)
       if (hasOutCount == 0) {
-        return AppLocalizations.of(context).invLeftAProductionInvoiceMustHaveAt;
+        return appL10n().invLeftAProductionInvoiceMustHaveAt;
       }
 
       // بررسی وجود حداقل یک ردیف با movement: "in" (محصول نهایی)
       if (hasInCount == 0) {
-        return AppLocalizations.of(context).invLeftAProductionInvoiceMustHaveAt2;
+        return appL10n().invLeftAProductionInvoiceMustHaveAt2;
       }
     }
 
@@ -3322,20 +3323,20 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     for (int i = 0; i < _lineItems.length; i++) {
       final r = _lineItems[i];
       if (r.productId == null) {
-        return AppLocalizations.of(context).invLeftProductOnRowP0IsNot('${i + 1}');
+        return appL10n().invLeftProductOnRowP0IsNot('${i + 1}');
       }
       if ((r.quantity) <= 0) {
-        return AppLocalizations.of(context).invLeftQuantityOnRowP0MustBe('${i + 1}');
+        return appL10n().invLeftQuantityOnRowP0MustBe('${i + 1}');
       }
       if (r.unitPrice < 0) {
-        return AppLocalizations.of(context).invLeftUnitPriceOnRowP0Cannot('${i + 1}');
+        return appL10n().invLeftUnitPriceOnRowP0Cannot('${i + 1}');
       }
       if (r.discountType == 'percent' &&
           (r.discountValue < 0 || r.discountValue > 100)) {
-        return AppLocalizations.of(context).invLeftDiscountPercentOnRowP0Must('${i + 1}');
+        return appL10n().invLeftDiscountPercentOnRowP0Must('${i + 1}');
       }
       if (r.taxRate < 0 || r.taxRate > 100) {
-        return AppLocalizations.of(context).invLeftTaxPercentOnRowP0Must('${i + 1}');
+        return appL10n().invLeftTaxPercentOnRowP0Must('${i + 1}');
       }
       // الزام انبار در حالت ثبت اسناد انبار و کالاهای تحت کنترل موجودی.
       // سطر سرمایه‌ای اموال حواله/کاردکس ندارد؛ فیلد انبار هم مخفی می‌شود.
@@ -3353,7 +3354,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
             (_selectedInvoiceType == InvoiceType.production &&
                 (r.extraInfo?['movement']?.toString() == 'in'));
         if ((isOut || isIn) && r.warehouseId == null) {
-          return AppLocalizations.of(context).invLeftWarehouseOnRowP0IsRequired('${i + 1}');
+          return appL10n().invLeftWarehouseOnRowP0IsRequired('${i + 1}');
         }
       }
     }
@@ -3391,20 +3392,20 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     if (adjValidationMsg != null) return adjValidationMsg;
 
     if (isSalesOrReturn && _selectedCustomer == null) {
-      return AppLocalizations.of(context).invLeftACounterpartyIsRequired;
+      return appL10n().invLeftACounterpartyIsRequired;
     }
 
     if (isPurchaseOrReturn && _selectedSupplier == null) {
-      return AppLocalizations.of(context).invLeftASupplierIsRequired;
+      return appL10n().invLeftASupplierIsRequired;
     }
 
     if (isSalesOrReturn && _selectedSeller != null && _commissionType != null) {
       if (_commissionType == CommissionType.percentage) {
         final p = _commissionPercentage ?? 0;
-        if (p < 0 || p > 100) return AppLocalizations.of(context).invLeftFeePercentMustBeBetween0;
+        if (p < 0 || p > 100) return appL10n().invLeftFeePercentMustBeBetween0;
       } else if (_commissionType == CommissionType.amount) {
         final a = _commissionAmount ?? 0;
-        if (a < 0) return AppLocalizations.of(context).invLeftFeeAmountCannotBeNegative;
+        if (a < 0) return appL10n().invLeftFeeAmountCannotBeNegative;
       }
     }
 
@@ -3506,7 +3507,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         }
         // تلورانس 1 ریال
         if ((sumPrincipal - principalTarget).abs() > 1) {
-          return AppLocalizations.of(context).invLeftInstallmentPrincipalP0DoesNotMatch('${sumPrincipal.toStringAsFixed(0)}', '${principalTarget.toStringAsFixed(0)}');
+          return appL10n().invLeftInstallmentPrincipalP0DoesNotMatch('${sumPrincipal.toStringAsFixed(0)}', '${principalTarget.toStringAsFixed(0)}');
         }
       }
       final due0 = (_firstInstallmentDueDate ?? _invoiceDate ?? DateTime.now())
@@ -3724,7 +3725,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
     // اگر نوع جدید null باشد، کاری نکن
     if (newType == null) return;
     if (!_canAccessInvoiceType(newType, action: 'add')) {
-      _showError(AppLocalizations.of(context).invLeftYouDoNotHaveAccessTo);
+      _showError(appL10n().invLeftYouDoNotHaveAccessTo);
       return;
     }
 
@@ -3849,7 +3850,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
       SnackBarHelper.showInfo(
         context,
         message:
-            AppLocalizations.of(context).invLeftBomRelatedRowsWereRemovedBecause,
+            appL10n().invLeftBomRelatedRowsWereRemovedBecause,
       );
     }
 
@@ -3861,7 +3862,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
   }
 
   Widget _buildProductsTab() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final showGlobalDisc = invoiceTypeSupportsGlobalDiscount(
       _selectedInvoiceType?.value,
     );
@@ -3893,7 +3894,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                   child: OutlinedButton.icon(
                     onPressed: _addProductBundleRows,
                     icon: const Icon(Icons.inventory_2_outlined),
-                    label: Text(AppLocalizations.of(context).invLeftImportBundle),
+                    label: Text(appL10n().invLeftImportBundle),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -3908,13 +3909,13 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          AppLocalizations.of(context).invLeftLinkToProductionOrderOptional,
+                          appL10n().invLeftLinkToProductionOrderOptional,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          AppLocalizations.of(context).invLeftIfAnInProgressOrderIs,
+                          appL10n().invLeftIfAnInProgressOrderIs,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
                                 color: Theme.of(
@@ -3929,19 +3930,19 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                           DropdownButtonFormField<int?>(
                             value: _productionOrderId,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).invLeftProductionOrder,
+                              labelText: appL10n().invLeftProductionOrder,
                               border: OutlineInputBorder(),
                             ),
                             items: [
                               DropdownMenuItem<int?>(
                                 value: null,
-                                child: Text(AppLocalizations.of(context).invLeftNoOrderLegacyPath),
+                                child: Text(appL10n().invLeftNoOrderLegacyPath),
                               ),
                               ..._productionOrderOptions.map(
                                 (o) => DropdownMenuItem<int?>(
                                   value: o.id,
                                   child: Text(
-                                    '${o.code} — ${o.productName ?? o.productId} '
+                                    '${o.code} — ${o.productName ?? o.productId} ' +
                                     '(${formatWithThousands(o.producedQuantity)}/${formatWithThousands(o.plannedQuantity)})',
                                   ),
                                 ),
@@ -3954,7 +3955,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                   value: _productionOrderId,
                                   child: Text(
                                     _linkedProductionOrder?.code ??
-                                        AppLocalizations.of(context).invLeftOrderP0('${_productionOrderId}'),
+                                        appL10n().invLeftOrderP0('${_productionOrderId}'),
                                   ),
                                 ),
                             ],
@@ -3964,7 +3965,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         if (_linkedProductionOrder != null) ...[
                           const SizedBox(height: 8),
                           Text(
-                            AppLocalizations.of(context).invLeftBomP0MaterialWarehouseP1Product('${_linkedProductionOrder!.bomId}', '${_linkedProductionOrder!.warehouseId}', '${_linkedProductionOrder!.outputWarehouseId}'),
+                            appL10n().invLeftBomP0MaterialWarehouseP1Product('${_linkedProductionOrder!.bomId}', '${_linkedProductionOrder!.warehouseId}', '${_linkedProductionOrder!.outputWarehouseId}'),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -4013,7 +4014,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            AppLocalizations.of(context).invLeftForAProductionInvoiceYouMust,
+                            appL10n().invLeftForAProductionInvoiceYouMust,
                             style: TextStyle(
                               color: Theme.of(
                                 context,
@@ -4164,18 +4165,18 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     Text(
-                      AppLocalizations.of(context).invLeftTotalAfterRowsP0('${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                      appL10n().invLeftTotalAfterRowsP0('${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                       style: Theme.of(
                         context,
                       ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
                     ),
                     if (_adjustmentsNetSum != 0 || _adjustmentsTaxSum != 0) ...[
                       Text(
-                        AppLocalizations.of(context).invLeftNetAdditionsDeductionsP0('${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                        appL10n().invLeftNetAdditionsDeductionsP0('${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       Text(
-                        AppLocalizations.of(context).invLeftTaxOnAdditionsDeductionsP0('${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
+                        appL10n().invLeftTaxOnAdditionsDeductionsP0('${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -4267,7 +4268,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
   Widget _buildSettingsTab() {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     // بررسی اینکه آیا فاکتور فروش یا برگشت از فروش است و پیش‌نویس نیست
     final isSalesOrReturn =
@@ -4285,7 +4286,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
             children: [
               // عنوان بخش
               Text(
-                AppLocalizations.of(context).invLeftInvoiceSettings,
+                appL10n().invLeftInvoiceSettings,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -4302,10 +4303,10 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       children: [
                         SwitchListTile(
                           title: Text(
-                            AppLocalizations.of(context).installmentsTitle,
+                            appL10n().installmentsTitle,
                           ),
                           subtitle: Text(
-                            AppLocalizations.of(context).installmentsSubtitle,
+                            appL10n().installmentsSubtitle,
                           ),
                           value: _useInstallments,
                           // غیرفعال در حالت پیش‌فاکتور (onChanged: null باعث غیرفعال شدن می‌شود)
@@ -4434,8 +4435,8 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                                 _documentWarehouseId = id;
                               });
                             },
-                            label: AppLocalizations.of(context).invLeftDocumentLevelWarehouse,
-                            hintText: AppLocalizations.of(context).invLeftSelectWarehouseOptional,
+                            label: appL10n().invLeftDocumentLevelWarehouse,
+                            hintText: appL10n().invLeftSelectWarehouseOptional,
                             isRequired: false,
                             selectDefaultWhenUnset: true,
                           ),
@@ -4443,7 +4444,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                           child: Text(
-                            AppLocalizations.of(context).invLeftThisWarehouseIsUsedAtWarehouse,
+                            appL10n().invLeftThisWarehouseIsUsedAtWarehouse,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.grey[600]),
                           ),
@@ -4453,9 +4454,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       // نادیده گرفتن اعتبار مشتری (فقط برای فاکتور فروش)
                       if (_selectedInvoiceType == InvoiceType.sales)
                         SwitchListTile(
-                          title: Text(AppLocalizations.of(context).invLeftIgnoreCustomerCredit),
+                          title: Text(appL10n().invLeftIgnoreCustomerCredit),
                           subtitle: Text(
-                            AppLocalizations.of(context).invLeftWhenEnabledTheCreditLimitIs,
+                            appL10n().invLeftWhenEnabledTheCreditLimitIs,
                           ),
                           value: _ignoreCreditCheck,
                           onChanged: (value) {
@@ -4480,7 +4481,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).invLeftProductionOverheadOperatingCost,
+                          appL10n().invLeftProductionOverheadOperatingCost,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -4489,12 +4490,12 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         TextFormField(
                           initialValue: _productionOperationsTotal?.toString(),
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).invLeftOperatingCostAmountIrr,
-                            hintText: AppLocalizations.of(context).invLeftExample50000,
+                            labelText: appL10n().invLeftOperatingCostAmountIrr,
+                            hintText: appL10n().invLeftExample50000,
                             prefixIcon: const Icon(Icons.attach_money),
                             border: const OutlineInputBorder(),
                             helperText:
-                                AppLocalizations.of(context).invLeftOperatingAndOverheadCostAddedTo,
+                                appL10n().invLeftOperatingAndOverheadCostAddedTo,
                           ),
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
@@ -4524,9 +4525,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SwitchListTile(
-                        title: Text(AppLocalizations.of(context).invLeftPrintInvoiceAfterIssue),
+                        title: Text(appL10n().invLeftPrintInvoiceAfterIssue),
                         subtitle: Text(
-                          AppLocalizations.of(context).invLeftPrintTheInvoiceImmediatelyAfterSave,
+                          appL10n().invLeftPrintTheInvoiceImmediatelyAfterSave,
                         ),
                         value: _printAfterSave,
                         onChanged: (value) {
@@ -4553,14 +4554,14 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                               ? _selectedPaperSize
                               : 'A4',
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).labelPdfPaperSize,
+                            labelText: appL10n().labelPdfPaperSize,
                             border: OutlineInputBorder(),
                           ),
                           items: [
                             ...kInvoicePrintPaperOptions.map(
                               (o) => DropdownMenuItem(
                                 value: o.value,
-                                child: Text(o.localizedLabel(AppLocalizations.of(context))),
+                                child: Text(o.localizedLabel(appL10n())),
                               ),
                             ),
                           ],
@@ -4581,21 +4582,21 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                             _selectedPaperOrientation,
                           ),
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).invLeftPrintOrientation,
+                            labelText: appL10n().invLeftPrintOrientation,
                             border: const OutlineInputBorder(),
                             helperText:
                                 isInvoiceReceiptPaper(_selectedPaperSize)
-                                ? AppLocalizations.of(context).invLeftReceiptPrintersAlwaysPrintPortrait
+                                ? appL10n().invLeftReceiptPrintersAlwaysPrintPortrait
                                 : null,
                           ),
                           items: [
                             DropdownMenuItem(
                               value: 'portrait',
-                              child: Text(AppLocalizations.of(context).invLeftPortrait),
+                              child: Text(appL10n().invLeftPortrait),
                             ),
                             DropdownMenuItem(
                               value: 'landscape',
-                              child: Text(AppLocalizations.of(context).labelPdfLandscape),
+                              child: Text(appL10n().labelPdfLandscape),
                             ),
                           ],
                           onChanged: isInvoiceReceiptPaper(_selectedPaperSize)
@@ -4612,9 +4613,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
                         // فاکتور رسمی
                         SwitchListTile(
-                          title: Text(AppLocalizations.of(context).invLeftShowStampAndSignature),
+                          title: Text(appL10n().invLeftShowStampAndSignature),
                           subtitle: Text(
-                            AppLocalizations.of(context).invLeftWhenOffStampAndSignatureAre,
+                            appL10n().invLeftWhenOffStampAndSignatureAre,
                           ),
                           value: _showStampOnPrint,
                           onChanged: (value) {
@@ -4628,9 +4629,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                         if (_businessPrintAllowsShareQr) ...[
                           const SizedBox(height: 4),
                           SwitchListTile(
-                            title: Text(AppLocalizations.of(context).invLeftQrForOnlineViewValidation),
+                            title: Text(appL10n().invLeftQrForOnlineViewValidation),
                             subtitle: Text(
-                              AppLocalizations.of(context).invLeftAddAQrCodeAtThe,
+                              appL10n().invLeftAddAQrCodeAtThe,
                             ),
                             value: _showShareQrOnPrint,
                             onChanged: (value) {
@@ -4695,9 +4696,9 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SwitchListTile(
-                          title: Text(AppLocalizations.of(context).invLeftSendToTaxInbox),
+                          title: Text(appL10n().invLeftSendToTaxInbox),
                           subtitle: Text(
-                            AppLocalizations.of(context).invLeftSendTheInvoiceToTheTax,
+                            appL10n().invLeftSendTheInvoiceToTheTax,
                           ),
                           value: _sendToTaxFolder,
                           onChanged: (value) {
@@ -4733,7 +4734,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            AppLocalizations.of(context).serviceLogsLegendInfo,
+                            appL10n().serviceLogsLegendInfo,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: theme.colorScheme.primary,
@@ -4743,7 +4744,7 @@ class _NewInvoicePageState extends State<NewInvoicePage>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '${AppLocalizations.of(context).invLeftPrintSettingsApplyOnlyToFinal}${AppLocalizations.of(context).invLeftTaxInboxSendIsOnlyAvailable}${AppLocalizations.of(context).invLeftDraftInvoicesAreNotSentTo}',
+                        '${appL10n().invLeftPrintSettingsApplyOnlyToFinal}${appL10n().invLeftTaxInboxSendIsOnlyAvailable}${appL10n().invLeftDraftInvoicesAreNotSentTo}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

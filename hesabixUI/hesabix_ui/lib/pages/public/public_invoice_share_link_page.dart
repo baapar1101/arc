@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import 'package:hesabix_ui/config/app_config.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -64,9 +64,9 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (ps == 'success') {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).pubSharePaymentWasRecorded);
+        SnackBarHelper.showSuccess(context, message: appL10n().pubSharePaymentWasRecorded);
       } else {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).pubSharePaymentFailedOrWasNotConfirmed);
+        SnackBarHelper.showError(context, message: appL10n().pubSharePaymentFailedOrWasNotConfirmed);
       }
       if (!mounted) return;
       final clean = '/public/invoice-link/${Uri.encodeComponent(widget.code)}';
@@ -176,7 +176,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).pubShareCopied)),
+      SnackBar(content: Text(appL10n().pubShareCopied)),
     );
   }
 
@@ -198,7 +198,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: AppLocalizations.of(context).pubSharePdfIsReady,
+        successOverride: appL10n().pubSharePdfIsReady,
       );
     } on DioException catch (e) {
       if (!mounted) return;
@@ -219,12 +219,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).pubShareViewInvoice),
+        title: Text(appL10n().pubShareViewInvoice),
         actions: [
           IconButton(
             onPressed: _fetch,
             icon: const Icon(Icons.refresh),
-            tooltip: AppLocalizations.of(context).pubShareReload,
+            tooltip: appL10n().pubShareReload,
           ),
         ],
       ),
@@ -249,7 +249,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         children: [
           CircularProgressIndicator(),
           SizedBox(height: 16),
-          Text(AppLocalizations.of(context).pubShareLoading),
+          Text(appL10n().pubShareLoading),
         ],
       );
     }
@@ -268,14 +268,14 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           FilledButton.icon(
             onPressed: _fetch,
             icon: const Icon(Icons.refresh),
-            label: Text(AppLocalizations.of(context).pubShareTryAgain),
+            label: Text(appL10n().pubShareTryAgain),
           ),
         ],
       );
     }
     final data = _payload;
     if (data == null) {
-      return Center(child: Text(AppLocalizations.of(context).pubShareNoData));
+      return Center(child: Text(appL10n().pubShareNoData));
     }
     final business = data['business'] as Map<String, dynamic>?;
     final invoice = data['invoice'] as Map<String, dynamic>?;
@@ -283,7 +283,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     final auth = data['authenticity'] as Map<String, dynamic>?;
     final shareLink = data['share_link'] as Map<String, dynamic>?;
     if (invoice == null) {
-      return Center(child: Text(AppLocalizations.of(context).pubShareInvoiceNotFound));
+      return Center(child: Text(appL10n().pubShareInvoiceNotFound));
     }
 
     final lines = (invoice['product_lines'] as List<dynamic>?) ?? const [];
@@ -344,7 +344,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               Align(
                 alignment: Alignment.center,
                 child: Text(
-                  AppLocalizations.of(context).pubShareThisPageOnlyShowsTheInvoice,
+                  appL10n().pubShareThisPageOnlyShowsTheInvoice,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                   textAlign: TextAlign.center,
                 ),
@@ -364,12 +364,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           segments: [
             ButtonSegment<bool>(
               value: true,
-              label: Text(AppLocalizations.of(context).pubShareJalali),
+              label: Text(appL10n().pubShareJalali),
               icon: Icon(Icons.calendar_month, size: 18),
             ),
             ButtonSegment<bool>(
               value: false,
-              label: Text(AppLocalizations.of(context).pubShareGregorian),
+              label: Text(appL10n().pubShareGregorian),
               icon: Icon(Icons.event, size: 18),
             ),
           ],
@@ -381,7 +381,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         final invoiceBtn = FilledButton.icon(
           onPressed: _loading ? null : _exportPdf,
           icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
-          label: Text(AppLocalizations.of(context).pubShareGetInvoice),
+          label: Text(appL10n().pubShareGetInvoice),
         );
         if (narrow) {
           return Column(
@@ -419,7 +419,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               child: Text(
                 BrandConfig.rebrand(
                   auth['message_fa']?.toString() ??
-                      AppLocalizations.of(context).pubShareThisInvoiceIsRecordedInHesabix,
+                      appL10n().pubShareThisInvoiceIsRecordedInHesabix,
                 ),
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -448,13 +448,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         final label = HesabixDateUtils.formatDateTime(dt.toLocal(), _useJalaliCalendar);
         if (remaining is num) {
           final h = _formatInt(remaining.round());
-          expLine = AppLocalizations.of(context).pubShareLinkExpiresP0AboutP1Hours('${label}', '${h}');
+          expLine = appL10n().pubShareLinkExpiresP0AboutP1Hours('${label}', '${h}');
         } else {
-          expLine = AppLocalizations.of(context).pubShareLinkExpiresP0('${label}');
+          expLine = appL10n().pubShareLinkExpiresP0('${label}');
         }
       }
     } else {
-      expLine = AppLocalizations.of(context).pubShareLinkExpiryUnlimited;
+      expLine = appL10n().pubShareLinkExpiryUnlimited;
     }
 
     return Card(
@@ -465,12 +465,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).pubShareShareLink,
+              appL10n().pubShareShareLink,
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (status != null && status.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).pubShareStatusP0('${status}'), style: theme.textTheme.bodySmall),
+              Text(appL10n().pubShareStatusP0('${status}'), style: theme.textTheme.bodySmall),
             ],
             if (expLine != null) ...[
               const SizedBox(height: 4),
@@ -480,15 +480,15 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               const SizedBox(height: 4),
               Text(
                 maxViews != null
-                    ? AppLocalizations.of(context).pubShareViewsP0OfP1('${_formatInt(_asNum(views) ?? 0)}', '${_formatInt(_asNum(maxViews) ?? 0)}')
-                    : AppLocalizations.of(context).pubShareViewsP0('${_formatInt(_asNum(views) ?? 0)}'),
+                    ? appL10n().pubShareViewsP0OfP1('${_formatInt(_asNum(views) ?? 0)}', '${_formatInt(_asNum(maxViews) ?? 0)}')
+                    : appL10n().pubShareViewsP0('${_formatInt(_asNum(views) ?? 0)}'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
             if (lastView != null && lastView.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                AppLocalizations.of(context).pubShareLastViewP0('${_formatDateTimeField(lastView)}'),
+                appL10n().pubShareLastViewP0('${_formatDateTimeField(lastView)}'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -554,7 +554,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
               const SizedBox(height: 14),
             ],
             Text(
-              AppLocalizations.of(context).pubShareBusiness,
+              appL10n().pubShareBusiness,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -616,7 +616,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           if (onCopy != null)
             IconButton(
               icon: const Icon(Icons.copy, size: 18),
-              tooltip: AppLocalizations.of(context).pubShareCopy,
+              tooltip: appL10n().pubShareCopy,
               onPressed: onCopy,
             ),
         ],
@@ -639,7 +639,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).pubShareInvoiceP0('${code}'),
+              appL10n().pubShareInvoiceP0('${code}'),
               style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
@@ -649,12 +649,12 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
             ),
             if (curSuffix != null) ...[
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).pubShareCurrencyP0('${curSuffix}'), style: theme.textTheme.bodySmall),
+              Text(appL10n().pubShareCurrencyP0('${curSuffix}'), style: theme.textTheme.bodySmall),
             ],
             if (inv['is_proforma'] == true) ...[
               const SizedBox(height: 6),
               Chip(
-                label: Text(AppLocalizations.of(context).pubShareProforma),
+                label: Text(appL10n().pubShareProforma),
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -671,33 +671,33 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     Map<String, dynamic> extra,
   ) {
     final rows = <_MetaPair>[
-      _MetaPair(AppLocalizations.of(context).pubShareDocumentDate, _formatDateField(inv['document_date'])),
-      _MetaPair(AppLocalizations.of(context).pubShareRecordedAt, _formatDateTimeField(inv['registered_at'], map: inv, key: 'registered_at')),
+      _MetaPair(appL10n().pubShareDocumentDate, _formatDateField(inv['document_date'])),
+      _MetaPair(appL10n().pubShareRecordedAt, _formatDateTimeField(inv['registered_at'], map: inv, key: 'registered_at')),
     ];
 
     final due = extra['due_date'];
     if (due != null && due.toString().isNotEmpty) {
-      rows.add(_MetaPair(AppLocalizations.of(context).pubShareDueDate, _formatDateField(due)));
+      rows.add(_MetaPair(appL10n().pubShareDueDate, _formatDateField(due)));
     }
 
     final desc = inv['description']?.toString();
     if (desc != null && desc.isNotEmpty) {
-      rows.add(_MetaPair(AppLocalizations.of(context).pubShareDescription, desc));
+      rows.add(_MetaPair(appL10n().pubShareDescription, desc));
     }
 
     final project = inv['project_name']?.toString();
     if (project != null && project.isNotEmpty) {
-      rows.add(_MetaPair(AppLocalizations.of(context).pubShareProject, project));
+      rows.add(_MetaPair(appL10n().pubShareProject, project));
     }
 
     final createdBy = inv['created_by_name']?.toString();
     if (createdBy != null && createdBy.isNotEmpty) {
-      rows.add(_MetaPair(AppLocalizations.of(context).pubShareCreatedBy, createdBy));
+      rows.add(_MetaPair(appL10n().pubShareCreatedBy, createdBy));
     }
 
     final tags = inv['tags'] as List<dynamic>?;
     if (tags != null && tags.isNotEmpty) {
-      rows.add(_MetaPair(AppLocalizations.of(context).pubShareTags, tags.map((e) => e.toString()).join('، ')));
+      rows.add(_MetaPair(appL10n().pubShareTags, tags.map((e) => e.toString()).join('، ')));
     }
 
     return Card(
@@ -735,13 +735,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(AppLocalizations.of(context).pubShareInvoiceItems, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        Text(appL10n().pubShareInvoiceItems, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         if (lines.isEmpty)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text(AppLocalizations.of(context).pubShareNoItemsRecorded, style: theme.textTheme.bodyMedium),
+              child: Text(appL10n().pubShareNoItemsRecorded, style: theme.textTheme.bodyMedium),
             ),
           )
         else
@@ -763,26 +763,26 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           child: DataTable(
             headingRowColor: WidgetStatePropertyAll(theme.colorScheme.surfaceContainerHighest),
             columns: [
-              DataColumn(label: Text(AppLocalizations.of(context).pubShareRow, style: theme.textTheme.labelLarge)),
-              DataColumn(label: Text(AppLocalizations.of(context).pubShareCode, style: theme.textTheme.labelLarge)),
-              DataColumn(label: Text(AppLocalizations.of(context).pubShareDescriptionProduct, style: theme.textTheme.labelLarge)),
+              DataColumn(label: Text(appL10n().pubShareRow, style: theme.textTheme.labelLarge)),
+              DataColumn(label: Text(appL10n().pubShareCode, style: theme.textTheme.labelLarge)),
+              DataColumn(label: Text(appL10n().pubShareDescriptionProduct, style: theme.textTheme.labelLarge)),
               DataColumn(
-                label: Text(AppLocalizations.of(context).pubShareQtyUnit, style: theme.textTheme.labelLarge),
+                label: Text(appL10n().pubShareQtyUnit, style: theme.textTheme.labelLarge),
               ),
               DataColumn(
-                label: Text(AppLocalizations.of(context).pubShareUnitPrice, textAlign: TextAlign.end),
+                label: Text(appL10n().pubShareUnitPrice, textAlign: TextAlign.end),
                 numeric: true,
               ),
               DataColumn(
-                label: Text(AppLocalizations.of(context).pubShareDiscount, textAlign: TextAlign.end),
+                label: Text(appL10n().pubShareDiscount, textAlign: TextAlign.end),
                 numeric: true,
               ),
               DataColumn(
-                label: Text(AppLocalizations.of(context).pubShareTax, textAlign: TextAlign.end),
+                label: Text(appL10n().pubShareTax, textAlign: TextAlign.end),
                 numeric: true,
               ),
               DataColumn(
-                label: Text(AppLocalizations.of(context).pubShareLineAmount, textAlign: TextAlign.end),
+                label: Text(appL10n().pubShareLineAmount, textAlign: TextAlign.end),
                 numeric: true,
               ),
             ],
@@ -867,7 +867,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          AppLocalizations.of(context).pubShareInvoiceAdditionsAndDeductions,
+          appL10n().pubShareInvoiceAdditionsAndDeductions,
           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -911,7 +911,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
     final isAdd = kind != 'deduction';
     final bg = isAdd ? addBg : dedBg;
     final accent = isAdd ? addAccent : dedAccent;
-    final label = isAdd ? AppLocalizations.of(context).pubShareAddition : AppLocalizations.of(context).pubShareDeduction;
+    final label = isAdd ? appL10n().pubShareAddition : appL10n().pubShareDeduction;
     final sign = isAdd ? '+' : '−';
 
     final amount = _asNum(row['amount']) ?? 0;
@@ -975,18 +975,18 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
             spacing: 16,
             runSpacing: 4,
             children: [
-              _adjustmentKv(theme, AppLocalizations.of(context).pubShareAccount, accountText),
-              _adjustmentKv(theme, AppLocalizations.of(context).pubShareNetAmount, _formatAmount(amount)),
+              _adjustmentKv(theme, appL10n().pubShareAccount, accountText),
+              _adjustmentKv(theme, appL10n().pubShareNetAmount, _formatAmount(amount)),
               if (taxRate > 0)
-                _adjustmentKv(theme, AppLocalizations.of(context).pubShareTaxRate, '${_formatAmount(taxRate)}%'),
+                _adjustmentKv(theme, appL10n().pubShareTaxRate, '${_formatAmount(taxRate)}%'),
               if (taxAmount > 0)
-                _adjustmentKv(theme, AppLocalizations.of(context).pubShareTax, _formatAmount(taxAmount)),
+                _adjustmentKv(theme, appL10n().pubShareTax, _formatAmount(taxAmount)),
             ],
           ),
           if (description.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              AppLocalizations.of(context).pubShareDescriptionP0('${description}'),
+              appL10n().pubShareDescriptionP0('${description}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1081,15 +1081,15 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(AppLocalizations.of(context).pubShareAmountSummary, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(appL10n().pubShareAmountSummary, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             if (curSuffix != null) ...[
               SizedBox(height: 4),
-              Text(AppLocalizations.of(context).pubShareCurrencyP02('${curSuffix}'), style: theme.textTheme.bodySmall),
+              Text(appL10n().pubShareCurrencyP02('${curSuffix}'), style: theme.textTheme.bodySmall),
             ],
             const SizedBox(height: 8),
-            if (totals['gross'] != null) _totRow(AppLocalizations.of(context).pubShareSubtotalP0('${s != '' ? s : ''}'), totals['gross'], theme, negate: false),
-            if (totals['discount'] != null) _totRow(AppLocalizations.of(context).pubShareDiscountP0('${s != '' ? s : ''}'), totals['discount'], theme, negate: true),
-            if (totals['tax'] != null) _totRow(AppLocalizations.of(context).pubShareTaxP0('${s != '' ? s : ''}'), totals['tax'], theme),
+            if (totals['gross'] != null) _totRow(appL10n().pubShareSubtotalP0('${s != '' ? s : ''}'), totals['gross'], theme, negate: false),
+            if (totals['discount'] != null) _totRow(appL10n().pubShareDiscountP0('${s != '' ? s : ''}'), totals['discount'], theme, negate: true),
+            if (totals['tax'] != null) _totRow(appL10n().pubShareTaxP0('${s != '' ? s : ''}'), totals['tax'], theme),
             if (hasAdjustments) ...[
               if (totals.isNotEmpty)
                 Divider(
@@ -1099,7 +1099,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                 ),
               if (additionsTotal > 0)
                 _totRow(
-                  AppLocalizations.of(context).pubShareAdditionsInclTaxP0('${s != '' ? s : ''}'),
+                  appL10n().pubShareAdditionsInclTaxP0('${s != '' ? s : ''}'),
                   additionsTotal,
                   theme,
                   color: SemanticColorResolver.positive(context),
@@ -1107,7 +1107,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                 ),
               if (deductionsTotal > 0)
                 _totRow(
-                  AppLocalizations.of(context).pubShareDeductionsInclTaxP0('${s != '' ? s : ''}'),
+                  appL10n().pubShareDeductionsInclTaxP0('${s != '' ? s : ''}'),
                   deductionsTotal,
                   theme,
                   color: SemanticColorResolver.negative(context),
@@ -1121,20 +1121,20 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
             ],
             if (finalPayable != null)
               _totRow(
-                AppLocalizations.of(context).pubShareAmountDueP0('${s != '' ? s : ''}'),
+                appL10n().pubShareAmountDueP0('${s != '' ? s : ''}'),
                 finalPayable,
                 theme,
                 strong: true,
               )
             else if (totals['net'] != null)
               _totRow(
-                AppLocalizations.of(context).pubShareAmountDueP0('${s != '' ? s : ''}'),
+                appL10n().pubShareAmountDueP0('${s != '' ? s : ''}'),
                 invoicePayableTotalFromTotals(Map<String, dynamic>.from(totals)) ?? totals['net'],
                 theme,
                 strong: true,
               ),
             if (totals.isEmpty && !hasAdjustments)
-              Text(AppLocalizations.of(context).pubShareNoTotalsRecorded),
+              Text(appL10n().pubShareNoTotalsRecorded),
           ],
         ),
       ),
@@ -1192,14 +1192,14 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
   String _statusLabel(String? status) {
     switch ((status ?? '').toLowerCase()) {
       case 'paid':
-        return AppLocalizations.of(context).pubSharePaid;
+        return appL10n().pubSharePaid;
       case 'partial':
-        return AppLocalizations.of(context).pubSharePartial;
+        return appL10n().pubSharePartial;
       case 'overdue':
-        return AppLocalizations.of(context).pubShareOverdue;
+        return appL10n().pubShareOverdue;
       case 'pending':
       default:
-        return AppLocalizations.of(context).pubSharePending;
+        return appL10n().pubSharePending;
     }
   }
 
@@ -1224,16 +1224,16 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).pubSharePayOnline,
+              appL10n().pubSharePayOnline,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text(AppLocalizations.of(context).pubShareAmountDueP0P1('${_formatInt(rem)}', '${s}'), style: theme.textTheme.bodyLarge),
+            Text(appL10n().pubShareAmountDueP0P1('${_formatInt(rem)}', '${s}'), style: theme.textTheme.bodyLarge),
             if (feePct > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  AppLocalizations.of(context).pubShareGatewayFeePostedOnTheReceipt('${feePct.toStringAsFixed(feePct.truncateToDouble() == feePct ? 0 : 2)}'),
+                  appL10n().pubShareGatewayFeePostedOnTheReceipt('${feePct.toStringAsFixed(feePct.truncateToDouble() == feePct ? 0 : 2)}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                 ),
               ),
@@ -1247,7 +1247,7 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.payment),
-              label: Text(_payBusy ? AppLocalizations.of(context).pubShareConnecting : AppLocalizations.of(context).pubSharePayOnline),
+              label: Text(_payBusy ? appL10n().pubShareConnecting : appL10n().pubSharePayOnline),
             ),
           ],
         ),
@@ -1267,13 +1267,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       amount = await showDialog<double>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).pubSharePaymentAmountP0('${currencyLabel}')),
+          title: Text(appL10n().pubSharePaymentAmountP0('${currencyLabel}')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                AppLocalizations.of(context).pubShareAmountDueP02('${maxHint}'),
+                appL10n().pubShareAmountDueP02('${maxHint}'),
                 style: Theme.of(ctx).textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -1286,33 +1286,33 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
                   ThousandsSeparatorInputFormatter(allowDecimal: false),
                 ],
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).pubShareAmount,
-                  hintText: AppLocalizations.of(context).pubShareMaximumP0('${maxHint}'),
+                  labelText: appL10n().pubShareAmount,
+                  hintText: appL10n().pubShareMaximumP0('${maxHint}'),
                   suffixText: currency,
                 ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).pubShareCancel)),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().pubShareCancel)),
             FilledButton(
               onPressed: () {
                 final v = parseFormattedDouble(ctrl.text);
                 if (v == null || v <= 0) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context).pubShareEnterAValidAmount)),
+                    SnackBar(content: Text(appL10n().pubShareEnterAValidAmount)),
                   );
                   return;
                 }
                 if (v - maxRemaining > 0.01) {
                   ScaffoldMessenger.of(ctx).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context).pubShareAmountCannotExceedTheBalanceP0('${maxHint}'))),
+                    SnackBar(content: Text(appL10n().pubShareAmountCannotExceedTheBalanceP0('${maxHint}'))),
                   );
                   return;
                 }
                 Navigator.pop(ctx, v);
               },
-              child: Text(AppLocalizations.of(context).pubShareContinueToGateway),
+              child: Text(appL10n().pubShareContinueToGateway),
             ),
           ],
         ),
@@ -1326,13 +1326,13 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
       final res = await _service.startOnlinePayment(widget.code, amount);
       final url = res['payment_url']?.toString();
       if (url == null || url.isEmpty) {
-        throw Exception(AppLocalizations.of(context).pubShareGatewayLinkWasNotReceived);
+        throw Exception(appL10n().pubShareGatewayLinkWasNotReceived);
       }
       final uri = Uri.parse(url);
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
-        throw Exception(AppLocalizations.of(context).pubShareTheGatewayLinkCouldNotBe);
+        throw Exception(appL10n().pubShareTheGatewayLinkCouldNotBe);
       }
     } catch (e) {
       if (mounted) {
@@ -1363,37 +1363,37 @@ class _PublicInvoiceShareLinkPageState extends State<PublicInvoiceShareLinkPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).pubShareInstallmentDetails,
+              appL10n().pubShareInstallmentDetails,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             if (summary != null) ...[
-              _totRow(AppLocalizations.of(context).pubShareInstallments, summary['installment_count'], theme),
-              _totRow(AppLocalizations.of(context).pubSharePaidCount, summary['paid_count'], theme),
-              _totRow(AppLocalizations.of(context).pubShareOverdueCount, summary['overdue_count'], theme),
-              _totRow(AppLocalizations.of(context).pubShareDownPaymentP0('${s != '' ? s : ''}'), summary['down_payment'], theme),
-              _totRow(AppLocalizations.of(context).pubSharePrincipalTotalP0('${s != '' ? s : ''}'), summary['principal_total'], theme),
-              _totRow(AppLocalizations.of(context).pubShareInterestTotalP0('${s != '' ? s : ''}'), summary['interest_total'], theme),
-              _totRow(AppLocalizations.of(context).pubShareGrandTotalP0('${s != '' ? s : ''}'), summary['grand_total'], theme),
-              _totRow(AppLocalizations.of(context).pubSharePaidP0('${s != '' ? s : ''}'), summary['paid_total'], theme),
-              _totRow(AppLocalizations.of(context).pubShareBalanceP0('${s != '' ? s : ''}'), summary['remaining_total'], theme, strong: true),
+              _totRow(appL10n().pubShareInstallments, summary['installment_count'], theme),
+              _totRow(appL10n().pubSharePaidCount, summary['paid_count'], theme),
+              _totRow(appL10n().pubShareOverdueCount, summary['overdue_count'], theme),
+              _totRow(appL10n().pubShareDownPaymentP0('${s != '' ? s : ''}'), summary['down_payment'], theme),
+              _totRow(appL10n().pubSharePrincipalTotalP0('${s != '' ? s : ''}'), summary['principal_total'], theme),
+              _totRow(appL10n().pubShareInterestTotalP0('${s != '' ? s : ''}'), summary['interest_total'], theme),
+              _totRow(appL10n().pubShareGrandTotalP0('${s != '' ? s : ''}'), summary['grand_total'], theme),
+              _totRow(appL10n().pubSharePaidP0('${s != '' ? s : ''}'), summary['paid_total'], theme),
+              _totRow(appL10n().pubShareBalanceP0('${s != '' ? s : ''}'), summary['remaining_total'], theme, strong: true),
               const Divider(height: 24),
             ],
             if (schedule.isEmpty)
-              Text(AppLocalizations.of(context).pubShareNoInstallmentScheduleIsRecorded)
+              Text(appL10n().pubShareNoInstallmentScheduleIsRecorded)
             else
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
                   columns: [
-                    DataColumn(label: Text(AppLocalizations.of(context).pubShareInstallment)),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubShareDueDate)),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubSharePrincipal), numeric: true),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubShareInterest), numeric: true),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubShareAmount), numeric: true),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubSharePayment), numeric: true),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubShareBalance), numeric: true),
-                    DataColumn(label: Text(AppLocalizations.of(context).pubShareStatus)),
+                    DataColumn(label: Text(appL10n().pubShareInstallment)),
+                    DataColumn(label: Text(appL10n().pubShareDueDate)),
+                    DataColumn(label: Text(appL10n().pubSharePrincipal), numeric: true),
+                    DataColumn(label: Text(appL10n().pubShareInterest), numeric: true),
+                    DataColumn(label: Text(appL10n().pubShareAmount), numeric: true),
+                    DataColumn(label: Text(appL10n().pubSharePayment), numeric: true),
+                    DataColumn(label: Text(appL10n().pubShareBalance), numeric: true),
+                    DataColumn(label: Text(appL10n().pubShareStatus)),
                   ],
                   rows: [
                     for (final raw in schedule)

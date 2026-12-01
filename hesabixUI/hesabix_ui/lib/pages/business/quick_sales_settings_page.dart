@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/quick_sales_service.dart';
 import '../../services/customer_service.dart';
 import '../../services/payment_gateway_service.dart';
@@ -120,8 +121,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
       setState(() {
         _settings = settings;
         _selectedAnonymousCustomer = anonymousCustomer ?? (anonymousId == null ? null
-            : Customer(id: anonymousId, name: AppLocalizations.of(context).qsSetCustomerP0('${anonymousId}')));
-        _anonymousCustomerNameController.text = settings['anonymous_customer_name'] ?? AppLocalizations.of(context).quickSalesParkedAnonymousCustomer;
+            : Customer(id: anonymousId, name: appL10n().qsSetCustomerP0('${anonymousId}')));
+        _anonymousCustomerNameController.text = settings['anonymous_customer_name'] ?? appL10n().quickSalesParkedAnonymousCustomer;
         _autoCreateAnonymousCustomer = settings['auto_create_anonymous_customer'] ?? true;
         _selectedWarehouseId = settings['default_warehouse_id'];
         _selectedCashRegisterId = settings['default_cash_register_id']?.toString();
@@ -198,7 +199,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
         if (_selectedQuickCustomerGroupId != null &&
             !availableIds.contains(_selectedQuickCustomerGroupId)) {
           _selectedQuickCustomerGroupId = null;
-          _quickCustomerGroupsError = AppLocalizations.of(context).qsSetTheSavedGroupIsInactiveOr;
+          _quickCustomerGroupsError = appL10n().qsSetTheSavedGroupIsInactiveOr;
         }
       });
     } catch (_) {
@@ -207,7 +208,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
         _quickCustomerGroups = const [];
         _loadingQuickCustomerGroups = false;
         _quickCustomerGroupsLoadFailed = true;
-        _quickCustomerGroupsError = AppLocalizations.of(context).qsSetPersonGroupsCouldNotBeLoaded;
+        _quickCustomerGroupsError = appL10n().qsSetPersonGroupsCouldNotBeLoaded;
       });
     }
   }
@@ -337,7 +338,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
       setState(() {
         _settings = saved;
       });
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.savedSuccessfully);
     } catch (e) {
       if (!mounted) return;
@@ -353,13 +354,13 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final compact = ResponsiveHelper.isShellCompactWidth(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).aiToolGetQuickSalesSettings),
+        title: Text(appL10n().aiToolGetQuickSalesSettings),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -427,7 +428,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           ],
                           // بخش مشتری ناشناس
                           _buildSection(
-                            title: AppLocalizations.of(context).quickSalesParkedAnonymousCustomer,
+                            title: appL10n().quickSalesParkedAnonymousCustomer,
                             icon: Icons.person_outline,
                             children: [
                               CustomerComboboxWidget(
@@ -440,22 +441,22 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 businessId: widget.businessId,
                                 authStore: widget.authStore,
                                 isRequired: false,
-                                label: AppLocalizations.of(context).qsSetDefaultCustomer,
-                                hintText: AppLocalizations.of(context).qsSetSelectTheCustomerForAnonymousSales,
+                                label: appL10n().qsSetDefaultCustomer,
+                                hintText: appL10n().qsSetSelectTheCustomerForAnonymousSales,
                               ),
                               const SizedBox(height: 16),
                               TextFormField(
                                 controller: _anonymousCustomerNameController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).qsSetAnonymousCustomerName,
+                                  labelText: appL10n().qsSetAnonymousCustomerName,
                                   border: OutlineInputBorder(),
-                                  helperText: AppLocalizations.of(context).qsSetTheNameUsedForTheAnonymous,
+                                  helperText: appL10n().qsSetTheNameUsedForTheAnonymous,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetCreateTheAnonymousCustomerAutomatically),
-                                subtitle: Text(AppLocalizations.of(context).qsSetIfTheAnonymousCustomerIsMissing),
+                                title: Text(appL10n().qsSetCreateTheAnonymousCustomerAutomatically),
+                                subtitle: Text(appL10n().qsSetIfTheAnonymousCustomerIsMissing),
                                 value: _autoCreateAnonymousCustomer,
                                 onChanged: (v) {
                                   setState(() {
@@ -468,7 +469,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           const SizedBox(height: 24),
 
                           _buildSection(
-                            title: AppLocalizations.of(context).qsSetQuickCustomerSave,
+                            title: appL10n().qsSetQuickCustomerSave,
                             icon: Icons.person_add_alt_1_outlined,
                             children: [
                               if (_loadingQuickCustomerGroups)
@@ -477,20 +478,20 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                 OutlinedButton.icon(
                                   onPressed: _loadQuickCustomerGroups,
                                   icon: const Icon(Icons.refresh),
-                                  label: Text(AppLocalizations.of(context).qsSetRetryLoadingGroups),
+                                  label: Text(appL10n().qsSetRetryLoadingGroups),
                                 )
                               else
                                 DropdownButtonFormField<int?>(
                                   initialValue: _selectedQuickCustomerGroupId,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).qsSetQuickSavedCustomersGroup,
-                                    helperText: AppLocalizations.of(context).qsSetOnlyNewCustomersSavedFromThe,
+                                    labelText: appL10n().qsSetQuickSavedCustomersGroup,
+                                    helperText: appL10n().qsSetOnlyNewCustomersSavedFromThe,
                                     border: OutlineInputBorder(),
                                   ),
                                   items: [
                                     DropdownMenuItem<int?>(
                                       value: null,
-                                      child: Text(AppLocalizations.of(context).personGroupNone),
+                                      child: Text(appL10n().personGroupNone),
                                     ),
                                     ..._quickCustomerGroups.map(
                                       (group) => DropdownMenuItem<int?>(
@@ -515,7 +516,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                               ],
                               const SizedBox(height: 8),
                               Text(
-                                AppLocalizations.of(context).qsSetExistingCustomersAndTheAnonymousCustomer,
+                                appL10n().qsSetExistingCustomersAndTheAnonymousCustomer,
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                               ),
                             ],
@@ -524,7 +525,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش انبار و صندوق
                           _buildSection(
-                            title: AppLocalizations.of(context).qsSetWarehouseAndCashBox,
+                            title: appL10n().qsSetWarehouseAndCashBox,
                             icon: Icons.inventory_2_outlined,
                             children: [
                               WarehouseComboboxWidget(
@@ -535,8 +536,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedWarehouseId = id;
                                   });
                                 },
-                                label: AppLocalizations.of(context).prInvDefaultWarehouse,
-                                hintText: AppLocalizations.of(context).qsSetSelectTheWarehouseForQuickSales,
+                                label: appL10n().prInvDefaultWarehouse,
+                                hintText: appL10n().qsSetSelectTheWarehouseForQuickSales,
                                 selectDefaultWhenUnset: true,
                               ),
                               const SizedBox(height: 16),
@@ -548,8 +549,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedCashRegisterId = option?.id;
                                   });
                                 },
-                                label: AppLocalizations.of(context).qsSetDefaultCashBox,
-                                hintText: AppLocalizations.of(context).qsSetSelectTheCashBoxForCash,
+                                label: appL10n().qsSetDefaultCashBox,
+                                hintText: appL10n().qsSetSelectTheCashBoxForCash,
                               ),
                               const SizedBox(height: 16),
                               CurrencyPickerWidget(
@@ -560,8 +561,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedCurrencyId = currencyId;
                                   });
                                 },
-                                label: AppLocalizations.of(context).defaultCurrency,
-                                hintText: AppLocalizations.of(context).qsSetSelectTheCurrencyForQuickSales,
+                                label: appL10n().defaultCurrency,
+                                hintText: appL10n().qsSetSelectTheCurrencyForQuickSales,
                               ),
                               const SizedBox(height: 16),
                               PriceListComboboxWidget(
@@ -572,8 +573,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     _selectedPriceListId = priceList?['id'] as int?;
                                   });
                                 },
-                                label: AppLocalizations.of(context).qsSetDefaultPriceList,
-                                hintText: AppLocalizations.of(context).qsSetSelectThePriceListForQuick,
+                                label: appL10n().qsSetDefaultPriceList,
+                                hintText: appL10n().qsSetSelectThePriceListForQuick,
                               ),
                             ],
                           ),
@@ -581,12 +582,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات چاپ
                           _buildSection(
-                            title: AppLocalizations.of(context).barcodeLabelPrintSettings,
+                            title: appL10n().barcodeLabelPrintSettings,
                             icon: Icons.print_outlined,
                             children: [
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetPrintAutomaticallyAfterSave),
-                                subtitle: Text(AppLocalizations.of(context).qsSetPrintTheInvoiceAutomatically),
+                                title: Text(appL10n().qsSetPrintAutomaticallyAfterSave),
+                                subtitle: Text(appL10n().qsSetPrintTheInvoiceAutomatically),
                                 value: _autoPrint,
                                 onChanged: (v) {
                                   setState(() {
@@ -600,13 +601,13 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                     ? _printPaperSize
                                     : '80mm',
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).labelPdfPaperSize,
+                                  labelText: appL10n().labelPdfPaperSize,
                                   border: OutlineInputBorder(),
-                                  helperText: AppLocalizations.of(context).qsSetForAReceiptPrinterChoose6,
+                                  helperText: appL10n().qsSetForAReceiptPrinterChoose6,
                                 ),
                                 items: [
                                   ...kInvoicePrintPaperOptions.map(
-                                    (o) => DropdownMenuItem(value: o.value, child: Text(o.localizedLabel(AppLocalizations.of(context)))),
+                                    (o) => DropdownMenuItem(value: o.value, child: Text(o.localizedLabel(appL10n()))),
                                   ),
                                 ],
                                 onChanged: (v) {
@@ -624,13 +625,13 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                   value: _printTemplateId,
                                   isExpanded: true,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).printTemplate,
+                                    labelText: appL10n().printTemplate,
                                     border: OutlineInputBorder(),
                                   ),
                                   items: [
                                     DropdownMenuItem<int?>(
                                       value: null,
-                                      child: Text(AppLocalizations.of(context).noCustomTemplate),
+                                      child: Text(appL10n().noCustomTemplate),
                                     ),
                                     ..._printTemplatesForPaper.map((tpl) {
                                       final id = (tpl['id'] as num?)?.toInt();
@@ -648,12 +649,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات موجودی
                           _buildSection(
-                            title: AppLocalizations.of(context).qsSetStockSettings,
+                            title: appL10n().qsSetStockSettings,
                             icon: Icons.warehouse_outlined,
                             children: [
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetIssueWarehouseTransfer),
-                                subtitle: Text(AppLocalizations.of(context).qsSetIssueAWarehouseTransferWhenSelling),
+                                title: Text(appL10n().qsSetIssueWarehouseTransfer),
+                                subtitle: Text(appL10n().qsSetIssueAWarehouseTransferWhenSelling),
                                 value: _enableWarehouseDocument,
                                 onChanged: (v) {
                                   setState(() {
@@ -679,7 +680,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          AppLocalizations.of(context).qsSetWarehouseTransferDocumentType,
+                                          appL10n().qsSetWarehouseTransferDocumentType,
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
@@ -688,8 +689,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                         ),
                                         const SizedBox(height: 8),
                                         RadioListTile<String>(
-                                          title: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
-                                          subtitle: Text(AppLocalizations.of(context).qsSetTheTransferIsCreatedButDoes),
+                                          title: Text(appL10n().reportTemplateStatusDraft),
+                                          subtitle: Text(appL10n().qsSetTheTransferIsCreatedButDoes),
                                           value: 'draft',
                                           groupValue: _warehouseDocumentType,
                                           onChanged: (value) {
@@ -701,8 +702,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                                           contentPadding: EdgeInsets.zero,
                                         ),
                                         RadioListTile<String>(
-                                          title: Text(AppLocalizations.of(context).finalized),
-                                          subtitle: Text(AppLocalizations.of(context).qsSetTheTransferIsCreatedAndPosted),
+                                          title: Text(appL10n().finalized),
+                                          subtitle: Text(appL10n().qsSetTheTransferIsCreatedAndPosted),
                                           value: 'posted',
                                           groupValue: _warehouseDocumentType,
                                           onChanged: (value) {
@@ -720,8 +721,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                               ],
                               const SizedBox(height: 8),
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetShowStock),
-                                subtitle: Text(AppLocalizations.of(context).qsSetShowItemStockOnTheQuick),
+                                title: Text(appL10n().qsSetShowStock),
+                                subtitle: Text(appL10n().qsSetShowItemStockOnTheQuick),
                                 value: _showInventory,
                                 onChanged: (v) {
                                   setState(() {
@@ -731,8 +732,8 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                               ),
                               const SizedBox(height: 8),
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetNegativeStockWorkflowInQuickSales),
-                                subtitle: Text(AppLocalizations.of(context).qsSetOnShortageAuthorizedUsersCanAdjust),
+                                title: Text(appL10n().qsSetNegativeStockWorkflowInQuickSales),
+                                subtitle: Text(appL10n().qsSetOnShortageAuthorizedUsersCanAdjust),
                                 value: _enableStockShortageOverride,
                                 onChanged: _enableWarehouseDocument && _warehouseDocumentType == 'posted'
                                     ? (v) => setState(() => _enableStockShortageOverride = v)
@@ -744,12 +745,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات حسابداری
                           _buildSection(
-                            title: AppLocalizations.of(context).qsSetAccountingSettings,
+                            title: appL10n().qsSetAccountingSettings,
                             icon: Icons.account_balance_outlined,
                             children: [
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetCreateThePaymentDocumentAutomatically),
-                                subtitle: Text(AppLocalizations.of(context).qsSetCreateASeparateReceiptDocumentAutomatically),
+                                title: Text(appL10n().qsSetCreateThePaymentDocumentAutomatically),
+                                subtitle: Text(appL10n().qsSetCreateASeparateReceiptDocumentAutomatically),
                                 value: _autoCreatePaymentDocument,
                                 onChanged: (v) {
                                   setState(() {
@@ -767,12 +768,12 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                           
                           // بخش تنظیمات نمایش
                           _buildSection(
-                            title: AppLocalizations.of(context).qsSetDisplaySettings,
+                            title: appL10n().qsSetDisplaySettings,
                             icon: Icons.visibility_outlined,
                             children: [
                               SwitchListTile(
-                                title: Text(AppLocalizations.of(context).qsSetShowPurchasePrice),
-                                subtitle: Text(AppLocalizations.of(context).qsSetShowItemPurchasePrices),
+                                title: Text(appL10n().qsSetShowPurchasePrice),
+                                subtitle: Text(appL10n().qsSetShowItemPurchasePrices),
                                 value: _showPurchasePrice,
                                 onChanged: (v) {
                                   setState(() {
@@ -824,11 +825,11 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
 
   Widget _buildDefaultShortcutsSection() {
     return _buildSection(
-      title: AppLocalizations.of(context).qsSetDefaultPaymentShortcuts,
+      title: appL10n().qsSetDefaultPaymentShortcuts,
       icon: Icons.keyboard_outlined,
       children: [
         Text(
-          AppLocalizations.of(context).qsSetSetSharedPaymentButtonShortcutsFor,
+          appL10n().qsSetSetSharedPaymentButtonShortcutsFor,
         ),
         const SizedBox(height: 12),
         Align(
@@ -838,7 +839,7 @@ class _QuickSalesSettingsPageState extends State<QuickSalesSettingsPage> {
                 ? _openDefaultShortcuts
                 : null,
             icon: const Icon(Icons.tune_outlined),
-            label: Text(AppLocalizations.of(context).qsSetManageDefaultShortcuts),
+            label: Text(appL10n().qsSetManageDefaultShortcuts),
           ),
         ),
       ],

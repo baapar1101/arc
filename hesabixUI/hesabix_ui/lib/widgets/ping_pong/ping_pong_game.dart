@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class PingPongGame extends StatefulWidget {
   final Function(int score, int survivalTime, int heroModeUses, double difficultyLevel)? onGameEnd;
@@ -301,18 +302,18 @@ class _PingPongGameState extends State<PingPongGame>
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            AppLocalizations.of(context).pingPongGameOver,
+                            appL10n().pingPongGameOver,
                             style: theme.textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            AppLocalizations.of(context).pingPongScoreP0('$_score'),
+                            appL10n().pingPongScoreP0('$_score'),
                             style: theme.textTheme.titleLarge,
                           ),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: _startGame,
-                            child: Text(AppLocalizations.of(context).pingPongPlayAgain),
+                            child: Text(appL10n().pingPongPlayAgain),
                           ),
                         ],
                       ),

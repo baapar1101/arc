@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth_store.dart';
 import '../../core/business_nav.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/telephony/softphone_engine.dart';
 import '../../services/telephony/telephony_session_controller.dart';
 import 'telephony_dialer_sheet.dart';
@@ -203,7 +204,7 @@ class _TelephonyPhoneBarHostState extends State<TelephonyPhoneBarHost>
   Widget build(BuildContext context) {
     if (!widget.pluginActive) return const SizedBox.shrink();
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final fg = widget.iconColor ?? scheme.onSurface;
     final statusColor = _telephonyStatusColor(
@@ -363,7 +364,7 @@ class _TelephonyToolbarMenuState extends State<_TelephonyToolbarMenu> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final statusColor = _telephonyStatusColor(
       scheme: scheme,

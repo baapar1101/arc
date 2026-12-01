@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -130,19 +131,19 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
   String _statusLabel(AppLocalizations t, String status) {
     if (status == 'published') return t.reportTemplateStatusPublished;
     if (status == 'draft') return t.reportTemplateStatusDraft;
-    if (status == 'in_review') return AppLocalizations.of(context).rptTplPendingReview;
-    if (status == 'approved') return AppLocalizations.of(context).isVerified;
-    if (status == 'deprecated') return AppLocalizations.of(context).rptTplObsolete;
+    if (status == 'in_review') return appL10n().rptTplPendingReview;
+    if (status == 'approved') return appL10n().isVerified;
+    if (status == 'deprecated') return appL10n().rptTplObsolete;
     return status;
   }
 
   String _statusFlowLabel(String? status) {
     final s = (status ?? '').trim();
-    if (s == 'draft') return AppLocalizations.of(context).reportTemplateStatusDraft;
-    if (s == 'in_review') return AppLocalizations.of(context).rptTplPendingReview;
-    if (s == 'approved') return AppLocalizations.of(context).isVerified;
-    if (s == 'published') return AppLocalizations.of(context).reportTemplateStatusPublished;
-    if (s == 'deprecated') return AppLocalizations.of(context).rptTplObsolete;
+    if (s == 'draft') return appL10n().reportTemplateStatusDraft;
+    if (s == 'in_review') return appL10n().rptTplPendingReview;
+    if (s == 'approved') return appL10n().isVerified;
+    if (s == 'published') return appL10n().reportTemplateStatusPublished;
+    if (s == 'deprecated') return appL10n().rptTplObsolete;
     return s.isEmpty ? '—' : s;
   }
 
@@ -381,7 +382,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).reportTemplatesLoadError(
+          message: appL10n().reportTemplatesLoadError(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -429,7 +430,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
     final next = !published;
     if (next && !_canApprove) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).rptTplYouDoNotHavePermissionTo);
+        SnackBarHelper.showError(context, message: appL10n().rptTplYouDoNotHavePermissionTo);
       }
       return;
     }
@@ -495,7 +496,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                   width: 520,
                   child: SingleChildScrollView(
                     child: Text(
-                      AppLocalizations.of(context).rptTplThisTemplateHasWarningsP0Publish('${warnings.join('\n• ')}'),
+                      appL10n().rptTplThisTemplateHasWarningsP0Publish('${warnings.join('\n• ')}'),
                     ),
                   ),
                 ),
@@ -551,14 +552,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(toStatus == 'deprecated' ? AppLocalizations.of(context).rptTplReasonForObsolescence : AppLocalizations.of(context).rptTplReasonForReturningToDraft),
+            title: Text(toStatus == 'deprecated' ? appL10n().rptTplReasonForObsolescence : appL10n().rptTplReasonForReturningToDraft),
             content: TextField(
               controller: ctrl,
               minLines: 2,
               maxLines: 5,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: AppLocalizations.of(context).rptTplEnterAReason,
+                hintText: appL10n().rptTplEnterAReason,
               ),
             ),
             actions: [
@@ -571,14 +572,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         reason = ctrl.text.trim();
         if (reason.isEmpty) {
           if (mounted) {
-            SnackBarHelper.showError(context, message: AppLocalizations.of(context).rptTplAReasonIsRequired);
+            SnackBarHelper.showError(context, message: appL10n().rptTplAReasonIsRequired);
           }
           return;
         }
       }
       if ((toStatus == 'approved' || toStatus == 'published') && !_canApprove) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).rptTplYouDoNotHavePermissionTo2);
+          SnackBarHelper.showError(context, message: appL10n().rptTplYouDoNotHavePermissionTo2);
         }
         return;
       }
@@ -605,12 +606,12 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).rptTplTemplateStatusHistory),
+          title: Text(appL10n().rptTplTemplateStatusHistory),
           content: SizedBox(
             width: 620,
             height: 420,
             child: events.isEmpty
-                ? Center(child: Text(AppLocalizations.of(context).rptTplNoHistoryHasBeenRecorded))
+                ? Center(child: Text(appL10n().rptTplNoHistoryHasBeenRecorded))
                 : ListView.separated(
                     itemCount: events.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
@@ -626,9 +627,9 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         leading: const Icon(Icons.timeline),
                         title: Text('$fromS ← $toS'),
                         subtitle: Text(
-                          '${at.isEmpty ? '—' : at}'
-                          '${actor.isNotEmpty ? '\n${AppLocalizations.of(context).rptUserPrefixP0(actor)}' : ''}'
-                          '${reason.isNotEmpty ? '\n${AppLocalizations.of(context).rptReasonPrefixP0(reason)}' : ''}',
+                          '${at.isEmpty ? '—' : at}' +
+                          '${actor.isNotEmpty ? '\n${appL10n().rptUserPrefixP0(actor)}' : ''}' +
+                          '${reason.isNotEmpty ? '\n${appL10n().rptReasonPrefixP0(reason)}' : ''}',
                         ),
                       );
                     },
@@ -845,7 +846,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
               Future.microtask(() => load(setLocal));
             }
             return AlertDialog(
-            title: Text(AppLocalizations.of(context).rptTplTemplateStatusChangeManagementReport),
+            title: Text(appL10n().rptTplTemplateStatusChangeManagementReport),
             content: SizedBox(
               width: 980,
               height: 560,
@@ -861,17 +862,17 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         child: DropdownButtonFormField<String?>(
                           value: status,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
+                            labelText: appL10n().loanFacilitySummaryStatus,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
                           items: [
-                            DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
-                            DropdownMenuItem(value: 'draft', child: Text(AppLocalizations.of(context).reportTemplateStatusDraft)),
-                            DropdownMenuItem(value: 'in_review', child: Text(AppLocalizations.of(context).rptTplPendingReview)),
-                            DropdownMenuItem(value: 'approved', child: Text(AppLocalizations.of(context).isVerified)),
-                            DropdownMenuItem(value: 'published', child: Text(AppLocalizations.of(context).reportTemplateStatusPublished)),
-                            DropdownMenuItem(value: 'deprecated', child: Text(AppLocalizations.of(context).rptTplObsolete)),
+                            DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
+                            DropdownMenuItem(value: 'draft', child: Text(appL10n().reportTemplateStatusDraft)),
+                            DropdownMenuItem(value: 'in_review', child: Text(appL10n().rptTplPendingReview)),
+                            DropdownMenuItem(value: 'approved', child: Text(appL10n().isVerified)),
+                            DropdownMenuItem(value: 'published', child: Text(appL10n().reportTemplateStatusPublished)),
+                            DropdownMenuItem(value: 'deprecated', child: Text(appL10n().rptTplObsolete)),
                           ],
                           onChanged: (v) => setLocal(() => status = v),
                         ),
@@ -881,7 +882,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         child: TextField(
                           controller: actorCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).workflowFieldWorkflowUserId,
+                            labelText: appL10n().workflowFieldWorkflowUserId,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -892,7 +893,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         child: TextField(
                           controller: fromCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).woocommerceOrderDateAfterLabel,
+                            labelText: appL10n().woocommerceOrderDateAfterLabel,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -903,7 +904,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         child: TextField(
                           controller: toCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).woocommerceOrderDateBeforeLabel,
+                            labelText: appL10n().woocommerceOrderDateBeforeLabel,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
@@ -917,40 +918,40 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                 load(setLocal);
                               },
                         icon: const Icon(Icons.search),
-                        label: Text(AppLocalizations.of(context).searchInNameEmail),
+                        label: Text(appL10n().searchInNameEmail),
                       ),
                       OutlinedButton.icon(
                         onPressed: loading ? null : () => applyDatePreset('today', setLocal),
                         icon: const Icon(Icons.today, size: 18),
-                        label: Text(AppLocalizations.of(context).today),
+                        label: Text(appL10n().today),
                       ),
                       OutlinedButton.icon(
                         onPressed: loading ? null : () => applyDatePreset('7d', setLocal),
                         icon: const Icon(Icons.date_range, size: 18),
-                        label: Text(AppLocalizations.of(context).rptTplLast7Days),
+                        label: Text(appL10n().rptTplLast7Days),
                       ),
                       OutlinedButton.icon(
                         onPressed: loading ? null : () => applyDatePreset('30d', setLocal),
                         icon: const Icon(Icons.calendar_month, size: 18),
-                        label: Text(AppLocalizations.of(context).rptTplLast30Days),
+                        label: Text(appL10n().rptTplLast30Days),
                       ),
                       TextButton(
                         onPressed: loading ? null : () => applyDatePreset('clear', setLocal),
-                        child: Text(AppLocalizations.of(context).rptTplClearDates),
+                        child: Text(appL10n().rptTplClearDates),
                       ),
                       SizedBox(
                         width: 170,
                         child: DropdownButtonFormField<String>(
                           value: sortBy,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).reportsSortTooltip,
+                            labelText: appL10n().reportsSortTooltip,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
                           items: [
-                            DropdownMenuItem(value: 'created_at', child: Text(AppLocalizations.of(context).dateLabel)),
-                            DropdownMenuItem(value: 'to_status', child: Text(AppLocalizations.of(context).rptTplTargetStatus)),
-                            DropdownMenuItem(value: 'actor_user_id', child: Text(AppLocalizations.of(context).user)),
+                            DropdownMenuItem(value: 'created_at', child: Text(appL10n().dateLabel)),
+                            DropdownMenuItem(value: 'to_status', child: Text(appL10n().rptTplTargetStatus)),
+                            DropdownMenuItem(value: 'actor_user_id', child: Text(appL10n().user)),
                           ],
                           onChanged: (v) => setLocal(() => sortBy = v ?? 'created_at'),
                         ),
@@ -960,13 +961,13 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         child: DropdownButtonFormField<String>(
                           value: sortOrder,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).order,
+                            labelText: appL10n().order,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
                           items: [
-                            DropdownMenuItem(value: 'desc', child: Text(AppLocalizations.of(context).customerClubSortDesc)),
-                            DropdownMenuItem(value: 'asc', child: Text(AppLocalizations.of(context).customerClubSortAsc)),
+                            DropdownMenuItem(value: 'desc', child: Text(appL10n().customerClubSortDesc)),
+                            DropdownMenuItem(value: 'asc', child: Text(appL10n().customerClubSortAsc)),
                           ],
                           onChanged: (v) => setLocal(() => sortOrder = v ?? 'desc'),
                         ),
@@ -980,15 +981,15 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                       runSpacing: 8,
                       children: [
                         Chip(
-                          label: Text(AppLocalizations.of(context).rptTplTotalEventsP0('${totalCount}')),
+                          label: Text(appL10n().rptTplTotalEventsP0('${totalCount}')),
                           visualDensity: VisualDensity.compact,
                         ),
                         Chip(
-                          label: Text(AppLocalizations.of(context).rptTplPublishCountP0('${(summary['publish_count'] ?? 0)}')),
+                          label: Text(appL10n().rptTplPublishCountP0('${(summary['publish_count'] ?? 0)}')),
                           visualDensity: VisualDensity.compact,
                         ),
                         Chip(
-                          label: Text(AppLocalizations.of(context).rptTplReturnRejectCountP0('${(summary['reject_count'] ?? 0)}')),
+                          label: Text(appL10n().rptTplReturnRejectCountP0('${(summary['reject_count'] ?? 0)}')),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],
@@ -996,14 +997,14 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                   if ((summary['top_actors'] as List?)?.isNotEmpty == true) ...[
                     const SizedBox(height: 6),
                     Text(
-                      AppLocalizations.of(context).rptTplTopUsersP0('${(summary['top_actors'] as List).map((e) => '${e['actor_display'] ?? e['actor_user_id']} (${e['count']})').join('، ')}'),
+                      appL10n().rptTplTopUsersP0('${(summary['top_actors'] as List).map((e) => '${e['actor_display'] ?? e['actor_user_id']} (${e['count']})').join('، ')}'),
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                   ],
                   if ((summary['top_reasons'] as List?)?.isNotEmpty == true) ...[
                     const SizedBox(height: 4),
                     Text(
-                      AppLocalizations.of(context).rptTplFrequentReasonsP0('${(summary['top_reasons'] as List).map((e) => '${e['reason']} (${e['count']})').join('، ')}'),
+                      appL10n().rptTplFrequentReasonsP0('${(summary['top_reasons'] as List).map((e) => '${e['reason']} (${e['count']})').join('، ')}'),
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                   ],
@@ -1012,7 +1013,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                     child: loading
                         ? const Center(child: CircularProgressIndicator())
                         : events.isEmpty
-                            ? Center(child: Text(AppLocalizations.of(context).dashNoDataFound))
+                            ? Center(child: Text(appL10n().dashNoDataFound))
                             : ListView.separated(
                                 itemCount: events.length,
                                 separatorBuilder: (_, _) => const Divider(height: 1),
@@ -1022,12 +1023,12 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                     dense: true,
                                     leading: const Icon(Icons.event_note),
                                     title: Text(
-                                      '${AppLocalizations.of(context).rptTplP0TemplateP1('${e['id'] ?? ''}', '${e['report_template_id'] ?? ''}')}${_statusFlowLabel(e['from_status']?.toString())} ← ${_statusFlowLabel(e['to_status']?.toString())}',
+                                      '${appL10n().rptTplP0TemplateP1('${e['id'] ?? ''}', '${e['report_template_id'] ?? ''}')}${_statusFlowLabel(e['from_status']?.toString())} ← ${_statusFlowLabel(e['to_status']?.toString())}',
                                     ),
                                     subtitle: Text(
-                                      '${e['created_at'] ?? ''}'
-                                      '${(e['actor_display'] ?? '').toString().isNotEmpty ? '\n${AppLocalizations.of(context).rptUserPrefixP0('${e['actor_display']}')}' : ''}'
-                                      '${(e['reason'] ?? '').toString().isNotEmpty ? '\n${AppLocalizations.of(context).rptReasonPrefixP0('${e['reason']}')}' : ''}',
+                                      '${e['created_at'] ?? ''}' +
+                                      '${(e['actor_display'] ?? '').toString().isNotEmpty ? '\n${appL10n().rptUserPrefixP0('${e['actor_display']}')}' : ''}' +
+                                      '${(e['reason'] ?? '').toString().isNotEmpty ? '\n${appL10n().rptReasonPrefixP0('${e['reason']}')}' : ''}',
                                     ),
                                   );
                                 },
@@ -1036,7 +1037,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Text(AppLocalizations.of(context).rptTplShowingP0OfP1('${events.length}', '${totalCount}')),
+                      Text(appL10n().rptTplShowingP0OfP1('${events.length}', '${totalCount}')),
                       const Spacer(),
                       OutlinedButton.icon(
                         onPressed: loading || offset <= 0
@@ -1046,7 +1047,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                 load(setLocal);
                               },
                         icon: const Icon(Icons.chevron_left),
-                        label: Text(AppLocalizations.of(context).previous),
+                        label: Text(appL10n().previous),
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton.icon(
@@ -1057,7 +1058,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                 load(setLocal);
                               },
                         icon: const Icon(Icons.chevron_right),
-                        label: Text(AppLocalizations.of(context).next),
+                        label: Text(appL10n().next),
                       ),
                     ],
                   ),
@@ -1086,7 +1087,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                             BytesExportService.showFeedback(
                               ctx,
                               result,
-                              successOverride: AppLocalizations.of(context).rptTplFullReportFileP0RowsWas('${rows.length}'),
+                              successOverride: appL10n().rptTplFullReportFileP0RowsWas('${rows.length}'),
                             );
                           }
                         } catch (e) {
@@ -1096,7 +1097,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         }
                       },
                 icon: const Icon(Icons.download),
-                label: Text(AppLocalizations.of(context).rptTplCsvExport),
+                label: Text(appL10n().rptTplCsvExport),
               ),
               TextButton.icon(
                 onPressed: events.isEmpty
@@ -1115,7 +1116,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                             BytesExportService.showFeedback(
                               ctx,
                               result,
-                              successOverride: AppLocalizations.of(context).rptTplExcelFileP0RowsWasSaved('${rows.length}'),
+                              successOverride: appL10n().rptTplExcelFileP0RowsWasSaved('${rows.length}'),
                             );
                           }
                         } catch (e) {
@@ -1125,7 +1126,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                         }
                       },
                 icon: const Icon(Icons.table_chart_outlined),
-                label: Text(AppLocalizations.of(context).hsLeftExcelExport),
+                label: Text(appL10n().hsLeftExcelExport),
               ),
             ],
           );
@@ -1136,7 +1137,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
   }
 
   Future<void> _previewTemplate(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var loadingOpen = true;
     showDialog<void>(
       context: context,
@@ -1187,7 +1188,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
         studioAssets = (full['assets'] as Map?)?.cast<String, dynamic>() ?? {};
         studioDesign = (studioAssets['template_design'] as Map?)?.cast<String, dynamic>();
         if (studioDesign == null) {
-          throw StateError(AppLocalizations.of(context).rptTplStudioDesignIsEmpty);
+          throw StateError(appL10n().rptTplStudioDesignIsEmpty);
         }
         res = await _service.preview(
           businessId: widget.businessId,
@@ -1448,7 +1449,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
   }
 
   Future<void> _setDefault(Map<String, dynamic> item) async {
-    final loc = AppLocalizations.of(context);
+    final loc = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1474,7 +1475,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
   }
 
   Future<void> _delete(Map<String, dynamic> item) async {
-    final loc = AppLocalizations.of(context);
+    final loc = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1496,7 +1497,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.templates),
@@ -1536,7 +1537,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
           ],
           if (_canAudit)
             IconButton(
-              tooltip: AppLocalizations.of(context).rptTplTemplateAuditReport,
+              tooltip: appL10n().rptTplTemplateAuditReport,
               onPressed: _showAuditReportDialog,
               icon: const Icon(Icons.analytics_outlined),
             ),
@@ -1670,9 +1671,9 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                     DropdownMenuItem(value: null, child: Text(t.all)),
                     DropdownMenuItem(value: 'published', child: Text(t.reportTemplateStatusPublished)),
                     DropdownMenuItem(value: 'draft', child: Text(t.reportTemplateStatusDraft)),
-                    DropdownMenuItem(value: 'in_review', child: Text(AppLocalizations.of(context).rptTplPendingReview)),
-                    DropdownMenuItem(value: 'approved', child: Text(AppLocalizations.of(context).isVerified)),
-                    DropdownMenuItem(value: 'deprecated', child: Text(AppLocalizations.of(context).rptTplObsolete)),
+                    DropdownMenuItem(value: 'in_review', child: Text(appL10n().rptTplPendingReview)),
+                    DropdownMenuItem(value: 'approved', child: Text(appL10n().isVerified)),
+                    DropdownMenuItem(value: 'deprecated', child: Text(appL10n().rptTplObsolete)),
                   ],
                   onChanged: (v) {
                     setState(() => _statusFilter = v);
@@ -1857,7 +1858,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                 value: 'history',
                                                 child: ListTile(
                                                   leading: Icon(Icons.history),
-                                                  title: Text(AppLocalizations.of(context).rptTplStatusHistory),
+                                                  title: Text(appL10n().rptTplStatusHistory),
                                                   dense: true,
                                                   contentPadding: EdgeInsets.zero,
                                                 ),
@@ -1886,7 +1887,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                   value: 'submit_review',
                                                   child: ListTile(
                                                     leading: Icon(Icons.rate_review_outlined),
-                                                    title: Text(AppLocalizations.of(context).rptTplSubmitForReview),
+                                                    title: Text(appL10n().rptTplSubmitForReview),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),
@@ -1896,7 +1897,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                   value: 'approve',
                                                   child: ListTile(
                                                     leading: Icon(Icons.verified_outlined),
-                                                    title: Text(AppLocalizations.of(context).aNotificationModerationQueuePageApproveTemplate),
+                                                    title: Text(appL10n().aNotificationModerationQueuePageApproveTemplate),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),
@@ -1906,7 +1907,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                   value: 'deprecate',
                                                   child: ListTile(
                                                     leading: Icon(Icons.archive_outlined),
-                                                    title: Text(AppLocalizations.of(context).rptTplMarkObsolete),
+                                                    title: Text(appL10n().rptTplMarkObsolete),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),
@@ -1916,7 +1917,7 @@ class _ReportTemplatesPageState extends State<ReportTemplatesPage> {
                                                   value: 'back_to_draft',
                                                   child: ListTile(
                                                     leading: Icon(Icons.edit_note_outlined),
-                                                    title: Text(AppLocalizations.of(context).rptTplReturnToDraft),
+                                                    title: Text(appL10n().rptTplReturnToDraft),
                                                     dense: true,
                                                     contentPadding: EdgeInsets.zero,
                                                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
@@ -96,7 +97,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
   }
 
   Future<void> _payCharge(int chargeId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       await _service.payBusinessCharge(widget.businessId, chargeId);
       if (!mounted) return;
@@ -110,14 +111,14 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
       bool isInsufficientFunds = false;
       if (e is ApiErrorDetails) {
         errorMessage = e.message ?? t.paymentError;
-        if (e.code == 'INSUFFICIENT_FUNDS' || errorMessage.contains(AppLocalizations.of(context).docMonSufficientBalance) || errorMessage.contains('insufficient')) {
+        if (e.code == 'INSUFFICIENT_FUNDS' || errorMessage.contains(appL10n().docMonSufficientBalance) || errorMessage.contains('insufficient')) {
           isInsufficientFunds = true;
         }
       } else {
         final errorStr = e.toString();
-        if (errorStr.contains('INSUFFICIENT_FUNDS') || errorStr.contains(AppLocalizations.of(context).docMonSufficientBalance) || errorStr.contains('insufficient')) {
+        if (errorStr.contains('INSUFFICIENT_FUNDS') || errorStr.contains(appL10n().docMonSufficientBalance) || errorStr.contains('insufficient')) {
           isInsufficientFunds = true;
-          errorMessage = AppLocalizations.of(context).docMonWalletBalanceIsNotEnough;
+          errorMessage = appL10n().docMonWalletBalanceIsNotEnough;
         } else {
           final friendly = ErrorExtractor.userMessage(e);
           errorMessage = friendly.isNotEmpty && friendly != 'Exception' ? friendly : t.paymentError;
@@ -128,14 +129,14 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
         final shouldCharge = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(AppLocalizations.of(context).pluginMarketplaceInsufficientFundsTitle),
+            title: Text(appL10n().pluginMarketplaceInsufficientFundsTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(errorMessage),
                 const SizedBox(height: 16),
-                Text(AppLocalizations.of(context).docMonDoYouWantToTopUp),
+                Text(appL10n().docMonDoYouWantToTopUp),
               ],
             ),
             actions: [
@@ -145,7 +146,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: Text(AppLocalizations.of(context).pluginMarketplaceWalletTopUp),
+                child: Text(appL10n().pluginMarketplaceWalletTopUp),
               ),
             ],
           ),
@@ -192,7 +193,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
   }
 
   Future<void> _finalizeVolume() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_finalizingVolume) return;
     
     setState(() {
@@ -207,7 +208,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
       
       String message = t.volumeFinalized;
       if (finalizedCount > 0) {
-        message = AppLocalizations.of(context).docMonResultP0PeriodsFinalized('${finalizedCount}');
+        message = appL10n().docMonResultP0PeriodsFinalized('${finalizedCount}');
       }
       
       SnackBarHelper.show(context, message: message);
@@ -226,7 +227,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isJalali = _calendarController?.isJalali ?? true;
     return Scaffold(
       appBar: AppBar(
@@ -322,7 +323,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                   ),
                   if (isLow)
                     Text(
-                      AppLocalizations.of(context).docMonBalanceIsLowPleaseTopUp,
+                      appL10n().docMonBalanceIsLowPleaseTopUp,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.error,
                       ),
@@ -435,7 +436,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
               ),
               if (isExpiringSoon || isExpired)
                 Chip(
-                  label: Text(isExpired ? AppLocalizations.of(context).pluginMarketplaceStatusExpired : AppLocalizations.of(context).docMonExpiresSoon),
+                  label: Text(isExpired ? appL10n().pluginMarketplaceStatusExpired : appL10n().docMonExpiresSoon),
                   backgroundColor: isExpired 
                       ? theme.colorScheme.error
                       : theme.colorScheme.tertiary,
@@ -479,7 +480,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  AppLocalizations.of(context).docMonP0DaysUntilExpiry('${daysUntilExpiry}'),
+                  appL10n().docMonP0DaysUntilExpiry('${daysUntilExpiry}'),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: isExpiringSoon 
                         ? theme.colorScheme.onTertiaryContainer
@@ -540,7 +541,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
   }
 
   Future<void> _confirmAndActivatePlan(Map<String, dynamic> plan) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     bool dialogAutoRenew = false;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -674,7 +675,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
     if (error is ApiErrorDetails) {
       message = error.message ?? fallback;
       if (error.code != null && error.code!.isNotEmpty) {
-        message = AppLocalizations.of(context).docMonP0CodeP1('${message}', '${error.code}');
+        message = appL10n().docMonP0CodeP1('${message}', '${error.code}');
       }
     } else {
       final errorStr = error.toString();
@@ -714,21 +715,21 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                         if (policyType == 'per_document') {
                           final fee = config['fee_amount'] as num? ?? 0;
                           final autoCharge = config['auto_charge_wallet'] == true;
-                          configText = AppLocalizations.of(context).docMonCostPerDocumentP0AutoDebit('${formatWithThousands(fee.toDouble())}', '${autoCharge ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no}');
+                          configText = appL10n().docMonCostPerDocumentP0AutoDebit('${formatWithThousands(fee.toDouble())}', '${autoCharge ? appL10n().yes : appL10n().no}');
                         } else if (policyType == 'volume') {
                           final cycle = config['cycle'] as String? ?? '';
                           final tierAmount = config['tier_amount'] as num? ?? 0;
                           final pricePerTier = config['price_per_tier'] as num? ?? 0;
                           final freeThreshold = config['free_threshold_amount'] as num? ?? 0;
-                          final cycleText = cycle == 'monthly' ? AppLocalizations.of(context).systemReportGranularityMonth : cycle == 'weekly' ? AppLocalizations.of(context).systemReportGranularityWeek : cycle == 'yearly' ? AppLocalizations.of(context).pluginMarketplacePlanYearly : cycle;
-                          configText = AppLocalizations.of(context).docMonPeriodP0EveryP1P2('${cycleText}', '${formatWithThousands(tierAmount.toDouble())}', '${formatWithThousands(pricePerTier.toDouble())}');
+                          final cycleText = cycle == 'monthly' ? appL10n().systemReportGranularityMonth : cycle == 'weekly' ? appL10n().systemReportGranularityWeek : cycle == 'yearly' ? appL10n().pluginMarketplacePlanYearly : cycle;
+                          configText = appL10n().docMonPeriodP0EveryP1P2('${cycleText}', '${formatWithThousands(tierAmount.toDouble())}', '${formatWithThousands(pricePerTier.toDouble())}');
                           if (freeThreshold > 0) {
-                            configText += AppLocalizations.of(context).docMonFreeUntilP0('${formatWithThousands(freeThreshold.toDouble())}');
+                            configText += appL10n().docMonFreeUntilP0('${formatWithThousands(freeThreshold.toDouble())}');
                           }
                         } else if (policyType == 'subscription') {
-                          configText = AppLocalizations.of(context).policyTypeSubscription;
+                          configText = appL10n().policyTypeSubscription;
                         } else if (policyType == 'free') {
-                          configText = AppLocalizations.of(context).free;
+                          configText = appL10n().free;
                         }
                         
                         return ExpansionTile(
@@ -862,7 +863,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                         return HesabixDateUtils.formatForDisplay(paidAt, isJalali);
                       },
                     ),
-                    TextColumn('document_id', AppLocalizations.of(context).accountTypeAccountingDocument,
+                    TextColumn('document_id', appL10n().accountTypeAccountingDocument,
                       formatter: (it) {
                         final docId = it['document_id'];
                         if (docId == null) return '-';
@@ -870,7 +871,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                       },
                       searchable: false,
                     ),
-                    TextColumn('period_key', AppLocalizations.of(context).docMonPeriodBelongs,
+                    TextColumn('period_key', appL10n().docMonPeriodBelongs,
                       formatter: (it) {
                         final chargeType = it['charge_type'] as String? ?? '';
                         final periodKey = it['period_key'] as String?;
@@ -880,7 +881,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                           final periodText = periodKey.replaceAll('monthly-', '').replaceAll('weekly-', '').replaceAll('yearly-', '');
                           final docsCount = metrics['documents_count'] as int?;
                           if (docsCount != null) {
-                            return AppLocalizations.of(context).docMonP0P1Documents('${periodText}', '${docsCount}');
+                            return appL10n().docMonP0P1Documents('${periodText}', '${docsCount}');
                           }
                           return periodText;
                         } else if (chargeType == 'per_document') {
@@ -910,7 +911,7 @@ class _DocumentMonetizationBusinessPageState extends State<DocumentMonetizationB
                     ActionColumn('actions', t.actions, actions: [
                       DataTableAction(
                         icon: Icons.receipt_long,
-                        label: AppLocalizations.of(context).docMonViewAccountingDocument,
+                        label: appL10n().docMonViewAccountingDocument,
                         onTap: (charge) {
                           final docId = charge['document_id'] as int?;
                           if (docId != null) {

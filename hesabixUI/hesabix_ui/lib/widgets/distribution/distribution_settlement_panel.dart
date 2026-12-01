@@ -3,6 +3,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as Hd;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/business_user_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
@@ -165,7 +166,7 @@ class _DistributionSettlementPanelState extends State<DistributionSettlementPane
   }
 
   Future<void> _save({bool confirm = false}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final variance = _parseAmt(_cashCtl) +
         _parseAmt(_chequeCtl) +
         _parseAmt(_cardCtl) +
@@ -251,7 +252,7 @@ class _DistributionSettlementPanelState extends State<DistributionSettlementPane
   Future<void> _printExisting() async {
     final existing = _preview?['existing'];
     if (existing is! Map || existing['id'] == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final bytes = await widget.service.downloadSettlementPdf(
         businessId: widget.businessId,
@@ -272,7 +273,7 @@ class _DistributionSettlementPanelState extends State<DistributionSettlementPane
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final expected = _preview?['expected_sales'] ?? 0;
     final snapshot = (_preview?['visit_snapshot'] as List?) ?? [];
     final existing = _preview?['existing'];
@@ -318,7 +319,7 @@ class _DistributionSettlementPanelState extends State<DistributionSettlementPane
                           border: const OutlineInputBorder(),
                         ),
                         items: [
-                          const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                          DropdownMenuItem<int?>(value: null, child: Text('—')),
                           ...users.map(
                             (u) => DropdownMenuItem<int?>(
                               value: u.userId,
@@ -583,8 +584,8 @@ class _DistributionSettlementPanelState extends State<DistributionSettlementPane
                 dense: true,
                 title: Text(m['person_name']?.toString() ?? '${m['person_id']}'),
                 subtitle: Text(
-                  '${distributionVisitStatusLabel(t, m['status']?.toString())}'
-                  ' · ${distributionOutcomeLabel(t, m['outcome']?.toString())}'
+                  '${distributionVisitStatusLabel(t, m['status']?.toString())}' +
+                  ' · ${distributionOutcomeLabel(t, m['outcome']?.toString())}' +
                   '${m['document_id'] != null ? ' · #${m['document_id']}' : ''}',
                 ),
                 trailing: Text('${m['amount'] ?? '—'}'),

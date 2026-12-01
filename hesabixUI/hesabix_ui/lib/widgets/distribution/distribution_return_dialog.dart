@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
 import 'package:hesabix_ui/widgets/invoice/product_combobox_widget.dart';
@@ -42,7 +43,7 @@ Future<void> showDistributionReturnDialog({
   int? visitId,
   required VoidCallback onSubmitted,
 }) async {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   Person? person = initialPerson;
   final lines = <_ReturnLineRow>[_ReturnLineRow()];
   final noteCtl = TextEditingController();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
@@ -34,13 +35,13 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
     final force = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aAiModelsAdminPageCreateModelsAutomatically),
+        title: Text(appL10n().aAiModelsAdminPageCreateModelsAutomatically),
         content: Text(
-          AppLocalizations.of(context).aAiModelsAdminPageTheActiveSettingsModelAndThat,
+          appL10n().aAiModelsAdminPageTheActiveSettingsModelAndThat,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).execute)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().aiVoiceAdminCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().execute)),
         ],
       ),
     );
@@ -49,7 +50,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
       final result = await _aiService.seedAIModelsFromConfig(includePresets: true);
       if (!mounted) return;
       final created = result['created'] ?? 0;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiModelsAdminPageP0ModelsCreated('${created}'));
+      SnackBarHelper.show(context, message: appL10n().aAiModelsAdminPageP0ModelsCreated('${created}'));
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -108,7 +109,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: Text(isEdit ? AppLocalizations.of(context).aAiModelsAdminPageEditModel : AppLocalizations.of(context).aAiModelsAdminPageNewModel),
+            title: Text(isEdit ? appL10n().aAiModelsAdminPageEditModel : appL10n().aAiModelsAdminPageNewModel),
             content: SizedBox(
               width: 520,
               child: SingleChildScrollView(
@@ -119,20 +120,20 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                     children: [
                       TextFormField(
                         controller: codeCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aAiModelsAdminPageModelCode),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().aAiModelsAdminPageModelCode),
                         enabled: !isEdit,
-                        validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? appL10n().aiVoiceAdminRequired : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: nameCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).displayName),
-                        validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().displayName),
+                        validator: (v) => v == null || v.trim().isEmpty ? appL10n().aiVoiceAdminRequired : null,
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         value: provider,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).provider),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().provider),
                         items: const [
                           DropdownMenuItem(value: 'openai', child: Text('OpenAI')),
                           DropdownMenuItem(value: 'anthropic', child: Text('Anthropic')),
@@ -146,15 +147,15 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: modelIdCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).aAiModelsAdminPageModelApiId,
-                          helperText: AppLocalizations.of(context).aAiModelsAdminPageNameSentToTheProviderFor,
+                          labelText: appL10n().aAiModelsAdminPageModelApiId,
+                          helperText: appL10n().aAiModelsAdminPageNameSentToTheProviderFor,
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? appL10n().aiVoiceAdminRequired : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: maxTokensCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aAiModelsAdminPageDefaultMaxTokens),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().aAiModelsAdminPageDefaultMaxTokens),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       ),
@@ -163,14 +164,14 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: tierCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).aAiModelsAdminPageTierOptional,
+                          labelText: appL10n().aAiModelsAdminPageTierOptional,
                           helperText: 'basic, pro, enterprise',
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: descCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).reportTemplateFieldDescription),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().reportTemplateFieldDescription),
                         maxLines: 2,
                       ),
                       const SizedBox(height: 12),
@@ -178,7 +179,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: refInCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).aAiModelsAdminPageReferenceInputCost1kTokens,
+                          labelText: appL10n().aAiModelsAdminPageReferenceInputCost1kTokens,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
@@ -187,18 +188,18 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                         controller: refOutCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).aAiModelsAdminPageReferenceOutputCost1kTokens,
+                          labelText: appL10n().aAiModelsAdminPageReferenceOutputCost1kTokens,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
                       SwitchListTile(
-                        title: Text(AppLocalizations.of(context).aAiModelsAdminPageToolSupport),
+                        title: Text(appL10n().aAiModelsAdminPageToolSupport),
                         value: supportsTools,
                         onChanged: (v) => setDialogState(() => supportsTools = v),
                       ),
                       SwitchListTile(
-                        title: Text(AppLocalizations.of(context).aAiModelsAdminPageReasoningModel),
-                        subtitle: Text(AppLocalizations.of(context).aAiModelsAdminPageForOSeriesGpt5And),
+                        title: Text(appL10n().aAiModelsAdminPageReasoningModel),
+                        subtitle: Text(appL10n().aAiModelsAdminPageForOSeriesGpt5And),
                         value: supportsReasoning,
                         onChanged: (v) => setDialogState(() {
                           supportsReasoning = v;
@@ -210,11 +211,11 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                           value: reasoningEffort,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: AppLocalizations.of(context).aAiModelsAdminPageReasoningEffort,
-                            helperText: AppLocalizations.of(context).aAiModelsAdminPageEmptyMeansAutomatic,
+                            labelText: appL10n().aAiModelsAdminPageReasoningEffort,
+                            helperText: appL10n().aAiModelsAdminPageEmptyMeansAutomatic,
                           ),
                           items: [
-                            DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).bizInfoAutomatic)),
+                            DropdownMenuItem<String?>(value: null, child: Text(appL10n().bizInfoAutomatic)),
                             DropdownMenuItem(value: 'minimal', child: Text('minimal')),
                             DropdownMenuItem(value: 'low', child: Text('low')),
                             DropdownMenuItem(value: 'medium', child: Text('medium')),
@@ -224,7 +225,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                               setDialogState(() => reasoningEffort = v),
                         ),
                       SwitchListTile(
-                        title: Text(AppLocalizations.of(context).isActive),
+                        title: Text(appL10n().isActive),
                         value: isActive,
                         onChanged: (v) => setDialogState(() => isActive = v),
                       ),
@@ -236,7 +237,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () async {
@@ -280,7 +281,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                     );
                   }
                 },
-                child: Text(isEdit ? AppLocalizations.of(context).save : AppLocalizations.of(context).create),
+                child: Text(isEdit ? appL10n().save : appL10n().create),
               ),
             ],
           );
@@ -304,20 +305,20 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(AppLocalizations.of(context).aAiModelsAdminPageAiModels),
+        title: Text(appL10n().aAiModelsAdminPageAiModels),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).aAiModelsAdminPageCreateFromSettings,
+            tooltip: appL10n().aAiModelsAdminPageCreateFromSettings,
             icon: const Icon(Icons.auto_fix_high, size: 20),
             onPressed: _seedFromConfig,
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).workflowRefresh,
+            tooltip: appL10n().workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).aAiModelsAdminPageNewModel,
+            tooltip: appL10n().aAiModelsAdminPageNewModel,
             icon: const Icon(Icons.add, size: 20),
             onPressed: () => _showModelDialog(),
           ),
@@ -328,7 +329,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
           : _error != null
               ? Center(child: Text(_error!))
               : _models.isEmpty
-                  ? Center(child: Text(AppLocalizations.of(context).aAiModelsAdminPageNoModelsYet))
+                  ? Center(child: Text(appL10n().aAiModelsAdminPageNoModelsYet))
                   : ListView.separated(
                       padding: context.settingsHub.pagePadding,
                       itemCount: _models.length,
@@ -352,9 +353,9 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                             ),
                             subtitle: Text(
-                              '${m.code} · ${m.provider} · ${m.modelId}'
-                              '${m.tier != null ? ' · ${m.tier}' : ''}'
-                              '${m.supportsReasoning ? ' · reasoning' : ''}'
+                              '${m.code} · ${m.provider} · ${m.modelId}' +
+                              '${m.tier != null ? ' · ${m.tier}' : ''}' +
+                              '${m.supportsReasoning ? ' · reasoning' : ''}' +
                               '${m.reasoningEffort != null ? ' (${m.reasoningEffort})' : ''}',
                             ),
                             trailing: Row(
@@ -365,7 +366,7 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                                     padding: const EdgeInsets.only(left: 8),
                                     child: Chip(
                                       visualDensity: VisualDensity.compact,
-                                      label: Text(AppLocalizations.of(context).authChannelUnavailable, style: const TextStyle(fontSize: 11)),
+                                      label: Text(appL10n().authChannelUnavailable, style: const TextStyle(fontSize: 11)),
                                     ),
                                   ),
                                 IconButton(
@@ -378,16 +379,16 @@ class _AIModelsAdminPageState extends State<AIModelsAdminPage> {
                                     final ok = await showDialog<bool>(
                                       context: context,
                                       builder: (ctx) => AlertDialog(
-                                        title: Text(AppLocalizations.of(context).aAiModelsAdminPageDeactivateModel),
-                                        content: Text(AppLocalizations.of(context).aAiModelsAdminPageDeactivateP0('${m.displayName}')),
+                                        title: Text(appL10n().aAiModelsAdminPageDeactivateModel),
+                                        content: Text(appL10n().aAiModelsAdminPageDeactivateP0('${m.displayName}')),
                                         actions: [
                                           TextButton(
                                             onPressed: () => Navigator.pop(ctx, false),
-                                            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                                            child: Text(appL10n().aiVoiceAdminCancel),
                                           ),
                                           FilledButton(
                                             onPressed: () => Navigator.pop(ctx, true),
-                                            child: Text(AppLocalizations.of(context).businessConfirmation),
+                                            child: Text(appL10n().businessConfirmation),
                                           ),
                                         ],
                                       ),

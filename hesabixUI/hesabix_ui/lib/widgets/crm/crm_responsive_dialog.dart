@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// دیالوگ رسپانسیو برای فرم‌های CRM؛ در موبایل تمام‌صفحه یا نزدیک به آن، در دسکتاپ با حداکثر عرض محدود.
 class CrmResponsiveDialog extends StatelessWidget {
@@ -134,7 +135,7 @@ class CrmResponsiveDialog extends StatelessWidget {
 
   Widget _buildTitleBar(BuildContext context, bool isNarrow) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
       child: Row(

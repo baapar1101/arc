@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../theme/theme_controller.dart';
 import '../theme/tokens/theme_catalog.dart';
@@ -17,7 +18,7 @@ class ThemePaletteSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final current = controller.themeDefinition;
 
     return PopupMenuButton<String>(
@@ -60,7 +61,7 @@ class ThemePalettePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final selectedId = controller.themeId;
 
     return Column(

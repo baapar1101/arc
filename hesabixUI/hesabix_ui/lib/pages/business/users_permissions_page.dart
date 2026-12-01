@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -62,7 +63,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
   }
 
   Future<void> _pickAddMembershipEndDate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final now = DateTime.now();
     final initial = _addMembershipEndDate ?? now.add(const Duration(days: 1));
     final picked = await showAdaptiveDatePicker(
@@ -103,7 +104,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
           _error = ErrorExtractor.forContext(e, context);
         });
         _showErrorSnackBar(
-          '${AppLocalizations.of(context).dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
+          '${appL10n().dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     }
@@ -111,7 +112,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
 
   Future<void> _addUser() async {
     if (_emailOrPhoneController.text.trim().isEmpty) {
-      _showErrorSnackBar(AppLocalizations.of(context).userEmailOrPhoneHint);
+      _showErrorSnackBar(appL10n().userEmailOrPhoneHint);
       return;
     }
 
@@ -190,7 +191,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
 
 
   Future<void> _removeUser(BusinessUser user) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -260,7 +261,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
   }
 
   void _showOwnerWarning() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -283,7 +284,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
   }
 
   void _showAlreadyAddedWarning() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -311,7 +312,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -867,7 +868,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
           ),
           SizedBox(width: 4),
           Text(
-            AppLocalizations.of(context).owner,
+            appL10n().owner,
             style: TextStyle(
               color: SemanticColorResolver.warning(context),
               fontSize: 11,
@@ -903,7 +904,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     } catch (e) {
       if (mounted) {
         _showErrorSnackBar(
-        AppLocalizations.of(context).usrPermErrorLoadingPermissionsP0('${ErrorExtractor.forContext(e, context)}'),
+        appL10n().usrPermErrorLoadingPermissionsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -952,21 +953,21 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
               Icons.exit_to_app,
               color: colorScheme.error,
             ),
-      tooltip: AppLocalizations.of(context).businessSettingsLeaveBusiness,
+      tooltip: appL10n().businessSettingsLeaveBusiness,
       onPressed: _isLeaving ? null : () => _handleLeave(context),
     );
   }
 
   Future<void> _handleLeave(BuildContext context) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     // Show confirmation dialog
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).businessSettingsLeaveBusiness),
+        title: Text(appL10n().businessSettingsLeaveBusiness),
         content: Text(
-          '${AppLocalizations.of(context).usrPermAreYouSureYouWantTo}${AppLocalizations.of(context).usrPermAfterLeavingYourAccessToThis}',
+          '${appL10n().usrPermAreYouSureYouWantTo}${appL10n().usrPermAfterLeavingYourAccessToThis}',
         ),
         actions: [
           TextButton(
@@ -978,7 +979,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: Text(AppLocalizations.of(context).logout),
+            child: Text(appL10n().logout),
           ),
         ],
       ),
@@ -1012,7 +1013,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     } catch (e) {
       if (mounted) {
         _showErrorSnackBar(
-        AppLocalizations.of(context).usrPermErrorLeavingTheBusinessP0('${ErrorExtractor.forContext(e, context)}'),
+        appL10n().usrPermErrorLeavingTheBusinessP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -1118,7 +1119,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
 
     _currentPermissions = _mergePermissions(
       widget.user.permissions,
-      AppLocalizations.of(context),
+      appL10n(),
     );
     _permissionsInitialized = true;
   }
@@ -1214,11 +1215,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'confirm_expired_sale': t.permissionInvoiceConfirmExpiredSale,
       },
       'quick_sales': {
-        'create_customer': AppLocalizations.of(context).usrPermQuickCustomerCreateInQuickSales,
-        'view_customer_contact': AppLocalizations.of(context).usrPermViewCustomerContactDetailsInQuick,
-        'view_customer_balance': AppLocalizations.of(context).usrPermViewCustomerBalanceInQuickSales,
+        'create_customer': appL10n().usrPermQuickCustomerCreateInQuickSales,
+        'view_customer_contact': appL10n().usrPermViewCustomerContactDetailsInQuick,
+        'view_customer_balance': appL10n().usrPermViewCustomerBalanceInQuickSales,
         'manage_default_payment_shortcuts':
-            AppLocalizations.of(context).usrPermManageDefaultPaymentShortcutsInQuick,
+            appL10n().usrPermManageDefaultPaymentShortcutsInQuick,
       },
       'invoice_types': {
         'sales': t.invoiceTypeSales,
@@ -1241,15 +1242,15 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'draft': '${t.draft} ${t.expensesIncome}',
       },
       'goods_expense_income': {
-        'view': AppLocalizations.of(context).usrPermViewExpensedIncomeGoods,
-        'add': AppLocalizations.of(context).usrPermCreateExpensedIncomeGoods,
-        'edit': AppLocalizations.of(context).usrPermEditExpensedIncomeGoods,
-        'delete': AppLocalizations.of(context).usrPermDeleteExpensedIncomeGoods,
-        'submit': AppLocalizations.of(context).geiFmSendToAccounting,
-        'allocate': AppLocalizations.of(context).usrPermAssignSubsidiaryAccount,
-        'post': AppLocalizations.of(context).usrPermFinalizeWarehouseLedger,
-        'cancel': AppLocalizations.of(context).usrPermVoidFinalizedDocument,
-        'change_unit_cost': AppLocalizations.of(context).usrPermManualUnitCostChange,
+        'view': appL10n().usrPermViewExpensedIncomeGoods,
+        'add': appL10n().usrPermCreateExpensedIncomeGoods,
+        'edit': appL10n().usrPermEditExpensedIncomeGoods,
+        'delete': appL10n().usrPermDeleteExpensedIncomeGoods,
+        'submit': appL10n().geiFmSendToAccounting,
+        'allocate': appL10n().usrPermAssignSubsidiaryAccount,
+        'post': appL10n().usrPermFinalizeWarehouseLedger,
+        'cancel': appL10n().usrPermVoidFinalizedDocument,
+        'change_unit_cost': appL10n().usrPermManualUnitCostChange,
       },
       'accounting_documents': {
         'add': '${t.add} ${t.accountingDocuments}',
@@ -1281,8 +1282,8 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'delete': '${t.delete} ${t.warehouses}',
       },
       'inventory': {
-        'view': AppLocalizations.of(context).usrPermViewStockAndDiscrepancies,
-        'negative_stock_override': AppLocalizations.of(context).usrPermOneTimeQuickSaleWithNegative,
+        'view': appL10n().usrPermViewStockAndDiscrepancies,
+        'negative_stock_override': appL10n().usrPermOneTimeQuickSaleWithNegative,
       },
       'warehouse_transfers': {
         'add': '${t.add} ${t.warehouseTransfers}',
@@ -1297,7 +1298,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'history': t.eventHistory,
         'users': t.usersAndPermissions,
         'manage_ftp': t.settingsPermissionManageFtp,
-        'manage_ai_provider': AppLocalizations.of(context).usrPermManageAiProvider,
+        'manage_ai_provider': appL10n().usrPermManageAiProvider,
       },
       'storage': {
         'view': '${t.view} ${t.storageSpace}',
@@ -1594,7 +1595,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   }
 
   Future<void> _pickDialogMembershipEndDate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final now = DateTime.now();
     final initial = _membershipEndDate ?? now.add(const Duration(days: 1));
     final picked = await showAdaptiveDatePicker(
@@ -1617,7 +1618,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   /// به‌روزرسانی دسترسی‌ها
   Future<void> _updatePermissions() async {
     if (_isUpdating) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (widget.user.role != 'owner' && _membershipTouched && !_membershipUnlimited && _membershipEndDate == null) {
       _showErrorSnackBar(t.businessMembershipEndDateRequired);
       return;
@@ -1651,7 +1652,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         _showErrorSnackBar(
           t.permissionsUpdateError(ErrorExtractor.forContext(e, context)),
         );
@@ -1682,7 +1683,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   }
 
   void _applyAllPermissions(bool enable) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final all = _getAllPermissions(t);
     for (final entry in all.entries) {
       final section = entry.key;
@@ -1706,7 +1707,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   }
 
   void _applyCategoryPermissions(List<String> sectionKeys, bool enable) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final all = _getAllPermissions(t);
     for (final section in sectionKeys) {
       final def = all[section];
@@ -1735,7 +1736,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       _applyAllPermissions(true);
       return;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1768,7 +1769,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       _applyCategoryPermissions(sectionKeys, true);
       return;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1794,7 +1795,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
           
@@ -2156,7 +2157,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'invoices':
         return t.invoices;
       case 'quick_sales':
-        return AppLocalizations.of(context).quickSalesMenu;
+        return appL10n().quickSalesMenu;
       case 'invoice_types':
         return t.permissionSectionInvoiceTypes;
       case 'pricing':
@@ -2174,7 +2175,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'warehouses':
         return t.warehouses;
       case 'inventory':
-        return AppLocalizations.of(context).usrPermStockAndDiscrepancies;
+        return appL10n().usrPermStockAndDiscrepancies;
       case 'warehouse_transfers':
         return t.warehouseTransfers;
       case 'goods_expense_income':
@@ -2261,9 +2262,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'draft':
         return t.draft;
       case 'submit':
-        return AppLocalizations.of(context).geiFmSendToAccounting;
+        return appL10n().geiFmSendToAccounting;
       case 'allocate':
-        return AppLocalizations.of(context).geiFmAssignAccount;
+        return appL10n().geiFmAssignAccount;
       case 'post':
         if (sectionKey == 'advanced_production') {
           return t.advancedProductionPermissionPost;
@@ -2274,11 +2275,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         if (sectionKey == 'payroll') {
           return t.payrollPermissionPost;
         }
-        return AppLocalizations.of(context).payrollFinalizeRun;
+        return appL10n().payrollFinalizeRun;
       case 'cancel':
-        return AppLocalizations.of(context).procRevoke;
+        return appL10n().procRevoke;
       case 'change_unit_cost':
-        return AppLocalizations.of(context).permInfoUnitCostChange;
+        return appL10n().permInfoUnitCostChange;
       case 'read':
         return t.view;
       case 'write':
@@ -2303,9 +2304,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'manage_ftp':
         return t.settingsPermissionManageFtp;
       case 'manage_ai_provider':
-        return AppLocalizations.of(context).usrPermManageAiProvider;
+        return appL10n().usrPermManageAiProvider;
       case 'manage_default_payment_shortcuts':
-        return AppLocalizations.of(context).usrPermManageDefaultPaymentShortcutsInQuick;
+        return appL10n().usrPermManageDefaultPaymentShortcutsInQuick;
       case 'collect':
         return t.collect;
       case 'transfer':

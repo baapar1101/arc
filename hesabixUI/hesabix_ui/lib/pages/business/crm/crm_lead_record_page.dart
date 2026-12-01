@@ -20,6 +20,7 @@ import 'package:hesabix_ui/widgets/crm/crm_sequence_enroll_button.dart';
 import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:hesabix_ui/services/telephony/telephony_session_controller.dart';
 
@@ -161,7 +162,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     try {
       await _crm.claimLead(businessId: widget.businessId, leadId: widget.leadId);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmLdRTheLeadWasAssignedToYou);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmLdRTheLeadWasAssignedToYou);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -203,12 +204,12 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
         _lead = {...?_lead, ...updated};
         _savingStage = false;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdRStageUpdated);
+      SnackBarHelper.show(context, message: appL10n().crmLdRStageUpdated);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
       setState(() => _savingStage = false);
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -223,10 +224,10 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       );
       if (!mounted) return;
       setState(() => _lead = {...?_lead, ...updated, 'next_follow_up_at': at?.toIso8601String()});
-      SnackBarHelper.show(context, message: at == null ? AppLocalizations.of(context).crmLdRFollowUpCleared : AppLocalizations.of(context).crmLdRFollowUpSet);
+      SnackBarHelper.show(context, message: at == null ? appL10n().crmLdRFollowUpCleared : appL10n().crmLdRFollowUpSet);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -271,17 +272,17 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).crmLdRLeadWasConvertedToACustomer('${createDeal != null ? AppLocalizations.of(context).crmLeadDealCreatedSuffix : ''}'),
+        message: appL10n().crmLdRLeadWasConvertedToACustomer('${createDeal != null ? appL10n().crmLeadDealCreatedSuffix : ''}'),
       );
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _delete() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = _lead?['name']?.toString() ?? '';
     final ok = await showCrmDeleteConfirmDialog(
       context,
@@ -292,35 +293,35 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     try {
       await _crm.deleteLead(businessId: widget.businessId, leadId: widget.leadId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdRLeadDeleted);
+      SnackBarHelper.show(context, message: appL10n().crmLdRLeadDeleted);
       context.go('/business/${widget.businessId}/crm/leads');
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _quickLogActivity(String type) async {
     if (!_canWrite) return;
     final labels = {
-      'call': AppLocalizations.of(context).authStepContact,
-      'email': AppLocalizations.of(context).email,
-      'meeting': AppLocalizations.of(context).crmActivityTypeMeeting,
-      'note': AppLocalizations.of(context).loanFacilityFieldNotes,
+      'call': appL10n().authStepContact,
+      'email': appL10n().email,
+      'meeting': appL10n().crmActivityTypeMeeting,
+      'note': appL10n().loanFacilityFieldNotes,
     };
     final subjectCtrl = TextEditingController(text: labels[type] ?? type);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).crmLdRRecordP0('${labels[type] ?? type}')),
+        title: Text(appL10n().crmLdRRecordP0('${labels[type] ?? type}')),
         content: TextField(
           controller: subjectCtrl,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowConfigFieldSubject, border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: appL10n().workflowConfigFieldSubject, border: OutlineInputBorder()),
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).submit)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().submit)),
         ],
       ),
     );
@@ -336,11 +337,11 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
         activityDate: DateTime.now(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).personDlgActivityRecorded);
+      SnackBarHelper.show(context, message: appL10n().personDlgActivityRecorded);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -356,7 +357,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
         personId: (_lead?['person_id'] as num?)?.toInt(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).telephonyPlacingCall);
+      SnackBarHelper.show(context, message: appL10n().telephonyPlacingCall);
       return;
     } catch (_) {}
     final uri = Uri(scheme: 'tel', path: mobile);
@@ -365,7 +366,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     } else {
       await Clipboard.setData(ClipboardData(text: mobile));
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmLdRNumberCopied);
+      SnackBarHelper.show(context, message: appL10n().crmLdRNumberCopied);
     }
   }
 
@@ -382,17 +383,17 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_lead?['name']?.toString() ?? AppLocalizations.of(context).crmEntLeftLead),
+        title: Text(_lead?['name']?.toString() ?? appL10n().crmEntLeftLead),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: appL10n().pluginMarketplaceRefresh),
           if (_canWrite)
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _lead == null ? null : _openFullEdit, tooltip: AppLocalizations.of(context).crmLdRFullEdit),
+            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _lead == null ? null : _openFullEdit, tooltip: appL10n().crmLdRFullEdit),
           if (_canWrite)
             PopupMenuButton<String>(
               onSelected: (v) {
@@ -400,8 +401,8 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                 if (v == 'delete') _delete();
               },
               itemBuilder: (_) => [
-                if (!_isConverted) PopupMenuItem(value: 'convert', child: Text(AppLocalizations.of(context).crmConvertLeadTitle)),
-                PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                if (!_isConverted) PopupMenuItem(value: 'convert', child: Text(appL10n().crmConvertLeadTitle)),
+                PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
               ],
             ),
         ],
@@ -415,7 +416,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton.tonal(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      FilledButton.tonal(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -445,7 +446,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                       const SizedBox(height: 12),
                       if (_canWrite) ...[
                         CrmSectionCard(
-                          title: AppLocalizations.of(context).oaFollowUp,
+                          title: appL10n().oaFollowUp,
                           child: CrmFollowUpField(
                             value: DateTime.tryParse(_lead?['next_follow_up_at']?.toString() ?? ''),
                             onChanged: _setFollowUp,
@@ -488,13 +489,13 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       final selected = await showDialog<int?>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: Text(AppLocalizations.of(context).crmLdROrganization),
+          title: Text(appL10n().crmLdROrganization),
           children: [
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(AppLocalizations.of(context).crmLdRNoOrganization)),
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(appL10n().crmLdRNoOrganization)),
             if (compatible.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-                child: Text(personId == null ? AppLocalizations.of(context).crmEntLeftNoOrganizationIsRecordedYet : AppLocalizations.of(context).crmLdRNoOrganizationHasThisPersonAs),
+                child: Text(personId == null ? appL10n().crmEntLeftNoOrganizationIsRecordedYet : appL10n().crmLdRNoOrganizationHasThisPersonAs),
               ),
             for (final org in compatible)
               SimpleDialogOption(
@@ -513,22 +514,22 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Widget _buildOrganizationCard() {
     final name = _lead?['organization_name']?.toString().trim() ?? '';
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmLdROrganization,
-      subtitle: AppLocalizations.of(context).crmLdRALeadWithoutACustomerCan,
+      title: appL10n().crmLdROrganization,
+      subtitle: appL10n().crmLdRALeadWithoutACustomerCan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name.isEmpty ? AppLocalizations.of(context).crmLdRNoOrganization : name),
+          Text(name.isEmpty ? appL10n().crmLdRNoOrganization : name),
           if (_canWrite) ...[
             const SizedBox(height: 8),
-            TextButton(onPressed: _attachOrganization, child: Text(name.isEmpty ? AppLocalizations.of(context).crmLdRLinkToOrganization : AppLocalizations.of(context).crmLdRChangeOrganization)),
+            TextButton(onPressed: _attachOrganization, child: Text(name.isEmpty ? appL10n().crmLdRLinkToOrganization : appL10n().crmLdRChangeOrganization)),
           ],
         ],
       ),
@@ -591,14 +592,14 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                             ),
                           if (_isConverted)
                             Chip(
-                              label: Text(_lead?['person_name']?.toString() ?? AppLocalizations.of(context).crmLdRConverted),
+                              label: Text(_lead?['person_name']?.toString() ?? appL10n().crmLdRConverted),
                               visualDensity: VisualDensity.compact,
                               backgroundColor: cs.tertiaryContainer,
                             ),
                           if (_canWrite && _lead?['queue_id'] != null && _lead?['assigned_to_user_id'] == null)
                             ActionChip(
                               avatar: const Icon(Icons.pan_tool_alt_outlined, size: 16),
-                              label: Text(AppLocalizations.of(context).crmEntLeftTakeFromQueue),
+                              label: Text(appL10n().crmEntLeftTakeFromQueue),
                               onPressed: _claimLead,
                             ),
                         ],
@@ -621,7 +622,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                         const SizedBox(width: 8),
                         Text(mobile),
                         const Spacer(),
-                        Text(AppLocalizations.of(context).authStepContact, style: theme.textTheme.labelMedium?.copyWith(color: cs.primary)),
+                        Text(appL10n().authStepContact, style: theme.textTheme.labelMedium?.copyWith(color: cs.primary)),
                       ],
                     ),
                   ),
@@ -644,7 +645,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
                     children: [
                       Icon(Icons.person_outline, size: 16, color: cs.onSurfaceVariant),
                       const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context).crmLdROwnerP0('${assignee}')),
+                      Text(appL10n().crmLdROwnerP0('${assignee}')),
                     ],
                   ),
                 ),
@@ -666,19 +667,19 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
               await _quickLogActivity('call');
             },
             icon: const Icon(Icons.phone_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).authStepContact),
+            label: Text(appL10n().authStepContact),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('note'),
             icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).loanFacilityFieldNotes),
+            label: Text(appL10n().loanFacilityFieldNotes),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('meeting'),
             icon: const Icon(Icons.event_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).crmActivityTypeMeeting),
+            label: Text(appL10n().crmActivityTypeMeeting),
           ),
           const SizedBox(width: 8),
           CrmSequenceEnrollButton(
@@ -693,7 +694,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
             FilledButton.icon(
               onPressed: _convert,
               icon: const Icon(Icons.person_add_outlined, size: 18),
-              label: Text(AppLocalizations.of(context).crmConvertSubmit),
+              label: Text(appL10n().crmConvertSubmit),
             ),
         ],
       ),
@@ -703,9 +704,9 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
   Widget _buildStageCard() {
     final current = _lead?['stage_id'] as int?;
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmLdRFunnelStage,
+      title: appL10n().crmLdRFunnelStage,
       child: _stages.isEmpty
-          ? Text(AppLocalizations.of(context).crmLdRFunnelStagesAreNotAvailable)
+          ? Text(appL10n().crmLdRFunnelStagesAreNotAvailable)
           : Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -731,11 +732,11 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     final source = _lead?['source_code']?.toString() ?? '';
     final tags = _lead?['tags'] is List ? _lead!['tags'] as List : [];
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmNoteTabDetails,
+      title: appL10n().crmNoteTabDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (source.isNotEmpty) Text(AppLocalizations.of(context).crmLdRSourceP0('${source}')),
+          if (source.isNotEmpty) Text(appL10n().crmLdRSourceP0('${source}')),
           if (desc.isNotEmpty) ...[
             if (source.isNotEmpty) const SizedBox(height: 8),
             Text(desc),
@@ -752,7 +753,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
           ],
           if (source.isEmpty && desc.isEmpty && tags.isEmpty)
             Text(
-              AppLocalizations.of(context).crmLdRNoDescriptionHasBeenRecorded,
+              appL10n().crmLdRNoDescriptionHasBeenRecorded,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -769,10 +770,10 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
       events.add(_TimelineItem(
         at: DateTime.tryParse(m['activity_at']?.toString() ?? m['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
         icon: _activityIcon(m['activity_type']?.toString()),
-        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? AppLocalizations.of(context).rptLeftActivity,
+        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? appL10n().rptLeftActivity,
         subtitle: [
           if (m['activity_type'] != null) m['activity_type'].toString(),
-          if (m['is_task'] == true) AppLocalizations.of(context).crmLdRTask,
+          if (m['is_task'] == true) appL10n().crmLdRTask,
         ].join(' · '),
       ));
     }
@@ -788,7 +789,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
     events.sort((a, b) => b.at.compareTo(a.at));
 
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmLdRTimeline,
+      title: appL10n().crmLdRTimeline,
       child: _timelineLoading
           ? const Padding(
               padding: EdgeInsets.all(16),
@@ -797,7 +798,7 @@ class _CrmLeadRecordPageState extends State<CrmLeadRecordPage> {
           : events.isEmpty
               ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(AppLocalizations.of(context).crmNotesAuditEmpty),
+                  child: Text(appL10n().crmNotesAuditEmpty),
                 )
               : Column(
                   children: events.take(50).map((e) {

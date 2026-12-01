@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -26,7 +27,7 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqVehPleaseEnterTheVehicleInformation,
+        appL10n().inqVehPleaseEnterTheVehicleInformation,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -35,11 +36,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: mobileController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).inqVehOwnerMobileNumber,
+          labelText: appL10n().inqVehOwnerMobileNumber,
           hintText: '092XXXXXXXX',
           prefixIcon: const Icon(Icons.phone),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).inqVeh11DigitMobileNumber,
+          helperText: appL10n().inqVeh11DigitMobileNumber,
         ),
         keyboardType: TextInputType.phone,
         maxLength: 11,
@@ -49,14 +50,14 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).verifyPgMobileNumberIsRequired;
+            return appL10n().verifyPgMobileNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 11) {
-            return AppLocalizations.of(context).inqVehMobileNumberMustBe11Digits;
+            return appL10n().inqVehMobileNumberMustBe11Digits;
           }
           if (!RegExp(r'^09\d{9}$').hasMatch(cleaned)) {
-            return AppLocalizations.of(context).inqVehMobileNumberMustStartWith09;
+            return appL10n().inqVehMobileNumberMustStartWith09;
           }
           return null;
         },
@@ -65,11 +66,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalCodeController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).nationalId,
+          labelText: appL10n().nationalId,
           hintText: '002XXXXXX1',
           prefixIcon: const Icon(Icons.badge),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).nationalIdHint,
+          helperText: appL10n().nationalIdHint,
         ),
         keyboardType: TextInputType.number,
         maxLength: 10,
@@ -79,11 +80,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).nationalIdRequired;
+            return appL10n().nationalIdRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 10) {
-            return AppLocalizations.of(context).nationalIdInvalidLength;
+            return appL10n().nationalIdInvalidLength;
           }
           return null;
         },
@@ -92,15 +93,15 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: plateNumberController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).inqVehPlateNumber,
-          hintText: AppLocalizations.of(context).inqVeh11B111,
+          labelText: appL10n().inqVehPlateNumber,
+          hintText: appL10n().inqVeh11B111,
           prefixIcon: const Icon(Icons.directions_car),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).zohalFldVehiclePlateNumber,
+          helperText: appL10n().zohalFldVehiclePlateNumber,
         ),
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).zohalValPlateNumberIsRequired;
+            return appL10n().zohalValPlateNumberIsRequired;
           }
           return null;
         },
@@ -109,11 +110,11 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: regionCodeController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).zohalFldRegionCode,
+          labelText: appL10n().zohalFldRegionCode,
           hintText: '11',
           prefixIcon: const Icon(Icons.location_on),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).zohalFldPlateRegionCode,
+          helperText: appL10n().zohalFldPlateRegionCode,
         ),
         keyboardType: TextInputType.number,
         maxLength: 2,
@@ -123,7 +124,7 @@ class VehicleInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).zohalValRegionCodeIsRequired;
+            return appL10n().zohalValRegionCodeIsRequired;
           }
           return null;
         },

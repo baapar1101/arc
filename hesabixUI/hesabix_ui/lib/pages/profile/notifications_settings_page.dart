@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/in_app_notification_preferences_controller.dart';
@@ -376,7 +377,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -430,8 +431,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     );
     if (widget.scope == NotificationsSettingsScope.systemChannels) {
       return AdminCompactScaffold(
-        title: AppLocalizations.of(context).systemAdminNotificationChannelsTitle,
-        subtitle: AppLocalizations.of(context).aNotificationsSettingsPageBotTokensWebhooksAndSmsPersonal,
+        title: appL10n().systemAdminNotificationChannelsTitle,
+        subtitle: appL10n().aNotificationsSettingsPageBotTokensWebhooksAndSmsPersonal,
         body: page,
       );
     }
@@ -767,11 +768,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       child: ExpansionTile(
         leading: Icon(Icons.admin_panel_settings_outlined, color: colorScheme.primary),
         title: Text(
-          AppLocalizations.of(context).aNotificationsSettingsPageAdvancedTelegram,
+          appL10n().aNotificationsSettingsPageAdvancedTelegram,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          AppLocalizations.of(context).aNotificationsSettingsPageBotTokenUsernameAndWebhook,
+          appL10n().aNotificationsSettingsPageBotTokenUsernameAndWebhook,
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -879,11 +880,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       child: ExpansionTile(
         leading: Icon(Icons.admin_panel_settings_outlined, color: colorScheme.primary),
         title: Text(
-          AppLocalizations.of(context).aNotificationsSettingsPageAdvancedSms,
+          appL10n().aNotificationsSettingsPageAdvancedSms,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          AppLocalizations.of(context).aNotificationsSettingsPageProviderKeyAndSender,
+          appL10n().aNotificationsSettingsPageProviderKeyAndSender,
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -901,7 +902,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   value: _selectedSmsProvider,
                   decoration: InputDecoration(
                     labelText: t.notificationsFieldSmsProvider,
-                    helperText: AppLocalizations.of(context).aNotificationsSettingsPagePickFromTheListOrType,
+                    helperText: appL10n().aNotificationsSettingsPagePickFromTheListOrType,
                     border: const OutlineInputBorder(),
                   ),
                   items: [
@@ -911,7 +912,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                     )),
                     DropdownMenuItem(
                       value: _customProviderValue,
-                      child: Text(AppLocalizations.of(context).other),
+                      child: Text(appL10n().other),
                     ),
                   ],
                   onChanged: (value) {
@@ -929,8 +930,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   const SizedBox(height: 12),
                   _buildCredentialField(
                     _smsProviderCtrl, 
-                    AppLocalizations.of(context).oaProviderName,
-                    helper: AppLocalizations.of(context).aNotificationsSettingsPageEnterACustomName,
+                    appL10n().oaProviderName,
+                    helper: appL10n().aNotificationsSettingsPageEnterACustomName,
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -938,13 +939,13 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                 const SizedBox(height: 12),
                 _buildCredentialField(_smsSenderCtrl, t.notificationsFieldSmsSender, helper: t.notificationsFieldSmsSenderHint),
                 const SizedBox(height: 12),
-                _buildCredentialField(_smsUsernameCtrl, AppLocalizations.of(context).aNotificationsSettingsPageSmsUsername),
+                _buildCredentialField(_smsUsernameCtrl, appL10n().aNotificationsSettingsPageSmsUsername),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _smsPasswordCtrl,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).aNotificationsSettingsPageSmsPassword,
-                    helperText: AppLocalizations.of(context).aNotificationsSettingsPagePasswordForTheSmsPanelWeb,
+                    labelText: appL10n().aNotificationsSettingsPageSmsPassword,
+                    helperText: appL10n().aNotificationsSettingsPagePasswordForTheSmsPanelWeb,
                     helperMaxLines: 4,
                     border: const OutlineInputBorder(),
                   ),
@@ -960,8 +961,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   onChanged: (val) => setState(() {
                     _smsIsFlash = val;
                   }),
-                  title: Text(AppLocalizations.of(context).aNotificationsSettingsPageFlashMessage),
-                  subtitle: Text(AppLocalizations.of(context).aNotificationsSettingsPageShownOnScreenAndNotStored),
+                  title: Text(appL10n().aNotificationsSettingsPageFlashMessage),
+                  subtitle: Text(appL10n().aNotificationsSettingsPageShownOnScreenAndNotStored),
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
@@ -1036,7 +1037,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
 
   Widget _buildCredentialField(TextEditingController controller, String label, {String? helper, bool secret = false}) {
     final clearHint = secret
-        ? AppLocalizations.of(context).aNotificationsSettingsPageClearAndSaveToRemoveThe
+        ? appL10n().aNotificationsSettingsPageClearAndSaveToRemoveThe
         : null;
     final helperText = [helper, clearHint].whereType<String>().where((part) => part.isNotEmpty).join(' ');
     return TextField(

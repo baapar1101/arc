@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/auth_store.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/distribution_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -164,7 +165,7 @@ class _VanTransferSheetState extends State<_VanTransferSheet> {
   }
 
   void _addLine() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final qty = _parseQty();
     if (qty <= 0) {
       SnackBarHelper.showError(context, message: t.distributionVanQtyInvalid);
@@ -238,7 +239,7 @@ class _VanTransferSheetState extends State<_VanTransferSheet> {
   }
 
   void _changeLineQty(_Line line, double next) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (next <= 0) {
       setState(() => _lines.remove(line));
       return;
@@ -254,7 +255,7 @@ class _VanTransferSheetState extends State<_VanTransferSheet> {
   }
 
   Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_warehouseId == null) {
       SnackBarHelper.showError(context, message: t.distributionVanNoWarehouse);
       return;
@@ -304,7 +305,7 @@ class _VanTransferSheetState extends State<_VanTransferSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final title = widget.load ? t.distributionVanLoad : t.distributionVanUnload;

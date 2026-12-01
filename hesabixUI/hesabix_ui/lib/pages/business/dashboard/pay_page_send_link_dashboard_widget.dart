@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/pages/business/pay_page_send_link_dialog.dart';
 
 class PayPageSendLinkDashboardBody extends StatelessWidget {
@@ -14,7 +15,7 @@ class PayPageSendLinkDashboardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final payload = (data is Map<String, dynamic>)
         ? data as Map<String, dynamic>

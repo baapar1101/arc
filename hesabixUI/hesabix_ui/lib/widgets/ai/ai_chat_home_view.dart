@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/ai_models.dart';
 import '../../models/ai_voice_models.dart';
@@ -50,7 +51,7 @@ class AIChatHomeView extends StatelessWidget {
   final VoidCallback? onAttach;
   final Widget? attachmentsBar;
 
-  const AIChatHomeView({
+  AIChatHomeView({
     super.key,
     required this.messageController,
     required this.focusNode,
@@ -69,7 +70,7 @@ class AIChatHomeView extends StatelessWidget {
     this.dictateBusy = false,
     this.onStopVoice,
     required this.onSuggestionSelected,
-    this.suggestions = kDefaultAIChatSuggestions,
+    List<AIChatSuggestion>? suggestions,
     this.proactiveAlerts = const [],
     this.onAlertAction,
     this.onUpgradePlan,
@@ -90,7 +91,7 @@ class AIChatHomeView extends StatelessWidget {
     this.onTtsChanged,
     this.onAttach,
     this.attachmentsBar,
-  });
+  }) : suggestions = suggestions ?? defaultAIChatSuggestions();
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +117,7 @@ class AIChatHomeView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      AppLocalizations.of(context).aiHomeHowCanIHelpYouToday,
+                      appL10n().aiHomeHowCanIHelpYouToday,
                       textAlign: TextAlign.center,
                       style: AIChatDesign.greetingStyle(theme),
                     ),
@@ -242,7 +243,7 @@ class _ProactiveAlertsSummary extends StatelessWidget {
               child: Text(
                 count == 1
                     ? title
-                    : AppLocalizations.of(context).aiHomeP0FinanceAlertsP1('${count}', '${title}'),
+                    : appL10n().aiHomeP0FinanceAlertsP1('${count}', '${title}'),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -303,7 +304,7 @@ class _ComposerBlockOverlay extends StatelessWidget {
                   const SizedBox(height: 12),
                   FilledButton.tonal(
                     onPressed: onUpgrade,
-                    child: Text(AppLocalizations.of(context).storageFilesViewPlans),
+                    child: Text(appL10n().storageFilesViewPlans),
                   ),
                 ],
               ],

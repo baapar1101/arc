@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../models/product_bundle.dart';
 import '../../services/product_bundle_service.dart';
@@ -97,7 +98,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
     if (_items.any((item) => item.productId == productId)) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).bunFormThisProductIsAlreadyInThe,
+        message: appL10n().bunFormThisProductIsAlreadyInThe,
       );
       setState(() => _pickerRevision++);
       return;
@@ -111,13 +112,13 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).bunFormEnterTheBundleName);
+      SnackBarHelper.show(context, message: appL10n().bunFormEnterTheBundleName);
       return;
     }
     if (_items.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).bunFormAddAtLeastOneProductTo,
+        message: appL10n().bunFormAddAtLeastOneProductTo,
       );
       return;
     }
@@ -129,7 +130,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
       if (quantity == null || quantity <= 0) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).bunFormEveryProductQuantityMustBeGreater,
+          message: appL10n().bunFormEveryProductQuantityMustBeGreater,
         );
         return;
       }
@@ -173,7 +174,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text(widget.bundle == null ? AppLocalizations.of(context).bunFormNewBundle : AppLocalizations.of(context).bunFormEditBundle),
+      title: Text(widget.bundle == null ? appL10n().bunFormNewBundle : appL10n().bunFormEditBundle),
       content: SizedBox(
         width: 760,
         child: SingleChildScrollView(
@@ -186,7 +187,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                 autofocus: true,
                 maxLength: 255,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bunFormBundleName,
+                  labelText: appL10n().bunFormBundleName,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -196,15 +197,15 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                 minLines: 2,
                 maxLines: 4,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional,
+                  labelText: appL10n().ntfLeftDescriptionOptional,
                   border: OutlineInputBorder(),
                 ),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).isActive),
+                title: Text(appL10n().isActive),
                 subtitle: Text(
-                  AppLocalizations.of(context).bunFormOnlyAnActiveBundleCanBe,
+                  appL10n().bunFormOnlyAnActiveBundleCanBe,
                 ),
                 value: _isActive,
                 onChanged: _saving
@@ -212,15 +213,15 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                     : (value) => setState(() => _isActive = value),
               ),
               const Divider(height: 28),
-              Text(AppLocalizations.of(context).bunFormBundleProducts, style: theme.textTheme.titleMedium),
+              Text(appL10n().bunFormBundleProducts, style: theme.textTheme.titleMedium),
               const SizedBox(height: 10),
               ProductComboboxWidget(
                 key: ValueKey(_pickerRevision),
                 businessId: widget.businessId,
                 authStore: widget.authStore,
                 productsOnly: true,
-                label: AppLocalizations.of(context).whDocAddItem,
-                hintText: AppLocalizations.of(context).bunFormSearchAndSelectAProduct,
+                label: appL10n().whDocAddItem,
+                hintText: appL10n().bunFormSearchAndSelectAProduct,
                 onChanged: _addProduct,
               ),
               const SizedBox(height: 14),
@@ -232,7 +233,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    AppLocalizations.of(context).bunFormNoProductsHaveBeenAddedYet,
+                    appL10n().bunFormNoProductsHaveBeenAddedYet,
                     textAlign: TextAlign.center,
                   ),
                 )
@@ -268,15 +269,15 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                               inputFormatters: const [EnglishDigitsFormatter()],
                               decoration: InputDecoration(
                                 labelText: unit.isEmpty
-                                    ? AppLocalizations.of(context).quantity
-                                    : AppLocalizations.of(context).bunFormQuantityP0('${unit}'),
+                                    ? appL10n().quantity
+                                    : appL10n().bunFormQuantityP0('${unit}'),
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
                           ),
                           IconButton(
-                            tooltip: AppLocalizations.of(context).bunFormRemoveFromBundle,
+                            tooltip: appL10n().bunFormRemoveFromBundle,
                             onPressed: _saving
                                 ? null
                                 : () {
@@ -297,7 +298,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton.icon(
           onPressed: _saving ? null : _save,
@@ -308,7 +309,7 @@ class _ProductBundleFormDialogState extends State<_ProductBundleFormDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: Text(AppLocalizations.of(context).save),
+          label: Text(appL10n().save),
         ),
       ],
     );

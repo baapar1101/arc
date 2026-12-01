@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../core/biometric_lock_prefs.dart';
@@ -47,7 +48,7 @@ class _BiometricLockSettingsPageState extends State<BiometricLockSettingsPage> {
 
   Future<void> _onToggle(bool value) async {
     if (_saving) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final userId = widget.authStore.currentUserId;
 
     setState(() => _saving = true);
@@ -106,7 +107,7 @@ class _BiometricLockSettingsPageState extends State<BiometricLockSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!supportsBiometricLock) {
       return Scaffold(

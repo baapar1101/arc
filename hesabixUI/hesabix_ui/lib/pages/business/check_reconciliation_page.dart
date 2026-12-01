@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -70,27 +71,27 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('checks')) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).chkRecCheckAveraging),
+          title: Text(appL10n().chkRecCheckAveraging),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
-        body: Center(child: Text(AppLocalizations.of(context).chkRecYouDoNotHaveAccess)),
+        body: Center(child: Text(appL10n().chkRecYouDoNotHaveAccess)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).chkRecCheckAveraging),
+        title: Text(appL10n().chkRecCheckAveraging),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(icon: Icon(Icons.calculate), text: AppLocalizations.of(context).chkRecCalculateAverage),
-            Tab(icon: Icon(Icons.history), text: AppLocalizations.of(context).history),
+            Tab(icon: Icon(Icons.calculate), text: appL10n().chkRecCalculateAverage),
+            Tab(icon: Icon(Icons.history), text: appL10n().history),
           ],
         ),
       ),
@@ -117,7 +118,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(AppLocalizations.of(context).chkRecSelectChecks, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          Text(appL10n().chkRecSelectChecks, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                           if (_selectedCheckIds.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -126,7 +127,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text(
-                                AppLocalizations.of(context).chkRecP0ChecksSelected('${_selectedCheckIds.length}'),
+                                appL10n().chkRecP0ChecksSelected('${_selectedCheckIds.length}'),
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                                   fontWeight: FontWeight.bold,
@@ -150,12 +151,12 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(AppLocalizations.of(context).chkRecBaseDate, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      Text(appL10n().chkRecBaseDate, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 16),
                       DateInputField(
                         value: _baseDate,
-                        labelText: AppLocalizations.of(context).chkRecBaseDate2,
-                        hintText: AppLocalizations.of(context).chkRecSelectBaseDate,
+                        labelText: appL10n().chkRecBaseDate2,
+                        hintText: appL10n().chkRecSelectBaseDate,
                         calendarController: widget.calendarController,
                         onChanged: (d) => setState(() => _baseDate = d),
                       ),
@@ -173,7 +174,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 icon: _calculating
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.calculate),
-                label: Text(_calculating ? AppLocalizations.of(context).chkRecCalculating : AppLocalizations.of(context).chkRecCalculateAverage),
+                label: Text(_calculating ? appL10n().chkRecCalculating : appL10n().chkRecCalculateAverage),
                 style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
               ),
               const SizedBox(height: 16),
@@ -229,19 +230,19 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
           columns: [
             TextColumn(
               'check_number',
-              AppLocalizations.of(context).workflowFieldCheckNumber,
+              appL10n().workflowFieldCheckNumber,
               width: ColumnWidth.medium,
               formatter: (row) => (row['check_number'] ?? '-').toString(),
             ),
             TextColumn(
               'person_name',
-              AppLocalizations.of(context).person,
+              appL10n().person,
               width: ColumnWidth.large,
               formatter: (row) => (row['person_name'] ?? '-').toString(),
             ),
             DateColumn(
               'due_date',
-              AppLocalizations.of(context).installmentsTableDueDate,
+              appL10n().installmentsTableDueDate,
               width: ColumnWidth.medium,
               formatter: (row) {
                 return _formatDate(row['due_date'], rawValue: row['due_date_raw']);
@@ -249,33 +250,33 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
             ),
             NumberColumn(
               'amount',
-              AppLocalizations.of(context).loanFacilityAmount,
+              appL10n().loanFacilityAmount,
               width: ColumnWidth.medium,
               formatter: (row) => formatWithThousands(row['amount']),
             ),
             TextColumn(
               'status',
-              AppLocalizations.of(context).loanFacilitySummaryStatus,
+              appL10n().loanFacilitySummaryStatus,
               width: ColumnWidth.small,
               formatter: (row) {
                 final s = (row['status'] ?? '').toString();
                 switch (s) {
                   case 'RECEIVED_ON_HAND':
-                    return AppLocalizations.of(context).dashOnHand;
+                    return appL10n().dashOnHand;
                   case 'TRANSFERRED_ISSUED':
-                    return AppLocalizations.of(context).chkRecIssued;
+                    return appL10n().chkRecIssued;
                   case 'DEPOSITED':
-                    return AppLocalizations.of(context).dashDeposited;
+                    return appL10n().dashDeposited;
                   case 'CLEARED':
-                    return AppLocalizations.of(context).chkRecCleared;
+                    return appL10n().chkRecCleared;
                   case 'ENDORSED':
-                    return AppLocalizations.of(context).chkRecTransferred;
+                    return appL10n().chkRecTransferred;
                   case 'RETURNED':
-                    return AppLocalizations.of(context).oaReturn;
+                    return appL10n().oaReturn;
                   case 'BOUNCED':
-                    return AppLocalizations.of(context).procReturn;
+                    return appL10n().procReturn;
                   case 'CANCELLED':
-                    return AppLocalizations.of(context).procRevoke;
+                    return appL10n().procRevoke;
                 }
                 return '-';
               },
@@ -377,12 +378,12 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).chkRecAveragingResult,
+                            appL10n().chkRecAveragingResult,
                             style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            AppLocalizations.of(context).chkRecP0Checks('${formatWithThousands(checkCount)}'),
+                            appL10n().chkRecP0Checks('${formatWithThousands(checkCount)}'),
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 14),
                           ),
                         ],
@@ -407,7 +408,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         children: [
                           Expanded(
                             child: _buildSummaryCard(
-                              AppLocalizations.of(context).chkRecTotalAmount,
+                              appL10n().chkRecTotalAmount,
                               formatWithThousands(totalAmount),
                               Icons.account_balance_wallet,
                               colorScheme.primary,
@@ -416,8 +417,8 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildSummaryCard(
-                              AppLocalizations.of(context).chkRecAverageDueDate,
-                              AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${averageDays.toStringAsFixed(2)}'),
+                              appL10n().chkRecAverageDueDate,
+                              appL10n().aSupportBillingStatsAdminP0Days('${averageDays.toStringAsFixed(2)}'),
                               Icons.calendar_today,
                               colorScheme.secondary,
                             ),
@@ -425,7 +426,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildSummaryCard(
-                              AppLocalizations.of(context).chkRecAverageDate,
+                              appL10n().chkRecAverageDate,
                               _formatDate(calculatedDate, rawValue: result['calculated_date_raw']),
                               Icons.event,
                               colorScheme.tertiary,
@@ -450,7 +451,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                                 Icon(Icons.bar_chart, color: colorScheme.primary, size: 24),
                                 const SizedBox(width: 8),
                                 Text(
-                                  AppLocalizations.of(context).chkRecCheckWeightChart,
+                                  appL10n().chkRecCheckWeightChart,
                                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                                 ),
                               ],
@@ -476,7 +477,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                               children: [
                                 Icon(Icons.list_alt, color: colorScheme.primary, size: 24),
                                 const SizedBox(width: 8),
-                                Text(AppLocalizations.of(context).chkRecCheckDetails, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                Text(appL10n().chkRecCheckDetails, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                               ],
                             ),
                             const SizedBox(height: 16),
@@ -501,7 +502,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).close)),
+                    TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(appL10n().close)),
                     const SizedBox(width: 12),
                     FilledButton.icon(
                       onPressed: () async {
@@ -516,7 +517,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         }
                       },
                       icon: const Icon(Icons.save),
-                      label: Text(AppLocalizations.of(context).chkRecSaveAveragingSession),
+                      label: Text(appL10n().chkRecSaveAveragingSession),
                     ),
                   ],
                 ),
@@ -604,7 +605,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                       ),
                       const SizedBox(width: 8),
-                      Text(AppLocalizations.of(context).chkRecCheckP0('${checkNumber}'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      Text(appL10n().chkRecCheckP0('${checkNumber}'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     ],
                   ),
                   Text(
@@ -628,7 +629,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    AppLocalizations.of(context).chkRecP0P1Days('${formatWithThousands(amount)}', '${days}'),
+                    appL10n().chkRecP0P1Days('${formatWithThousands(amount)}', '${days}'),
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                   Text(
@@ -659,11 +660,11 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
         TableRow(
           decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3)),
           children: [
-            _buildTableCell(AppLocalizations.of(context).rowNumber, isHeader: true),
-            _buildTableCell(AppLocalizations.of(context).workflowFieldCheckNumber, isHeader: true),
-            _buildTableCell(AppLocalizations.of(context).loanFacilityAmount, isHeader: true),
-            _buildTableCell(AppLocalizations.of(context).chkRecDaysUntilDue, isHeader: true),
-            _buildTableCell(AppLocalizations.of(context).chkRecWeight, isHeader: true),
+            _buildTableCell(appL10n().rowNumber, isHeader: true),
+            _buildTableCell(appL10n().workflowFieldCheckNumber, isHeader: true),
+            _buildTableCell(appL10n().loanFacilityAmount, isHeader: true),
+            _buildTableCell(appL10n().chkRecDaysUntilDue, isHeader: true),
+            _buildTableCell(appL10n().chkRecWeight, isHeader: true),
           ],
         ),
         // Rows
@@ -742,7 +743,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).chkRecSaveAveragingSession),
+        title: Text(appL10n().chkRecSaveAveragingSession),
         content: SizedBox(
           width: 400,
           child: Column(
@@ -750,28 +751,28 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
             children: [
               TextField(
                 controller: nameController,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).chkRecSessionName, border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: appL10n().chkRecSessionName, border: OutlineInputBorder()),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: descriptionController,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional, border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: appL10n().ntfLeftDescriptionOptional, border: OutlineInputBorder()),
                 maxLines: 3,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () {
               if (nameController.text.trim().isEmpty) {
-                SnackBarHelper.show(ctx, message: AppLocalizations.of(context).chkRecSessionNameIsRequired);
+                SnackBarHelper.show(ctx, message: appL10n().chkRecSessionNameIsRequired);
                 return;
               }
               Navigator.pop(ctx, true);
             },
-            child: Text(AppLocalizations.of(context).save),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -791,14 +792,14 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
       );
 
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).chkRecAveragingSessionSaved);
+        SnackBarHelper.show(context, message: appL10n().chkRecAveragingSessionSaved);
         _tabController.animateTo(1);
         _refreshHistory();
       }
       return true;
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.show(context, message: appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'));
       }
       return false;
     }
@@ -818,7 +819,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
       endpoint: '/api/v1/checks/businesses/${widget.businessId}/checks/reconciliations/list',
       businessId: widget.businessId,
       persistTableFiltersPageId: ListFilterPageIds.checkReconciliationHistoryTable,
-      title: AppLocalizations.of(context).chkRecAveragingHistory,
+      title: appL10n().chkRecAveragingHistory,
       showBackButton: false,
       showTableIcon: false,
       showRowNumbers: true,
@@ -827,10 +828,10 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
       showActiveFilters: false,
       showClearFiltersButton: false,
       columns: [
-        TextColumn('name', AppLocalizations.of(context).chkRecSessionName2, width: ColumnWidth.large, formatter: (row) => (row['name'] ?? '-').toString()),
+        TextColumn('name', appL10n().chkRecSessionName2, width: ColumnWidth.large, formatter: (row) => (row['name'] ?? '-').toString()),
         DateColumn(
           'base_date',
-          AppLocalizations.of(context).chkRecBaseDate,
+          appL10n().chkRecBaseDate,
           width: ColumnWidth.medium,
           formatter: (row) {
             return _formatDate(row['base_date'], rawValue: row['base_date_raw']);
@@ -838,7 +839,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
         ),
         DateColumn(
           'calculated_date',
-          AppLocalizations.of(context).chkRecAverageDate,
+          appL10n().chkRecAverageDate,
           width: ColumnWidth.medium,
           formatter: (row) {
             return _formatDate(row['calculated_date'], rawValue: row['calculated_date_raw']);
@@ -846,25 +847,25 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
         ),
         NumberColumn(
           'calculated_average_days',
-          AppLocalizations.of(context).chkRecAverageDays,
+          appL10n().chkRecAverageDays,
           width: ColumnWidth.small,
           formatter: (row) => (row['calculated_average_days'] ?? 0).toStringAsFixed(2),
         ),
         NumberColumn(
           'total_amount',
-          AppLocalizations.of(context).chkRecTotalAmount,
+          appL10n().chkRecTotalAmount,
           width: ColumnWidth.medium,
           formatter: (row) => formatWithThousands(row['total_amount']),
         ),
         NumberColumn(
           'check_count',
-          AppLocalizations.of(context).chkRecCheckCount,
+          appL10n().chkRecCheckCount,
           width: ColumnWidth.small,
           formatter: (row) => (row['check_count'] ?? 0).toString(),
         ),
         DateColumn(
           'created_at',
-          AppLocalizations.of(context).ticketCreatedAt,
+          appL10n().ticketCreatedAt,
           width: ColumnWidth.medium,
           formatter: (row) {
             return _formatDate(row['created_at'], rawValue: row['created_at_raw']);
@@ -876,7 +877,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: AppLocalizations.of(context).crmNoteTabDetails,
+              label: appL10n().crmNoteTabDetails,
               onTap: (row) => _showReconciliationDetails(row as Map<String, dynamic>),
             ),
             if (widget.authStore.canWriteSection('checks'))
@@ -910,9 +911,9 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
 
           if (snapshot.hasError || !snapshot.hasData) {
             return AlertDialog(
-              title: Text(AppLocalizations.of(context).error),
-              content: Text(snapshot.error?.toString() ?? AppLocalizations.of(context).crmNotesErrorLoading),
-              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close))],
+              title: Text(appL10n().error),
+              content: Text(snapshot.error?.toString() ?? appL10n().crmNotesErrorLoading),
+              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close))],
             );
           }
 
@@ -920,7 +921,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
           final items = data['items'] as List<dynamic>? ?? [];
 
           return AlertDialog(
-            title: Text(data['name']?.toString() ?? AppLocalizations.of(context).chkRecAveragingDetails),
+            title: Text(data['name']?.toString() ?? appL10n().chkRecAveragingDetails),
             content: SizedBox(
               width: 600,
               child: SingleChildScrollView(
@@ -928,17 +929,17 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDetailRow(AppLocalizations.of(context).chkRecNumberOfChecks, (data['check_count'] ?? 0).toString()),
-                    _buildDetailRow(AppLocalizations.of(context).chkRecTotalAmount, formatWithThousands(data['total_amount'] ?? 0)),
+                    _buildDetailRow(appL10n().chkRecNumberOfChecks, (data['check_count'] ?? 0).toString()),
+                    _buildDetailRow(appL10n().chkRecTotalAmount, formatWithThousands(data['total_amount'] ?? 0)),
                     _buildDetailRow(
-                      AppLocalizations.of(context).chkRecAverageDueDate,
-                      AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${(data['calculated_average_days'] ?? 0).toStringAsFixed(2)}'),
+                      appL10n().chkRecAverageDueDate,
+                      appL10n().aSupportBillingStatsAdminP0Days('${(data['calculated_average_days'] ?? 0).toStringAsFixed(2)}'),
                     ),
-                    if (data['description'] != null) _buildDetailRow(AppLocalizations.of(context).reportTemplateFieldDescription, data['description'].toString()),
+                    if (data['description'] != null) _buildDetailRow(appL10n().reportTemplateFieldDescription, data['description'].toString()),
                     const SizedBox(height: 16),
                     const Divider(),
                     const SizedBox(height: 8),
-                    Text(AppLocalizations.of(context).chkRecCheckDetails2, style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(appL10n().chkRecCheckDetails2, style: TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ...items.map((item) {
                       final checkNumber = item['check_number']?.toString() ?? '-';
@@ -949,7 +950,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
-                            Expanded(child: Text(AppLocalizations.of(context).chkRecCheckP0P1P2Days('${checkNumber}', '${formatWithThousands(amount)}', '${days}'))),
+                            Expanded(child: Text(appL10n().chkRecCheckP0P1P2Days('${checkNumber}', '${formatWithThousands(amount)}', '${days}'))),
                             Text(
                               '= ${formatWithThousands(weighted)}',
                               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -962,7 +963,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 ),
               ),
             ),
-            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close))],
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close))],
           );
         },
       ),
@@ -984,20 +985,20 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
 
   Future<void> _confirmDelete(Map<String, dynamic> row) async {
     final id = row['id'] as int?;
-    final name = row['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+    final name = row['name']?.toString() ?? appL10n().taxVatUnknown;
     if (id == null) return;
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).chkRecDeleteAveragingSession),
-        content: Text(AppLocalizations.of(context).chkRecAreYouSureYouWantTo('${name}')),
+        title: Text(appL10n().chkRecDeleteAveragingSession),
+        content: Text(appL10n().chkRecAreYouSureYouWantTo('${name}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).no)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: Text(AppLocalizations.of(context).chkRecYesDelete),
+            child: Text(appL10n().chkRecYesDelete),
           ),
         ],
       ),
@@ -1008,12 +1009,12 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
     try {
       await _checkService.deleteReconciliation(id);
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).chkRecAveragingSessionDeleted);
+        SnackBarHelper.show(context, message: appL10n().chkRecAveragingSessionDeleted);
         _refreshHistory();
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).chkRecDeleteErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.show(context, message: appL10n().chkRecDeleteErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }

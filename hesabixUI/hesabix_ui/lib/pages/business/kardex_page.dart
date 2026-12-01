@@ -4,6 +4,7 @@ import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
 import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
@@ -259,11 +260,11 @@ class _KardexPageState extends State<KardexPage> {
         _presets = updated;
         _selectedPresetName = name;
       });
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.presetSaved);
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.presetSaveError(ErrorExtractor.forContext(e, context)),
@@ -288,7 +289,7 @@ class _KardexPageState extends State<KardexPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.presetDeleteError(ErrorExtractor.forContext(e, context)),
@@ -1046,7 +1047,7 @@ class _KardexPageState extends State<KardexPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
@@ -1308,14 +1309,14 @@ class _KardexPageState extends State<KardexPage> {
                 value: _selectedCurrencyId,
                 isExpanded: true,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).krdxDisplayCurrency,
+                  labelText: appL10n().krdxDisplayCurrency,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(
+                  DropdownMenuItem<int?>(
                     value: null,
-                    child: Text(AppLocalizations.of(context).krdxAllTransactionsBaseCurrency),
+                    child: Text(appL10n().krdxAllTransactionsBaseCurrency),
                   ),
                   ..._currencies.map(
                     (currency) => DropdownMenuItem<int?>(

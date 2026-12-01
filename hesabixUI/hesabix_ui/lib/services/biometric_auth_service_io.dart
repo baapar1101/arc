@@ -65,7 +65,7 @@ class _BiometricAuthServiceIo implements BiometricAuthService {
           biometricOnly: false,
           useErrorDialogs: true,
         ),
-        authMessages: const <AuthMessages>[
+        authMessages: <AuthMessages>[
           AndroidAuthMessages(
             signInTitle: _svcL10n().bioAuthBiometricAuthentication,
             cancelButton: _svcL10n().bioAuthCancel,

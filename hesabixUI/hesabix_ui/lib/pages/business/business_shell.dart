@@ -26,6 +26,7 @@ import '../../core/api_client.dart';
 import '../../core/fiscal_year_controller.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../theme/brand_logo.dart';
 import 'receipts_payments_list_page.dart' show BulkSettlementDialog;
 import '../../widgets/document/document_form_dialog.dart';
@@ -308,7 +309,7 @@ class _BusinessShellState extends State<BusinessShell> {
   }
 
   Future<bool> _confirmClosePinnedTab(BuildContext context) async {
-    final t = AppLocalizations.of(context)!;
+    final t = appL10n()!;
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) {
@@ -339,7 +340,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
   void _showPinnedKeptSnackBar(BuildContext context, int count) {
     if (count <= 0 || !context.mounted) return;
-    final t = AppLocalizations.of(context)!;
+    final t = appL10n()!;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(t.businessPanelTabPinnedKeptSnackbar(count))),
     );
@@ -538,7 +539,7 @@ class _BusinessShellState extends State<BusinessShell> {
     final bid = widget.businessId;
     final active = path == session.activePath;
     final pinned = session.isPathPinned(path);
-    final t = AppLocalizations.of(context)!;
+    final t = appL10n()!;
     final label = _tabTitleForBusinessPath(path, bid, menuRoot, t);
     void goLoc(String loc) => context.go(loc);
 
@@ -810,7 +811,7 @@ class _BusinessShellState extends State<BusinessShell> {
           )
         : const SizedBox.shrink();
 
-    final t = AppLocalizations.of(context)!;
+    final t = appL10n()!;
     final Widget overflowBtn = Tooltip(
       message: t.businessPanelTabListTooltip,
       child: Material(
@@ -1238,7 +1239,7 @@ class _BusinessShellState extends State<BusinessShell> {
       await widget.authStore.setCurrentBusiness(businessData);
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final msg = ErrorExtractor.extractErrorMessage(e, t);
         setState(() {
           _businessLoadError = msg;
@@ -1277,7 +1278,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
   bool _canShowMenuAddButton(_MenuItem item) {
     if (item.key == 'pay-page') return _hasAccessToMenuItem(item);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return _canAddForSection(_sectionForMenuItem(item, t));
   }
 
@@ -1483,7 +1484,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final currentBusiness = widget.authStore.currentBusiness;
     final bool isCorrectBusiness = currentBusiness != null && currentBusiness.id == widget.businessId;
     final bool hasPermissions = widget.authStore.businessPermissions != null;
@@ -3649,14 +3650,14 @@ class _BusinessShellState extends State<BusinessShell> {
       if (initialLines.isEmpty) {
         SnackBarHelper.showInfo(
           context,
-          message: AppLocalizations.of(context).bizShellNoInvoiceItems,
+          message: appL10n().bizShellNoInvoiceItems,
         );
         return;
       }
       if (!quantities.hasAnyRemaining) {
         SnackBarHelper.showInfo(
           context,
-          message: AppLocalizations.of(context).bizShellInvoiceAlreadyTransferred,
+          message: appL10n().bizShellInvoiceAlreadyTransferred,
         );
         return;
       }
@@ -3681,7 +3682,7 @@ class _BusinessShellState extends State<BusinessShell> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).bizShellInvoiceLoadErrorP0(
+        message: appL10n().bizShellInvoiceLoadErrorP0(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -3894,7 +3895,7 @@ class _BusinessShellState extends State<BusinessShell> {
   }
 
   bool _hasAccessToMenuItem(_MenuItem item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (item.key == 'pay-page') {
       if (!_payPageEnabled) return false;
       if (_isBusinessOwner()) return true;

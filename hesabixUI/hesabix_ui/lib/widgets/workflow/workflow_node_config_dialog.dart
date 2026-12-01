@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../models/workflow_editor_state.dart';
 import '../../l10n/app_localizations.dart';
@@ -68,7 +69,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
   final WorkflowService _workflowService = WorkflowService();
   final WorkflowTranslationService _translationService = WorkflowTranslationService();
   List<Map<String, dynamic>> _telegramUsers = [];
-  AppLocalizations get l10n => AppLocalizations.of(context);
+  AppLocalizations get l10n => appL10n();
 
   bool _loadingTelegramUsers = false;
   List<Map<String, dynamic>> _baleUsers = [];
@@ -244,7 +245,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       });
       await _prefetchSmsTemplateDetailForCurrentConfig();
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingSmsTemplatesP0('${e}'));
+      debugPrint(appL10n().wfNodeErrorLoadingSmsTemplatesP0('${e}'));
       if (mounted) setState(() => _loadingSmsTemplates = false);
     }
   }
@@ -275,7 +276,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         _loadingNotificationEventTypes = false;
       });
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingNotificationEventTypesP0('${e}'));
+      debugPrint(appL10n().wfNodeErrorLoadingNotificationEventTypesP0('${e}'));
       if (mounted) setState(() => _loadingNotificationEventTypes = false);
     }
   }
@@ -311,7 +312,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         _loadingSmsCost = false;
       });
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfNodeSmsTemplateDetailsEstimateP0('${e}'));
+      debugPrint(appL10n().wfNodeSmsTemplateDetailsEstimateP0('${e}'));
       if (mounted) {
         setState(() {
           _smsTemplateDetail = null;
@@ -333,7 +334,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         });
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingWorkflowTranslationsP0('${e}'));
+      debugPrint(appL10n().wfNodeErrorLoadingWorkflowTranslationsP0('${e}'));
     }
   }
   
@@ -367,7 +368,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         });
       } catch (e) {
         setState(() => _loadingTelegramUsers = false);
-        debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingTelegramUsersP0('${e}'));
+        debugPrint(appL10n().wfNodeErrorLoadingTelegramUsersP0('${e}'));
       }
     }
   }
@@ -401,7 +402,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         });
       } catch (e) {
         setState(() => _loadingBaleUsers = false);
-        debugPrint(AppLocalizations.of(context).wfNodeErrorLoadingBaleUsersP0('${e}'));
+        debugPrint(appL10n().wfNodeErrorLoadingBaleUsersP0('${e}'));
       }
     }
   }
@@ -436,14 +437,14 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           _loadingCurrencies = false;
         });
       } catch (e) {
-        debugPrint(AppLocalizations.of(context).bizInfoErrorLoadingCurrenciesP0('${e}'));
+        debugPrint(appL10n().bizInfoErrorLoadingCurrenciesP0('${e}'));
         // در صورت خطا، از لیست پیش‌فرض استفاده می‌کنیم
         setState(() {
           _currencies = [
-            {'id': 1, 'code': 'IRR', 'name': AppLocalizations.of(context).taxCurrencyRial, 'symbol': '﷼', 'title': AppLocalizations.of(context).wfNodeIranianRial},
-            {'id': 2, 'code': 'USD', 'name': AppLocalizations.of(context).wfNodeUsDollar, 'symbol': '\$', 'title': AppLocalizations.of(context).wfNodeUsDollar},
-            {'id': 3, 'code': 'EUR', 'name': AppLocalizations.of(context).wfNodeEuro, 'symbol': '€', 'title': AppLocalizations.of(context).wfNodeEuro},
-            {'id': 4, 'code': 'AED', 'name': AppLocalizations.of(context).wfNodeUaeDirham, 'symbol': AppLocalizations.of(context).wfNodeAed, 'title': AppLocalizations.of(context).wfNodeDirham},
+            {'id': 1, 'code': 'IRR', 'name': appL10n().taxCurrencyRial, 'symbol': '﷼', 'title': appL10n().wfNodeIranianRial},
+            {'id': 2, 'code': 'USD', 'name': appL10n().wfNodeUsDollar, 'symbol': '\$', 'title': appL10n().wfNodeUsDollar},
+            {'id': 3, 'code': 'EUR', 'name': appL10n().wfNodeEuro, 'symbol': '€', 'title': appL10n().wfNodeEuro},
+            {'id': 4, 'code': 'AED', 'name': appL10n().wfNodeUaeDirham, 'symbol': appL10n().wfNodeAed, 'title': appL10n().wfNodeDirham},
           ];
           _loadingCurrencies = false;
         });
@@ -459,18 +460,18 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'default': 'complex',
             'enum': ['complex', 'expression'],
-            'description': AppLocalizations.of(context).wfNodeSeveralConditionsAndOrOrA,
+            'description': appL10n().wfNodeSeveralConditionsAndOrOrA,
           },
           'logical_operator': {
             'type': 'string',
             'enum': ['AND', 'OR'],
             'default': 'OR',
-            'description': AppLocalizations.of(context).wfNodeCombineSeveralSimpleConditions,
+            'description': appL10n().wfNodeCombineSeveralSimpleConditions,
           },
           'expression': {
             'type': 'string',
             'description':
-                AppLocalizations.of(context).wfNodeBoolExprHint,
+                appL10n().wfNodeBoolExprHint,
             'ui_type': 'textarea',
             'required': false,
           },
@@ -478,7 +479,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'enum': ['fail', 'false', 'true'],
             'default': 'fail',
-            'description': AppLocalizations.of(context).wfNodeBehaviorOnEvaluationError,
+            'description': appL10n().wfNodeBehaviorOnEvaluationError,
           },
         };
       case 'condition.if':
@@ -489,31 +490,31 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'default': 'simple',
             'enum': ['simple', 'complex', 'expression'],
-            'description': AppLocalizations.of(context).wfNodeConditionType,
+            'description': appL10n().wfNodeConditionType,
           },
           'left_value': {
             'type': 'string',
-            'description': AppLocalizations.of(context).wfNodeLeftValueOrNodeIdField,
+            'description': appL10n().wfNodeLeftValueOrNodeIdField,
           },
           'operator': {
             'type': 'string',
             'enum': _kWorkflowConditionOperators,
             'default': '==',
-            'description': AppLocalizations.of(context).wfNodeOperator,
+            'description': appL10n().wfNodeOperator,
           },
           'right_value': {
             'type': 'string',
-            'description': AppLocalizations.of(context).workflowConfigFieldConditionRight,
+            'description': appL10n().workflowConfigFieldConditionRight,
           },
           'logical_operator': {
             'type': 'string',
             'enum': ['AND', 'OR'],
             'default': 'AND',
-            'description': AppLocalizations.of(context).wfNodeCombineConditionsComplexModeOnly,
+            'description': appL10n().wfNodeCombineConditionsComplexModeOnly,
           },
           'expression': {
             'type': 'string',
-            'description': AppLocalizations.of(context).wfNodeExpressionModeOnly,
+            'description': appL10n().wfNodeExpressionModeOnly,
             'ui_type': 'textarea',
             'required': false,
           },
@@ -521,7 +522,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             'type': 'string',
             'enum': ['fail', 'false', 'true'],
             'default': 'fail',
-            'description': AppLocalizations.of(context).wfNodeOnError,
+            'description': appL10n().wfNodeOnError,
           },
         };
     }
@@ -663,7 +664,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     if (ex.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).wfNodeEnterAConditionExpression,
+        message: appL10n().wfNodeEnterAConditionExpression,
       );
       return false;
     }
@@ -691,7 +692,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).wfNodeCombinedConditionsEachRowIsA,
+          appL10n().wfNodeCombinedConditionsEachRowIsA,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
@@ -713,11 +714,11 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   children: [
                     Row(
                       children: [
-                        Text(AppLocalizations.of(context).wfNodeConditionP0('${i + 1}'), style: theme.textTheme.labelLarge),
+                        Text(appL10n().wfNodeConditionP0('${i + 1}'), style: theme.textTheme.labelLarge),
                         const Spacer(),
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                          tooltip: appL10n().reportTemplateDelete,
                           onPressed: rows.length <= 1
                               ? null
                               : () {
@@ -734,7 +735,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                       key: ValueKey('cond_l_${widget.node.id}_${identityHashCode(row)}'),
                       initialValue: row['left_value']?.toString() ?? '',
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).workflowConfigFieldConditionLeft,
+                        labelText: appL10n().workflowConfigFieldConditionLeft,
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (v) => row['left_value'] = v,
@@ -743,7 +744,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     DropdownButtonFormField<String>(
                       value: safeOp,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).wfNodeOperator,
+                        labelText: appL10n().wfNodeOperator,
                         border: OutlineInputBorder(),
                       ),
                       items: _kWorkflowConditionOperators
@@ -760,7 +761,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                       key: ValueKey('cond_r_${widget.node.id}_${identityHashCode(row)}'),
                       initialValue: row['right_value']?.toString() ?? '',
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).workflowConfigFieldConditionRight,
+                        labelText: appL10n().workflowConfigFieldConditionRight,
                         border: OutlineInputBorder(),
                       ),
                       onChanged: (v) => row['right_value'] = v,
@@ -779,7 +780,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             });
           },
           icon: const Icon(Icons.add),
-          label: Text(AppLocalizations.of(context).wfNodeAddCondition),
+          label: Text(appL10n().wfNodeAddCondition),
         ),
       ],
     );
@@ -788,25 +789,25 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
   Map<String, dynamic>? _getLoopConfigSchema(String loopKey) {
     if (loopKey == 'loop.for_each') {
       return {
-        'loop_type': {'type': 'string', 'default': 'for_each', 'description': AppLocalizations.of(context).workflowConfigFieldLoopType},
+        'loop_type': {'type': 'string', 'default': 'for_each', 'description': appL10n().workflowConfigFieldLoopType},
         'items_source': {
           'type': 'string',
-          'description': AppLocalizations.of(context).wfNodeItemsSourceArrayOrAReference,
+          'description': appL10n().wfNodeItemsSourceArrayOrAReference,
           'required': false,
         },
-        'item_variable': {'type': 'string', 'default': 'item', 'description': AppLocalizations.of(context).wfNodeItemVariableName},
-        'index_variable': {'type': 'string', 'default': 'index', 'description': AppLocalizations.of(context).wfNodeIndexVariableName},
-        'max_iterations': {'type': 'number', 'default': 1000, 'description': AppLocalizations.of(context).wfNodeMaximumIterations},
+        'item_variable': {'type': 'string', 'default': 'item', 'description': appL10n().wfNodeItemVariableName},
+        'index_variable': {'type': 'string', 'default': 'index', 'description': appL10n().wfNodeIndexVariableName},
+        'max_iterations': {'type': 'number', 'default': 1000, 'description': appL10n().wfNodeMaximumIterations},
       };
     }
     if (loopKey == 'loop.for') {
       return {
         'loop_type': {'type': 'string', 'default': 'for_range'},
-        'start': {'type': 'number', 'default': 0, 'description': AppLocalizations.of(context).wfNodeRangeStart},
-        'end': {'type': 'number', 'default': 10, 'description': AppLocalizations.of(context).wfNodeRangeEnd},
-        'step': {'type': 'number', 'default': 1, 'description': AppLocalizations.of(context).workflowConfigFieldStep},
-        'index_variable': {'type': 'string', 'default': 'index', 'description': AppLocalizations.of(context).wfNodeIndexVariableName},
-        'max_iterations': {'type': 'number', 'default': 1000, 'description': AppLocalizations.of(context).wfNodeMaximumIterations},
+        'start': {'type': 'number', 'default': 0, 'description': appL10n().wfNodeRangeStart},
+        'end': {'type': 'number', 'default': 10, 'description': appL10n().wfNodeRangeEnd},
+        'step': {'type': 'number', 'default': 1, 'description': appL10n().workflowConfigFieldStep},
+        'index_variable': {'type': 'string', 'default': 'index', 'description': appL10n().wfNodeIndexVariableName},
+        'max_iterations': {'type': 'number', 'default': 1000, 'description': appL10n().wfNodeMaximumIterations},
       };
     }
     if (loopKey == 'loop.while') {
@@ -814,19 +815,19 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         'loop_type': {'type': 'string', 'default': 'while'},
         'condition_left_value': {
           'type': 'string',
-          'description': AppLocalizations.of(context).wfNodeConditionLeftValueOrAReference,
+          'description': appL10n().wfNodeConditionLeftValueOrAReference,
         },
         'condition_operator': {
           'type': 'string',
           'enum': ['==', '!=', '>', '<', '>=', '<=', 'contains'],
           'default': '==',
-          'description': AppLocalizations.of(context).workflowConfigFieldConditionOperator,
+          'description': appL10n().workflowConfigFieldConditionOperator,
         },
         'condition_right_value': {
           'type': 'string',
-          'description': AppLocalizations.of(context).wfNodeConditionRightValue,
+          'description': appL10n().wfNodeConditionRightValue,
         },
-        'max_iterations': {'type': 'number', 'default': 1000, 'description': AppLocalizations.of(context).wfNodeMaximumIterations},
+        'max_iterations': {'type': 'number', 'default': 1000, 'description': appL10n().wfNodeMaximumIterations},
       };
     }
     return null;
@@ -847,7 +848,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '${AppLocalizations.of(context).workflowNodeSettings}: ${widget.node.label}',
+              '${appL10n().workflowNodeSettings}: ${widget.node.label}',
               style: theme.textTheme.titleLarge,
             ),
           ),
@@ -876,7 +877,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        AppLocalizations.of(context).workflowNodeNoSettings,
+                        appL10n().workflowNodeNoSettings,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -901,7 +902,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context).workflowCancel),
+          child: Text(appL10n().workflowCancel),
         ),
         FilledButton(
           onPressed: () {
@@ -929,7 +930,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               Navigator.of(context).pop(_config);
             }
           },
-          child: Text(AppLocalizations.of(context).workflowSave),
+          child: Text(appL10n().workflowSave),
         ),
       ],
     );
@@ -1127,7 +1128,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                           if (widget.allNodes != null && widget.allNodes!.isNotEmpty)
                             IconButton(
                               icon: Icon(Icons.select_all, size: 18),
-                              tooltip: AppLocalizations.of(context).workflowConfigSelectFromNodes,
+                              tooltip: appL10n().workflowConfigSelectFromNodes,
                               onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                             ),
                           if (required)
@@ -1137,7 +1138,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     ),
                     validator: required
                         ? (_) => c.text.trim().isEmpty
-                            ? AppLocalizations.of(context).workflowNodeFieldRequired
+                            ? appL10n().workflowNodeFieldRequired
                             : null
                         : null,
                     onChanged: (v) {
@@ -1159,7 +1160,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4, right: 12),
                       child: Text(
-                        AppLocalizations.of(context).workflowConfigValueUsesNode,
+                        appL10n().workflowConfigValueUsesNode,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontStyle: FontStyle.italic,
@@ -1208,7 +1209,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             keyboardType: TextInputType.number,
             validator: required
                 ? (v) => (v == null || v.isEmpty)
-                    ? AppLocalizations.of(context).workflowNodeFieldRequired
+                    ? appL10n().workflowNodeFieldRequired
                     : null
                 : null,
             onSaved: (newValue) {
@@ -1258,7 +1259,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
-            '$_formatKey(key): ${AppLocalizations.of(context).workflowNodeArrayType}',
+            '$_formatKey(key): ${appL10n().workflowNodeArrayType}',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         );
@@ -1275,7 +1276,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
-            '$_formatKey(key): ${AppLocalizations.of(context).workflowNodeObjectType}',
+            '$_formatKey(key): ${appL10n().workflowNodeObjectType}',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         );
@@ -1344,7 +1345,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         keyLower.contains('type') ||
         keyLower.contains('currency') ||
         keyLower.contains('person_type')) {
-      return AppLocalizations.of(context).workflowConfigGroupFilters;
+      return appL10n().workflowConfigGroupFilters;
     }
     
     // گروه زمان‌بندی
@@ -1353,7 +1354,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         keyLower.contains('schedule') ||
         keyLower.contains('delay') ||
         keyLower.contains('retry_delay')) {
-      return AppLocalizations.of(context).workflowConfigGroupScheduling;
+      return appL10n().workflowConfigGroupScheduling;
     }
     
     // گروه Retry و خطا
@@ -1364,7 +1365,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         keyLower.contains('continue_on_error') ||
         keyLower.contains('stop_workflow') ||
         keyLower.contains('send_failure')) {
-      return AppLocalizations.of(context).workflowConfigGroupErrorManagement;
+      return appL10n().workflowConfigGroupErrorManagement;
     }
     
     // گروه تنظیمات اصلی
@@ -1382,7 +1383,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         keyLower == 'person_id' ||
         keyLower == 'recipient_mobile' ||
         keyLower == 'event_key') {
-      return AppLocalizations.of(context).workflowConfigGroupMainSettings;
+      return appL10n().workflowConfigGroupMainSettings;
     }
     
     // گروه تنظیمات پیشرفته
@@ -1391,7 +1392,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
         keyLower.contains('priority') ||
         keyLower.contains('channels') ||
         keyLower.contains('parse_mode')) {
-      return AppLocalizations.of(context).workflowConfigGroupAdvanced;
+      return appL10n().workflowConfigGroupAdvanced;
     }
     
     return null; // بدون گروه
@@ -1461,7 +1462,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     }
 
     // ترجمه از AppLocalizations برای کلیدهای متداول
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final localized = _getConfigFieldLabel(key, t);
     if (localized != null) return localized;
 
@@ -1613,7 +1614,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
   /// نمایش Reference Selector
   void _showReferenceSelector(String fieldKey, {Map<String, dynamic>? fieldSchema}) {
     if (widget.allNodes == null || widget.allNodes!.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).workflowConfigNoNodesToSelect);
+      SnackBarHelper.show(context, message: appL10n().workflowConfigNoNodesToSelect);
       return;
     }
 
@@ -1703,7 +1704,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).workflowConfigNoTelegramUsers,
+                      appL10n().workflowConfigNoTelegramUsers,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: SemanticColorResolver.warning(context),
                       ),
@@ -1721,7 +1722,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   decoration: InputDecoration(
                     labelText: _formatKey(key),
                     border: OutlineInputBorder(),
-                    helperText: description ?? AppLocalizations.of(context).workflowConfigSelectTelegramUser,
+                    helperText: description ?? appL10n().workflowConfigSelectTelegramUser,
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1736,7 +1737,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   ),
                   items: _telegramUsers.map((user) {
                     final userId = user['user_id']?.toString() ?? '';
-                    final name = user['name']?.toString() ?? AppLocalizations.of(context).workflowConfigUserDefault;
+                    final name = user['name']?.toString() ?? appL10n().workflowConfigUserDefault;
                     final email = user['email']?.toString() ?? '';
                     final role = user['role']?.toString() ?? 'member';
                     
@@ -1763,7 +1764,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(context).workflowConfigOwner,
+                                    appL10n().workflowConfigOwner,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onPrimaryContainer,
                                       fontSize: 10,
@@ -1785,7 +1786,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     );
                   }).toList(),
                   validator: required && selectedUserId == null
-                      ? (v) => AppLocalizations.of(context).workflowNodeFieldRequired
+                      ? (v) => appL10n().workflowNodeFieldRequired
                       : null,
                   onChanged: (newValue) {
                     setState(() {
@@ -1804,7 +1805,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     padding: const EdgeInsets.only(top: 8),
                     child: OutlinedButton.icon(
                       icon: Icon(Icons.link, size: 16),
-                      label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                      label: Text(appL10n().workflowConfigUsePreviousNode),
                       onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                     ),
                   ),
@@ -1847,7 +1848,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).workflowConfigNoBaleUsers,
+                      appL10n().workflowConfigNoBaleUsers,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: SemanticColorResolver.warning(context),
                       ),
@@ -1865,7 +1866,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   decoration: InputDecoration(
                     labelText: _formatKey(key),
                     border: OutlineInputBorder(),
-                    helperText: description ?? AppLocalizations.of(context).workflowConfigSelectBaleUser,
+                    helperText: description ?? appL10n().workflowConfigSelectBaleUser,
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1880,7 +1881,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   ),
                   items: _baleUsers.map((user) {
                     final userId = user['user_id']?.toString() ?? '';
-                    final name = user['name']?.toString() ?? AppLocalizations.of(context).workflowConfigUserDefault;
+                    final name = user['name']?.toString() ?? appL10n().workflowConfigUserDefault;
                     final email = user['email']?.toString() ?? '';
                     final role = user['role']?.toString() ?? 'member';
                     
@@ -1907,7 +1908,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    AppLocalizations.of(context).workflowConfigOwner,
+                                    appL10n().workflowConfigOwner,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onPrimaryContainer,
                                       fontSize: 10,
@@ -1929,7 +1930,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     );
                   }).toList(),
                   validator: required && selectedUserId == null
-                      ? (v) => AppLocalizations.of(context).workflowNodeFieldRequired
+                      ? (v) => appL10n().workflowNodeFieldRequired
                       : null,
                   onChanged: (newValue) {
                     setState(() {
@@ -1947,7 +1948,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     padding: const EdgeInsets.only(top: 8),
                     child: OutlinedButton.icon(
                       icon: Icon(Icons.link, size: 16),
-                      label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                      label: Text(appL10n().workflowConfigUsePreviousNode),
                       onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                     ),
                   ),
@@ -2024,17 +2025,17 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           TextFormField(
             key: ValueKey(displayText),
             readOnly: true,
-            initialValue: displayText.isEmpty ? (strVal == 'today' ? AppLocalizations.of(context).workflowConfigToday : '') : displayText,
+            initialValue: displayText.isEmpty ? (strVal == 'today' ? appL10n().workflowConfigToday : '') : displayText,
             decoration: InputDecoration(
               labelText: _formatKey(key),
               border: const OutlineInputBorder(),
-              helperText: description ?? AppLocalizations.of(context).workflowConfigDateHelper,
+              helperText: description ?? appL10n().workflowConfigDateHelper,
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
                     icon: Icon(Icons.calendar_today),
-                    tooltip: AppLocalizations.of(context).workflowConfigSelectDate,
+                    tooltip: appL10n().workflowConfigSelectDate,
                     onPressed: () => _openDatePickerForKey(key, parsedDate),
                   ),
                   if (required)
@@ -2043,7 +2044,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               ),
             ),
             validator: required && parsedDate == null && strVal != 'today'
-                ? (v) => AppLocalizations.of(context).workflowNodeFieldRequired
+                ? (v) => appL10n().workflowNodeFieldRequired
                 : null,
             onTap: () => _openDatePickerForKey(key, parsedDate),
           ),
@@ -2052,7 +2053,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -2100,7 +2101,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   if (widget.allNodes != null && widget.allNodes!.isNotEmpty)
                     IconButton(
                       icon: Icon(Icons.select_all, size: 18),
-                      tooltip: AppLocalizations.of(context).workflowConfigSelectFromNodes,
+                      tooltip: appL10n().workflowConfigSelectFromNodes,
                       onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                     ),
                   if (required)
@@ -2110,7 +2111,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             ),
             validator: required
                 ? (_) => c.text.trim().isEmpty
-                    ? AppLocalizations.of(context).workflowNodeFieldRequired
+                    ? appL10n().workflowNodeFieldRequired
                     : null
                 : null,
             onChanged: (v) {
@@ -2132,7 +2133,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 4, right: 12),
               child: Text(
-                AppLocalizations.of(context).workflowConfigValueUsesNode,
+                appL10n().workflowConfigValueUsesNode,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.primary,
                   fontStyle: FontStyle.italic,
@@ -2314,7 +2315,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -2413,7 +2414,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
     String? description,
   ) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final raw = (currentValue?.toString() ?? '').trim();
     if (raw.startsWith(r'$')) {
@@ -2682,7 +2683,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 padding: const EdgeInsets.only(top: 8),
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.link, size: 16),
-                  label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                  label: Text(appL10n().workflowConfigUsePreviousNode),
                   onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                 ),
               ),
@@ -2716,16 +2717,16 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           TextFormField(
             controller: c,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).workflowConfigPersonIdLabel,
+              labelText: appL10n().workflowConfigPersonIdLabel,
               border: OutlineInputBorder(),
-              helperText: AppLocalizations.of(context).workflowConfigPersonIdHelper,
+              helperText: appL10n().workflowConfigPersonIdHelper,
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.allNodes != null && widget.allNodes!.isNotEmpty)
                     IconButton(
                       icon: Icon(Icons.link, size: 18),
-                      tooltip: AppLocalizations.of(context).workflowConfigUsePreviousNode,
+                      tooltip: appL10n().workflowConfigUsePreviousNode,
                       onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                     ),
                   if (required)
@@ -2735,7 +2736,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             ),
             validator: required
                 ? (_) => c.text.trim().isEmpty
-                    ? AppLocalizations.of(context).workflowNodeFieldRequired
+                    ? appL10n().workflowNodeFieldRequired
                     : null
                 : null,
             onChanged: (v) {
@@ -2787,7 +2788,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               initialProductId: _parseIntOrNull(currentValue),
               required: required,
               label: _formatKey(key),
-              description: description ?? AppLocalizations.of(context).workflowConfigProductIdLabel,
+              description: description ?? appL10n().workflowConfigProductIdLabel,
               onChanged: (id) {
                 setState(() {
                   _disposeWorkflowTextController(key);
@@ -2804,7 +2805,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 padding: const EdgeInsets.only(top: 8),
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.link, size: 16),
-                  label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                  label: Text(appL10n().workflowConfigUsePreviousNode),
                   onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                 ),
               ),
@@ -2813,7 +2814,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       );
     }
 
-    return _buildPersonSelector(key, schema, currentValue, required, description ?? AppLocalizations.of(context).workflowConfigProductIdHelper);
+    return _buildPersonSelector(key, schema, currentValue, required, description ?? appL10n().workflowConfigProductIdHelper);
   }
 
   /// ساخت تنظیمات تخفیف (object با type و value)
@@ -2863,14 +2864,14 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 child: DropdownButtonFormField<String>(
                   value: enumValues.contains(type) ? type : enumValues.firstOrNull?.toString(),
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).workflowConfigType,
+                    labelText: appL10n().workflowConfigType,
                     border: const OutlineInputBorder(),
                   ),
                   items: enumValues.map((e) {
                     final v = e.toString();
                     final label = v == 'percent'
-                        ? AppLocalizations.of(context).workflowConfigPercent
-                        : (v == 'fixed' ? AppLocalizations.of(context).workflowConfigFixedAmount : v);
+                        ? appL10n().workflowConfigPercent
+                        : (v == 'fixed' ? appL10n().workflowConfigFixedAmount : v);
                     return DropdownMenuItem<String>(value: v, child: Text(label));
                   }).toList(),
                   onChanged: (v) {
@@ -2891,8 +2892,8 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   initialValue: valueStr,
                   decoration: InputDecoration(
                     labelText: type == 'percent'
-                        ? AppLocalizations.of(context).workflowConfigDiscountPercent
-                        : AppLocalizations.of(context).workflowConfigDiscountAmount,
+                        ? appL10n().workflowConfigDiscountPercent
+                        : appL10n().workflowConfigDiscountAmount,
                     border: const OutlineInputBorder(),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -3054,7 +3055,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.add, size: 18),
-                label: Text(AppLocalizations.of(context).workflowConfigAddLineItem),
+                label: Text(appL10n().workflowConfigAddLineItem),
                 onPressed: () {
                   setState(() {
                     final newItems = List<Map<String, dynamic>>.from(items);
@@ -3076,7 +3077,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -3126,7 +3127,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             currentValue.map((e) => e is Map ? Map<String, dynamic>.from(e as Map) : <String, dynamic>{}))
         : <Map<String, dynamic>>[];
 
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final methodLabels = {
       'cash': l10n.workflowConfigCash,
       'bank': l10n.workflowConfigBank,
@@ -3159,7 +3160,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                AppLocalizations.of(context).workflowConfigNoPaymentsYet,
+                appL10n().workflowConfigNoPaymentsYet,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -3183,7 +3184,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   children: [
                     Row(
                       children: [
-                        Text(AppLocalizations.of(context).workflowConfigPaymentN(idx + 1), style: Theme.of(context).textTheme.titleSmall),
+                        Text(appL10n().workflowConfigPaymentN(idx + 1), style: Theme.of(context).textTheme.titleSmall),
                         const Spacer(),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, size: 20),
@@ -3208,7 +3209,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                             child: TextFormField(
                               initialValue: p['amount']?.toString(),
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).workflowConfigAmount,
+                                labelText: appL10n().workflowConfigAmount,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
@@ -3233,7 +3234,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                           child: DropdownButtonFormField<String>(
                             value: (p['payment_method'] ?? 'cash').toString(),
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).workflowConfigPaymentMethod,
+                              labelText: appL10n().workflowConfigPaymentMethod,
                               border: const OutlineInputBorder(),
                               isDense: true,
                             ),
@@ -3273,12 +3274,12 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                             return DropdownButtonFormField<int?>(
                               value: hasSel ? selId : null,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).workflowConfigAccountSelect,
+                                labelText: appL10n().workflowConfigAccountSelect,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                               items: [
-                                DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
+                                DropdownMenuItem<int?>(value: null, child: Text(appL10n().workflowConfigNotSelected)),
                                 ...accountItems.map((a) {
                                   final id = (a['id'] as num?)?.toInt();
                                   final code = a['code']?.toString() ?? '';
@@ -3309,7 +3310,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                       child: TextFormField(
                         initialValue: p['description']?.toString(),
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).workflowConfigDescription,
+                          labelText: appL10n().workflowConfigDescription,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -3336,7 +3337,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.add, size: 18),
-                label: Text(AppLocalizations.of(context).workflowConfigAddPayment),
+                label: Text(appL10n().workflowConfigAddPayment),
                 onPressed: () {
                   setState(() {
                     final newList = List<Map<String, dynamic>>.from(payments);
@@ -3400,7 +3401,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     child: TextFormField(
                       initialValue: val,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).workflowConfigItemN(idx + 1),
+                        labelText: appL10n().workflowConfigItemN(idx + 1),
                         border: const OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -3431,7 +3432,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           }),
           OutlinedButton.icon(
             icon: const Icon(Icons.add, size: 18),
-                label: Text(AppLocalizations.of(context).workflowConfigAddItem),
+                label: Text(appL10n().workflowConfigAddItem),
             onPressed: () {
               setState(() {
                 final newList = List<String>.from(list);
@@ -3492,23 +3493,23 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             maxLines: 6,
             minLines: 3,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).workflowConfigJsonLabel,
+              labelText: appL10n().workflowConfigJsonLabel,
               border: const OutlineInputBorder(),
-              hintText: AppLocalizations.of(context).workflowConfigJsonHint,
+              hintText: appL10n().workflowConfigJsonHint,
               alignLabelWithHint: true,
               errorText: null,
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) {
                 if (required) {
-                  return AppLocalizations.of(context).workflowNodeFieldRequired;
+                  return appL10n().workflowNodeFieldRequired;
                 }
                 return null;
               }
               try {
                 jsonDecode(v);
               } catch (e) {
-                return AppLocalizations.of(context).workflowConfigInvalidJson;
+                return appL10n().workflowConfigInvalidJson;
               }
               return null;
             },
@@ -3574,11 +3575,11 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 decoration: InputDecoration(
                   labelText: _formatKey(key),
                   border: const OutlineInputBorder(),
-                  helperText: description ?? AppLocalizations.of(context).workflowConfigSelectWarehouse,
+                  helperText: description ?? appL10n().workflowConfigSelectWarehouse,
                   suffixIcon: required ? Icon(Icons.star, size: 12, color: SemanticColorResolver.negative(context)) : null,
                 ),
                 items: [
-                  DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
+                  DropdownMenuItem<int?>(value: null, child: Text(appL10n().workflowConfigNotSelected)),
                   ...warehouses.map((w) => DropdownMenuItem<int?>(
                     value: w.id,
                     child: Text('${w.name} (${w.code})'),
@@ -3602,7 +3603,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -3648,11 +3649,11 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 decoration: InputDecoration(
                   labelText: _formatKey(key),
                   border: const OutlineInputBorder(),
-                  helperText: description ?? AppLocalizations.of(context).workflowConfigSelectAccount,
+                  helperText: description ?? appL10n().workflowConfigSelectAccount,
                   suffixIcon: required ? Icon(Icons.star, size: 12, color: SemanticColorResolver.negative(context)) : null,
                 ),
                 items: [
-                  DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
+                  DropdownMenuItem<int?>(value: null, child: Text(appL10n().workflowConfigNotSelected)),
                   ...accounts.map((a) {
                     final id = (a['id'] as num?)?.toInt();
                     final code = a['code']?.toString() ?? '';
@@ -3681,7 +3682,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -3723,14 +3724,14 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 decoration: InputDecoration(
                   labelText: _formatKey(key),
                   border: const OutlineInputBorder(),
-                  helperText: description ?? AppLocalizations.of(context).workflowConfigSelectFiscalYear,
+                  helperText: description ?? appL10n().workflowConfigSelectFiscalYear,
                   suffixIcon: required ? Icon(Icons.star, size: 12, color: SemanticColorResolver.negative(context)) : null,
                 ),
                 items: [
-                  DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
+                  DropdownMenuItem<int?>(value: null, child: Text(appL10n().workflowConfigNotSelected)),
                   ...years.map((y) {
                     final id = (y['id'] as num?)?.toInt();
-                    final title = y['title']?.toString() ?? y['name']?.toString() ?? AppLocalizations.of(context).workflowConfigFiscalYearDefault;
+                    final title = y['title']?.toString() ?? y['name']?.toString() ?? appL10n().workflowConfigFiscalYearDefault;
                     return DropdownMenuItem<int?>(
                       value: id,
                       child: Text(title),
@@ -3755,7 +3756,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -3801,7 +3802,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   suffixIcon: required ? Icon(Icons.star, size: 12, color: SemanticColorResolver.negative(context)) : null,
                 ),
                 items: [
-                  DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
+                  DropdownMenuItem<int?>(value: null, child: Text(appL10n().workflowConfigNotSelected)),
                   ...users.map((u) => DropdownMenuItem<int?>(
                     value: u.userId,
                     child: Text('${u.userName}${u.userEmail.isNotEmpty ? ' (${u.userEmail})' : ''}'),
@@ -3825,7 +3826,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -3867,7 +3868,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   if (widget.allNodes != null && widget.allNodes!.isNotEmpty)
                     IconButton(
                       icon: Icon(Icons.select_all, size: 18),
-                      tooltip: AppLocalizations.of(context).workflowConfigSelectFromNodes,
+                      tooltip: appL10n().workflowConfigSelectFromNodes,
                       onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                     ),
                   if (required)
@@ -3878,7 +3879,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             keyboardType: isReference ? TextInputType.text : TextInputType.number,
             validator: required
                 ? (_) => c.text.trim().isEmpty
-                    ? AppLocalizations.of(context).workflowNodeFieldRequired
+                    ? appL10n().workflowNodeFieldRequired
                     : null
                 : null,
             onChanged: (v) {
@@ -3912,7 +3913,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 4, right: 12),
               child: Text(
-                AppLocalizations.of(context).workflowConfigValueUsesNode,
+                appL10n().workflowConfigValueUsesNode,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.primary,
                   fontStyle: FontStyle.italic,
@@ -3959,7 +3960,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 12),
-                  Text(AppLocalizations.of(context).wfNodeLoadingCurrencies),
+                  Text(appL10n().wfNodeLoadingCurrencies),
                 ],
               ),
             )
@@ -3977,7 +3978,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).wfNodeNoCurrencyFoundPleaseEnterA,
+                      appL10n().wfNodeNoCurrencyFoundPleaseEnterA,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: SemanticColorResolver.warning(context),
                       ),
@@ -4026,7 +4027,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            AppLocalizations.of(context).reportTemplateDefaultBadge,
+                            appL10n().reportTemplateDefaultBadge,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onPrimaryContainer,
                               fontSize: 10,
@@ -4038,7 +4039,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                 );
               }).toList(),
               validator: required
-                  ? (v) => v == null ? AppLocalizations.of(context).walletPayoutsAdminFormRequired : null
+                  ? (v) => v == null ? appL10n().walletPayoutsAdminFormRequired : null
                   : null,
               onChanged: (newValue) {
                 setState(() {
@@ -4055,7 +4056,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(
                 icon: Icon(Icons.link, size: 16),
-                label: Text(AppLocalizations.of(context).workflowConfigUsePreviousNode),
+                label: Text(appL10n().workflowConfigUsePreviousNode),
                 onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
               ),
             ),
@@ -4080,7 +4081,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Text(
-          AppLocalizations.of(context).workflowConfigEnumRequiredForMultiSelect,
+          appL10n().workflowConfigEnumRequiredForMultiSelect,
           style: TextStyle(color: SemanticColorResolver.negative(context)),
         ),
       );
@@ -4143,7 +4144,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                AppLocalizations.of(context).workflowConfigSelectAtLeastOne,
+                appL10n().workflowConfigSelectAtLeastOne,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: SemanticColorResolver.negative(context),
                 ),
@@ -4183,7 +4184,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
                   if (widget.allNodes != null && widget.allNodes!.isNotEmpty)
                     IconButton(
                       icon: Icon(Icons.select_all, size: 18),
-                      tooltip: AppLocalizations.of(context).workflowConfigSelectFromNodes,
+                      tooltip: appL10n().workflowConfigSelectFromNodes,
                       onPressed: () => _showReferenceSelector(key, fieldSchema: schema),
                     ),
                   if (required)
@@ -4193,7 +4194,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
             ),
             validator: required
                 ? (_) => c.text.trim().isEmpty
-                    ? AppLocalizations.of(context).workflowNodeFieldRequired
+                    ? appL10n().workflowNodeFieldRequired
                     : null
                 : null,
             onChanged: (v) {
@@ -4212,7 +4213,7 @@ class _WorkflowNodeConfigDialogState extends State<WorkflowNodeConfigDialog> {
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 12),
             child: Text(
-              AppLocalizations.of(context).workflowConfigValueUsesNode,
+              appL10n().workflowConfigValueUsesNode,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.primary,
                 fontStyle: FontStyle.italic,
@@ -4292,7 +4293,7 @@ class _InvoiceItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final productId = item['product_id'];
     final qty = (item['quantity'] as num?)?.toDouble() ?? 1;
     final unitPrice = item['unit_price'] != null ? (item['unit_price'] as num?)?.toDouble() : null;
@@ -4521,7 +4522,7 @@ class _WorkflowPersonSelectorFieldState extends State<_WorkflowPersonSelectorFie
         businessId: widget.businessId,
         selectedPerson: _selectedPerson,
         label: widget.label,
-        hintText: AppLocalizations.of(context).workflowConfigSearchSelectPerson,
+        hintText: appL10n().workflowConfigSearchSelectPerson,
         isRequired: widget.required,
         personTypes: widget.personTypes,
         onChanged: (p) {
@@ -4540,7 +4541,7 @@ class _WorkflowPersonSelectorFieldState extends State<_WorkflowPersonSelectorFie
           businessId: widget.businessId,
           selectedPerson: person,
           label: widget.label,
-          hintText: AppLocalizations.of(context).workflowConfigSearchSelectPerson,
+          hintText: appL10n().workflowConfigSearchSelectPerson,
           isRequired: widget.required,
           personTypes: widget.personTypes,
           onChanged: (p) {
@@ -4615,7 +4616,7 @@ class _WorkflowProductSelectorFieldState extends State<_WorkflowProductSelectorF
         businessId: widget.businessId,
         selectedProduct: _selectedProduct,
         label: widget.label,
-        hintText: AppLocalizations.of(context).workflowConfigSearchSelectProduct,
+        hintText: appL10n().workflowConfigSearchSelectProduct,
         onChanged: (p) {
           _selectedProduct = p;
           final id = p != null ? (p['id'] as int?) : null;
@@ -4633,7 +4634,7 @@ class _WorkflowProductSelectorFieldState extends State<_WorkflowProductSelectorF
           businessId: widget.businessId,
           selectedProduct: product,
           label: widget.label,
-          hintText: AppLocalizations.of(context).workflowConfigSearchSelectProduct,
+          hintText: appL10n().workflowConfigSearchSelectProduct,
           onChanged: (p) {
             setState(() => _selectedProduct = p);
             final id = p != null ? (p['id'] as int?) : null;
@@ -4688,14 +4689,14 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
     if (_selectedNode == null) {
       // مرحله 1: انتخاب نود
       return AlertDialog(
-        title: Text(AppLocalizations.of(context).workflowConfigReferenceTitle),
+        title: Text(appL10n().workflowConfigReferenceTitle),
         content: SizedBox(
           width: 400,
           height: 400,
           child: availableNodes.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text(AppLocalizations.of(context).workflowConfigNoNodesAvailable),
+                  child: Text(appL10n().workflowConfigNoNodesAvailable),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -4703,7 +4704,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
-                        AppLocalizations.of(context).workflowConfigStep1Node,
+                        appL10n().workflowConfigStep1Node,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.bold,
@@ -4742,14 +4743,14 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context).workflowConfigCancel),
+            child: Text(appL10n().workflowConfigCancel),
           ),
         ],
       );
     } else {
       // مرحله 2: انتخاب فیلد یا استفاده از کل نود
       return AlertDialog(
-        title: Text(AppLocalizations.of(context).workflowConfigSelectDataFrom(_selectedNode!.label ?? '')),
+        title: Text(appL10n().workflowConfigSelectDataFrom(_selectedNode!.label ?? '')),
         content: SizedBox(
           width: 400,
           height: 400,
@@ -4759,7 +4760,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  AppLocalizations.of(context).workflowConfigStep2Data,
+                  appL10n().workflowConfigStep2Data,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -4771,8 +4772,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
                 color: theme.colorScheme.surfaceVariant.withOpacity(0.5),
                 child: ListTile(
                   leading: Icon(Icons.dataset, color: theme.colorScheme.primary),
-                  title: Text(AppLocalizations.of(context).workflowConfigUseFullNodeOutput),
-                  subtitle: Text(AppLocalizations.of(context).workflowConfigFullNodeOutputDesc),
+                  title: Text(appL10n().workflowConfigUseFullNodeOutput),
+                  subtitle: Text(appL10n().workflowConfigFullNodeOutputDesc),
                   trailing: const Icon(Icons.check_circle_outline),
                   onTap: () {
                     final reference = '\$${_selectedNode!.id}';
@@ -4783,7 +4784,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
               ),
               const SizedBox(height: 12),
               Text(
-                AppLocalizations.of(context).workflowConfigOrSelectField,
+                appL10n().workflowConfigOrSelectField,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -4802,11 +4803,11 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
                 _selectedNode = null;
               });
             },
-            child: Text(AppLocalizations.of(context).workflowConfigBack),
+            child: Text(appL10n().workflowConfigBack),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context).workflowConfigCancel),
+            child: Text(appL10n().workflowConfigCancel),
           ),
         ],
       );
@@ -4814,7 +4815,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
   }
 
   Widget _buildFieldsList(ThemeData theme) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final fields = _getSuggestedFields(_selectedNode!, t);
 
     if (fields.isEmpty) {
@@ -4922,11 +4923,11 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
       if (key.contains('assigned')) {
         return [
           _workflowSuggestedField('lead_id', t.workflowFieldLeadId, t.workflowFieldDescLeadId, 'number'),
-          _workflowSuggestedField('old_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatOldAssignedUserId, AppLocalizations.of(context).wfNodeBeforeAssignmentChange, 'number'),
-          _workflowSuggestedField('new_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatNewAssignedUserId, AppLocalizations.of(context).wfNodeAfterAssignmentChange, 'number'),
-          _workflowSuggestedField('lead_code', AppLocalizations.of(context).wfNodeLeadCode, AppLocalizations.of(context).wfNodeUniqueLeadCode, 'string'),
-          _workflowSuggestedField('stage_name', AppLocalizations.of(context).wfNodeStageName, AppLocalizations.of(context).wfNodeCurrentLeadStageName, 'string'),
-          _workflowSuggestedField('assigned_to_user_name', AppLocalizations.of(context).wfNodeOwnerName, AppLocalizations.of(context).wfNodeAssignedUserName, 'string'),
+          _workflowSuggestedField('old_assigned_to_user_id', appL10n().workflowFieldCrmChatOldAssignedUserId, appL10n().wfNodeBeforeAssignmentChange, 'number'),
+          _workflowSuggestedField('new_assigned_to_user_id', appL10n().workflowFieldCrmChatNewAssignedUserId, appL10n().wfNodeAfterAssignmentChange, 'number'),
+          _workflowSuggestedField('lead_code', appL10n().wfNodeLeadCode, appL10n().wfNodeUniqueLeadCode, 'string'),
+          _workflowSuggestedField('stage_name', appL10n().wfNodeStageName, appL10n().wfNodeCurrentLeadStageName, 'string'),
+          _workflowSuggestedField('assigned_to_user_name', appL10n().wfNodeOwnerName, appL10n().wfNodeAssignedUserName, 'string'),
         ];
       }
       if (key.contains('stage_changed')) {
@@ -4936,8 +4937,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
               'old_stage_id', t.workflowFieldOldStageId, t.workflowFieldDescOldStageId, 'number'),
           _workflowSuggestedField(
               'new_stage_id', t.workflowFieldNewStageId, t.workflowFieldDescNewStageId, 'number'),
-          _workflowSuggestedField('old_stage_name', AppLocalizations.of(context).wfNodePreviousStageName, AppLocalizations.of(context).wfNodeStageTextBeforeChange, 'string'),
-          _workflowSuggestedField('new_stage_name', AppLocalizations.of(context).wfNodeNewStageName, AppLocalizations.of(context).wfNodeStageTextAfterChange, 'string'),
+          _workflowSuggestedField('old_stage_name', appL10n().wfNodePreviousStageName, appL10n().wfNodeStageTextBeforeChange, 'string'),
+          _workflowSuggestedField('new_stage_name', appL10n().wfNodeNewStageName, appL10n().wfNodeStageTextAfterChange, 'string'),
         ];
       }
       if (key.contains('converted')) {
@@ -4953,7 +4954,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
             t.workflowFieldDescProcessDefinitionId, 'number'),
         _workflowSuggestedField('stage_id', t.workflowFieldStageId, t.workflowFieldDescStageId, 'number'),
         _workflowSuggestedField('name', t.workflowFieldName, t.workflowFieldDescName, 'string'),
-        _workflowSuggestedField('source_code', AppLocalizations.of(context).wfNodeSourceCode, AppLocalizations.of(context).wfNodeLeadSourceInCrm, 'string'),
+        _workflowSuggestedField('source_code', appL10n().wfNodeSourceCode, appL10n().wfNodeLeadSourceInCrm, 'string'),
         _workflowSuggestedField('mobile', t.workflowFieldMobile, t.workflowFieldDescMobile, 'string'),
         _workflowSuggestedField('email', t.workflowFieldEmail, t.workflowFieldDescEmail, 'string'),
       ];
@@ -4961,13 +4962,13 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
 
     if (key.startsWith('crm.activity')) {
       return [
-        _workflowSuggestedField('activity_id', AppLocalizations.of(context).wfNodeActivityId, AppLocalizations.of(context).wfNodeActivityRecordId, 'number'),
-        _workflowSuggestedField('activity_code', AppLocalizations.of(context).wfNodeActivityCode, AppLocalizations.of(context).wfNodeUniqueActivityCode, 'string'),
-        _workflowSuggestedField('activity_type', AppLocalizations.of(context).personDlgActivityType, 'call | email | meeting | note', 'string'),
+        _workflowSuggestedField('activity_id', appL10n().wfNodeActivityId, appL10n().wfNodeActivityRecordId, 'number'),
+        _workflowSuggestedField('activity_code', appL10n().wfNodeActivityCode, appL10n().wfNodeUniqueActivityCode, 'string'),
+        _workflowSuggestedField('activity_type', appL10n().personDlgActivityType, 'call | email | meeting | note', 'string'),
         _workflowSuggestedField('person_id', t.workflowFieldPersonId, t.workflowFieldDescPersonId, 'number'),
         _workflowSuggestedField('lead_id', t.workflowFieldLeadId, t.workflowFieldDescLeadId, 'number'),
         _workflowSuggestedField('deal_id', t.workflowFieldDealId, t.workflowFieldDescDealId, 'number'),
-        _workflowSuggestedField('subject', AppLocalizations.of(context).workflowConfigFieldSubject, AppLocalizations.of(context).wfNodeActivitySubject, 'string'),
+        _workflowSuggestedField('subject', appL10n().workflowConfigFieldSubject, appL10n().wfNodeActivitySubject, 'string'),
       ];
     }
 
@@ -4975,8 +4976,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
       if (key.contains('assigned')) {
         return [
           _workflowSuggestedField('deal_id', t.workflowFieldDealId, t.workflowFieldDescDealId, 'number'),
-          _workflowSuggestedField('old_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatOldAssignedUserId, AppLocalizations.of(context).wfNodeBeforeAssignmentChange, 'number'),
-          _workflowSuggestedField('new_assigned_to_user_id', AppLocalizations.of(context).workflowFieldCrmChatNewAssignedUserId, AppLocalizations.of(context).wfNodeAfterAssignmentChange, 'number'),
+          _workflowSuggestedField('old_assigned_to_user_id', appL10n().workflowFieldCrmChatOldAssignedUserId, appL10n().wfNodeBeforeAssignmentChange, 'number'),
+          _workflowSuggestedField('new_assigned_to_user_id', appL10n().workflowFieldCrmChatNewAssignedUserId, appL10n().wfNodeAfterAssignmentChange, 'number'),
           _workflowSuggestedField('title', t.workflowFieldTitle, t.workflowFieldDescTitle, 'string'),
           _workflowSuggestedField('person_name', t.workflowFieldPersonName, t.workflowFieldDescPersonName, 'string'),
         ];
@@ -4986,7 +4987,7 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
           _workflowSuggestedField('deal_id', t.workflowFieldDealId, t.workflowFieldDescDealId, 'number'),
           _workflowSuggestedField('amount', t.workflowFieldAmount, t.workflowFieldDescAmount, 'number'),
           _workflowSuggestedField('is_win', t.workflowFieldIsWin, t.workflowFieldDescIsWin, 'boolean'),
-          _workflowSuggestedField('is_lost', AppLocalizations.of(context).wfNodeDealLost, AppLocalizations.of(context).wfNodeTrueIfTheStageIsA, 'boolean'),
+          _workflowSuggestedField('is_lost', appL10n().wfNodeDealLost, appL10n().wfNodeTrueIfTheStageIsA, 'boolean'),
           _workflowSuggestedField('document_id', t.workflowFieldDocumentId, t.workflowFieldDescDocumentId, 'number'),
         ];
       }
@@ -4997,8 +4998,8 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
               'old_stage_id', t.workflowFieldOldStageId, t.workflowFieldDescOldStageId, 'number'),
           _workflowSuggestedField(
               'new_stage_id', t.workflowFieldNewStageId, t.workflowFieldDescNewStageId, 'number'),
-          _workflowSuggestedField('old_stage_name', AppLocalizations.of(context).wfNodePreviousStageName, AppLocalizations.of(context).wfNodeStageTextBeforeChange, 'string'),
-          _workflowSuggestedField('new_stage_name', AppLocalizations.of(context).wfNodeNewStageName, AppLocalizations.of(context).wfNodeStageTextAfterChange, 'string'),
+          _workflowSuggestedField('old_stage_name', appL10n().wfNodePreviousStageName, appL10n().wfNodeStageTextBeforeChange, 'string'),
+          _workflowSuggestedField('new_stage_name', appL10n().wfNodeNewStageName, appL10n().wfNodeStageTextAfterChange, 'string'),
         ];
       }
       return [
@@ -5295,13 +5296,13 @@ class _ReferenceSelectorDialogState extends State<_ReferenceSelectorDialog> {
   String _getNodeTypeLabel(WorkflowNodeType type) {
     switch (type) {
       case WorkflowNodeType.trigger:
-        return AppLocalizations.of(context).wfNodeTrigger;
+        return appL10n().wfNodeTrigger;
       case WorkflowNodeType.action:
-        return AppLocalizations.of(context).wfNodeAction;
+        return appL10n().wfNodeAction;
       case WorkflowNodeType.condition:
-        return AppLocalizations.of(context).wfNodeCondition;
+        return appL10n().wfNodeCondition;
       case WorkflowNodeType.loop:
-        return AppLocalizations.of(context).wfNodeLoop;
+        return appL10n().wfNodeLoop;
     }
   }
 
@@ -5362,7 +5363,7 @@ class _BasalamInactivePluginBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Material(
       color: theme.colorScheme.errorContainer.withOpacity(0.45),
       borderRadius: BorderRadius.circular(8),

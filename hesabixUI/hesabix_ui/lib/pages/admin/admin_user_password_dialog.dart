@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/config/app_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -74,7 +75,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
     final name = (map['full_name'] as String?) ??
         '${map['first_name'] ?? ''} ${map['last_name'] ?? ''}'.trim();
     if (name.isNotEmpty) return name;
-    return AppLocalizations.of(context).user;
+    return appL10n().user;
   }
 
   void _msg(String m, {bool err = false}) {
@@ -106,16 +107,16 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
           if (!context.mounted) return;
           await _showResultDialog(
             context,
-            title: AppLocalizations.of(context).aAdminUserPasswordDialogPasswordResetLink,
+            title: appL10n().aAdminUserPasswordDialogPasswordResetLink,
             body: displayUrl,
-            hint: AppLocalizations.of(context).aAdminUserPasswordDialogCopyThisLinkAndSendIt,
+            hint: appL10n().aAdminUserPasswordDialogCopyThisLinkAndSendIt,
           );
         } else {
           if (!mounted) return;
           _msg(
             _sendNotification
-                ? AppLocalizations.of(context).aAdminUserPasswordDialogTheTokenWasSavedIfNotifications
-                : AppLocalizations.of(context).aAdminUserPasswordDialogTheResetTokenWasSavedConfigure,
+                ? appL10n().aAdminUserPasswordDialogTheTokenWasSavedIfNotifications
+                : appL10n().aAdminUserPasswordDialogTheResetTokenWasSavedConfigure,
           );
         }
         if (!mounted) return;
@@ -125,7 +126,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         return;
       }
     } catch (e) {
-      _msg('${AppLocalizations.of(context).error}: ${_err(e)}', err: true);
+      _msg('${appL10n().error}: ${_err(e)}', err: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -149,7 +150,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         if (!mounted) return;
         widget.onSuccess?.call();
         if (!mounted) return;
-        _msg(AppLocalizations.of(context).aAdminUserPasswordDialogPasswordSaved);
+        _msg(appL10n().aAdminUserPasswordDialogPasswordSaved);
         _pass1.clear();
         _pass2.clear();
         if (!context.mounted) return;
@@ -157,7 +158,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         return;
       }
     } catch (e) {
-      _msg('${AppLocalizations.of(context).error}: ${_err(e)}', err: true);
+      _msg('${appL10n().error}: ${_err(e)}', err: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -169,11 +170,11 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aAdminUserPasswordDialogGenerateARandomPassword),
-        content: Text(AppLocalizations.of(context).aAdminUserPasswordDialogAStrongPasswordIsCreatedAnd),
+        title: Text(appL10n().aAdminUserPasswordDialogGenerateARandomPassword),
+        content: Text(appL10n().aAdminUserPasswordDialogAStrongPasswordIsCreatedAnd),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.of(context).businessConfirmation)),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(appL10n().businessConfirmation)),
         ],
       ),
     );
@@ -192,12 +193,12 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
           if (!context.mounted) return;
           await _showResultDialog(
             context,
-            title: AppLocalizations.of(context).aAdminUserPasswordDialogOneTimePassword,
+            title: appL10n().aAdminUserPasswordDialogOneTimePassword,
             body: plain,
           );
         } else {
           if (!mounted) return;
-          _msg(AppLocalizations.of(context).aAdminUserPasswordDialogAPasswordWasGeneratedButIt);
+          _msg(appL10n().aAdminUserPasswordDialogAPasswordWasGeneratedButIt);
         }
         if (!mounted) return;
         widget.onSuccess?.call();
@@ -206,7 +207,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
         return;
       }
     } catch (e) {
-      _msg('${AppLocalizations.of(context).error}: ${_err(e)}', err: true);
+      _msg('${appL10n().error}: ${_err(e)}', err: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -216,7 +217,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text('${AppLocalizations.of(context).aAdminUserPasswordDialogPassword}: $_displayName'),
+      title: Text('${appL10n().aAdminUserPasswordDialogPassword}: $_displayName'),
       content: SizedBox(
         width: 400,
         child: Form(
@@ -228,9 +229,9 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
                 controller: _tabController,
                 labelStyle: const TextStyle(fontSize: 12),
                 tabs: [
-                  Tab(text: AppLocalizations.of(context).businessesHubRestore),
-                  Tab(text: AppLocalizations.of(context).crmNotesVisibilityShortShared),
-                  Tab(text: AppLocalizations.of(context).repairShopRandom),
+                  Tab(text: appL10n().businessesHubRestore),
+                  Tab(text: appL10n().crmNotesVisibilityShortShared),
+                  Tab(text: appL10n().repairShopRandom),
                 ],
               ),
               const SizedBox(height: 12),
@@ -262,7 +263,7 @@ class _AdminUserPasswordDialogState extends State<_AdminUserPasswordDialog>
       actions: [
         TextButton(
           onPressed: _loading ? null : () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context).close),
+          child: Text(appL10n().close),
         ),
       ],
     );
@@ -286,7 +287,7 @@ class _TokenTab extends StatelessWidget {
     return ListView(
       children: [
         Text(
-          AppLocalizations.of(context).aAdminUserPasswordDialogTheTokenIsSavedOnThe,
+          appL10n().aAdminUserPasswordDialogTheTokenIsSavedOnThe,
           style: const TextStyle(fontSize: 12),
         ),
         SwitchListTile(
@@ -294,14 +295,14 @@ class _TokenTab extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           value: sendNotification,
           onChanged: loading ? null : onChanged,
-          title: Text(AppLocalizations.of(context).aAdminUserPasswordDialogNotifyTheUser, style: const TextStyle(fontSize: 13)),
+          title: Text(appL10n().aAdminUserPasswordDialogNotifyTheUser, style: const TextStyle(fontSize: 13)),
         ),
         const SizedBox(height: 8),
         FilledButton(
           onPressed: loading ? null : onSubmit,
           child: loading
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(AppLocalizations.of(context).aAdminUserPasswordDialogCreateResetToken),
+              : Text(appL10n().aAdminUserPasswordDialogCreateResetToken),
         ),
       ],
     );
@@ -329,12 +330,12 @@ class _DirectTab extends StatelessWidget {
           obscureText: true,
           decoration: InputDecoration(
             isDense: true,
-            labelText: AppLocalizations.of(context).aAdminUserPasswordDialogNewPassword,
+            labelText: appL10n().aAdminUserPasswordDialogNewPassword,
             border: const OutlineInputBorder(),
           ),
           validator: (v) {
             if (v == null || v.length < 8) {
-              return AppLocalizations.of(context).aAdminUserPasswordDialogAtLeast8Characters;
+              return appL10n().aAdminUserPasswordDialogAtLeast8Characters;
             }
             return null;
           },
@@ -345,12 +346,12 @@ class _DirectTab extends StatelessWidget {
           obscureText: true,
           decoration: InputDecoration(
             isDense: true,
-            labelText: AppLocalizations.of(context).aAdminUserPasswordDialogRepeatPassword,
+            labelText: appL10n().aAdminUserPasswordDialogRepeatPassword,
             border: const OutlineInputBorder(),
           ),
           validator: (v) {
             if (v != pass1.text) {
-              return AppLocalizations.of(context).aAdminUserPasswordDialogThePasswordsDoNotMatch;
+              return appL10n().aAdminUserPasswordDialogThePasswordsDoNotMatch;
             }
             return null;
           },
@@ -364,7 +365,7 @@ class _DirectTab extends StatelessWidget {
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(AppLocalizations.of(context).aAdminUserPasswordDialogSavePassword),
+              : Text(appL10n().aAdminUserPasswordDialogSavePassword),
         ),
       ],
     );
@@ -386,7 +387,7 @@ class _RandomTab extends StatelessWidget {
     return ListView(
       children: [
         Text(
-          AppLocalizations.of(context).aAdminUserPasswordDialogASecurePasswordIsCreatedAnd,
+          appL10n().aAdminUserPasswordDialogASecurePasswordIsCreatedAnd,
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -398,7 +399,7 @@ class _RandomTab extends StatelessWidget {
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(AppLocalizations.of(context).aAdminUserPasswordDialogGenerateAndSaveARandomPassword),
+              : Text(appL10n().aAdminUserPasswordDialogGenerateAndSaveARandomPassword),
         ),
       ],
     );
@@ -442,12 +443,12 @@ Future<void> _showResultDialog(
             Clipboard.setData(ClipboardData(text: body));
             Navigator.pop(c);
             messenger?.showSnackBar(
-              SnackBar(content: Text(AppLocalizations.of(context).aAdminUserPasswordDialogCopied)),
+              SnackBar(content: Text(appL10n().aAdminUserPasswordDialogCopied)),
             );
           },
-          child: Text(AppLocalizations.of(context).workflowCopy),
+          child: Text(appL10n().workflowCopy),
         ),
-        TextButton(onPressed: () => Navigator.pop(c), child: Text(AppLocalizations.of(context).close)),
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(appL10n().close)),
       ],
     ),
   );

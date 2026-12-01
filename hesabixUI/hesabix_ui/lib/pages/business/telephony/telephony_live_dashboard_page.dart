@@ -6,6 +6,7 @@ import '../../../core/auth_store.dart';
 import '../../../services/telephony/telephony_api.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/telephony/telephony_l10n.dart';
 import '../../../widgets/telephony/telephony_party.dart';
 
@@ -86,7 +87,7 @@ class _TelephonyLiveDashboardPageState extends State<TelephonyLiveDashboardPage>
     try {
       await _api.controlCall(widget.businessId, callId, action: action, target: target);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).telephonyCommandSent(action))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().telephonyCommandSent(action))));
       }
       _load(silent: true);
     } catch (e) {
@@ -103,7 +104,7 @@ class _TelephonyLiveDashboardPageState extends State<TelephonyLiveDashboardPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canLive) {
       return Scaffold(
         appBar: AppBar(

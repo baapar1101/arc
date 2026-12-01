@@ -5,6 +5,7 @@ import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -245,13 +246,13 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
       return HesabixDateUtils.formatForDisplayWithMonthName(
         Jalali(j.year, j.month, 15).toDateTime(),
         true,
-        AppLocalizations.of(context),
+        appL10n(),
       );
     }
     return HesabixDateUtils.formatForDisplayWithMonthName(
       _monthStartLocal,
       false,
-      AppLocalizations.of(context),
+      appL10n(),
     );
   }
 
@@ -481,7 +482,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
   }
 
   Future<void> _openNoteEditor({Map<String, dynamic>? existing, DateTime? presetDay}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final noteId = existing == null ? null : (existing['id'] as num?)?.toInt();
     if (noteId != null) {
       try {
@@ -809,7 +810,7 @@ class _CrmNotesCalendarPageState extends State<CrmNotesCalendarPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.canReadSection('crm')) {
       return AccessDeniedPage(message: t.accessDenied);
     }

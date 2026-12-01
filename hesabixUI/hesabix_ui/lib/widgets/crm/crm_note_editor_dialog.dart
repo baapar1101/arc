@@ -8,6 +8,7 @@ import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/services/business_dashboard_service.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
@@ -25,7 +26,7 @@ Person _notePerson(int businessId, int id, String? name) {
   return Person(
     id: id,
     businessId: businessId,
-    aliasName: (label != null && label.isNotEmpty) ? label : AppLocalizations.of(context).person,
+    aliasName: (label != null && label.isNotEmpty) ? label : appL10n().person,
     personTypes: const [PersonType.customer],
     createdAt: DateTime(2020, 1, 1),
     updatedAt: DateTime(2020, 1, 1),
@@ -155,7 +156,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
       final dealCode = (e['deal_code'] ?? '').toString();
       final dealTitle = (e['deal_title'] ?? '').toString();
       _dealLabel = [dealCode, dealTitle].where((part) => part.isNotEmpty).join(' — ');
-      if (_dealId != null && _dealLabel.isEmpty) _dealLabel = AppLocalizations.of(context).crmEntLeftOpportunity;
+      if (_dealId != null && _dealLabel.isEmpty) _dealLabel = appL10n().crmEntLeftOpportunity;
       final sh = e['shared_user_ids'];
       if (sh is List) {
         for (final x in sh) {
@@ -251,7 +252,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
     final payload = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => _CrmNoteTypeCreateDialog(t: AppLocalizations.of(context)),
+      builder: (ctx) => _CrmNoteTypeCreateDialog(t: appL10n()),
     );
     if (payload == null || !mounted) return;
     var maxSort = 0;
@@ -276,9 +277,9 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
           }
         }
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmNotesNoteTypeCreated);
+      SnackBarHelper.show(context, message: appL10n().crmNotesNoteTypeCreated);
     } on DioException catch (e) {
-      String msg = '${AppLocalizations.of(context).crmNotesErrorSaving}';
+      String msg = '${appL10n().crmNotesErrorSaving}';
       if (e.error is ApiErrorDetails) {
         msg = (e.error! as ApiErrorDetails).message ?? msg;
       } else if (e.message != null) {
@@ -289,7 +290,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: '${AppLocalizations.of(context).crmNotesErrorSaving}: ${ErrorExtractor.forContext(e, context)}',
+          message: '${appL10n().crmNotesErrorSaving}: ${ErrorExtractor.forContext(e, context)}',
           isError: true,
         );
       }
@@ -336,7 +337,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final mode = _schedulingModeForType(_typeId);
     if (_typeId == null) {
       SnackBarHelper.show(context, message: t.crmNotesType, isError: true);
@@ -408,7 +409,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
   }
 
   Future<void> _delete() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final id = (widget.existing?['id'] as num?)?.toInt();
     if (id == null) return;
     final hasComments = _comments.isNotEmpty;
@@ -1118,7 +1119,7 @@ class _CrmNoteEditorDialogState extends State<CrmNoteEditorDialog> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final media = MediaQuery.of(context);
     final id = (widget.existing?['id'] as num?)?.toInt();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه نمایش نتیجه پرداخت
@@ -97,7 +98,7 @@ class _PaymentResultPageState extends State<PaymentResultPage>
 
                   // عنوان
                   Text(
-                    isSuccess ? AppLocalizations.of(context).payResPaymentSuccessful : AppLocalizations.of(context).aSupportBillingStatsAdminFailedPayments,
+                    isSuccess ? appL10n().payResPaymentSuccessful : appL10n().aSupportBillingStatsAdminFailedPayments,
                     style: const TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
@@ -109,8 +110,8 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                   // پیام
                   Text(
                     isSuccess
-                        ? AppLocalizations.of(context).payResYourTransactionCompletedAndTheWallet
-                        : AppLocalizations.of(context).payResYourTransactionDidNotComplete,
+                        ? appL10n().payResYourTransactionCompletedAndTheWallet
+                        : appL10n().payResYourTransactionDidNotComplete,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 16,
@@ -137,17 +138,17 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                       children: [
                         if (widget.amount != null)
                           _buildDetailRow(
-                            AppLocalizations.of(context).loanFacilityAmount,
-                            AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${widget.amount!.toStringAsFixed(0)}'),
+                            appL10n().loanFacilityAmount,
+                            appL10n().aSupportBillingStatsAdminP0Irr('${widget.amount!.toStringAsFixed(0)}'),
                           ),
                         if (widget.txId != null)
                           _buildDetailRow(
-                            AppLocalizations.of(context).transactionId,
+                            appL10n().transactionId,
                             widget.txId.toString(),
                           ),
                         if (widget.ref != null)
                           _buildDetailRow(
-                            AppLocalizations.of(context).warehousePostalLabelShowTracking,
+                            appL10n().warehousePostalLabelShowTracking,
                             widget.ref!,
                           ),
                       ],
@@ -174,7 +175,7 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                               ),
                             ),
                             child: Text(
-                              AppLocalizations.of(context).loanFacilityRetry,
+                              appL10n().loanFacilityRetry,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -199,7 +200,7 @@ class _PaymentResultPageState extends State<PaymentResultPage>
                             ),
                           ),
                           child: Text(
-                            AppLocalizations.of(context).payResBackToDashboard,
+                            appL10n().payResBackToDashboard,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,

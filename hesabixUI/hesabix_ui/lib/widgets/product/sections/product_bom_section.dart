@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/bom_service.dart';
 import '../../../models/bom_models.dart';
 import '../../product/bom_editor_dialog.dart';
@@ -73,10 +74,10 @@ class _ProductBomSectionState extends State<ProductBomSection> {
       children: [
         Row(
           children: [
-            Text(AppLocalizations.of(context).bomProductionFormulas, style: Theme.of(context).textTheme.titleMedium),
+            Text(appL10n().bomProductionFormulas, style: Theme.of(context).textTheme.titleMedium),
             const Spacer(),
             Tooltip(
-              message: AppLocalizations.of(context).bomProductionSettings,
+              message: appL10n().bomProductionSettings,
               child: IconButton(
                 onPressed: () async {
                   await showDialog<bool>(
@@ -90,7 +91,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
             FilledButton.icon(
               onPressed: _showCreateDialog,
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).bomAddFormula),
+              label: Text(appL10n().bomAddFormula),
             ),
           ],
         ),
@@ -121,7 +122,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).bomHowToUseAProductionFormula,
+                        appL10n().bomHowToUseAProductionFormula,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -129,7 +130,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        AppLocalizations.of(context).bomToUseTheseFormulasInProduction,
+                        appL10n().bomToUseTheseFormulasInProduction,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                         ),
@@ -142,7 +143,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
           ),
         Expanded(
           child: _items.isEmpty
-              ? Center(child: Text(AppLocalizations.of(context).bomNoFormulaIsDefinedYet))
+              ? Center(child: Text(appL10n().bomNoFormulaIsDefinedYet))
               : ListView.separated(
                   itemCount: _items.length,
                   separatorBuilder: (_, separatorIndex) => const Divider(height: 1),
@@ -192,7 +193,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                                     Icon(Icons.star, size: 14, color: SemanticColorResolver.warning(context)),
                                     SizedBox(width: 4),
                                     Text(
-                                      AppLocalizations.of(context).reportTemplateDefaultBadge,
+                                      appL10n().reportTemplateDefaultBadge,
                                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                         color: SemanticColorResolver.warning(context),
                                         fontWeight: FontWeight.bold,
@@ -236,29 +237,29 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                                   _buildInfoChip(
                                     context,
                                     Icons.trending_up,
-                                    AppLocalizations.of(context).bomYieldP0('${bom.yieldPercent}'),
+                                    appL10n().bomYieldP0('${bom.yieldPercent}'),
                                   ),
                                 if (bom.wastagePercent != null)
                                   _buildInfoChip(
                                     context,
                                     Icons.trending_down,
-                                    AppLocalizations.of(context).bomWasteP0('${bom.wastagePercent}'),
+                                    appL10n().bomWasteP0('${bom.wastagePercent}'),
                                   ),
                                 _buildInfoChip(
                                   context,
                                   Icons.inventory_2,
-                                  AppLocalizations.of(context).bomMaterialsP0('${itemsCount}'),
+                                  appL10n().bomMaterialsP0('${itemsCount}'),
                                 ),
                                 _buildInfoChip(
                                   context,
                                   Icons.output,
-                                  AppLocalizations.of(context).aiSubOutputP0('${outputsCount}'),
+                                  appL10n().aiSubOutputP0('${outputsCount}'),
                                 ),
                                 if (operationsCount > 0)
                                   _buildInfoChip(
                                     context,
                                     Icons.build,
-                                    AppLocalizations.of(context).bomOperationsP0('${operationsCount}'),
+                                    appL10n().bomOperationsP0('${operationsCount}'),
                                   ),
                               ],
                             ),
@@ -275,17 +276,17 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                         ),
                         trailing: Wrap(spacing: 4, children: [
                           IconButton(
-                            tooltip: AppLocalizations.of(context).bomEditDetailsMaterialsOutputsOperations,
+                            tooltip: appL10n().bomEditDetailsMaterialsOutputsOperations,
                             icon: Icon(Icons.tune),
                             onPressed: () => _openEditor(bom),
                           ),
                           IconButton(
-                            tooltip: AppLocalizations.of(context).bomEditGeneralInfoNameVersionDefault,
+                            tooltip: appL10n().bomEditGeneralInfoNameVersionDefault,
                             icon: const Icon(Icons.edit),
                             onPressed: () => _showEditDialog(bom),
                           ),
                           IconButton(
-                            tooltip: AppLocalizations.of(context).bomDeleteFormula,
+                            tooltip: appL10n().bomDeleteFormula,
                             icon: const Icon(Icons.delete_outline),
                             color: SemanticColorResolver.negative(context),
                             onPressed: () => _delete(bom),
@@ -308,7 +309,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(AppLocalizations.of(context).bomSaveTheItemBeforeManagingIts),
+      child: Text(appL10n().bomSaveTheItemBeforeManagingIts),
     );
   }
 
@@ -331,11 +332,11 @@ class _ProductBomSectionState extends State<ProductBomSection> {
   String _getStatusText(String status) {
     switch (status.toLowerCase()) {
       case 'draft':
-        return AppLocalizations.of(context).reportTemplateStatusDraft;
+        return appL10n().reportTemplateStatusDraft;
       case 'approved':
-        return AppLocalizations.of(context).isVerified;
+        return appL10n().isVerified;
       case 'archived':
-        return AppLocalizations.of(context).oaArchive;
+        return appL10n().oaArchive;
       default:
         return status;
     }
@@ -358,11 +359,11 @@ class _ProductBomSectionState extends State<ProductBomSection> {
     final parts = <String>[];
     if (bom.createdAt != null) {
       final created = bom.createdAt!;
-      parts.add(AppLocalizations.of(context).bomCreatedP0P1P2('${created.year}', '${created.month}', '${created.day}'));
+      parts.add(appL10n().bomCreatedP0P1P2('${created.year}', '${created.month}', '${created.day}'));
     }
     if (bom.updatedAt != null && bom.updatedAt != bom.createdAt) {
       final updated = bom.updatedAt!;
-      parts.add(AppLocalizations.of(context).bomEditedP0P1P2('${updated.year}', '${updated.month}', '${updated.day}'));
+      parts.add(appL10n().bomEditedP0P1P2('${updated.year}', '${updated.month}', '${updated.day}'));
     }
     return parts.join(' | ');
   }
@@ -425,7 +426,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
           children: [
             Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.negative(context)),
             SizedBox(width: 8),
-            Expanded(child: Text(AppLocalizations.of(context).bomDeleteProductionFormula)),
+            Expanded(child: Text(appL10n().bomDeleteProductionFormula)),
           ],
         ),
         content: Column(
@@ -433,7 +434,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).bomAreYouSureYouWantTo('${bom.name}', '${bom.version}'),
+              appL10n().bomAreYouSureYouWantTo('${bom.name}', '${bom.version}'),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
@@ -448,7 +449,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).bomThisFormulaIncludes,
+                    appL10n().bomThisFormulaIncludes,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: SemanticColorResolver.negative(context),
@@ -460,7 +461,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       children: [
                         Icon(Icons.inventory_2, size: 16, color: SemanticColorResolver.negative(context)),
                         SizedBox(width: 8),
-                        Text(AppLocalizations.of(context).bomP0Materials('${itemsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
+                        Text(appL10n().bomP0Materials('${itemsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
                       ],
                     ),
                   if (outputsCount > 0) ...[
@@ -469,7 +470,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       children: [
                         Icon(Icons.output, size: 16, color: SemanticColorResolver.negative(context)),
                         SizedBox(width: 8),
-                        Text(AppLocalizations.of(context).bomP0OutputProducts('${outputsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
+                        Text(appL10n().bomP0OutputProducts('${outputsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
                       ],
                     ),
                   ],
@@ -479,7 +480,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
                       children: [
                         Icon(Icons.build, size: 16, color: SemanticColorResolver.negative(context)),
                         SizedBox(width: 8),
-                        Text(AppLocalizations.of(context).bomP0Operations('${operationsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
+                        Text(appL10n().bomP0Operations('${operationsCount}'), style: TextStyle(color: SemanticColorResolver.negative(context))),
                       ],
                     ),
                   ],
@@ -488,7 +489,7 @@ class _ProductBomSectionState extends State<ProductBomSection> {
             ),
             SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).irreversibleWarning,
+              appL10n().irreversibleWarning,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: SemanticColorResolver.negative(context),
                 fontWeight: FontWeight.bold,
@@ -499,14 +500,14 @@ class _ProductBomSectionState extends State<ProductBomSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: SemanticColorResolver.negative(context),
             ),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -519,13 +520,13 @@ class _ProductBomSectionState extends State<ProductBomSection> {
         _items = _items.where((e) => e.id != bom.id).toList();
       });
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomTheFormulaWasDeleted);
+        SnackBarHelper.show(context, message: appL10n().bomTheFormulaWasDeleted);
       }
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).bomErrorDeletingTheFormulaP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().bomErrorDeletingTheFormulaP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -613,7 +614,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
       setState(() {
         _isLoading = false;
         _errorMessage =
-            AppLocalizations.of(context).bomErrorCreatingTheFormulaP0('${ErrorExtractor.forContext(e, context)}');
+            appL10n().bomErrorCreatingTheFormulaP0('${ErrorExtractor.forContext(e, context)}');
       });
     }
   }
@@ -625,16 +626,16 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
     final shouldClose = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context).bomUnsavedChanges),
-        content: Text(AppLocalizations.of(context).bomDoYouWantToLeaveWithout),
+        title: Text(appL10n().bomUnsavedChanges),
+        content: Text(appL10n().bomDoYouWantToLeaveWithout),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).undo),
+            child: Text(appL10n().undo),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).logout),
+            child: Text(appL10n().logout),
           ),
         ],
       ),
@@ -687,7 +688,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).bomAddProductionFormula,
+                        appL10n().bomAddProductionFormula,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: theme.colorScheme.onPrimary,
                           fontWeight: FontWeight.bold,
@@ -720,8 +721,8 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                         controller: _nameController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).bomFormulaTitle,
-                          hintText: AppLocalizations.of(context).bomExampleMainProductionFormula,
+                          labelText: appL10n().bomFormulaTitle,
+                          hintText: appL10n().bomExampleMainProductionFormula,
                           prefixIcon: const Icon(Icons.title),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -731,7 +732,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
+                            return appL10n().bomPleaseEnterTheFormulaTitle;
                           }
                           return null;
                         },
@@ -742,19 +743,19 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                         controller: _versionController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).oaVersion,
-                          hintText: AppLocalizations.of(context).bomExampleV1V202024,
+                          labelText: appL10n().oaVersion,
+                          hintText: appL10n().bomExampleV1V202024,
                           prefixIcon: const Icon(Icons.tag),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           filled: true,
                           fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                          helperText: AppLocalizations.of(context).bomSetTheProductionFormulaVersion,
+                          helperText: appL10n().bomSetTheProductionFormulaVersion,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).bomPleaseEnterTheVersion;
+                            return appL10n().bomPleaseEnterTheVersion;
                           }
                           return null;
                         },
@@ -788,14 +789,14 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).setAsDefault,
+                                    appL10n().setAsDefault,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    AppLocalizations.of(context).bomThisFormulaIsUsedAsThe,
+                                    appL10n().bomThisFormulaIsUsedAsThe,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                     ),
@@ -862,7 +863,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                               }
                             },
                       icon: const Icon(Icons.cancel_outlined),
-                      label: Text(AppLocalizations.of(context).cancel),
+                      label: Text(appL10n().cancel),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       ),
@@ -877,7 +878,7 @@ class _CreateBomDialogState extends State<_CreateBomDialog> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_isLoading ? AppLocalizations.of(context).bomCreating : AppLocalizations.of(context).save),
+                      label: Text(_isLoading ? appL10n().bomCreating : appL10n().save),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),
@@ -977,7 +978,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
       setState(() {
         _isLoading = false;
         _errorMessage =
-            AppLocalizations.of(context).bomErrorSavingChangesP0('${ErrorExtractor.forContext(e, context)}');
+            appL10n().bomErrorSavingChangesP0('${ErrorExtractor.forContext(e, context)}');
       });
     }
   }
@@ -989,16 +990,16 @@ class _EditBomDialogState extends State<_EditBomDialog> {
     final shouldClose = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context).bomUnsavedChanges),
-        content: Text(AppLocalizations.of(context).bomDoYouWantToLeaveWithout),
+        title: Text(appL10n().bomUnsavedChanges),
+        content: Text(appL10n().bomDoYouWantToLeaveWithout),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).undo),
+            child: Text(appL10n().undo),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).logout),
+            child: Text(appL10n().logout),
           ),
         ],
       ),
@@ -1054,7 +1055,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).bomEditBillOfMaterials,
+                            appL10n().bomEditBillOfMaterials,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               color: theme.colorScheme.onPrimary,
                               fontWeight: FontWeight.bold,
@@ -1078,7 +1079,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    AppLocalizations.of(context).reportTemplateDefaultBadge,
+                                    appL10n().reportTemplateDefaultBadge,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onPrimary,
                                     ),
@@ -1116,8 +1117,8 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         controller: _nameController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).bomFormulaTitle,
-                          hintText: AppLocalizations.of(context).bomExampleMainProductionFormula,
+                          labelText: appL10n().bomFormulaTitle,
+                          hintText: appL10n().bomExampleMainProductionFormula,
                           prefixIcon: const Icon(Icons.title),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1127,7 +1128,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
+                            return appL10n().bomPleaseEnterTheFormulaTitle;
                           }
                           return null;
                         },
@@ -1138,19 +1139,19 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         controller: _versionController,
                         enabled: !_isLoading,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).oaVersion,
-                          hintText: AppLocalizations.of(context).bomExampleV1V202024,
+                          labelText: appL10n().oaVersion,
+                          hintText: appL10n().bomExampleV1V202024,
                           prefixIcon: const Icon(Icons.tag),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           filled: true,
                           fillColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                          helperText: AppLocalizations.of(context).bomSetTheProductionFormulaVersion,
+                          helperText: appL10n().bomSetTheProductionFormulaVersion,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).bomPleaseEnterTheVersion;
+                            return appL10n().bomPleaseEnterTheVersion;
                           }
                           return null;
                         },
@@ -1160,7 +1161,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                       DropdownButtonFormField<String>(
                         value: _status,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
+                          labelText: appL10n().loanFacilitySummaryStatus,
                           prefixIcon: const Icon(Icons.info_outline),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1171,15 +1172,15 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                         items: [
                           DropdownMenuItem(
                             value: 'draft',
-                            child: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
+                            child: Text(appL10n().reportTemplateStatusDraft),
                           ),
                           DropdownMenuItem(
                             value: 'approved',
-                            child: Text(AppLocalizations.of(context).isVerified),
+                            child: Text(appL10n().isVerified),
                           ),
                           DropdownMenuItem(
                             value: 'archived',
-                            child: Text(AppLocalizations.of(context).oaArchive),
+                            child: Text(appL10n().oaArchive),
                           ),
                         ],
                         onChanged: _isLoading ? null : (value) {
@@ -1220,14 +1221,14 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).setAsDefault,
+                                    appL10n().setAsDefault,
                                     style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    AppLocalizations.of(context).bomThisFormulaIsUsedAsThe,
+                                    appL10n().bomThisFormulaIsUsedAsThe,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                     ),
@@ -1299,7 +1300,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                               }
                             },
                       icon: const Icon(Icons.cancel_outlined),
-                      label: Text(AppLocalizations.of(context).cancel),
+                      label: Text(appL10n().cancel),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       ),
@@ -1314,7 +1315,7 @@ class _EditBomDialogState extends State<_EditBomDialog> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_isLoading ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save),
+                      label: Text(_isLoading ? appL10n().saving : appL10n().save),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -136,7 +137,7 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final err = ErrorExtractor.forContext(e, context);
         setState(() {
           _errorMessage = err;
@@ -168,7 +169,7 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
     await showDialog<String>(
       context: context,
       builder: (context) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         return AlertDialog(
           title: Text(t.selectBirthDate),
           content: TextField(
@@ -202,7 +203,7 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final size = MediaQuery.of(context).size;
 
@@ -466,7 +467,7 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
 
   /// نمای خطا
   Widget _buildErrorResult(ThemeData theme, String message) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
@@ -507,7 +508,7 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
 
   /// نمای عدم تطابق
   Widget _buildNoMatchResult(ThemeData theme) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
@@ -655,8 +656,8 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
                         SizedBox(width: 10),
                         Text(
                           (alive == true || isDead == false) 
-                              ? AppLocalizations.of(context).alive
-                              : AppLocalizations.of(context).deceased,
+                              ? appL10n().alive
+                              : appL10n().deceased,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: (alive == true || isDead == false)
@@ -703,7 +704,7 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    AppLocalizations.of(context).personalInformation,
+                    appL10n().personalInformation,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -714,28 +715,28 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
               if (firstName != null)
                 _buildInfoRow(
                   theme,
-                  AppLocalizations.of(context).firstName,
+                  appL10n().firstName,
                   firstName,
                   Icons.badge_outlined,
                 ),
               if (lastName != null)
                 _buildInfoRow(
                   theme,
-                  AppLocalizations.of(context).lastName,
+                  appL10n().lastName,
                   lastName,
                   Icons.badge_outlined,
                 ),
               if (fatherName != null)
                 _buildInfoRow(
                   theme,
-                  AppLocalizations.of(context).fatherName,
+                  appL10n().fatherName,
                   fatherName,
                   Icons.family_restroom,
                 ),
               if (nationalCode != null)
                 _buildInfoRow(
                   theme,
-                  AppLocalizations.of(context).nationalId,
+                  appL10n().nationalId,
                   nationalCode,
                   Icons.badge,
                 ),
@@ -798,10 +799,10 @@ class _IdentityInquiryDialogState extends State<IdentityInquiryDialog> {
                         Clipboard.setData(ClipboardData(text: value));
                         SnackBarHelper.show(
                           context,
-                          message: '${AppLocalizations.of(context).copied}: $value',
+                          message: '${appL10n().copied}: $value',
                         );
                       },
-                      tooltip: AppLocalizations.of(context).copied,
+                      tooltip: appL10n().copied,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       color: theme.colorScheme.primary,

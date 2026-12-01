@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/calendar_controller.dart';
 import '../../../core/date_utils.dart';
@@ -136,7 +137,7 @@ class _FixedAssetCounterpartyPickerState extends State<FixedAssetCounterpartyPic
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.spacedColumn([
       DropdownButtonFormField<String>(
         value: _type,
@@ -337,7 +338,7 @@ class _FixedAssetsCreateAssetDialogState extends State<FixedAssetsCreateAssetDia
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsNewAsset,
@@ -473,7 +474,7 @@ class _FixedAssetsCapitalizeDialogState extends State<FixedAssetsCapitalizeDialo
   FixedAssetCounterpartyResult _cp = const FixedAssetCounterpartyResult(type: 'opening');
 
   void _submit() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_cp.isComplete) {
       SnackBarHelper.showError(context, message: t.fixedAssetsCounterpartyRequired);
       return;
@@ -483,7 +484,7 @@ class _FixedAssetsCapitalizeDialogState extends State<FixedAssetsCapitalizeDialo
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsCapitalize,
@@ -549,7 +550,7 @@ class _FixedAssetsDisposeDialogState extends State<FixedAssetsDisposeDialog> {
   }
 
   void _submit() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_formKey.currentState!.validate()) return;
     if (_kind == 'sale' && !_cp.isComplete) {
       SnackBarHelper.showError(context, message: t.fixedAssetsCounterpartyRequired);
@@ -566,7 +567,7 @@ class _FixedAssetsDisposeDialogState extends State<FixedAssetsDisposeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsDispose,
@@ -681,7 +682,7 @@ class _FixedAssetsSubsequentDialogState extends State<FixedAssetsSubsequentDialo
   }
 
   void _submit() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_formKey.currentState!.validate()) return;
     if (!_cp.isComplete) {
       SnackBarHelper.showError(context, message: t.fixedAssetsCounterpartyRequired);
@@ -700,7 +701,7 @@ class _FixedAssetsSubsequentDialogState extends State<FixedAssetsSubsequentDialo
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsSubsequent,
@@ -836,7 +837,7 @@ class _FixedAssetsEstimateDialogState extends State<FixedAssetsEstimateDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsEstimateChange,
@@ -919,7 +920,7 @@ class _FixedAssetsIdleDialogState extends State<FixedAssetsIdleDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsMarkIdle,
@@ -973,7 +974,7 @@ class _FixedAssetsDepreciationRunDialogState extends State<FixedAssetsDepreciati
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return FixedAssetsUi.dialogShell(
       context: context,
       title: t.fixedAssetsNewDepreciationRun,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/warranty_service.dart';
 import '../../services/product_service.dart';
 import '../../models/product_model.dart';
@@ -71,7 +72,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).detSelErrorLoadingItemsP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().detSelErrorLoadingItemsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -80,7 +81,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
   Future<void> _generateCodes() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedProduct == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).warGenPleaseSelectAProduct);
+      SnackBarHelper.showError(context, message: appL10n().warGenPleaseSelectAProduct);
       return;
     }
 
@@ -99,14 +100,14 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
 
       if (mounted) {
         Navigator.of(context).pop(codes);
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrP0WarrantyCodesWereGenerated('${codes.length}'));
+        SnackBarHelper.showSuccess(context, message: appL10n().warrP0WarrantyCodesWereGenerated('${codes.length}'));
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).warGenErrorGeneratingWarrantyCodesP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().warGenErrorGeneratingWarrantyCodesP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -118,7 +119,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -192,11 +193,11 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                         onChanged: (value) => _quantity = int.tryParse(value) ?? 1,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return AppLocalizations.of(context).warGenQuantityIsRequired;
+                            return appL10n().warGenQuantityIsRequired;
                           }
                           final qty = int.tryParse(value);
                           if (qty == null || qty < 1) {
-                            return AppLocalizations.of(context).warGenQuantityMustBeGreaterThan0;
+                            return appL10n().warGenQuantityMustBeGreaterThan0;
                           }
                           return null;
                         },
@@ -213,11 +214,11 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                             _warrantyDurationDays = int.tryParse(value) ?? 365,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return AppLocalizations.of(context).warGenWarrantyDurationIsRequired;
+                            return appL10n().warGenWarrantyDurationIsRequired;
                           }
                           final days = int.tryParse(value);
                           if (days == null || days < 1) {
-                            return AppLocalizations.of(context).warGenWarrantyDurationMustBeGreaterThan;
+                            return appL10n().warGenWarrantyDurationMustBeGreaterThan;
                           }
                           return null;
                         },
@@ -246,7 +247,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                           decoration: InputDecoration(
                             labelText: t.warrantyCustomCodes,
                             border: const OutlineInputBorder(),
-                            helperText: AppLocalizations.of(context).warGenSeparateCodesWithCommas,
+                            helperText: appL10n().warGenSeparateCodesWithCommas,
                           ),
                           maxLines: 3,
                           onChanged: (value) {
@@ -293,7 +294,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                           decoration: InputDecoration(
                             labelText: t.warrantyCustomSerials,
                             border: const OutlineInputBorder(),
-                            helperText: AppLocalizations.of(context).warGenSeparateSerialsWithCommas,
+                            helperText: appL10n().warGenSeparateSerialsWithCommas,
                           ),
                           maxLines: 3,
                           onChanged: (value) {
@@ -319,7 +320,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                   children: [
                     TextButton(
                       onPressed: _loading ? null : () => Navigator.of(context).pop(),
-                      child: Text(AppLocalizations.of(context).cancel),
+                      child: Text(appL10n().cancel),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
@@ -330,7 +331,7 @@ class _GenerateWarrantyCodesDialogState extends State<GenerateWarrantyCodesDialo
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(AppLocalizations.of(context).invoiceTypeProduction),
+                          : Text(appL10n().invoiceTypeProduction),
                     ),
                   ],
                 ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 import '../../../core/auth_store.dart';
@@ -127,7 +128,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _createAsset() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_classes.isEmpty) {
       SnackBarHelper.show(context, message: t.fixedAssetsNoClasses);
       return;
@@ -147,7 +148,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _capitalize(Map<String, dynamic> asset) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final payload = await FixedAssetsCapitalizeDialog.show(context, businessId: widget.businessId);
     if (payload == null) return;
     await _runAction(
@@ -161,7 +162,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _createRun() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final payload = await FixedAssetsDepreciationRunDialog.show(
       context,
       calendarController: widget.calendarController,
@@ -174,7 +175,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _postRun(Map<String, dynamic> run) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     await _runAction(
       () => _svc.postRun(businessId: widget.businessId, runId: int.parse('${run['id']}')),
       t.fixedAssetsRunPosted,
@@ -182,7 +183,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _disposeAsset(Map<String, dynamic> asset) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final payload = await FixedAssetsDisposeDialog.show(
       context,
       businessId: widget.businessId,
@@ -200,7 +201,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _subsequent(Map<String, dynamic> asset) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final payload = await FixedAssetsSubsequentDialog.show(
       context,
       businessId: widget.businessId,
@@ -218,7 +219,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _estimateChange(Map<String, dynamic> asset) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final payload = await FixedAssetsEstimateDialog.show(
       context,
       calendarController: widget.calendarController,
@@ -236,7 +237,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _markIdle(Map<String, dynamic> asset) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final payload = await FixedAssetsIdleDialog.show(
       context,
       calendarController: widget.calendarController,
@@ -253,7 +254,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
   }
 
   Future<void> _resume(Map<String, dynamic> asset) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     await _runAction(
       () => _svc.resumeAsset(businessId: widget.businessId, assetId: int.parse('${asset['id']}')),
       t.fixedAssetsResumed,
@@ -309,7 +310,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.fixedAssetsMenu),
@@ -581,7 +582,7 @@ class _FixedAssetsMainPageState extends State<FixedAssetsMainPage> with SingleTi
               ),
             ),
             subtitle: Text(
-              '${r['status'] == 'posted' ? t.fixedAssetsRunPostedStatus : t.fixedAssetsRunDraft}'
+              '${r['status'] == 'posted' ? t.fixedAssetsRunPostedStatus : t.fixedAssetsRunDraft}' +
               ' · ${FixedAssetsUi.money(r['total_amount'])}',
             ),
             trailing: r['status'] == 'draft' && _canPost

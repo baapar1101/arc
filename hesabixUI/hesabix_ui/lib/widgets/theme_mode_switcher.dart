@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class ThemeModeSwitcher extends StatelessWidget {
   final ThemeController controller;
@@ -10,7 +11,7 @@ class ThemeModeSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final icon = switch (controller.mode) {
       ThemeMode.dark => Icons.dark_mode,
       ThemeMode.light => Icons.light_mode,

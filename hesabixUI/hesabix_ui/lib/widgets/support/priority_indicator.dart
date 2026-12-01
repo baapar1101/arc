@@ -81,13 +81,13 @@ class PriorityIndicator extends StatelessWidget {
     final semantics = SemanticColorResolver.of(context);
     // Default colors based on priority name
     switch (priority.name.toLowerCase()) {
-      case AppLocalizations.of(context).low:
+      case 'کم':
         return semantics.positive;
-      case AppLocalizations.of(context).medium:
+      case 'متوسط':
         return semantics.warning;
-      case AppLocalizations.of(context).high:
+      case 'بالا':
         return semantics.negative;
-      case AppLocalizations.of(context).urgent:
+      case 'فوری':
         return theme.colorScheme.error;
       default:
         return theme.colorScheme.primary;

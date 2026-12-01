@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -199,17 +200,17 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       final id = contact['id'];
       if (id is int) ids.add(id);
     }
-    await _saveOrganizationContacts(org, ids.toList(), AppLocalizations.of(context).crmEntLeftOrganizationContactsUpdated, clearPending: true);
+    await _saveOrganizationContacts(org, ids.toList(), appL10n().crmEntLeftOrganizationContactsUpdated, clearPending: true);
   }
 
   Future<void> _removeOrganizationContact(Map<String, dynamic> org, int personId) async {
     final ids = _extraContactIds(org).where((id) => id != personId).toList();
-    await _saveOrganizationContacts(org, ids, AppLocalizations.of(context).crmEntLeftContactRemovedFromTheOrganization);
+    await _saveOrganizationContacts(org, ids, appL10n().crmEntLeftContactRemovedFromTheOrganization);
   }
 
   Future<void> _createOrganization() async {
     if (_orgName.text.trim().isEmpty || _billingPersonId == null) {
-      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftOrganizationNameAndBillingPersonAre);
+      SnackBarHelper.showWarning(context, message: appL10n().crmEntLeftOrganizationNameAndBillingPersonAre);
       return;
     }
     try {
@@ -222,7 +223,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       _orgName.clear();
       _contacts.clear();
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftOrganizationSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftOrganizationSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -234,7 +235,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     final amount = double.tryParse(_quotaAmount.text.replaceAll(',', ''));
     final currencyId = _selectedCurrencyId;
     if (_quotaUserId == null || amount == null || currencyId == null || _periodStart.text.trim().isEmpty || _periodEnd.text.trim().isEmpty) {
-      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftCompleteTheUserPeriodAmountAnd);
+      SnackBarHelper.showWarning(context, message: appL10n().crmEntLeftCompleteTheUserPeriodAmountAnd);
       return;
     }
     try {
@@ -247,7 +248,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
         currencyId: currencyId,
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftQuotaSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftQuotaSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -257,13 +258,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Future<void> _setManager() async {
     if (_managerId == null || _memberId == null) {
-      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftSelectTheManagerAndMember);
+      SnackBarHelper.showWarning(context, message: appL10n().crmEntLeftSelectTheManagerAndMember);
       return;
     }
     try {
       await _crm.setManager(businessId: widget.businessId, managerUserId: _managerId!, memberUserId: _memberId!);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftManagerRelationshipSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftManagerRelationshipSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -273,7 +274,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Future<void> _createQueue() async {
     if (_queueName.text.trim().isEmpty || _queueMembers.isEmpty) {
-      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftQueueNameAndAtLeastOne);
+      SnackBarHelper.showWarning(context, message: appL10n().crmEntLeftQueueNameAndAtLeastOne);
       return;
     }
     try {
@@ -281,7 +282,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       _queueName.clear();
       _queueMembers.clear();
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftLeadQueueCreated);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftLeadQueueCreated);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -296,7 +297,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       setState(() => _aclEnabled = value);
       SnackBarHelper.showSuccess(
         context,
-        message: value ? AppLocalizations.of(context).crmEntLeftRecordLevelPermissionEnabled : AppLocalizations.of(context).crmEntLeftRecordLevelPermissionTurnedOff,
+        message: value ? appL10n().crmEntLeftRecordLevelPermissionEnabled : appL10n().crmEntLeftRecordLevelPermissionTurnedOff,
       );
     } catch (e) {
       if (!mounted) return;
@@ -307,14 +308,14 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
     final canWrite = widget.authStore.hasBusinessPermission('crm', 'write');
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).crmMenuEnterprise),
+        title: Text(appL10n().crmMenuEnterprise),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh)],
+        actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: appL10n().pluginMarketplaceRefresh)],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -326,11 +327,11 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                     children: [
                       CrmSectionCard(
-                        title: AppLocalizations.of(context).crmEntLeftRecordLevelPermission,
-                        subtitle: AppLocalizations.of(context).crmEntLeftWhileOffListsLookAsThey,
+                        title: appL10n().crmEntLeftRecordLevelPermission,
+                        subtitle: appL10n().crmEntLeftWhileOffListsLookAsThey,
                         child: SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(AppLocalizations.of(context).crmEntLeftApplyPermissionToLeadsAndOpportunities),
+                          title: Text(appL10n().crmEntLeftApplyPermissionToLeadsAndOpportunities),
                           value: _aclEnabled,
                           onChanged: canWrite ? _toggleAcl : null,
                         ),
@@ -359,17 +360,17 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     final rows = _rollup['open_by_currency'];
     final items = rows is List ? rows : const [];
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftYourTeamTotal,
-      subtitle: AppLocalizations.of(context).crmEntLeftYourOpenOpportunitiesAndThoseOf,
+      title: appL10n().crmEntLeftYourTeamTotal,
+      subtitle: appL10n().crmEntLeftYourOpenOpportunitiesAndThoseOf,
       child: items.isEmpty
-          ? Text(AppLocalizations.of(context).crmEntLeftNoOpenOpportunityIsRecordedFor)
+          ? Text(appL10n().crmEntLeftNoOpenOpportunityIsRecordedFor)
           : Column(
               children: [
                 for (final row in items.whereType<Map>())
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(_currencyLabel(row['currency_id'])),
-                    subtitle: Text(AppLocalizations.of(context).crmEntLeftP0Opportunities('${row['deal_count']}')),
+                    subtitle: Text(appL10n().crmEntLeftP0Opportunities('${row['deal_count']}')),
                     trailing: Text('${row['amount']}'),
                   ),
               ],
@@ -379,12 +380,12 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _organizationCard(bool canWrite) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftOrganizations,
-      subtitle: AppLocalizations.of(context).crmEntLeftTheBillingPersonIsTheAccounting,
+      title: appL10n().crmEntLeftOrganizations,
+      subtitle: appL10n().crmEntLeftTheBillingPersonIsTheAccounting,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_organizations.isEmpty) Text(AppLocalizations.of(context).crmEntLeftNoOrganizationIsRecordedYet),
+          if (_organizations.isEmpty) Text(appL10n().crmEntLeftNoOrganizationIsRecordedYet),
           for (final org in _organizations) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -397,16 +398,16 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         child: Text(org['name']?.toString() ?? '', style: Theme.of(context).textTheme.titleSmall),
                       ),
                       if (canWrite && _contacts.isNotEmpty)
-                        TextButton(onPressed: () => _addContactsToOrganization(org), child: Text(AppLocalizations.of(context).crmEntLeftAddContact)),
+                        TextButton(onPressed: () => _addContactsToOrganization(org), child: Text(appL10n().crmEntLeftAddContact)),
                       if (canWrite)
                         IconButton(
-                          tooltip: AppLocalizations.of(context).crmEntLeftDeleteOrganization,
+                          tooltip: appL10n().crmEntLeftDeleteOrganization,
                           icon: const Icon(Icons.close),
                           onPressed: () => _deleteOrganization(org),
                         ),
                     ],
                   ),
-                  Text(AppLocalizations.of(context).crmEntLeftBillingPersonP0('${org['billing_person_name'] ?? org['billing_person_id'] ?? ''}')),
+                  Text(appL10n().crmEntLeftBillingPersonP0('${org['billing_person_name'] ?? org['billing_person_id'] ?? ''}')),
                   if (org['contacts'] is List && (org['contacts'] as List).isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Wrap(
@@ -428,13 +429,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
             ),
           ],
           if (canWrite) ...[
-            TextField(controller: _orgName, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftOrganizationName)),
+            TextField(controller: _orgName, decoration: InputDecoration(labelText: appL10n().crmEntLeftOrganizationName)),
             TextField(
               controller: _personSearch,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftSearchPerson),
+              decoration: InputDecoration(labelText: appL10n().crmEntLeftSearchPerson),
               onChanged: _searchPersons,
             ),
-            if (_billingPersonName != null) Text(AppLocalizations.of(context).crmEntLeftBillingPersonP0('${_billingPersonName}')),
+            if (_billingPersonName != null) Text(appL10n().crmEntLeftBillingPersonP0('${_billingPersonName}')),
             if (_contacts.isNotEmpty)
               Wrap(
                 spacing: 8,
@@ -460,7 +461,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         _billingPersonName = _personLabel(person);
                         _personHits = [];
                       }),
-                      child: Text(AppLocalizations.of(context).crmEntLeftBilling),
+                      child: Text(appL10n().crmEntLeftBilling),
                     ),
                     TextButton(
                       onPressed: () => setState(() {
@@ -470,13 +471,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         }
                         _personHits = [];
                       }),
-                      child: Text(AppLocalizations.of(context).clubAudience),
+                      child: Text(appL10n().clubAudience),
                     ),
                   ],
                 ),
               ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _createOrganization, child: Text(AppLocalizations.of(context).crmEntLeftSaveOrganization)),
+            FilledButton(onPressed: _createOrganization, child: Text(appL10n().crmEntLeftSaveOrganization)),
           ],
         ],
       ),
@@ -485,23 +486,23 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _quotaCard(bool canWrite) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftQuota,
-      subtitle: AppLocalizations.of(context).crmEntLeftAttainmentIsCountedOnlyFromWon,
+      title: appL10n().crmEntLeftQuota,
+      subtitle: appL10n().crmEntLeftAttainmentIsCountedOnlyFromWon,
       child: Column(
         children: [
-          if (_quotas.isEmpty) Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftNoQuotaIsRecorded)),
+          if (_quotas.isEmpty) Align(alignment: AlignmentDirectional.centerStart, child: Text(appL10n().crmEntLeftNoQuotaIsRecorded)),
           for (final quota in _quotas)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${_memberName(quota['user_id'])} · ${_currencyLabel(quota['currency_id'])}'),
-              subtitle: Text(AppLocalizations.of(context).crmEntLeftP0ToP1('${_displayDate(quota['period_start']?.toString() ?? '')}', '${_displayDate(quota['period_end']?.toString() ?? '')}')),
+              subtitle: Text(appL10n().crmEntLeftP0ToP1('${_displayDate(quota['period_start']?.toString() ?? '')}', '${_displayDate(quota['period_end']?.toString() ?? '')}')),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(quota['percent'] == null ? AppLocalizations.of(context).crmEntLeftNoTarget : AppLocalizations.of(context).crmEntLeftP0('${quota['percent']}')),
+                  Text(quota['percent'] == null ? appL10n().crmEntLeftNoTarget : appL10n().crmEntLeftP0('${quota['percent']}')),
                   if (canWrite)
                     IconButton(
-                      tooltip: AppLocalizations.of(context).crmEntLeftDeleteQuota,
+                      tooltip: appL10n().crmEntLeftDeleteQuota,
                       icon: const Icon(Icons.close),
                       onPressed: () => _deleteQuota(quota),
                     ),
@@ -509,16 +510,16 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
               ),
             ),
           if (canWrite) ...[
-            _userDropdown(AppLocalizations.of(context).crmEntLeftQuotaUser, _quotaUserId, (value) => setState(() => _quotaUserId = value)),
-            _periodButton(AppLocalizations.of(context).crmEntLeftPeriodStart, _periodStart),
-            _periodButton(AppLocalizations.of(context).crmEntLeftPeriodEnd, _periodEnd),
-            TextField(controller: _quotaAmount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: AppLocalizations.of(context).distributionTargetAmount)),
+            _userDropdown(appL10n().crmEntLeftQuotaUser, _quotaUserId, (value) => setState(() => _quotaUserId = value)),
+            _periodButton(appL10n().crmEntLeftPeriodStart, _periodStart),
+            _periodButton(appL10n().crmEntLeftPeriodEnd, _periodEnd),
+            TextField(controller: _quotaAmount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: appL10n().distributionTargetAmount)),
             if (_currencies.isEmpty)
-              Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftNoActiveCurrencyWasFoundFor))
+              Align(alignment: AlignmentDirectional.centerStart, child: Text(appL10n().crmEntLeftNoActiveCurrencyWasFoundFor))
             else
               DropdownButtonFormField<int>(
                 value: _selectedCurrencyId,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency),
+                decoration: InputDecoration(labelText: appL10n().loanFacilitySummaryCurrency),
                 items: [
                   for (final currency in _currencies)
                     if ((currency['id'] as num?) != null)
@@ -530,7 +531,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                 onChanged: (value) => setState(() => _selectedCurrencyId = value),
               ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _createQuota, child: Text(AppLocalizations.of(context).crmEntLeftSaveQuota)),
+            FilledButton(onPressed: _createQuota, child: Text(appL10n().crmEntLeftSaveQuota)),
           ],
         ],
       ),
@@ -539,30 +540,30 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _managerCard(bool canWrite) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftManagerStructure,
-      subtitle: AppLocalizations.of(context).crmEntLeftEachMemberHasOneManagerCycles,
+      title: appL10n().crmEntLeftManagerStructure,
+      subtitle: appL10n().crmEntLeftEachMemberHasOneManagerCycles,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_managerLinks.isEmpty) Text(AppLocalizations.of(context).crmEntLeftNoManagerRelationshipIsRecorded),
+          if (_managerLinks.isEmpty) Text(appL10n().crmEntLeftNoManagerRelationshipIsRecorded),
           for (final link in _managerLinks)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${_memberName(link['member_user_id'])}'),
-              subtitle: Text(AppLocalizations.of(context).crmEntLeftManagerP0('${_memberName(link['manager_user_id'])}')),
+              subtitle: Text(appL10n().crmEntLeftManagerP0('${_memberName(link['manager_user_id'])}')),
               trailing: canWrite
                   ? IconButton(
-                      tooltip: AppLocalizations.of(context).crmEntLeftRemoveRelationship,
+                      tooltip: appL10n().crmEntLeftRemoveRelationship,
                       icon: const Icon(Icons.close),
                       onPressed: () => _deleteManagerLink(link),
                     )
                   : null,
             ),
           if (canWrite) ...[
-            _userDropdown(AppLocalizations.of(context).admin, _managerId, (value) => setState(() => _managerId = value)),
-            _userDropdown(AppLocalizations.of(context).member, _memberId, (value) => setState(() => _memberId = value)),
+            _userDropdown(appL10n().admin, _managerId, (value) => setState(() => _managerId = value)),
+            _userDropdown(appL10n().member, _memberId, (value) => setState(() => _memberId = value)),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _setManager, child: Text(AppLocalizations.of(context).crmEntLeftSaveRelationship)),
+            FilledButton(onPressed: _setManager, child: Text(appL10n().crmEntLeftSaveRelationship)),
           ],
         ],
       ),
@@ -571,27 +572,27 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _queueCard(bool canWrite) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftLeadQueues,
-      subtitle: AppLocalizations.of(context).crmEntLeftAQueueMemberCanTakeAn,
+      title: appL10n().crmEntLeftLeadQueues,
+      subtitle: appL10n().crmEntLeftAQueueMemberCanTakeAn,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_queues.isEmpty) Text(AppLocalizations.of(context).crmEntLeftNoQueueHasBeenCreated),
+          if (_queues.isEmpty) Text(appL10n().crmEntLeftNoQueueHasBeenCreated),
           for (final queue in _queues)
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(queue['name']?.toString() ?? ''),
-              subtitle: Text(AppLocalizations.of(context).crmEntLeftMembersP0('${((queue['member_ids'] as List?) ?? const []).map(_memberName).join('، ')}')),
+              subtitle: Text(appL10n().crmEntLeftMembersP0('${((queue['member_ids'] as List?) ?? const []).map(_memberName).join('، ')}')),
               trailing: canWrite
                   ? IconButton(
-                      tooltip: AppLocalizations.of(context).crmEntLeftDeleteQueue,
+                      tooltip: appL10n().crmEntLeftDeleteQueue,
                       icon: const Icon(Icons.close),
                       onPressed: () => _deleteQueue(queue),
                     )
                   : null,
             ),
           if (canWrite) ...[
-            TextField(controller: _queueName, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftQueueName)),
+            TextField(controller: _queueName, decoration: InputDecoration(labelText: appL10n().crmEntLeftQueueName)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -611,7 +612,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
               ],
             ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: _createQueue, child: Text(AppLocalizations.of(context).crmEntLeftCreateQueue)),
+            FilledButton(onPressed: _createQueue, child: Text(appL10n().crmEntLeftCreateQueue)),
           ],
         ],
       ),
@@ -620,22 +621,22 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   Widget _assignmentCard(bool canWrite) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftPutLeadInQueue,
-      subtitle: AppLocalizations.of(context).crmEntLeftPuttingItInTheQueueClears,
+      title: appL10n().crmEntLeftPutLeadInQueue,
+      subtitle: appL10n().crmEntLeftPuttingItInTheQueueClears,
       child: canWrite
           ? Column(
               children: [
                 TextField(
                   controller: _leadSearch,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftSearchLead),
+                  decoration: InputDecoration(labelText: appL10n().crmEntLeftSearchLead),
                   onChanged: _searchLeads,
                 ),
-                if (_selectedLeadName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftLeadP0('${_selectedLeadName}'))),
+                if (_selectedLeadName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text(appL10n().crmEntLeftLeadP0('${_selectedLeadName}'))),
                 for (final lead in _leadHits)
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(lead['name']?.toString() ?? AppLocalizations.of(context).crmEntLeftLead),
+                    title: Text(lead['name']?.toString() ?? appL10n().crmEntLeftLead),
                     subtitle: Text(lead['code']?.toString() ?? ''),
                     onTap: () => setState(() {
                       _selectedLeadId = (lead['id'] as num?)?.toInt();
@@ -646,7 +647,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                   ),
                 DropdownButtonFormField<int>(
                   value: _assignQueueId,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmEntLeftQueue),
+                  decoration: InputDecoration(labelText: appL10n().crmEntLeftQueue),
                   items: [
                     for (final queue in _queues)
                       DropdownMenuItem(value: queue['id'] as int?, child: Text(queue['name']?.toString() ?? '')),
@@ -657,60 +658,60 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                 if (_selectedLeadId != null)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(onPressed: () => _clearLeadQueue(_selectedLeadId!), child: Text(AppLocalizations.of(context).crmEntLeftTakeFromQueue)),
+                    child: TextButton(onPressed: () => _clearLeadQueue(_selectedLeadId!), child: Text(appL10n().crmEntLeftTakeFromQueue)),
                   ),
                 FilledButton(
                   onPressed: () async {
                     final leadId = _selectedLeadId;
                     if (leadId == null || _assignQueueId == null) {
-                      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftSpecifyTheLeadAndQueue);
+                      SnackBarHelper.showWarning(context, message: appL10n().crmEntLeftSpecifyTheLeadAndQueue);
                       return;
                     }
                     try {
                       await _crm.assignLeadQueue(businessId: widget.businessId, leadId: leadId, queueId: _assignQueueId);
                       if (!mounted) return;
-                      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftLeadMovedToTheQueue);
+                      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftLeadMovedToTheQueue);
                     } catch (e) {
                       if (!mounted) return;
                       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                     }
                   },
-                  child: Text(AppLocalizations.of(context).crmEntLeftMoveToQueue),
+                  child: Text(appL10n().crmEntLeftMoveToQueue),
                 ),
               ],
             )
-          : Text(AppLocalizations.of(context).crmEntLeftMovingALeadRequiresCrmEdit),
+          : Text(appL10n().crmEntLeftMovingALeadRequiresCrmEdit),
     );
   }
 
   Widget _aclCard(bool canWrite) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmEntLeftSingleRecordAccess,
-      subtitle: AppLocalizations.of(context).crmEntLeftThisAccessAppliesOnlyWhenRecord,
+      title: appL10n().crmEntLeftSingleRecordAccess,
+      subtitle: appL10n().crmEntLeftThisAccessAppliesOnlyWhenRecord,
       child: canWrite
           ? Column(
               children: [
                 if (_recordGrants.isEmpty)
-                  Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftNoSeparateAccessIsRecorded))
+                  Align(alignment: AlignmentDirectional.centerStart, child: Text(appL10n().crmEntLeftNoSeparateAccessIsRecorded))
                 else
                   for (final grant in _recordGrants)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
-                      title: Text('${grant['entity_type'] == 'deal' ? AppLocalizations.of(context).crmEntLeftOpportunity : AppLocalizations.of(context).crmEntLeftLead} ${grant['entity_label'] ?? ''}'),
-                      subtitle: Text('${_memberName(grant['user_id'])} · ${grant['access'] == 'edit' ? AppLocalizations.of(context).edit : AppLocalizations.of(context).crmEntLeftView}'),
+                      title: Text('${grant['entity_type'] == 'deal' ? appL10n().crmEntLeftOpportunity : appL10n().crmEntLeftLead} ${grant['entity_label'] ?? ''}'),
+                      subtitle: Text('${_memberName(grant['user_id'])} · ${grant['access'] == 'edit' ? appL10n().edit : appL10n().crmEntLeftView}'),
                       trailing: IconButton(
-                        tooltip: AppLocalizations.of(context).crmEntLeftRemoveAccess,
+                        tooltip: appL10n().crmEntLeftRemoveAccess,
                         icon: const Icon(Icons.close),
                         onPressed: () => _revokeGrant(grant),
                       ),
                     ),
                 DropdownButtonFormField<String>(
                   value: _aclEntityType,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).categoryType),
+                  decoration: InputDecoration(labelText: appL10n().categoryType),
                   items: [
-                    DropdownMenuItem(value: 'lead', child: Text(AppLocalizations.of(context).crmEntLeftLead)),
-                    DropdownMenuItem(value: 'deal', child: Text(AppLocalizations.of(context).crmEntLeftOpportunity)),
+                    DropdownMenuItem(value: 'lead', child: Text(appL10n().crmEntLeftLead)),
+                    DropdownMenuItem(value: 'deal', child: Text(appL10n().crmEntLeftOpportunity)),
                   ],
                   onChanged: (value) => setState(() {
                     _aclEntityType = value ?? 'lead';
@@ -722,15 +723,15 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                 ),
                 TextField(
                   controller: _recordSearch,
-                  decoration: InputDecoration(labelText: _aclEntityType == 'deal' ? AppLocalizations.of(context).crmEntLeftSearchOpportunity : AppLocalizations.of(context).crmEntLeftSearchLead),
+                  decoration: InputDecoration(labelText: _aclEntityType == 'deal' ? appL10n().crmEntLeftSearchOpportunity : appL10n().crmEntLeftSearchLead),
                   onChanged: _searchRecords,
                 ),
-                if (_selectedRecordName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text(AppLocalizations.of(context).crmEntLeftRecordP0('${_selectedRecordName}'))),
+                if (_selectedRecordName != null) Align(alignment: AlignmentDirectional.centerStart, child: Text(appL10n().crmEntLeftRecordP0('${_selectedRecordName}'))),
                 for (final record in _recordHits)
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text((record['name'] ?? record['title'])?.toString() ?? AppLocalizations.of(context).records),
+                    title: Text((record['name'] ?? record['title'])?.toString() ?? appL10n().records),
                     onTap: () => setState(() {
                       _selectedRecordId = (record['id'] as num?)?.toInt();
                       _selectedRecordName = (record['name'] ?? record['title'])?.toString();
@@ -738,13 +739,13 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                       _recordSearch.clear();
                     }),
                   ),
-                _userDropdown(AppLocalizations.of(context).user, _aclUserId, (value) => setState(() => _aclUserId = value)),
+                _userDropdown(appL10n().user, _aclUserId, (value) => setState(() => _aclUserId = value)),
                 DropdownButtonFormField<String>(
                   value: _aclAccess,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).aAnnouncementsAdminPageNothingHereYet),
+                  decoration: InputDecoration(labelText: appL10n().aAnnouncementsAdminPageNothingHereYet),
                   items: [
-                    DropdownMenuItem(value: 'view', child: Text(AppLocalizations.of(context).crmEntLeftView)),
-                    DropdownMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
+                    DropdownMenuItem(value: 'view', child: Text(appL10n().crmEntLeftView)),
+                    DropdownMenuItem(value: 'edit', child: Text(appL10n().reportTemplateEdit)),
                   ],
                   onChanged: (value) => setState(() => _aclAccess = value ?? 'view'),
                 ),
@@ -753,7 +754,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                   onPressed: () async {
                     final entityId = _selectedRecordId;
                     if (entityId == null || _aclUserId == null) {
-                      SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).crmEntLeftSpecifyTheRecordAndUser);
+                      SnackBarHelper.showWarning(context, message: appL10n().crmEntLeftSpecifyTheRecordAndUser);
                       return;
                     }
                     try {
@@ -765,18 +766,18 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
                         access: _aclAccess,
                       );
                       if (!mounted) return;
-                      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftAccessSaved);
+                      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftAccessSaved);
                       await _load();
                     } catch (e) {
                       if (!mounted) return;
                       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                     }
                   },
-                  child: Text(AppLocalizations.of(context).aiMcpSaveAccess),
+                  child: Text(appL10n().aiMcpSaveAccess),
                 ),
               ],
             )
-          : Text(AppLocalizations.of(context).crmEntLeftGrantingAccessRequiresCrmEditPermission),
+          : Text(appL10n().crmEntLeftGrantingAccessRequiresCrmEditPermission),
     );
   }
 
@@ -786,7 +787,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteQuota(businessId: widget.businessId, quotaId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftQuotaDeleted);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftQuotaDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -800,7 +801,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteOrganization(businessId: widget.businessId, organizationId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftOrganizationDeleted);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftOrganizationDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -814,7 +815,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteLeadQueue(businessId: widget.businessId, queueId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftQueueDeleted);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftQueueDeleted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -826,7 +827,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.assignLeadQueue(businessId: widget.businessId, leadId: leadId, queueId: null);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftLeadTakenFromTheQueue);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftLeadTakenFromTheQueue);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -839,7 +840,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.deleteManagerLink(businessId: widget.businessId, linkId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftManagerRelationshipRemoved);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftManagerRelationshipRemoved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -853,7 +854,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     try {
       await _crm.revokeRecordAccess(businessId: widget.businessId, aclId: id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).crmEntLeftAccessRemoved);
+      SnackBarHelper.showSuccess(context, message: appL10n().crmEntLeftAccessRemoved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -885,10 +886,10 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     final numeric = id is num ? id.toInt() : int.tryParse('$id');
     for (final currency in _currencies) {
       if ((currency['id'] as num?)?.toInt() == numeric) {
-        return currency['code']?.toString() ?? currency['title']?.toString() ?? AppLocalizations.of(context).crmEntLeftCurrencyP0('${numeric}');
+        return currency['code']?.toString() ?? currency['title']?.toString() ?? appL10n().crmEntLeftCurrencyP0('${numeric}');
       }
     }
-    return AppLocalizations.of(context).crmEntLeftCurrencyP0('${id}');
+    return appL10n().crmEntLeftCurrencyP0('${id}');
   }
 
   String _memberName(dynamic id) {
@@ -896,7 +897,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
     for (final user in _members) {
       if (user.userId == numeric) return user.userName;
     }
-    return AppLocalizations.of(context).whDocPageUserP0('${id}');
+    return appL10n().whDocPageUserP0('${id}');
   }
 
   DateTime? _parseApiDate(String raw) {
@@ -932,7 +933,7 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
       initialDate: _parseApiDate(controller.text) ?? now,
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 3),
-      helpText: AppLocalizations.of(context).crmEntLeftQuotaPeriod,
+      helpText: appL10n().crmEntLeftQuotaPeriod,
     );
     if (picked == null) return;
     setState(() => controller.text = HesabixDateUtils.formatForApiDate(picked));
@@ -978,6 +979,6 @@ class _CrmEnterprisePageState extends State<CrmEnterprisePage> {
 
   String _personLabel(Map<String, dynamic> person) {
     final name = person['alias_name'] ?? person['name'] ?? person['company_name'];
-    return '${name ?? AppLocalizations.of(context).person} (${person['id']})';
+    return '${name ?? appL10n().person} (${person['id']})';
   }
 }

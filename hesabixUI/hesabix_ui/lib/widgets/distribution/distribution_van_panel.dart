@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/business_user_model.dart';
 import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
@@ -73,7 +74,7 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
   }
 
   Future<void> _showVanDialog({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameCtl = TextEditingController(text: existing?['name']?.toString() ?? '');
     final plateCtl = TextEditingController(text: existing?['plate_number']?.toString() ?? '');
     final weightCtl = TextEditingController(text: existing?['max_weight_kg']?.toString() ?? '');
@@ -133,7 +134,7 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ...users.map(
                     (u) => DropdownMenuItem<int?>(
                       value: u.userId,
@@ -260,7 +261,7 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
   }
 
   Future<void> _openTransfer({required bool load}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final vanId = _activeVanId;
     if (vanId == null) {
       SnackBarHelper.showError(context, message: t.distributionNoVanAssigned);
@@ -291,7 +292,7 @@ class _DistributionVanPanelState extends State<DistributionVanPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.enableVanSales) {
       return Center(
         child: Padding(

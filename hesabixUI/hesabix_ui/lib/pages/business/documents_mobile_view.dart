@@ -7,6 +7,7 @@ import 'package:hesabix_ui/core/fiscal_year_controller.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/document_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/services/document_service.dart';
@@ -222,7 +223,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
   }
 
   Future<void> _openFiltersSheet() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     String? draftType = _documentType;
     DateTime? draftFrom = _fromDate;
     DateTime? draftTo = _toDate;
@@ -251,7 +252,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                   children: [
                   Row(
                     children: [
-                      Text(AppLocalizations.of(context).filters, style: Theme.of(context).textTheme.titleMedium),
+                      Text(appL10n().filters, style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
                         onPressed: () {
@@ -270,42 +271,42 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                           DropdownButtonFormField<String?>(
                             value: draftType,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).documentType,
+                              labelText: appL10n().documentType,
                               border: OutlineInputBorder(),
                               isDense: true,
                             ),
                             items: [
                               DropdownMenuItem<String?>(
                                 value: null,
-                                child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                                child: Text(appL10n().expiryReportAllStatuses),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'manual',
-                                child: Text(AppLocalizations.of(context).documentTypeManual),
+                                child: Text(appL10n().documentTypeManual),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'expense',
-                                child: Text(AppLocalizations.of(context).documentTypeExpense),
+                                child: Text(appL10n().documentTypeExpense),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'income',
-                                child: Text(AppLocalizations.of(context).documentTypeIncome),
+                                child: Text(appL10n().documentTypeIncome),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'receipt',
-                                child: Text(AppLocalizations.of(context).repairShopReceived),
+                                child: Text(appL10n().repairShopReceived),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'payment',
-                                child: Text(AppLocalizations.of(context).installmentsTablePaid),
+                                child: Text(appL10n().installmentsTablePaid),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'transfer',
-                                child: Text(AppLocalizations.of(context).transfers),
+                                child: Text(appL10n().transfers),
                               ),
                               DropdownMenuItem<String?>(
                                 value: 'invoice',
-                                child: Text(AppLocalizations.of(context).invoice),
+                                child: Text(appL10n().invoice),
                               ),
                             ],
                             onChanged: (v) => setModalState(() => draftType = v),
@@ -342,16 +343,16 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                             authStore: widget.authStore,
                             calendarController: widget.calendarController,
                             allowNull: true,
-                            labelText: AppLocalizations.of(context).documentProject,
+                            labelText: appL10n().documentProject,
                           ),
                           const SizedBox(height: 12),
                           PersonComboboxWidget(
                             businessId: widget.businessId,
                             selectedPerson: draftPerson,
                             onChanged: (v) => setModalState(() => draftPerson = v),
-                            label: AppLocalizations.of(context).person,
-                            hintText: AppLocalizations.of(context).documentAllPersons,
-                            searchHint: AppLocalizations.of(context).documentSearchPersons,
+                            label: appL10n().person,
+                            hintText: appL10n().documentAllPersons,
+                            searchHint: appL10n().documentSearchPersons,
                           ),
                           const SizedBox(height: 12),
                           DateInputField(
@@ -399,21 +400,21 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
   String _typeLabel(String? type) {
     switch (type) {
       case 'manual':
-        return AppLocalizations.of(context).documentTypeManual;
+        return appL10n().documentTypeManual;
       case 'expense':
-        return AppLocalizations.of(context).documentTypeExpense;
+        return appL10n().documentTypeExpense;
       case 'income':
-        return AppLocalizations.of(context).documentTypeIncome;
+        return appL10n().documentTypeIncome;
       case 'receipt':
-        return AppLocalizations.of(context).repairShopReceived;
+        return appL10n().repairShopReceived;
       case 'payment':
-        return AppLocalizations.of(context).installmentsTablePaid;
+        return appL10n().installmentsTablePaid;
       case 'transfer':
-        return AppLocalizations.of(context).transfers;
+        return appL10n().transfers;
       case 'invoice':
-        return AppLocalizations.of(context).invoice;
+        return appL10n().invoice;
       default:
-        return AppLocalizations.of(context).expiryReportAllStatuses;
+        return appL10n().expiryReportAllStatuses;
     }
   }
 
@@ -439,12 +440,12 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
   }
 
   Widget _buildActiveFilterChips() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final chips = <Widget>[];
     if (_documentType != null) {
       chips.add(
         InputChip(
-          label: Text(AppLocalizations.of(context).rpTypeP0('${_typeLabel(_documentType)}')),
+          label: Text(appL10n().rpTypeP0('${_typeLabel(_documentType)}')),
           onDeleted: () {
             setState(() => _documentType = null);
             _fetch(reset: true);
@@ -469,7 +470,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
       );
     }
     if (_projectId != null) {
-      var lab = AppLocalizations.of(context).rpProjectP02('${_projectId}');
+      var lab = appL10n().rpProjectP02('${_projectId}');
       for (final p in _projectItems) {
         if (p['id'] == _projectId) {
           lab = p['name']?.toString() ?? lab;
@@ -545,12 +546,12 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
-        content: Text(AppLocalizations.of(context).docMobAreYouSureYouWantTo('${_selectedIds.length}')),
+        title: Text(appL10n().deleteConfirmTitle),
+        content: Text(appL10n().docMobAreYouSureYouWantTo('${_selectedIds.length}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -558,7 +559,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -580,7 +581,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
             children: [
               ListTile(
                 leading: const Icon(Icons.visibility),
-                title: Text(AppLocalizations.of(context).view),
+                title: Text(appL10n().view),
                 onTap: () {
                   Navigator.pop(context);
                   widget.onShowDetails(doc);
@@ -588,7 +589,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
               ),
               ListTile(
                 leading: const Icon(Icons.edit),
-                title: Text(AppLocalizations.of(context).reportTemplateEdit),
+                title: Text(appL10n().reportTemplateEdit),
                 enabled: doc.isEditable,
                 onTap: doc.isEditable
                     ? () {
@@ -599,7 +600,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
               ),
               ListTile(
                 leading: const Icon(Icons.delete),
-                title: Text(AppLocalizations.of(context).reportTemplateDelete),
+                title: Text(appL10n().reportTemplateDelete),
                 enabled: doc.isDeletable,
                 onTap: doc.isDeletable
                     ? () {
@@ -618,7 +619,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
 
   Widget _buildCard(DocumentModel doc) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final selected = _selectedIds.contains(doc.id);
     final currency = doc.currencyCode ?? t.documentDefaultCurrency;
 
@@ -649,7 +650,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 children: [
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).docMobDocumentP0('${doc.code}'),
+                      appL10n().docMobDocumentP0('${doc.code}'),
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       textDirection: TextDirection.ltr,
                     ),
@@ -662,7 +663,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                   SizedBox(width: 8),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: AppLocalizations.of(context).reportTemplateRowActions,
+                    tooltip: appL10n().reportTemplateRowActions,
                     onPressed: () => _openDocActions(doc),
                     icon: Icon(Icons.more_vert),
                   ),
@@ -709,14 +710,14 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 children: [
                   Expanded(
                     child: _AmountLine(
-                      label: AppLocalizations.of(context).debit,
+                      label: appL10n().debit,
                       value: '${formatWithThousands(doc.totalDebit.toInt())} $currency',
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: _AmountLine(
-                      label: AppLocalizations.of(context).credit,
+                      label: appL10n().credit,
                       value: '${formatWithThousands(doc.totalCredit.toInt())} $currency',
                     ),
                   ),
@@ -726,7 +727,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 const SizedBox(height: 10),
                 if ((doc.projectName ?? '').trim().isNotEmpty)
                   Text(
-                    AppLocalizations.of(context).rpProjectP02('${doc.projectName}'),
+                    appL10n().rpProjectP02('${doc.projectName}'),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -755,23 +756,23 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(_selectionMode ? AppLocalizations.of(context).docMobP0Selected('${_selectedIds.length}') : AppLocalizations.of(context).accountingDocuments),
+        title: Text(_selectionMode ? appL10n().docMobP0Selected('${_selectedIds.length}') : appL10n().accountingDocuments),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: _selectionMode
             ? [
                 IconButton(
-                  tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                  tooltip: appL10n().reportTemplateDelete,
                   onPressed: _confirmBulkDelete,
                   icon: const Icon(Icons.delete_forever),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).documentCancelSelection,
+                  tooltip: appL10n().documentCancelSelection,
                   onPressed: () => setState(() => _selectedIds.clear()),
                   icon: const Icon(Icons.clear),
                 ),
@@ -805,7 +806,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                     controller: _searchCtrl,
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search, size: 18),
-                      hintText: AppLocalizations.of(context).documentSearchCodeDesc,
+                      hintText: appL10n().documentSearchCodeDesc,
                       border: const OutlineInputBorder(),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -814,7 +815,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
-                  tooltip: AppLocalizations.of(context).filters,
+                  tooltip: appL10n().filters,
                   onPressed: _openFiltersSheet,
                   icon: const Icon(Icons.filter_alt),
                 ),
@@ -835,7 +836,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                             const SizedBox(height: 12),
                             Center(
                               child: Text(
-                                AppLocalizations.of(context).personDlgErrorLoadingP0('${_error}'),
+                                appL10n().personDlgErrorLoadingP0('${_error}'),
                                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                                 textAlign: TextAlign.center,
                               ),
@@ -867,7 +868,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                                   child: OutlinedButton.icon(
                                     onPressed: _openFiltersSheet,
                                     icon: const Icon(Icons.filter_alt),
-                                    label: Text(AppLocalizations.of(context).filters),
+                                    label: Text(appL10n().filters),
                                   ),
                                 ),
                               ],
@@ -883,7 +884,7 @@ class _DocumentsMobileViewState extends State<DocumentsMobileView> {
                                       child: _loadingMore
                                           ? const CircularProgressIndicator()
                                           : (_totalPages != 0 && _page > _totalPages)
-                                              ? Text(AppLocalizations.of(context).documentEndOfList, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
+                                              ? Text(appL10n().documentEndOfList, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
                                               : const SizedBox.shrink(),
                                     ),
                                   );

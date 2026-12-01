@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -53,7 +54,7 @@ class BalanceSheetStatementView extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).balShStatementOfFinancialPosition,
+                    appL10n().balShStatementOfFinancialPosition,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -61,7 +62,7 @@ class BalanceSheetStatementView extends StatelessWidget {
                   SizedBox(
                     width: 110,
                     child: Text(
-                      AppLocalizations.of(context).pnlPerBaseEquivalent,
+                      appL10n().pnlPerBaseEquivalent,
                       textAlign: TextAlign.end,
                       style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600),
                     ),
@@ -182,7 +183,7 @@ class BalanceSheetStatementView extends StatelessWidget {
             SizedBox(width: 8),
             Expanded(child: Text(label, style: TextStyle(fontWeight: FontWeight.w600))),
             Text(
-              balanced ? AppLocalizations.of(context).finPkgBalanced : AppLocalizations.of(context).openingBalDifferenceP0('${_fmt(line['amount'])}'),
+              balanced ? appL10n().finPkgBalanced : appL10n().openingBalDifferenceP0('${_fmt(line['amount'])}'),
               style: TextStyle(fontWeight: FontWeight.w700, color: balanced ? SemanticColorResolver.positive(context) : SemanticColorResolver.warning(context)),
             ),
           ],
@@ -211,10 +212,10 @@ class BalanceSheetSummaryPanel extends StatelessWidget {
     if (summary == null) return const SizedBox.shrink();
     final s = summary!;
     final cards = [
-      (AppLocalizations.of(context).fixedAssetsAssetsTab, s['total_assets'], const Color(0xFF1D4ED8)),
-      (AppLocalizations.of(context).balShLiabilities, s['total_liabilities'], const Color(0xFFC2410C)),
-      (AppLocalizations.of(context).balShEquity, s['total_equity'], const Color(0xFF7C3AED)),
-      (AppLocalizations.of(context).balShCurrentPeriodProfit, s['current_period_profit'], const Color(0xFF15803D)),
+      (appL10n().fixedAssetsAssetsTab, s['total_assets'], const Color(0xFF1D4ED8)),
+      (appL10n().balShLiabilities, s['total_liabilities'], const Color(0xFFC2410C)),
+      (appL10n().balShEquity, s['total_equity'], const Color(0xFF7C3AED)),
+      (appL10n().balShCurrentPeriodProfit, s['current_period_profit'], const Color(0xFF15803D)),
     ];
 
     return Wrap(

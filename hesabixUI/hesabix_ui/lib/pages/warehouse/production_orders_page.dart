@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -75,7 +76,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).prodOrdPgErrorLoadingOrdersP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().prodOrdPgErrorLoadingOrdersP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -101,13 +102,13 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(AppLocalizations.of(context).prodOrdPgMaterialsPlanForActiveOrders),
+          title: Text(appL10n().prodOrdPgMaterialsPlanForActiveOrders),
           content: SizedBox(
             width: 1050,
             child: rows.isEmpty
                 ? Center(
                     child: Text(
-                      AppLocalizations.of(context).prodOrdPgNoRequirementsAreRecordedForReleased,
+                      appL10n().prodOrdPgNoRequirementsAreRecordedForReleased,
                     ),
                   )
                 : SingleChildScrollView(
@@ -115,13 +116,13 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
                         columns: [
-                          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionRoleMaterial)),
-                          DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
-                          DataColumn(label: Text(AppLocalizations.of(context).prodOrdPgRemainingNeed)),
-                          DataColumn(label: Text(AppLocalizations.of(context).prodOrdPgReserved)),
-                          DataColumn(label: Text(AppLocalizations.of(context).stCntPhysicalStock)),
-                          DataColumn(label: Text(AppLocalizations.of(context).prodOrdPgSupplyShortfall)),
-                          DataColumn(label: Text(AppLocalizations.of(context).procBid)),
+                          DataColumn(label: Text(appL10n().advancedProductionRoleMaterial)),
+                          DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+                          DataColumn(label: Text(appL10n().prodOrdPgRemainingNeed)),
+                          DataColumn(label: Text(appL10n().prodOrdPgReserved)),
+                          DataColumn(label: Text(appL10n().stCntPhysicalStock)),
+                          DataColumn(label: Text(appL10n().prodOrdPgSupplyShortfall)),
+                          DataColumn(label: Text(appL10n().procBid)),
                         ],
                         rows: rows.map((row) {
                           final shortage =
@@ -173,9 +174,9 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                               ),
                               DataCell(
                                 Text(switch (action) {
-                                  'manufacture' => AppLocalizations.of(context).invoiceTypeProduction,
-                                  'purchase' => AppLocalizations.of(context).buy,
-                                  _ => AppLocalizations.of(context).prodOrdPgEnough,
+                                  'manufacture' => appL10n().invoiceTypeProduction,
+                                  'purchase' => appL10n().buy,
+                                  _ => appL10n().prodOrdPgEnough,
                                 }),
                               ),
                             ],
@@ -188,7 +189,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(AppLocalizations.of(context).close),
+              child: Text(appL10n().close),
             ),
           ],
         ),
@@ -209,13 +210,13 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       lotCode = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(AppLocalizations.of(context).prodOrdPgProductionBatchLotTracking),
+          title: Text(appL10n().prodOrdPgProductionBatchLotTracking),
           content: TextField(
             controller: controller,
             autofocus: true,
             maxLength: 64,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).prodOrdPgBatchLotCode,
+              labelText: appL10n().prodOrdPgBatchLotCode,
               border: OutlineInputBorder(),
             ),
             onSubmitted: (value) =>
@@ -224,12 +225,12 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () =>
                   Navigator.of(dialogContext).pop(controller.text.trim()),
-              child: Text(AppLocalizations.of(context).prodOrdPgSearch),
+              child: Text(appL10n().prodOrdPgSearch),
             ),
           ],
         ),
@@ -251,11 +252,11 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(AppLocalizations.of(context).prodOrdPgTrackingResultP0('${lotCode}')),
+          title: Text(appL10n().prodOrdPgTrackingResultP0('${lotCode}')),
           content: SizedBox(
             width: 620,
             child: orders.isEmpty
-                ? Center(child: Text(AppLocalizations.of(context).prodOrdPgNoOrderWasFoundWithThis))
+                ? Center(child: Text(appL10n().prodOrdPgNoOrderWasFoundWithThis))
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: orders.length,
@@ -267,8 +268,8 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                           '${order.code} · ${order.productName ?? '#${order.productId}'}',
                         ),
                         subtitle: Text(
-                          '${productionOrderStatusLabel(order.status, AppLocalizations.of(context))} · '
-                          AppLocalizations.of(context).prodOrdPgP0Of('${formatWithThousands(order.producedQuantity)}')
+                          '${productionOrderStatusLabel(order.status, appL10n())} · ' +
+                          appL10n().prodOrdPgP0Of('${formatWithThousands(order.producedQuantity)}') +
                           '${formatWithThousands(order.plannedQuantity)}',
                         ),
                         trailing: const Icon(Icons.chevron_left),
@@ -283,7 +284,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(AppLocalizations.of(context).close),
+              child: Text(appL10n().close),
             ),
           ],
         ),
@@ -346,13 +347,13 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
     final actions = <DataTableAction>[
       DataTableAction(
         icon: Icons.visibility,
-        label: AppLocalizations.of(context).view,
+        label: appL10n().view,
         onTap: (item) => _openDetails(_asOrder(item)),
       ),
       if (_canWrite)
         DataTableAction(
           icon: Icons.lock_open,
-          label: AppLocalizations.of(context).prodOrdPgRelease,
+          label: appL10n().prodOrdPgRelease,
           onTap: (item) {
             final o = _asOrder(item);
             _runAction(
@@ -362,7 +363,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              AppLocalizations.of(context).prodOrdPgOrderReleased,
+              appL10n().prodOrdPgOrderReleased,
             );
           },
           enabled: (item) => _asOrder(item).isDraft,
@@ -370,7 +371,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       if (_canWrite)
         DataTableAction(
           icon: Icons.play_arrow,
-          label: AppLocalizations.of(context).workflowConfigFieldStart,
+          label: appL10n().workflowConfigFieldStart,
           onTap: (item) {
             final o = _asOrder(item);
             _runAction(
@@ -380,7 +381,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              AppLocalizations.of(context).prodOrdOrderStarted,
+              appL10n().prodOrdOrderStarted,
             );
           },
           enabled: (item) => _asOrder(item).isReleased,
@@ -388,7 +389,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       if (_canWrite)
         DataTableAction(
           icon: Icons.check_circle_outline,
-          label: AppLocalizations.of(context).prodOrdComplete,
+          label: appL10n().prodOrdComplete,
           onTap: (item) {
             final o = _asOrder(item);
             _runAction(
@@ -398,7 +399,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              AppLocalizations.of(context).prodOrdOrderCompleted,
+              appL10n().prodOrdOrderCompleted,
             );
           },
           enabled: (item) {
@@ -412,7 +413,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       if (_canWrite)
         DataTableAction(
           icon: Icons.cancel_outlined,
-          label: AppLocalizations.of(context).aiVoiceAdminCancel,
+          label: appL10n().aiVoiceAdminCancel,
           isDestructive: true,
           onTap: (item) {
             final o = _asOrder(item);
@@ -423,7 +424,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                 orderId: o.id,
                 version: o.version,
               ),
-              AppLocalizations.of(context).repairShopOrderCancelled,
+              appL10n().repairShopOrderCancelled,
             );
           },
           enabled: (item) {
@@ -437,7 +438,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
     return DataTableConfig<ProductionOrder>(
       endpoint: 'local_production_orders',
       tableId: 'production_orders_table',
-      title: AppLocalizations.of(context).productionOrdersMenu,
+      title: appL10n().productionOrdersMenu,
       showSearch: false,
       showFilters: false,
       showColumnSearch: false,
@@ -447,16 +448,16 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
       enableGlobalSearch: false,
       enableHorizontalScroll: true,
       columns: [
-        ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: actions),
+        ActionColumn('actions', appL10n().reportTemplateRowActions, actions: actions),
         TextColumn(
           'code',
-          AppLocalizations.of(context).code,
+          appL10n().code,
           formatter: (item) => _asOrder(item).code,
           width: ColumnWidth.medium,
         ),
         CustomColumn(
           'status',
-          AppLocalizations.of(context).loanFacilitySummaryStatus,
+          appL10n().loanFacilitySummaryStatus,
           sortable: false,
           searchable: false,
           width: ColumnWidth.medium,
@@ -464,7 +465,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
             final o = _asOrder(item);
             final color = _statusColor(o.status);
             return Chip(
-              label: Text(productionOrderStatusLabel(o.status, AppLocalizations.of(context))),
+              label: Text(productionOrderStatusLabel(o.status, appL10n())),
               backgroundColor: color?.withValues(alpha: 0.12),
               labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
               visualDensity: VisualDensity.compact,
@@ -473,7 +474,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
         ),
         TextColumn(
           'product',
-          AppLocalizations.of(context).product,
+          appL10n().product,
           formatter: (item) {
             final o = _asOrder(item);
             return o.productName ?? '#${o.productId}';
@@ -482,27 +483,27 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
         ),
         NumberColumn(
           'planned',
-          AppLocalizations.of(context).advancedProductionColPlanned,
+          appL10n().advancedProductionColPlanned,
           formatter: (item) =>
               formatWithThousands(_asOrder(item).plannedQuantity),
           width: ColumnWidth.small,
         ),
         NumberColumn(
           'produced',
-          AppLocalizations.of(context).advancedProductionColProduced,
+          appL10n().advancedProductionColProduced,
           formatter: (item) =>
               formatWithThousands(_asOrder(item).producedQuantity),
           width: ColumnWidth.small,
         ),
         TextColumn(
           'priority',
-          AppLocalizations.of(context).priority,
+          appL10n().priority,
           formatter: (item) => '${_asOrder(item).priority}',
           width: ColumnWidth.small,
         ),
         DateColumn(
           'due_date',
-          AppLocalizations.of(context).prodOrdDueDate,
+          appL10n().prodOrdDueDate,
           formatter: (item) => HesabixDateUtils.formatApiDateForDisplay(
             _asOrder(item).dueDate,
             isJalali,
@@ -522,21 +523,21 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
   Widget build(BuildContext context) {
     if (!_canRead) {
       return Scaffold(
-        body: Center(child: Text(AppLocalizations.of(context).prodOrdPgYouDoNotHavePermissionTo)),
+        body: Center(child: Text(appL10n().prodOrdPgYouDoNotHavePermissionTo)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).productionOrdersMenu),
+        title: Text(appL10n().productionOrdersMenu),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).prodOrdPgBatchLotTracking,
+            tooltip: appL10n().prodOrdPgBatchLotTracking,
             onPressed: _loading ? null : _openLotTrace,
             icon: const Icon(Icons.qr_code_2),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).prodOrdPgMaterialsPlan,
+            tooltip: appL10n().prodOrdPgMaterialsPlan,
             onPressed: _loading ? null : _openMaterialPlan,
             icon: const Icon(Icons.inventory_2_outlined),
           ),
@@ -550,7 +551,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
               child: FilledButton.icon(
                 onPressed: _openCreate,
                 icon: const Icon(Icons.add),
-                label: Text(AppLocalizations.of(context).repairShopNewOrder),
+                label: Text(appL10n().repairShopNewOrder),
               ),
             ),
         ],
@@ -572,31 +573,31 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                       child: DropdownButtonFormField<String?>(
                         value: _statusFilter,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
+                          labelText: appL10n().loanFacilitySummaryStatus,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
                         items: [
-                          DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                          DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                           DropdownMenuItem(
                             value: 'draft',
-                            child: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
+                            child: Text(appL10n().reportTemplateStatusDraft),
                           ),
                           DropdownMenuItem(
                             value: 'released',
-                            child: Text(AppLocalizations.of(context).prodOrdPgReleased),
+                            child: Text(appL10n().prodOrdPgReleased),
                           ),
                           DropdownMenuItem(
                             value: 'in_progress',
-                            child: Text(AppLocalizations.of(context).aiSubagentStatusRunning),
+                            child: Text(appL10n().aiSubagentStatusRunning),
                           ),
                           DropdownMenuItem(
                             value: 'completed',
-                            child: Text(AppLocalizations.of(context).oaProviderCompleted),
+                            child: Text(appL10n().oaProviderCompleted),
                           ),
                           DropdownMenuItem(
                             value: 'cancelled',
-                            child: Text(AppLocalizations.of(context).distributionStatusCancelled),
+                            child: Text(appL10n().distributionStatusCancelled),
                           ),
                         ],
                         onChanged: (v) {
@@ -608,7 +609,7 @@ class _ProductionOrdersPageState extends State<ProductionOrdersPage> {
                         },
                       ),
                     ),
-                    Text(AppLocalizations.of(context).prodOrdPgTotalP0('${_total}')),
+                    Text(appL10n().prodOrdPgTotalP0('${_total}')),
                   ],
                 ),
               ),

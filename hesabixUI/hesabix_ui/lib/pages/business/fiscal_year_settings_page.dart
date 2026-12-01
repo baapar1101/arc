@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_dashboard_service.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../utils/error_extractor.dart';
@@ -59,7 +60,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
   void _onCalendarChanged() {
     if (mounted && _endDate != null) {
       // اگر عنوان به صورت خودکار تولید شده، آن را به‌روزرسانی کن
-      const autoPrefix = AppLocalizations.of(context).fySetFiscalYearEnding;
+      final autoPrefix = appL10n().fySetFiscalYearEnding;
       final currentTitle = _titleController.text.trim();
       if (currentTitle.isEmpty || currentTitle.startsWith(autoPrefix)) {
         setState(() {
@@ -73,7 +74,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     if (_endDate == null || _calendarController == null) return '';
     final isJalali = _calendarController!.isJalali;
     final endStr = HesabixDateUtils.formatForDisplay(_endDate, isJalali);
-    return AppLocalizations.of(context).fySetFiscalYearEndingP0('${endStr}');
+    return appL10n().fySetFiscalYearEndingP0('${endStr}');
   }
 
   @override
@@ -285,8 +286,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
       final os0 = HesabixDateUtils.toDateOnlyLocal(os);
       final oe0 = HesabixDateUtils.toDateOnlyLocal(oe);
       if (!_rangesOverlap(s, e, os0, oe0)) continue;
-      final title = row['title']?.toString() ?? AppLocalizations.of(context).fySetOtherFiscalYear;
-      return AppLocalizations.of(context).fySetTheSelectedRangeOverlapsFiscalYear('${title}');
+      final title = row['title']?.toString() ?? appL10n().fySetOtherFiscalYear;
+      return appL10n().fySetTheSelectedRangeOverlapsFiscalYear('${title}');
     }
     return null;
   }
@@ -323,12 +324,12 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     }
 
     if (_startDate == null || _endDate == null) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).fySetPleaseSelectStartAndEndDates, isError: true);
+      SnackBarHelper.show(context, message: appL10n().fySetPleaseSelectStartAndEndDates, isError: true);
       return;
     }
 
     if (_startDate!.isAfter(_endDate!) || _startDate!.isAtSameMomentAs(_endDate!)) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).fySetStartDateMustBeBeforeEnd, isError: true);
+      SnackBarHelper.show(context, message: appL10n().fySetStartDateMustBeBeforeEnd, isError: true);
       return;
     }
 
@@ -353,8 +354,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
 
       if (mounted) {
         final message = _currentFiscalYear == null
-            ? AppLocalizations.of(context).fySetFiscalYearCreated
-            : AppLocalizations.of(context).fySetCurrentFiscalYearUpdated;
+            ? appL10n().fySetFiscalYearCreated
+            : appL10n().fySetCurrentFiscalYearUpdated;
         SnackBarHelper.show(context, message: message, isError: false);
         await _loadData();
       }
@@ -366,7 +367,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).fySetErrorUpdatingTheCurrentFiscalYear('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().fySetErrorUpdatingTheCurrentFiscalYear('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -386,7 +387,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
     if (_calendarController == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).permissionFiscalYearEditCurrent),
+          title: Text(appL10n().permissionFiscalYearEditCurrent),
           leading: businessSubpageBackLeading(context, widget.businessId),
           backgroundColor: cs.surface,
           foregroundColor: cs.onSurface,
@@ -399,7 +400,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).permissionFiscalYearEditCurrent),
+        title: Text(appL10n().permissionFiscalYearEditCurrent),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -414,7 +415,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                       Icon(Icons.error_outline, size: 64, color: cs.error),
                       SizedBox(height: 16),
                       Text(
-                        AppLocalizations.of(context).dataLoadingError,
+                        appL10n().dataLoadingError,
                         style: TextStyle(color: cs.error, fontSize: 18),
                       ),
                       const SizedBox(height: 8),
@@ -427,7 +428,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                       FilledButton.icon(
                         onPressed: _loadData,
                         icon: const Icon(Icons.refresh),
-                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -459,8 +460,8 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                 Expanded(
                                   child: Text(
                                     _currentFiscalYear == null
-                                        ? AppLocalizations.of(context).fySetThisBusinessHasNoCurrentFiscal
-                                        : AppLocalizations.of(context).fySetYouCanEditTheCurrentFiscal,
+                                        ? appL10n().fySetThisBusinessHasNoCurrentFiscal
+                                        : appL10n().fySetYouCanEditTheCurrentFiscal,
                                     style: TextStyle(
                                       color: _currentFiscalYear == null 
                                           ? SemanticColorResolver.warning(context) 
@@ -474,7 +475,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                          appL10n().installmentsFiltersFiscalYear,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
@@ -499,7 +500,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                   Expanded(
                                     child: DateInputField(
                                       value: _startDate,
-                                      labelText: AppLocalizations.of(context).fySetStartDate,
+                                      labelText: appL10n().fySetStartDate,
                                       firstDate: picker.first,
                                       lastDate: picker.last,
                                       calendarController: _calendarController!,
@@ -516,7 +517,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                                 !_endDate!.isAfter(_startDate!)) {
                                               _endDate = suggestedEnd;
                                             }
-                                            const autoPrefix = AppLocalizations.of(context).fySetFiscalYearEnding;
+                                            final autoPrefix = appL10n().fySetFiscalYearEnding;
                                             if (_titleController.text.trim().isEmpty ||
                                                 _titleController.text.trim().startsWith(autoPrefix)) {
                                               _titleController.text = _autoTitle();
@@ -530,14 +531,14 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                   Expanded(
                                     child: DateInputField(
                                       value: _endDate,
-                                      labelText: AppLocalizations.of(context).fySetEndDate,
+                                      labelText: appL10n().fySetEndDate,
                                       firstDate: picker.first,
                                       lastDate: picker.last,
                                       calendarController: _calendarController!,
                                       onChanged: (d) {
                                         setState(() {
                                           _endDate = d;
-                                          const autoPrefix = AppLocalizations.of(context).fySetFiscalYearEnding;
+                                          final autoPrefix = appL10n().fySetFiscalYearEnding;
                                           if (_titleController.text.trim().isEmpty ||
                                               _titleController.text.trim().startsWith(autoPrefix)) {
                                             _titleController.text = _autoTitle();
@@ -553,12 +554,12 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                               TextFormField(
                                 controller: _titleController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).fySetFiscalYearTitle,
+                                  labelText: appL10n().fySetFiscalYearTitle,
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return AppLocalizations.of(context).fySetPleaseEnterTheFiscalYearTitle;
+                                    return appL10n().fySetPleaseEnterTheFiscalYearTitle;
                                   }
                                   return null;
                                 },
@@ -570,7 +571,7 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: Text(
-                            AppLocalizations.of(context).fiscalYearRequiredHint,
+                            appL10n().fiscalYearRequiredHint,
                             style: TextStyle(
                               color: cs.onSurface.withOpacity(0.7),
                               fontSize: 12,
@@ -615,10 +616,10 @@ class _FiscalYearSettingsPageState extends State<FiscalYearSettingsPage> {
                                 : const Icon(Icons.save),
                             label: Text(
                               _saving 
-                                  ? AppLocalizations.of(context).saving 
+                                  ? appL10n().saving 
                                   : (_currentFiscalYear == null 
-                                      ? AppLocalizations.of(context).fySetCreateFiscalYear 
-                                      : AppLocalizations.of(context).saveChanges),
+                                      ? appL10n().fySetCreateFiscalYear 
+                                      : appL10n().saveChanges),
                             ),
                             style: FilledButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 16),

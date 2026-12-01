@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_design.dart';
 
 /// بنر تأیید عملیات نوشتنی پیشنهادی توسط دستیار AI.
@@ -106,7 +107,7 @@ class AIWriteApprovalBanner extends StatelessWidget {
     required Color accent,
     required bool compact,
   }) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     return Semantics(
       container: true,
       liveRegion: true,
@@ -311,7 +312,7 @@ class _SecurityNote extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            AppLocalizations.of(context).aiChatApprovalSecurityNote,
+            appL10n().aiChatApprovalSecurityNote,
             style: theme.textTheme.labelSmall?.copyWith(
               color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
               height: 1.4,
@@ -344,7 +345,7 @@ class _WriteApprovalOpCardState extends State<WriteApprovalOpCard> {
     final scheme = theme.colorScheme;
     final label = widget.op['label'] as String? ??
         widget.op['function'] as String? ??
-        AppLocalizations.of(context).reportTemplateRowActions;
+        appL10n().reportTemplateRowActions;
     final rawArgs = widget.op['arguments'];
     final args = rawArgs is Map<String, dynamic>
         ? Map<String, dynamic>.from(rawArgs)
@@ -420,7 +421,7 @@ class _WriteApprovalOpCardState extends State<WriteApprovalOpCard> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      AppLocalizations.of(context).aiWrtAndP0MoreFields('${displayArgs.length - 3}'),
+                      appL10n().aiWrtAndP0MoreFields('${displayArgs.length - 3}'),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.primary,
                         fontWeight: FontWeight.w600,
@@ -469,15 +470,15 @@ class _WriteApprovalOpCardState extends State<WriteApprovalOpCard> {
   }
 
   String _formatArgKey(String key) {
-    const labels = {
-      'name': AppLocalizations.of(context).firstName,
-      'type': AppLocalizations.of(context).categoryType,
-      'amount': AppLocalizations.of(context).loanFacilityAmount,
-      'total': AppLocalizations.of(context).woocommerceStatsTotalLabel,
-      'description': AppLocalizations.of(context).reportTemplateFieldDescription,
-      'date': AppLocalizations.of(context).dateLabel,
-      'person_id': AppLocalizations.of(context).procPersonId,
-      'product_id': AppLocalizations.of(context).productId,
+    final labels = {
+      'name': appL10n().firstName,
+      'type': appL10n().categoryType,
+      'amount': appL10n().loanFacilityAmount,
+      'total': appL10n().woocommerceStatsTotalLabel,
+      'description': appL10n().reportTemplateFieldDescription,
+      'date': appL10n().dateLabel,
+      'person_id': appL10n().procPersonId,
+      'product_id': appL10n().productId,
     };
     return labels[key] ?? key.replaceAll('_', ' ');
   }

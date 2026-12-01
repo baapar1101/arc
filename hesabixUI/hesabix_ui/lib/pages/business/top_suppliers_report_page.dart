@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -139,38 +140,38 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
       columns: [
         TextColumn(
           'person_code',
-          AppLocalizations.of(context).code,
+          appL10n().code,
           width: ColumnWidth.small,
           formatter: (row) => row['person_code']?.toString() ?? '',
         ),
         TextColumn(
           'person_name',
-          AppLocalizations.of(context).topSupSupplierName,
+          appL10n().topSupSupplierName,
           width: ColumnWidth.medium,
           formatter: (row) => row['person_name']?.toString() ?? '',
         ),
         NumberColumn(
           'invoice_count',
-          AppLocalizations.of(context).monthSalesInvoiceCount,
+          appL10n().monthSalesInvoiceCount,
           width: ColumnWidth.small,
           formatter: (row) => _formatNumber(row['invoice_count']),
         ),
         NumberColumn(
           'total_purchases',
-          AppLocalizations.of(context).topSupTotalPurchases,
+          appL10n().topSupTotalPurchases,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_purchases']),
         ),
         DateColumn(
           'last_purchase_date',
-          AppLocalizations.of(context).topSupLastPurchaseDate,
+          appL10n().topSupLastPurchaseDate,
           width: ColumnWidth.medium,
           formatter: (row) => _formatDate(row['last_purchase_date']),
         ),
       ],
       footerTotals: {
-        'invoice_count': AppLocalizations.of(context).totalsQuantity,
-        'total_purchases': AppLocalizations.of(context).topSupTotalPurchases,
+        'invoice_count': appL10n().totalsQuantity,
+        'total_purchases': appL10n().topSupTotalPurchases,
       },
       defaultPageSize: 50,
       defaultSortBy: 'total_purchases',
@@ -183,7 +184,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -219,16 +220,16 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).monthSalesAllFiscalYears),
+                          child: Text(appL10n().monthSalesAllFiscalYears),
                         ),
                         ..._fiscalYears.map((fy) {
                           final id = fy['id'] as int?;
@@ -258,16 +259,16 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).currency,
+                        labelText: appL10n().currency,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                           final id = curr['id'] as int?;
@@ -297,7 +298,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -313,7 +314,7 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -331,8 +332,8 @@ class _TopSuppliersReportPageState extends State<TopSuppliersReportPage> {
                     child: TextFormField(
                       initialValue: _limit?.toString(),
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).topSupTopCount,
-                        hintText: AppLocalizations.of(context).topSupEG10,
+                        labelText: appL10n().topSupTopCount,
+                        hintText: appL10n().topSupEG10,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),

@@ -9,6 +9,7 @@ import '../../../services/telephony/telephony_session_controller.dart';
 import '../../../widgets/telephony/telephony_dialer_sheet.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/telephony/telephony_l10n.dart';
 import '../../../utils/error_extractor.dart';
 
@@ -57,7 +58,7 @@ class _TelephonySoftphonePageState extends State<TelephonySoftphonePage> {
   }
 
   String _stateLabel(SoftphoneConnectionState s) {
-    return telephonyConnectionStateLabel(AppLocalizations.of(context), s);
+    return telephonyConnectionStateLabel(appL10n(), s);
   }
 
   Color _stateColor(ColorScheme scheme, SoftphoneConnectionState s) {
@@ -101,7 +102,7 @@ class _TelephonySoftphonePageState extends State<TelephonySoftphonePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final health = _engine.health;
     final tunnelOk = health?['tunnel'] is Map && (health!['tunnel'] as Map)['online'] == true;

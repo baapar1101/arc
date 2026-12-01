@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../widgets/permission/access_denied_page.dart';
 import '../../core/api_client.dart';
@@ -44,7 +45,7 @@ class _WalletPageState extends State<WalletPage> {
   List<Map<String, dynamic>> _openPayouts = const [];
 
   String _typeLabel(String? t) {
-    final l = AppLocalizations.of(context);
+    final l = appL10n();
     switch ((t ?? '').toLowerCase()) {
       case 'top_up':
         return l.walletTypeTopUp;
@@ -63,24 +64,24 @@ class _WalletPageState extends State<WalletPage> {
       case 'fee':
         return l.walletTypeFee;
       case 'storage_subscription':
-        return AppLocalizations.of(context).walPageBuyStorageSubscription;
+        return appL10n().walPageBuyStorageSubscription;
       case 'storage_over_usage':
-        return AppLocalizations.of(context).walPagePayStorageOverage;
+        return appL10n().walPagePayStorageOverage;
       case 'storage_renewal':
-        return AppLocalizations.of(context).walPageRenewStorageSubscription;
+        return appL10n().walPageRenewStorageSubscription;
       case 'storage_payment':
-        return AppLocalizations.of(context).walPageStoragePayment;
+        return appL10n().walPageStoragePayment;
       case 'gift_credit':
-        return AppLocalizations.of(context).clubGiftCredit;
+        return appL10n().clubGiftCredit;
       case 'marketplace_plugin_revenue':
-        return AppLocalizations.of(context).walPageMarketplacePluginRevenue;
+        return appL10n().walPageMarketplacePluginRevenue;
       default:
         return l.unknown;
     }
   }
 
   String _statusLabel(String? s) {
-    final l = AppLocalizations.of(context);
+    final l = appL10n();
     switch ((s ?? '').toLowerCase()) {
       case 'pending':
         return l.pending;
@@ -164,13 +165,13 @@ class _WalletPageState extends State<WalletPage> {
       });
     } catch (e, stackTrace) {
       // ثبت خطا برای دیباگ
-      debugPrint(AppLocalizations.of(context).walPageErrorLoadingWalletP0('${e}'));
+      debugPrint(appL10n().walPageErrorLoadingWalletP0('${e}'));
       debugPrint('Stack trace: $stackTrace');
       
       if (!mounted) return;
       setState(() {
         _error =
-            AppLocalizations.of(context).walPageErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}');
+            appL10n().walPageErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}');
         _overview = null;
         _metrics = null;
         _openPayouts = const [];
@@ -184,7 +185,7 @@ class _WalletPageState extends State<WalletPage> {
   }
 
   Future<void> _openPayoutDialog() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final formKey = GlobalKey<FormState>();
     int? bankId;
     final amountCtrl = TextEditingController();
@@ -276,7 +277,7 @@ class _WalletPageState extends State<WalletPage> {
   }
 
   Future<void> _approveBusinessPayout(int payoutId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       await _service.approvePayout(businessId: widget.businessId, payoutId: payoutId);
       if (!mounted) return;
@@ -292,7 +293,7 @@ class _WalletPageState extends State<WalletPage> {
   }
 
   Future<void> _cancelBusinessPayout(int payoutId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -381,7 +382,7 @@ class _WalletPageState extends State<WalletPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('wallet')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -596,8 +597,8 @@ class _WalletPageState extends State<WalletPage> {
                                   );
                                 },
                                 showExportButtons: true,
-                                excelEndpoint: '/businesses/${widget.businessId}/wallet/transactions/export'
-                                    '${_fromDate != null ? '?from_date=${_fromDate!.toIso8601String()}' : ''}'
+                                excelEndpoint: '/businesses/${widget.businessId}/wallet/transactions/export' +
+                                    '${_fromDate != null ? '?from_date=${_fromDate!.toIso8601String()}' : ''}' +
                                     '${_toDate != null ? (_fromDate != null ? '&' : '?') + 'to_date=${_toDate!.toIso8601String()}' : ''}',
                               
         expandBodyHeightToFitRows: true,),

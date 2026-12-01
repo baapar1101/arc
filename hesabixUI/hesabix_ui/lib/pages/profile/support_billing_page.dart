@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -67,14 +68,14 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     if (status == 'success') {
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).supBillPaymentSucceededAndTheSupportSubscription,
+        message: appL10n().supBillPaymentSucceededAndTheSupportSubscription,
       );
       _tabs.animateTo(0);
       await _load();
     } else if (status == 'failed') {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).supBillPaymentFailedIfMoneyWasDeducted,
+        message: appL10n().supBillPaymentFailedIfMoneyWasDeducted,
       );
       _tabs.animateTo(2);
       await _load();
@@ -121,8 +122,8 @@ class _SupportBillingPageState extends State<SupportBillingPage>
 
   String _formatPrice(dynamic price) {
     final v = (price is num) ? price.toDouble() : double.tryParse('$price') ?? 0;
-    if (v <= 0) return AppLocalizations.of(context).free;
-    return AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${formatWithThousands(v, decimalPlaces: 0)}');
+    if (v <= 0) return appL10n().free;
+    return appL10n().aSupportBillingStatsAdminP0Irr('${formatWithThousands(v, decimalPlaces: 0)}');
   }
 
   String _formatDate(dynamic value) {
@@ -143,17 +144,17 @@ class _SupportBillingPageState extends State<SupportBillingPage>
   String _subscriptionStatusLabel(String? status) {
     switch (status) {
       case 'active':
-        return AppLocalizations.of(context).isActive;
+        return appL10n().isActive;
       case 'pending':
-        return AppLocalizations.of(context).pending;
+        return appL10n().pending;
       case 'grace':
-        return AppLocalizations.of(context).supBillGracePeriod;
+        return appL10n().supBillGracePeriod;
       case 'expired':
-        return AppLocalizations.of(context).expiryStatusExpired;
+        return appL10n().expiryStatusExpired;
       case 'cancelled':
-        return AppLocalizations.of(context).statusCanceled;
+        return appL10n().statusCanceled;
       case 'replaced':
-        return AppLocalizations.of(context).supBillReplaced;
+        return appL10n().supBillReplaced;
       default:
         return status ?? '—';
     }
@@ -177,19 +178,19 @@ class _SupportBillingPageState extends State<SupportBillingPage>
   String _invoiceStatusLabel(String? status) {
     switch (status) {
       case 'paid':
-        return AppLocalizations.of(context).quickSalesPayPaidLabel;
+        return appL10n().quickSalesPayPaidLabel;
       case 'awaiting_payment':
-        return AppLocalizations.of(context).statusAwaitingPayment;
+        return appL10n().statusAwaitingPayment;
       case 'failed':
-        return AppLocalizations.of(context).statusFailed;
+        return appL10n().statusFailed;
       case 'expired':
-        return AppLocalizations.of(context).expiryStatusExpired;
+        return appL10n().expiryStatusExpired;
       case 'void':
-        return AppLocalizations.of(context).supBillVoid;
+        return appL10n().supBillVoid;
       case 'refunded':
-        return AppLocalizations.of(context).supBillRefunded;
+        return appL10n().supBillRefunded;
       case 'draft':
-        return AppLocalizations.of(context).reportTemplateStatusDraft;
+        return appL10n().reportTemplateStatusDraft;
       default:
         return status ?? '—';
     }
@@ -229,12 +230,12 @@ class _SupportBillingPageState extends State<SupportBillingPage>
         final uri = Uri.parse(paymentUrl);
         final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
         if (!ok && mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).supBillCouldNotOpenThePaymentGateway);
+          SnackBarHelper.showError(context, message: appL10n().supBillCouldNotOpenThePaymentGateway);
         } else if (mounted) {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).supBillRedirectingToThePaymentGateway);
+          SnackBarHelper.showSuccess(context, message: appL10n().supBillRedirectingToThePaymentGateway);
         }
       } else {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).supBillSupportSubscriptionActivated);
+        SnackBarHelper.showSuccess(context, message: appL10n().supBillSupportSubscriptionActivated);
         await _load();
       }
     } catch (e) {
@@ -254,14 +255,14 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).supBillSupportSubscriptionAndBilling),
+        title: Text(appL10n().supBillSupportSubscriptionAndBilling),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/user/profile/support'),
         ),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+            tooltip: appL10n().pluginMarketplaceRefresh,
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -270,9 +271,9 @@ class _SupportBillingPageState extends State<SupportBillingPage>
           controller: _tabs,
           indicatorSize: TabBarIndicatorSize.label,
           tabs: [
-            Tab(icon: Icon(Icons.verified_user_outlined, size: 20), text: AppLocalizations.of(context).loanFacilitySummaryStatus),
-            Tab(icon: Icon(Icons.workspace_premium_outlined, size: 20), text: AppLocalizations.of(context).storageFilesPlans),
-            Tab(icon: Icon(Icons.receipt_long_outlined, size: 20), text: AppLocalizations.of(context).storageFilesInvoices),
+            Tab(icon: Icon(Icons.verified_user_outlined, size: 20), text: appL10n().loanFacilitySummaryStatus),
+            Tab(icon: Icon(Icons.workspace_premium_outlined, size: 20), text: appL10n().storageFilesPlans),
+            Tab(icon: Icon(Icons.receipt_long_outlined, size: 20), text: appL10n().storageFilesInvoices),
           ],
         ),
       ),
@@ -327,10 +328,10 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                     children: [
                       Icon(Icons.pie_chart_outline_rounded, color: cs.primary, size: 22),
                       const SizedBox(width: 10),
-                      Text(AppLocalizations.of(context).aSupportBillingStatsAdminFreeMonthlyQuota, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(appL10n().aSupportBillingStatsAdminFreeMonthlyQuota, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       Text(
-                        AppLocalizations.of(context).aAdminOperationsPagesP0OfP1('${used}', '${limit}'),
+                        appL10n().aAdminOperationsPagesP0OfP1('${used}', '${limit}'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.primary,
@@ -361,16 +362,16 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                   children: [
                     Icon(Icons.card_membership_rounded, color: cs.primary, size: 22),
                     const SizedBox(width: 10),
-                    Text(AppLocalizations.of(context).supBillCurrentSubscription, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(appL10n().supBillCurrentSubscription, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
                 const SizedBox(height: 16),
                 if (sub == null)
                   _EmptyHint(
                     icon: Icons.workspace_premium_outlined,
-                    title: AppLocalizations.of(context).supBillYouDoNotHaveAnActive,
-                    subtitle: AppLocalizations.of(context).supBillBuyAPlanToUseDedicated,
-                    actionLabel: AppLocalizations.of(context).storageFilesViewPlans,
+                    title: appL10n().supBillYouDoNotHaveAnActive,
+                    subtitle: appL10n().supBillBuyAPlanToUseDedicated,
+                    actionLabel: appL10n().storageFilesViewPlans,
                     onAction: () => _tabs.animateTo(1),
                   )
                 else ...[
@@ -391,14 +392,14 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                   const SizedBox(height: 16),
                   _InfoRow(
                     icon: Icons.event_rounded,
-                    label: AppLocalizations.of(context).fiscalEndDate,
+                    label: appL10n().fiscalEndDate,
                     value: _formatDate(sub['ends_at']),
                   ),
                   if (sub['grace_ends_at'] != null) ...[
                     const SizedBox(height: 10),
                     _InfoRow(
                       icon: Icons.hourglass_bottom_rounded,
-                      label: AppLocalizations.of(context).supBillGracePeriodEnds,
+                      label: appL10n().supBillGracePeriodEnds,
                       value: _formatDate(sub['grace_ends_at']),
                     ),
                   ],
@@ -406,7 +407,7 @@ class _SupportBillingPageState extends State<SupportBillingPage>
                     const SizedBox(height: 10),
                     _InfoRow(
                       icon: Icons.play_circle_outline_rounded,
-                      label: AppLocalizations.of(context).workflowConfigFieldStart,
+                      label: appL10n().workflowConfigFieldStart,
                       value: _formatDate(sub['starts_at']),
                     ),
                   ],
@@ -422,11 +423,11 @@ class _SupportBillingPageState extends State<SupportBillingPage>
   String _modeLabel(String mode) {
     switch (mode) {
       case 'paid':
-        return AppLocalizations.of(context).supBillPaidSupport;
+        return appL10n().supBillPaidSupport;
       case 'hybrid':
-        return AppLocalizations.of(context).supBillMixedFreeQuotaSubscription;
+        return appL10n().supBillMixedFreeQuotaSubscription;
       default:
-        return AppLocalizations.of(context).aSystemConfigurationPageFreeForEveryone;
+        return appL10n().aSystemConfigurationPageFreeForEveryone;
     }
   }
 
@@ -447,8 +448,8 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     if (_plans.isEmpty) {
       return _EmptyHint(
         icon: Icons.workspace_premium_outlined,
-        title: AppLocalizations.of(context).supBillNoPlanIsAvailableToBuy,
-        subtitle: AppLocalizations.of(context).supBillNoPurchasableSupportPlanIsDefined,
+        title: appL10n().supBillNoPlanIsAvailableToBuy,
+        subtitle: appL10n().supBillNoPurchasableSupportPlanIsDefined,
       );
     }
 
@@ -458,12 +459,12 @@ class _SupportBillingPageState extends State<SupportBillingPage>
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           Text(
-            AppLocalizations.of(context).supBillChooseAPlan,
+            appL10n().supBillChooseAPlan,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
-            AppLocalizations.of(context).supBillAfterPaymentTheSupportSubscriptionActivates,
+            appL10n().supBillAfterPaymentTheSupportSubscriptionActivates,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurface.withValues(alpha: 0.65),
             ),
@@ -473,7 +474,7 @@ class _SupportBillingPageState extends State<SupportBillingPage>
             DropdownButtonFormField<int>(
               value: _selectedGatewayId,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).walletPaymentGateway,
+                labelText: appL10n().walletPaymentGateway,
                 filled: true,
                 fillColor: cs.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -515,8 +516,8 @@ class _SupportBillingPageState extends State<SupportBillingPage>
     if (_invoices.isEmpty) {
       return _EmptyHint(
         icon: Icons.receipt_long_outlined,
-        title: AppLocalizations.of(context).supBillNoInvoicesYet,
-        subtitle: AppLocalizations.of(context).supBillInvoicesAppearHereAfterYouBuy,
+        title: appL10n().supBillNoInvoicesYet,
+        subtitle: appL10n().supBillInvoicesAppearHereAfterYouBuy,
       );
     }
 
@@ -603,7 +604,7 @@ class _HeroAccessCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).supBillAccessStatus,
+                      appL10n().supBillAccessStatus,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
                       ),
@@ -637,8 +638,8 @@ class _HeroAccessCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     canCreate
-                        ? AppLocalizations.of(context).supBillYouCanCreateANewTicket
-                        : AppLocalizations.of(context).supBillCreatingANewTicketIsNot,
+                        ? appL10n().supBillYouCanCreateANewTicket
+                        : appL10n().supBillCreatingANewTicketIsNot,
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -652,7 +653,7 @@ class _HeroAccessCard extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onBuy,
                 icon: const Icon(Icons.shopping_bag_outlined),
-                label: Text(AppLocalizations.of(context).supBillBuySupportSubscription),
+                label: Text(appL10n().supBillBuySupportSubscription),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -834,7 +835,7 @@ class _PlanCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              AppLocalizations.of(context).storageFilesP0Month('${months}'),
+                              appL10n().storageFilesP0Month('${months}'),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurface.withValues(alpha: 0.65),
                               ),
@@ -850,7 +851,7 @@ class _PlanCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            AppLocalizations.of(context).pluginMarketplacePopularPlan,
+                            appL10n().pluginMarketplacePopularPlan,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: cs.onPrimary,
                               fontWeight: FontWeight.w700,
@@ -892,7 +893,7 @@ class _PlanCard extends StatelessWidget {
                           Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFEF6C00)),
                           SizedBox(width: 4),
                           Text(
-                            AppLocalizations.of(context).aSupportPlansAdminPagePrioritySupport,
+                            appL10n().aSupportPlansAdminPagePrioritySupport,
                             style: TextStyle(
                               color: Color(0xFFEF6C00),
                               fontWeight: FontWeight.w700,
@@ -920,7 +921,7 @@ class _PlanCard extends StatelessWidget {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(isFree ? AppLocalizations.of(context).supBillActivateFree : AppLocalizations.of(context).supBillPayAndActivate),
+                          : Text(isFree ? appL10n().supBillActivateFree : appL10n().supBillPayAndActivate),
                     ),
                   ),
                 ],
@@ -1052,7 +1053,7 @@ class _InvoiceCard extends StatelessWidget {
                       if (gatewayTrace != null && gatewayTrace!.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
-                          AppLocalizations.of(context).supBillGatewayTrackingP0('${gatewayTrace}'),
+                          appL10n().supBillGatewayTrackingP0('${gatewayTrace}'),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: cs.onSurface.withValues(alpha: 0.5),
                           ),
@@ -1149,7 +1150,7 @@ class _ErrorState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+            FilledButton(onPressed: onRetry, child: Text(appL10n().loanFacilityRetry)),
           ],
         ),
       ),

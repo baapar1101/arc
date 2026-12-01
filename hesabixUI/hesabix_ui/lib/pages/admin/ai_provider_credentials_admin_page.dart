@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -79,7 +80,7 @@ class _AIProviderCredentialsAdminPageState
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).aAiProviderCredentialsAdminP0Credential('${label}')),
+          title: Text(appL10n().aAiProviderCredentialsAdminP0Credential('${label}')),
           content: SizedBox(
             width: 480,
             child: Column(
@@ -89,8 +90,8 @@ class _AIProviderCredentialsAdminPageState
                   controller: baseUrlCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: AppLocalizations.of(context).aiVoiceAdminApiBaseUrl,
-                    helperText: AppLocalizations.of(context).aAiProviderCredentialsAdminOptionalForACustomGateway,
+                    labelText: appL10n().aiVoiceAdminApiBaseUrl,
+                    helperText: appL10n().aAiProviderCredentialsAdminOptionalForACustomGateway,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -98,9 +99,9 @@ class _AIProviderCredentialsAdminPageState
                   controller: apiKeyCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: AppLocalizations.of(context).notificationsFieldSmsApiKey,
+                    labelText: appL10n().notificationsFieldSmsApiKey,
                     helperText: existing?['api_key'] != null
-                        ? AppLocalizations.of(context).aAiProviderCredentialsAdminLeaveEmptyToKeepTheCurrent
+                        ? appL10n().aAiProviderCredentialsAdminLeaveEmptyToKeepTheCurrent
                         : null,
                   ),
                   obscureText: true,
@@ -110,20 +111,20 @@ class _AIProviderCredentialsAdminPageState
                   controller: testModelCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: AppLocalizations.of(context).aAiProviderCredentialsAdminTestModelOptional,
+                    labelText: appL10n().aAiProviderCredentialsAdminTestModelOptional,
                   ),
                 ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).isActive),
+                  title: Text(appL10n().isActive),
                   value: isActive,
                   onChanged: (v) => setDialogState(() => isActive = v),
                 ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).aAiModelsAdminPageToolSupport),
+                  title: Text(appL10n().aAiModelsAdminPageToolSupport),
                   value: fce,
                   onChanged: (v) => setDialogState(() => fce = v),
                 ),
@@ -133,7 +134,7 @@ class _AIProviderCredentialsAdminPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+              child: Text(appL10n().aiVoiceAdminCancel),
             ),
             OutlinedButton(
               onPressed: () async {
@@ -143,13 +144,13 @@ class _AIProviderCredentialsAdminPageState
                     model: testModelCtrl.text.trim().isEmpty ? null : testModelCtrl.text.trim(),
                   );
                   if (!context.mounted) return;
-                  SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiProviderCredentialsAdminConnected);
+                  SnackBarHelper.show(context, message: appL10n().aAiProviderCredentialsAdminConnected);
                 } catch (e) {
                   if (!context.mounted) return;
                   SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                 }
               },
-              child: Text(AppLocalizations.of(context).testConnection),
+              child: Text(appL10n().testConnection),
             ),
             FilledButton(
               onPressed: () async {
@@ -172,7 +173,7 @@ class _AIProviderCredentialsAdminPageState
                   SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                 }
               },
-              child: Text(AppLocalizations.of(context).save),
+              child: Text(appL10n().save),
             ),
           ],
         ),
@@ -188,7 +189,7 @@ class _AIProviderCredentialsAdminPageState
     try {
       await _aiService.syncAIProviderCredentialsFromConfig();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiProviderCredentialsAdminSyncedFromAiSettings);
+      SnackBarHelper.show(context, message: appL10n().aAiProviderCredentialsAdminSyncedFromAiSettings);
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -204,15 +205,15 @@ class _AIProviderCredentialsAdminPageState
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(AppLocalizations.of(context).aAiProviderCredentialsAdminProviderCredentials),
+        title: Text(appL10n().aAiProviderCredentialsAdminProviderCredentials),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).aAiProviderCredentialsAdminFillsACredentialOnlyWhenIt,
+            tooltip: appL10n().aAiProviderCredentialsAdminFillsACredentialOnlyWhenIt,
             icon: const Icon(Icons.sync, size: 20),
             onPressed: _syncFromConfig,
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).workflowRefresh,
+            tooltip: appL10n().workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
@@ -226,7 +227,7 @@ class _AIProviderCredentialsAdminPageState
                   padding: context.settingsHub.pagePadding,
                   children: [
                     Text(
-                      AppLocalizations.of(context).aAiProviderCredentialsAdminEachProviderKeepsItsOwnKey,
+                      appL10n().aAiProviderCredentialsAdminEachProviderKeepsItsOwnKey,
                       style: context.settingsHub.cardSubtitleStyle(
                         Theme.of(context).textTheme,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -259,8 +260,8 @@ class _AIProviderCredentialsAdminPageState
                           ),
                           subtitle: Text(
                             configured
-                                ? '${AppLocalizations.of(context).aAiProviderCredentialsAdminConfigured} · ${active ? AppLocalizations.of(context).isActive : AppLocalizations.of(context).authChannelUnavailable}'
-                                : AppLocalizations.of(context).ftpNotConfigured,
+                                ? '${appL10n().aAiProviderCredentialsAdminConfigured} · ${active ? appL10n().isActive : appL10n().authChannelUnavailable}'
+                                : appL10n().ftpNotConfigured,
                           ),
                           trailing: Icon(
                             Directionality.of(context) == TextDirection.rtl

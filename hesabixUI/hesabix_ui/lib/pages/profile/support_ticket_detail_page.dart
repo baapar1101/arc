@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -78,7 +79,7 @@ class _SupportTicketDetailPageState extends State<SupportTicketDetailPage> {
     if (_error != null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).tktDetTicketP0('${widget.ticketId}')),
+          title: Text(appL10n().tktDetTicketP0('${widget.ticketId}')),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () => context.go(
@@ -96,7 +97,7 @@ class _SupportTicketDetailPageState extends State<SupportTicketDetailPage> {
                 onPressed: () => context.go(
                   widget.isOperator ? '/user/profile/operator' : '/user/profile/support',
                 ),
-                child: Text(widget.isOperator ? AppLocalizations.of(context).tktDetBackToInbox2 : AppLocalizations.of(context).tktDetBackToSupport),
+                child: Text(widget.isOperator ? appL10n().tktDetBackToInbox2 : appL10n().tktDetBackToSupport),
               ),
             ],
           ),

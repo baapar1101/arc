@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../services/warranty_service.dart';
@@ -87,7 +88,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -101,12 +102,12 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           if (_selectedRowIndices.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete),
-              tooltip: AppLocalizations.of(context).warrDeleteSelectedItems,
+              tooltip: appL10n().warrDeleteSelectedItems,
               onPressed: () => _confirmBulkDelete(context),
             ),
           IconButton(
             icon: const Icon(Icons.link),
-            tooltip: AppLocalizations.of(context).warrWarrantyActivationLink,
+            tooltip: appL10n().warrWarrantyActivationLink,
             onPressed: () => _showActivationLinkDialog(context),
           ),
           IconButton(
@@ -135,13 +136,13 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   Icon(Icons.info_outline, size: 20, color: colorScheme.onPrimaryContainer),
                   const SizedBox(width: 8),
                   Text(
-                    AppLocalizations.of(context).warrP0ItemsSelected('${_selectedRowIndices.length}'),
+                    appL10n().warrP0ItemsSelected('${_selectedRowIndices.length}'),
                     style: TextStyle(color: colorScheme.onPrimaryContainer),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => setState(() => _selectedRowIndices.clear()),
-                    child: Text(AppLocalizations.of(context).documentCancelSelection, style: TextStyle(color: colorScheme.onPrimaryContainer)),
+                    child: Text(appL10n().documentCancelSelection, style: TextStyle(color: colorScheme.onPrimaryContainer)),
                   ),
                 ],
               ),
@@ -190,7 +191,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
-                DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                 DropdownMenuItem(value: 'generated', child: Text(t.warrantyGenerated)),
                 DropdownMenuItem(value: 'activated', child: Text(t.warrantyActivated)),
                 DropdownMenuItem(value: 'expired', child: Text(t.warrantyExpired)),
@@ -215,14 +216,14 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                     )
                   : null,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).warrantyFilterByProduct,
+                labelText: appL10n().warrantyFilterByProduct,
                 border: const OutlineInputBorder(),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
                 DropdownMenuItem<Product>(
                   value: null,
-                  child: Text(AppLocalizations.of(context).warrAllItems),
+                  child: Text(appL10n().warrAllItems),
                 ),
                 ..._products.map((product) {
                   return DropdownMenuItem<Product>(
@@ -244,7 +245,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           const SizedBox(width: 16),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: AppLocalizations.of(context).reload,
+            tooltip: appL10n().reload,
             onPressed: _refreshTable,
           ),
         ],
@@ -287,16 +288,16 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       columns: [
         ActionColumn(
           'actions',
-          AppLocalizations.of(context).reportTemplateRowActions,
+          appL10n().reportTemplateRowActions,
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: AppLocalizations.of(context).view,
+              label: appL10n().view,
               onTap: (item) => _showCodeDetails(context, item as WarrantyCode),
             ),
             DataTableAction(
               icon: Icons.delete_outline,
-              label: AppLocalizations.of(context).reportTemplateDelete,
+              label: appL10n().reportTemplateDelete,
               color: theme.colorScheme.error,
               onTap: (item) => _confirmSingleDelete(context, item as WarrantyCode),
             ),
@@ -398,7 +399,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       // بارگذاری مجدد لیست
       _refreshTable();
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrP0WarrantyCodesWereGenerated('${result.length}'));
+        SnackBarHelper.showSuccess(context, message: appL10n().warrP0WarrantyCodesWereGenerated('${result.length}'));
       }
     }
   }
@@ -418,7 +419,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.link, color: colorScheme.primary),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).warrWarrantyActivationLink),
+            Text(appL10n().warrWarrantyActivationLink),
           ],
         ),
         content: Column(
@@ -426,7 +427,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).warrSendThisLinkToCustomersSo,
+              appL10n().warrSendThisLinkToCustomersSo,
               style: TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 16),
@@ -448,7 +449,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).warrNoteCustomersNeedTheirWarrantyCode,
+              appL10n().warrNoteCustomersNeedTheirWarrantyCode,
               style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
             ),
           ],
@@ -456,16 +457,16 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context).close),
+            child: Text(appL10n().close),
           ),
           ElevatedButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: activationLink));
               Navigator.of(context).pop();
-              SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).docDlgLinkCopied);
+              SnackBarHelper.showSuccess(context, message: appL10n().docDlgLinkCopied);
             },
             icon: const Icon(Icons.copy),
-            label: Text(AppLocalizations.of(context).copyLink),
+            label: Text(appL10n().copyLink),
           ),
         ],
       ),
@@ -486,14 +487,14 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.warning, color: colorScheme.error),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).deleteConfirmTitle),
+            Text(appL10n().deleteConfirmTitle),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).warrAreYouSureYouWantTo('${code.code}')),
+            Text(appL10n().warrAreYouSureYouWantTo('${code.code}')),
             if (isActivated) ...[
               const SizedBox(height: 16),
               Container(
@@ -508,7 +509,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).warrThisCodeIsAlreadyActivatedDeleting,
+                        appL10n().warrThisCodeIsAlreadyActivatedDeleting,
                         style: TextStyle(
                           fontSize: 12,
                           color: colorScheme.onErrorContainer,
@@ -524,7 +525,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -532,7 +533,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,
             ),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -546,7 +547,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
   Future<void> _deleteSingleCode(WarrantyCode code, bool force) async {
     if (code.id == null) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).warrTheWarrantyCodeIdIsInvalid);
+        SnackBarHelper.showError(context, message: appL10n().warrTheWarrantyCodeIdIsInvalid);
       }
       return;
     }
@@ -559,7 +560,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       );
       
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).warrTheWarrantyCodeWasDeleted);
+        SnackBarHelper.showSuccess(context, message: appL10n().warrTheWarrantyCodeWasDeleted);
         _refreshTable();
       }
     } catch (e) {
@@ -567,7 +568,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).warrErrorDeletingTheWarrantyCodeP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().warrErrorDeletingTheWarrantyCodeP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -584,14 +585,14 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.warning, color: colorScheme.error),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).documentConfirmBulkDeleteTitle),
+            Text(appL10n().documentConfirmBulkDeleteTitle),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).warrAreYouSureYouWantTo2('${_selectedRowIndices.length}')),
+            Text(appL10n().warrAreYouSureYouWantTo2('${_selectedRowIndices.length}')),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -605,7 +606,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).warrActivatedCodesAreDeletedAutomaticallyThis,
+                      appL10n().warrActivatedCodesAreDeletedAutomaticallyThis,
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onErrorContainer,
@@ -620,7 +621,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -628,7 +629,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,
             ),
-            child: Text(AppLocalizations.of(context).sessionsDeleteAll),
+            child: Text(appL10n().sessionsDeleteAll),
           ),
         ],
       ),
@@ -649,7 +650,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
     
     if (selectedCodes.isEmpty) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).warrNoValidCodeIsSelectedFor);
+        SnackBarHelper.showError(context, message: appL10n().warrNoValidCodeIsSelectedFor);
       }
       return;
     }
@@ -674,7 +675,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         } else {
           SnackBarHelper.showSuccess(
             context,
-            message: AppLocalizations.of(context).warrP0WarrantyCodesWereDeleted('${deleted}'),
+            message: appL10n().warrP0WarrantyCodesWereDeleted('${deleted}'),
           );
         }
         
@@ -688,7 +689,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).warrBulkDeleteErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().warrBulkDeleteErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -705,7 +706,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
           children: [
             Icon(Icons.info, color: colorScheme.primary),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).bulkDeleteResultTitle),
+            Text(appL10n().bulkDeleteResultTitle),
           ],
         ),
         content: SingleChildScrollView(
@@ -713,13 +714,13 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSummaryRow(AppLocalizations.of(context).warrSucceeded, result.summary['deleted'] ?? 0, colorScheme.primary),
-              _buildSummaryRow(AppLocalizations.of(context).warrRejected, result.summary['skipped'] ?? 0, colorScheme.tertiary),
-              _buildSummaryRow(AppLocalizations.of(context).warrError, result.summary['failed'] ?? 0, colorScheme.error),
+              _buildSummaryRow(appL10n().warrSucceeded, result.summary['deleted'] ?? 0, colorScheme.primary),
+              _buildSummaryRow(appL10n().warrRejected, result.summary['skipped'] ?? 0, colorScheme.tertiary),
+              _buildSummaryRow(appL10n().warrError, result.summary['failed'] ?? 0, colorScheme.error),
               const SizedBox(height: 16),
               if (result.skippedCodes.isNotEmpty) ...[
                 Text(
-                  AppLocalizations.of(context).warrRejectedCodes,
+                  appL10n().warrRejectedCodes,
                   style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.tertiary),
                 ),
                 const SizedBox(height: 8),
@@ -731,12 +732,12 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   ),
                 )),
                 if (result.skippedCodes.length > 5)
-                  Text(AppLocalizations.of(context).warrAndP0More('${result.skippedCodes.length - 5}'), style: const TextStyle(fontSize: 12)),
+                  Text(appL10n().warrAndP0More('${result.skippedCodes.length - 5}'), style: const TextStyle(fontSize: 12)),
               ],
               if (result.failedCodes.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
-                  AppLocalizations.of(context).warrErrorCodes,
+                  appL10n().warrErrorCodes,
                   style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.error),
                 ),
                 const SizedBox(height: 8),
@@ -748,7 +749,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
                   ),
                 )),
                 if (result.failedCodes.length > 5)
-                  Text(AppLocalizations.of(context).warrAndP0More('${result.failedCodes.length - 5}'), style: const TextStyle(fontSize: 12)),
+                  Text(appL10n().warrAndP0More('${result.failedCodes.length - 5}'), style: const TextStyle(fontSize: 12)),
               ],
             ],
           ),
@@ -756,7 +757,7 @@ class _WarrantyManagementPageState extends State<WarrantyManagementPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context).close),
+            child: Text(appL10n().close),
           ),
         ],
       ),

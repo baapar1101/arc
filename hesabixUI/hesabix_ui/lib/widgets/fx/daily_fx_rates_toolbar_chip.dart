@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -149,9 +150,9 @@ class _DailyFxRatesToolbarChipState extends State<DailyFxRatesToolbarChip> {
   }
 
   String _summaryLabel() {
-    if (_loading && _items.isEmpty) return AppLocalizations.of(context).fxChipRate;
-    if (_error != null && _items.isEmpty) return AppLocalizations.of(context).fxChipRate2;
-    if (_items.isEmpty) return AppLocalizations.of(context).fxChipExchangeRate;
+    if (_loading && _items.isEmpty) return appL10n().fxChipRate;
+    if (_error != null && _items.isEmpty) return appL10n().fxChipRate2;
+    if (_items.isEmpty) return appL10n().fxChipExchangeRate;
     final parts = <String>[];
     for (final it in _items.take(3)) {
       final code = '${it['currency_code'] ?? ''}';
@@ -159,7 +160,7 @@ class _DailyFxRatesToolbarChipState extends State<DailyFxRatesToolbarChip> {
       if (code.isEmpty) continue;
       parts.add('$code $rate');
     }
-    if (parts.isEmpty) return AppLocalizations.of(context).fxChipExchangeRate;
+    if (parts.isEmpty) return appL10n().fxChipExchangeRate;
     final more = _items.length > 3 ? ' +${_items.length - 3}' : '';
     return '${parts.join(' · ')}$more';
   }
@@ -202,10 +203,10 @@ class _DailyFxRatesToolbarChipState extends State<DailyFxRatesToolbarChip> {
           final dot = _freshnessColor(theme);
           final missing = _items.where((e) => e['missing'] == true).length;
           final tooltip = missing > 0
-              ? AppLocalizations.of(context).fxChipDailyRateP0CurrenciesWithoutA('${missing}')
+              ? appL10n().fxChipDailyRateP0CurrenciesWithoutA('${missing}')
               : widget.iconOnly
-                  ? AppLocalizations.of(context).fxChipP0DailyExtraCurrencyRates('${_summaryLabel()}')
-                  : AppLocalizations.of(context).fxChipDailyExtraCurrencyRates;
+                  ? appL10n().fxChipP0DailyExtraCurrencyRates('${_summaryLabel()}')
+                  : appL10n().fxChipDailyExtraCurrencyRates;
 
           Widget freshnessDot({double size = 7}) {
             return Container(
@@ -374,7 +375,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
   Future<void> _saveManual() async {
     final canAdd = widget.authStore.hasBusinessPermission('currency_revaluation', 'add');
     if (!canAdd) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).fxChipYouDoNotHavePermissionTo);
+      SnackBarHelper.showError(context, message: appL10n().fxChipYouDoNotHavePermissionTo);
       return;
     }
     final payloadItems = <Map<String, dynamic>>[];
@@ -385,23 +386,23 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
       if (raw.isEmpty) continue;
       final rate = parseFormattedDouble(raw);
       if (rate == null || rate <= 0) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).fxChipRateP0IsInvalid('${it['currency_code']}'));
+        SnackBarHelper.showError(context, message: appL10n().fxChipRateP0IsInvalid('${it['currency_code']}'));
         return;
       }
       payloadItems.add({'currency_id': id, 'rate': rate});
     }
     if (payloadItems.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).fxChipEnterAtLeastOneRate);
+      SnackBarHelper.showError(context, message: appL10n().fxChipEnterAtLeastOneRate);
       return;
     }
     setState(() => _saving = true);
     try {
       final res = await widget.rateService.bulkCreate(
         widget.businessId,
-        {'items': payloadItems, 'note': AppLocalizations.of(context).fxChipSavedFromTheDailyRateToolbar},
+        {'items': payloadItems, 'note': appL10n().fxChipSavedFromTheDailyRateToolbar},
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).fxChipP0RatesSaved('${res['count'] ?? payloadItems.length}'));
+      SnackBarHelper.show(context, message: appL10n().fxChipP0RatesSaved('${res['count'] ?? payloadItems.length}'));
       widget.onChanged();
       Navigator.of(context).pop();
     } catch (e) {
@@ -415,7 +416,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
   Future<void> _applyFromGlobal() async {
     final canAdd = widget.authStore.hasBusinessPermission('currency_revaluation', 'add');
     if (!canAdd) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).fxChipYouDoNotHavePermissionTo);
+      SnackBarHelper.showError(context, message: appL10n().fxChipYouDoNotHavePermissionTo);
       return;
     }
     setState(() => _applyingGlobal = true);
@@ -428,7 +429,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
         if (!mounted) return;
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).fxChipTheCentralSnapshotIsEmptyFetch,
+          message: appL10n().fxChipTheCentralSnapshotIsEmptyFetch,
         );
         return;
       }
@@ -437,13 +438,13 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
         final cont = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).invTxStaleSnapshot),
+            title: Text(appL10n().invTxStaleSnapshot),
             content: Text(
-              AppLocalizations.of(context).invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
+              appL10n().invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).authContinue)),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().authContinue)),
             ],
           ),
         );
@@ -460,10 +461,10 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
       final res = await widget.globalService.applyFromGlobal(
         businessId: widget.businessId,
         items: applyItems,
-        note: AppLocalizations.of(context).fxChipFromDailyRateToolbar,
+        note: appL10n().fxChipFromDailyRateToolbar,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).fxChipP0RatesSavedFromSnapshot('${res['count'] ?? applyItems.length}'));
+      SnackBarHelper.show(context, message: appL10n().fxChipP0RatesSavedFromSnapshot('${res['count'] ?? applyItems.length}'));
       widget.onChanged();
       Navigator.of(context).pop();
     } catch (e) {
@@ -477,7 +478,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final baseCode = '${widget.base?['code'] ?? AppLocalizations.of(context).fxBaseFallback}';
+    final baseCode = '${widget.base?['code'] ?? appL10n().fxBaseFallback}';
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -499,19 +500,19 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).fxChipDailyExchangeRate,
+                            appL10n().fxChipDailyExchangeRate,
                             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            AppLocalizations.of(context).fxChip1ExtraCurrencyUnitRateP0('${baseCode}'),
+                            appL10n().fxChip1ExtraCurrencyUnitRateP0('${baseCode}'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            AppLocalizations.of(context).fxChipSaveManuallyOrFromTheCentral,
+                            appL10n().fxChipSaveManuallyOrFromTheCentral,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w600,
@@ -521,7 +522,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                       ),
                     ),
                     IconButton(
-                      tooltip: AppLocalizations.of(context).fxChipRateHistoryPage,
+                      tooltip: appL10n().fxChipRateHistoryPage,
                       onPressed: () {
                         Navigator.pop(context);
                         final path = BusinessRoutePaths.uri(
@@ -555,15 +556,15 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                       if (dt != null) {
                         final local = dt.toLocal();
                         effectiveLabel =
-                            '${local.year}/${local.month.toString().padLeft(2, '0')}/${local.day.toString().padLeft(2, '0')}'
+                            '${local.year}/${local.month.toString().padLeft(2, '0')}/${local.day.toString().padLeft(2, '0')}' +
                             ' ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
                       }
                     }
-                    String sourceLabel = AppLocalizations.of(context).fixedAssetsRunPostedStatus;
-                    if (note.contains(AppLocalizations.of(context).fxChipSnap) || note.contains(AppLocalizations.of(context).fxChipDailyRate) || note.contains('global') || note.contains('auto')) {
-                      sourceLabel = AppLocalizations.of(context).fxChipFromSnapshotSync;
-                    } else if (note.contains(AppLocalizations.of(context).fxChipToolbar) || note.contains(AppLocalizations.of(context).manual) || note.isNotEmpty) {
-                      sourceLabel = note.length > 42 ? '${note.substring(0, 42)}…' : (note.isEmpty ? AppLocalizations.of(context).fxChipManualSave : note);
+                    String sourceLabel = appL10n().fixedAssetsRunPostedStatus;
+                    if (note.contains(appL10n().fxChipSnap) || note.contains(appL10n().fxChipDailyRate) || note.contains('global') || note.contains('auto')) {
+                      sourceLabel = appL10n().fxChipFromSnapshotSync;
+                    } else if (note.contains(appL10n().fxChipToolbar) || note.contains(appL10n().manual) || note.isNotEmpty) {
+                      sourceLabel = note.length > 42 ? '${note.substring(0, 42)}…' : (note.isEmpty ? appL10n().fxChipManualSave : note);
                     }
                     final ctrl = id != null ? _controllers[id] : null;
                     return Card(
@@ -603,7 +604,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 ),
                                 if (missing)
                                   Chip(
-                                    label: Text(AppLocalizations.of(context).fxChipNoRate),
+                                    label: Text(appL10n().fxChipNoRate),
                                     visualDensity: VisualDensity.compact,
                                     labelStyle: TextStyle(
                                       color: theme.colorScheme.error,
@@ -616,10 +617,10 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 else if (age != null)
                                   Text(
                                     age < 1
-                                        ? AppLocalizations.of(context).fxChipFresh
+                                        ? appL10n().fxChipFresh
                                         : age < 24
-                                            ? AppLocalizations.of(context).fxChipP0H('${age.toStringAsFixed(0)}')
-                                            : AppLocalizations.of(context).fxChipP0D('${(age / 24).toStringAsFixed(1)}'),
+                                            ? appL10n().fxChipP0H('${age.toStringAsFixed(0)}')
+                                            : appL10n().fxChipP0D('${(age / 24).toStringAsFixed(1)}'),
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
@@ -634,7 +635,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 children: [
                                   if (effectiveLabel != null)
                                     Text(
-                                      AppLocalizations.of(context).fxChipEffectiveFromP0('${effectiveLabel}'),
+                                      appL10n().fxChipEffectiveFromP0('${effectiveLabel}'),
                                       style: theme.textTheme.labelSmall?.copyWith(
                                         color: theme.colorScheme.onSurfaceVariant,
                                       ),
@@ -658,7 +659,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                               ],
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).fxChipRateToP0('${baseCode}'),
+                                labelText: appL10n().fxChipRateToP0('${baseCode}'),
                                 isDense: true,
                                 border: const OutlineInputBorder(),
                                 suffixText: baseCode,
@@ -687,7 +688,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.cloud_download_outlined),
-                          label: Text(AppLocalizations.of(context).fxChipFromDailyRate),
+                          label: Text(appL10n().fxChipFromDailyRate),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -702,7 +703,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save_outlined),
-                          label: Text(AppLocalizations.of(context).fxRevSaveRates),
+                          label: Text(appL10n().fxRevSaveRates),
                         ),
                       ),
                     ],

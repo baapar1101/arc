@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
@@ -126,7 +127,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         _eventTypes = items.map((e) => e as Map<String, dynamic>).toList();
         if (_eventTypes.isEmpty) {
           _eventTypesError =
-              AppLocalizations.of(context).ntfLeftNoEventTypesAreRegisteredOn;
+              appL10n().ntfLeftNoEventTypesAreRegisteredOn;
         }
       });
     } catch (e) {
@@ -134,7 +135,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
       setState(() {
         _eventTypes = [];
         _eventTypesError =
-            AppLocalizations.of(context).ntfLeftFailedToLoadEventsCheckInternet('${e}');
+            appL10n().ntfLeftFailedToLoadEventsCheckInternet('${e}');
       });
     }
   }
@@ -177,7 +178,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).ntfLeftErrorLoadingTemplateP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().ntfLeftErrorLoadingTemplateP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -187,7 +188,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
     if (!_formKey.currentState!.validate()) return;
     
     if (_resolvedSelectedEvent == null) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftPleaseSelectAnEventTypeFrom);
+      SnackBarHelper.show(context, message: appL10n().ntfLeftPleaseSelectAnEventTypeFrom);
       return;
     }
 
@@ -223,7 +224,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         );
         
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftTemplateCreatedSubmitItForApproval);
+          SnackBarHelper.show(context, message: appL10n().ntfLeftTemplateCreatedSubmitItForApproval);
           context.pop(true);
         }
       } else {
@@ -234,13 +235,13 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         );
         
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftTemplateUpdated);
+          SnackBarHelper.show(context, message: appL10n().ntfLeftTemplateUpdated);
           context.pop(true);
         }
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -251,7 +252,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
 
   Future<void> _generatePreview() async {
     if (_resolvedSelectedEvent == null || _bodyController.text.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).ntfLeftPleaseEnterTheEventAndTemplate);
+      SnackBarHelper.show(context, message: appL10n().ntfLeftPleaseEnterTheEventAndTemplate);
       return;
     }
 
@@ -265,7 +266,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
       
       switch (type) {
         case 'string':
-          sampleContext[key] = AppLocalizations.of(context).ntfLeftSample;
+          sampleContext[key] = appL10n().ntfLeftSample;
           break;
         case 'number':
           sampleContext[key] = 1000000;
@@ -274,7 +275,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
           sampleContext[key] = DateTime.now().toIso8601String();
           break;
         default:
-          sampleContext[key] = AppLocalizations.of(context).productCommercialInsightsQuantity;
+          sampleContext[key] = appL10n().productCommercialInsightsQuantity;
       }
     }
 
@@ -307,7 +308,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).ntfLeftPreviewErrorP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().ntfLeftPreviewErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -350,7 +351,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
         (match) => '${match[1]}،',
       );
-      return AppLocalizations.of(context).ntfLeftP0Toman('${formatted}');
+      return appL10n().ntfLeftP0Toman('${formatted}');
     } catch (e) {
       return value.toString();
     }
@@ -385,28 +386,28 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
   String _categoryLabel(String? code) {
     switch (code) {
       case 'sales':
-        return AppLocalizations.of(context).sales;
+        return appL10n().sales;
       case 'purchases':
-        return AppLocalizations.of(context).buy;
+        return appL10n().buy;
       case 'financial':
-        return AppLocalizations.of(context).workflowCategoryFinancial;
+        return appL10n().workflowCategoryFinancial;
       case 'repair_shop':
-        return AppLocalizations.of(context).repairShopMenu;
+        return appL10n().repairShopMenu;
       case 'warranty':
-        return AppLocalizations.of(context).warranty;
+        return appL10n().warranty;
       case 'people':
-        return AppLocalizations.of(context).people;
+        return appL10n().people;
       case 'crm':
         return 'CRM';
       case 'documents':
-        return AppLocalizations.of(context).documents;
+        return appL10n().documents;
       case 'warehouse':
-        return AppLocalizations.of(context).advancedProductionColWarehouse;
+        return appL10n().advancedProductionColWarehouse;
       case 'distribution':
-        return AppLocalizations.of(context).distributionMenu;
+        return appL10n().distributionMenu;
       default:
         if (code != null && code.isNotEmpty) return code;
-        return AppLocalizations.of(context).other;
+        return appL10n().other;
     }
   }
 
@@ -419,7 +420,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
   void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).reportTemplateCopied);
+      SnackBarHelper.show(context, message: appL10n().reportTemplateCopied);
     }
   }
 
@@ -431,7 +432,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
     if (!_bootstrapComplete) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.templateId == null ? AppLocalizations.of(context).oaNewTemplate : AppLocalizations.of(context).aNotificationTemplatesAdminPageEditTemplate),
+          title: Text(widget.templateId == null ? appL10n().oaNewTemplate : appL10n().aNotificationTemplatesAdminPageEditTemplate),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: CircularProgressIndicator()),
@@ -440,13 +441,13 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.templateId == null ? AppLocalizations.of(context).oaNewTemplate : AppLocalizations.of(context).aNotificationTemplatesAdminPageEditTemplate),
+        title: Text(widget.templateId == null ? appL10n().oaNewTemplate : appL10n().aNotificationTemplatesAdminPageEditTemplate),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (!_isSaving)
             IconButton(
               icon: const Icon(Icons.visibility),
-              tooltip: AppLocalizations.of(context).reportTemplatePreview,
+              tooltip: appL10n().reportTemplatePreview,
               onPressed: _generatePreview,
             ),
           if (_isSaving)
@@ -461,7 +462,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
           else
             IconButton(
               icon: const Icon(Icons.check),
-              tooltip: AppLocalizations.of(context).save,
+              tooltip: appL10n().save,
               onPressed: _saveTemplate,
             ),
         ],
@@ -479,18 +480,18 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                 child: ExpansionTile(
                   leading: Icon(Icons.menu_book_outlined, color: colorScheme.onPrimaryContainer),
                   title: Text(
-                    AppLocalizations.of(context).ntfLeftHelpAndImportantNotes,
+                    appL10n().ntfLeftHelpAndImportantNotes,
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: Text(AppLocalizations.of(context).ntfLeftReadBeforeSavingSoTheInvalid),
+                  subtitle: Text(appL10n().ntfLeftReadBeforeSavingSoTheInvalid),
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: Text(
-                        '${AppLocalizations.of(context).ntfHelpEventTypes}\n'
-                        '${AppLocalizations.of(context).ntfHelpInvoiceAutomation}\n'
-                        '${AppLocalizations.of(context).ntfHelpJinja}\n'
-                        '${AppLocalizations.of(context).ntfHelpDraftAfterSave}',
+                        '${appL10n().ntfHelpEventTypes}\n' +
+                        '${appL10n().ntfHelpInvoiceAutomation}\n' +
+                        '${appL10n().ntfHelpJinja}\n' +
+                        '${appL10n().ntfHelpDraftAfterSave}',
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
                       ),
                     ),
@@ -518,7 +519,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         ),
                         TextButton(
                           onPressed: _retryCatalogAndTemplate,
-                          child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                          child: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -534,7 +535,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).adminStorageFormSectionBasic,
+                        appL10n().adminStorageFormSectionBasic,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -543,9 +544,9 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       TextFormField(
                         controller: _codeController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftTemplateCodeOptionalGeneratedAutomatically,
-                          hintText: AppLocalizations.of(context).ntfLeftEGInvoiceCreatedSms,
-                          helperText: AppLocalizations.of(context).ntfLeftIfLeftEmptyItIsGenerated,
+                          labelText: appL10n().ntfLeftTemplateCodeOptionalGeneratedAutomatically,
+                          hintText: appL10n().ntfLeftEGInvoiceCreatedSms,
+                          helperText: appL10n().ntfLeftIfLeftEmptyItIsGenerated,
                           prefixIcon: Icon(Icons.code),
                         ),
                         enabled: widget.templateId == null, // فقط در ایجاد
@@ -556,11 +557,11 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       TextFormField(
                         controller: _nameController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftTemplateName,
-                          hintText: AppLocalizations.of(context).ntfLeftEGInvoiceCreatedSms2,
+                          labelText: appL10n().ntfLeftTemplateName,
+                          hintText: appL10n().ntfLeftEGInvoiceCreatedSms2,
                           prefixIcon: Icon(Icons.title),
                         ),
-                        validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).monNameIsRequired : null,
+                        validator: (v) => v == null || v.isEmpty ? appL10n().monNameIsRequired : null,
                       ),
                       const SizedBox(height: 16),
                       
@@ -568,8 +569,8 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       TextFormField(
                         controller: _descriptionController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional,
-                          hintText: AppLocalizations.of(context).ntfLeftShortDescriptionOfThisTemplate,
+                          labelText: appL10n().ntfLeftDescriptionOptional,
+                          hintText: appL10n().ntfLeftShortDescriptionOfThisTemplate,
                           prefixIcon: Icon(Icons.description),
                         ),
                         maxLines: 2,
@@ -589,7 +590,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).ntfLeftEventAndChannel,
+                        appL10n().ntfLeftEventAndChannel,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -598,9 +599,9 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       DropdownButtonFormField<Map<String, dynamic>>(
                         value: _resolvedSelectedEvent,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftEventType,
+                          labelText: appL10n().ntfLeftEventType,
                           prefixIcon: Icon(Icons.event),
-                          helperText: AppLocalizations.of(context).ntfLeftTheEventThatTriggersTheNotification,
+                          helperText: appL10n().ntfLeftTheEventThatTriggersTheNotification,
                         ),
                         items: _sortedEventTypes.map((et) {
                           return DropdownMenuItem(
@@ -634,7 +635,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                             }
                           });
                         },
-                        validator: (v) => v == null ? AppLocalizations.of(context).ntfLeftSelectingAnEventIsRequired : null,
+                        validator: (v) => v == null ? appL10n().ntfLeftSelectingAnEventIsRequired : null,
                       ),
                       const SizedBox(height: 16),
                       
@@ -642,12 +643,12 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       DropdownButtonFormField<String>(
                         value: _selectedChannel,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftSendChannel,
+                          labelText: appL10n().ntfLeftSendChannel,
                           prefixIcon: Icon(Icons.send),
                         ),
                         items: [
-                          DropdownMenuItem(value: 'sms', child: Text(AppLocalizations.of(context).ntfLeftSms)),
-                          DropdownMenuItem(value: 'email', child: Text(AppLocalizations.of(context).ntfLeftEmail)),
+                          DropdownMenuItem(value: 'sms', child: Text(appL10n().ntfLeftSms)),
+                          DropdownMenuItem(value: 'email', child: Text(appL10n().ntfLeftEmail)),
                         ],
                         onChanged: (value) {
                           setState(() => _selectedChannel = value!);
@@ -659,13 +660,13 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       DropdownButtonFormField<String>(
                         value: _selectedRecipientType,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftRecipientType,
+                          labelText: appL10n().ntfLeftRecipientType,
                           prefixIcon: Icon(Icons.people),
                         ),
                         items: [
-                          DropdownMenuItem(value: 'customer', child: Text(AppLocalizations.of(context).personTypeCustomer)),
-                          DropdownMenuItem(value: 'supplier', child: Text(AppLocalizations.of(context).personTypeSupplier)),
-                          DropdownMenuItem(value: 'employee', child: Text(AppLocalizations.of(context).personTypeEmployee)),
+                          DropdownMenuItem(value: 'customer', child: Text(appL10n().personTypeCustomer)),
+                          DropdownMenuItem(value: 'supplier', child: Text(appL10n().personTypeSupplier)),
+                          DropdownMenuItem(value: 'employee', child: Text(appL10n().personTypeEmployee)),
                         ],
                         onChanged: (value) {
                           setState(() => _selectedRecipientType = value!);
@@ -688,7 +689,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       Row(
                         children: [
                           Text(
-                            AppLocalizations.of(context).ntfLeftTemplateContent,
+                            appL10n().ntfLeftTemplateContent,
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const Spacer(),
@@ -696,7 +697,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                             TextButton.icon(
                               onPressed: _showVariablesHelp,
                               icon: const Icon(Icons.help_outline, size: 18),
-                              label: Text(AppLocalizations.of(context).reportTemplatePlaceholdersTitle),
+                              label: Text(appL10n().reportTemplatePlaceholdersTitle),
                             ),
                         ],
                       ),
@@ -707,11 +708,11 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         TextFormField(
                           controller: _subjectController,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).ntfLeftSubject,
-                            hintText: AppLocalizations.of(context).ntfSubjectHint,
+                            labelText: appL10n().ntfLeftSubject,
+                            hintText: appL10n().ntfSubjectHint,
                             prefixIcon: Icon(Icons.subject),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).ntfLeftSubjectIsRequired : null,
+                          validator: (v) => v == null || v.isEmpty ? appL10n().ntfLeftSubjectIsRequired : null,
                         ),
                         const SizedBox(height: 16),
                       ],
@@ -720,10 +721,10 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       TextFormField(
                         controller: _bodyController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftMessageBody,
+                          labelText: appL10n().ntfLeftMessageBody,
                           hintText: _selectedChannel == 'sms'
-                              ? AppLocalizations.of(context).ntfSmsBodyHint
-                              : AppLocalizations.of(context).ntfLeftEmailBodyUsingVariables,
+                              ? appL10n().ntfSmsBodyHint
+                              : appL10n().ntfLeftEmailBodyUsingVariables,
                           alignLabelWithHint: true,
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(bottom: 80),
@@ -732,9 +733,9 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         ),
                         maxLines: _selectedChannel == 'sms' ? 4 : 10,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return AppLocalizations.of(context).ntfLeftContentIsRequired;
+                          if (v == null || v.isEmpty) return appL10n().ntfLeftContentIsRequired;
                           if (_selectedChannel == 'sms' && v.length > 500) {
-                            return AppLocalizations.of(context).ntfLeftSmsMustNotExceed500Characters;
+                            return appL10n().ntfLeftSmsMustNotExceed500Characters;
                           }
                           return null;
                         },
@@ -751,8 +752,8 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                         children: [
                           Text(
                             _selectedChannel == 'sms'
-                                ? AppLocalizations.of(context).ntfLeftCharactersP0500('${_bodyController.text.length}')
-                                : AppLocalizations.of(context).ntfLeftCharactersP0('${_bodyController.text.length}'),
+                                ? appL10n().ntfLeftCharactersP0500('${_bodyController.text.length}')
+                                : appL10n().ntfLeftCharactersP0('${_bodyController.text.length}'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: _bodyController.text.length > 500 && _selectedChannel == 'sms'
                                   ? SemanticColorResolver.negative(context)
@@ -761,7 +762,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                           ),
                           if (_selectedChannel == 'email')
                             Text(
-                              AppLocalizations.of(context).ntfLeftRecommendedMaximum2000Characters,
+                              appL10n().ntfLeftRecommendedMaximum2000Characters,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: _bodyController.text.length > 2000
                                     ? SemanticColorResolver.warning(context)
@@ -785,7 +786,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).advancedSettings,
+                        appL10n().advancedSettings,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 16),
@@ -794,17 +795,17 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       TextFormField(
                         controller: _dailyLimitController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).ntfLeftDailySendLimit,
+                          labelText: appL10n().ntfLeftDailySendLimit,
                           hintText: '100',
-                          helperText: AppLocalizations.of(context).ntfLeftToPreventSpam,
+                          helperText: appL10n().ntfLeftToPreventSpam,
                           prefixIcon: Icon(Icons.speed),
                         ),
                         keyboardType: TextInputType.number,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return AppLocalizations.of(context).aAiPlansAdminPageRequired;
+                          if (v == null || v.isEmpty) return appL10n().aAiPlansAdminPageRequired;
                           final num = int.tryParse(v);
                           if (num == null || num < 1 || num > 10000) {
-                            return AppLocalizations.of(context).ntfLeftANumberBetween1And10000;
+                            return appL10n().ntfLeftANumberBetween1And10000;
                           }
                           return null;
                         },
@@ -813,8 +814,8 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                       
                       // ارسال خودکار
                       SwitchListTile(
-                        title: Text(AppLocalizations.of(context).ntfLeftSendAutomatically),
-                        subtitle: Text(AppLocalizations.of(context).ntfLeftSendAutomaticallyWhenTheEventOccurs),
+                        title: Text(appL10n().ntfLeftSendAutomatically),
+                        subtitle: Text(appL10n().ntfLeftSendAutomaticallyWhenTheEventOccurs),
                         value: _isAutomated,
                         onChanged: (value) {
                           setState(() => _isAutomated = value);
@@ -835,7 +836,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     child: OutlinedButton.icon(
                       onPressed: _isSaving ? null : () => context.pop(),
                       icon: const Icon(Icons.cancel),
-                      label: Text(AppLocalizations.of(context).cancel),
+                      label: Text(appL10n().cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -850,7 +851,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_isSaving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).ntfLeftSaveTemplate),
+                      label: Text(_isSaving ? appL10n().saving : appL10n().ntfLeftSaveTemplate),
                     ),
                   ),
                 ],
@@ -886,7 +887,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
             children: [
               const Icon(Icons.visibility),
               const SizedBox(width: 8),
-              Text(AppLocalizations.of(context).reportTemplatePreview, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text(appL10n().reportTemplatePreview, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -901,7 +902,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (_selectedChannel == 'email' && _previewSubject.isNotEmpty) ...[
-                    Text(AppLocalizations.of(context).ntfLeftSubject2, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
+                    Text(appL10n().ntfLeftSubject2, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -913,7 +914,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                     ),
                     const SizedBox(height: 16),
                   ],
-                  Text(AppLocalizations.of(context).aNotificationModerationQueuePageContent, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(appL10n().aNotificationModerationQueuePageContent, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -942,7 +943,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).ntfLeftVariablesAndFilters),
+        title: Text(appL10n().ntfLeftVariablesAndFilters),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -951,11 +952,11 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  AppLocalizations.of(context).ntfLeftEventP0('${et['name']}'),
+                  appL10n().ntfLeftEventP0('${et['name']}'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  AppLocalizations.of(context).ntfLeftTechnicalCodeP0('${et['code']}'),
+                  appL10n().ntfLeftTechnicalCodeP0('${et['code']}'),
                   style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                 ),
                 const SizedBox(height: 12),
@@ -964,7 +965,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                   style: const TextStyle(fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 16),
-                Text(AppLocalizations.of(context).ntfLeftUseInTheTemplateTapCopy),
+                Text(appL10n().ntfLeftUseInTheTemplateTapCopy),
                 const SizedBox(height: 8),
                 ...variables.map((v) {
                   final key = v['key'] as String;
@@ -995,7 +996,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                               ),
                             ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).workflowCopy,
+                              tooltip: appL10n().workflowCopy,
                               icon: const Icon(Icons.copy, size: 20),
                               onPressed: () => _copyToClipboard(tpl),
                             ),
@@ -1024,29 +1025,29 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 8),
-                Text(AppLocalizations.of(context).ntfLeftCommonFilters, style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().ntfLeftCommonFilters, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     ActionChip(
-                      label: Text(AppLocalizations.of(context).ntfLeftAmountUnit),
+                      label: Text(appL10n().ntfLeftAmountUnit),
                       onPressed: () => _copyToClipboard(r'{{ amount | format_currency }}'),
                     ),
                     ActionChip(
-                      label: Text(AppLocalizations.of(context).dateLabel),
+                      label: Text(appL10n().dateLabel),
                       onPressed: () => _copyToClipboard(r'{{ invoice_date | format_date }}'),
                     ),
                     ActionChip(
-                      label: Text(AppLocalizations.of(context).ntfLeftNumberWithSeparators),
+                      label: Text(appL10n().ntfLeftNumberWithSeparators),
                       onPressed: () => _copyToClipboard(r'{{ amount | format_number }}'),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  AppLocalizations.of(context).ntfLeftSpacesAroundInThePatternMatter,
+                  appL10n().ntfLeftSpacesAroundInThePatternMatter,
                   style: TextStyle(fontSize: 12, color: Colors.grey[700]),
                 ),
               ],
@@ -1056,7 +1057,7 @@ class _NotificationTemplateFormPageState extends State<NotificationTemplateFormP
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).close),
+            child: Text(appL10n().close),
           ),
         ],
       ),

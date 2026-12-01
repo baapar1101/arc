@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_legacy_import_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -66,7 +67,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final bytes = f.bytes;
     final name = f.name;
     if (bytes == null || bytes.isEmpty || name == null) {
-      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageCouldNotReadTheFile);
+      if (mounted) SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageCouldNotReadTheFile);
       return;
     }
     final lower = name.toLowerCase();
@@ -78,7 +79,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).aLegacyDatabaseImportPageFileMustBeSqlSqlGz,
+          message: appL10n().aLegacyDatabaseImportPageFileMustBeSqlSqlGz,
         );
       }
       return;
@@ -124,7 +125,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final bytes = _fileBytes;
     final name = _filename;
     if (bytes == null || name == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageChooseAnSqlFileFirst);
+      SnackBarHelper.showError(context, message: appL10n().aLegacyDatabaseImportPageChooseAnSqlFileFirst);
       return;
     }
     setState(() {
@@ -159,11 +160,11 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
         _jobTimer?.cancel();
         _jobTimer = null;
         if (state == 'succeeded') {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageImportCompleted);
+          SnackBarHelper.showSuccess(context, message: appL10n().aLegacyDatabaseImportPageImportCompleted);
         } else {
           final err = status['error'];
           final msg = err is Map ? (err['message'] as String?) : err?.toString();
-          SnackBarHelper.showError(context, message: '${AppLocalizations.of(context).aLegacyDatabaseImportPageImportFailed}: ${msg ?? AppLocalizations.of(context).error}');
+          SnackBarHelper.showError(context, message: '${appL10n().aLegacyDatabaseImportPageImportFailed}: ${msg ?? appL10n().error}');
         }
       }
     }).catchError((_) {
@@ -180,29 +181,29 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageConfirmARealImport),
+              title: Text(appL10n().aLegacyDatabaseImportPageConfirmARealImport),
               content: TextField(
                 controller: controller,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageTypeImportOr,
+                  labelText: appL10n().aLegacyDatabaseImportPageTypeImportOr,
                   errorText: phraseError.isEmpty ? null : phraseError,
                 ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(AppLocalizations.of(context).cancel),
+                  child: Text(appL10n().cancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     final text = controller.text.trim();
                     if (text != 'IMPORT' && text != 'ایمپورت') {
-                      setLocal(() => phraseError = AppLocalizations.of(context).aLegacyDatabaseImportPageTypeImportOr2);
+                      setLocal(() => phraseError = appL10n().aLegacyDatabaseImportPageTypeImportOr2);
                       return;
                     }
                     Navigator.pop(dialogContext, true);
                   },
-                  child: Text(AppLocalizations.of(context).authContinue),
+                  child: Text(appL10n().authContinue),
                 ),
               ],
             );
@@ -218,19 +219,19 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final bytes = _fileBytes;
     final name = _filename;
     if (bytes == null || name == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageChooseAnSqlFileFirst);
+      SnackBarHelper.showError(context, message: appL10n().aLegacyDatabaseImportPageChooseAnSqlFileFirst);
       return;
     }
     if (_importMode != 'new_business') {
       if (_parseOptionalInt(_targetBusinessIdController.text) == null) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageEnterTheTargetBusinessId);
+        SnackBarHelper.showError(context, message: appL10n().aLegacyDatabaseImportPageEnterTheTargetBusinessId);
         return;
       }
     }
     if (_importMode == 'rewrite_business') {
       final c = _rewriteConfirmationController.text.trim();
       if (c != 'بازنویسی' && c != 'REWRITE') {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).aLegacyDatabaseImportPageTypeOrRewriteToRewrite);
+        SnackBarHelper.showError(context, message: appL10n().aLegacyDatabaseImportPageTypeOrRewriteToRewrite);
         return;
       }
     }
@@ -259,8 +260,8 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       SnackBarHelper.showSuccess(
         context,
         message: _dryRun
-            ? AppLocalizations.of(context).aLegacyDatabaseImportPageDryRunQueued
-            : AppLocalizations.of(context).aLegacyDatabaseImportPageImportStartedInTheBackground,
+            ? appL10n().aLegacyDatabaseImportPageDryRunQueued
+            : appL10n().aLegacyDatabaseImportPageImportStartedInTheBackground,
       );
     } catch (e) {
       if (mounted) {
@@ -281,7 +282,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
     final theme = Theme.of(context);
     final hub = context.settingsHub;
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsLegacyDatabaseImport,
+      title: appL10n().settingsLegacyDatabaseImport,
       body: SingleChildScrollView(
         padding: hub.pagePadding,
         child: Column(
@@ -313,7 +314,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.analytics_outlined),
-                    label: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageAnalyzeFile),
+                    label: Text(appL10n().aLegacyDatabaseImportPageAnalyzeFile),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -328,8 +329,8 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
                           )
                         : const Icon(Icons.cloud_upload_outlined),
                     label: Text(_dryRun
-                        ? AppLocalizations.of(context).dryRun
-                        : AppLocalizations.of(context).aLegacyDatabaseImportPageStartImport),
+                        ? appL10n().dryRun
+                        : appL10n().aLegacyDatabaseImportPageStartImport),
                   ),
                 ),
               ],
@@ -345,7 +346,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          AppLocalizations.of(context).aLegacyDatabaseImportPageUploadAnOldHesabixMysqlDump,
+          appL10n().aLegacyDatabaseImportPageUploadAnOldHesabixMysqlDump,
           style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
         ),
       ),
@@ -360,14 +361,14 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).aLegacyDatabaseImportPageSqlFile,
+              appL10n().aLegacyDatabaseImportPageSqlFile,
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _loading ? null : _pickFile,
               icon: const Icon(Icons.upload_file),
-              label: Text(_filename ?? AppLocalizations.of(context).aLegacyDatabaseImportPageChooseSqlHs60Zip),
+              label: Text(_filename ?? appL10n().aLegacyDatabaseImportPageChooseSqlHs60Zip),
             ),
           ],
         ),
@@ -383,7 +384,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).aLegacyDatabaseImportPageImportOptions,
+              appL10n().aLegacyDatabaseImportPageImportOptions,
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 8),
@@ -391,13 +392,13 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
               value: _importMode,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageImportMode,
+                labelText: appL10n().aLegacyDatabaseImportPageImportMode,
                 border: const OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: 'new_business', child: Text(AppLocalizations.of(context).newBusiness)),
-                DropdownMenuItem(value: 'merge_into_business', child: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageMergeIntoAnExistingBusiness)),
-                DropdownMenuItem(value: 'rewrite_business', child: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageRewriteAnExistingBusiness)),
+                DropdownMenuItem(value: 'new_business', child: Text(appL10n().newBusiness)),
+                DropdownMenuItem(value: 'merge_into_business', child: Text(appL10n().aLegacyDatabaseImportPageMergeIntoAnExistingBusiness)),
+                DropdownMenuItem(value: 'rewrite_business', child: Text(appL10n().aLegacyDatabaseImportPageRewriteAnExistingBusiness)),
               ],
               onChanged: _loading ? null : (v) => setState(() => _importMode = v ?? 'new_business'),
             ),
@@ -406,7 +407,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
               controller: _targetBusinessIdController,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageTargetBusinessId,
+                labelText: appL10n().aLegacyDatabaseImportPageTargetBusinessId,
                 border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -416,7 +417,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
               controller: _ownerUserIdController,
               decoration: InputDecoration(
                 isDense: true,
-                labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageOwnerUserIdOptional,
+                labelText: appL10n().aLegacyDatabaseImportPageOwnerUserIdOptional,
                 border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -427,7 +428,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
                 controller: _rewriteConfirmationController,
                 decoration: InputDecoration(
                   isDense: true,
-                  labelText: AppLocalizations.of(context).aLegacyDatabaseImportPageTypeOrRewrite,
+                  labelText: appL10n().aLegacyDatabaseImportPageTypeOrRewrite,
                   border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.warning_amber),
                 ),
@@ -436,20 +437,20 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context).aLegacyDatabaseImportPageDryRunNothingIsSaved),
+              title: Text(appL10n().aLegacyDatabaseImportPageDryRunNothingIsSaved),
               value: _dryRun,
               onChanged: _loading ? null : (v) => setState(() => _dryRun = v),
             ),
             const Divider(),
-            _scopeSwitch(AppLocalizations.of(context).users, _importUsers, (v) => _importUsers = v),
-            _scopeSwitch(AppLocalizations.of(context).aLegacyDatabaseImportPageMasterData, _importMaster, (v) => _importMaster = v),
-            _scopeSwitch(AppLocalizations.of(context).invoices, _importInvoices, (v) => _importInvoices = v),
-            _scopeSwitch(AppLocalizations.of(context).receiptsAndPayments, _importReceipts, (v) => _importReceipts = v),
-            _scopeSwitch(AppLocalizations.of(context).expenseAndIncome, _importExpenseIncome, (v) => _importExpenseIncome = v),
-            _scopeSwitch(AppLocalizations.of(context).aLegacyDatabaseImportPageWarehousesAndTransfers, _importWarehouses, (v) => _importWarehouses = v),
-            _scopeSwitch(AppLocalizations.of(context).aLegacyDatabaseImportPageMoneyTransfers, _importTransfers, (v) => _importTransfers = v),
-            _scopeSwitch(AppLocalizations.of(context).openingBalance, _importOpeningBalance, (v) => _importOpeningBalance = v),
-            _scopeSwitch(AppLocalizations.of(context).reportsChecksTitle, _importChecks, (v) => _importChecks = v),
+            _scopeSwitch(appL10n().users, _importUsers, (v) => _importUsers = v),
+            _scopeSwitch(appL10n().aLegacyDatabaseImportPageMasterData, _importMaster, (v) => _importMaster = v),
+            _scopeSwitch(appL10n().invoices, _importInvoices, (v) => _importInvoices = v),
+            _scopeSwitch(appL10n().receiptsAndPayments, _importReceipts, (v) => _importReceipts = v),
+            _scopeSwitch(appL10n().expenseAndIncome, _importExpenseIncome, (v) => _importExpenseIncome = v),
+            _scopeSwitch(appL10n().aLegacyDatabaseImportPageWarehousesAndTransfers, _importWarehouses, (v) => _importWarehouses = v),
+            _scopeSwitch(appL10n().aLegacyDatabaseImportPageMoneyTransfers, _importTransfers, (v) => _importTransfers = v),
+            _scopeSwitch(appL10n().openingBalance, _importOpeningBalance, (v) => _importOpeningBalance = v),
+            _scopeSwitch(appL10n().reportsChecksTitle, _importChecks, (v) => _importChecks = v),
           ],
         ),
       ),
@@ -478,19 +479,19 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).aLegacyDatabaseImportPageAnalysis,
+              appL10n().aLegacyDatabaseImportPageAnalysis,
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             const SizedBox(height: 8),
             if (!valid)
               ...errors.map((e) => Text('• $e', style: TextStyle(color: theme.colorScheme.error))),
-            Text('${AppLocalizations.of(context).mobileLauncherBusinessFallback}: ${analysis['business_count'] ?? 0}'),
-            Text('${AppLocalizations.of(context).user}: ${analysis['user_count'] ?? 0}'),
-            Text('${AppLocalizations.of(context).documents}: ${analysis['document_count'] ?? 0}'),
-            Text('${AppLocalizations.of(context).docDlgDocumentLines}: ${analysis['document_row_count'] ?? 0}'),
+            Text('${appL10n().mobileLauncherBusinessFallback}: ${analysis['business_count'] ?? 0}'),
+            Text('${appL10n().user}: ${analysis['user_count'] ?? 0}'),
+            Text('${appL10n().documents}: ${analysis['document_count'] ?? 0}'),
+            Text('${appL10n().docDlgDocumentLines}: ${analysis['document_row_count'] ?? 0}'),
             if (docTypes.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(AppLocalizations.of(context).aLegacyDatabaseImportPageDocumentTypes, style: theme.textTheme.labelLarge),
+              Text(appL10n().aLegacyDatabaseImportPageDocumentTypes, style: theme.textTheme.labelLarge),
               ...docTypes.entries.map((e) => Text('  ${e.key}: ${e.value}')),
             ],
           ],
@@ -517,7 +518,7 @@ class _LegacyDatabaseImportPageState extends State<LegacyDatabaseImportPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${AppLocalizations.of(context).aLegacyDatabaseImportPageJob}: ${state ?? "—"}',
+              '${appL10n().aLegacyDatabaseImportPageJob}: ${state ?? "—"}',
               style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
             ),
             if (message.isNotEmpty) Text(message),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/business_route_paths.dart';
@@ -138,7 +139,7 @@ class _BusinessAIProviderSettingsPageState
       });
     }
     if (models.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aiProvAtLeastOneModelIsRequired);
+      SnackBarHelper.showError(context, message: appL10n().aiProvAtLeastOneModelIsRequired);
       return;
     }
     final defaultCode = _defaultModel ?? models.first['code'] as String;
@@ -159,7 +160,7 @@ class _BusinessAIProviderSettingsPageState
       }
       await _aiService.saveBusinessAIProvider(widget.businessId, payload);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).advancedProductionSaved);
+      SnackBarHelper.show(context, message: appL10n().advancedProductionSaved);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -181,7 +182,7 @@ class _BusinessAIProviderSettingsPageState
         model: _defaultModel,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiProviderCredentialsAdminConnected);
+      SnackBarHelper.show(context, message: appL10n().aAiProviderCredentialsAdminConnected);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -201,12 +202,12 @@ class _BusinessAIProviderSettingsPageState
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).aiProvAiProvider),
+        title: Text(appL10n().aiProvAiProvider),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           if (_hasByok)
             IconButton(
-              tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+              tooltip: appL10n().pluginMarketplaceRefresh,
               onPressed: _loading ? null : _load,
               icon: const Icon(Icons.refresh),
             ),
@@ -223,7 +224,7 @@ class _BusinessAIProviderSettingsPageState
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                        FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                       ],
                     ),
                   ),
@@ -244,7 +245,7 @@ class _BusinessAIProviderSettingsPageState
             Icon(Icons.key_off_outlined, size: 56, color: theme.colorScheme.outline),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).aiProvToConfigureADedicatedProviderFirst,
+              appL10n().aiProvToConfigureADedicatedProviderFirst,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),
@@ -256,7 +257,7 @@ class _BusinessAIProviderSettingsPageState
                 );
               },
               icon: const Icon(Icons.workspace_premium_outlined),
-              label: Text(AppLocalizations.of(context).aiProvGoToAiSubscription),
+              label: Text(appL10n().aiProvGoToAiSubscription),
             ),
           ],
         ),
@@ -269,13 +270,13 @@ class _BusinessAIProviderSettingsPageState
       padding: const EdgeInsets.all(16),
       children: [
         if (_planName != null)
-          Text(AppLocalizations.of(context).aiProvActivePlanP0('${_planName}'), style: theme.textTheme.titleSmall),
+          Text(appL10n().aiProvActivePlanP0('${_planName}'), style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         _statusBanner(theme),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           value: _allowedProviders.contains(_provider) ? _provider : _allowedProviders.first,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).aiProvProviderType),
+          decoration: InputDecoration(labelText: appL10n().aiProvProviderType),
           items: _allowedProviders
               .map((p) => DropdownMenuItem(value: p, child: Text(_providerLabel(p))))
               .toList(),
@@ -287,7 +288,7 @@ class _BusinessAIProviderSettingsPageState
         TextFormField(
           controller: _displayNameController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).aiProvDisplayNameOptional,
+            labelText: appL10n().aiProvDisplayNameOptional,
           ),
         ),
         const SizedBox(height: 12),
@@ -295,10 +296,10 @@ class _BusinessAIProviderSettingsPageState
           controller: _baseUrlController,
           decoration: InputDecoration(
             labelText: _provider == 'local'
-                ? AppLocalizations.of(context).aiProvLocalBaseUrlExample
-                : AppLocalizations.of(context).aiProvBaseUrlOptionalForAnOpenai,
+                ? appL10n().aiProvLocalBaseUrlExample
+                : appL10n().aiProvBaseUrlOptionalForAnOpenai,
             hintText: _provider == 'openai'
-                ? AppLocalizations.of(context).aiProvEmptyApiOpenaiCom
+                ? appL10n().aiProvEmptyApiOpenaiCom
                 : null,
           ),
         ),
@@ -307,8 +308,8 @@ class _BusinessAIProviderSettingsPageState
           controller: _apiKeyController,
           obscureText: true,
           decoration: InputDecoration(
-            labelText: _hasApiKey ? AppLocalizations.of(context).aiProvApiKeyEmptyKeepPreviousKey : 'API Key',
-            helperText: _hasApiKey ? AppLocalizations.of(context).aiProvAKeyIsAlreadySaved : null,
+            labelText: _hasApiKey ? appL10n().aiProvApiKeyEmptyKeepPreviousKey : 'API Key',
+            helperText: _hasApiKey ? appL10n().aiProvAKeyIsAlreadySaved : null,
           ),
         ),
         const SizedBox(height: 8),
@@ -320,14 +321,14 @@ class _BusinessAIProviderSettingsPageState
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).isActive),
+          title: Text(appL10n().isActive),
           value: _isActive,
           onChanged: (v) => setState(() => _isActive = v),
         ),
         const SizedBox(height: 12),
         Row(
           children: [
-            Text(AppLocalizations.of(context).aAiAdminHubPageModels, style: theme.textTheme.titleMedium),
+            Text(appL10n().aAiAdminHubPageModels, style: theme.textTheme.titleMedium),
             const Spacer(),
             TextButton.icon(
               onPressed: () {
@@ -336,7 +337,7 @@ class _BusinessAIProviderSettingsPageState
                 });
               },
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).aiProvAddModel),
+              label: Text(appL10n().aiProvAddModel),
             ),
           ],
         ),
@@ -355,12 +356,12 @@ class _BusinessAIProviderSettingsPageState
                       Expanded(
                         child: TextFormField(
                           controller: m.codeController,
-                          decoration: InputDecoration(labelText: AppLocalizations.of(context).aAiModelsAdminPageModelCode),
+                          decoration: InputDecoration(labelText: appL10n().aAiModelsAdminPageModelCode),
                           onChanged: (_) => setState(() {}),
                         ),
                       ),
                       IconButton(
-                        tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                        tooltip: appL10n().reportTemplateDelete,
                         onPressed: _models.length <= 1
                             ? null
                             : () {
@@ -381,19 +382,19 @@ class _BusinessAIProviderSettingsPageState
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: m.displayNameController,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).displayName),
+                    decoration: InputDecoration(labelText: appL10n().displayName),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: m.modelIdController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).aiProvModelIdInTheApi,
-                      helperText: AppLocalizations.of(context).aiProvUsuallyTheSameAsTheModel,
+                      labelText: appL10n().aiProvModelIdInTheApi,
+                      helperText: appL10n().aiProvUsuallyTheSameAsTheModel,
                     ),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(AppLocalizations.of(context).aiProvToolsSupport),
+                    title: Text(appL10n().aiProvToolsSupport),
                     value: m.supportsTools,
                     onChanged: (v) => setState(() => m.supportsTools = v),
                   ),
@@ -414,7 +415,7 @@ class _BusinessAIProviderSettingsPageState
             }
             return codes.first;
           }(),
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).aiProvDefaultModel),
+          decoration: InputDecoration(labelText: appL10n().aiProvDefaultModel),
           items: _models
               .map((m) => m.codeController.text.trim())
               .where((c) => c.isNotEmpty)
@@ -435,7 +436,7 @@ class _BusinessAIProviderSettingsPageState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.wifi_tethering),
-                label: Text(AppLocalizations.of(context).testConnection),
+                label: Text(appL10n().testConnection),
               ),
             ),
             const SizedBox(width: 12),
@@ -449,7 +450,7 @@ class _BusinessAIProviderSettingsPageState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save),
-                label: Text(AppLocalizations.of(context).save),
+                label: Text(appL10n().save),
               ),
             ),
           ],
@@ -457,7 +458,7 @@ class _BusinessAIProviderSettingsPageState
         if (_requireTest) ...[
           const SizedBox(height: 12),
           Text(
-            AppLocalizations.of(context).aiProvAfterSavingASuccessfulConnectionTest,
+            appL10n().aiProvAfterSavingASuccessfulConnectionTest,
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -470,16 +471,16 @@ class _BusinessAIProviderSettingsPageState
     String text;
     if (_lastTestOk == true) {
       bg = SemanticColorResolver.positive(context).withValues(alpha: 0.12);
-      text = AppLocalizations.of(context).aiProvReadyLastTestSucceededP0('${_lastTestedAt != null ? ' ($_lastTestedAt)' : ''}');
+      text = appL10n().aiProvReadyLastTestSucceededP0('${_lastTestedAt != null ? ' ($_lastTestedAt)' : ''}');
     } else if (_lastTestOk == false) {
       bg = theme.colorScheme.errorContainer;
-      text = AppLocalizations.of(context).aiProvLastTestFailedP0('${_lastTestError != null ? ': $_lastTestError' : ''}');
+      text = appL10n().aiProvLastTestFailedP0('${_lastTestError != null ? ': $_lastTestError' : ''}');
     } else if (_hasApiKey) {
       bg = SemanticColorResolver.warning(context).withValues(alpha: 0.15);
-      text = AppLocalizations.of(context).aiProvSavedConnectionHasNotBeenTested;
+      text = appL10n().aiProvSavedConnectionHasNotBeenTested;
     } else {
       bg = theme.colorScheme.surfaceContainerHighest;
-      text = AppLocalizations.of(context).aiProvNotConfiguredYet;
+      text = appL10n().aiProvNotConfiguredYet;
     }
     return Container(
       width: double.infinity,
@@ -495,7 +496,7 @@ class _BusinessAIProviderSettingsPageState
   String _providerLabel(String p) {
     switch (p) {
       case 'openai':
-        return AppLocalizations.of(context).aiProvOpenaiOpenaiCompatible;
+        return appL10n().aiProvOpenaiOpenaiCompatible;
       case 'anthropic':
         return 'Anthropic';
       case 'local':

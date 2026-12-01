@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../theme/tokens/extensions.dart';
 
@@ -85,7 +86,7 @@ class _SettingsSearchBarState extends State<SettingsSearchBar> {
                 height: hub.labelHeight,
               ),
               decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).searchSettingsPlaceholder,
+                hintText: appL10n().searchSettingsPlaceholder,
                 hintStyle: theme.textTheme.bodySmall?.copyWith(
                   fontSize: widget.dense ? hub.cardSubtitleFontSize : 13,
                   height: hub.labelHeight,

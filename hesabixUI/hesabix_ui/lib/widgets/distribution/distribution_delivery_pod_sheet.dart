@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
 import 'package:hesabix_ui/services/distribution_service.dart';
 import 'package:hesabix_ui/utils/distribution_location_helper.dart';
@@ -104,7 +105,7 @@ class _DeliveryPodSheetState extends State<_DeliveryPodSheet> {
   }
 
   Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final sid = int.tryParse('${widget.stop['id']}');
     if (sid == null) return;
     if (_status != 'failed') {
@@ -156,7 +157,7 @@ class _DeliveryPodSheetState extends State<_DeliveryPodSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 4, 20, 16 + MediaQuery.of(context).viewInsets.bottom),

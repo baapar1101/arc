@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
@@ -22,7 +23,7 @@ class PostalCodeInquiryResultWidget extends ZohalResultWidget {
     if (addressData == null || addressData.isEmpty) {
       return [
         Text(
-          AppLocalizations.of(context).zohPostAddressWasNotFound,
+          appL10n().zohPostAddressWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -47,9 +48,9 @@ class PostalCodeInquiryResultWidget extends ZohalResultWidget {
       district,
       mainStreet,
       subStreet,
-      buildingNumber.isNotEmpty ? AppLocalizations.of(context).zohPostPlaqueP0('${buildingNumber}') : '',
-      floor.isNotEmpty ? AppLocalizations.of(context).zohPostFloorP0('${floor}') : '',
-      unit.isNotEmpty ? AppLocalizations.of(context).productTaxUnitP0('${unit}') : '',
+      buildingNumber.isNotEmpty ? appL10n().zohPostPlaqueP0('${buildingNumber}') : '',
+      floor.isNotEmpty ? appL10n().zohPostFloorP0('${floor}') : '',
+      unit.isNotEmpty ? appL10n().productTaxUnitP0('${unit}') : '',
       description,
     ].where((s) => s.isNotEmpty).join('، ');
 
@@ -76,7 +77,7 @@ class PostalCodeInquiryResultWidget extends ZohalResultWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).zohPostFullAddress,
+                    appL10n().zohPostFullAddress,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.primary,
@@ -86,7 +87,7 @@ class PostalCodeInquiryResultWidget extends ZohalResultWidget {
                 IconButton(
                   icon: const Icon(Icons.content_copy),
                   onPressed: () => _copyToClipboard(context, fullAddress),
-                  tooltip: AppLocalizations.of(context).aiMcpCopyUrl,
+                  tooltip: appL10n().aiMcpCopyUrl,
                 ),
               ],
             ),
@@ -108,7 +109,7 @@ class PostalCodeInquiryResultWidget extends ZohalResultWidget {
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).zohPostAddressCopied)),
+      SnackBar(content: Text(appL10n().zohPostAddressCopied)),
     );
   }
 }

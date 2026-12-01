@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -63,7 +64,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
       persistTableFiltersPageId: ListFilterPageIds.warehousePerformanceReportTable,
       reportModuleKey: 'warehouse_performance',
       reportSubtype: 'list',
-      title: AppLocalizations.of(context).reportsWarehousePerformanceTitle,
+      title: appL10n().reportsWarehousePerformanceTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -75,39 +76,39 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
       columns: [
         TextColumn(
           'warehouse_code',
-          AppLocalizations.of(context).warehouseCode,
+          appL10n().warehouseCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_code']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          AppLocalizations.of(context).warehouseName,
+          appL10n().warehouseName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_name']?.toString() ?? '',
         ),
         NumberColumn(
           'total_documents',
-          AppLocalizations.of(context).whPerfTransferCount,
+          appL10n().whPerfTransferCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_documents']),
         ),
         NumberColumn(
           'total_items',
-          AppLocalizations.of(context).qsPageItemCount,
+          appL10n().qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_items']),
         ),
         NumberColumn(
           'total_quantity_in',
-          AppLocalizations.of(context).whPerfTotalIn,
+          appL10n().whPerfTotalIn,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity_in']),
         ),
         NumberColumn(
           'total_quantity_out',
-          AppLocalizations.of(context).whPerfTotalOut,
+          appL10n().whPerfTotalOut,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity_out']),
         ),
         NumberColumn(
           'net_quantity',
-          AppLocalizations.of(context).payrollNetAmount,
+          appL10n().payrollNetAmount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['net_quantity']),
         ),
       ],
@@ -120,13 +121,13 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).reportsWarehousePerformanceTitle),
+        title: Text(appL10n().reportsWarehousePerformanceTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -154,7 +155,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -168,7 +169,7 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -190,8 +191,8 @@ class _WarehousePerformanceReportPageState extends State<WarehousePerformanceRep
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
-                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                 ],

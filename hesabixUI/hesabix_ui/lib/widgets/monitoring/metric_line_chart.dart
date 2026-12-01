@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class MetricLineChart extends StatelessWidget {
   final List<double> data;
@@ -42,7 +43,7 @@ class MetricLineChart extends StatelessWidget {
               child: data.isEmpty
                   ? Center(
                       child: Text(
-                        AppLocalizations.of(context).workflowNoData,
+                        appL10n().workflowNoData,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: Colors.grey,
                         ),

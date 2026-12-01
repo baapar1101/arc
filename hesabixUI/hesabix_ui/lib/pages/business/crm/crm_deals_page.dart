@@ -9,6 +9,7 @@ import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/services/person_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/widgets/crm/crm_deal_quick_create_dialog.dart';
 import 'package:hesabix_ui/widgets/crm/crm_global_search_dialog.dart';
@@ -182,7 +183,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       });
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -246,27 +247,27 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(AppLocalizations.of(context).crmDlSaveView),
+          title: Text(appL10n().crmDlSaveView),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 autofocus: true,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).crmDlViewName),
+                decoration: InputDecoration(labelText: appL10n().crmDlViewName),
               ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).crmDlSharedWithTeam),
+                title: Text(appL10n().crmDlSharedWithTeam),
                 value: shared,
                 onChanged: (v) => setLocal(() => shared = v),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(AppLocalizations.of(context).cancel)),
-            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(AppLocalizations.of(context).save)),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(appL10n().save)),
           ],
         ),
       ),
@@ -283,7 +284,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
         isShared: shared,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlViewSaved);
+      SnackBarHelper.show(context, message: appL10n().crmDlViewSaved);
       await _loadSavedViews();
     } catch (e) {
       if (!mounted) return;
@@ -344,7 +345,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       );
       final data = result is Map<String, dynamic> ? result : <String, dynamic>{};
       final items = data['items'] is List ? (data['items'] as List).cast<Map<String, dynamic>>() : <Map<String, dynamic>>[];
-      final headers = [AppLocalizations.of(context).title, AppLocalizations.of(context).personTypeCustomer, AppLocalizations.of(context).step, AppLocalizations.of(context).crmConvertAmountLabel, AppLocalizations.of(context).crmDlProbability, AppLocalizations.of(context).crmDlExpectedCloseDate, AppLocalizations.of(context).crmWebChatAssignTo, AppLocalizations.of(context).ticketCreatedAt];
+      final headers = [appL10n().title, appL10n().personTypeCustomer, appL10n().step, appL10n().crmConvertAmountLabel, appL10n().crmDlProbability, appL10n().crmDlExpectedCloseDate, appL10n().crmWebChatAssignTo, appL10n().ticketCreatedAt];
       final sb = StringBuffer();
       sb.writeln('\uFEFF${headers.map(_csvEscape).join(',')}');
       for (final e in items) {
@@ -372,13 +373,13 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       BytesExportService.showFeedback(
         context,
         exportResult,
-        successOverride: AppLocalizations.of(context).crmDlDealsCsvWasSaved,
+        successOverride: appL10n().crmDlDealsCsvWasSaved,
       );
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).crmDlExportErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().crmDlExportErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -387,18 +388,18 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return _withWorkspaceShortcuts(Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).crmMenuDeals),
+        title: Text(appL10n().crmMenuDeals),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           SegmentedButton<bool>(
             segments: [
-              ButtonSegment(value: false, icon: Icon(Icons.list), label: Text(AppLocalizations.of(context).dashList)),
-              ButtonSegment(value: true, icon: Icon(Icons.view_kanban), label: Text(AppLocalizations.of(context).crmDlKanban)),
+              ButtonSegment(value: false, icon: Icon(Icons.list), label: Text(appL10n().dashList)),
+              ButtonSegment(value: true, icon: Icon(Icons.view_kanban), label: Text(appL10n().crmDlKanban)),
             ],
             selected: {_kanbanView},
             onSelectionChanged: (v) {
@@ -411,19 +412,19 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
           const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.manage_search),
-            tooltip: AppLocalizations.of(context).crmDlCrmSearchCtrlK,
+            tooltip: appL10n().crmDlCrmSearchCtrlK,
             onPressed: _openGlobalSearch,
           ),
           IconButton(
             icon: const Icon(Icons.download),
             onPressed: _exportCsv,
-            tooltip: AppLocalizations.of(context).crmDlExportCsv,
+            tooltip: appL10n().crmDlExportCsv,
           ),
           if (widget.authStore.hasBusinessPermission('crm', 'write'))
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _processDefs.isEmpty ? null : _onAdd,
-              tooltip: AppLocalizations.of(context).crmDlNewSalesOpportunity,
+              tooltip: appL10n().crmDlNewSalesOpportunity,
             ),
         ],
       ),
@@ -441,8 +442,8 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                       child: TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).searchInNameEmail,
-                          hintText: AppLocalizations.of(context).crmDlTitleCustomerName,
+                          labelText: appL10n().searchInNameEmail,
+                          hintText: appL10n().crmDlTitleCustomerName,
                           prefixIcon: Icon(Icons.search),
                           border: OutlineInputBorder(),
                           isDense: true,
@@ -463,7 +464,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                           _load(resetPage: true);
                         });
                       },
-                      child: Text(AppLocalizations.of(context).searchInNameEmail),
+                      child: Text(appL10n().searchInNameEmail),
                     ),
                     if (_searchQuery.isNotEmpty)
                       IconButton(
@@ -475,7 +476,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                             _load(resetPage: true);
                           });
                         },
-                        tooltip: AppLocalizations.of(context).clear,
+                        tooltip: appL10n().clear,
                       ),
                   ],
                 ),
@@ -500,9 +501,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                     width: 200,
                     child: DropdownButtonFormField<int?>(
                       value: _filterProcessDefinitionId,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).crmConvertPipelineLabel, isDense: true),
+                      decoration: InputDecoration(labelText: appL10n().crmConvertPipelineLabel, isDense: true),
                       items: [
-                        DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                        DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                         ..._processDefs.map((p) => DropdownMenuItem<int?>(
                               value: p['id'] as int?,
                               child: Text(p['name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
@@ -534,9 +535,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                       width: 180,
                       child: DropdownButtonFormField<int?>(
                         value: _filterStageId,
-                        decoration: InputDecoration(labelText: AppLocalizations.of(context).step, isDense: true),
+                        decoration: InputDecoration(labelText: appL10n().step, isDense: true),
                         items: [
-                          DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                          DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                           ..._stages.map((s) => DropdownMenuItem<int?>(
                                 value: s['id'] as int?,
                                 child: Text(s['name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
@@ -553,9 +554,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                     width: 220,
                     child: DropdownButtonFormField<int?>(
                       value: _filterPersonId,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).personTypeCustomer, isDense: true),
+                      decoration: InputDecoration(labelText: appL10n().personTypeCustomer, isDense: true),
                       items: [
-                        DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
+                        DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                         ..._filterPersons.map((p) => DropdownMenuItem<int?>(
                               value: p['id'] as int?,
                               child: Text(
@@ -593,7 +594,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                             if (mounted) setState(() => _filtersInSheet = false);
                           },
                           icon: const Icon(Icons.tune),
-                          label: Text(AppLocalizations.of(context).crmDlPipelineFilter),
+                          label: Text(appL10n().crmDlPipelineFilter),
                         ),
                       );
                     },
@@ -614,7 +615,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                             TextButton.icon(
                               onPressed: () => _load(resetPage: true),
                               icon: const Icon(Icons.refresh),
-                              label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                              label: Text(appL10n().loanFacilityRetry),
                             ),
                           ],
                         ),
@@ -628,14 +629,14 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                 const SizedBox(height: 16),
                                 Text(
                                   _kanbanView && _filterProcessDefinitionId == null
-                                      ? AppLocalizations.of(context).crmDlSelectASalesPipelineFirstTo
-                                      : AppLocalizations.of(context).crmDlNoSalesOpportunityHasBeenRecorded,
+                                      ? appL10n().crmDlSelectASalesPipelineFirstTo
+                                      : appL10n().crmDlNoSalesOpportunityHasBeenRecorded,
                                 ),
                                 if (_processDefs.isEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Text(
-                                      AppLocalizations.of(context).crmDlFirstDefineASalesPipelineProcess,
+                                      appL10n().crmDlFirstDefineASalesPipelineProcess,
                                       textAlign: TextAlign.center,
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
@@ -645,7 +646,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                   FilledButton.icon(
                                     onPressed: _onAdd,
                                     icon: const Icon(Icons.add),
-                                    label: Text(AppLocalizations.of(context).crmDlAddSalesOpportunity),
+                                    label: Text(appL10n().crmDlAddSalesOpportunity),
                                   ),
                                 ],
                               ],
@@ -672,9 +673,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                 final tags = item['tags'] is List ? (item['tags'] as List) : const [];
                                 String? reasonLine;
                                 if (wonReason != null && wonReason.isNotEmpty) {
-                                  reasonLine = AppLocalizations.of(context).crmDlWonP0('${wonReason}');
+                                  reasonLine = appL10n().crmDlWonP0('${wonReason}');
                                 } else if (lostReason != null && lostReason.isNotEmpty) {
-                                  reasonLine = AppLocalizations.of(context).crmDlLostP0('${lostReason}');
+                                  reasonLine = appL10n().crmDlLostP0('${lostReason}');
                                 }
                                 return Card(
                                   margin: const EdgeInsets.only(bottom: 8),
@@ -688,7 +689,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                     subtitle: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text([if (code.isNotEmpty) code, personName, stageName, AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${formatter.format(amount)}')].join(' · ')),
+                                        Text([if (code.isNotEmpty) code, personName, stageName, appL10n().aSupportBillingStatsAdminP0Irr('${formatter.format(amount)}')].join(' · ')),
                                         if (reasonLine != null)
                                           Text(reasonLine, style: Theme.of(context).textTheme.bodySmall),
                                         if (tags.isNotEmpty)
@@ -712,8 +713,8 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                               if (v == 'delete' && id != null) _onDelete(id, title);
                                             },
                                             itemBuilder: (_) => [
-                                              PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).crmDlViewEdit)),
-                                              PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                                              PopupMenuItem(value: 'edit', child: Text(appL10n().crmDlViewEdit)),
+                                              PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
                                             ],
                                           )
                                         : null,
@@ -730,7 +731,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
           ? FloatingActionButton(
               onPressed: _onAdd,
               child: const Icon(Icons.add),
-              tooltip: AppLocalizations.of(context).crmDlNewSalesOpportunity,
+              tooltip: appL10n().crmDlNewSalesOpportunity,
             )
           : null,
     ));
@@ -744,7 +745,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
           children: [
             Icon(Icons.view_kanban, size: 64, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 16),
-            Text(AppLocalizations.of(context).crmDlSelectASalesPipelineToSee),
+            Text(appL10n().crmDlSelectASalesPipelineToSee),
           ],
         ),
       );
@@ -857,7 +858,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                   TextButton.icon(
                                     onPressed: () => _onAdd(stageId: sid),
                                     icon: const Icon(Icons.add, size: 18),
-                                    label: Text(AppLocalizations.of(context).add),
+                                    label: Text(appL10n().add),
                                   ),
                               ],
                             ),
@@ -903,12 +904,12 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
     try {
       await _crmService.updateDeal(businessId: widget.businessId, dealId: id, stageId: stageId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlOpportunityStageUpdated);
+      SnackBarHelper.show(context, message: appL10n().crmDlOpportunityStageUpdated);
       await _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
       setState(() => deal['stage_id'] = prev);
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -940,7 +941,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
   }
 
   Future<void> _onDelete(int id, String title) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showCrmDeleteConfirmDialog(
       context,
       title: t.crmDeleteDealTitle,
@@ -950,11 +951,11 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
     try {
       await _crmService.deleteDeal(businessId: widget.businessId, dealId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlSalesOpportunityDeleted);
+      SnackBarHelper.show(context, message: appL10n().crmDlSalesOpportunityDeleted);
       _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }

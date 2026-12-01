@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 /// بنر هشدار کیفیت داده چندارزی (خطوط بدون معادل پایه).
@@ -54,7 +55,7 @@ class FxDataQualityBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).fxQualMultiCurrencyDataQuality,
+                    appL10n().fxQualMultiCurrencyDataQuality,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: fg,
@@ -65,7 +66,7 @@ class FxDataQualityBanner extends StatelessWidget {
                   Text(
                     message.isNotEmpty
                         ? message
-                        : AppLocalizations.of(context).fxQualP0LinesInP1DocumentsWithout('${missing}', '${docs}'),
+                        : appL10n().fxQualP0LinesInP1DocumentsWithout('${missing}', '${docs}'),
                     style: TextStyle(
                       color: fg.withValues(alpha: 0.92),
                       fontSize: compact ? 11.5 : 12.5,

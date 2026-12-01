@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'product_photo_context_stub.dart'
     if (dart.library.js_interop) 'product_photo_context_web.dart';
@@ -222,7 +223,7 @@ class _ProductPhotoCaptureDialogState extends State<ProductPhotoCaptureDialog>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final photo = _photo;
     final camera = _camera;
     final problem = _problem;

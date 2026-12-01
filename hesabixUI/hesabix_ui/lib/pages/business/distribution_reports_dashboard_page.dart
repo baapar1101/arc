@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as Hd;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/distribution_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -62,7 +63,7 @@ class _DistributionReportsDashboardPageState extends State<DistributionReportsDa
       context: context,
       calendarController: widget.calendarController,
       initialDate: isFrom ? _from : _to,
-      helpText: AppLocalizations.of(context).distributionSelectDate,
+      helpText: appL10n().distributionSelectDate,
     );
     if (d != null) setState(() => isFrom ? _from = d : _to = d);
   }
@@ -97,7 +98,7 @@ class _DistributionReportsDashboardPageState extends State<DistributionReportsDa
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final visits = (_data?['visits'] is Map) ? _data!['visits'] as Map<String, dynamic> : null;
     final ret = (_data?['returns'] is Map) ? _data!['returns'] as Map<String, dynamic> : null;
@@ -152,7 +153,7 @@ class _DistributionReportsDashboardPageState extends State<DistributionReportsDa
                       border: const OutlineInputBorder(),
                     ),
                     items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                      DropdownMenuItem<int?>(value: null, child: Text('—')),
                       ...users.map((raw) {
                         final m = Map<String, dynamic>.from(raw as Map);
                         final id = int.tryParse('${m['user_id']}');

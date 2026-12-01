@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/customer_model.dart';
 import '../../services/customer_service.dart';
 import '../../core/auth_store.dart';
@@ -138,7 +139,7 @@ class _CustomerPickerWidgetState extends State<CustomerPickerWidget> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    widget.label ?? AppLocalizations.of(context).personTypeCustomer,
+                    widget.label ?? appL10n().personTypeCustomer,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colorScheme.onSurface,
                       fontWeight: FontWeight.w600,
@@ -167,7 +168,7 @@ class _CustomerPickerWidgetState extends State<CustomerPickerWidget> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: widget.hintText ?? AppLocalizations.of(context).custPickSelfSeller,
+                      hintText: widget.hintText ?? appL10n().custPickSelfSeller,
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -249,13 +250,13 @@ class _CustomerPickerWidgetState extends State<CustomerPickerWidget> {
                       children: [
                         if (customer.code != null)
                           Text(
-                            AppLocalizations.of(context).rpCodeP0('${customer.code}'),
+                            appL10n().rpCodeP0('${customer.code}'),
                             style: theme.textTheme.bodySmall,
                           ),
                         if (customer.phone != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            AppLocalizations.of(context).perCmbPhoneP0('${customer.phone}'),
+                            appL10n().perCmbPhoneP0('${customer.phone}'),
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -296,7 +297,7 @@ class _CustomerPickerWidgetState extends State<CustomerPickerWidget> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).custPickNoCustomerMatchedTheseDetails,
+                        appL10n().custPickNoCustomerMatchedTheseDetails,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -328,7 +329,7 @@ class _CustomerPickerWidgetState extends State<CustomerPickerWidget> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).perCmbSearchErrorP0('${_errorMessage!.split(':').last}'),
+                        appL10n().perCmbSearchErrorP0('${_errorMessage!.split(':').last}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onErrorContainer,
                         ),
@@ -363,7 +364,7 @@ class _CustomerPickerWidgetState extends State<CustomerPickerWidget> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).custPickSelectedCustomerP0('${widget.selectedCustomer!.name}'),
+                        appL10n().custPickSelectedCustomerP0('${widget.selectedCustomer!.name}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onPrimaryContainer,
                           fontWeight: FontWeight.w600,

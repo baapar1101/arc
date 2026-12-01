@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// صفحه نمایش عدم دسترسی
 class AccessDeniedPage extends StatelessWidget {
@@ -17,7 +18,7 @@ class AccessDeniedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -61,7 +62,7 @@ class AccessDeniedPage extends StatelessWidget {
                 
                 // پیام
                 Text(
-                  message ?? AppLocalizations.of(context).accDenYouDoNotHavePermissionTo,
+                  message ?? appL10n().accDenYouDoNotHavePermissionTo,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -78,7 +79,7 @@ class AccessDeniedPage extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => context.pop(),
                       icon: const Icon(Icons.arrow_back),
-                      label: Text(AppLocalizations.of(context).undo),
+                      label: Text(appL10n().undo),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
@@ -126,7 +127,7 @@ class AccessDeniedWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../models/business_models.dart';
 import '../../../utils/number_normalizer.dart';
@@ -26,7 +27,7 @@ class NewBusinessIdentityStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final spacing = ResponsiveHelper.responsiveValue(
@@ -179,7 +180,7 @@ class _OptionalDetailsForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final spacing = 14.0;
     final twoCol = !ResponsiveHelper.isMobile(context);
 

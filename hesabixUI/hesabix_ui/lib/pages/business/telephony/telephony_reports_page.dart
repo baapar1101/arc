@@ -4,6 +4,7 @@ import '../../../core/auth_store.dart';
 import '../../../services/telephony/telephony_api.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class TelephonyReportsPage extends StatefulWidget {
   final int businessId;
@@ -66,7 +67,7 @@ class _TelephonyReportsPageState extends State<TelephonyReportsPage> with Single
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canReports) {
       return Scaffold(
         appBar: AppBar(

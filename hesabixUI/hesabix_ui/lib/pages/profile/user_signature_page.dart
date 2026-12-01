@@ -4,6 +4,7 @@ import 'package:dio/dio.dart' as dio;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -76,16 +77,16 @@ class _UserSignaturePageState extends State<UserSignaturePage> {
       if (response.data != null && response.data!['success'] == true) {
         _signatureBytes = Uint8List.fromList(bytes);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).usrSigSignatureSaved)));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().usrSigSignatureSaved)));
         }
       } else {
-        throw Exception(response.data?['message'] ?? AppLocalizations.of(context).usrSigErrorUploadingSignature);
+        throw Exception(response.data?['message'] ?? appL10n().usrSigErrorUploadingSignature);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).usrSigErrorUploadingSignatureP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().usrSigErrorUploadingSignatureP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -110,7 +111,7 @@ class _UserSignaturePageState extends State<UserSignaturePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).accountSettingsSignatureTitle),
+        title: Text(appL10n().accountSettingsSignatureTitle),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -124,12 +125,12 @@ class _UserSignaturePageState extends State<UserSignaturePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    AppLocalizations.of(context).usrSigYourPersonalSignature,
+                    appL10n().usrSigYourPersonalSignature,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    AppLocalizations.of(context).usrSigUploadYourSignatureImageToUse,
+                    appL10n().usrSigUploadYourSignatureImageToUse,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 16),
@@ -147,7 +148,7 @@ class _UserSignaturePageState extends State<UserSignaturePage> {
                             fit: BoxFit.contain,
                           )
                         : Text(
-                            AppLocalizations.of(context).usrSigNoSignatureIsRecorded,
+                            appL10n().usrSigNoSignatureIsRecorded,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                   ),
@@ -164,7 +165,7 @@ class _UserSignaturePageState extends State<UserSignaturePage> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.upload_file),
-                        label: Text(AppLocalizations.of(context).usrSigSelectAndUploadSignature),
+                        label: Text(appL10n().usrSigSelectAndUploadSignature),
                       ),
                     ],
                   ),

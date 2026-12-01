@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
 
 import '../../core/android_sms_bank_platform.dart';
@@ -105,7 +106,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: AppLocalizations.of(context).smsBankSmsPermissionIsRequiredToEnable,
+            message: appL10n().smsBankSmsPermissionIsRequiredToEnable,
           );
         }
         setState(() => _smsGranted = false);
@@ -128,7 +129,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).smsBankTheSmsAssistantWasEnabledFor,
+          message: appL10n().smsBankTheSmsAssistantWasEnabledFor,
         );
       }
     } else {
@@ -136,7 +137,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).smsBankSmsDetectionWasTurnedOffFor,
+          message: appL10n().smsBankSmsDetectionWasTurnedOffFor,
         );
       }
     }
@@ -178,7 +179,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
   Future<void> _testSample() async {
     final body = _sampleController.text.trim();
     if (body.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankEnterASampleSms);
+      SnackBarHelper.showError(context, message: appL10n().smsBankEnterASampleSms);
       return;
     }
     final sender = _sampleSenderController.text.trim();
@@ -190,19 +191,19 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     );
     if (!mounted) return;
     if (!match.matched) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankNoPatternMatchedThisSms);
+      SnackBarHelper.showError(context, message: appL10n().smsBankNoPatternMatchedThisSms);
       return;
     }
     final dir = match.direction == SmsBankDirection.credit
-        ? AppLocalizations.of(context).smsBankDeposit
+        ? appL10n().smsBankDeposit
         : match.direction == SmsBankDirection.debit
-            ? AppLocalizations.of(context).smsBankWithdrawal
-            : AppLocalizations.of(context).taxVatUnknown;
-    final amb = match.needsBusinessChoice ? AppLocalizations.of(context).smsBankBusinessSelectionRequired : '';
+            ? appL10n().smsBankWithdrawal
+            : appL10n().taxVatUnknown;
+    final amb = match.needsBusinessChoice ? appL10n().smsBankBusinessSelectionRequired : '';
     SnackBarHelper.show(
       context,
       message:
-          '${AppLocalizations.of(context).smsBankMatchP0P1Irr('${dir}', '${formatWithThousands(match.amount)}')}${match.patternName != null ? ' · ${match.patternName}' : ''}${match.bankAccountName != null ? ' · ${match.bankAccountName}' : ''}$amb',
+          '${appL10n().smsBankMatchP0P1Irr('${dir}', '${formatWithThousands(match.amount)}')}${match.patternName != null ? ' · ${match.patternName}' : ''}${match.bankAccountName != null ? ' · ${match.bankAccountName}' : ''}$amb',
     );
   }
 
@@ -210,7 +211,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     final body = _sampleController.text.trim();
     if (body.isEmpty) return;
     if (!_enabledForThisBusiness) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankEnableTheFeatureForThisBusiness);
+      SnackBarHelper.showError(context, message: appL10n().smsBankEnableTheFeatureForThisBusiness);
       return;
     }
     final event = await _service.processIncomingSms(
@@ -223,12 +224,12 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     );
     if (!mounted) return;
     if (event == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankSimulationReturnedNothingPatternMinimumAmount);
+      SnackBarHelper.showError(context, message: appL10n().smsBankSimulationReturnedNothingPatternMinimumAmount);
       return;
     }
     await _load();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).smsBankEventCreatedPostItFromThe);
+    SnackBarHelper.show(context, message: appL10n().smsBankEventCreatedPostItFromThe);
   }
 
   @override
@@ -238,14 +239,14 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     if (!supportsAndroidSmsBankAssistant) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).smsBankBankSmsAssistant),
+          title: Text(appL10n().smsBankBankSmsAssistant),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              AppLocalizations.of(context).smsBankThisFeatureIsOnlyAvailableOn,
+              appL10n().smsBankThisFeatureIsOnlyAvailableOn,
               textAlign: TextAlign.center,
             ),
           ),
@@ -255,7 +256,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).smsBankBankSmsAssistant),
+        title: Text(appL10n().smsBankBankSmsAssistant),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (_saving)
@@ -278,11 +279,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   child: SwitchListTile(
                     value: _enabledForThisBusiness,
                     onChanged: _toggleEnabled,
-                    title: Text(AppLocalizations.of(context).smsBankEnableForThisBusiness),
+                    title: Text(appL10n().smsBankEnableForThisBusiness),
                     subtitle: Text(
                       _smsGranted
-                          ? '${AppLocalizations.of(context).smsBankOnlyThisBusinessSPatternsAnd}${_settings.enabledBusinessIds.length > 1 ? ' · ${_settings.enabledBusinessIds.length} ${AppLocalizations.of(context).smsBankSeveralBusinessesAreActive}' : ''}'
-                          : AppLocalizations.of(context).smsBankSmsPermissionIsNotGrantedYet,
+                          ? '${appL10n().smsBankOnlyThisBusinessSPatternsAnd}${_settings.enabledBusinessIds.length > 1 ? ' · ${_settings.enabledBusinessIds.length} ${appL10n().smsBankSeveralBusinessesAreActive}' : ''}'
+                          : appL10n().smsBankSmsPermissionIsNotGrantedYet,
                     ),
                     secondary: Icon(
                       Icons.sms_outlined,
@@ -296,9 +297,9 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                     color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.35),
                     child: ListTile(
                       leading: Icon(Icons.info_outline),
-                      title: Text(AppLocalizations.of(context).smsBankSeveralBusinessesAreActive),
+                      title: Text(appL10n().smsBankSeveralBusinessesAreActive),
                       subtitle: Text(
-                        AppLocalizations.of(context).smsBankIfAnSmsMatchesSeveralBusinesses,
+                        appL10n().smsBankIfAnSmsMatchesSeveralBusinesses,
                       ),
                     ),
                   ),
@@ -308,8 +309,8 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   child: Column(
                     children: [
                       ListTile(
-                        title: Text(AppLocalizations.of(context).smsBankHowYouAreNotified),
-                        subtitle: Text(AppLocalizations.of(context).smsBankEventsAreProcessedInTheBackground),
+                        title: Text(appL10n().smsBankHowYouAreNotified),
+                        subtitle: Text(appL10n().smsBankEventsAreProcessedInTheBackground),
                       ),
                       RadioListTile<SmsBankInterruptMode>(
                         value: SmsBankInterruptMode.notification,
@@ -320,7 +321,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                                 if (v == null) return;
                                 _persistSettings(_settings.copyWith(interruptMode: v));
                               },
-                        title: Text(AppLocalizations.of(context).smsBankNotificationWithAQuickPostButton),
+                        title: Text(appL10n().smsBankNotificationWithAQuickPostButton),
                       ),
                       RadioListTile<SmsBankInterruptMode>(
                         value: SmsBankInterruptMode.autoOpen,
@@ -331,14 +332,14 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                                 if (v == null) return;
                                 _persistSettings(_settings.copyWith(interruptMode: v));
                               },
-                        title: Text(AppLocalizations.of(context).smsBankOpenThePostingPageAutomaticallyAfter),
+                        title: Text(appL10n().smsBankOpenThePostingPageAutomaticallyAfter),
                       ),
                       SwitchListTile(
                         value: _settings.vibrate,
                         onChanged: !_enabledForThisBusiness
                             ? null
                             : (v) => _persistSettings(_settings.copyWith(vibrate: v)),
-                        title: Text(AppLocalizations.of(context).smsBankVibrateSoundWithTheNotification),
+                        title: Text(appL10n().smsBankVibrateSoundWithTheNotification),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -347,8 +348,8 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                           enabled: _enabledForThisBusiness,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).smsBankMinimumAmountToNotifyIrr,
-                            helperText: AppLocalizations.of(context).smsBankEmptyAllAmounts,
+                            labelText: appL10n().smsBankMinimumAmountToNotifyIrr,
+                            helperText: appL10n().smsBankEmptyAllAmounts,
                             border: OutlineInputBorder(),
                           ),
                           onEditingComplete: () {
@@ -373,11 +374,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                                   _persistSettings(_settings.copyWith(clearQuiet: true));
                                 }
                               },
-                        title: Text(AppLocalizations.of(context).smsBankQuietHours),
+                        title: Text(appL10n().smsBankQuietHours),
                         subtitle: Text(
                           _settings.quietHoursEnabled
-                              ? AppLocalizations.of(context).smsBankFromP000ToP100('${_settings.quietStartHour}', '${_settings.quietEndHour}')
-                              : AppLocalizations.of(context).basalamReportsOverviewStateOff,
+                              ? appL10n().smsBankFromP000ToP100('${_settings.quietStartHour}', '${_settings.quietEndHour}')
+                              : appL10n().basalamReportsOverviewStateOff,
                         ),
                       ),
                     ],
@@ -388,14 +389,14 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   children: [
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).smsBankThisBusinessSPatterns,
+                        appL10n().smsBankThisBusinessSPatterns,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     TextButton.icon(
                       onPressed: _openPatternEditor,
                       icon: const Icon(Icons.add),
-                      label: Text(AppLocalizations.of(context).smsBankNewPattern),
+                      label: Text(appL10n().smsBankNewPattern),
                     ),
                   ],
                 ),
@@ -411,8 +412,8 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                       subtitle: Text(
                         [
                           if (p.bankAccountName != null) p.bankAccountName!,
-                          if (p.senderHints.isNotEmpty) AppLocalizations.of(context).smsBankSenderP0('${p.senderHints.join('، ')}'),
-                          if (p.isSeed) AppLocalizations.of(context).reportTemplateDefaultBadge,
+                          if (p.senderHints.isNotEmpty) appL10n().smsBankSenderP0('${p.senderHints.join('، ')}'),
+                          if (p.isSeed) appL10n().reportTemplateDefaultBadge,
                         ].where((e) => e.isNotEmpty).join(' · '),
                       ),
                       trailing: Switch(
@@ -430,11 +431,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                         final ok = await showDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            title: Text(AppLocalizations.of(context).smsBankDeletePattern),
-                            content: Text(AppLocalizations.of(context).smsBankDeleteP0('${p.name}')),
+                            title: Text(appL10n().smsBankDeletePattern),
+                            content: Text(appL10n().smsBankDeleteP0('${p.name}')),
                             actions: [
-                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-                              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+                              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
                             ],
                           ),
                         );
@@ -447,15 +448,15 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                 }),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).smsBankTestWithASampleSms,
+                  appL10n().smsBankTestWithASampleSms,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _sampleSenderController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).smsBankSenderForAMoreRealisticTest,
-                    hintText: AppLocalizations.of(context).smsBankEGTejaratOrBankMellat,
+                    labelText: appL10n().smsBankSenderForAMoreRealisticTest,
+                    hintText: appL10n().smsBankEGTejaratOrBankMellat,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -464,7 +465,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   controller: _sampleController,
                   maxLines: 6,
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).smsBankPasteABankSmsHere,
+                    hintText: appL10n().smsBankPasteABankSmsHere,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -474,44 +475,44 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _testSample,
-                        child: Text(AppLocalizations.of(context).smsBankTestMatch),
+                        child: Text(appL10n().smsBankTestMatch),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: FilledButton(
                         onPressed: _simulateSample,
-                        child: Text(AppLocalizations.of(context).smsBankSimulateEvent),
+                        child: Text(appL10n().smsBankSimulateEvent),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  AppLocalizations.of(context).smsBankEventInbox,
+                  appL10n().smsBankEventInbox,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 if (_events.isEmpty)
                   Card(
                     child: ListTile(
-                      title: Text(AppLocalizations.of(context).smsBankNoEventsRecorded),
-                      subtitle: Text(AppLocalizations.of(context).smsBankItAppearsHereAfterABank),
+                      title: Text(appL10n().smsBankNoEventsRecorded),
+                      subtitle: Text(appL10n().smsBankItAppearsHereAfterABank),
                     ),
                   )
                 else
                   ..._events.take(30).map((e) {
                     final dir = e.direction == SmsBankDirection.credit
-                        ? AppLocalizations.of(context).smsBankDeposit
+                        ? appL10n().smsBankDeposit
                         : e.direction == SmsBankDirection.debit
-                            ? AppLocalizations.of(context).smsBankWithdrawal
-                            : AppLocalizations.of(context).rptLeftTransaction;
+                            ? appL10n().smsBankWithdrawal
+                            : appL10n().rptLeftTransaction;
                     final biz = e.needsBusinessChoice
-                        ? AppLocalizations.of(context).smsBankBusinessSelectionRequired2
-                        : (e.businessName ?? (e.businessId != null ? AppLocalizations.of(context).smsBankBusinessP0('${e.businessId}') : ''));
+                        ? appL10n().smsBankBusinessSelectionRequired2
+                        : (e.businessName ?? (e.businessId != null ? appL10n().smsBankBusinessP0('${e.businessId}') : ''));
                     return Card(
                       child: ListTile(
-                        title: Text(AppLocalizations.of(context).smsBankP0P1Irr('${dir}', '${formatWithThousands(e.amount)}')),
+                        title: Text(appL10n().smsBankP0P1Irr('${dir}', '${formatWithThousands(e.amount)}')),
                         subtitle: Text(
                           [
                             if (biz.isNotEmpty) biz,
@@ -583,15 +584,15 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
     );
     setState(() {
       if (!match.matched) {
-        _testResult = AppLocalizations.of(context).smsBankNoMatchAdjustThePatternOr;
+        _testResult = appL10n().smsBankNoMatchAdjustThePatternOr;
       } else {
         final dir = match.direction == SmsBankDirection.credit
-            ? AppLocalizations.of(context).smsBankDeposit
+            ? appL10n().smsBankDeposit
             : match.direction == SmsBankDirection.debit
-                ? AppLocalizations.of(context).smsBankWithdrawal
-                : AppLocalizations.of(context).taxVatUnknown;
+                ? appL10n().smsBankWithdrawal
+                : appL10n().taxVatUnknown;
         _testResult =
-            '${AppLocalizations.of(context).smsBankMatchedP0P1Irr('${dir}', '${formatWithThousands(match.amount)}')}${match.accountMask != null ? ' · ${match.accountMask}' : ''}';
+            '${appL10n().smsBankMatchedP0P1Irr('${dir}', '${formatWithThousands(match.amount)}')}${match.accountMask != null ? ' · ${match.accountMask}' : ''}';
       }
     });
   }
@@ -599,14 +600,14 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
   void _learnFromSample() {
     final sample = _sample.text;
     if (sample.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankEnterASampleSmsFirst);
+      SnackBarHelper.showError(context, message: appL10n().smsBankEnterASampleSmsFirst);
       return;
     }
     // Auto-detect amount-like numbers and suggest wrapping first big number as {amount}
     final amountRe = RegExp(r'[+\-]?\d{1,3}(?:,\d{3})+|[+\-]?\d{4,}');
     final matches = amountRe.allMatches(sample).toList();
     if (matches.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankNoAmountWasFoundInThe);
+      SnackBarHelper.showError(context, message: appL10n().smsBankNoAmountWasFoundInThe);
       return;
     }
     final markers = <String, String>{
@@ -616,7 +617,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
     if (matches.length > 1) {
       markers['balance'] = matches.last.group(0)!;
     }
-    for (final word in [AppLocalizations.of(context).smsBankWithdrawal, AppLocalizations.of(context).smsBankDeposit, AppLocalizations.of(context).smsBankDeposit2]) {
+    for (final word in [appL10n().smsBankWithdrawal, appL10n().smsBankDeposit, appL10n().smsBankDeposit2]) {
       if (sample.contains(word)) {
         markers['direction'] = word;
         break;
@@ -629,7 +630,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
     final template = SmsBankPatternEngine.buildTemplateFromMarkers(sample, markers);
     setState(() {
       _template.text = template;
-      _testResult = AppLocalizations.of(context).smsBankAPatternWasBuiltFromThe;
+      _testResult = appL10n().smsBankAPatternWasBuiltFromThe;
     });
   }
 
@@ -644,11 +645,11 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
   void _save() {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankPatternNameIsRequired);
+      SnackBarHelper.showError(context, message: appL10n().smsBankPatternNameIsRequired);
       return;
     }
     if (_template.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsBankThePatternTemplateIsEmpty);
+      SnackBarHelper.showError(context, message: appL10n().smsBankThePatternTemplateIsEmpty);
       return;
     }
     final pattern = SmsBankPattern(
@@ -670,7 +671,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.initial == null ? AppLocalizations.of(context).smsBankNewPattern : AppLocalizations.of(context).smsBankEditPattern),
+      title: Text(widget.initial == null ? appL10n().smsBankNewPattern : appL10n().smsBankEditPattern),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -681,7 +682,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               TextField(
                 controller: _name,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).smsBankPatternName,
+                  labelText: appL10n().smsBankPatternName,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -689,8 +690,8 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               TextField(
                 controller: _hints,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).smsBankSenderHintsCommaSeparated,
-                  hintText: AppLocalizations.of(context).smsBankEGTejarat,
+                  labelText: appL10n().smsBankSenderHintsCommaSeparated,
+                  hintText: appL10n().smsBankEGTejarat,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -698,8 +699,8 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               BankAccountComboboxWidget(
                 businessId: widget.businessId,
                 selectedAccountId: _bankId,
-                label: AppLocalizations.of(context).smsBankLinkedBankAccount,
-                hintText: AppLocalizations.of(context).smsBankWhichAccountIsThisSmsType,
+                label: appL10n().smsBankLinkedBankAccount,
+                hintText: appL10n().smsBankWhichAccountIsThisSmsType,
                 onChanged: (opt) {
                   setState(() {
                     _bankId = opt?.id;
@@ -710,8 +711,8 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               const SizedBox(height: 4),
               Text(
                 _bankName == null
-                    ? AppLocalizations.of(context).smsBankSelectTheDestinationBankAccountFor
-                    : AppLocalizations.of(context).smsBankSelectedP0('${_bankName}'),
+                    ? appL10n().smsBankSelectTheDestinationBankAccountFor
+                    : appL10n().smsBankSelectedP0('${_bankName}'),
                 style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 12),
@@ -719,7 +720,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
                 controller: _sample,
                 maxLines: 5,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).smsBankSampleSmsToBuildTestThe,
+                  labelText: appL10n().smsBankSampleSmsToBuildTestThe,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -730,11 +731,11 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
                   OutlinedButton.icon(
                     onPressed: _learnFromSample,
                     icon: const Icon(Icons.auto_awesome),
-                    label: Text(AppLocalizations.of(context).smsBankBuildPatternFromSample),
+                    label: Text(appL10n().smsBankBuildPatternFromSample),
                   ),
                   OutlinedButton(
                     onPressed: _runTest,
-                    child: Text(AppLocalizations.of(context).smsBankTestTemplate),
+                    child: Text(appL10n().smsBankTestTemplate),
                   ),
                 ],
               ),
@@ -743,9 +744,9 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
                 controller: _template,
                 maxLines: 8,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).smsBankPatternTemplate,
+                  labelText: appL10n().smsBankPatternTemplate,
                   helperText:
-                      AppLocalizations.of(context).smsBankSlotsHint,
+                      appL10n().smsBankSlotsHint,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -758,8 +759,8 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).cancel)),
-        FilledButton(onPressed: _save, child: Text(AppLocalizations.of(context).save)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().cancel)),
+        FilledButton(onPressed: _save, child: Text(appL10n().save)),
       ],
     );
   }

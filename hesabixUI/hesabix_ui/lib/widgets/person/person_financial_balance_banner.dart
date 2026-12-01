@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/person_model.dart';
 import '../../services/person_service.dart';
 import '../../utils/currency_display_utils.dart';
@@ -124,7 +125,7 @@ class _PersonFinancialBalanceBannerState extends State<PersonFinancialBalanceBan
         final statusColor = _statusColor(context, status);
         final statusLabel = personBalanceStatusLabel(
           status,
-          AppLocalizations.of(context),
+          appL10n(),
         );
         final amountText = formatWithThousands((balance).abs());
 

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 
 import 'bytes_export_filename.dart';
@@ -93,7 +94,7 @@ class BytesExportService {
     String? successOverride,
   }) {
     if (!context.mounted || result.isCancelled) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final message = successOverride ?? _defaultMessage(t, result);
     SnackBarHelper.showSuccess(context, message: message);
   }

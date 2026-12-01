@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_users_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 import 'admin_compact_scaffold.dart';
@@ -36,7 +37,7 @@ class _SupportOperatorsPageState extends State<SupportOperatorsPage> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -50,7 +51,7 @@ class _SupportOperatorsPageState extends State<SupportOperatorsPage> {
   }
 
   Future<void> _removeOperator(int userId, String email) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     final confirm = await showDialog<bool>(
       context: context,
@@ -101,11 +102,11 @@ class _SupportOperatorsPageState extends State<SupportOperatorsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     return AdminCompactScaffold(
       title: t.supportOperatorsPageTitle,
-      subtitle: AppLocalizations.of(context).aSupportOperatorsPageOperatorsWhoAnswerSupport,
+      subtitle: appL10n().aSupportOperatorsPageOperatorsWhoAnswerSupport,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),

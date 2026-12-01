@@ -4,6 +4,7 @@ import '../../models/ai_models.dart';
 import '../../models/ai_voice_models.dart';
 import '../../services/voice/voice_phase.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'ai_chat_composer.dart';
 import 'ai_chat_design.dart';
@@ -416,7 +417,7 @@ class _AutonomousModeBanner extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).aiThrdAutonomousModeIsOnOrdinaryChanges,
+                      appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -613,7 +614,7 @@ class _StreamingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final statusLabel = statusPhase != null
         ? aiStreamStatusLabel(
             l10n,
@@ -744,7 +745,7 @@ class _StreamingStatusPulseState extends State<_StreamingStatusPulse>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final elapsed = widget.elapsedSeconds;
     final displayLabel = elapsed != null && elapsed > 0
         ? '${widget.label} · ${l10n.aiStatusElapsed(elapsed)}'
@@ -807,7 +808,7 @@ class _ScrollFab extends StatelessWidget {
             children: [
               Icon(Icons.keyboard_arrow_down_rounded, size: 20),
               SizedBox(width: 4),
-              Text(AppLocalizations.of(context).down),
+              Text(appL10n().down),
             ],
           ),
         ),

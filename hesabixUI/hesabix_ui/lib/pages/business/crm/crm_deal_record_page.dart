@@ -21,6 +21,7 @@ import 'package:hesabix_ui/widgets/crm/crm_sequence_enroll_button.dart';
 import 'package:hesabix_ui/widgets/permission/permission_widgets.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 
 /// صفحه رکورد فرصت فروش: هدر، اکشن سریع، پایپلاین، تایم‌لاین.
@@ -180,12 +181,12 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
         _deal = {...?_deal, ...updated};
         _savingStage = false;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlRStageUpdated);
+      SnackBarHelper.show(context, message: appL10n().crmDlRStageUpdated);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
       setState(() => _savingStage = false);
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -200,10 +201,10 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       );
       if (!mounted) return;
       setState(() => _deal = {...?_deal, ...updated, 'next_follow_up_at': at?.toIso8601String()});
-      SnackBarHelper.show(context, message: at == null ? AppLocalizations.of(context).crmDlRFollowUpCleared : AppLocalizations.of(context).crmDlRFollowUpSet);
+      SnackBarHelper.show(context, message: at == null ? appL10n().crmDlRFollowUpCleared : appL10n().crmDlRFollowUpSet);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -247,11 +248,11 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
         closeAsWon: false,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlRProformaIssued);
+      SnackBarHelper.show(context, message: appL10n().crmDlRProformaIssued);
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -262,7 +263,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -288,13 +289,13 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       final selected = await showDialog<int?>(
         context: context,
         builder: (ctx) => SimpleDialog(
-          title: Text(AppLocalizations.of(context).crmDlROrganization),
+          title: Text(appL10n().crmDlROrganization),
           children: [
-            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(AppLocalizations.of(context).crmDlRNoOrganization)),
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(appL10n().crmDlRNoOrganization)),
             if (compatible.isEmpty)
               Padding(
                 padding: EdgeInsets.fromLTRB(24, 8, 24, 12),
-                child: Text(AppLocalizations.of(context).crmDlRNoOrganizationHasThisPersonAs),
+                child: Text(appL10n().crmDlRNoOrganizationHasThisPersonAs),
               ),
             for (final org in compatible)
               SimpleDialogOption(
@@ -313,12 +314,12 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       await _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _delete() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final title = _deal?['title']?.toString() ?? '';
     final ok = await showCrmDeleteConfirmDialog(
       context,
@@ -329,30 +330,30 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
     try {
       await _crm.deleteDeal(businessId: widget.businessId, dealId: widget.dealId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmDlRSalesOpportunityDeleted);
+      SnackBarHelper.show(context, message: appL10n().crmDlRSalesOpportunityDeleted);
       context.go('/business/${widget.businessId}/crm/deals');
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _quickLogActivity(String type) async {
     if (!_canWrite) return;
-    final labels = {'call': AppLocalizations.of(context).authStepContact, 'email': AppLocalizations.of(context).email, 'meeting': AppLocalizations.of(context).crmActivityTypeMeeting, 'note': AppLocalizations.of(context).loanFacilityFieldNotes};
+    final labels = {'call': appL10n().authStepContact, 'email': appL10n().email, 'meeting': appL10n().crmActivityTypeMeeting, 'note': appL10n().loanFacilityFieldNotes};
     final subjectCtrl = TextEditingController(text: labels[type] ?? type);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).crmDlRRecordP0('${labels[type] ?? type}')),
+        title: Text(appL10n().crmDlRRecordP0('${labels[type] ?? type}')),
         content: TextField(
           controller: subjectCtrl,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowConfigFieldSubject, border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: appL10n().workflowConfigFieldSubject, border: OutlineInputBorder()),
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).submit)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().submit)),
         ],
       ),
     );
@@ -369,11 +370,11 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
         activityDate: DateTime.now(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).personDlgActivityRecorded);
+      SnackBarHelper.show(context, message: appL10n().personDlgActivityRecorded);
       unawaited(_loadTimeline());
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -391,17 +392,17 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_deal?['title']?.toString() ?? AppLocalizations.of(context).oaLinkDeal),
+        title: Text(_deal?['title']?.toString() ?? appL10n().oaLinkDeal),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load, tooltip: appL10n().pluginMarketplaceRefresh),
           if (_canWrite)
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _deal == null ? null : _openFullEdit, tooltip: AppLocalizations.of(context).crmDlRFullEdit),
+            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: _deal == null ? null : _openFullEdit, tooltip: appL10n().crmDlRFullEdit),
           if (_canWrite)
             PopupMenuButton<String>(
               onSelected: (v) {
@@ -410,9 +411,9 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                 if (v == 'delete') _delete();
               },
               itemBuilder: (_) => [
-                if (!_isClosed) PopupMenuItem(value: 'close', child: Text(AppLocalizations.of(context).crmDlRCloseDeal)),
-                PopupMenuItem(value: 'proforma', child: Text(AppLocalizations.of(context).crmDlRIssueProforma)),
-                PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                if (!_isClosed) PopupMenuItem(value: 'close', child: Text(appL10n().crmDlRCloseDeal)),
+                PopupMenuItem(value: 'proforma', child: Text(appL10n().crmDlRIssueProforma)),
+                PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
               ],
             ),
         ],
@@ -426,7 +427,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton.tonal(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      FilledButton.tonal(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -445,8 +446,8 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                         const SizedBox(height: 12),
                       ],
                       CrmSectionCard(
-                        title: AppLocalizations.of(context).crmDlRForecastCategory,
-                        subtitle: AppLocalizations.of(context).crmDlRClosedWonIsClosedLostIs,
+                        title: appL10n().crmDlRForecastCategory,
+                        subtitle: appL10n().crmDlRClosedWonIsClosedLostIs,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -456,12 +457,12 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                               Wrap(
                                 spacing: 8,
                                 children: [
-                                  for (final item in [('pipeline', AppLocalizations.of(context).crmDlRPipeline), ('best_case', AppLocalizations.of(context).crmDlRLikely), ('commit', AppLocalizations.of(context).finalized)])
+                                  for (final item in [('pipeline', appL10n().crmDlRPipeline), ('best_case', appL10n().crmDlRLikely), ('commit', appL10n().finalized)])
                                     ActionChip(
                                       label: Text(item.$2),
                                       onPressed: () => _setForecast(item.$1),
                                     ),
-                                  ActionChip(label: Text(AppLocalizations.of(context).bizInfoAutomatic), onPressed: () => _setForecast(null)),
+                                  ActionChip(label: Text(appL10n().bizInfoAutomatic), onPressed: () => _setForecast(null)),
                                 ],
                               ),
                             ],
@@ -471,10 +472,10 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                                 onPressed: _attachOrganization,
                                 child: Text(
                                   _deal?['organization_id'] == null
-                                      ? AppLocalizations.of(context).crmDlRLinkToOrganization
+                                      ? appL10n().crmDlRLinkToOrganization
                                       : (_deal?['organization_name']?.toString().trim().isNotEmpty == true
                                           ? _deal!['organization_name'].toString()
-                                          : AppLocalizations.of(context).crmDlROrganization),
+                                          : appL10n().crmDlROrganization),
                                 ),
                               ),
                             ],
@@ -507,7 +508,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                       const SizedBox(height: 12),
                       if (_canWrite && !_isClosed) ...[
                         CrmSectionCard(
-                          title: AppLocalizations.of(context).oaFollowUp,
+                          title: appL10n().oaFollowUp,
                           child: CrmFollowUpField(
                             value: DateTime.tryParse(_deal?['next_follow_up_at']?.toString() ?? ''),
                             onChanged: _setFollowUp,
@@ -592,7 +593,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
                             ),
                           if (_isClosed)
                             Chip(
-                              label: Text(AppLocalizations.of(context).crmDlRClosed),
+                              label: Text(appL10n().crmDlRClosed),
                               visualDensity: VisualDensity.compact,
                               backgroundColor: cs.tertiaryContainer,
                             ),
@@ -617,25 +618,25 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
           FilledButton.tonalIcon(
             onPressed: () => _quickLogActivity('call'),
             icon: const Icon(Icons.phone_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).authStepContact),
+            label: Text(appL10n().authStepContact),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('note'),
             icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).loanFacilityFieldNotes),
+            label: Text(appL10n().loanFacilityFieldNotes),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: () => _quickLogActivity('meeting'),
             icon: const Icon(Icons.event_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).crmActivityTypeMeeting),
+            label: Text(appL10n().crmActivityTypeMeeting),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: _issueProforma,
             icon: const Icon(Icons.request_quote_outlined, size: 18),
-            label: Text(AppLocalizations.of(context).proforma),
+            label: Text(appL10n().proforma),
           ),
           const SizedBox(width: 8),
           CrmSequenceEnrollButton(
@@ -649,7 +650,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
           FilledButton.icon(
             onPressed: _closeDeal,
             icon: const Icon(Icons.check_circle_outline, size: 18),
-            label: Text(AppLocalizations.of(context).close),
+            label: Text(appL10n().close),
           ),
         ],
       ),
@@ -659,9 +660,9 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
   Widget _buildStageCard() {
     final current = _deal?['stage_id'] as int?;
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmDlRPipelineStage,
+      title: appL10n().crmDlRPipelineStage,
       child: _stages.isEmpty
-          ? Text(AppLocalizations.of(context).crmDlRPipelineStagesAreNotAvailable)
+          ? Text(appL10n().crmDlRPipelineStagesAreNotAvailable)
           : Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -692,13 +693,13 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
     final expected = _deal?['expected_close_date']?.toString() ?? '';
     final desc = _deal?['description']?.toString() ?? '';
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmDlRAmountAndDetails,
+      title: appL10n().crmDlRAmountAndDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_money(amount), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-          if (prob != null) Text(AppLocalizations.of(context).crmDlRWinProbabilityP0('${prob}')),
-          if (expected.isNotEmpty) Text(AppLocalizations.of(context).crmDlRExpectedCloseDateP0('${_fmtDt(expected)}')),
+          if (prob != null) Text(appL10n().crmDlRWinProbabilityP0('${prob}')),
+          if (expected.isNotEmpty) Text(appL10n().crmDlRExpectedCloseDateP0('${_fmtDt(expected)}')),
           if (desc.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(desc),
@@ -710,10 +711,10 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
 
   Widget _buildLinesCard() {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmDlROpportunityLinesP0('${_lines.length}'),
+      title: appL10n().crmDlROpportunityLinesP0('${_lines.length}'),
       child: Column(
         children: _lines.map((line) {
-          final desc = line['description']?.toString() ?? line['product_name']?.toString() ?? AppLocalizations.of(context).barcodeLabelToolLine;
+          final desc = line['description']?.toString() ?? line['product_name']?.toString() ?? appL10n().barcodeLabelToolLine;
           final qty = line['quantity'];
           final price = line['unit_price'];
           return ListTile(
@@ -735,7 +736,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
       events.add(_DealTimelineItem(
         at: DateTime.tryParse(m['activity_at']?.toString() ?? m['created_at']?.toString() ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
         icon: Icons.history_edu_outlined,
-        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? AppLocalizations.of(context).rptLeftActivity,
+        title: m['subject']?.toString() ?? m['activity_type']?.toString() ?? appL10n().rptLeftActivity,
         subtitle: m['activity_type']?.toString() ?? '',
       ));
     }
@@ -751,7 +752,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
     events.sort((a, b) => b.at.compareTo(a.at));
 
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmDlRTimeline,
+      title: appL10n().crmDlRTimeline,
       child: _timelineLoading
           ? const Padding(
               padding: EdgeInsets.all(16),
@@ -760,7 +761,7 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
           : events.isEmpty
               ? Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text(AppLocalizations.of(context).crmNotesAuditEmpty),
+                  child: Text(appL10n().crmNotesAuditEmpty),
                 )
               : Column(
                   children: events.take(50).map((e) {
@@ -784,15 +785,15 @@ class _CrmDealRecordPageState extends State<CrmDealRecordPage> {
 String _forecastLabel(BuildContext context, String? code) {
   switch (code) {
     case 'commit':
-      return AppLocalizations.of(context).finalized;
+      return appL10n().finalized;
     case 'best_case':
-      return AppLocalizations.of(context).crmDlRLikely;
+      return appL10n().crmDlRLikely;
     case 'closed':
-      return AppLocalizations.of(context).crmDlRClosedWon;
+      return appL10n().crmDlRClosedWon;
     case 'omitted':
-      return AppLocalizations.of(context).crmDlRDiscarded;
+      return appL10n().crmDlRDiscarded;
     default:
-      return AppLocalizations.of(context).crmDlRPipeline;
+      return appL10n().crmDlRPipeline;
   }
 }
 
@@ -808,11 +809,11 @@ class _PredictiveNote extends StatelessWidget {
     final closed = predictive['closed_deals'];
     final requiredCount = predictive['required'];
     final text = available
-        ? AppLocalizations.of(context).crmDlRWinChanceBasedOnThisBusiness('${score}')
-        : AppLocalizations.of(context).crmDlRTheForecastScoreActivatesAfterP0('${requiredCount}', '${closed}');
+        ? appL10n().crmDlRWinChanceBasedOnThisBusiness('${score}')
+        : appL10n().crmDlRTheForecastScoreActivatesAfterP0('${requiredCount}', '${closed}');
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmDlRForecastScore,
-      subtitle: available ? AppLocalizations.of(context).crmDlRHistoricalWinRateNotABlack : AppLocalizations.of(context).crmDlRClosedOpportunityVolumeIsNotEnough,
+      title: appL10n().crmDlRForecastScore,
+      subtitle: available ? appL10n().crmDlRHistoricalWinRateNotABlack : appL10n().crmDlRClosedOpportunityVolumeIsNotEnough,
       child: Text(text),
     );
   }

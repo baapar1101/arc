@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -37,11 +38,11 @@ class CrmSequenceEnrollButton extends StatelessWidget {
     final picked = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).crmSeqEnrollInSequence),
+        title: Text(appL10n().crmSeqEnrollInSequence),
         content: SizedBox(
           width: 360,
           child: active.isEmpty
-              ? Text(AppLocalizations.of(context).crmSeqNoActiveSequenceIsDefinedCreate)
+              ? Text(appL10n().crmSeqNoActiveSequenceIsDefinedCreate)
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: active
@@ -54,7 +55,7 @@ class CrmSequenceEnrollButton extends StatelessWidget {
                 ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
         ],
       ),
     );
@@ -66,7 +67,7 @@ class CrmSequenceEnrollButton extends StatelessWidget {
         entityType: entityType,
         entityId: entityId,
       );
-      if (context.mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqEnrolledInTheSequence);
+      if (context.mounted) SnackBarHelper.show(context, message: appL10n().crmSeqEnrolledInTheSequence);
     } catch (e) {
       if (context.mounted) {
         SnackBarHelper.show(context, message: ErrorExtractor.forContext(e, context), isError: true);
@@ -79,7 +80,7 @@ class CrmSequenceEnrollButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: enabled ? () => _open(context) : null,
       icon: const Icon(Icons.playlist_add_check_outlined, size: 18),
-      label: Text(AppLocalizations.of(context).crmSeqSequence),
+      label: Text(appL10n().crmSeqSequence),
     );
   }
 }

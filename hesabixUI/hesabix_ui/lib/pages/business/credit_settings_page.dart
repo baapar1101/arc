@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/models/credit_models.dart';
 import 'package:hesabix_ui/services/credit_api_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
@@ -81,7 +82,7 @@ class _CreditSettingsPageState extends State<CreditSettingsPage> {
         _settings = saved;
       });
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.savedSuccessfully);
     } catch (e) {
       setState(() {
@@ -96,7 +97,7 @@ class _CreditSettingsPageState extends State<CreditSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -155,9 +156,9 @@ class _CreditSettingsPageState extends State<CreditSettingsPage> {
                       DropdownButtonFormField<String>(
                         initialValue: _strategy,
                         items: [
-                          DropdownMenuItem(value: 'single-default', child: Text(AppLocalizations.of(context).creditStrategySingleDefault)),
-                          DropdownMenuItem(value: 'by-group', child: Text(AppLocalizations.of(context).creditStrategyByGroup)),
-                          DropdownMenuItem(value: 'per-user', child: Text(AppLocalizations.of(context).creditStrategyPerUser)),
+                          DropdownMenuItem(value: 'single-default', child: Text(appL10n().creditStrategySingleDefault)),
+                          DropdownMenuItem(value: 'by-group', child: Text(appL10n().creditStrategyByGroup)),
+                          DropdownMenuItem(value: 'per-user', child: Text(appL10n().creditStrategyPerUser)),
                         ],
                         onChanged: (v) => setState(() => _strategy = v ?? 'single-default'),
                         decoration: InputDecoration(labelText: t.creditStrategy),

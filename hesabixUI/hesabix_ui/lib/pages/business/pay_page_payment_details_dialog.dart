@@ -4,6 +4,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/api_datetime_display.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -92,7 +93,7 @@ class _PayPagePaymentDetailsDialogState
     if (value.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).copied);
+    SnackBarHelper.show(context, message: appL10n().copied);
   }
 
   Future<void> _openDocument() async {
@@ -111,7 +112,7 @@ class _PayPagePaymentDetailsDialogState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final docId = _asInt(_payment['document_id']);
     final cardNum = _text(_payment['card_num']);
@@ -198,7 +199,7 @@ class _PayPagePaymentDetailsDialogState
       subtitle: SelectableText(display),
       trailing: copyable && value.isNotEmpty
           ? IconButton(
-              tooltip: AppLocalizations.of(context).copied,
+              tooltip: appL10n().copied,
               onPressed: () => _copy(value),
               icon: const Icon(Icons.copy_outlined, size: 18),
             )

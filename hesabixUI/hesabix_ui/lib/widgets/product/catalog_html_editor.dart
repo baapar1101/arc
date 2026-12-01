@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// ویرایشگر HTML سبک برای «بررسی تخصصی» کاتالوگ.
 class CatalogHtmlEditor extends StatefulWidget {
@@ -89,24 +90,24 @@ class _CatalogHtmlEditorState extends State<CatalogHtmlEditor> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).catHtmlInsertLink),
+        title: Text(appL10n().catHtmlInsertLink),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: labelCtrl,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).oaLinkLabel),
+              decoration: InputDecoration(labelText: appL10n().oaLinkLabel),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: urlCtrl,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).catLinkUrl),
+              decoration: InputDecoration(labelText: appL10n().catLinkUrl),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).oaInsert)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().oaInsert)),
         ],
       ),
     );
@@ -125,11 +126,11 @@ class _CatalogHtmlEditorState extends State<CatalogHtmlEditor> {
       children: [
         Row(
           children: [
-            Expanded(child: Text((widget.label ?? AppLocalizations.of(context).psnExpertReview), style: theme.textTheme.titleSmall)),
+            Expanded(child: Text((widget.label ?? appL10n().psnExpertReview), style: theme.textTheme.titleSmall)),
             SegmentedButton<bool>(
               segments: [
-                ButtonSegment(value: false, label: Text(AppLocalizations.of(context).reportTemplateEdit), icon: Icon(Icons.edit_outlined, size: 16)),
-                ButtonSegment(value: true, label: Text(AppLocalizations.of(context).reportTemplatePreview), icon: Icon(Icons.visibility_outlined, size: 16)),
+                ButtonSegment(value: false, label: Text(appL10n().reportTemplateEdit), icon: Icon(Icons.edit_outlined, size: 16)),
+                ButtonSegment(value: true, label: Text(appL10n().reportTemplatePreview), icon: Icon(Icons.visibility_outlined, size: 16)),
               ],
               selected: {_preview},
               onSelectionChanged: (s) => setState(() => _preview = s.first),
@@ -201,7 +202,7 @@ class _CatalogHtmlPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     if (html.trim().isEmpty) {
       return Text(
-        AppLocalizations.of(context).catHtmlThereIsNothingToPreview,
+        appL10n().catHtmlThereIsNothingToPreview,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

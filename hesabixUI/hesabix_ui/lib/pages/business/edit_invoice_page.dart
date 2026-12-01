@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../widgets/permission/access_denied_page.dart';
@@ -169,7 +170,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   String get _baseCurrencyUnitLabel {
     final defId = _defaultBusinessCurrencyId;
     return currencyUnitLabelForBusinessCurrencyIdOrNull(defId, _businessCurrenciesCache) ??
-        AppLocalizations.of(context).invLeftBase;
+        appL10n().invLeftBase;
   }
 
   int get _baseCurrencyDecimalPlaces {
@@ -351,7 +352,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
         !widget.authStore.canAccessInvoiceType('invoice_${type.value}', action: 'edit')) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).invLeftYouDoNotHaveAccessTo,
+        message: appL10n().invLeftYouDoNotHaveAccessTo,
       );
       return;
     }
@@ -717,7 +718,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     }
     _invoiceCurrencyDecimalPlaces = dp;
     _invoiceCurrencyRoundMonetary = rm;
-    _invoiceCurrencyUnitLabel = unitLabel ?? AppLocalizations.of(context).taxCurrencyRial;
+    _invoiceCurrencyUnitLabel = unitLabel ?? appL10n().taxCurrencyRial;
   }
 
   Future<void> _reloadFxRates() async {
@@ -798,7 +799,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canWriteSection('invoices')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -849,7 +850,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
             if (_shouldShowTransactionsTab)
               Tab(icon: const Icon(Icons.receipt_long_outlined), text: t.invoiceTransactionsTab),
             if (_adjustmentsTabVisibleForType(_selectedInvoiceType))
-              Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).invLeftAdditionsAndDeductions),
+              Tab(icon: Icon(Icons.tune), text: appL10n().invLeftAdditionsAndDeductions),
             if (_shouldShowInstallmentsTab)
               Tab(icon: const Icon(Icons.payments_outlined), text: t.invoiceInstallmentsTab),
             Tab(icon: const Icon(Icons.settings_outlined), text: t.invoiceSettingsTab),
@@ -897,7 +898,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(AppLocalizations.of(context).oaLinkDeal, style: Theme.of(context).textTheme.labelLarge),
+              Text(appL10n().oaLinkDeal, style: Theme.of(context).textTheme.labelLarge),
               for (final deal in _crmDeals)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -946,13 +947,13 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
       lines.add(reason);
     } else if (inWorkspaceHint) {
       lines.add(
-        '${AppLocalizations.of(context).editInvThisInvoiceIsInTheTax}${AppLocalizations.of(context).editInvLeaveTheTaxInboxBeforeChanging}',
+        '${appL10n().editInvThisInvoiceIsInTheTax}${appL10n().editInvLeaveTheTaxInboxBeforeChanging}',
       );
     }
     if (_taxTrackingCode != null && _taxTrackingCode!.trim().isNotEmpty) {
-      lines.add(AppLocalizations.of(context).editInvTaxTrackingCodeP0('${_taxTrackingCode!.trim()}'));
+      lines.add(appL10n().editInvTaxTrackingCodeP0('${_taxTrackingCode!.trim()}'));
     } else if (_taxStatus != null && _taxStatus!.trim().isNotEmpty) {
-      lines.add(AppLocalizations.of(context).editInvTaxStatusP0('${_taxStatus!.trim()}'));
+      lines.add(appL10n().editInvTaxStatusP0('${_taxStatus!.trim()}'));
     }
 
     return Padding(
@@ -1072,7 +1073,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
 
   Widget _buildProductsTab() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final showGlobalDisc = invoiceTypeSupportsGlobalDiscount(_selectedInvoiceType?.value);
     final lineDiscOnly = _lineItems.fold<num>(0, (acc, e) => acc + e.discountAmount);
     final filledProductLines = _lineItems.where((e) => e.productId != null).toList();
@@ -1095,7 +1096,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
                   child: OutlinedButton.icon(
                     onPressed: _addProductBundleRows,
                     icon: const Icon(Icons.inventory_2_outlined),
-                    label: Text(AppLocalizations.of(context).invLeftImportBundle),
+                    label: Text(appL10n().invLeftImportBundle),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1201,10 +1202,10 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
                     Text('${t.invoiceSummarySubtotal}: ${formatWithThousands(_sumSubtotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge),
                     Text('${t.invoiceSummaryDiscount}: ${formatWithThousands(_sumDiscount, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge),
                     Text('${t.invoiceSummaryTax}: ${formatWithThousands(_sumTax, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge),
-                    Text(AppLocalizations.of(context).invLeftTotalAfterRowsP0('${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[700])),
+                    Text(appL10n().invLeftTotalAfterRowsP0('${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[700])),
                     if (_adjustmentsNetSum != 0 || _adjustmentsTaxSum != 0) ...[
-                      Text(AppLocalizations.of(context).invLeftNetAdditionsDeductionsP0('${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodyMedium),
-                      Text(AppLocalizations.of(context).invLeftTaxOnAdditionsDeductionsP0('${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodyMedium),
+                      Text(appL10n().invLeftNetAdditionsDeductionsP0('${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodyMedium),
+                      Text(appL10n().invLeftTaxOnAdditionsDeductionsP0('${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodyMedium),
                     ],
                     Text('${t.invoiceSummaryTotal}: ${formatWithThousands(_invoiceGrandTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                     if (widget.authStore.isMultiCurrency &&
@@ -1260,7 +1261,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
   Widget _buildTransactionsTab() {
     if (!_shouldShowTransactionsTab) {
-      return Center(child: Text(AppLocalizations.of(context).editInvTransactionsAreNotAvailableForThis));
+      return Center(child: Text(appL10n().editInvTransactionsAreNotAvailableForThis));
     }
     
     return Padding(
@@ -1289,7 +1290,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   }
 
   Widget _buildSettingsTab() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isSalesOrReturn =
         _selectedInvoiceType == InvoiceType.sales || _selectedInvoiceType == InvoiceType.salesReturn;
 
@@ -1355,7 +1356,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${AppLocalizations.of(context).editInvNoteSavingTheInvoiceReplacesPrevious}${AppLocalizations.of(context).editInvDraftNotesAreDeletedAndA}',
+                        '${appL10n().editInvNoteSavingTheInvoiceReplacesPrevious}${appL10n().editInvDraftNotesAreDeletedAndA}',
                         style: TextStyle(fontSize: 13),
                       ),
                     ],
@@ -1411,7 +1412,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           payload: payload,
         );
         if (!mounted) return;
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).editInvInvoiceChangesSaved);
+        SnackBarHelper.show(context, message: appL10n().editInvInvoiceChangesSaved);
         if (mounted) {
           InvoicesListPage.popOrGoToInvoiceList(context, widget.businessId);
         }
@@ -1420,7 +1421,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).bomErrorSavingChangesP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().bomErrorSavingChangesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -1441,21 +1442,21 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           color: theme.colorScheme.error,
           size: 48,
         ),
-        title: Text(AppLocalizations.of(context).invLeftWarningInvoiceAmountIsZero),
+        title: Text(appL10n().invLeftWarningInvoiceAmountIsZero),
         content: Text(
-          '${AppLocalizations.of(context).invLeftTheInvoiceTotalIsZeroThis}${AppLocalizations.of(context).invLeftFreeOrSampleItem}${AppLocalizations.of(context).invLeft100Discount}${AppLocalizations.of(context).invLeftPromotionalItem}${AppLocalizations.of(context).invLeftAreYouSureYouWantTo}${AppLocalizations.of(context).invLeftNoteAZeroAmountInvoiceAppears}',
+          '${appL10n().invLeftTheInvoiceTotalIsZeroThis}${appL10n().invLeftFreeOrSampleItem}${appL10n().invLeft100Discount}${appL10n().invLeftPromotionalItem}${appL10n().invLeftAreYouSureYouWantTo}${appL10n().invLeftNoteAZeroAmountInvoiceAppears}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
             ),
-            child: Text(AppLocalizations.of(context).invLeftYesSave),
+            child: Text(appL10n().invLeftYesSave),
           ),
         ],
       ),
@@ -1465,19 +1466,19 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
   dynamic _validateAndBuildPayload() {
     if (_selectedInvoiceType == null) {
-      return AppLocalizations.of(context).editInvInvalidInvoiceType;
+      return appL10n().editInvInvalidInvoiceType;
     }
     if (_invoiceDate == null) {
-      return AppLocalizations.of(context).invLeftInvoiceDateIsRequired;
+      return appL10n().invLeftInvoiceDateIsRequired;
     }
     if (_selectedCurrencyId == null) {
-      return AppLocalizations.of(context).invLeftInvoiceCurrencyIsRequired;
+      return appL10n().invLeftInvoiceCurrencyIsRequired;
     }
     if (_lineItems.isEmpty) {
-      return AppLocalizations.of(context).invLeftEnterAtLeastOneProductService;
+      return appL10n().invLeftEnterAtLeastOneProductService;
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final invTypeVal0 = _selectedInvoiceType?.value;
     if (invoiceTypeSupportsGlobalDiscount(invTypeVal0)) {
       final graw = _globalDiscountValueController.text.replaceAll(',', '').trim();
@@ -1495,10 +1496,10 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
     final codeTrimmed = (_invoiceNumber ?? '').trim();
     if (codeTrimmed.isEmpty) {
-      return AppLocalizations.of(context).invLeftInvoiceNumberIsRequired;
+      return appL10n().invLeftInvoiceNumberIsRequired;
     }
     if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(codeTrimmed)) {
-      return AppLocalizations.of(context).invLeftInvoiceNumberMayOnlyContainEnglish;
+      return appL10n().invLeftInvoiceNumberMayOnlyContainEnglish;
     }
 
     // ساخت extra_info با حفظ اطلاعات قبلی
@@ -1545,7 +1546,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     } else {
       final st = _installmentsEditorKey.currentState;
       if (st == null) {
-        return AppLocalizations.of(context).editInvToSaveTheInstallmentPlanOpen;
+        return appL10n().editInvToSaveTheInstallmentPlanOpen;
       }
       final instErr = st.validate();
       if (instErr != null) {
@@ -1566,10 +1567,10 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     if (adjValidationMsg != null) return adjValidationMsg;
 
     if (isSalesOrReturn && _selectedCustomer == null) {
-      return AppLocalizations.of(context).invLeftACounterpartyIsRequired;
+      return appL10n().invLeftACounterpartyIsRequired;
     }
     if (isPurchaseOrReturn && _selectedSupplier == null) {
-      return AppLocalizations.of(context).invLeftASupplierIsRequired;
+      return appL10n().invLeftASupplierIsRequired;
     }
 
     // هم‌راستا با new_invoice_page: person_id باید از انتخاب فعلی در extra_info برود

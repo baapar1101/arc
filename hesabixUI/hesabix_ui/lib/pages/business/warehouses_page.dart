@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/errors/api_error.dart';
 import '../../services/warehouse_service.dart';
@@ -39,7 +40,7 @@ class _WarehousesPageState extends State<WarehousesPage> {
         fromJson: (m) => Warehouse.fromJson(m),
         config: DataTableConfig<Warehouse>(
           endpoint: '/api/v1/warehouses/business/${widget.businessId}/query',
-          title: AppLocalizations.of(context).whPageWarehouseList,
+          title: appL10n().whPageWarehouseList,
           businessId: widget.businessId,
           persistTableFiltersPageId: ListFilterPageIds.warehousesTable,
           showBackButton: true,
@@ -57,7 +58,7 @@ class _WarehousesPageState extends State<WarehousesPage> {
           searchFields: const ['code', 'name', 'description', 'warehouse_keeper', 'phone', 'address', 'postal_code'],
           customHeaderActions: [
             Tooltip(
-              message: AppLocalizations.of(context).addWarehouse,
+              message: appL10n().addWarehouse,
               child: IconButton(
                 onPressed: _showCreateDialog,
                 icon: const Icon(Icons.add),
@@ -65,10 +66,10 @@ class _WarehousesPageState extends State<WarehousesPage> {
             ),
           ],
           columns: [
-            ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: [
+            ActionColumn('actions', appL10n().reportTemplateRowActions, actions: [
               DataTableAction(
                 icon: Icons.account_tree_outlined,
-                label: AppLocalizations.of(context).whPageLocationLayout,
+                label: appL10n().whPageLocationLayout,
                 onTap: (item) {
                   if (item is! Warehouse) return;
                   final id = item.id;
@@ -79,48 +80,48 @@ class _WarehousesPageState extends State<WarehousesPage> {
               ),
               DataTableAction(
                 icon: Icons.edit_outlined,
-                label: AppLocalizations.of(context).reportTemplateEdit,
+                label: appL10n().reportTemplateEdit,
                 onTap: (item) {
                   if (item is Warehouse) _showEditDialog(item);
                 },
               ),
               DataTableAction(
                 icon: Icons.delete_outline,
-                label: AppLocalizations.of(context).reportTemplateDelete,
+                label: appL10n().reportTemplateDelete,
                 onTap: (item) {
                   if (item is Warehouse) _delete(item);
                 },
                 isDestructive: true,
               ),
             ]),
-            TextColumn('code', AppLocalizations.of(context).code,
+            TextColumn('code', appL10n().code,
                 formatter: (item) => (item as Warehouse).code,
                 width: ColumnWidth.small),
-            TextColumn('name', AppLocalizations.of(context).firstName,
+            TextColumn('name', appL10n().firstName,
                 formatter: (item) => (item as Warehouse).name,
                 width: ColumnWidth.medium),
-            TextColumn('description', AppLocalizations.of(context).reportTemplateFieldDescription,
+            TextColumn('description', appL10n().reportTemplateFieldDescription,
                 formatter: (item) => (item as Warehouse).description ?? '',
                 width: ColumnWidth.large,
                 searchable: true),
-            TextColumn('warehouse_keeper', AppLocalizations.of(context).whFrmWarehouseKeeper,
+            TextColumn('warehouse_keeper', appL10n().whFrmWarehouseKeeper,
                 formatter: (item) => (item as Warehouse).warehouseKeeper ?? '-',
                 width: ColumnWidth.medium,
                 searchable: true),
-            TextColumn('phone', AppLocalizations.of(context).userPhone,
+            TextColumn('phone', appL10n().userPhone,
                 formatter: (item) => (item as Warehouse).phone ?? '-',
                 width: ColumnWidth.small,
                 searchable: true),
-            TextColumn('address', AppLocalizations.of(context).address,
+            TextColumn('address', appL10n().address,
                 formatter: (item) => (item as Warehouse).address ?? '-',
                 width: ColumnWidth.large,
                 searchable: true),
-            TextColumn('postal_code', AppLocalizations.of(context).postalCode,
+            TextColumn('postal_code', appL10n().postalCode,
                 formatter: (item) => (item as Warehouse).postalCode ?? '-',
                 width: ColumnWidth.small,
                 searchable: true),
-            TextColumn('is_default', AppLocalizations.of(context).reportTemplateDefaultBadge,
-                formatter: (item) => (item as Warehouse).isDefault ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no,
+            TextColumn('is_default', appL10n().reportTemplateDefaultBadge,
+                formatter: (item) => (item as Warehouse).isDefault ? appL10n().yes : appL10n().no,
                 sortable: false,
                 searchable: false,
                 width: ColumnWidth.small),
@@ -162,11 +163,11 @@ class _WarehousesPageState extends State<WarehousesPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).whPageDeleteWarehouse),
-        content: Text(AppLocalizations.of(context).whPageDeleteP0('${w.name}')),
+        title: Text(appL10n().whPageDeleteWarehouse),
+        content: Text(appL10n().whPageDeleteP0('${w.name}')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );

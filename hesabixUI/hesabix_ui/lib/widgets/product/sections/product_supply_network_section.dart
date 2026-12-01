@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -86,7 +87,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
       if (!mounted) return;
       setState(() {
         _businessContactWarnings = [
-          AppLocalizations.of(context).psnCouldNotLoadBusinessContactDetails,
+          appL10n().psnCouldNotLoadBusinessContactDetails,
         ];
       });
     } finally {
@@ -95,7 +96,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
   }
 
   List<String> _buildBusinessContactWarnings(BusinessResponse business) {
-    return CatalogBusinessContactValidator.warnings(business, AppLocalizations.of(context));
+    return CatalogBusinessContactValidator.warnings(business, appL10n());
   }
 
   Widget _buildBusinessContactWarningBanner() {
@@ -116,7 +117,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             ),
             const SizedBox(width: 10),
             Text(
-              AppLocalizations.of(context).psnCheckingBusinessContactDetails,
+              appL10n().psnCheckingBusinessContactDetails,
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -146,7 +147,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).psnBusinessContactDetailsAreIncompleteFor,
+                      appL10n().psnBusinessContactDetailsAreIncompleteFor,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: theme.colorScheme.onErrorContainer,
                         fontWeight: FontWeight.w700,
@@ -174,7 +175,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                     context.businessPanelUrl(widget.businessId, 'settings/business'),
                   ),
                   icon: const Icon(Icons.settings_outlined, size: 18),
-                  label: Text(AppLocalizations.of(context).psnCompleteBusinessDetails),
+                  label: Text(appL10n().psnCompleteBusinessDetails),
                 ),
               ),
             ],
@@ -254,7 +255,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(AppLocalizations.of(context).psnNewSpecificationField),
+          title: Text(appL10n().psnNewSpecificationField),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -262,18 +263,18 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
               children: [
                 TextField(
                   controller: titleCtrl,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).psnFieldTitle),
+                  decoration: InputDecoration(labelText: appL10n().psnFieldTitle),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: descCtrl,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).psnHintOptional),
+                  decoration: InputDecoration(labelText: appL10n().psnHintOptional),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 8),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).psnRequiredWhenPublishing),
+                  title: Text(appL10n().psnRequiredWhenPublishing),
                   value: isRequired,
                   onChanged: (v) => setLocal(() => isRequired = v == true),
                 ),
@@ -281,8 +282,8 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).save)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().save)),
           ],
         ),
       ),
@@ -290,7 +291,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
     if (ok != true) return;
     final title = titleCtrl.text.trim();
     if (title.isEmpty) {
-      if (mounted) SnackBarHelper.showError(context, message: AppLocalizations.of(context).psnFieldTitleIsRequired);
+      if (mounted) SnackBarHelper.showError(context, message: appL10n().psnFieldTitleIsRequired);
       return;
     }
     try {
@@ -302,7 +303,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
         sortOrder: _templates.length,
       );
       await _reloadTemplates();
-      if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).psnSpecificationFieldSaved);
+      if (mounted) SnackBarHelper.showSuccess(context, message: appL10n().psnSpecificationFieldSaved);
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: e.toString());
     }
@@ -331,7 +332,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             orElse: () => null,
           );
       if (tpl != null && tpl['is_required'] == true) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).psnARequiredFieldCannotBeDeleted);
+        SnackBarHelper.showError(context, message: appL10n().psnARequiredFieldCannotBeDeleted);
         return;
       }
     }
@@ -378,7 +379,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
     return TextFormField(
       initialValue: row.value,
       decoration: InputDecoration(
-        labelText: row.label.isEmpty ? AppLocalizations.of(context).psnAttributeTitle : row.label,
+        labelText: row.label.isEmpty ? appL10n().psnAttributeTitle : row.label,
         helperText: template?['description']?.toString(),
       ),
       keyboardType: dataType == 'number' ? TextInputType.number : TextInputType.text,
@@ -388,7 +389,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final spacing = ResponsiveHelper.getGridSpacing(context);
     final theme = Theme.of(context);
 
@@ -397,7 +398,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).productPublicCatalogTitle),
+          title: Text(appL10n().productPublicCatalogTitle),
           subtitle: Text(t.productPublicCatalogSubtitle),
           value: widget.formData.isPublicCatalog,
           onChanged: (v) {
@@ -413,7 +414,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
         if (!widget.formData.isPublicCatalog) ...[
           SizedBox(height: spacing),
           Text(
-            AppLocalizations.of(context).psnEnableSupplyNetworkPublishingFirstTo,
+            appL10n().psnEnableSupplyNetworkPublishingFirstTo,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -421,13 +422,13 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
         ],
         if (widget.formData.isPublicCatalog) ...[
           SizedBox(height: spacing * 2),
-          Text(AppLocalizations.of(context).psnCatalogProfile, style: theme.textTheme.titleSmall),
+          Text(appL10n().psnCatalogProfile, style: theme.textTheme.titleSmall),
           SizedBox(height: spacing),
           TextFormField(
             initialValue: widget.formData.catalogShortDescription ?? '',
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).psnShortSummary,
-              helperText: AppLocalizations.of(context).psnShortTextForCatalogCardsAnd,
+              labelText: appL10n().psnShortSummary,
+              helperText: appL10n().psnShortTextForCatalogCardsAnd,
             ),
             maxLines: 2,
             onChanged: (v) => _update(
@@ -439,8 +440,8 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           CatalogHtmlEditor(
             initialValue: widget.formData.catalogExpertReview,
-            label: AppLocalizations.of(context).psnExpertReview,
-            helperText: AppLocalizations.of(context).psnRichHtmlTextShownInThe,
+            label: appL10n().psnExpertReview,
+            helperText: appL10n().psnRichHtmlTextShownInThe,
             onChanged: (v) => _update(widget.formData.copyWith(catalogExpertReview: v)),
           ),
           SizedBox(height: spacing * 2),
@@ -455,7 +456,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
               Expanded(
                 child: TextFormField(
                   initialValue: widget.formData.catalogBrand ?? '',
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).psnBrand),
+                  decoration: InputDecoration(labelText: appL10n().psnBrand),
                   onChanged: (v) => _update(
                     widget.formData.copyWith(catalogBrand: v.trim().isEmpty ? null : v),
                   ),
@@ -465,7 +466,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
               Expanded(
                 child: TextFormField(
                   initialValue: widget.formData.catalogModel ?? '',
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).aiUseModel),
+                  decoration: InputDecoration(labelText: appL10n().aiUseModel),
                   onChanged: (v) => _update(
                     widget.formData.copyWith(catalogModel: v.trim().isEmpty ? null : v),
                   ),
@@ -476,7 +477,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           TextFormField(
             initialValue: widget.formData.catalogCountryOfOrigin ?? '',
-            decoration: InputDecoration(labelText: AppLocalizations.of(context).psnCountryOfOrigin),
+            decoration: InputDecoration(labelText: appL10n().psnCountryOfOrigin),
             onChanged: (v) => _update(
               widget.formData.copyWith(
                 catalogCountryOfOrigin: v.trim().isEmpty ? null : v,
@@ -487,8 +488,8 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           TextFormField(
             initialValue: widget.formData.catalogVideoUrl ?? '',
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).psnIntroVideoLink,
-              helperText: AppLocalizations.of(context).psnYoutubeAparatOrOtherVideoUrl,
+              labelText: appL10n().psnIntroVideoLink,
+              helperText: appL10n().psnYoutubeAparatOrOtherVideoUrl,
             ),
             onChanged: (v) => _update(
               widget.formData.copyWith(catalogVideoUrl: v.trim().isEmpty ? null : v),
@@ -497,13 +498,13 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing * 2),
           Row(
             children: [
-              Text(AppLocalizations.of(context).psnTechnicalSpecs, style: theme.textTheme.titleSmall),
+              Text(appL10n().psnTechnicalSpecs, style: theme.textTheme.titleSmall),
               const Spacer(),
               if (_canEditProducts)
                 TextButton.icon(
                   onPressed: _loadingTemplates ? null : _addTemplateField,
                   icon: const Icon(Icons.add_outlined, size: 18),
-                  label: Text(AppLocalizations.of(context).psnFieldTemplate),
+                  label: Text(appL10n().psnFieldTemplate),
                 ),
               if (_canEditProducts)
                 TextButton.icon(
@@ -511,20 +512,20 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                     context.businessPanelUrl(widget.businessId, 'catalog-spec-fields'),
                   ),
                   icon: const Icon(Icons.settings_outlined, size: 18),
-                  label: Text(AppLocalizations.of(context).psnManageTemplates),
+                  label: Text(appL10n().psnManageTemplates),
                 ),
               TextButton.icon(
                 onPressed: _addCustomSpecRow,
                 icon: const Icon(Icons.playlist_add_outlined, size: 18),
-                label: Text(AppLocalizations.of(context).psnCustomRow),
+                label: Text(appL10n().psnCustomRow),
               ),
             ],
           ),
           if (_canEditProducts) ...[
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context).psnManageSpecificationTemplates),
-              subtitle: Text(AppLocalizations.of(context).psnP0FieldsDefined('${_templates.length}')),
+              title: Text(appL10n().psnManageSpecificationTemplates),
+              subtitle: Text(appL10n().psnP0FieldsDefined('${_templates.length}')),
               initiallyExpanded: _templatesExpanded,
               onExpansionChanged: (v) => setState(() => _templatesExpanded = v),
               children: [
@@ -536,7 +537,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                 else if (_templates.isEmpty)
                   Padding(
                     padding: EdgeInsets.all(8),
-                    child: Text(AppLocalizations.of(context).psnNoFieldTemplatesYetUseField),
+                    child: Text(appL10n().psnNoFieldTemplatesYetUseField),
                   )
                 else
                   ..._templates.map((tpl) {
@@ -549,7 +550,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                       subtitle: Text(
                         [
                           tpl['data_type']?.toString() ?? 'text',
-                          if (required) AppLocalizations.of(context).psnRequired,
+                          if (required) appL10n().psnRequired,
                         ].join(' · '),
                       ),
                       trailing: required
@@ -576,7 +577,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
           SizedBox(height: spacing),
           if (widget.formData.catalogSpecifications.isEmpty)
             Text(
-              AppLocalizations.of(context).psnNoAttributesYetUseAField,
+              appL10n().psnNoAttributesYetUseAField,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             )
           else
@@ -600,7 +601,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                       if (isCustom)
                         TextFormField(
                           initialValue: row.label,
-                          decoration: InputDecoration(labelText: AppLocalizations.of(context).psnAttributeTitle2),
+                          decoration: InputDecoration(labelText: appL10n().psnAttributeTitle2),
                           onChanged: (v) => _updateCustomSpecLabel(index, v),
                         ),
                       if (isCustom) SizedBox(height: spacing),
@@ -611,7 +612,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
                           child: TextButton.icon(
                             onPressed: () => _removeSpecRow(index),
                             icon: const Icon(Icons.delete_outline, size: 18),
-                            label: Text(AppLocalizations.of(context).reportTemplateDelete),
+                            label: Text(appL10n().reportTemplateDelete),
                           ),
                         ),
                     ],
@@ -621,7 +622,7 @@ class _ProductSupplyNetworkSectionState extends State<ProductSupplyNetworkSectio
             }),
           SizedBox(height: spacing),
           Text(
-            AppLocalizations.of(context).psnMinimumOrderP0AndLeadTime('${widget.formData.minOrderQty ?? 0}', '${widget.formData.leadTimeDays ?? 0}'),
+            appL10n().psnMinimumOrderP0AndLeadTime('${widget.formData.minOrderQty ?? 0}', '${widget.formData.leadTimeDays ?? 0}'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],

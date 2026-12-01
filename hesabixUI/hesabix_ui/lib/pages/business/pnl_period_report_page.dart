@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -230,7 +231,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -393,23 +394,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           const SizedBox(height: 16),
                           if (_salesItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerSalesAndOperatingIncome,
+                              title: appL10n().pnlPerSalesAndOperatingIncome,
                               count: _salesItems.length,
                               icon: Icons.storefront_outlined,
                               accent: const Color(0xFF15803D),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).pnlPerNetIncome,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().credit,
+                                appL10n().debit,
+                                appL10n().pnlPerNetIncome,
                               ]),
                               rows: PnlTableRows.revenueRows(
                                 _salesItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).pnlPerTotalSales,
+                              totalLabel: appL10n().pnlPerTotalSales,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_sales'],
                               ),
@@ -418,23 +419,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_otherIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerOperatingIncome601,
+                              title: appL10n().pnlPerOperatingIncome601,
                               count: _otherIncomeItems.length,
                               icon: Icons.trending_up_rounded,
                               accent: const Color(0xFF059669),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).pnlPerNetIncome,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().credit,
+                                appL10n().debit,
+                                appL10n().pnlPerNetIncome,
                               ]),
                               rows: PnlTableRows.revenueRows(
                                 _otherIncomeItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).pnlPerTotalOperatingIncome,
+                              totalLabel: appL10n().pnlPerTotalOperatingIncome,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_other_income'],
                               ),
@@ -443,23 +444,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_cogsItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerCostOfGoodsSold,
+                              title: appL10n().pnlPerCostOfGoodsSold,
                               count: _cogsItems.length,
                               icon: Icons.inventory_2_outlined,
                               accent: const Color(0xFFB45309),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).pnlPerNetExpense,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _cogsItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).pnlPerTotalCostOfGoodsSold,
+                              totalLabel: appL10n().pnlPerTotalCostOfGoodsSold,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_cogs'],
                               ),
@@ -468,23 +469,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_operatingItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerOperatingExpenses,
+                              title: appL10n().pnlPerOperatingExpenses,
                               count: _operatingItems.length,
                               icon: Icons.trending_down_rounded,
                               accent: const Color(0xFFB91C1C),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).pnlPerNetExpense,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _operatingItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).pnlPerTotalOperatingExpenses,
+                              totalLabel: appL10n().pnlPerTotalOperatingExpenses,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_operating_expense'],
                               ),
@@ -493,23 +494,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_nonOperatingIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerNonOperatingIncome,
+                              title: appL10n().pnlPerNonOperatingIncome,
                               count: _nonOperatingIncomeItems.length,
                               icon: Icons.savings_outlined,
                               accent: const Color(0xFF047857),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).pnlPerNetIncome,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().credit,
+                                appL10n().debit,
+                                appL10n().pnlPerNetIncome,
                               ]),
                               rows: PnlTableRows.revenueRows(
                                 _nonOperatingIncomeItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).pnlPerTotalNonOperatingIncome,
+                              totalLabel: appL10n().pnlPerTotalNonOperatingIncome,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_non_operating_income'],
                               ),
@@ -518,23 +519,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_nonOperatingExpenseItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerNonOperatingExpenses,
+                              title: appL10n().pnlPerNonOperatingExpenses,
                               count: _nonOperatingExpenseItems.length,
                               icon: Icons.money_off_csred_outlined,
                               accent: const Color(0xFF9F1239),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).pnlPerNetExpense,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _nonOperatingExpenseItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).pnlPerTotalNonOperatingExpenses,
+                              totalLabel: appL10n().pnlPerTotalNonOperatingExpenses,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_non_operating_expense'],
                               ),
@@ -543,23 +544,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_taxItems.isNotEmpty)
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlPerIncomeTax,
+                              title: appL10n().pnlPerIncomeTax,
                               count: _taxItems.length,
                               icon: Icons.receipt_long_outlined,
                               accent: const Color(0xFF9A3412),
-                              emptyText: AppLocalizations.of(context).pnlPerNoItemsFound,
+                              emptyText: appL10n().pnlPerNoItemsFound,
                               headers: _detailHeaders([
-                                AppLocalizations.of(context).pnlPerAccountCode,
-                                AppLocalizations.of(context).pnlPerAccountName,
-                                AppLocalizations.of(context).debit,
-                                AppLocalizations.of(context).credit,
-                                AppLocalizations.of(context).pnlPerNetExpense,
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _taxItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: AppLocalizations.of(context).payrollTaxTotal,
+                              totalLabel: appL10n().payrollTaxTotal,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_tax_expense'],
                               ),
@@ -576,7 +577,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
 
   List<String> _detailHeaders(List<String> nativeHeaders) => [
     ...nativeHeaders,
-    if (_includeBaseEquivalent) AppLocalizations.of(context).pnlPerBaseEquivalent,
+    if (_includeBaseEquivalent) appL10n().pnlPerBaseEquivalent,
   ];
 
   Widget _buildErrorState(ColorScheme cs) {
@@ -593,7 +594,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
           Icon(Icons.error_outline, color: cs.error, size: 36),
           const SizedBox(height: 12),
           Text(
-            AppLocalizations.of(context).pnlPerErrorLoadingReport,
+            appL10n().pnlPerErrorLoadingReport,
             style: TextStyle(fontWeight: FontWeight.w700, color: cs.error),
           ),
           const SizedBox(height: 8),
@@ -601,7 +602,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
           const SizedBox(height: 16),
           FilledButton.tonal(
             onPressed: _fetchData,
-            child: Text(AppLocalizations.of(context).loanFacilityRetry),
+            child: Text(appL10n().loanFacilityRetry),
           ),
         ],
       ),

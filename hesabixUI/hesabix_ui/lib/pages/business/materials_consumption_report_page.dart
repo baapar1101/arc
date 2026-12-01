@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -132,7 +133,7 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
       columns: [
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          appL10n().yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final date = m['document_date'];
@@ -152,52 +153,52 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
         ),
         TextColumn(
           'document_code',
-          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
+          appL10n().productCommercialInsightsDocumentCode,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_code',
-          AppLocalizations.of(context).barcodeBindingProductCode,
+          appL10n().barcodeBindingProductCode,
           formatter: (item) => (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          AppLocalizations.of(context).productName,
+          appL10n().productName,
           formatter: (item) => (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_code',
-          AppLocalizations.of(context).warehouseCode,
+          appL10n().warehouseCode,
           formatter: (item) => (item as Map<String, dynamic>)['warehouse_code']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          AppLocalizations.of(context).warehouseName,
+          appL10n().warehouseName,
           formatter: (item) => (item as Map<String, dynamic>)['warehouse_name']?.toString() ?? '',
         ),
         NumberColumn(
           'quantity',
-          AppLocalizations.of(context).productCommercialInsightsQuantity,
+          appL10n().productCommercialInsightsQuantity,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['quantity']),
         ),
         TextColumn(
           'product_unit',
-          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
+          appL10n().productCommercialInsightsUnitShortLabel,
           formatter: (item) => (item as Map<String, dynamic>)['product_unit']?.toString() ?? '',
         ),
         NumberColumn(
           'unit_price',
-          AppLocalizations.of(context).unitPrice,
+          appL10n().unitPrice,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['unit_price']),
         ),
         NumberColumn(
           'amount',
-          AppLocalizations.of(context).loanFacilityAmount,
+          appL10n().loanFacilityAmount,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['amount']),
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -209,8 +210,8 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
       pdfEndpoint: '/api/v1/businesses/${widget.businessId}/reports/materials-consumption/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'quantity': AppLocalizations.of(context).warehouseDocumentTotalQuantity,
-        'amount': AppLocalizations.of(context).warehouseDocumentTotalAmount,
+        'quantity': appL10n().warehouseDocumentTotalQuantity,
+        'amount': appL10n().warehouseDocumentTotalAmount,
       },
       defaultSortBy: 'document_date',
       defaultSortDesc: true,
@@ -220,7 +221,7 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -253,7 +254,7 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -312,14 +313,14 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                        labelText: appL10n().loanFacilitySummaryCurrency,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int>>((c) {
                           final id = c['id'] as int?;
@@ -352,14 +353,14 @@ class _MaterialsConsumptionReportPageState extends State<MaterialsConsumptionRep
                     child: DropdownButtonFormField<int>(
                       value: _selectedWarehouseId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).advancedProductionColWarehouse,
+                        labelText: appL10n().advancedProductionColWarehouse,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).invStockAllWarehouses),
+                          child: Text(appL10n().invStockAllWarehouses),
                         ),
                         ..._warehouses.map((wh) {
                           return DropdownMenuItem<int>(

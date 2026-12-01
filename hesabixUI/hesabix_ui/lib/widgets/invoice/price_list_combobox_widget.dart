@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
 
@@ -66,7 +67,7 @@ class _PriceListComboboxWidgetState extends State<PriceListComboboxWidget> {
     return SizedBox(
       width: 220,
       child: Tooltip(
-        message: _selected != null ? (_selected!['name']?.toString() ?? '') : (widget.hintText ?? AppLocalizations.of(context).prcCmbSelectPriceList),
+        message: _selected != null ? (_selected!['name']?.toString() ?? '') : (widget.hintText ?? appL10n().prcCmbSelectPriceList),
         child: DropdownButtonFormField<int>(
         initialValue: _selected != null ? (_selected!['id'] as int) : null,
         isExpanded: true,
@@ -85,8 +86,8 @@ class _PriceListComboboxWidgetState extends State<PriceListComboboxWidget> {
               },
         decoration: InputDecoration(
           isDense: true,
-          labelText: (widget.label ?? AppLocalizations.of(context).bulkPriceUpdatePreviewListChanges),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).prcCmbSelectPriceList),
+          labelText: (widget.label ?? appL10n().bulkPriceUpdatePreviewListChanges),
+          hintText: (widget.hintText ?? appL10n().prcCmbSelectPriceList),
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         ),

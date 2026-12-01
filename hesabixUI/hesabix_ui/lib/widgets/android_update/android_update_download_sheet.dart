@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/android_update/android_apk_download_coordinator.dart';
 import '../../services/android_update/android_update_models.dart';
@@ -181,7 +182,7 @@ class _AndroidUpdateDownloadSheetState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final progress = _progress;
     final fraction = progress?.fraction;
     final percent = progress?.percent ?? 0;

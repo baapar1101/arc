@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/models/credit_models.dart';
 import 'package:hesabix_ui/services/credit_api_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/date_utils.dart' show HesabixDateUtils;
 import '../../utils/snackbar_helper.dart';
@@ -74,18 +75,18 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).deletePlan),
-        content: Text(AppLocalizations.of(context).deletePlanConfirm(plan.name)),
+        title: Text(appL10n().deletePlan),
+        content: Text(appL10n().deletePlanConfirm(plan.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).delete)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().delete)),
         ],
       ),
     );
     if (ok != true) return;
     await CreditApiService.deleteInstallmentPlan(widget.businessId, plan.id);
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).instPlnInstallmentPlanDeleted);
+    SnackBarHelper.showSuccess(context, message: appL10n().instPlnInstallmentPlanDeleted);
     _load();
   }
 
@@ -94,7 +95,7 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).installmentPlansTitle),
+        title: Text(appL10n().installmentPlansTitle),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -102,12 +103,12 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
           IconButton(
             onPressed: _openCreateDialog,
             icon: const Icon(Icons.add),
-            tooltip: AppLocalizations.of(context).newInstallmentPlan,
+            tooltip: appL10n().newInstallmentPlan,
           ),
           IconButton(
             onPressed: _load,
             icon: const Icon(Icons.refresh),
-            tooltip: AppLocalizations.of(context).reload,
+            tooltip: appL10n().reload,
           ),
         ],
       ),
@@ -127,7 +128,7 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                         FilledButton.icon(
                           onPressed: _load,
                           icon: const Icon(Icons.refresh),
-                          label: Text(AppLocalizations.of(context).reload),
+                          label: Text(appL10n().reload),
                         ),
                       ],
                     ),
@@ -143,12 +144,12 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                             const Icon(Icons.playlist_add, size: 56),
                             const SizedBox(height: 12),
                             Text(
-                              AppLocalizations.of(context).newInstallmentPlan,
+                              appL10n().newInstallmentPlan,
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              AppLocalizations.of(context).installmentsSubtitle,
+                              appL10n().installmentsSubtitle,
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -156,7 +157,7 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                             FilledButton.icon(
                               onPressed: _openCreateDialog,
                               icon: const Icon(Icons.add),
-                              label: Text(AppLocalizations.of(context).newInstallmentPlan),
+                              label: Text(appL10n().newInstallmentPlan),
                             ),
                           ],
                         ),
@@ -188,7 +189,7 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                                       child: TextField(
                                         decoration: InputDecoration(
                                           prefixIcon: const Icon(Icons.search),
-                                          labelText: AppLocalizations.of(context).search,
+                                          labelText: appL10n().search,
                                           border: const OutlineInputBorder(),
                                           isDense: true,
                                         ),
@@ -197,7 +198,7 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                                     ),
                                     const SizedBox(width: 12),
                                     FilterChip(
-                                      label: Text(AppLocalizations.of(context).active),
+                                      label: Text(appL10n().active),
                                       selected: _activeOnly,
                                       onSelected: (v) => setState(() => _activeOnly = v),
                                     ),
@@ -213,8 +214,8 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                           }).toList();
                           final it = filtered[index - 1];
                           final methodTitle = it.method == 'amortized'
-                              ? AppLocalizations.of(context).planMethodAmortized
-                              : AppLocalizations.of(context).planMethodFlat;
+                              ? appL10n().planMethodAmortized
+                              : appL10n().planMethodFlat;
                           return Card(
                             elevation: 1,
                             shape: RoundedRectangleBorder(
@@ -252,21 +253,21 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                                             const SizedBox(width: 8),
                                             IconButton(
                                               icon: const Icon(Icons.edit),
-                                              tooltip: AppLocalizations.of(context).editPlan,
+                                              tooltip: appL10n().editPlan,
                                               onPressed: () => _openEditDialog(it),
                                             ),
                                             IconButton(
                                               icon: const Icon(Icons.delete_outline),
-                                              tooltip: AppLocalizations.of(context).deletePlan,
+                                              tooltip: appL10n().deletePlan,
                                               onPressed: () => _deletePlan(it),
                                             ),
                                           ],
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
-                                          '${it.numInstallments} ${AppLocalizations.of(context).installmentsCount} • '
-                                          '${it.periodDays} ${AppLocalizations.of(context).planPeriodDays}${it.interestRate != null ? ' • ${it.interestRate!.toStringAsFixed(2)}%' : ''}'
-                                          '${it.downPaymentPercent != null ? ' • ${AppLocalizations.of(context).planDownPaymentPercent}: ${it.downPaymentPercent!.toStringAsFixed(2)}%' : ''}',
+                                          '${it.numInstallments} ${appL10n().installmentsCount} • ' +
+                                          '${it.periodDays} ${appL10n().planPeriodDays}${it.interestRate != null ? ' • ${it.interestRate!.toStringAsFixed(2)}%' : ''}' +
+                                          '${it.downPaymentPercent != null ? ' • ${appL10n().planDownPaymentPercent}: ${it.downPaymentPercent!.toStringAsFixed(2)}%' : ''}',
                                           style: Theme.of(context).textTheme.bodySmall,
                                         ),
                                         const SizedBox(height: 8),
@@ -279,22 +280,22 @@ class _InstallmentPlansPageState extends State<InstallmentPlansPage> {
                                               visualDensity: VisualDensity.compact,
                                             ),
                                             Chip(
-                                              label: Text('${AppLocalizations.of(context).planNumInstallments}: ${it.numInstallments}'),
+                                              label: Text('${appL10n().planNumInstallments}: ${it.numInstallments}'),
                                               visualDensity: VisualDensity.compact,
                                             ),
                                             Chip(
-                                              label: Text('${AppLocalizations.of(context).planPeriodDays}: ${it.periodDays}'),
+                                              label: Text('${appL10n().planPeriodDays}: ${it.periodDays}'),
                                               visualDensity: VisualDensity.compact,
                                             ),
                                             if (it.isActive)
                                               Chip(
-                                                label: Text(AppLocalizations.of(context).planIsActive),
+                                                label: Text(appL10n().planIsActive),
                                                 visualDensity: VisualDensity.compact,
                                                 backgroundColor: cs.primaryContainer,
                                               )
                                             else
                                               Chip(
-                                                label: Text(AppLocalizations.of(context).inactive),
+                                                label: Text(appL10n().inactive),
                                                 visualDensity: VisualDensity.compact,
                                                 backgroundColor: cs.surfaceContainerHighest,
                                               ),
@@ -409,10 +410,10 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
       }
       if (!mounted) return;
       Navigator.pop(context, true);
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).instPlnInstallmentPlanSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().instPlnInstallmentPlanSaved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -421,7 +422,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.plan == null ? AppLocalizations.of(context).installmentPlanCreateTitle : AppLocalizations.of(context).installmentPlanEditTitle),
+      title: Text(widget.plan == null ? appL10n().installmentPlanCreateTitle : appL10n().installmentPlanEditTitle),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -434,23 +435,23 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).planName,
+                    labelText: appL10n().planName,
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).requiredField : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().requiredField : null,
                 ),
                 const SizedBox(height: 12),
                 // روش محاسبه
                 DropdownButtonFormField<String>(
                   initialValue: _method,
                   items: [
-                    DropdownMenuItem(value: 'flat', child: Text(AppLocalizations.of(context).planMethodFlat)),
-                    DropdownMenuItem(value: 'amortized', child: Text(AppLocalizations.of(context).planMethodAmortized)),
+                    DropdownMenuItem(value: 'flat', child: Text(appL10n().planMethodFlat)),
+                    DropdownMenuItem(value: 'amortized', child: Text(appL10n().planMethodAmortized)),
                   ],
                   onChanged: (v) => setState(() => _method = v ?? 'flat'),
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).planMethod,
+                    labelText: appL10n().planMethod,
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -463,14 +464,14 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _numController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).planNumInstallments,
+                          labelText: appL10n().planNumInstallments,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(),
                         validator: (v) {
                           final n = int.tryParse(v ?? '');
-                          if (n == null || n <= 0) return AppLocalizations.of(context).invalidInstallmentsCount;
+                          if (n == null || n <= 0) return appL10n().invalidInstallmentsCount;
                           return null;
                         },
                       ),
@@ -480,14 +481,14 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _periodDaysController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).planPeriodDays,
+                          labelText: appL10n().planPeriodDays,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(),
                         validator: (v) {
                           final n = int.tryParse(v ?? '');
-                          if (n == null || n <= 0) return AppLocalizations.of(context).requiredField;
+                          if (n == null || n <= 0) return appL10n().requiredField;
                           return null;
                         },
                       ),
@@ -502,7 +503,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _downPaymentController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).planDownPaymentPercent,
+                          labelText: appL10n().planDownPaymentPercent,
                           suffixText: '%',
                           border: const OutlineInputBorder(),
                           isDense: true,
@@ -511,7 +512,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final d = double.tryParse(v.trim());
-                          if (d == null || d < 0 || d > 100) return AppLocalizations.of(context).bulkPriceInvalidValue;
+                          if (d == null || d < 0 || d > 100) return appL10n().bulkPriceInvalidValue;
                           return null;
                         },
                       ),
@@ -521,7 +522,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _interestRateController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).planInterestRate,
+                          labelText: appL10n().planInterestRate,
                           suffixText: '%',
                           border: const OutlineInputBorder(),
                           isDense: true,
@@ -530,7 +531,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final d = double.tryParse(v.trim());
-                          if (d == null || d < 0 || d > 100) return AppLocalizations.of(context).bulkPriceInvalidValue;
+                          if (d == null || d < 0 || d > 100) return appL10n().bulkPriceInvalidValue;
                           return null;
                         },
                       ),
@@ -545,7 +546,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _lateFeeController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).planLateFeeRate,
+                          labelText: appL10n().planLateFeeRate,
                           suffixText: '%',
                           border: const OutlineInputBorder(),
                           isDense: true,
@@ -554,7 +555,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final d = double.tryParse(v.trim());
-                          if (d == null || d < 0 || d > 100) return AppLocalizations.of(context).bulkPriceInvalidValue;
+                          if (d == null || d < 0 || d > 100) return appL10n().bulkPriceInvalidValue;
                           return null;
                         },
                       ),
@@ -564,7 +565,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _issueFeeController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).planIssueFee,
+                          labelText: appL10n().planIssueFee,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -577,14 +578,14 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                 SwitchListTile.adaptive(
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
-                  title: Text(AppLocalizations.of(context).planIsActive),
+                  title: Text(appL10n().planIsActive),
                   contentPadding: EdgeInsets.zero,
                 ),
                 const SizedBox(height: 12),
                 // پیش‌نمایش
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(AppLocalizations.of(context).preview, style: Theme.of(context).textTheme.titleSmall),
+                  child: Text(appL10n().preview, style: Theme.of(context).textTheme.titleSmall),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -593,7 +594,7 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
                       child: TextFormField(
                         controller: _previewAmountController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).moneyAmount,
+                          labelText: appL10n().moneyAmount,
                           border: const OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -611,17 +612,17 @@ class _InstallmentPlanDialogState extends State<InstallmentPlanDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).cancel)),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: Text(appL10n().cancel)),
         ElevatedButton(
           onPressed: _saving ? null : _submit,
-          child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
+          child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appL10n().save),
         ),
       ],
     );
   }
 
   Widget _buildPreviewTable(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isJalali = ApiClient.getCalendarController()?.isJalali ?? true;
     final amount = double.tryParse(_previewAmountController.text.replaceAll(',', '').trim()) ?? 0.0;
     final n = int.tryParse(_numController.text.trim()) ?? 0;

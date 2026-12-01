@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../main.dart' show navigatorKey;
 import '../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../widgets/ai/ai_quick_start.dart';
 import '../widgets/ping_pong/ping_pong_dialog.dart';
 import '../widgets/memorial/hesabix_developers_memorial_dialog.dart';
@@ -594,7 +595,7 @@ class _AiArmedHintState extends State<_AiArmedHint>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final isDark = theme.brightness == Brightness.dark;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final label = l10n.aiQuickLauncherArmedHint;

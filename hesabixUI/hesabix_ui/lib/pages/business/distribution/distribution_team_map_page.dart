@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/distribution_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -247,7 +248,7 @@ class _DistributionTeamMapPageState extends State<DistributionTeamMapPage> {
         _fitNonce++;
       });
       if (pts.isEmpty && mounted) {
-        SnackBarHelper.showInfo(context, message: AppLocalizations.of(context).distributionTeamMapNoTrail);
+        SnackBarHelper.showInfo(context, message: appL10n().distributionTeamMapNoTrail);
       }
     } catch (e) {
       if (mounted) {
@@ -418,7 +419,7 @@ class _DistributionTeamMapPageState extends State<DistributionTeamMapPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final jalali = widget.calendarController.isJalali;
     final cs = Theme.of(context).colorScheme;
 

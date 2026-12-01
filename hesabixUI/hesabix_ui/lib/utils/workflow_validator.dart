@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Validator برای بررسی صحت workflow
 class WorkflowValidator {
@@ -14,7 +15,7 @@ class WorkflowValidator {
     final errors = <String>[];
     final t = l10n ??
         (context != null
-            ? AppLocalizations.of(context)
+            ? appL10n()
             : lookupAppLocalizations(const Locale('en')));
 
     final triggerNodes = nodes.where((n) => n.type == WorkflowNodeType.trigger).toList();

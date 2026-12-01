@@ -4,6 +4,7 @@ import 'package:barcode/barcode.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -153,7 +154,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
               padding: const pw.EdgeInsets.all(24),
               child: pw.Text(
                 shapePdfPersianText(
-                  AppLocalizations.of(context).lblPdfErrorBuildingThePdfP0('${ErrorExtractor.forContext(e, context)}'),
+                  appL10n().lblPdfErrorBuildingThePdfP0('${ErrorExtractor.forContext(e, context)}'),
                 ),
                 textAlign: pw.TextAlign.center,
                 textDirection: pw.TextDirection.ltr,
@@ -233,7 +234,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
         if (_showSerialLine && item.serialNumber.trim().isNotEmpty) ...[
           pw.SizedBox(height: 2),
           pw.Text(
-            shapePdfPersianText(AppLocalizations.of(context).qsSerialP0('${item.serialNumber}')),
+            shapePdfPersianText(appL10n().qsSerialP0('${item.serialNumber}')),
             style: faStyle(fontRegular, 7),
             textAlign: pw.TextAlign.center,
             textDirection: pw.TextDirection.ltr,
@@ -242,7 +243,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
         if (item.instanceBarcode != null && item.instanceBarcode!.trim().isNotEmpty) ...[
           pw.SizedBox(height: 2),
           pw.Text(
-            shapePdfPersianText(AppLocalizations.of(context).qsBarcodeP0('${item.instanceBarcode}')),
+            shapePdfPersianText(appL10n().qsBarcodeP0('${item.instanceBarcode}')),
             style: faStyle(fontRegular, 7),
             textAlign: pw.TextAlign.center,
             textDirection: pw.TextDirection.ltr,
@@ -382,7 +383,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
   }
 
   Future<void> _onSavePdf(BuildContext context) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final bytes = await _buildPdf(_pageFormat);
       final name = 'product-labels-${DateTime.now().millisecondsSinceEpoch}.pdf';
@@ -407,7 +408,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
   }
 
   Future<void> _onSharePdf(BuildContext context) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final bytes = await _buildPdf(_pageFormat);
       final result = await BytesExportService.export(
@@ -429,7 +430,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
 
   Widget _settingsPanel(BuildContext context, {required bool narrow}) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final chipsCard = Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -550,9 +551,9 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final previewKey = ValueKey(
-      '${_showLinear}_${_showQr}_${_showBarcodeAsText}_${_columns}_${_marginPt.toStringAsFixed(0)}'
+      '${_showLinear}_${_showQr}_${_showBarcodeAsText}_${_columns}_${_marginPt.toStringAsFixed(0)}' +
       '_${_showProductName}_${_showSerialLine}_${_paper}_${_landscape}_${widget.items.length}',
     );
     final orientationLabel = _landscape ? t.labelPdfOrientationLandscape : t.labelPdfOrientationPortrait;
@@ -672,7 +673,7 @@ class _ProductLabelPrintDialogState extends State<ProductLabelPrintDialog> {
 
   Widget _previewArea(BuildContext context, Key previewKey) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Padding(
       padding: const EdgeInsets.all(8),
       child: DecoratedBox(

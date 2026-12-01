@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,7 +35,7 @@ String _keyOf(Map<String, dynamic> m) => _rowKey(
 
 /// برچسب موجودی سیستم در انبارگردانی (فقط حواله‌های posted)
 String _stockCountSystemQtyLabel(BuildContext context) =>
-    AppLocalizations.of(context).stCntSystemStockPostedWarehouse;
+    appL10n().stCntSystemStockPostedWarehouse;
 
 double? _tryParseNum(String raw) {
   final s = raw.trim();
@@ -193,23 +194,23 @@ class _StockCountPageState extends State<StockCountPage> {
 
       final savedAt = decoded['saved_at'] as String?;
       final subtitle = savedAt == null
-          ? AppLocalizations.of(context).stCntYouCanContinueTheSameCount
-          : AppLocalizations.of(context).stCntLastAutosaveP0YouCanContinue('${savedAt}');
+          ? appL10n().stCntYouCanContinueTheSameCount
+          : appL10n().stCntLastAutosaveP0YouCanContinue('${savedAt}');
 
       final choice = await showDialog<String>(
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).stCntUnfinishedStockCount),
+          title: Text(appL10n().stCntUnfinishedStockCount),
           content: Text(subtitle),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop('discard'),
-              child: Text(AppLocalizations.of(context).stCntStartNew),
+              child: Text(appL10n().stCntStartNew),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop('resume'),
-              child: Text(AppLocalizations.of(context).authContinue),
+              child: Text(appL10n().authContinue),
             ),
           ],
         ),
@@ -328,7 +329,7 @@ class _StockCountPageState extends State<StockCountPage> {
 
   Future<void> _startStockCount() async {
     if (_asOfDate == null) {
-      _showError(AppLocalizations.of(context).stCntPleaseSelectTheCountDate);
+      _showError(appL10n().stCntPleaseSelectTheCountDate);
       return;
     }
 
@@ -387,7 +388,7 @@ class _StockCountPageState extends State<StockCountPage> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
+        appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -398,14 +399,14 @@ class _StockCountPageState extends State<StockCountPage> {
 
   Future<void> _calculateDifferences() async {
     if (_rows.isEmpty) {
-      _showError(AppLocalizations.of(context).stCntLoadTheProductListFirst);
+      _showError(appL10n().stCntLoadTheProductListFirst);
       return;
     }
 
     // بررسی اینکه همه موجودی‌های فیزیکی وارد شده‌اند
     final missing = _rows.where((r) => _tryParseNum(r.physicalCtrl.text) == null).toList();
     if (missing.isNotEmpty) {
-      _showError(AppLocalizations.of(context).stCntEnterPhysicalStockForEveryProduct);
+      _showError(appL10n().stCntEnterPhysicalStockForEveryProduct);
       return;
     }
 
@@ -454,7 +455,7 @@ class _StockCountPageState extends State<StockCountPage> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).stCntErrorCalculatingDifferencesP0('${ErrorExtractor.forContext(e, context)}'),
+        appL10n().stCntErrorCalculatingDifferencesP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -465,42 +466,42 @@ class _StockCountPageState extends State<StockCountPage> {
 
   Future<void> _createAdjustment() async {
     if (_calculatedByKey.isEmpty) {
-      _showError(AppLocalizations.of(context).stCntCalculateTheDifferencesFirst);
+      _showError(appL10n().stCntCalculateTheDifferencesFirst);
       return;
     }
 
     final calculatedItems = _calculatedByKey.values.toList();
     final itemsWithDifference = calculatedItems.where((item) => item['difference'] != 0).toList();
     if (itemsWithDifference.isEmpty) {
-      _showError(AppLocalizations.of(context).stCntThereIsNoDifferenceToCreate);
+      _showError(appL10n().stCntThereIsNoDifferenceToCreate);
       return;
     }
 
     if (_stockCountCodeController.text.trim().isEmpty) {
-      _showError(AppLocalizations.of(context).stCntPleaseEnterTheStockCountCode);
+      _showError(appL10n().stCntPleaseEnterTheStockCountCode);
       return;
     }
 
     if (_asOfDate == null) {
-      _showError(AppLocalizations.of(context).stCntPleaseSelectTheCountDate);
+      _showError(appL10n().stCntPleaseSelectTheCountDate);
       return;
     }
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).stCntConfirmStockCountVariancePosting),
+        title: Text(appL10n().stCntConfirmStockCountVariancePosting),
         content: Text(
-          AppLocalizations.of(context).stCntCreateACorrectionDocumentTransferFor('${itemsWithDifference.length}'),
+          appL10n().stCntCreateACorrectionDocumentTransferFor('${itemsWithDifference.length}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).reportTemplateSetDefaultTitle),
+            child: Text(appL10n().reportTemplateSetDefaultTitle),
           ),
         ],
       ),
@@ -525,22 +526,22 @@ class _StockCountPageState extends State<StockCountPage> {
         final choice = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).stCntStockCountVariancePostingType),
+            title: Text(appL10n().stCntStockCountVariancePostingType),
             content: Text(
-              AppLocalizations.of(context).stCntPostVariancesAsExpenseIncomeGoods,
+              appL10n().stCntPostVariancesAsExpenseIncomeGoods,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'physical_adjustment'),
-                child: Text(AppLocalizations.of(context).stCntPhysicalAdjustmentOnly),
+                child: Text(appL10n().stCntPhysicalAdjustmentOnly),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, 'goods_docs'),
-                child: Text(AppLocalizations.of(context).stCntExpenseIncomeGoods),
+                child: Text(appL10n().stCntExpenseIncomeGoods),
               ),
             ],
           ),
@@ -565,7 +566,7 @@ class _StockCountPageState extends State<StockCountPage> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).stCntErrorCreatingTheAdjustmentTransferP0('${ErrorExtractor.forContext(e, context)}'),
+        appL10n().stCntErrorCreatingTheAdjustmentTransferP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -578,11 +579,11 @@ class _StockCountPageState extends State<StockCountPage> {
     await _clearDraft();
     if (!mounted) return;
     if (mode == 'goods_docs' || data['expense'] != null || data['income'] != null) {
-      _showSuccess(AppLocalizations.of(context).stCntExpenseIncomeDocumentsWereCreatedFrom);
+      _showSuccess(appL10n().stCntExpenseIncomeDocumentsWereCreatedFrom);
       context.go('/business/${widget.businessId}/goods-expense-income');
       return;
     }
-    _showSuccess(AppLocalizations.of(context).stCntTheAdjustmentTransferWasCreated);
+    _showSuccess(appL10n().stCntTheAdjustmentTransferWasCreated);
     context.go('/business/${widget.businessId}/warehouse-docs');
   }
 
@@ -664,7 +665,7 @@ class _StockCountPageState extends State<StockCountPage> {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: 'local_stock_count',
       tableId: 'stock_count_desktop_local',
-      title: AppLocalizations.of(context).stCntStockCountItems,
+      title: appL10n().stCntStockCountItems,
       showSearch: true,
       showFilters: false,
       // همهٔ اقلام در یک اسکرول صفحه؛ بدون صفحه‌بندی محلی
@@ -683,7 +684,7 @@ class _StockCountPageState extends State<StockCountPage> {
       columns: [
         TextColumn(
           'product_code',
-          AppLocalizations.of(context).code,
+          appL10n().code,
           width: ColumnWidth.small,
           sortable: false,
           searchable: false,
@@ -691,7 +692,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         TextColumn(
           'product_name',
-          AppLocalizations.of(context).workflowFieldProductName,
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           sortable: false,
           searchable: false,
@@ -701,12 +702,12 @@ class _StockCountPageState extends State<StockCountPage> {
             final lot = m['lot_code']?.toString();
             final exp = m['expiry_date']?.toString();
             if (lot == null || lot.isEmpty) return name;
-            return exp == null || exp.isEmpty ? AppLocalizations.of(context).stCntP0LotP1('${name}', '${lot}') : AppLocalizations.of(context).stCntP0LotP1P2('${name}', '${lot}', '${exp}');
+            return exp == null || exp.isEmpty ? appL10n().stCntP0LotP1('${name}', '${lot}') : appL10n().stCntP0LotP1P2('${name}', '${lot}', '${exp}');
           },
         ),
         TextColumn(
           'warehouse_name',
-          AppLocalizations.of(context).advancedProductionColWarehouse,
+          appL10n().advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -726,7 +727,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         CustomColumn(
           'physical_quantity',
-          AppLocalizations.of(context).stCntPhysicalStock,
+          appL10n().stCntPhysicalStock,
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -752,7 +753,7 @@ class _StockCountPageState extends State<StockCountPage> {
                   border: const OutlineInputBorder(),
                   isDense: true,
                   suffixIcon: IconButton(
-                    tooltip: AppLocalizations.of(context).stCntCopySystemPhysical,
+                    tooltip: appL10n().stCntCopySystemPhysical,
                     icon: const Icon(Icons.content_copy, size: 18),
                     onPressed: () {
                       final systemQty = (m['system_quantity'] as num?)?.toDouble();
@@ -783,7 +784,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         CustomColumn(
           'difference',
-          AppLocalizations.of(context).stCntDifference,
+          appL10n().stCntDifference,
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -805,7 +806,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         TextColumn(
           'unit',
-          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           sortable: false,
           searchable: false,
@@ -851,15 +852,15 @@ class _StockCountPageState extends State<StockCountPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).stCntStockCountSteps, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(appL10n().stCntStockCountSteps, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                chip(AppLocalizations.of(context).stCnt1FilterAndLoad, 1),
-                chip(AppLocalizations.of(context).stCnt2EnterPhysicalStock, 2),
-                chip(AppLocalizations.of(context).stCnt3CalculateAndCreateTransfer, 3),
+                chip(appL10n().stCnt1FilterAndLoad, 1),
+                chip(appL10n().stCnt2EnterPhysicalStock, 2),
+                chip(appL10n().stCnt3CalculateAndCreateTransfer, 3),
               ],
             ),
             if (isMobile) const SizedBox(height: 4),
@@ -874,7 +875,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ? DateInputField(
             value: _asOfDate,
             onChanged: (date) => setState(() => _asOfDate = date),
-            labelText: AppLocalizations.of(context).stCntCountDate,
+            labelText: appL10n().stCntCountDate,
             firstDate: DateTime(2000),
             lastDate: DateTime(2100),
             calendarController: widget.calendarController!,
@@ -882,7 +883,7 @@ class _StockCountPageState extends State<StockCountPage> {
           )
         : TextFormField(
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).stCntCountDate,
+              labelText: appL10n().stCntCountDate,
               border: OutlineInputBorder(),
               isDense: true,
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -916,7 +917,7 @@ class _StockCountPageState extends State<StockCountPage> {
       businessId: widget.businessId,
       selectedWarehouseId: _selectedWarehouseId,
       onChanged: (id) => setState(() => _selectedWarehouseId = id),
-      label: AppLocalizations.of(context).stCntWarehouseOptional,
+      label: appL10n().stCntWarehouseOptional,
       height: 56,
     );
 
@@ -924,7 +925,7 @@ class _StockCountPageState extends State<StockCountPage> {
       businessId: widget.businessId,
       selectedProduct: _selectedProduct,
       onChanged: (product) => setState(() => _selectedProduct = product),
-      label: AppLocalizations.of(context).stCntProductOptional,
+      label: appL10n().stCntProductOptional,
     );
 
     final loadButton = SizedBox(
@@ -938,7 +939,7 @@ class _StockCountPageState extends State<StockCountPage> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
               )
             : const Icon(Icons.search),
-        label: Text(_loading ? AppLocalizations.of(context).loading : AppLocalizations.of(context).stCntLoadProductList),
+        label: Text(_loading ? appL10n().loading : appL10n().stCntLoadProductList),
         onPressed: _loading ? null : _startStockCount,
         style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
       ),
@@ -956,12 +957,12 @@ class _StockCountPageState extends State<StockCountPage> {
               children: [
                 Icon(Icons.filter_list, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context).filters, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text(appL10n().filters, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               ],
             ),
             const SizedBox(height: 12),
             FilterChip(
-              label: Text(AppLocalizations.of(context).stCntOnlyItemsWithAWarehouseTransfer),
+              label: Text(appL10n().stCntOnlyItemsWithAWarehouseTransfer),
               selected: _onlyWithWarehouseHistory,
               onSelected: _loading
                   ? null
@@ -1003,13 +1004,13 @@ class _StockCountPageState extends State<StockCountPage> {
     final isMobile = MediaQuery.of(context).size.width < ResponsiveHelper.shellPersistentNavMinWidth;
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).stockCountMenu),
+        title: Text(appL10n().stockCountMenu),
         actions: [
           if (_rows.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: _startStockCount,
-              tooltip: AppLocalizations.of(context).stCntReloadFromServerP0UpdatedPrevious('${_stockCountSystemQtyLabel(context)}'),
+              tooltip: appL10n().stCntReloadFromServerP0UpdatedPrevious('${_stockCountSystemQtyLabel(context)}'),
             ),
         ],
       ),
@@ -1043,12 +1044,12 @@ class _StockCountPageState extends State<StockCountPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppLocalizations.of(context).stCntStockCountDetails, style: Theme.of(context).textTheme.titleMedium),
+                        Text(appL10n().stCntStockCountDetails, style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _stockCountCodeController,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).stCntStockCountCode,
+                            labelText: appL10n().stCntStockCountCode,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -1056,7 +1057,7 @@ class _StockCountPageState extends State<StockCountPage> {
                         TextFormField(
                           controller: _notesController,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).firewallNoteOptional,
+                            labelText: appL10n().firewallNoteOptional,
                             border: OutlineInputBorder(),
                           ),
                           maxLines: 3,
@@ -1084,19 +1085,19 @@ class _StockCountPageState extends State<StockCountPage> {
                                 listenable: _searchController,
                                 builder: (context, _) {
                                   return Text(
-                                    AppLocalizations.of(context).stCntProductListP0P1('${_visibleRows().length}', '${_rows.length}'),
+                                    appL10n().stCntProductListP0P1('${_visibleRows().length}', '${_rows.length}'),
                                     style: Theme.of(context).textTheme.titleMedium,
                                   );
                                 },
                               ),
                             ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).stCntCopySystemStockPhysicalForAll,
+                              tooltip: appL10n().stCntCopySystemStockPhysicalForAll,
                               onPressed: _rows.isEmpty ? null : _fillAllPhysicalWithSystem,
                               icon: const Icon(Icons.content_copy),
                             ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).stCntClearAllPhysicalStock,
+                              tooltip: appL10n().stCntClearAllPhysicalStock,
                               onPressed: _rows.isEmpty ? null : _clearAllPhysical,
                               icon: const Icon(Icons.clear_all),
                             ),
@@ -1104,13 +1105,13 @@ class _StockCountPageState extends State<StockCountPage> {
                             if (_calculatedByKey.isEmpty)
                               FilledButton.icon(
                                 icon: const Icon(Icons.calculate),
-                                label: Text(isMobile ? AppLocalizations.of(context).stCntCalculate : AppLocalizations.of(context).stCntCalculateDifferences),
+                                label: Text(isMobile ? appL10n().stCntCalculate : appL10n().stCntCalculateDifferences),
                                 onPressed: _calculating ? null : _calculateDifferences,
                               )
                             else
                               FilledButton.icon(
                                 icon: const Icon(Icons.add),
-                                label: Text(isMobile ? AppLocalizations.of(context).stCntCreateTransfer : AppLocalizations.of(context).stCntCreateAdjustmentTransfer),
+                                label: Text(isMobile ? appL10n().stCntCreateTransfer : appL10n().stCntCreateAdjustmentTransfer),
                                 onPressed: _loading ? null : _createAdjustment,
                               ),
                           ],
@@ -1124,7 +1125,7 @@ class _StockCountPageState extends State<StockCountPage> {
                                 child: TextField(
                                   controller: _searchController,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).stCntSearchCodeNameWarehouse,
+                                    labelText: appL10n().stCntSearchCodeNameWarehouse,
                                     prefixIcon: Icon(Icons.search),
                                     border: OutlineInputBorder(),
                                   ),
@@ -1139,7 +1140,7 @@ class _StockCountPageState extends State<StockCountPage> {
                                       return const SizedBox.shrink();
                                     }
                                     return IconButton(
-                                      tooltip: AppLocalizations.of(context).stCntClearSearch,
+                                      tooltip: appL10n().stCntClearSearch,
                                       icon: const Icon(Icons.close),
                                       onPressed: () => _searchController.clear(),
                                     );
@@ -1156,7 +1157,7 @@ class _StockCountPageState extends State<StockCountPage> {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             FilterChip(
-                              label: Text(AppLocalizations.of(context).stCntVariancesOnly),
+                              label: Text(appL10n().stCntVariancesOnly),
                               selected: _onlyDifferences,
                               onSelected: (_calculatedByKey.isEmpty)
                                   ? null
@@ -1166,7 +1167,7 @@ class _StockCountPageState extends State<StockCountPage> {
                             ),
                             if (_calculatedByKey.isEmpty)
                               Text(
-                                AppLocalizations.of(context).stCntRunTheCalculationFirstToEnable,
+                                appL10n().stCntRunTheCalculationFirstToEnable,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                           ],
@@ -1184,10 +1185,10 @@ class _StockCountPageState extends State<StockCountPage> {
                               runSpacing: 12,
                               alignment: WrapAlignment.spaceBetween,
                               children: [
-                                _buildSummaryItem(AppLocalizations.of(context).total, '${_summary!['total_items']}'),
-                                _buildSummaryItem(AppLocalizations.of(context).stCntWithDifference, '${_summary!['items_with_difference']}'),
-                                _buildSummaryItem(AppLocalizations.of(context).increase, '${_summary!['items_increased']}'),
-                                _buildSummaryItem(AppLocalizations.of(context).decrease, '${_summary!['items_decreased']}'),
+                                _buildSummaryItem(appL10n().total, '${_summary!['total_items']}'),
+                                _buildSummaryItem(appL10n().stCntWithDifference, '${_summary!['items_with_difference']}'),
+                                _buildSummaryItem(appL10n().increase, '${_summary!['items_increased']}'),
+                                _buildSummaryItem(appL10n().decrease, '${_summary!['items_decreased']}'),
                               ],
                             ),
                           ),
@@ -1304,7 +1305,7 @@ class _StockCountRowCard extends StatelessWidget {
     final nameBase = row.raw['product_name']?.toString() ?? '-';
     final name = (lot == null || lot.isEmpty)
         ? nameBase
-        : (exp == null || exp.isEmpty ? AppLocalizations.of(context).stCntP0LotP1('${nameBase}', '${lot}') : AppLocalizations.of(context).stCntP0LotP1P2('${nameBase}', '${lot}', '${exp}'));
+        : (exp == null || exp.isEmpty ? appL10n().stCntP0LotP1('${nameBase}', '${lot}') : appL10n().stCntP0LotP1P2('${nameBase}', '${lot}', '${exp}'));
     final wh = row.raw['warehouse_name']?.toString() ?? '-';
     final unit = row.raw['unit']?.toString() ?? '-';
     final systemQty = (row.raw['system_quantity'] as num?)?.toDouble() ?? 0.0;
@@ -1338,14 +1339,14 @@ class _StockCountRowCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).stCntCopySystemPhysical,
+                  tooltip: appL10n().stCntCopySystemPhysical,
                   onPressed: onCopySystemToPhysical,
                   icon: const Icon(Icons.content_copy, size: 20),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            Text(AppLocalizations.of(context).qsWarehouseP0('${wh}'), style: Theme.of(context).textTheme.bodySmall),
+            Text(appL10n().qsWarehouseP0('${wh}'), style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -1360,7 +1361,7 @@ class _StockCountRowCard extends StatelessWidget {
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9\.,٬\s-]')),
                     ],
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).stCntPhysicalStock,
+                      labelText: appL10n().stCntPhysicalStock,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -1372,12 +1373,12 @@ class _StockCountRowCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _kv(context, AppLocalizations.of(context).productCommercialInsightsUnitShortLabel, unit)),
+                Expanded(child: _kv(context, appL10n().productCommercialInsightsUnitShortLabel, unit)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _kv(
                     context,
-                    AppLocalizations.of(context).stCntDifference,
+                    appL10n().stCntDifference,
                     diff == null ? '-' : formatWithThousands(diff),
                     valueStyle: TextStyle(color: diffColor, fontWeight: diff != null && diff != 0 ? FontWeight.w700 : FontWeight.w400),
                   ),

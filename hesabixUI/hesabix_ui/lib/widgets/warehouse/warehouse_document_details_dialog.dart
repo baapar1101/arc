@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/warehouse_service.dart';
 import '../../services/pdf_output_service.dart';
@@ -175,35 +176,35 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
       final from = wf ?? '';
       final to = wt ?? '';
       if (from.isEmpty && to.isEmpty) return '';
-      return AppLocalizations.of(context).whDet2TransferStockFromP0ToP1('${from.isEmpty ? '—' : from}', '${to.isEmpty ? '—' : to}');
+      return appL10n().whDet2TransferStockFromP0ToP1('${from.isEmpty ? '—' : from}', '${to.isEmpty ? '—' : to}');
     }
     if (docType == 'issue' || docType == 'production_out') {
       final w = wf ?? wt;
-      final parts = <String>[AppLocalizations.of(context).whDet2GoodsOut];
-      if (w != null && w.isNotEmpty) parts.add(AppLocalizations.of(context).whDet2FromWarehouseP0('${w}'));
+      final parts = <String>[appL10n().whDet2GoodsOut];
+      if (w != null && w.isNotEmpty) parts.add(appL10n().whDet2FromWarehouseP0('${w}'));
       if (st == 'invoice') {
         final bits = <String>[];
         if (invLabel != null && invLabel.isNotEmpty) bits.add(invLabel);
         if (invCode != null && invCode.isNotEmpty) bits.add(invCode);
         if (bits.isNotEmpty) parts.add(bits.join(' '));
-        if (party != null && party.isNotEmpty) parts.add(AppLocalizations.of(context).chkDetPartyP0('${party}'));
+        if (party != null && party.isNotEmpty) parts.add(appL10n().chkDetPartyP0('${party}'));
       } else {
-        parts.add(AppLocalizations.of(context).whDet2SourceP0('${srcFa ?? st ?? '—'}'));
+        parts.add(appL10n().whDet2SourceP0('${srcFa ?? st ?? '—'}'));
       }
       return parts.join(' — ');
     }
     if (docType == 'receipt' || docType == 'production_in') {
       final w = wt ?? wf;
-      final parts = <String>[AppLocalizations.of(context).whDet2GoodsIn];
-      if (w != null && w.isNotEmpty) parts.add(AppLocalizations.of(context).whDet2ToWarehouseP0('${w}'));
+      final parts = <String>[appL10n().whDet2GoodsIn];
+      if (w != null && w.isNotEmpty) parts.add(appL10n().whDet2ToWarehouseP0('${w}'));
       if (st == 'invoice') {
         final bits = <String>[];
         if (invLabel != null && invLabel.isNotEmpty) bits.add(invLabel);
         if (invCode != null && invCode.isNotEmpty) bits.add(invCode);
         if (bits.isNotEmpty) parts.add(bits.join(' '));
-        if (party != null && party.isNotEmpty) parts.add(AppLocalizations.of(context).chkDetPartyP0('${party}'));
+        if (party != null && party.isNotEmpty) parts.add(appL10n().chkDetPartyP0('${party}'));
       } else {
-        parts.add(AppLocalizations.of(context).whDet2SourceP0('${srcFa ?? st ?? '—'}'));
+        parts.add(appL10n().whDet2SourceP0('${srcFa ?? st ?? '—'}'));
       }
       return parts.join(' — ');
     }
@@ -227,11 +228,11 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
         payload: {'warehouse_id': warehouseId},
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).whDocPageWarehouseUpdated);
+      SnackBarHelper.show(context, message: appL10n().whDocPageWarehouseUpdated);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -239,13 +240,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
     try {
       await _svc.postDoc(businessId: widget.businessId, docId: widget.documentId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).whDocPageTransferPosted);
+      SnackBarHelper.show(context, message: appL10n().whDocPageTransferPosted);
       _load();
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).whDocPageCouldNotPostP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().whDocPageCouldNotPostP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -254,16 +255,16 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context).deleteWarehouseDocument),
-        content: Text(AppLocalizations.of(context).whDocPageDeleteThisTransfer),
+        title: Text(appL10n().deleteWarehouseDocument),
+        content: Text(appL10n().whDocPageDeleteThisTransfer),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -273,12 +274,12 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
       final deleted = await _svc.deleteDoc(businessId: widget.businessId, docId: widget.documentId);
       if (!mounted) return;
       if (deleted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).whDocPageTransferDeleted);
+        SnackBarHelper.show(context, message: appL10n().whDocPageTransferDeleted);
         Navigator.of(context).pop();
       }
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -286,16 +287,16 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context).cancelWarehouseDocument),
-        content: Text(AppLocalizations.of(context).whDocPageCancelThisTransferAReversingTransfer),
+        title: Text(appL10n().cancelWarehouseDocument),
+        content: Text(appL10n().whDocPageCancelThisTransferAReversingTransfer),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
         ],
       ),
@@ -306,13 +307,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
       if (!mounted) return;
       final cancelDocCode = result['code'] as String?;
       final message = cancelDocCode != null
-          ? AppLocalizations.of(context).whDocPageTransferCancelledDraftTransferP0Was('${cancelDocCode}')
-          : AppLocalizations.of(context).whDocPageTransferCancelledAndAReversingTransfer;
+          ? appL10n().whDocPageTransferCancelledDraftTransferP0Was('${cancelDocCode}')
+          : appL10n().whDocPageTransferCancelledAndAReversingTransfer;
       SnackBarHelper.show(context, message: message);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -355,7 +356,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).whDocPageCouldNotDownloadPdfP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().whDocPageCouldNotDownloadPdfP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -363,7 +364,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return PopScope(
       canPop: false,
@@ -388,13 +389,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                               const SizedBox(height: 12),
                               FilledButton(
                                 onPressed: _load,
-                                child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                                child: Text(appL10n().loanFacilityRetry),
                               ),
                             ],
                           ),
                         )
                       : _doc == null
-                          ? Center(child: Text(AppLocalizations.of(context).whDocPageTransferNotFound))
+                          ? Center(child: Text(appL10n().whDocPageTransferNotFound))
                           : _buildContent(theme, t),
             ),
           ],
@@ -434,7 +435,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  doc != null ? '${doc['code'] ?? '-'}' : AppLocalizations.of(context).warehouseDocument,
+                  doc != null ? '${doc['code'] ?? '-'}' : appL10n().warehouseDocument,
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
@@ -470,7 +471,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           SizedBox(width: 6),
-                          Text(AppLocalizations.of(context).loading),
+                          Text(appL10n().loading),
                         ],
                       ),
                   ],
@@ -497,7 +498,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
               IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: _editDoc,
-                tooltip: AppLocalizations.of(context).reportTemplateEdit,
+                tooltip: appL10n().reportTemplateEdit,
               ),
               IconButton(
                 icon: const Icon(Icons.delete_outline),
@@ -573,7 +574,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  _buildInfoRow(theme, AppLocalizations.of(context).code, doc['code']?.toString() ?? '-'),
+                  _buildInfoRow(theme, appL10n().code, doc['code']?.toString() ?? '-'),
                   _buildInfoRow(theme, t.warehouseDocumentType, _getDocTypeName(doc['doc_type'], t)),
                   _buildInfoRow(theme, t.warehouseDocumentStatus, _getStatusName(status, t)),
                   if (doc['document_date'] != null && _calendarController != null)
@@ -583,57 +584,57 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                       HesabixDateUtils.formatForDisplay(DateTime.tryParse(doc['document_date'] as String), _calendarController!.isJalali),
                     ),
                   if (doc['fiscal_year_title'] != null)
-                    _buildInfoRow(theme, AppLocalizations.of(context).installmentsFiltersFiscalYear, doc['fiscal_year_title'].toString()),
+                    _buildInfoRow(theme, appL10n().installmentsFiltersFiscalYear, doc['fiscal_year_title'].toString()),
                   if (doc['total_quantity'] != null)
-                    _buildInfoRow(theme, AppLocalizations.of(context).whDocPageTotalQuantityByTransferType, _formatQuantity(doc['total_quantity'] as num?)),
+                    _buildInfoRow(theme, appL10n().whDocPageTotalQuantityByTransferType, _formatQuantity(doc['total_quantity'] as num?)),
                   if (doc['source_type'] != null || doc['source_type_label_fa'] != null)
                     _buildInfoRow(
                       theme,
-                      AppLocalizations.of(context).whDocsOrigin,
+                      appL10n().whDocsOrigin,
                       '${doc['source_type_label_fa'] ?? doc['source_type'] ?? '—'}',
                     ),
                   if (doc['doc_type'] == 'transfer') ...[
                     if (doc['warehouse_name_from'] != null || doc['warehouse_id_from'] != null)
                       _buildInfoRow(
                         theme,
-                        AppLocalizations.of(context).distributionSourceWarehouse,
+                        appL10n().distributionSourceWarehouse,
                         doc['warehouse_name_from']?.toString() ??
-                            (doc['warehouse_id_from'] != null ? AppLocalizations.of(context).whDocPageIdP0('${doc['warehouse_id_from']}') : '-'),
+                            (doc['warehouse_id_from'] != null ? appL10n().whDocPageIdP0('${doc['warehouse_id_from']}') : '-'),
                       ),
                     if (doc['warehouse_name_to'] != null || doc['warehouse_id_to'] != null)
                       _buildInfoRow(
                         theme,
-                        AppLocalizations.of(context).distributionDestWarehouse,
+                        appL10n().distributionDestWarehouse,
                         doc['warehouse_name_to']?.toString() ??
-                            (doc['warehouse_id_to'] != null ? AppLocalizations.of(context).whDocPageIdP0('${doc['warehouse_id_to']}') : '-'),
+                            (doc['warehouse_id_to'] != null ? appL10n().whDocPageIdP0('${doc['warehouse_id_to']}') : '-'),
                       ),
                   ] else ...[
                     if (doc['warehouse_name_from'] != null || doc['warehouse_id_from'] != null)
                       _buildInfoRow(
                         theme,
-                        AppLocalizations.of(context).distributionSourceWarehouse,
+                        appL10n().distributionSourceWarehouse,
                         doc['warehouse_name_from']?.toString() ??
-                            (doc['warehouse_id_from'] != null ? AppLocalizations.of(context).whDocPageIdP0('${doc['warehouse_id_from']}') : '-'),
+                            (doc['warehouse_id_from'] != null ? appL10n().whDocPageIdP0('${doc['warehouse_id_from']}') : '-'),
                       ),
                     if (doc['warehouse_name_to'] != null || doc['warehouse_id_to'] != null)
                       _buildInfoRow(
                         theme,
-                        AppLocalizations.of(context).distributionDestWarehouse,
+                        appL10n().distributionDestWarehouse,
                         doc['warehouse_name_to']?.toString() ??
-                            (doc['warehouse_id_to'] != null ? AppLocalizations.of(context).whDocPageIdP0('${doc['warehouse_id_to']}') : '-'),
+                            (doc['warehouse_id_to'] != null ? appL10n().whDocPageIdP0('${doc['warehouse_id_to']}') : '-'),
                       ),
                   ],
                   if (doc['created_by_name'] != null || doc['created_by_user_id'] != null)
                     _buildInfoRow(
                       theme,
-                      AppLocalizations.of(context).docDlgCreatedBy,
+                      appL10n().docDlgCreatedBy,
                       doc['created_by_name']?.toString() ??
-                          (doc['created_by_user_id'] != null ? AppLocalizations.of(context).whDocPageUserP0('${doc['created_by_user_id']}') : '-'),
+                          (doc['created_by_user_id'] != null ? appL10n().whDocPageUserP0('${doc['created_by_user_id']}') : '-'),
                     ),
                   if (doc['created_at'] != null)
-                    _buildInfoRow(theme, AppLocalizations.of(context).reportsBasalamColumnCreatedAt, _formatDocDateTime(doc['created_at'] as String?)),
+                    _buildInfoRow(theme, appL10n().reportsBasalamColumnCreatedAt, _formatDocDateTime(doc['created_at'] as String?)),
                   if (doc['updated_at'] != null)
-                    _buildInfoRow(theme, AppLocalizations.of(context).distributionLastUpdated, _formatDocDateTime(doc['updated_at'] as String?)),
+                    _buildInfoRow(theme, appL10n().distributionLastUpdated, _formatDocDateTime(doc['updated_at'] as String?)),
                   if (doc['accounting_document_id'] != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -657,7 +658,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                           );
                         },
                         child: Text(
-                          AppLocalizations.of(context).whDocPageRelatedAccountingDocumentP0('${doc['accounting_document_id']}'),
+                          appL10n().whDocPageRelatedAccountingDocumentP0('${doc['accounting_document_id']}'),
                           style: TextStyle(
                             color: theme.colorScheme.primary,
                             decoration: TextDecoration.underline,
@@ -689,7 +690,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              AppLocalizations.of(context).whDocPageRelatedTransferP0P1('${_relatedDoc!['code'] ?? _relatedDoc!['id']}', '${_getStatusName(_relatedDoc!['status'], t)}'),
+                              appL10n().whDocPageRelatedTransferP0P1('${_relatedDoc!['code'] ?? _relatedDoc!['id']}', '${_getStatusName(_relatedDoc!['status'], t)}'),
                               style: TextStyle(
                                 color: theme.colorScheme.primary,
                                 decoration: TextDecoration.underline,
@@ -719,7 +720,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppLocalizations.of(context).whDet2RouteAndPartySummary,
+                            appL10n().whDet2RouteAndPartySummary,
                             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 8),
@@ -748,22 +749,22 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                         Icon(Icons.receipt_long, color: theme.colorScheme.primary),
                         const SizedBox(width: 8),
                         Text(
-                          AppLocalizations.of(context).whDet2RelatedInvoice,
+                          appL10n().whDet2RelatedInvoice,
                           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    _buildInfoRow(theme, AppLocalizations.of(context).workflowFieldInvoiceCode, doc['source_document_code']?.toString() ?? '—'),
-                    _buildInfoRow(theme, AppLocalizations.of(context).workflowConfigFieldInvoiceType, doc['source_invoice_type_label_fa']?.toString() ?? '—'),
+                    _buildInfoRow(theme, appL10n().workflowFieldInvoiceCode, doc['source_document_code']?.toString() ?? '—'),
+                    _buildInfoRow(theme, appL10n().workflowConfigFieldInvoiceType, doc['source_invoice_type_label_fa']?.toString() ?? '—'),
                     if ((doc['source_invoice_party_name'] as String?)?.isNotEmpty == true)
-                      _buildInfoRow(theme, AppLocalizations.of(context).fixedAssetsCounterparty, doc['source_invoice_party_name'].toString()),
+                      _buildInfoRow(theme, appL10n().fixedAssetsCounterparty, doc['source_invoice_party_name'].toString()),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton.icon(
                         onPressed: () => _openSourceInvoice(doc),
                         icon: const Icon(Icons.open_in_new, size: 18),
-                        label: Text(AppLocalizations.of(context).taxOpenInvoice),
+                        label: Text(appL10n().taxOpenInvoice),
                       ),
                     ),
                   ],
@@ -785,7 +786,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                         Icon(Icons.local_shipping, size: 20, color: theme.colorScheme.primary),
                         const SizedBox(width: 8),
                         Text(
-                          AppLocalizations.of(context).whDocPageShipping,
+                          appL10n().whDocPageShipping,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -794,17 +795,17 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                     ),
                     const SizedBox(height: 12),
                     if (doc['description'] != null && (doc['description'] as String).isNotEmpty)
-                      _buildInfoRow(theme, AppLocalizations.of(context).whDocNotes, doc['description']),
+                      _buildInfoRow(theme, appL10n().whDocNotes, doc['description']),
                     if (doc['delivery_method'] != null)
-                      _buildInfoRow(theme, AppLocalizations.of(context).whDocShippingMethod, _getDeliveryMethodName(doc['delivery_method'])),
+                      _buildInfoRow(theme, appL10n().whDocShippingMethod, _getDeliveryMethodName(doc['delivery_method'])),
                     if (doc['carrier_name'] != null && (doc['carrier_name'] as String).isNotEmpty)
-                      _buildInfoRow(theme, AppLocalizations.of(context).whDocPageCarrierFreightName, doc['carrier_name']),
+                      _buildInfoRow(theme, appL10n().whDocPageCarrierFreightName, doc['carrier_name']),
                     if (doc['recipient_name'] != null && (doc['recipient_name'] as String).isNotEmpty)
-                      _buildInfoRow(theme, AppLocalizations.of(context).whDocRecipient, doc['recipient_name']),
+                      _buildInfoRow(theme, appL10n().whDocRecipient, doc['recipient_name']),
                     if (doc['recipient_phone'] != null && (doc['recipient_phone'] as String).isNotEmpty)
-                      _buildInfoRow(theme, AppLocalizations.of(context).whDocPageRecipientPhone, doc['recipient_phone']),
+                      _buildInfoRow(theme, appL10n().whDocPageRecipientPhone, doc['recipient_phone']),
                     if (doc['tracking_number'] != null && (doc['tracking_number'] as String).isNotEmpty)
-                      _buildInfoRow(theme, AppLocalizations.of(context).whDocPageTrackingBillOfLading, doc['tracking_number']),
+                      _buildInfoRow(theme, appL10n().whDocPageTrackingBillOfLading, doc['tracking_number']),
                   ],
                 ),
               ),
@@ -819,14 +820,14 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    AppLocalizations.of(context).whDocTransferLines,
+                    appL10n().whDocTransferLines,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 if (lines.isEmpty)
                   Padding(
                     padding: EdgeInsets.all(16),
-                    child: Center(child: Text(AppLocalizations.of(context).whDocPageNoLines)),
+                    child: Center(child: Text(appL10n().whDocPageNoLines)),
                   )
                 else
                   LayoutBuilder(
@@ -842,13 +843,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                           child: DataTable(
                             columnSpacing: 20,
                             columns: [
-                              DataColumn(label: Text(AppLocalizations.of(context).whDet2ProductCategory)),
-                              DataColumn(label: Text(AppLocalizations.of(context).productCommercialInsightsUnitShortLabel)),
-                              DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
-                              DataColumn(label: Text(AppLocalizations.of(context).whDocMovementType)),
-                              DataColumn(label: Text(AppLocalizations.of(context).quantity)),
-                              DataColumn(label: Text(AppLocalizations.of(context).whDet2UniqueSerial)),
-                              DataColumn(label: Text(AppLocalizations.of(context).other)),
+                              DataColumn(label: Text(appL10n().whDet2ProductCategory)),
+                              DataColumn(label: Text(appL10n().productCommercialInsightsUnitShortLabel)),
+                              DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+                              DataColumn(label: Text(appL10n().whDocMovementType)),
+                              DataColumn(label: Text(appL10n().quantity)),
+                              DataColumn(label: Text(appL10n().whDet2UniqueSerial)),
+                              DataColumn(label: Text(appL10n().other)),
                             ],
                             rows: lines.map<DataRow>((line) {
                               final lineMap = Map<String, dynamic>.from(line as Map);
@@ -878,13 +879,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            productName ?? (productId != null ? AppLocalizations.of(context).whDocPageIdP0('${productId}') : '-'),
+                                            productName ?? (productId != null ? appL10n().whDocPageIdP0('${productId}') : '-'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                           if (productCode != null && productCode.isNotEmpty)
                                             Text(
-                                              AppLocalizations.of(context).rpCodeP0('${productCode}'),
+                                              appL10n().rpCodeP0('${productCode}'),
                                               style: theme.textTheme.bodySmall?.copyWith(
                                                 color: theme.colorScheme.onSurfaceVariant,
                                               ),
@@ -893,7 +894,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                                             ),
                                           if (productCategoryName != null && productCategoryName.isNotEmpty)
                                             Text(
-                                              AppLocalizations.of(context).whDet2CategoryP0('${productCategoryName}'),
+                                              appL10n().whDet2CategoryP0('${productCategoryName}'),
                                               style: theme.textTheme.bodySmall?.copyWith(
                                                 color: theme.colorScheme.onSurfaceVariant,
                                               ),
@@ -922,13 +923,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
                                             constraints: const BoxConstraints(maxWidth: 160),
                                             child: Text(
                                               warehouseName ??
-                                                  (warehouseId != null ? AppLocalizations.of(context).whDocPageIdP0('${warehouseId}') : '-'),
+                                                  (warehouseId != null ? appL10n().whDocPageIdP0('${warehouseId}') : '-'),
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
                                   ),
-                                  DataCell(Text(movement == 'in' ? AppLocalizations.of(context).login : AppLocalizations.of(context).logout)),
+                                  DataCell(Text(movement == 'in' ? appL10n().login : appL10n().logout)),
                                   DataCell(Text(_formatQuantity(quantity))),
                                   DataCell(
                                     ConstrainedBox(
@@ -977,15 +978,15 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
       final name = m['product_name'] as String?;
       final display = (name != null && name.isNotEmpty)
           ? name
-          : (productId != null ? AppLocalizations.of(context).whDocPageIdP0('${productId}') : '-');
+          : (productId != null ? appL10n().whDocPageIdP0('${productId}') : '-');
       final code = m['product_code'] as String?;
       final cat = m['product_category_name'] as String?;
       var w = approxLineWidth(display);
       if (code != null && code.isNotEmpty) {
-        w = math.max(w, approxLineWidth(AppLocalizations.of(context).rpCodeP0('${code}')));
+        w = math.max(w, approxLineWidth(appL10n().rpCodeP0('${code}')));
       }
       if (cat != null && cat.isNotEmpty) {
-        w = math.max(w, approxLineWidth(AppLocalizations.of(context).whDet2CategoryP0('${cat}')));
+        w = math.max(w, approxLineWidth(appL10n().whDet2CategoryP0('${cat}')));
       }
       w = (w + 28).clamp(base, 1600.0);
       result = math.max(result, w);
@@ -1034,7 +1035,7 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
       } else if (barcode != null && barcode.isNotEmpty) {
         parts.add(barcode);
       } else {
-        parts.add(AppLocalizations.of(context).whDocPageIdP0('${m['id'] ?? ''}'));
+        parts.add(appL10n().whDocPageIdP0('${m['id'] ?? ''}'));
       }
       if (parts.length >= 10) break;
     }
@@ -1062,13 +1063,13 @@ class _WarehouseDocumentDetailsDialogState extends State<WarehouseDocumentDetail
 
   String _getDeliveryMethodName(String? method) {
     switch (method) {
-      case 'warehouse_door': return AppLocalizations.of(context).whDocWarehousePickup;
-      case 'post_regular': return AppLocalizations.of(context).whDocRegularPost;
-      case 'post_express': return AppLocalizations.of(context).whDocExpressPost;
-      case 'freight': return AppLocalizations.of(context).whDocFreight;
-      case 'bus': return AppLocalizations.of(context).whDocBus;
-      case 'tipax': return AppLocalizations.of(context).whDocTipax;
-      case 'courier': return AppLocalizations.of(context).whDocCourier;
+      case 'warehouse_door': return appL10n().whDocWarehousePickup;
+      case 'post_regular': return appL10n().whDocRegularPost;
+      case 'post_express': return appL10n().whDocExpressPost;
+      case 'freight': return appL10n().whDocFreight;
+      case 'bus': return appL10n().whDocBus;
+      case 'tipax': return appL10n().whDocTipax;
+      case 'courier': return appL10n().whDocCourier;
       default: return method ?? '-';
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../utils/number_normalizer.dart';
@@ -57,7 +58,7 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
     final doubleValue = double.tryParse(value);
     if (doubleValue == null) {
       setState(() {
-        _errorText = AppLocalizations.of(context).commPctPleaseEnterAValidNumber;
+        _errorText = appL10n().commPctPleaseEnterAValidNumber;
       });
       widget.onChanged(null);
       return;
@@ -65,7 +66,7 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
 
     if (doubleValue < 0 || doubleValue > 100) {
       setState(() {
-        _errorText = AppLocalizations.of(context).invLeftFeePercentMustBeBetween0;
+        _errorText = appL10n().invLeftFeePercentMustBeBetween0;
       });
       widget.onChanged(null);
       return;
@@ -86,8 +87,8 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: (widget.label ?? AppLocalizations.of(context).digipayCommissionPercentLabel),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoExample55),
+          labelText: (widget.label ?? appL10n().digipayCommissionPercentLabel),
+          hintText: (widget.hintText ?? appL10n().invInfoExample55),
           suffixText: '%',
           suffixStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
@@ -103,7 +104,7 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
       onChanged: _validateAndUpdate,
       validator: (value) {
         if (widget.isRequired && (value == null || value.isEmpty)) {
-          return AppLocalizations.of(context).walletPayoutsAdminFormRequired;
+          return appL10n().walletPayoutsAdminFormRequired;
         }
         return _errorText;
       },

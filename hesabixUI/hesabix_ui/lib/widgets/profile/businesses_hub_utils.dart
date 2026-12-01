@@ -17,19 +17,19 @@ String businessAvatarInitial(String name) {
 
 String translateBusinessType(String type, AppLocalizations l10n) {
   switch (type) {
-    case AppLocalizations.of(context).company:
+    case 'شرکت':
       return l10n.company;
-    case AppLocalizations.of(context).shop:
+    case 'مغازه':
       return l10n.shop;
-    case AppLocalizations.of(context).store:
+    case 'فروشگاه':
       return l10n.store;
-    case AppLocalizations.of(context).union:
+    case 'اتحادیه':
       return l10n.union;
-    case AppLocalizations.of(context).club:
+    case 'باشگاه':
       return l10n.club;
-    case AppLocalizations.of(context).institute:
+    case 'موسسه':
       return l10n.institute;
-    case AppLocalizations.of(context).individual:
+    case 'شخصی':
       return l10n.individual;
     default:
       return type;
@@ -38,13 +38,13 @@ String translateBusinessType(String type, AppLocalizations l10n) {
 
 String translateBusinessField(String field, AppLocalizations l10n) {
   switch (field) {
-    case AppLocalizations.of(context).manufacturing:
+    case 'تولیدی':
       return l10n.manufacturing;
-    case AppLocalizations.of(context).trading:
+    case 'بازرگانی':
       return l10n.trading;
-    case AppLocalizations.of(context).service:
+    case 'خدماتی':
       return l10n.service;
-    case AppLocalizations.of(context).other:
+    case 'سایر':
       return l10n.other;
     default:
       return field;

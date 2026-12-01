@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
@@ -94,7 +95,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 
 	@override
 	Widget build(BuildContext context) {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 
 		if (!widget.authStore.canReadSection('petty_cash')) {
 			return AccessDeniedPage(message: t.accessDenied);
@@ -114,7 +115,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 	DataTableConfig<PettyCash> _buildConfig(AppLocalizations t) {
 		return DataTableConfig<PettyCash>(
 			endpoint: '/api/v1/petty-cash/businesses/${widget.businessId}/petty-cash',
-			title: AppLocalizations.of(context).pettyCash,
+			title: appL10n().pettyCash,
 			excelEndpoint: '/api/v1/petty-cash/businesses/${widget.businessId}/petty-cash/export/excel',
 			pdfEndpoint: '/api/v1/petty-cash/businesses/${widget.businessId}/petty-cash/export/pdf',
 			businessId: widget.businessId,
@@ -167,7 +168,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 					'currency_id',
 					t.currency,
 					width: ColumnWidth.medium,
-					formatter: (row) => _currencyNames[row.currencyId] ?? (AppLocalizations.of(context).taxVatUnknown),
+					formatter: (row) => _currencyNames[row.currencyId] ?? (appL10n().taxVatUnknown),
 				),
 				TextColumn(
 					'is_active',
@@ -189,7 +190,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 				),
 				CustomColumn(
 					'balance',
-					AppLocalizations.of(context).inventory,
+					appL10n().inventory,
 					width: ColumnWidth.medium,
 					formatter: (row) {
 						if (row.balance == null) return '-';
@@ -304,7 +305,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 	}
 
 	Future<void> _delete(PettyCash row) async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final confirm = await showDialog<bool>(
 			context: context,
 			builder: (ctx) => AlertDialog(
@@ -334,7 +335,7 @@ class _PettyCashPageState extends State<PettyCashPage> {
 	}
 
 	Future<void> _bulkDelete() async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		try {
 			final state = _tableKey.currentState as dynamic;
 			final selectedIndices = (state?.getSelectedRowIndices() as List<int>?) ?? const <int>[];

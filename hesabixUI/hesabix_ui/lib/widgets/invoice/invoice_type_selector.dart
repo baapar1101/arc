@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/invoice_type_model.dart';
 
 class InvoiceTypeSelector extends StatefulWidget {
@@ -70,7 +71,7 @@ class _InvoiceTypeSelectorState extends State<InvoiceTypeSelector> {
               ),
               const SizedBox(width: 8),
               Text(
-                AppLocalizations.of(context).invInfoSelectInvoiceType,
+                appL10n().invInfoSelectInvoiceType,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
@@ -93,7 +94,7 @@ class _InvoiceTypeSelectorState extends State<InvoiceTypeSelector> {
             segments: InvoiceType.allTypes.map((type) {
               return ButtonSegment<InvoiceType>(
                 value: type,
-                label: Text(type.localizedLabel(AppLocalizations.of(context))),
+                label: Text(type.localizedLabel(appL10n())),
                 icon: Icon(_getTypeIcon(type)),
               );
             }).toList(),

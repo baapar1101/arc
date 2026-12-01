@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 
 import '../../core/api_client.dart';
@@ -16,7 +17,7 @@ import '../../utils/snackbar_helper.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 String _localizedAnnouncementLevel(BuildContext context, String raw) {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   final level = raw.toLowerCase().trim();
   switch (level) {
     case 'info':
@@ -68,7 +69,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
 
   void _onForegroundAlert(Map<String, dynamic> item) {
     if (!mounted) return;
-    final title = '${item['title'] ?? AppLocalizations.of(context).ntfFallbackMessage}';
+    final title = '${item['title'] ?? appL10n().ntfFallbackMessage}';
     final body = '${item['body'] ?? ''}';
     final messenger = ScaffoldMessenger.of(Navigator.of(context, rootNavigator: true).context);
     messenger.hideCurrentSnackBar();
@@ -78,7 +79,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
         duration: const Duration(seconds: 4),
         action: AnnouncementNavigation.hasNavigableTarget(item)
             ? SnackBarAction(
-                label: AppLocalizations.of(context).view,
+                label: appL10n().view,
                 onPressed: () {
                   unawaited(
                     AnnouncementNavigation.handleTap(
@@ -180,17 +181,17 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                   children: [
                     Icon(Icons.notifications_active, color: headerOn),
                     const SizedBox(width: 8),
-                    Text(AppLocalizations.of(context).ntfBellNotificationCenter, style: TextStyle(color: headerOn, fontWeight: FontWeight.bold)),
+                    Text(appL10n().ntfBellNotificationCenter, style: TextStyle(color: headerOn, fontWeight: FontWeight.bold)),
                     const Spacer(),
                     IconButton(
-                      tooltip: AppLocalizations.of(context).notificationCenterClearAllTooltip,
+                      tooltip: appL10n().notificationCenterClearAllTooltip,
                       icon: _clearingAll
                           ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: headerOn))
                           : Icon(Icons.delete_outline, color: headerOn),
                       onPressed: _clearingAll ? null : () => _confirmClearAllNotifications(context, dialogSetState),
                     ),
                     IconButton(
-                      tooltip: AppLocalizations.of(context).close,
+                      tooltip: appL10n().close,
                       icon: Icon(Icons.close, color: headerOn),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -201,7 +202,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                 width: double.infinity,
                 height: 420,
                 child: items.isEmpty
-                    ? Center(child: Text(AppLocalizations.of(context).profileDashboardNoAnnouncements))
+                    ? Center(child: Text(appL10n().profileDashboardNoAnnouncements))
                     : ListView.separated(
                         padding: EdgeInsets.zero,
                         shrinkWrap: true,
@@ -266,7 +267,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          '${it['title'] ?? AppLocalizations.of(context).ntfFallbackNotification}',
+                                          '${it['title'] ?? appL10n().ntfFallbackNotification}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -299,7 +300,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                                                 context.go('/user/profile/announcements');
                                               },
                                               icon: const Icon(Icons.open_in_new, size: 16),
-                                              label: Text(AppLocalizations.of(context).crmNoteTabDetails),
+                                              label: Text(appL10n().crmNoteTabDetails),
                                             ),
                                           ],
                                         ),
@@ -308,7 +309,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                                   ),
                                   if (annId != null)
                                     IconButton(
-                                      tooltip: AppLocalizations.of(context).crmWebChatTooltipMessageRead,
+                                      tooltip: appL10n().crmWebChatTooltipMessageRead,
                                       icon: busy
                                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                                           : const Icon(Icons.done_all, size: 20),
@@ -327,7 +328,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context).close),
+                  child: Text(appL10n().close),
                 ),
                 FilledButton.icon(
                   onPressed: () {
@@ -335,7 +336,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
                     context.go('/user/profile/announcements');
                   },
                   icon: const Icon(Icons.notifications, size: 18),
-                  label: Text(AppLocalizations.of(context).ntfBellViewAllNotifications),
+                  label: Text(appL10n().ntfBellViewAllNotifications),
                 ),
               ],
             );
@@ -360,11 +361,11 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
       _hub.markLocallyRead(id);
       refreshDialog();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).profileDashboardMarkedAsRead)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().profileDashboardMarkedAsRead)));
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -387,7 +388,7 @@ class _NotificationBellButtonState extends State<NotificationBellButton> {
         clipBehavior: Clip.none,
         children: [
           IconButton(
-            tooltip: AppLocalizations.of(context).profileDashboardAnnouncements,
+            tooltip: appL10n().profileDashboardAnnouncements,
             visualDensity: widget.denseToolbar ? VisualDensity.compact : VisualDensity.standard,
             style: widget.denseToolbar
                 ? IconButton.styleFrom(

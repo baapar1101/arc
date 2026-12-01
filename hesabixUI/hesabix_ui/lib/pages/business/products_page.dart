@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/product/product_form_dialog.dart';
@@ -279,13 +280,13 @@ class _ProductsPageState extends State<ProductsPage> {
   String _instanceStatusFa(String? s) {
     switch (s) {
       case 'available':
-        return AppLocalizations.of(context).storageFilesAvailable2;
+        return appL10n().storageFilesAvailable2;
       case 'sold':
-        return AppLocalizations.of(context).prodPgSold;
+        return appL10n().prodPgSold;
       case 'warranty':
-        return AppLocalizations.of(context).warranty;
+        return appL10n().warranty;
       case 'defective':
-        return AppLocalizations.of(context).prodPgDefective;
+        return appL10n().prodPgDefective;
       default:
         return s ?? '-';
     }
@@ -293,10 +294,10 @@ class _ProductsPageState extends State<ProductsPage> {
 
   Future<void> _bulkPrintUniqueProductLabels() async {
     if (!widget.authStore.hasBusinessPermission('inventory', 'read')) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgWarehouseViewAccessIsRequiredTo);
+      SnackBarHelper.showError(context, message: appL10n().prodPgWarehouseViewAccessIsRequiredTo);
       return;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final state = _tableKey.currentState as dynamic;
       final items = (state?.getSelectedItems() as List<dynamic>?) ?? const <dynamic>[];
@@ -311,7 +312,7 @@ class _ProductsPageState extends State<ProductsPage> {
         }
       }
       if (uniqueRows.isEmpty) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgYourSelectionHasNoUniqueItems);
+        SnackBarHelper.showError(context, message: appL10n().prodPgYourSelectionHasNoUniqueItems);
         return;
       }
       if (!mounted) return;
@@ -340,7 +341,7 @@ class _ProductsPageState extends State<ProductsPage> {
           final m = Map<String, dynamic>.from(e as Map);
           final widRaw = m['warehouse_id'];
           final wId = widRaw is int ? widRaw : int.tryParse(widRaw?.toString() ?? '');
-          final wLine = wId != null ? AppLocalizations.of(context).qsWarehouseP0('${whMap[wId] ?? '#$wId'}') : AppLocalizations.of(context).prodPgWarehouse;
+          final wLine = wId != null ? appL10n().qsWarehouseP0('${whMap[wId] ?? '#$wId'}') : appL10n().prodPgWarehouse;
           final serial = m['serial_number']?.toString() ?? '';
           final bcRaw = m['barcode']?.toString();
           labels.add(
@@ -359,7 +360,7 @@ class _ProductsPageState extends State<ProductsPage> {
       if (labels.isEmpty) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).prodPgNoUnitsAreRecordedForThe,
+          message: appL10n().prodPgNoUnitsAreRecordedForThe,
         );
         return;
       }
@@ -374,7 +375,7 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _bulkPrintGeneralBarcodeLabels() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final state = _tableKey.currentState as dynamic;
       final items = (state?.getSelectedItems() as List<dynamic>?) ?? const <dynamic>[];
@@ -428,7 +429,7 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _bulkPrintWithTemplate({required bool uniqueMode}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final active = await _isBarcodeLabelPluginActive();
     if (!mounted) return;
     if (!active) {
@@ -445,7 +446,7 @@ class _ProductsPageState extends State<ProductsPage> {
       final rows = <LabelPrintJobRow>[];
       if (uniqueMode) {
         if (!widget.authStore.hasBusinessPermission('inventory', 'read')) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgWarehouseViewAccessIsRequiredTo);
+          SnackBarHelper.showError(context, message: appL10n().prodPgWarehouseViewAccessIsRequiredTo);
           return;
         }
         final ws = WarehouseService();
@@ -813,7 +814,7 @@ class _ProductsPageState extends State<ProductsPage> {
     
     final inventoryItems = [
       _InfoTileData(label: t.inventoryControl, value: trackingLabel, icon: Icons.inventory_2_outlined),
-      _InfoTileData(label: AppLocalizations.of(context).prInvDefaultWarehouse, value: defaultWarehouseDisplay, icon: Icons.warehouse_outlined),
+      _InfoTileData(label: appL10n().prInvDefaultWarehouse, value: defaultWarehouseDisplay, icon: Icons.warehouse_outlined),
       _InfoTileData(label: t.reorderPoint, value: _formatNumber(product['reorder_point']), icon: Icons.low_priority),
       _InfoTileData(label: t.minOrderQty, value: _formatNumber(product['min_order_qty']), icon: Icons.numbers),
     ];
@@ -833,7 +834,7 @@ class _ProductsPageState extends State<ProductsPage> {
               final generalFooter = <Widget>[
                 if (measurements != null) ...[
                   SizedBox(height: sectionGap),
-                  Text(AppLocalizations.of(context).prodPgPhysicalSpecifications, style: theme.textTheme.labelLarge),
+                  Text(appL10n().prodPgPhysicalSpecifications, style: theme.textTheme.labelLarge),
                   const SizedBox(height: 8),
                   FutureBuilder<List<_InfoTileData>>(
                     future: measurements,
@@ -843,7 +844,7 @@ class _ProductsPageState extends State<ProductsPage> {
                         return _buildInfoGrid(theme, items, context);
                       }
                       if (snapshot.hasError) {
-                        return Text(AppLocalizations.of(context).prodPgTheItemPhysicalSpecificationsCouldNot);
+                        return Text(appL10n().prodPgTheItemPhysicalSpecificationsCouldNot);
                       }
                       return const LinearProgressIndicator();
                     },
@@ -995,7 +996,7 @@ class _ProductsPageState extends State<ProductsPage> {
     final productId = product['id'];
     if (productId == null) {
       if (mounted) {
-        SnackBarHelper.showError(dialogContext, message: AppLocalizations.of(context).prodPgSaveTheItemBeforeAttachingA);
+        SnackBarHelper.showError(dialogContext, message: appL10n().prodPgSaveTheItemBeforeAttachingA);
       }
       return;
     }
@@ -1020,7 +1021,7 @@ class _ProductsPageState extends State<ProductsPage> {
         contextId: productId.toString(),
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(dialogContext, message: AppLocalizations.of(context).docDlgFileAttachedSuccessfully);
+      SnackBarHelper.showSuccess(dialogContext, message: appL10n().docDlgFileAttachedSuccessfully);
       refreshKey.refresh();
     } on DioException catch (e) {
       if (!mounted) return;
@@ -1029,7 +1030,7 @@ class _ProductsPageState extends State<ProductsPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         dialogContext,
-        message: AppLocalizations.of(context).docDlgErrorUploadingFileP0('${ErrorExtractor.extractErrorMessage(
+        message: appL10n().docDlgErrorUploadingFileP0('${ErrorExtractor.extractErrorMessage(
           e,
           AppLocalizations.of(dialogContext),
         )}'),
@@ -1048,7 +1049,7 @@ class _ProductsPageState extends State<ProductsPage> {
         await _showStorageLimitDialog(context, Map<String, dynamic>.from(error));
         return;
       }
-      String message = AppLocalizations.of(context).errorExtractorFileUpload;
+      String message = appL10n().errorExtractorFileUpload;
       if (data['message'] is String) {
         message = data['message'] as String;
       } else if (error is Map && error['message'] is String) {
@@ -1060,7 +1061,7 @@ class _ProductsPageState extends State<ProductsPage> {
     
     SnackBarHelper.showError(
       context,
-      message: ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context)),
+      message: ErrorExtractor.extractErrorMessage(e, appL10n()),
     );
   }
   
@@ -1082,7 +1083,7 @@ class _ProductsPageState extends State<ProductsPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).docDlgStorageLimit,
+                  appL10n().docDlgStorageLimit,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -1094,7 +1095,7 @@ class _ProductsPageState extends State<ProductsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  error['message'] as String? ?? AppLocalizations.of(context).docDlgTheFileExceedsTheStorageLimit,
+                  error['message'] as String? ?? appL10n().docDlgTheFileExceedsTheStorageLimit,
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 20),
@@ -1108,18 +1109,18 @@ class _ProductsPageState extends State<ProductsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildStorageInfoRow(theme, AppLocalizations.of(context).prodPgTotalLimit, '${totalLimit.toStringAsFixed(3)} GB'),
-                      _buildStorageInfoRow(theme, AppLocalizations.of(context).warrantyUsed, '${currentUsage.toStringAsFixed(3)} GB'),
-                      _buildStorageInfoRow(theme, AppLocalizations.of(context).prodPgRemainingSpace, '${available.toStringAsFixed(3)} GB'),
+                      _buildStorageInfoRow(theme, appL10n().prodPgTotalLimit, '${totalLimit.toStringAsFixed(3)} GB'),
+                      _buildStorageInfoRow(theme, appL10n().warrantyUsed, '${currentUsage.toStringAsFixed(3)} GB'),
+                      _buildStorageInfoRow(theme, appL10n().prodPgRemainingSpace, '${available.toStringAsFixed(3)} GB'),
                       const Divider(height: 24),
-                      _buildStorageInfoRow(theme, AppLocalizations.of(context).perDetRequiredSize, '${required.toStringAsFixed(3)} GB', highlight: true),
-                      _buildStorageInfoRow(theme, AppLocalizations.of(context).prodPgNotEnoughSpace, '${overUsage.toStringAsFixed(3)} GB', highlight: true, isError: true),
+                      _buildStorageInfoRow(theme, appL10n().perDetRequiredSize, '${required.toStringAsFixed(3)} GB', highlight: true),
+                      _buildStorageInfoRow(theme, appL10n().prodPgNotEnoughSpace, '${overUsage.toStringAsFixed(3)} GB', highlight: true, isError: true),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).prodPgUpgradeTheStoragePlanOrChoose,
+                  appL10n().prodPgUpgradeTheStoragePlanOrChoose,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
                   ),
@@ -1130,7 +1131,7 @@ class _ProductsPageState extends State<ProductsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(AppLocalizations.of(context).gotIt),
+              child: Text(appL10n().gotIt),
             ),
             FilledButton.icon(
               onPressed: () {
@@ -1138,7 +1139,7 @@ class _ProductsPageState extends State<ProductsPage> {
                 ctx.go('/business/${widget.businessId}/storage-files');
               },
               icon: const Icon(Icons.storage_outlined),
-              label: Text(AppLocalizations.of(context).storageManagement),
+              label: Text(appL10n().storageManagement),
             ),
           ],
         );
@@ -1202,8 +1203,8 @@ class _ProductsPageState extends State<ProductsPage> {
       final display = unit.format(product[field.apiKey] as String?);
       final prefix = display.approximate ? '≈ ' : '';
       return _InfoTileData(
-        label: field.localizedLabel(AppLocalizations.of(context)),
-        value: display.value.isEmpty ? '' : '$prefix${display.value} ${unit.localizedLabel(AppLocalizations.of(context))}',
+        label: field.localizedLabel(appL10n()),
+        value: display.value.isEmpty ? '' : '$prefix${display.value} ${unit.localizedLabel(appL10n())}',
         icon: switch (field) {
           ProductMeasurement.length => Icons.straighten,
           ProductMeasurement.width => Icons.swap_horiz,
@@ -1216,7 +1217,7 @@ class _ProductsPageState extends State<ProductsPage> {
   }
 
   Future<void> _showProductDetailsDialog(Map<String, dynamic> product) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     // در صورت وجود thumbnail، می‌توان از آن برای پیش‌نمایش استفاده کرد؛ در غیر این صورت تصویر اصلی
     final fullImageUrl = _buildFullImageUrl(
       (product['image_url'] ?? product['thumbnail_url']) as String?,
@@ -1227,7 +1228,7 @@ class _ProductsPageState extends State<ProductsPage> {
     final parsedProductId = productId is int
         ? productId
         : (productId is num ? productId.toInt() : int.tryParse(productId?.toString() ?? ''));
-    late final measurements = parsedProductId != null && product['item_type'] == AppLocalizations.of(context).product
+    late final measurements = parsedProductId != null && product['item_type'] == appL10n().product
         ? _loadProductMeasurements(parsedProductId)
         : null;
     
@@ -1257,7 +1258,7 @@ class _ProductsPageState extends State<ProductsPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      AppLocalizations.of(context).prodPgSaveTheItemBeforeAttachingA2,
+                      appL10n().prodPgSaveTheItemBeforeAttachingA2,
                       style: theme.textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -1271,7 +1272,7 @@ class _ProductsPageState extends State<ProductsPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      AppLocalizations.of(context).prodPgFilesAndDocumentsRelatedToThe,
+                      appL10n().prodPgFilesAndDocumentsRelatedToThe,
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
@@ -1306,7 +1307,7 @@ class _ProductsPageState extends State<ProductsPage> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.upload_file),
-                          label: Text(AppLocalizations.of(context).docDlgAddFile),
+                          label: Text(appL10n().docDlgAddFile),
                         ),
                       ),
                     ],
@@ -1364,7 +1365,7 @@ class _ProductsPageState extends State<ProductsPage> {
                                 if (tabRules.showInstancesTab)
                                   Tab(
                                     icon: Icon(Icons.qr_code_2_outlined),
-                                    text: AppLocalizations.of(context).prodPgSerialAndBarcode,
+                                    text: appL10n().prodPgSerialAndBarcode,
                                   ),
                                 Tab(
                                   icon: const Icon(Icons.warehouse_outlined),
@@ -1472,7 +1473,7 @@ class _ProductsPageState extends State<ProductsPage> {
                           const Icon(Icons.broken_image, size: 48, color: Colors.grey),
                           const SizedBox(height: 16),
                           Text(
-                            AppLocalizations.of(context).prodPgErrorLoadingTheImage,
+                            appL10n().prodPgErrorLoadingTheImage,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],
@@ -1593,7 +1594,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('products')) {
       return Scaffold(
@@ -1638,7 +1639,7 @@ class _ProductsPageState extends State<ProductsPage> {
           columns: [
             CustomColumn(
               'image',
-              AppLocalizations.of(context).prodPgPhoto,
+              appL10n().prodPgPhoto,
               width: ColumnWidth.small,
               sortable: false,
               searchable: false,
@@ -1737,7 +1738,7 @@ class _ProductsPageState extends State<ProductsPage> {
             ),
             TextColumn(
               'default_warehouse_name',
-              AppLocalizations.of(context).prInvDefaultWarehouse,
+              appL10n().prInvDefaultWarehouse,
               width: ColumnWidth.medium,
               formatter: (row) {
                 final warehouseName = row['default_warehouse_name'] as String?;
@@ -1754,7 +1755,7 @@ class _ProductsPageState extends State<ProductsPage> {
             // موجودی انبارداری (فیزیکی)
             NumberColumn(
               'inventory_stock_warehouse',
-              AppLocalizations.of(context).inventoryStockPhysical,
+              appL10n().inventoryStockPhysical,
               width: ColumnWidth.medium,
               decimalPlaces: 0,
               sortable: false,
@@ -1777,7 +1778,7 @@ class _ProductsPageState extends State<ProductsPage> {
             // موجودی حسابداری (مالی)
             NumberColumn(
               'inventory_stock_accounting',
-              AppLocalizations.of(context).prodPgAccountingStock,
+              appL10n().prodPgAccountingStock,
               width: ColumnWidth.medium,
               decimalPlaces: 0,
               sortable: false,
@@ -1800,7 +1801,7 @@ class _ProductsPageState extends State<ProductsPage> {
             // شارژ انبار
             CustomColumn(
               'warehouse_recharge',
-              AppLocalizations.of(context).prodPgNeedsRestocking,
+              appL10n().prodPgNeedsRestocking,
               width: ColumnWidth.small,
               sortable: false,
               searchable: false,
@@ -1946,7 +1947,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       if (!context.mounted) return;
                       SnackBarHelper.showError(
                         context,
-                        message: AppLocalizations.of(context).prodPgP0InvalidProductId('${AppLocalizations.of(context).error}'),
+                        message: appL10n().prodPgP0InvalidProductId('${appL10n().error}'),
                       );
                       return;
                     }
@@ -1967,10 +1968,10 @@ class _ProductsPageState extends State<ProductsPage> {
                 ),
               DataTableAction(
                 icon: Icons.delete_outline,
-                label: AppLocalizations.of(context).delete,
+                label: appL10n().delete,
                 isDestructive: true,
                 onTap: (row) async {
-                  final t = AppLocalizations.of(context);
+                  final t = appL10n();
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
@@ -1989,7 +1990,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       : (rawId is num ? rawId.toInt() : int.tryParse(rawId?.toString() ?? ''));
                   if (productId == null) {
                     if (!context.mounted) return;
-                    SnackBarHelper.showError(context, message: AppLocalizations.of(context).prodPgP0InvalidProductId('${t.error}'));
+                    SnackBarHelper.showError(context, message: appL10n().prodPgP0InvalidProductId('${t.error}'));
                     return;
                   }
                   try {
@@ -2017,10 +2018,10 @@ class _ProductsPageState extends State<ProductsPage> {
           customHeaderActions: [
             if (widget.authStore.canDeleteSection('products'))
               Tooltip(
-                message: AppLocalizations.of(context).deleteProducts,
+                message: appL10n().deleteProducts,
                 child: IconButton(
                   onPressed: () async {
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     // Collect selected row IDs via DataTableWidget public API
                     try {
                       // Access current table state to read selected rows and items
@@ -2082,7 +2083,7 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             if (widget.authStore.hasBusinessPermission('inventory', 'read'))
               Tooltip(
-                message: AppLocalizations.of(context).prodPgPrintLabelsForSelectedUniqueItems,
+                message: appL10n().prodPgPrintLabelsForSelectedUniqueItems,
                 child: IconButton(
                   onPressed: _bulkPrintUniqueProductLabels,
                   icon: const Icon(Icons.qr_code_2_outlined),
@@ -2090,7 +2091,7 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             if (widget.authStore.hasBusinessPermission('products', 'view'))
               Tooltip(
-                message: AppLocalizations.of(context).printGeneralBarcodeLabels,
+                message: appL10n().printGeneralBarcodeLabels,
                 child: IconButton(
                   onPressed: _bulkPrintGeneralBarcodeLabels,
                   icon: const Icon(Icons.label_outline),
@@ -2100,7 +2101,7 @@ class _ProductsPageState extends State<ProductsPage> {
                 widget.authStore.hasBusinessPermission('barcode_labels', 'print') ||
                 widget.authStore.hasBusinessPermission('barcode_labels', 'view'))
               PopupMenuButton<String>(
-                tooltip: AppLocalizations.of(context).barcodeLabelAdvancedPrint,
+                tooltip: appL10n().barcodeLabelAdvancedPrint,
                 icon: const Icon(Icons.dashboard_customize_outlined),
                 onSelected: (v) async {
                   switch (v) {
@@ -2113,7 +2114,7 @@ class _ProductsPageState extends State<ProductsPage> {
                     case 'excel':
                       if (!await _isBarcodeLabelPluginActive()) {
                         if (!mounted) return;
-                        SnackBarHelper.showError(context, message: AppLocalizations.of(context).barcodeLabelPluginNotActive);
+                        SnackBarHelper.showError(context, message: appL10n().barcodeLabelPluginNotActive);
                         return;
                       }
                       if (!mounted) return;
@@ -2122,7 +2123,7 @@ class _ProductsPageState extends State<ProductsPage> {
                     case 'serial':
                       if (!await _isBarcodeLabelPluginActive()) {
                         if (!mounted) return;
-                        SnackBarHelper.showError(context, message: AppLocalizations.of(context).barcodeLabelPluginNotActive);
+                        SnackBarHelper.showError(context, message: appL10n().barcodeLabelPluginNotActive);
                         return;
                       }
                       if (!mounted) return;
@@ -2146,7 +2147,7 @@ class _ProductsPageState extends State<ProductsPage> {
                 message: t.bulkDefaultWarehouseAction,
                 child: IconButton(
                   onPressed: () async {
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     try {
                       final state = _tableKey.currentState as dynamic;
                       final items = (state?.getSelectedItems() as List<dynamic>?) ?? const <dynamic>[];
@@ -2236,7 +2237,7 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             if (widget.authStore.hasBusinessPermission('products', 'export'))
               Tooltip(
-                message: AppLocalizations.of(context).prodPgProductPriceReportPdfAndExcel,
+                message: appL10n().prodPgProductPriceReportPdfAndExcel,
                 child: IconButton(
                   onPressed: _showProductPriceReportExportDialog,
                   icon: const Icon(Icons.request_quote_outlined),
@@ -2452,11 +2453,11 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
       _reportMode == 'price_lists_only' || _reportMode == 'base_plus_price_lists';
 
   bool _validate() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_reportMode == 'price_lists_only' && _selectedListIds.isEmpty) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).prodPgSelectAtLeastOnePriceList,
+        message: appL10n().prodPgSelectAtLeastOnePriceList,
       );
       return false;
     }
@@ -2491,7 +2492,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
   }
 
   Future<void> _export(String format) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.hasBusinessPermission('products', 'export')) {
       SnackBarHelper.showError(context, message: t.noPermission);
       return;
@@ -2525,14 +2526,14 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return AlertDialog(
       title: Row(
         children: [
           Icon(Icons.request_quote_outlined, color: theme.colorScheme.primary),
           const SizedBox(width: 10),
-          Expanded(child: Text(AppLocalizations.of(context).prodPgProductPriceReportPdfAndExcel2)),
+          Expanded(child: Text(appL10n().prodPgProductPriceReportPdfAndExcel2)),
         ],
       ),
       content: SizedBox(
@@ -2543,7 +2544,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(AppLocalizations.of(context).fixedAssetsReportKind, style: theme.textTheme.titleSmall),
+                  Text(appL10n().fixedAssetsReportKind, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     value: _reportMode,
@@ -2551,15 +2552,15 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     items: [
                       DropdownMenuItem(
                         value: 'base_only',
-                        child: Text(AppLocalizations.of(context).prodPgBasePurchaseSalesPricesOnly),
+                        child: Text(appL10n().prodPgBasePurchaseSalesPricesOnly),
                       ),
                       DropdownMenuItem(
                         value: 'price_lists_only',
-                        child: Text(AppLocalizations.of(context).bulkPriceUpdateScopePriceLists),
+                        child: Text(appL10n().bulkPriceUpdateScopePriceLists),
                       ),
                       DropdownMenuItem(
                         value: 'base_plus_price_lists',
-                        child: Text(AppLocalizations.of(context).prodPgBasePricesPlusPriceLists),
+                        child: Text(appL10n().prodPgBasePricesPlusPriceLists),
                       ),
                     ],
                     onChanged: _exporting
@@ -2571,7 +2572,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                   ),
                   const SizedBox(height: 16),
                   if (_needsPriceLists()) ...[
-                    Text(AppLocalizations.of(context).priceLists, style: theme.textTheme.titleSmall),
+                    Text(appL10n().priceLists, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 8),
                     if (_listsLoading)
                       const Center(
@@ -2582,7 +2583,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                       )
                     else if (_priceListRows.isEmpty)
                       Text(
-                        AppLocalizations.of(context).prodPgNoPriceListIsRecorded,
+                        appL10n().prodPgNoPriceListIsRecorded,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       )
                     else
@@ -2599,7 +2600,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                                     : (rawId is num ? rawId.toInt() : int.tryParse('$rawId') ?? -1);
                                 if (id < 0) return const SizedBox.shrink();
                                 final nm = '${row['name'] ?? ''}'.trim();
-                                final name = nm.isEmpty ? AppLocalizations.of(context).prodPgListP0('${id}') : nm;
+                                final name = nm.isEmpty ? appL10n().prodPgListP0('${id}') : nm;
                                 return CheckboxListTile(
                                   dense: true,
                                   title: Text(name),
@@ -2622,10 +2623,10 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                       ),
                     const SizedBox(height: 16),
                   ],
-                  Text(AppLocalizations.of(context).prodPgExportScope, style: theme.textTheme.titleSmall),
+                  Text(appL10n().prodPgExportScope, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 4),
                   RadioListTile<bool>(
-                    title: Text(AppLocalizations.of(context).prodPgAllRowsMatchingTheCurrentFilter),
+                    title: Text(appL10n().prodPgAllRowsMatchingTheCurrentFilter),
                     value: false,
                     groupValue: _selectedRowsOnly,
                     onChanged: _exporting
@@ -2633,7 +2634,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                         : (_) => setState(() => _selectedRowsOnly = false),
                   ),
                   RadioListTile<bool>(
-                    title: Text(AppLocalizations.of(context).prodPgOnlyTheRowsSelectedInThe),
+                    title: Text(appL10n().prodPgOnlyTheRowsSelectedInThe),
                     value: true,
                     groupValue: _selectedRowsOnly,
                     onChanged: _exporting
@@ -2646,12 +2647,12 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     enabled: !_exporting,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).prodPgMaximumRowsInTheReportOptional,
+                      labelText: appL10n().prodPgMaximumRowsInTheReportOptional,
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(AppLocalizations.of(context).prodPgPdfTemplate, style: theme.textTheme.titleSmall),
+                  Text(appL10n().prodPgPdfTemplate, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   if (_templatesLoading)
                     const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
@@ -2661,7 +2662,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     items: [
                       DropdownMenuItem<int?>(
                         value: null,
-                        child: Text(AppLocalizations.of(context).prodPgSystemDefault),
+                        child: Text(appL10n().prodPgSystemDefault),
                       ),
                       for (final tpl in _templates)
                         DropdownMenuItem<int?>(
@@ -2677,7 +2678,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        AppLocalizations.of(context).prodPgNoPublishedTemplateForThisType,
+                        appL10n().prodPgNoPublishedTemplateForThisType,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                     ),
@@ -2704,7 +2705,7 @@ class _ProductPriceReportExportDialogState extends State<_ProductPriceReportExpo
         OutlinedButton.icon(
           onPressed: _exporting ? null : () => _export('excel'),
           icon: Icon(Icons.table_chart_outlined),
-          label: Text(AppLocalizations.of(context).prodPgExcel),
+          label: Text(appL10n().prodPgExcel),
         ),
         FilledButton.icon(
           onPressed: _exporting ? null : () => _export('pdf'),
@@ -2791,7 +2792,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
         });
         SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).prodPgErrorLoadingStockP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().prodPgErrorLoadingStockP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -2832,7 +2833,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            AppLocalizations.of(context).prodSaveFirstToShowStock,
+            appL10n().prodSaveFirstToShowStock,
             style: theme.textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -3031,7 +3032,7 @@ class _ProductStockTabWidgetState extends State<_ProductStockTabWidget> {
                               ),
                               DataColumn(
                                 label: Text(
-                                  AppLocalizations.of(context).unit,
+                                  appL10n().unit,
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),

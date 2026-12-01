@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
@@ -78,7 +79,7 @@ class _CrmCustomFieldInputsState extends State<CrmCustomFieldInputs> {
   Widget build(BuildContext context) {
     if (_loading || _defs.isEmpty) return const SizedBox.shrink();
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmCfCustomFields,
+      title: appL10n().crmCfCustomFields,
       child: Column(
         children: [
           for (final def in _defs) ...[
@@ -220,33 +221,33 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(AppLocalizations.of(context).crmCfCustomField),
+          title: Text(appL10n().crmCfCustomField),
           content: SingleChildScrollView(
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 value: entity,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminEntity),
+                decoration: InputDecoration(labelText: appL10n().aBusinessActivityLogsAdminEntity),
                 items: [
-                  DropdownMenuItem(value: 'lead', child: Text(AppLocalizations.of(context).crmEntLeftLead)),
-                  DropdownMenuItem(value: 'deal', child: Text(AppLocalizations.of(context).crmEntLeftOpportunity)),
-                  DropdownMenuItem(value: 'activity', child: Text(AppLocalizations.of(context).rptLeftActivity)),
+                  DropdownMenuItem(value: 'lead', child: Text(appL10n().crmEntLeftLead)),
+                  DropdownMenuItem(value: 'deal', child: Text(appL10n().crmEntLeftOpportunity)),
+                  DropdownMenuItem(value: 'activity', child: Text(appL10n().rptLeftActivity)),
                 ],
                 onChanged: (v) => setLocal(() => entity = v ?? 'lead'),
               ),
               const SizedBox(height: 8),
-              TextField(controller: keyCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmCfLatinKey)),
-              TextField(controller: labelCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmCfLabel)),
+              TextField(controller: keyCtrl, decoration: InputDecoration(labelText: appL10n().crmCfLatinKey)),
+              TextField(controller: labelCtrl, decoration: InputDecoration(labelText: appL10n().crmCfLabel)),
               DropdownButtonFormField<String>(
                 value: type,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).categoryType),
+                decoration: InputDecoration(labelText: appL10n().categoryType),
                 items: [
-                  DropdownMenuItem(value: 'text', child: Text(AppLocalizations.of(context).workflowConfigFieldBody)),
-                  DropdownMenuItem(value: 'number', child: Text(AppLocalizations.of(context).productTaxPiece)),
-                  DropdownMenuItem(value: 'date', child: Text(AppLocalizations.of(context).dateLabel)),
-                  DropdownMenuItem(value: 'boolean', child: Text(AppLocalizations.of(context).catSpecYesNo)),
-                  DropdownMenuItem(value: 'select', child: Text(AppLocalizations.of(context).crmNotesVisibilityShortShared)),
+                  DropdownMenuItem(value: 'text', child: Text(appL10n().workflowConfigFieldBody)),
+                  DropdownMenuItem(value: 'number', child: Text(appL10n().productTaxPiece)),
+                  DropdownMenuItem(value: 'date', child: Text(appL10n().dateLabel)),
+                  DropdownMenuItem(value: 'boolean', child: Text(appL10n().catSpecYesNo)),
+                  DropdownMenuItem(value: 'select', child: Text(appL10n().crmNotesVisibilityShortShared)),
                 ],
                 onChanged: (v) => setLocal(() => type = v ?? 'text'),
               ),
@@ -257,14 +258,14 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
                   minLines: 2,
                   maxLines: 4,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).adminStorageFormSectionOptions,
-                    helperText: AppLocalizations.of(context).crmCfOneOptionPerLine,
+                    labelText: appL10n().adminStorageFormSectionOptions,
+                    helperText: appL10n().crmCfOneOptionPerLine,
                   ),
                 ),
               ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).aiVoiceAdminRequired),
+                title: Text(appL10n().aiVoiceAdminRequired),
                 value: requiredField,
                 onChanged: (v) => setLocal(() => requiredField = v),
               ),
@@ -272,8 +273,8 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).save)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().save)),
           ],
         ),
       ),
@@ -295,11 +296,11 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
     labelCtrl.dispose();
     choicesCtrl.dispose();
     if (fieldKey.isEmpty || label.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmCfKeyAndLabelAreRequired, isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmCfKeyAndLabelAreRequired, isError: true);
       return;
     }
     if (type == 'select' && choices.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmCfWriteAtLeastOneOptionFor, isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmCfWriteAtLeastOneOptionFor, isError: true);
       return;
     }
     try {
@@ -332,14 +333,14 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
   @override
   Widget build(BuildContext context) {
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crmCfCustomFields,
+      title: appL10n().crmCfCustomFields,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_loading)
             const LinearProgressIndicator()
           else if (_items.isEmpty)
-            Text(AppLocalizations.of(context).crmCfNoFieldsYetTextNumberDate)
+            Text(appL10n().crmCfNoFieldsYetTextNumberDate)
           else
             ..._items.map((item) {
               final id = (item['id'] as num?)?.toInt();
@@ -359,7 +360,7 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
             child: OutlinedButton.icon(
               onPressed: widget.canWrite ? _add : null,
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).crmCfAddField),
+              label: Text(appL10n().crmCfAddField),
             ),
           ),
         ],

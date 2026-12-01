@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/product_service.dart';
 import '../../utils/error_extractor.dart';
@@ -33,7 +34,7 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
   List<String> _errors = const [];
 
   Future<void> _pickAndParse() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['xlsx', 'xls', 'csv'],
@@ -62,10 +63,10 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
       for (var i = 0; i < parsed.length; i++) {
         final lineNo = i + 2; // after header
         final map = parsed[i];
-        final code = (map['code'] ?? map[AppLocalizations.of(context).code] ?? '').trim();
-        final barcode = (map['barcode'] ?? map[AppLocalizations.of(context).barcode] ?? '').trim();
-        final name = (map['name'] ?? map[AppLocalizations.of(context).firstName] ?? '').trim();
-        final qty = int.tryParse((map['qty'] ?? map[AppLocalizations.of(context).quantity] ?? '1').trim()) ?? 1;
+        final code = (map['code'] ?? map[appL10n().code] ?? '').trim();
+        final barcode = (map['barcode'] ?? map[appL10n().barcode] ?? '').trim();
+        final name = (map['name'] ?? map[appL10n().firstName] ?? '').trim();
+        final qty = int.tryParse((map['qty'] ?? map[appL10n().quantity] ?? '1').trim()) ?? 1;
         if (code.isEmpty && barcode.isEmpty) {
           errs.add(t.barcodeLabelExcelRowError(lineNo, 'code/barcode'));
           continue;
@@ -129,13 +130,13 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
     // normalize FA headers
     final mappedHeaders = headers.map((h) {
       switch (h) {
-        case AppLocalizations.of(context).code:
+        case 'کد':
           return 'code';
-        case AppLocalizations.of(context).barcode:
+        case 'بارکد':
           return 'barcode';
-        case AppLocalizations.of(context).firstName:
+        case 'نام':
           return 'name';
-        case AppLocalizations.of(context).quantity:
+        case 'تعداد':
           return 'qty';
         default:
           return h;
@@ -165,7 +166,7 @@ class _LabelExcelPrintDialogState extends State<LabelExcelPrintDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return ExcelImportDialogShell(
       title: t.barcodeLabelExcelPrintTitle,
       onClose: () => Navigator.pop(context),

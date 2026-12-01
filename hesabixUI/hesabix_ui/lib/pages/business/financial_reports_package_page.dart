@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -310,10 +311,10 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
     final pnl = _pnlSummary;
 
     final cards = [
-      (AppLocalizations.of(context).reportsTrialBalanceTitle, tb?['balance_valid'] == true ? AppLocalizations.of(context).finPkgBalanced : AppLocalizations.of(context).finPkgUnbalanced, Icons.check_circle_outline),
-      (AppLocalizations.of(context).finPkgTotalAssets, _fmt(bs?['total_assets']), Icons.account_balance_wallet_outlined),
-      (AppLocalizations.of(context).finPkgTotalLiabilities, _fmt(bs?['total_liabilities']), Icons.credit_card_outlined),
-      (AppLocalizations.of(context).finPkgPeriodNetProfit, _fmt(pnl?['net_profit_after_tax'] ?? pnl?['net_profit_loss']), Icons.trending_up),
+      (appL10n().reportsTrialBalanceTitle, tb?['balance_valid'] == true ? appL10n().finPkgBalanced : appL10n().finPkgUnbalanced, Icons.check_circle_outline),
+      (appL10n().finPkgTotalAssets, _fmt(bs?['total_assets']), Icons.account_balance_wallet_outlined),
+      (appL10n().finPkgTotalLiabilities, _fmt(bs?['total_liabilities']), Icons.credit_card_outlined),
+      (appL10n().finPkgPeriodNetProfit, _fmt(pnl?['net_profit_after_tax'] ?? pnl?['net_profit_loss']), Icons.trending_up),
     ];
 
     return Wrap(
@@ -350,7 +351,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -416,7 +417,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             child: DropdownButtonFormField<int>(
                               value: _selectedFiscalYearId,
                               isExpanded: true,
-                              decoration: _decoration(AppLocalizations.of(context).installmentsFiltersFiscalYear),
+                              decoration: _decoration(appL10n().installmentsFiltersFiscalYear),
                               items: _fiscalYears
                                   .map((fy) => DropdownMenuItem<int>(value: fy['id'] as int?, child: Text(fy['title']?.toString() ?? '')))
                                   .toList(),
@@ -431,7 +432,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             child: DateInputField(
                               value: _fromDate,
                               calendarController: widget.calendarController,
-                              labelText: AppLocalizations.of(context).dateFrom,
+                              labelText: appL10n().dateFrom,
                               onChanged: (v) {
                                 setState(() => _fromDate = v);
                                 _fetchAll();
@@ -443,7 +444,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             child: DateInputField(
                               value: _toDate,
                               calendarController: widget.calendarController,
-                              labelText: AppLocalizations.of(context).dateTo,
+                              labelText: appL10n().dateTo,
                               onChanged: (v) {
                                 setState(() => _toDate = v);
                                 _fetchAll();
@@ -466,7 +467,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             ),
                           if (_selectedCurrencyId != null)
                             FilterChip(
-                              label: Text(AppLocalizations.of(context).tbRepShowBaseEquivalent),
+                              label: Text(appL10n().tbRepShowBaseEquivalent),
                               selected: _includeBaseEquivalent,
                               onSelected: (value) {
                                 setState(() => _includeBaseEquivalent = value);
@@ -489,12 +490,12 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             width: fieldWidth,
                             child: DropdownButtonFormField<int>(
                               value: _accountLevel,
-                              decoration: _decoration(AppLocalizations.of(context).tbRepAccountLevel),
+                              decoration: _decoration(appL10n().tbRepAccountLevel),
                               items: [
-                                DropdownMenuItem(value: 1, child: Text(AppLocalizations.of(context).personGroupColumn)),
-                                DropdownMenuItem(value: 2, child: Text(AppLocalizations.of(context).total)),
-                                DropdownMenuItem(value: 3, child: Text(AppLocalizations.of(context).rptLeftSubsidiary)),
-                                DropdownMenuItem(value: 4, child: Text(AppLocalizations.of(context).docDlgDetail)),
+                                DropdownMenuItem(value: 1, child: Text(appL10n().personGroupColumn)),
+                                DropdownMenuItem(value: 2, child: Text(appL10n().total)),
+                                DropdownMenuItem(value: 3, child: Text(appL10n().rptLeftSubsidiary)),
+                                DropdownMenuItem(value: 4, child: Text(appL10n().docDlgDetail)),
                               ],
                               onChanged: (v) {
                                 if (v == null) return;
@@ -507,11 +508,11 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             width: fieldWidth,
                             child: DropdownButtonFormField<String?>(
                               value: _compareMode,
-                              decoration: _decoration(AppLocalizations.of(context).finPkgCompare),
+                              decoration: _decoration(appL10n().finPkgCompare),
                               items: [
-                                DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).finPkgNoComparison)),
-                                DropdownMenuItem(value: 'prior_period', child: Text(AppLocalizations.of(context).finPkgPreviousPeriod)),
-                                DropdownMenuItem(value: 'prior_year', child: Text(AppLocalizations.of(context).finPkgPreviousYear)),
+                                DropdownMenuItem(value: null, child: Text(appL10n().finPkgNoComparison)),
+                                DropdownMenuItem(value: 'prior_period', child: Text(appL10n().finPkgPreviousPeriod)),
+                                DropdownMenuItem(value: 'prior_year', child: Text(appL10n().finPkgPreviousYear)),
                               ],
                               onChanged: (v) {
                                 setState(() => _compareMode = v);

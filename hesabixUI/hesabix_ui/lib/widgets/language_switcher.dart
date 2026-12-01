@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/locale_controller.dart';
 import '../core/locale_support.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class LanguageSwitcher extends StatelessWidget {
   final LocaleController controller;
@@ -12,7 +13,7 @@ class LanguageSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final String label = AppLocale.shortBadge(controller.locale);
     final double r = toolbarCompact ? 12 : 14;
     final double fz = toolbarCompact ? 11 : 12;

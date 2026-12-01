@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
 
@@ -96,11 +97,11 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
   String get _dirLabel {
     switch (_direction) {
       case SmsBankDirection.credit:
-        return AppLocalizations.of(context).smsBankDeposit;
+        return appL10n().smsBankDeposit;
       case SmsBankDirection.debit:
-        return AppLocalizations.of(context).smsBankWithdrawal;
+        return appL10n().smsBankWithdrawal;
       case SmsBankDirection.unknown:
-        return AppLocalizations.of(context).taxVatUnknown;
+        return appL10n().taxVatUnknown;
     }
   }
 
@@ -145,7 +146,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).smsCapErrorLoadingBusinesses);
+        SnackBarHelper.showError(context, message: appL10n().smsCapErrorLoadingBusinesses);
       }
     } finally {
       if (mounted) setState(() => _loadingBusinesses = false);
@@ -213,7 +214,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).smsCapCannotSwitchToTheSelectedBusiness,
+          message: appL10n().smsCapCannotSwitchToTheSelectedBusiness,
         );
       }
     }
@@ -231,7 +232,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
   Future<BusinessWithPermission?> _ensureBusinessReady() async {
     final businessId = _event.businessId;
     if (businessId == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).monSelectABusinessFirst);
+      SnackBarHelper.showError(context, message: appL10n().monSelectABusinessFirst);
       return null;
     }
     if (_resolvedBusiness?.id == businessId) return _resolvedBusiness;
@@ -345,7 +346,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
 
   String _defaultDescription() {
     final parts = <String>[
-      AppLocalizations.of(context).smsCapFromBankSms,
+      appL10n().smsCapFromBankSms,
       if (_event.businessName != null) _event.businessName!,
       if (_event.patternName != null) _event.patternName!,
       if (_event.channel != null) _event.channel!,
@@ -360,7 +361,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
     final account = _event.bankAccountName ??
         _event.accountMask ??
         _event.patternName ??
-        AppLocalizations.of(context).smsCapUnknownAccount;
+        appL10n().smsCapUnknownAccount;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -376,12 +377,12 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
             children: [
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).smsCapBankTransaction,
+                  appL10n().smsCapBankTransaction,
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton(
-                tooltip: AppLocalizations.of(context).close,
+                tooltip: appL10n().close,
                 onPressed: _busy ? null : _later,
                 icon: const Icon(Icons.close),
               ),
@@ -425,13 +426,13 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
                                     : SmsBankDirection.credit;
                               });
                             },
-                      child: Text(AppLocalizations.of(context).smsCapChangeDirection),
+                      child: Text(appL10n().smsCapChangeDirection),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${amountText}'),
+                  appL10n().aSupportBillingStatsAdminP0Irr('${amountText}'),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: _dirColor,
@@ -442,7 +443,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
                 if (_event.businessName != null && !_needsBusinessPick) ...[
                   const SizedBox(height: 4),
                   Text(
-                    AppLocalizations.of(context).smsCapBusinessP0('${_event.businessName}'),
+                    appL10n().smsCapBusinessP0('${_event.businessName}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.primary,
@@ -465,12 +466,12 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
           ] else if (_needsBusinessPick) ...[
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).smsCapWhichBusinessDoesThisSmsBelong,
+              appL10n().smsCapWhichBusinessDoesThisSmsBelong,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).smsCapBecauseSeveralBusinessesAreActiveChoose,
+              appL10n().smsCapBecauseSeveralBusinessesAreActiveChoose,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -480,40 +481,40 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
           ] else ...[
             const SizedBox(height: 20),
             Text(
-              AppLocalizations.of(context).smsCapWhatIsThisAmountFor,
+              appL10n().smsCapWhatIsThisAmountFor,
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             _ActionTile(
               icon: Icons.account_balance_wallet_outlined,
-              title: AppLocalizations.of(context).receiptsAndPayments,
-              subtitle: AppLocalizations.of(context).smsCapAmountAndBankAccountArePre,
+              title: appL10n().receiptsAndPayments,
+              subtitle: appL10n().smsCapAmountAndBankAccountArePre,
               accent: theme.colorScheme.primary,
               onTap: _busy ? null : _openReceiptPayment,
             ),
             const SizedBox(height: 8),
             _ActionTile(
               icon: Icons.receipt_long_outlined,
-              title: AppLocalizations.of(context).smsCapExpenseIncome,
+              title: appL10n().smsCapExpenseIncome,
               subtitle: _direction == SmsBankDirection.credit
-                  ? AppLocalizations.of(context).smsCapSuggestedIncome
-                  : AppLocalizations.of(context).smsCapSuggestedExpense,
+                  ? appL10n().smsCapSuggestedIncome
+                  : appL10n().smsCapSuggestedExpense,
               accent: const Color(0xFF00897B),
               onTap: _busy ? null : _openExpenseIncome,
             ),
             const SizedBox(height: 8),
             _ActionTile(
               icon: Icons.description_outlined,
-              title: AppLocalizations.of(context).invoice,
-              subtitle: AppLocalizations.of(context).smsCapGoToANewInvoiceWith,
+              title: appL10n().invoice,
+              subtitle: appL10n().smsCapGoToANewInvoiceWith,
               accent: const Color(0xFF5E35B1),
               onTap: _busy ? null : _openInvoice,
             ),
             const SizedBox(height: 8),
             _ActionTile(
               icon: Icons.swap_horiz,
-              title: AppLocalizations.of(context).smsCapTransferBetweenAccounts,
-              subtitle: AppLocalizations.of(context).smsCapIfThisWasATransferBetween,
+              title: appL10n().smsCapTransferBetweenAccounts,
+              subtitle: appL10n().smsCapIfThisWasATransferBetween,
               accent: const Color(0xFFEF6C00),
               onTap: _busy ? null : _openTransfer,
             ),
@@ -521,7 +522,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => setState(() => _showRaw = !_showRaw),
-            child: Text(_showRaw ? AppLocalizations.of(context).smsCapHideSmsText : AppLocalizations.of(context).smsCapSmsDetails),
+            child: Text(_showRaw ? appL10n().smsCapHideSmsText : appL10n().smsCapSmsDetails),
           ),
           if (_showRaw)
             Container(
@@ -542,14 +543,14 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: _busy ? null : _later,
-                  child: Text(AppLocalizations.of(context).smsCapReviewLater),
+                  child: Text(appL10n().smsCapReviewLater),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: TextButton(
                   onPressed: _busy ? null : _dismiss,
-                  child: Text(AppLocalizations.of(context).smsCapIgnore),
+                  child: Text(appL10n().smsCapIgnore),
                 ),
               ),
             ],
@@ -571,7 +572,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
         for (final c in fromCandidates) ...[
           _ActionTile(
             icon: Icons.business_outlined,
-            title: c.businessName ?? AppLocalizations.of(context).smsBankBusinessP0('${c.businessId}'),
+            title: c.businessName ?? appL10n().smsBankBusinessP0('${c.businessId}'),
             subtitle: [
               if (c.bankAccountName != null) c.bankAccountName!,
               if (c.patternName != null) c.patternName!,
@@ -587,7 +588,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
     if (_userBusinesses.isEmpty) {
       return [
         Text(
-          AppLocalizations.of(context).smsCapNoBusinessWasFoundToSelect,
+          appL10n().smsCapNoBusinessWasFoundToSelect,
           style: theme.textTheme.bodyMedium,
         ),
       ];
@@ -598,7 +599,7 @@ class _SmsQuickCaptureBodyState extends State<_SmsQuickCaptureBody> {
         _ActionTile(
           icon: Icons.business_outlined,
           title: b.name,
-          subtitle: AppLocalizations.of(context).smsCapPostInThisBusiness,
+          subtitle: appL10n().smsCapPostInThisBusiness,
           accent: theme.colorScheme.primary,
           onTap: _busy ? null : () => _chooseBusinessId(b.id, businessName: b.name),
         ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
 /// اگر `dashboardColSpan` از داشبورد پاس داده شود و کمتر از این باشد، نمای فشرده (دو هفته اول) فعال می‌شود.
@@ -187,7 +188,7 @@ void _showDayEventsSheet(BuildContext context, String dayKey, List<Map<String, d
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(
-                          AppLocalizations.of(context).crmCalNoEvents,
+                          appL10n().crmCalNoEvents,
                           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                         ),
                       ),
@@ -214,7 +215,7 @@ void _showDayEventsSheet(BuildContext context, String dayKey, List<Map<String, d
                               overflow: TextOverflow.ellipsis,
                             ),
                             subtitle: Text(
-                              (e['kind']?.toString() == 'note') ? AppLocalizations.of(context).crmCalCalendarNote : AppLocalizations.of(context).rptLeftActivity,
+                              (e['kind']?.toString() == 'note') ? appL10n().crmCalCalendarNote : appL10n().rptLeftActivity,
                               style: theme.textTheme.bodySmall,
                             ),
                           );
@@ -315,12 +316,12 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
                     children: [
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).crmCalP0FullMonth('${monthTitle}'),
+                          appL10n().crmCalP0FullMonth('${monthTitle}'),
                           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                       IconButton(
-                        tooltip: AppLocalizations.of(context).close,
+                        tooltip: appL10n().close,
                         onPressed: () => Navigator.pop(ctx),
                         icon: const Icon(Icons.close),
                       ),
@@ -515,7 +516,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
     if (payload['forbidden'] == true) {
       return Center(
         child: Text(
-          AppLocalizations.of(context).crmCalCrmAccessIsRequiredToView,
+          appL10n().crmCalCrmAccessIsRequiredToView,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
           textAlign: TextAlign.center,
         ),
@@ -524,7 +525,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
 
     final err = payload['error'];
     if (err != null && err.toString().isNotEmpty && err != 'NO_CONTEXT') {
-      return Center(child: Text(AppLocalizations.of(context).docDlgErrorP0('${err}'), style: theme.textTheme.bodySmall));
+      return Center(child: Text(appL10n().docDlgErrorP0('${err}'), style: theme.textTheme.bodySmall));
     }
 
     final dy = (payload['display_year'] as num?)?.toInt();
@@ -546,7 +547,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
     }
 
     final isJalali = widget.isJalali;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     late final int monthLength;
     late final int leadingBlanks;
     late final List<String> weekdayLabels;
@@ -593,7 +594,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
             Row(
               children: [
                 IconButton(
-                  tooltip: AppLocalizations.of(context).crmNotesMonthPrev,
+                  tooltip: appL10n().crmNotesMonthPrev,
                   constraints: mini || isCompact
                       ? const BoxConstraints(minWidth: 40, minHeight: 40)
                       : null,
@@ -618,7 +619,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
                   ),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).crmNotesMonthNext,
+                  tooltip: appL10n().crmNotesMonthNext,
                   constraints: mini || isCompact
                       ? const BoxConstraints(minWidth: 40, minHeight: 40)
                       : null,
@@ -637,8 +638,8 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
             ),
             Text(
               mini
-                  ? (isJalali ? AppLocalizations.of(context).crmCalCompactViewJalaliCalendar : AppLocalizations.of(context).crmCalCompactViewGregorianCalendar)
-                  : (isJalali ? AppLocalizations.of(context).crmCalJalaliCalendar : AppLocalizations.of(context).crmCalGregorianCalendar),
+                  ? (isJalali ? appL10n().crmCalCompactViewJalaliCalendar : appL10n().crmCalCompactViewGregorianCalendar)
+                  : (isJalali ? appL10n().crmCalJalaliCalendar : appL10n().crmCalGregorianCalendar),
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.outline,
@@ -684,7 +685,7 @@ class _CrmCalendarDashboardWidgetState extends State<CrmCalendarDashboardWidget>
                     todayG: todayG,
                   ),
                   icon: const Icon(Icons.calendar_view_month_outlined, size: 20),
-                  label: Text(AppLocalizations.of(context).crmCalViewFullMonth),
+                  label: Text(appL10n().crmCalViewFullMonth),
                 ),
               ),
             ],

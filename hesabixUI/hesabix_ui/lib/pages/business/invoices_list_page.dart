@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -265,7 +266,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         });
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).invLstErrorLoadingInvoiceTagsP0('${e}'));
+      debugPrint(appL10n().invLstErrorLoadingInvoiceTagsP0('${e}'));
       if (mounted) setState(() => _loadingInvoiceTags = false);
     }
   }
@@ -290,7 +291,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           setState(() {
             _projectFilterOptions = projects.map((p) => FilterOption(
               value: p['id'].toString(),
-              label: p['name'] ?? AppLocalizations.of(context).rpProjectP0('${p['id']}'),
+              label: p['name'] ?? appL10n().rpProjectP0('${p['id']}'),
               description: p['code'],
             )).toList();
             _loadingProjects = false;
@@ -298,7 +299,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         }
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).expIncCouldNotLoadProjectsP0('${e}'));
+      debugPrint(appL10n().expIncCouldNotLoadProjectsP0('${e}'));
       if (mounted) setState(() => _loadingProjects = false);
     }
   }
@@ -334,7 +335,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final contentPadding = ResponsiveHelper.getPadding(context);
 
@@ -442,7 +443,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
             IconButton.filledTonal(
               onPressed: () => _openMobileFiltersSheet(t),
               icon: const Icon(Icons.tune),
-              tooltip: AppLocalizations.of(context).filters,
+              tooltip: appL10n().filters,
             ),
             if (_hasExternalFiltersActive()) ...[
               const SizedBox(width: 8),
@@ -479,7 +480,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
               FilledButton.tonalIcon(
                 onPressed: () => setState(() => _showDesktopFilters = !_showDesktopFilters),
                 icon: Icon(_showDesktopFilters ? Icons.expand_less : Icons.tune),
-                label: Text(_showDesktopFilters ? AppLocalizations.of(context).rpCloseFilters : AppLocalizations.of(context).filters),
+                label: Text(_showDesktopFilters ? appL10n().rpCloseFilters : appL10n().filters),
               ),
               if (_hasExternalFiltersActive()) ...[
                 const SizedBox(width: 8),
@@ -596,7 +597,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           .cast<String?>()
           .firstWhere((e) => e != null && e!.isNotEmpty, orElse: () => null);
       chips.add(Chip(
-        label: Text(label ?? AppLocalizations.of(context).rpProjectP02('${_selectedProjectId}')),
+        label: Text(label ?? appL10n().rpProjectP02('${_selectedProjectId}')),
         avatar: const Icon(Icons.folder_open, size: 16),
       ));
     }
@@ -622,7 +623,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
     }
 
     if (_selectedTagIds.isNotEmpty) {
-      final label = _tagMatch == 'all' ? AppLocalizations.of(context).invLstTagAll : AppLocalizations.of(context).invLstTagAny;
+      final label = _tagMatch == 'all' ? appL10n().invLstTagAll : appL10n().invLstTagAny;
       chips.add(Chip(
         label: Text('$label (${_selectedTagIds.length})'),
         avatar: const Icon(Icons.label, size: 16),
@@ -668,7 +669,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 children: [
                   Row(
                     children: [
-                      Text(AppLocalizations.of(context).filters, style: Theme.of(context).textTheme.titleMedium),
+                      Text(appL10n().filters, style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
                         onPressed: () {
@@ -835,7 +836,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 authStore: widget.authStore,
                 calendarController: widget.calendarController,
                 allowNull: true,
-                labelText: AppLocalizations.of(context).documentProject,
+                labelText: appL10n().documentProject,
               ),
             ),
           ],
@@ -939,13 +940,13 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
-          child: Text(AppLocalizations.of(context).invLstTagFilter, style: Theme.of(context).textTheme.titleSmall),
+          child: Text(appL10n().invLstTagFilter, style: Theme.of(context).textTheme.titleSmall),
         ),
         const SizedBox(height: 6),
         SegmentedButton<String>(
           segments: [
-            ButtonSegment<String>(value: 'any', label: Text(AppLocalizations.of(context).matchModeAny), icon: Icon(Icons.filter_alt_outlined)),
-            ButtonSegment<String>(value: 'all', label: Text(AppLocalizations.of(context).invLstAllTogether), icon: Icon(Icons.join_inner)),
+            ButtonSegment<String>(value: 'any', label: Text(appL10n().matchModeAny), icon: Icon(Icons.filter_alt_outlined)),
+            ButtonSegment<String>(value: 'all', label: Text(appL10n().invLstAllTogether), icon: Icon(Icons.join_inner)),
           ],
           selected: {tagMatch},
           onSelectionChanged: (set) => onTagMatchChanged(set.first),
@@ -991,7 +992,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       authStore: widget.authStore, // برای بررسی دسترسی به ایجاد پروژه
       calendarController: widget.calendarController, // برای دیالوگ ایجاد پروژه
       allowNull: true,
-      labelText: AppLocalizations.of(context).documentProject,
+      labelText: appL10n().documentProject,
     );
   }
 
@@ -1018,7 +1019,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         columns: [
           CustomColumn(
             'summary',
-            AppLocalizations.of(context).invoice,
+            appL10n().invoice,
             sortable: false,
             searchable: false,
             width: ColumnWidth.extraLarge,
@@ -1057,15 +1058,15 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         errorMessage: t.errorLoadingInvoices,
         customHeaderActions: [
           Tooltip(
-            message: AppLocalizations.of(context).invLstImportInvoicesFromAnExcelFile,
+            message: appL10n().invLstImportInvoicesFromAnExcelFile,
             child: IconButton(
               onPressed: _onImport,
               icon: const Icon(Icons.upload_file),
-              tooltip: AppLocalizations.of(context).importFromExcel,
+              tooltip: appL10n().importFromExcel,
             ),
           ),
         ],
-        footerTotals: { 'total_amount': AppLocalizations.of(context).invLstThisPageTotal },
+        footerTotals: { 'total_amount': appL10n().invLstThisPageTotal },
         expandBodyHeightToFitRows: true,
         onAllFiltersCleared: _onDataTableAllFiltersCleared,
       );
@@ -1222,7 +1223,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         // طرف حساب
         TextColumn(
           'counterparty',
-          AppLocalizations.of(context).fixedAssetsCounterparty,
+          appL10n().fixedAssetsCounterparty,
           width: ColumnWidth.medium,
           formatter: (item) {
             final it = item as InvoiceListItem;
@@ -1255,26 +1256,26 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           'total_amount',
           t.totalAmount,
           width: ColumnWidth.large,
-          formatter: (item) => item.totalAmount != null ? '${formatWithThousands(item.totalAmount!, decimalPlaces: 2)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}' : '-',
+          formatter: (item) => item.totalAmount != null ? '${formatWithThousands(item.totalAmount!, decimalPlaces: 2)} ${item.currencyCode ?? appL10n().invTxRial}' : '-',
         ),
         // مبلغ پرداخت‌شده فاکتور
         TextColumn(
           'paid_amount',
           t.invoicePaidAmount,
           width: ColumnWidth.large,
-          formatter: (item) => item.paidAmount != null ? '${formatWithThousands(item.paidAmount!, decimalPlaces: 2)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}' : '-',
+          formatter: (item) => item.paidAmount != null ? '${formatWithThousands(item.paidAmount!, decimalPlaces: 2)} ${item.currencyCode ?? appL10n().invTxRial}' : '-',
         ),
         // مبلغ باقی‌مانده فاکتور
         TextColumn(
           'remaining_amount',
           t.invoiceRemainingAmount,
           width: ColumnWidth.large,
-          formatter: (item) => item.remainingAmount != null ? '${formatWithThousands(item.remainingAmount!, decimalPlaces: 2)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}' : '-',
+          formatter: (item) => item.remainingAmount != null ? '${formatWithThousands(item.remainingAmount!, decimalPlaces: 2)} ${item.currencyCode ?? appL10n().invTxRial}' : '-',
         ),
         // سود
         CustomColumn(
           'total_profit',
-          AppLocalizations.of(context).installmentsTableInterest,
+          appL10n().installmentsTableInterest,
           sortable: true,
           searchable: false,
           width: ColumnWidth.medium,
@@ -1345,7 +1346,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         // پروژه
         TextColumn(
           'project_name',
-          AppLocalizations.of(context).documentProject,
+          appL10n().documentProject,
           width: ColumnWidth.medium,
           formatter: (item) => item.projectName ?? '-',
           searchable: true,
@@ -1354,7 +1355,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         ),
         CustomColumn(
           'tags_display',
-          AppLocalizations.of(context).pubShareTags,
+          appL10n().pubShareTags,
           width: ColumnWidth.large,
           sortable: false,
           searchable: false,
@@ -1434,7 +1435,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       customHeaderActions: [
         if (widget.authStore.canWriteSection('invoices'))
           Tooltip(
-            message: AppLocalizations.of(context).deleteSelected,
+            message: appL10n().deleteSelected,
             child: FilledButton.icon(
               onPressed: _selectedCount > 0 ? _onBulkDelete : null,
               style: FilledButton.styleFrom(
@@ -1442,46 +1443,46 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
               ),
               icon: const Icon(Icons.delete_forever),
-              label: Text(AppLocalizations.of(context).rpDeleteP0('${_selectedCount}')),
+              label: Text(appL10n().rpDeleteP0('${_selectedCount}')),
             ),
           ),
         if (widget.authStore.hasBusinessPermission('inventory', 'write')) ...[
           Tooltip(
-            message: AppLocalizations.of(context).invLstCreateWarehouseTransferDraftsForThe,
+            message: appL10n().invLstCreateWarehouseTransferDraftsForThe,
             child: FilledButton.tonalIcon(
               onPressed: _selectedCount > 0 ? _onBulkCreateWarehouseDraft : null,
               icon: const Icon(Icons.add_box_outlined),
-              label: Text(AppLocalizations.of(context).invLstTransferDraftP0('${_selectedCount}')),
+              label: Text(appL10n().invLstTransferDraftP0('${_selectedCount}')),
             ),
           ),
           Tooltip(
-            message: AppLocalizations.of(context).invLstPostTransferDraftsInTheDialog,
+            message: appL10n().invLstPostTransferDraftsInTheDialog,
             child: FilledButton.tonalIcon(
               onPressed: _selectedCount > 0 ? _onBulkPostWarehouseDocuments : null,
               icon: const Icon(Icons.check_circle_outline),
-              label: Text(AppLocalizations.of(context).invLstIssueTransferP0('${_selectedCount}')),
+              label: Text(appL10n().invLstIssueTransferP0('${_selectedCount}')),
             ),
           ),
           Tooltip(
-            message: AppLocalizations.of(context).invLstDeleteDraftsOrCancelPostedTransfers,
+            message: appL10n().invLstDeleteDraftsOrCancelPostedTransfers,
             child: FilledButton.tonalIcon(
               onPressed: _selectedCount > 0 ? _onBulkRemoveInvoiceWarehouseDocuments : null,
               icon: const Icon(Icons.inventory_2_outlined),
-              label: Text(AppLocalizations.of(context).invLstDeleteRelatedTransfersP0('${_selectedCount}')),
+              label: Text(appL10n().invLstDeleteRelatedTransfersP0('${_selectedCount}')),
             ),
           ),
         ],
         Tooltip(
-          message: AppLocalizations.of(context).invLstImportInvoicesFromAnExcelFile,
+          message: appL10n().invLstImportInvoicesFromAnExcelFile,
           child: IconButton(
             onPressed: _onImport,
             icon: const Icon(Icons.upload_file),
-            tooltip: AppLocalizations.of(context).importFromExcel,
+            tooltip: appL10n().importFromExcel,
           ),
         ),
       ],
       footerTotals: {
-        'total_amount': AppLocalizations.of(context).invLstThisPageTotal,
+        'total_amount': appL10n().invLstThisPageTotal,
         'paid_amount': t.invoicePaidAmount,
         'remaining_amount': t.invoiceRemainingAmount,
       },
@@ -1492,16 +1493,16 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
 
   Widget _buildMobileInvoiceSummaryCard(InvoiceListItem invoice) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final amount = invoice.totalAmount != null
-        ? '${formatWithThousands(invoice.totalAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? AppLocalizations.of(context).invTxRial}'
+        ? '${formatWithThousands(invoice.totalAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? appL10n().invTxRial}'
         : '-';
     final paidStr = invoice.paidAmount != null
-        ? '${formatWithThousands(invoice.paidAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? AppLocalizations.of(context).invTxRial}'
+        ? '${formatWithThousands(invoice.paidAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? appL10n().invTxRial}'
         : null;
     final remainingStr = invoice.remainingAmount != null
-        ? '${formatWithThousands(invoice.remainingAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? AppLocalizations.of(context).invTxRial}'
+        ? '${formatWithThousands(invoice.remainingAmount!, decimalPlaces: 2)} ${invoice.currencyCode ?? appL10n().invTxRial}'
         : null;
     final dateText = HesabixDateUtils.formatForDisplay(invoice.documentDate, widget.calendarController.isJalali);
     final typeText = (invoice.documentTypeName).trim().isNotEmpty ? invoice.documentTypeName : _invoiceTypeLabel(t, invoice.documentType);
@@ -1809,18 +1810,18 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: Text(AppLocalizations.of(context).documentConfirmBulkDeleteTitle),
+          title: Text(appL10n().documentConfirmBulkDeleteTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).invLstSelectedInvoicesP0('${ids.length}')),
+              Text(appL10n().invLstSelectedInvoicesP0('${ids.length}')),
               const SizedBox(height: 8),
-              Text(AppLocalizations.of(context).rpThisActionCannotBeUndoneContinue),
+              Text(appL10n().rpThisActionCannotBeUndoneContinue),
               if (codes.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                  AppLocalizations.of(context).rpSampleCodesP0P1('${codes.take(5).join(', ')}', '${codes.length > 5 ? ' ...' : ''}'),
+                  appL10n().rpSampleCodesP0P1('${codes.take(5).join(', ')}', '${codes.length > 5 ? ' ...' : ''}'),
                 ),
               ],
             ],
@@ -1828,11 +1829,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(AppLocalizations.of(context).reportTemplateDelete),
+              child: Text(appL10n().reportTemplateDelete),
             ),
           ],
         );
@@ -1870,7 +1871,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       if (deleted.isNotEmpty) {
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).invLstP0InvoicesWereDeleted('${deleted.length}'),
+          message: appL10n().invLstP0InvoicesWereDeleted('${deleted.length}'),
         );
       }
       if (skippedList.isNotEmpty) {
@@ -1880,11 +1881,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         }).join('؛ ');
         SnackBarHelper.showWarning(
           context,
-          message: AppLocalizations.of(context).invLstP0InvoicesWereNotDeletedP1('${skippedList.length}', '${sample}'),
+          message: appL10n().invLstP0InvoicesWereNotDeletedP1('${skippedList.length}', '${sample}'),
         );
       }
       if (deleted.isEmpty && skippedList.isEmpty) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).invLstTheOperationCompleted);
+        SnackBarHelper.show(context, message: appL10n().invLstTheOperationCompleted);
       }
 
       if (mounted) {
@@ -1925,19 +1926,19 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setLocal) {
           return AlertDialog(
-            title: Text(AppLocalizations.of(context).invLstBulkWarehouseTransfer),
+            title: Text(appL10n().invLstBulkWarehouseTransfer),
             content: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${AppLocalizations.of(context).invLstIfAPostedTransferAlreadyExists}${AppLocalizations.of(context).invLstTheThirdOptionRunsTheSame}',
+                    '${appL10n().invLstIfAPostedTransferAlreadyExists}${appL10n().invLstTheThirdOptionRunsTheSame}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
                   RadioListTile<String>(
-                    title: Text(AppLocalizations.of(context).invLstSkipTheInvoiceIfItHas),
-                    subtitle: Text(AppLocalizations.of(context).invLstThatInvoiceIsIgnoredInThe),
+                    title: Text(appL10n().invLstSkipTheInvoiceIfItHas),
+                    subtitle: Text(appL10n().invLstThatInvoiceIsIgnoredInThe),
                     value: 'skip',
                     groupValue: policy,
                     onChanged: (v) {
@@ -1945,8 +1946,8 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                     },
                   ),
                   RadioListTile<String>(
-                    title: Text(AppLocalizations.of(context).invLstPostDraftsOnly),
-                    subtitle: Text(AppLocalizations.of(context).invLstPreviousPostedTransfersAreLeftUnchanged),
+                    title: Text(appL10n().invLstPostDraftsOnly),
+                    subtitle: Text(appL10n().invLstPreviousPostedTransfersAreLeftUnchanged),
                     value: 'post_drafts_only',
                     groupValue: policy,
                     onChanged: (v) {
@@ -1954,8 +1955,8 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                     },
                   ),
                   RadioListTile<String>(
-                    title: Text(AppLocalizations.of(context).invLstSafelyDeleteAllPreviousTransfersThen),
-                    subtitle: Text(AppLocalizations.of(context).invLstAWarehouseBlockErrorsOnlyThat),
+                    title: Text(appL10n().invLstSafelyDeleteAllPreviousTransfersThen),
+                    subtitle: Text(appL10n().invLstAWarehouseBlockErrorsOnlyThat),
                     value: 'remove_all_then_create_and_post',
                     groupValue: policy,
                     onChanged: (v) {
@@ -1968,11 +1969,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, policy),
-                child: Text(AppLocalizations.of(context).authContinue),
+                child: Text(appL10n().authContinue),
               ),
             ],
           );
@@ -1982,7 +1983,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
     if (chosen == null || !mounted) return;
 
     await _confirmAndRunBulkWarehouse(
-      title: AppLocalizations.of(context).invLstBulkIssueTransfers,
+      title: appL10n().invLstBulkIssueTransfers,
       confirmMessage: '',
       operation: 'post_drafts',
       existingPostedPolicy: chosen,
@@ -2011,11 +2012,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(AppLocalizations.of(context).authContinue),
+              child: Text(appL10n().authContinue),
             ),
           ],
         ),
@@ -2065,7 +2066,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         context: context,
         useRootNavigator: true,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).invLstWarehouseResultPerInvoice),
+          title: Text(appL10n().invLstWarehouseResultPerInvoice),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(
@@ -2073,7 +2074,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    AppLocalizations.of(context).invLstSucceededP0FailedSkippedP1('${okCount}', '${failCount}'),
+                    appL10n().invLstSucceededP0FailedSkippedP1('${okCount}', '${failCount}'),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 12),
@@ -2088,11 +2089,11 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                     final hint = m['hint']?.toString();
                     final postedWh = m['posted_warehouse_document_ids'];
                     final lines = <String>[
-                      if (code != null && code.isNotEmpty) AppLocalizations.of(context).invLstInvoiceCodeP0('${code}'),
-                      if (codeErr != null && codeErr.isNotEmpty) AppLocalizations.of(context).invLstErrorCodeP0('${codeErr}'),
+                      if (code != null && code.isNotEmpty) appL10n().invLstInvoiceCodeP0('${code}'),
+                      if (codeErr != null && codeErr.isNotEmpty) appL10n().invLstErrorCodeP0('${codeErr}'),
                       if (msg != null && msg.isNotEmpty) msg,
-                      if (postedWh != null && success) AppLocalizations.of(context).invLstIssuedTransfersP0('${postedWh}'),
-                      if (blockWh != null && blockWh.isNotEmpty) AppLocalizations.of(context).invLstTransferP0('${blockWh}'),
+                      if (postedWh != null && success) appL10n().invLstIssuedTransfersP0('${postedWh}'),
+                      if (blockWh != null && blockWh.isNotEmpty) appL10n().invLstTransferP0('${blockWh}'),
                       if (hint != null && hint.isNotEmpty) hint,
                     ];
                     return Padding(
@@ -2107,7 +2108,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                           success ? Icons.check_circle : Icons.warning_amber_rounded,
                           color: success ? SemanticColorResolver.positive(context) : Colors.deepOrange,
                         ),
-                        title: Text(AppLocalizations.of(context).invLstInvoiceIdP0('${id ?? "-"}')),
+                        title: Text(appL10n().invLstInvoiceIdP0('${id ?? "-"}')),
                         subtitle: Text(lines.where((e) => e.isNotEmpty).join('\n')),
                       ),
                     );
@@ -2119,7 +2120,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).close),
+              child: Text(appL10n().close),
             ),
           ],
         ),
@@ -2129,31 +2130,31 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       rootNav.pop();
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).invLstWarehouseErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().invLstWarehouseErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
 
   Future<void> _onBulkCreateWarehouseDraft() async {
     await _confirmAndRunBulkWarehouse(
-      title: AppLocalizations.of(context).invLstSaveWarehouseTransferDrafts,
+      title: appL10n().invLstSaveWarehouseTransferDrafts,
       confirmMessage:
-          '${AppLocalizations.of(context).invLstForEachSelectedInvoiceDraftTransfers}${AppLocalizations.of(context).invLstIfOneInvoiceErrorsTheOthers}',
+          '${appL10n().invLstForEachSelectedInvoiceDraftTransfers}${appL10n().invLstIfOneInvoiceErrorsTheOthers}',
       operation: 'create_draft',
     );
   }
 
   Future<void> _onBulkRemoveInvoiceWarehouseDocuments() async {
     await _confirmAndRunBulkWarehouse(
-      title: AppLocalizations.of(context).invLstDeleteCancelTransfersLinkedToThe,
+      title: appL10n().invLstDeleteCancelTransfersLinkedToThe,
       confirmMessage:
-          '${AppLocalizations.of(context).invLstDraftsAreDeletedPostedTransfersAre}${AppLocalizations.of(context).invLstIfLaterTransfersForExampleA}',
+          '${appL10n().invLstDraftsAreDeletedPostedTransfersAre}${appL10n().invLstIfLaterTransfersForExampleA}',
       operation: 'remove_linked',
     );
   }
 
   Future<void> _onDelete(InvoiceListItem item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     // دریافت اطلاعات حذف
     Map<String, dynamic>? deleteInfo;
@@ -2166,7 +2167,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
       );
       return;
     }
@@ -2217,13 +2218,13 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
                 ...nonZeroPayments.take(3).map((p) => Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    '• ${p['code']} (${p['type'] == 'receipt' ? AppLocalizations.of(context).docTypeReceipt : AppLocalizations.of(context).docTypePayment}): ${formatWithThousands(p['amount'] ?? 0)}',
+                    '• ${p['code']} (${p['type'] == 'receipt' ? appL10n().docTypeReceipt : appL10n().docTypePayment}): ${formatWithThousands(p['amount'] ?? 0)}',
                     style: TextStyle(fontSize: 12),
                   ),
                 )),
                 if (nonZeroPayments.length > 3)
                   Text(
-                    AppLocalizations.of(context).invLstAndP0MoreDocuments('${nonZeroPayments.length - 3}'),
+                    appL10n().invLstAndP0MoreDocuments('${nonZeroPayments.length - 3}'),
                     style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
                   ),
               ],
@@ -2391,7 +2392,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
   }
 
   Future<void> _onAddToTaxWorkspace(InvoiceListItem item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     // فقط برای فاکتورهای فروش و برگشت از فروش و غیر پیش‌نویس
     final isSalesOrReturn = item.documentType == 'invoice_sales' || item.documentType == 'invoice_sales_return';
@@ -2462,7 +2463,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
   }
 
   Future<void> _onRemoveFromTaxWorkspace(InvoiceListItem item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final confirmed = await showDialog<bool>(
       context: context,

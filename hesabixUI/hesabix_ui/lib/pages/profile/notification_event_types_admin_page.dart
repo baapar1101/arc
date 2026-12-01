@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_notification_event_types_service.dart';
 import '../../utils/error_extractor.dart';
@@ -29,25 +30,25 @@ class _NotificationEventTypesAdminPageState
   String _categoryLabel(String key) {
     switch (key) {
       case 'sales':
-        return AppLocalizations.of(context).sales;
+        return appL10n().sales;
       case 'purchases':
-        return AppLocalizations.of(context).buy;
+        return appL10n().buy;
       case 'financial':
-        return AppLocalizations.of(context).workflowCategoryFinancial;
+        return appL10n().workflowCategoryFinancial;
       case 'crm':
         return 'CRM';
       case 'documents':
-        return AppLocalizations.of(context).documents;
+        return appL10n().documents;
       case 'people':
-        return AppLocalizations.of(context).people;
+        return appL10n().people;
       case 'warehouse':
-        return AppLocalizations.of(context).advancedProductionColWarehouse;
+        return appL10n().advancedProductionColWarehouse;
       case 'distribution':
-        return AppLocalizations.of(context).aNotificationEventTypesAdminDistribution;
+        return appL10n().aNotificationEventTypesAdminDistribution;
       case 'repair_shop':
-        return AppLocalizations.of(context).repairShopMenu;
+        return appL10n().repairShopMenu;
       case 'warranty':
-        return AppLocalizations.of(context).warranty;
+        return appL10n().warranty;
       default:
         return key;
     }
@@ -117,20 +118,20 @@ class _NotificationEventTypesAdminPageState
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${AppLocalizations.of(context).aNotificationEventTypesAdminDefaultTemplate} — ${item['name'] ?? code}'),
+        title: Text('${appL10n().aNotificationEventTypesAdminDefaultTemplate} — ${item['name'] ?? code}'),
         content: SizedBox(
           width: 560,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('${AppLocalizations.of(context).aNotificationEventTypesAdminEventCode}: $code', style: Theme.of(ctx).textTheme.bodySmall),
+                Text('${appL10n().aNotificationEventTypesAdminEventCode}: $code', style: Theme.of(ctx).textTheme.bodySmall),
                 const SizedBox(height: 8),
                 TextField(
                   controller: smsCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultSmsTemplate,
+                    labelText: appL10n().aNotificationEventTypesAdminDefaultSmsTemplate,
                     border: const OutlineInputBorder(),
                   ),
                   maxLines: 4,
@@ -140,7 +141,7 @@ class _NotificationEventTypesAdminPageState
                   controller: emailSubjectCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultEmailSubject,
+                    labelText: appL10n().aNotificationEventTypesAdminDefaultEmailSubject,
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -149,7 +150,7 @@ class _NotificationEventTypesAdminPageState
                   controller: emailBodyCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultEmailBody,
+                    labelText: appL10n().aNotificationEventTypesAdminDefaultEmailBody,
                     border: const OutlineInputBorder(),
                   ),
                   maxLines: 8,
@@ -159,10 +160,10 @@ class _NotificationEventTypesAdminPageState
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).save),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -186,7 +187,7 @@ class _NotificationEventTypesAdminPageState
       emailBodyCtrl.dispose();
       emailSubjectCtrl.dispose();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultTemplatesSaved);
+      SnackBarHelper.show(context, message: appL10n().aNotificationEventTypesAdminDefaultTemplatesSaved);
       await _load();
     } catch (e) {
       smsCtrl.dispose();
@@ -200,8 +201,8 @@ class _NotificationEventTypesAdminPageState
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aNotificationEventTypesAdminDefaultTemplates,
-      subtitle: AppLocalizations.of(context).aNotificationEventTypesAdminSmsAndEmailUseTheseTexts,
+      title: appL10n().aNotificationEventTypesAdminDefaultTemplates,
+      subtitle: appL10n().aNotificationEventTypesAdminSmsAndEmailUseTheseTexts,
       body: Padding(
         padding: context.settingsHub.pagePadding,
         child: Column(
@@ -213,7 +214,7 @@ class _NotificationEventTypesAdminPageState
                   child: TextField(
                     controller: _searchCtrl,
                     decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context).aNotificationEventTypesAdminSearchByEventNameOrCode,
+                      hintText: appL10n().aNotificationEventTypesAdminSearchByEventNameOrCode,
                       prefixIcon: const Icon(Icons.search),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -230,9 +231,9 @@ class _NotificationEventTypesAdminPageState
                 const SizedBox(width: 12),
                 DropdownButton<String?>(
                   value: _categoryFilter,
-                  hint: Text(AppLocalizations.of(context).procCategory),
+                  hint: Text(appL10n().procCategory),
                   items: [
-                    DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).productCategoryFilterBrowseAll)),
+                    DropdownMenuItem(value: null, child: Text(appL10n().productCategoryFilterBrowseAll)),
                     ..._categoryKeys.map(
                       (key) => DropdownMenuItem(value: key, child: Text(_categoryLabel(key))),
                     ),
@@ -253,7 +254,7 @@ class _NotificationEventTypesAdminPageState
                   : _error != null
                       ? Center(child: Text(_error!))
                       : _items.isEmpty
-                          ? Center(child: Text(AppLocalizations.of(context).aNotificationEventTypesAdminNoEventsFound))
+                          ? Center(child: Text(appL10n().aNotificationEventTypesAdminNoEventsFound))
                           : ListView.separated(
                               itemCount: _items.length,
                               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -271,14 +272,14 @@ class _NotificationEventTypesAdminPageState
                                     children: [
                                       if (hasSms)
                                         Tooltip(
-                                          message: AppLocalizations.of(context).notificationsChannelSms,
+                                          message: appL10n().notificationsChannelSms,
                                           child: Icon(Icons.sms, size: 18, color: SemanticColorResolver.positive(context)),
                                         ),
                                       if (hasEmail)
                                         Padding(
                                           padding: EdgeInsets.only(left: 6),
                                           child: Tooltip(
-                                            message: AppLocalizations.of(context).email,
+                                            message: appL10n().email,
                                             child: Icon(Icons.email, size: 18, color: SemanticColorResolver.info(context)),
                                           ),
                                         ),

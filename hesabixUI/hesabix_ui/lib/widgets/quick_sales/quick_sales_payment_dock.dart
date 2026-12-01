@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -322,7 +323,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
         button.targetCurrencyId != widget.currencyId) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).qsDockThisButtonCurrencyDoesNotMatch,
+        message: appL10n().qsDockThisButtonCurrencyDoesNotMatch,
         isError: true,
       );
       return;
@@ -330,7 +331,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     if (widget.payments.length >= _maxPaymentLines) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).qsDockAMaximumOf50PaymentRows,
+        message: appL10n().qsDockAMaximumOf50PaymentRows,
         isError: true,
       );
       return;
@@ -339,7 +340,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     if (amount <= _epsilon) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).qsDockEnterThePaymentAmount,
+        message: appL10n().qsDockEnterThePaymentAmount,
         isError: true,
       );
       _amountFocus.requestFocus();
@@ -392,11 +393,11 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
 
   String _paymentTitle(InvoiceTransaction payment) => switch (payment.type) {
     TransactionType.cashRegister =>
-      AppLocalizations.of(context).qsDockReceivedAtP0('${payment.cashRegisterName ?? AppLocalizations.of(context).expIncSvcCashRegister}'),
-    TransactionType.bank => AppLocalizations.of(context).qsDockReceivedAtP0('${payment.bankName ?? AppLocalizations.of(context).expIncSvcBank}'),
-    TransactionType.person => AppLocalizations.of(context).qsDockReceivedWithP0('${payment.personName ?? AppLocalizations.of(context).expIncSvcPerson}'),
-    TransactionType.check => AppLocalizations.of(context).qsDockReceivedByCheckP0('${payment.checkNumber ?? ''}'),
-    _ => payment.type.localizedLabel(AppLocalizations.of(context)),
+      appL10n().qsDockReceivedAtP0('${payment.cashRegisterName ?? appL10n().expIncSvcCashRegister}'),
+    TransactionType.bank => appL10n().qsDockReceivedAtP0('${payment.bankName ?? appL10n().expIncSvcBank}'),
+    TransactionType.person => appL10n().qsDockReceivedWithP0('${payment.personName ?? appL10n().expIncSvcPerson}'),
+    TransactionType.check => appL10n().qsDockReceivedByCheckP0('${payment.checkNumber ?? ''}'),
+    _ => payment.type.localizedLabel(appL10n()),
   };
 
   IconData _paymentIcon(TransactionType type) => switch (type) {
@@ -579,12 +580,12 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
             Icon(Icons.account_balance_wallet_outlined, color: cs.primary),
             const SizedBox(width: 8),
             Text(
-              AppLocalizations.of(context).qsDockPaymentsP0('${widget.payments.length}'),
+              appL10n().qsDockPaymentsP0('${widget.payments.length}'),
               style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
             Text(
-              AppLocalizations.of(context).qsDockTotalP0P1('${_format(_paid)}', '${widget.currencyUnit}'),
+              appL10n().qsDockTotalP0P1('${_format(_paid)}', '${widget.currencyUnit}'),
               style: TextStyle(
                 color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -608,11 +609,11 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _SummaryValue(
-                  label: AppLocalizations.of(context).qsDockSettleable,
+                  label: appL10n().qsDockSettleable,
                   value: _format(widget.paymentTarget),
                 ),
-                _SummaryValue(label: AppLocalizations.of(context).quickSalesPayPaidLabel, value: _format(_paid)),
-                _SummaryValue(label: AppLocalizations.of(context).installmentsTableRemaining, value: _format(_remaining)),
+                _SummaryValue(label: appL10n().quickSalesPayPaidLabel, value: _format(_paid)),
+                _SummaryValue(label: appL10n().installmentsTableRemaining, value: _format(_remaining)),
               ],
             ),
           ),
@@ -621,7 +622,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
         if (widget.payments.isEmpty)
           Padding(
             padding: EdgeInsets.all(12),
-            child: Text(AppLocalizations.of(context).qsDockNoPaymentHasBeenRecordedYet),
+            child: Text(appL10n().qsDockNoPaymentHasBeenRecordedYet),
           ),
         for (final payment in widget.payments)
           Card(
@@ -641,7 +642,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       const SizedBox(width: 8),
                       Expanded(child: Text(_paymentTitle(payment))),
                       IconButton(
-                        tooltip: AppLocalizations.of(context).loanFacilityDeletePayment,
+                        tooltip: appL10n().loanFacilityDeletePayment,
                         color: cs.error,
                         onPressed: widget.enabled
                             ? () => _removePayment(payment.id)
@@ -670,7 +671,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       ),
                     ],
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).loanFacilityAmount,
+                      labelText: appL10n().loanFacilityAmount,
                       suffixText: widget.currencyUnit,
                       border: const OutlineInputBorder(),
                     ),
@@ -710,19 +711,19 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
 
   Widget _buildSummary(ColorScheme cs, {bool horizontal = false}) {
     final figures = [
-      _SummaryValue(label: AppLocalizations.of(context).installmentsSummaryTotal, value: _format(widget.invoiceTotal)),
-      _SummaryValue(label: AppLocalizations.of(context).quickSalesPayPaidLabel, value: _format(_paid)),
+      _SummaryValue(label: appL10n().installmentsSummaryTotal, value: _format(widget.invoiceTotal)),
+      _SummaryValue(label: appL10n().quickSalesPayPaidLabel, value: _format(_paid)),
     ];
     final actions = [
       OutlinedButton.icon(
         onPressed: widget.enabled ? widget.onSave : null,
         icon: const Icon(Icons.save_outlined),
-        label: Text(AppLocalizations.of(context).submit),
+        label: Text(appL10n().submit),
       ),
       FilledButton.icon(
         onPressed: widget.enabled ? widget.onSaveAndPrint : null,
         icon: const Icon(Icons.print_outlined),
-        label: Text(AppLocalizations.of(context).qsSubmitAndPrint),
+        label: Text(appL10n().qsSubmitAndPrint),
       ),
     ];
     if (horizontal) {
@@ -764,7 +765,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     if (widget.payments.isEmpty) {
       return Center(
         child: Text(
-          AppLocalizations.of(context).qsDockNoPaymentHasBeenRecordedYet,
+          appL10n().qsDockNoPaymentHasBeenRecordedYet,
           style: TextStyle(color: cs.onSurfaceVariant),
         ),
       );
@@ -871,7 +872,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).loanFacilityDeletePayment,
+                  tooltip: appL10n().loanFacilityDeletePayment,
                   onPressed: widget.enabled
                       ? () => _removePayment(payment.id)
                       : null,
@@ -911,7 +912,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
               ),
             ],
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).workflowFieldPaymentAmount,
+              labelText: appL10n().workflowFieldPaymentAmount,
               suffixText: widget.currencyUnit,
               isDense: true,
               border: const OutlineInputBorder(),
@@ -939,8 +940,8 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       Expanded(
                         child: Text(
                           widget.changeResolution == null
-                              ? AppLocalizations.of(context).qsDockAllocateP0P1('${_format(_change)}', '${widget.currencyUnit}')
-                              : AppLocalizations.of(context).qsRefundP0CreditP1('${_format(widget.changeResolution!.returnedAmount)}', '${_format(widget.changeResolution!.creditAmount)}'),
+                              ? appL10n().qsDockAllocateP0P1('${_format(_change)}', '${widget.currencyUnit}')
+                              : appL10n().qsRefundP0CreditP1('${_format(widget.changeResolution!.returnedAmount)}', '${_format(widget.changeResolution!.creditAmount)}'),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -987,7 +988,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       itemCount: _buttons.length + 1 + (_canUseDigipay ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (_canUseDigipay && index == _buttons.length) {
-                          final t = AppLocalizations.of(context);
+                          final t = appL10n();
                           return FilledButton.tonalIcon(
                             onPressed: widget.enabled ? _openDigipay : null,
                             icon: const Icon(Icons.credit_score_outlined),
@@ -1004,7 +1005,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                                 : null,
                             icon: const Icon(Icons.add),
                             label: Text(
-                              AppLocalizations.of(context).qsDockDefineButton,
+                              appL10n().qsDockDefineButton,
                               textAlign: TextAlign.center,
                             ),
                             style: OutlinedButton.styleFrom(
@@ -1062,16 +1063,16 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).qsDockDeletePaymentButton),
-        content: Text(AppLocalizations.of(context).qsDockDeleteTheP0Button('${button.label}')),
+        title: Text(appL10n().qsDockDeletePaymentButton),
+        content: Text(appL10n().qsDockDeleteTheP0Button('${button.label}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -1181,7 +1182,7 @@ class _DockExpansionHandle extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: expanded ? AppLocalizations.of(context).qsDockCollapsePaymentSection : AppLocalizations.of(context).qsDockExpandPaymentSection,
+      label: expanded ? appL10n().qsDockCollapsePaymentSection : appL10n().qsDockExpandPaymentSection,
       child: Material(
         color: cs.surface,
         shape: RoundedRectangleBorder(
@@ -1243,8 +1244,8 @@ class _ResizeHandle extends StatelessWidget {
           onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
           onHorizontalDragEnd: (_) => onDragEnd(),
           child: Semantics(
-            label: AppLocalizations.of(context).qsDockResizeButtonsAndPaymentList,
-            hint: AppLocalizations.of(context).qsDockYouCanAlsoChangeItWith,
+            label: appL10n().qsDockResizeButtonsAndPaymentList,
+            hint: appL10n().qsDockYouCanAlsoChangeItWith,
             child: Container(
               width: 12,
               color: Colors.transparent,
@@ -1336,13 +1337,13 @@ class _PaymentTargetTile extends StatelessWidget {
                     button.shortcutForPlatform(kIsWeb ? 'web' : 'windows') !=
                         null)
                   Text(
-                    '${kIsWeb ? AppLocalizations.of(context).qsDockWeb : AppLocalizations.of(context).qsDockWindows}: ${button.shortcutForPlatform(kIsWeb ? 'web' : 'windows')!}',
+                    '${kIsWeb ? appL10n().qsDockWeb : appL10n().qsDockWindows}: ${button.shortcutForPlatform(kIsWeb ? 'web' : 'windows')!}',
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 if (showShortcut &&
                     button.shortcutProfile(kIsWeb ? 'web' : 'windows').conflict)
                   Text(
-                    AppLocalizations.of(context).qsDockShortcutConflict,
+                    appL10n().qsDockShortcutConflict,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -1363,7 +1364,7 @@ class _PaymentTargetTile extends StatelessWidget {
               enabled: enabled,
               padding: EdgeInsets.zero,
               iconSize: 17,
-              tooltip: AppLocalizations.of(context).qsDockManageButton,
+              tooltip: appL10n().qsDockManageButton,
               onSelected: (value) {
                 switch (value) {
                   case 'edit':
@@ -1385,24 +1386,24 @@ class _PaymentTargetTile extends StatelessWidget {
               },
               itemBuilder: (_) => [
                 if (onEdit != null)
-                  PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
+                  PopupMenuItem(value: 'edit', child: Text(appL10n().reportTemplateEdit)),
                 if (onShortcut != null)
                   PopupMenuItem(
                     value: 'shortcut',
-                    child: Text(AppLocalizations.of(context).qsDockPersonalShortcuts),
+                    child: Text(appL10n().qsDockPersonalShortcuts),
                   ),
                 if (onMoveBefore != null)
                   PopupMenuItem(
                     value: 'before',
-                    child: Text(AppLocalizations.of(context).qsDockMoveEarlier),
+                    child: Text(appL10n().qsDockMoveEarlier),
                   ),
                 if (onMoveAfter != null)
                   PopupMenuItem(
                     value: 'after',
-                    child: Text(AppLocalizations.of(context).qsDockMoveLater),
+                    child: Text(appL10n().qsDockMoveLater),
                   ),
                 if (onDelete != null)
-                  PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                  PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
               ],
             ),
           ),
@@ -1477,7 +1478,7 @@ class _PaymentButtonEditorDialogState
     if (_targetId == null) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).qsDockSelectAPaymentDestination,
+        message: appL10n().qsDockSelectAPaymentDestination,
         isError: true,
       );
       return;
@@ -1523,7 +1524,7 @@ class _PaymentButtonEditorDialogState
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(
-        widget.existing == null ? AppLocalizations.of(context).qsDockDefinePaymentButton : AppLocalizations.of(context).qsDockEditPaymentButton,
+        widget.existing == null ? appL10n().qsDockDefinePaymentButton : appL10n().qsDockEditPaymentButton,
       ),
       content: SizedBox(
         width: 480,
@@ -1534,21 +1535,21 @@ class _PaymentButtonEditorDialogState
               DropdownButtonFormField<QuickSalesPaymentTargetType>(
                 initialValue: _type,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).qsDockDestinationType,
+                  labelText: appL10n().qsDockDestinationType,
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: QuickSalesPaymentTargetType.cashRegister,
-                    child: Text(AppLocalizations.of(context).cashBox),
+                    child: Text(appL10n().cashBox),
                   ),
                   DropdownMenuItem(
                     value: QuickSalesPaymentTargetType.bank,
-                    child: Text(AppLocalizations.of(context).accountTypeBank),
+                    child: Text(appL10n().accountTypeBank),
                   ),
                   DropdownMenuItem(
                     value: QuickSalesPaymentTargetType.person,
-                    child: Text(AppLocalizations.of(context).person),
+                    child: Text(appL10n().person),
                   ),
                 ],
                 onChanged: _saving
@@ -1585,7 +1586,7 @@ class _PaymentButtonEditorDialogState
                 TextField(
                   controller: _labelController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).qsDockButtonTitleOptional,
+                    labelText: appL10n().qsDockButtonTitleOptional,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1594,11 +1595,11 @@ class _PaymentButtonEditorDialogState
                 SwitchListTile.adaptive(
                   key: const ValueKey('quick-sales-payment-shared-switch'),
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).qsDockShowForAllUsers),
+                  title: Text(appL10n().qsDockShowForAllUsers),
                   subtitle: Text(
                     _shared
-                        ? AppLocalizations.of(context).qsDockThisButtonIsShownToEvery
-                        : AppLocalizations.of(context).qsDockThisButtonIsShownOnlyTo,
+                        ? appL10n().qsDockThisButtonIsShownToEvery
+                        : appL10n().qsDockThisButtonIsShownOnlyTo,
                   ),
                   value: _shared,
                   onChanged: _saving
@@ -1612,7 +1613,7 @@ class _PaymentButtonEditorDialogState
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
@@ -1622,7 +1623,7 @@ class _PaymentButtonEditorDialogState
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(AppLocalizations.of(context).save),
+              : Text(appL10n().save),
         ),
       ],
     );
@@ -1713,7 +1714,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
     final profile = widget.button.shortcutProfile(_platform);
     final mode = _modes[_platform]!;
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).qsDockPersonalShortcutsP0('${widget.button.label}')),
+      title: Text(appL10n().qsDockPersonalShortcutsP0('${widget.button.label}')),
       content: SizedBox(
         width: 470,
         child: Column(
@@ -1725,12 +1726,12 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
                 ButtonSegment(
                   value: 'windows',
                   icon: Icon(Icons.desktop_windows_outlined),
-                  label: Text(AppLocalizations.of(context).qsDockWindows),
+                  label: Text(appL10n().qsDockWindows),
                 ),
                 ButtonSegment(
                   value: 'web',
                   icon: Icon(Icons.language_outlined),
-                  label: Text(AppLocalizations.of(context).qsDockWeb),
+                  label: Text(appL10n().qsDockWeb),
                 ),
               ],
               selected: {_platform},
@@ -1743,7 +1744,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
-                  AppLocalizations.of(context).qsDockBusinessDefaultP0('${profile.defaultShortcut}'),
+                  appL10n().qsDockBusinessDefaultP0('${profile.defaultShortcut}'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -1760,19 +1761,19 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
                     value: 'inherit',
                     title: Text(
                       profile.defaultShortcut == null
-                          ? AppLocalizations.of(context).qsDockUseTheBusinessDefaultNoShortcut
-                          : AppLocalizations.of(context).qsDockUseTheBusinessDefault,
+                          ? appL10n().qsDockUseTheBusinessDefaultNoShortcut
+                          : appL10n().qsDockUseTheBusinessDefault,
                     ),
                     contentPadding: EdgeInsets.zero,
                   ),
                   RadioListTile<String>(
                     value: 'custom',
-                    title: Text(AppLocalizations.of(context).qsDockMyPersonalShortcut),
+                    title: Text(appL10n().qsDockMyPersonalShortcut),
                     contentPadding: EdgeInsets.zero,
                   ),
                   RadioListTile<String>(
                     value: 'disabled',
-                    title: Text(AppLocalizations.of(context).qsDockNoShortcutForMe),
+                    title: Text(appL10n().qsDockNoShortcutForMe),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ],
@@ -1789,7 +1790,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
             if (_platform == 'web') ...[
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).qsDockAWebShortcutMustIncludeCtrl,
+                appL10n().qsDockAWebShortcutMustIncludeCtrl,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -1799,7 +1800,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
@@ -1809,7 +1810,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(AppLocalizations.of(context).save),
+              : Text(appL10n().save),
         ),
       ],
     );
@@ -1905,13 +1906,13 @@ class _ShortcutRecorderFieldState extends State<_ShortcutRecorderField> {
         textDirection: TextDirection.ltr,
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).qsDockShortcutKeyP0Optional('${isWeb ? AppLocalizations.of(context).qsDockWeb : AppLocalizations.of(context).qsDockWindows}'),
+          labelText: appL10n().qsDockShortcutKeyP0Optional('${isWeb ? appL10n().qsDockWeb : appL10n().qsDockWindows}'),
           hintText: _manualEntry
-              ? (isWeb ? AppLocalizations.of(context).qsDockForExampleAlt1 : AppLocalizations.of(context).qsDockForExampleF12OrAltR)
-              : AppLocalizations.of(context).qsDockClickHereAndPressTheKeys,
+              ? (isWeb ? appL10n().qsDockForExampleAlt1 : appL10n().qsDockForExampleF12OrAltR)
+              : appL10n().qsDockClickHereAndPressTheKeys,
           helperText: _manualEntry
-              ? AppLocalizations.of(context).qsDockManualEntryIsOn
-              : AppLocalizations.of(context).qsDockPressBackspaceToClear,
+              ? appL10n().qsDockManualEntryIsOn
+              : appL10n().qsDockPressBackspaceToClear,
           helperMaxLines: 2,
           border: const OutlineInputBorder(),
           prefixIcon: const Icon(Icons.keyboard_outlined),
@@ -1920,7 +1921,7 @@ class _ShortcutRecorderFieldState extends State<_ShortcutRecorderField> {
             children: [
               if (widget.controller.text.isNotEmpty)
                 IconButton(
-                  tooltip: AppLocalizations.of(context).qsDockClearShortcut,
+                  tooltip: appL10n().qsDockClearShortcut,
                   onPressed: widget.enabled
                       ? () => setState(widget.controller.clear)
                       : null,
@@ -1928,7 +1929,7 @@ class _ShortcutRecorderFieldState extends State<_ShortcutRecorderField> {
                 ),
               TextButton(
                 onPressed: widget.enabled ? _toggleMode : null,
-                child: Text(_manualEntry ? AppLocalizations.of(context).qsDockCaptureKey : AppLocalizations.of(context).oaCustomParty),
+                child: Text(_manualEntry ? appL10n().qsDockCaptureKey : appL10n().oaCustomParty),
               ),
             ],
           ),

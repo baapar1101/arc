@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
@@ -83,7 +84,7 @@ class PnlReportFilters extends StatelessWidget {
                 Icon(Icons.tune_rounded, size: 18, color: cs.primary),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).filters,
+                  appL10n().filters,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -100,7 +101,7 @@ class PnlReportFilters extends StatelessWidget {
                   child: DropdownButtonFormField<int>(
                     value: selectedFiscalYearId,
                     isExpanded: true,
-                    decoration: _decoration(AppLocalizations.of(context).installmentsFiltersFiscalYear),
+                    decoration: _decoration(appL10n().installmentsFiltersFiscalYear),
                     items: fiscalYears
                         .map(
                           (fy) => DropdownMenuItem<int>(
@@ -122,7 +123,7 @@ class PnlReportFilters extends StatelessWidget {
                     child: DateInputField(
                       value: fromDate,
                       calendarController: calendarController,
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       onChanged: onFromDateChanged,
                     ),
                   ),
@@ -131,7 +132,7 @@ class PnlReportFilters extends StatelessWidget {
                   child: DateInputField(
                     value: toDate,
                     calendarController: calendarController,
-                    labelText: isCumulative ? AppLocalizations.of(context).pnlShThroughDateCumulative : AppLocalizations.of(context).dateTo,
+                    labelText: isCumulative ? appL10n().pnlShThroughDateCumulative : appL10n().dateTo,
                     onChanged: onToDateChanged,
                   ),
                 ),
@@ -156,7 +157,7 @@ class PnlReportFilters extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              AppLocalizations.of(context).pnlShStartBeginningOfFiscalYear,
+                              appL10n().pnlShStartBeginningOfFiscalYear,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: cs.onSurface.withValues(alpha: 0.75),
@@ -173,11 +174,11 @@ class PnlReportFilters extends StatelessWidget {
                     child: DropdownButtonFormField<int>(
                       value: selectedCurrencyId,
                       isExpanded: true,
-                      decoration: _decoration(AppLocalizations.of(context).loanFacilitySummaryCurrency),
+                      decoration: _decoration(appL10n().loanFacilitySummaryCurrency),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ...currencies.map((c) {
                           final id = c['id'] as int?;
@@ -205,7 +206,7 @@ class PnlReportFilters extends StatelessWidget {
                   SizedBox(
                     width: isMobile ? double.infinity : 220,
                     child: FilterChip(
-                      label: Text(AppLocalizations.of(context).tbRepShowBaseEquivalent),
+                      label: Text(appL10n().tbRepShowBaseEquivalent),
                       selected: includeBaseEquivalent,
                       onSelected: onIncludeBaseEquivalentChanged,
                       avatar: Icon(
@@ -224,7 +225,7 @@ class PnlReportFilters extends StatelessWidget {
                     selectedProjectId: selectedProjectId,
                     onChanged: onProjectChanged,
                     allowNull: true,
-                    labelText: AppLocalizations.of(context).glRepProjectAll,
+                    labelText: appL10n().glRepProjectAll,
                     calendarController: calendarController,
                     isDense: true,
                   ),
@@ -232,7 +233,7 @@ class PnlReportFilters extends StatelessWidget {
                 SizedBox(
                   width: isMobile ? double.infinity : 220,
                   child: FilterChip(
-                    label: Text(AppLocalizations.of(context).pnlShShowAccountsWithNoActivity),
+                    label: Text(appL10n().pnlShShowAccountsWithNoActivity),
                     selected: includeZeroBalance,
                     onSelected: onIncludeZeroBalanceChanged,
                     avatar: Icon(
@@ -248,23 +249,23 @@ class PnlReportFilters extends StatelessWidget {
                   child: DropdownButtonFormField<String?>(
                     value: compareMode,
                     isExpanded: true,
-                    decoration: _decoration(AppLocalizations.of(context).pnlShPeriodComparison),
+                    decoration: _decoration(appL10n().pnlShPeriodComparison),
                     items: [
-                      const DropdownMenuItem<String?>(
+                      DropdownMenuItem<String?>(
                         value: null,
-                        child: Text(AppLocalizations.of(context).pnlShNoComparison),
+                        child: Text(appL10n().pnlShNoComparison),
                       ),
                       if (!isCumulative)
-                        const DropdownMenuItem<String?>(
+                        DropdownMenuItem<String?>(
                           value: 'prior_period',
-                          child: Text(AppLocalizations.of(context).pnlShCompareWithPreviousPeriod),
+                          child: Text(appL10n().pnlShCompareWithPreviousPeriod),
                         ),
                       DropdownMenuItem<String?>(
                         value: 'prior_year',
                         child: Text(
                           isCumulative
-                              ? AppLocalizations.of(context).pnlShCompareWithPreviousFiscalYear
-                              : AppLocalizations.of(context).pnlShCompareWithTheSameRangeLast,
+                              ? appL10n().pnlShCompareWithPreviousFiscalYear
+                              : appL10n().pnlShCompareWithTheSameRangeLast,
                         ),
                       ),
                     ],
@@ -353,7 +354,7 @@ class PnlSummaryMetric extends StatelessWidget {
                 if (hasCompare) ...[
                   const SizedBox(height: 4),
                   Text(
-                    AppLocalizations.of(context).pnlShPreviousPeriodP0ChangeP1('${_fmt(priorValue)}', '${_fmt(variance)}'),
+                    appL10n().pnlShPreviousPeriodP0ChangeP1('${_fmt(priorValue)}', '${_fmt(variance)}'),
                     style: TextStyle(
                       fontSize: 10,
                       color: color.withValues(alpha: 0.75),
@@ -401,13 +402,13 @@ class PnlSummaryPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     if (summary == null) return const SizedBox.shrink();
 
-    final suffix = isCumulative ? AppLocalizations.of(context).pnlShCumulative : '';
+    final suffix = isCumulative ? appL10n().pnlShCumulative : '';
     final net = _dbl(
       summary!['net_profit_after_tax'] ?? summary!['net_profit_loss'],
     );
     final cards = [
       PnlSummaryMetric(
-        label: AppLocalizations.of(context).pnlShTotalIncomeP0('${suffix}'),
+        label: appL10n().pnlShTotalIncomeP0('${suffix}'),
         value: _fmt(summary!['total_revenue']),
         icon: Icons.south_west_rounded,
         color: const Color(0xFF15803D),
@@ -416,7 +417,7 @@ class PnlSummaryPanel extends StatelessWidget {
         variance: comparison?['total_revenue']?['variance'],
       ),
       PnlSummaryMetric(
-        label: AppLocalizations.of(context).pnlShProfitBeforeTaxP0('${suffix}'),
+        label: appL10n().pnlShProfitBeforeTaxP0('${suffix}'),
         value: _fmt(summary!['profit_before_tax']),
         icon: Icons.analytics_outlined,
         color: const Color(0xFF0369A1),
@@ -425,7 +426,7 @@ class PnlSummaryPanel extends StatelessWidget {
         variance: comparison?['profit_before_tax']?['variance'],
       ),
       PnlSummaryMetric(
-        label: AppLocalizations.of(context).pnlShIncomeTaxP0('${suffix}'),
+        label: appL10n().pnlShIncomeTaxP0('${suffix}'),
         value: _fmt(summary!['total_tax_expense']),
         icon: Icons.receipt_long_outlined,
         color: const Color(0xFF9A3412),
@@ -434,7 +435,7 @@ class PnlSummaryPanel extends StatelessWidget {
         variance: comparison?['total_tax_expense']?['variance'],
       ),
       PnlSummaryMetric(
-        label: AppLocalizations.of(context).pnlShNetProfitAfterTaxP0('${suffix}'),
+        label: appL10n().pnlShNetProfitAfterTaxP0('${suffix}'),
         value: _fmt(
           summary!['net_profit_after_tax'] ?? summary!['net_profit_loss'],
         ),
@@ -524,7 +525,7 @@ class PnlStatementView extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).pnlShProfitAndLossStatement,
+                  appL10n().pnlShProfitAndLossStatement,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -599,7 +600,7 @@ class PnlStatementView extends StatelessWidget {
                 width: 100,
                 child: Text(
                   includeBaseEquivalent && line['amount_base'] != null
-                      ? AppLocalizations.of(context).tbRepP0BaseP1('${amount}', '${amountBase}')
+                      ? appL10n().tbRepP0BaseP1('${amount}', '${amountBase}')
                       : amount,
                   textAlign: TextAlign.end,
                   style: const TextStyle(fontWeight: FontWeight.w500),
@@ -671,7 +672,7 @@ class PnlStatementView extends StatelessWidget {
               width: 100,
               child: Text(
                 includeBaseEquivalent && line['amount_base'] != null
-                    ? AppLocalizations.of(context).tbRepP0BaseP1('${amount}', '${amountBase}')
+                    ? appL10n().tbRepP0BaseP1('${amount}', '${amountBase}')
                     : amount,
                 textAlign: TextAlign.end,
                 style: TextStyle(
@@ -794,7 +795,7 @@ class PnlDetailSection extends StatelessWidget {
                     border: Border.all(color: cs.outlineVariant),
                   ),
                   child: Text(
-                    AppLocalizations.of(context).crmDashP0Items('${count}'),
+                    appL10n().crmDashP0Items('${count}'),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                 ),

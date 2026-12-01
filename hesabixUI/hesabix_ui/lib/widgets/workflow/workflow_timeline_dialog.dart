@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/workflow_service.dart';
@@ -60,7 +61,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
         SnackBarHelper.show(
         context,
         message:
-            '${AppLocalizations.of(context).workflowErrorLoadTimeline}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().workflowErrorLoadTimeline}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     }
@@ -69,7 +70,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     return Dialog(
       child: Container(
@@ -169,7 +170,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
         Expanded(
           child: Card(
             child: filteredTimeline.isEmpty
-                ? Center(child: Text(AppLocalizations.of(context).workflowNoLogs))
+                ? Center(child: Text(appL10n().workflowNoLogs))
                 : ListView.builder(
                     padding: const EdgeInsets.all(16),
                     itemCount: filteredTimeline.length,
@@ -203,7 +204,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
                 Icon(_getStatusIcon(status), color: _getStatusColor(status)),
                 SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).personDlgStatusP0('${status}'),
+                  appL10n().personDlgStatusP0('${status}'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: _getStatusColor(status),
@@ -229,7 +230,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
                   Icon(Icons.play_arrow, size: 16, color: Colors.grey[600]),
                   const SizedBox(width: 4),
                   Text(
-                    AppLocalizations.of(context).wfTimeStartP0('${_formatDateTime(startedAt)}'),
+                    appL10n().wfTimeStartP0('${_formatDateTime(startedAt)}'),
                     style: theme.textTheme.bodySmall,
                   ),
                   if (completedAt != null) ...[
@@ -237,7 +238,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
                     Icon(Icons.stop, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
-                      AppLocalizations.of(context).wfTimeEndP0('${_formatDateTime(completedAt)}'),
+                      appL10n().wfTimeEndP0('${_formatDateTime(completedAt)}'),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -277,7 +278,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
   }
 
   Widget _buildSummaryCards(BuildContext context, Map<String, dynamic> summary) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Row(
       children: [
         Expanded(
@@ -346,7 +347,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
   }
 
   Widget _buildNodeStatistics(BuildContext context, List<Map<String, dynamic>> nodeStats) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return ExpansionTile(
       leading: const Icon(Icons.bar_chart),
       title: Text(t.workflowNodeStats),
@@ -401,14 +402,14 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
 
     return Row(
       children: [
-        Text(AppLocalizations.of(context).wfTimeFilter),
+        Text(appL10n().wfTimeFilter),
         const SizedBox(width: 12),
         
         // Level Filter
         DropdownButton<String>(
           value: _filterLevel,
           items: [
-            DropdownMenuItem(value: 'all', child: Text(AppLocalizations.of(context).wfTimeAllLevels)),
+            DropdownMenuItem(value: 'all', child: Text(appL10n().wfTimeAllLevels)),
             DropdownMenuItem(value: 'info', child: Text('🔵 Info')),
             DropdownMenuItem(value: 'warning', child: Text('🟡 Warning')),
             DropdownMenuItem(value: 'error', child: Text('🔴 Error')),
@@ -427,7 +428,7 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
           DropdownButton<String>(
             value: _filterNodeId,
             items: [
-              DropdownMenuItem(value: 'all', child: Text(AppLocalizations.of(context).wfTimeAllNodes)),
+              DropdownMenuItem(value: 'all', child: Text(appL10n().wfTimeAllNodes)),
               ...uniqueNodeIds.map((nodeId) {
                 return DropdownMenuItem(value: nodeId, child: Text(nodeId));
               }),
@@ -677,13 +678,13 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
 
   Color _getStatusColor(String? status) {
     switch (status) {
-      case AppLocalizations.of(context).woocommerceOrderStatusCompleted:
+      case 'تکمیل شده':
         return SemanticColorResolver.positive(context);
-      case AppLocalizations.of(context).statusFailed:
+      case 'ناموفق':
         return SemanticColorResolver.negative(context);
-      case AppLocalizations.of(context).aiSubagentStatusRunning:
+      case 'در حال اجرا':
         return SemanticColorResolver.info(context);
-      case AppLocalizations.of(context).statusCanceled:
+      case 'لغو شده':
         return Colors.grey;
       default:
         return SemanticColorResolver.warning(context);
@@ -692,13 +693,13 @@ class _WorkflowTimelineDialogState extends State<WorkflowTimelineDialog> {
 
   IconData _getStatusIcon(String? status) {
     switch (status) {
-      case AppLocalizations.of(context).woocommerceOrderStatusCompleted:
+      case 'تکمیل شده':
         return Icons.check_circle;
-      case AppLocalizations.of(context).statusFailed:
+      case 'ناموفق':
         return Icons.error;
-      case AppLocalizations.of(context).aiSubagentStatusRunning:
+      case 'در حال اجرا':
         return Icons.play_circle;
-      case AppLocalizations.of(context).statusCanceled:
+      case 'لغو شده':
         return Icons.cancel;
       default:
         return Icons.help;

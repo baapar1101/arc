@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/admin_firewall_service.dart';
 import 'admin_compact_scaffold.dart';
 
@@ -31,10 +32,10 @@ class _FirewallAdminPageState extends State<FirewallAdminPage> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AdminCompactScaffold(
       title: t.settingsFirewall,
-      subtitle: AppLocalizations.of(context).aFirewallAdminPageRulesRateLimitsAndBlockReports,
+      subtitle: appL10n().aFirewallAdminPageRulesRateLimitsAndBlockReports,
       bottom: TabBar(
         controller: _tabs,
         isScrollable: true,
@@ -98,7 +99,7 @@ class _FirewallRulesTabState extends State<_FirewallRulesTab> {
   }
 
   Future<void> _openEditor({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var actionVal = existing?['action']?.toString() ?? 'deny';
     final ipCtrl = TextEditingController(text: existing?['ip_cidr']?.toString() ?? '');
     final pathCtrl = TextEditingController(text: existing?['path_prefix']?.toString() ?? '');
@@ -172,7 +173,7 @@ class _FirewallRulesTabState extends State<_FirewallRulesTab> {
   }
 
   Future<void> _quickBan() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ipCtrl = TextEditingController();
     final minCtrl = TextEditingController();
     final noteCtrl = TextEditingController();
@@ -221,7 +222,7 @@ class _FirewallRulesTabState extends State<_FirewallRulesTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -355,7 +356,7 @@ class _FirewallRatePoliciesTabState extends State<_FirewallRatePoliciesTab> {
   }
 
   Future<void> _openEditor({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var enabledVal = existing?['enabled'] == true || existing?['enabled'] == 1 || existing == null;
     final pathCtrl = TextEditingController(text: existing?['path_prefix']?.toString() ?? '/api/v1/public/crm-chat');
     final methodsCtrl = TextEditingController(text: existing?['http_methods']?.toString() ?? '');
@@ -456,7 +457,7 @@ class _FirewallRatePoliciesTabState extends State<_FirewallRatePoliciesTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -595,7 +596,7 @@ class _FirewallBlockLogsTabState extends State<_FirewallBlockLogsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -703,7 +704,7 @@ class _FirewallAuditTabState extends State<_FirewallAuditTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -771,7 +772,7 @@ class _FirewallReportsTabState extends State<_FirewallReportsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }

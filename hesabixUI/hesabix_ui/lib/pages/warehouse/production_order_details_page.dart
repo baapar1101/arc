@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -97,7 +98,7 @@ class _ProductionOrderDetailsPageState
       setState(() => _costing = data);
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).prodOrdActualOrderCostUpdated,
+        message: appL10n().prodOrdActualOrderCostUpdated,
       );
     } catch (e) {
       if (!mounted) return;
@@ -367,7 +368,7 @@ class _ProductionOrderDetailsPageState
           setState(() => _order = updated);
           SnackBarHelper.showSuccess(
             context,
-            message: AppLocalizations.of(context).productionLotsSaved,
+            message: appL10n().productionLotsSaved,
           );
         }
       } catch (e) {
@@ -431,22 +432,22 @@ class _ProductionOrderDetailsPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).repairShopCancelOrder),
+        title: Text(appL10n().repairShopCancelOrder),
         content: Text(
-          AppLocalizations.of(context).prodOrdCancelThisOrderMaterialReservationWill
-          AppLocalizations.of(context).prodOrdIfMaterialsWereIssuedVoidThe,
+          appL10n().prodOrdCancelThisOrderMaterialReservationWill +
+          appL10n().prodOrdIfMaterialsWereIssuedVoidThe,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: SemanticColorResolver.negative(context),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).repairShopCancelOrder),
+            child: Text(appL10n().repairShopCancelOrder),
           ),
         ],
       ),
@@ -458,7 +459,7 @@ class _ProductionOrderDetailsPageState
         orderId: _order!.id,
         version: _order!.version,
       ),
-      AppLocalizations.of(context).repairShopOrderCancelled,
+      appL10n().repairShopOrderCancelled,
     );
   }
 
@@ -472,13 +473,13 @@ class _ProductionOrderDetailsPageState
       reason = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).prodOrdCloseOrderWithProductionShortfall),
+          title: Text(appL10n().prodOrdCloseOrderWithProductionShortfall),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).prodOrdThisOrderProducedLessThanPlanned,
+                appL10n().prodOrdThisOrderProducedLessThanPlanned,
               ),
               const SizedBox(height: 12),
               TextField(
@@ -486,7 +487,7 @@ class _ProductionOrderDetailsPageState
                 maxLength: 2000,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).prodOrdOrderCloseReason,
+                  labelText: appL10n().prodOrdOrderCloseReason,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -495,14 +496,14 @@ class _ProductionOrderDetailsPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () {
                 if (controller.text.trim().isEmpty) return;
                 Navigator.pop(ctx, controller.text.trim());
               },
-              child: Text(AppLocalizations.of(context).prodOrdContinueAndClose),
+              child: Text(appL10n().prodOrdContinueAndClose),
             ),
           ],
         ),
@@ -517,7 +518,7 @@ class _ProductionOrderDetailsPageState
         version: order.version,
         closeReason: reason,
       ),
-      shortfalls.isEmpty ? AppLocalizations.of(context).prodOrdOrderCompleted : AppLocalizations.of(context).prodOrdOrderClosedWithTheRecordedReason,
+      shortfalls.isEmpty ? appL10n().prodOrdOrderCompleted : appL10n().prodOrdOrderClosedWithTheRecordedReason,
     );
   }
 
@@ -552,7 +553,7 @@ class _ProductionOrderDetailsPageState
     final isJalali = _calendar?.isJalali ?? true;
     return Scaffold(
       appBar: AppBar(
-        title: Text(order == null ? AppLocalizations.of(context).invLeftProductionOrder : AppLocalizations.of(context).prodOrdOrderP0('${order.code}')),
+        title: Text(order == null ? appL10n().invLeftProductionOrder : appL10n().prodOrdOrderP0('${order.code}')),
         leading: hesabixBackAppBarLeading(
           context,
           businessId: widget.businessId,
@@ -572,7 +573,7 @@ class _ProductionOrderDetailsPageState
       body: _loading && order == null
           ? const Center(child: CircularProgressIndicator())
           : order == null
-          ? Center(child: Text(AppLocalizations.of(context).repairShopOrderNotFound))
+          ? Center(child: Text(appL10n().repairShopOrderNotFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -589,7 +590,7 @@ class _ProductionOrderDetailsPageState
                           children: [
                             Chip(
                               label: Text(
-                                productionOrderStatusLabel(order.status, AppLocalizations.of(context)),
+                                productionOrderStatusLabel(order.status, appL10n()),
                               ),
                               backgroundColor: _statusColor(
                                 order.status,
@@ -599,8 +600,8 @@ class _ProductionOrderDetailsPageState
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Text(AppLocalizations.of(context).prodOrdPriorityP0('${order.priority}')),
-                            Text(AppLocalizations.of(context).prodOrdVersionP0('${order.version}')),
+                            Text(appL10n().prodOrdPriorityP0('${order.priority}')),
+                            Text(appL10n().prodOrdVersionP0('${order.version}')),
                           ],
                         ),
                         const Divider(),
@@ -609,46 +610,46 @@ class _ProductionOrderDetailsPageState
                             SizedBox(
                               width: 260,
                               child: _infoTile(
-                                AppLocalizations.of(context).product,
+                                appL10n().product,
                                 '${order.productName ?? '-'} (${order.productCode ?? order.productId})',
                               ),
                             ),
                             SizedBox(
                               width: 200,
-                              child: _infoTile(AppLocalizations.of(context).prodOrdFormula, 'BOM #${order.bomId}'),
+                              child: _infoTile(appL10n().prodOrdFormula, 'BOM #${order.bomId}'),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                AppLocalizations.of(context).prodOrdPlannedQuantity,
+                                appL10n().prodOrdPlannedQuantity,
                                 formatWithThousands(order.plannedQuantity),
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                AppLocalizations.of(context).prodOrdProducedQuantity,
+                                appL10n().prodOrdProducedQuantity,
                                 formatWithThousands(order.producedQuantity),
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                AppLocalizations.of(context).prodOrdMaterialsWarehouse,
+                                appL10n().prodOrdMaterialsWarehouse,
                                 '#${order.warehouseId}',
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                AppLocalizations.of(context).prodOrdFinishedGoodsWarehouse,
+                                appL10n().prodOrdFinishedGoodsWarehouse,
                                 '#${order.outputWarehouseId}',
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                AppLocalizations.of(context).advancedProductionColStart,
+                                appL10n().advancedProductionColStart,
                                 HesabixDateUtils.formatApiDateForDisplay(
                                   order.plannedStartDate,
                                   isJalali,
@@ -659,7 +660,7 @@ class _ProductionOrderDetailsPageState
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                AppLocalizations.of(context).prodOrdDueDate,
+                                appL10n().prodOrdDueDate,
                                 HesabixDateUtils.formatApiDateForDisplay(
                                   order.dueDate,
                                   isJalali,
@@ -676,7 +677,7 @@ class _ProductionOrderDetailsPageState
                         if (order.closedShort &&
                             (order.closeReason ?? '').isNotEmpty) ...[
                           const Divider(),
-                          Text(AppLocalizations.of(context).prodOrdClosedWithShortfallP0('${order.closeReason}')),
+                          Text(appL10n().prodOrdClosedWithShortfallP0('${order.closeReason}')),
                         ],
                       ],
                     ),
@@ -698,10 +699,10 @@ class _ProductionOrderDetailsPageState
                                     orderId: order.id,
                                     version: order.version,
                                   ),
-                                  AppLocalizations.of(context).prodOrdMaterialsReservedAndTheOrderWas,
+                                  appL10n().prodOrdMaterialsReservedAndTheOrderWas,
                                 ),
                           icon: const Icon(Icons.lock_open),
-                          label: Text(AppLocalizations.of(context).prodOrdReleaseAndReserveMaterials),
+                          label: Text(appL10n().prodOrdReleaseAndReserveMaterials),
                         ),
                       if (order.isReleased)
                         FilledButton.icon(
@@ -713,10 +714,10 @@ class _ProductionOrderDetailsPageState
                                     orderId: order.id,
                                     version: order.version,
                                   ),
-                                  AppLocalizations.of(context).prodOrdOrderStarted,
+                                  appL10n().prodOrdOrderStarted,
                                 ),
                           icon: const Icon(Icons.play_arrow),
-                          label: Text(AppLocalizations.of(context).prodOrdStartRun),
+                          label: Text(appL10n().prodOrdStartRun),
                         ),
                       if (order.isInProgress)
                         FilledButton.icon(
@@ -724,7 +725,7 @@ class _ProductionOrderDetailsPageState
                               ? null
                               : () => _completeOrder(order),
                           icon: const Icon(Icons.check_circle),
-                          label: Text(AppLocalizations.of(context).prodOrdComplete),
+                          label: Text(appL10n().prodOrdComplete),
                         ),
                       if (order.isDraft ||
                           order.isReleased ||
@@ -732,7 +733,7 @@ class _ProductionOrderDetailsPageState
                         OutlinedButton.icon(
                           onPressed: _acting ? null : _confirmCancel,
                           icon: const Icon(Icons.cancel_outlined),
-                          label: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                          label: Text(appL10n().aiVoiceAdminCancel),
                         ),
                       if (order.isInProgress)
                         OutlinedButton.icon(
@@ -745,7 +746,7 @@ class _ProductionOrderDetailsPageState
                             );
                           },
                           icon: const Icon(Icons.receipt_long),
-                          label: Text(AppLocalizations.of(context).prodOrdIssueProductionInvoice),
+                          label: Text(appL10n().prodOrdIssueProductionInvoice),
                         ),
                     ],
                   ),
@@ -756,7 +757,7 @@ class _ProductionOrderDetailsPageState
                     children: [
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).fixedAssetsCost,
+                          appL10n().fixedAssetsCost,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
@@ -765,7 +766,7 @@ class _ProductionOrderDetailsPageState
                         TextButton.icon(
                           onPressed: _acting ? null : _refreshCosting,
                           icon: const Icon(Icons.sync),
-                          label: Text(AppLocalizations.of(context).prodOrdRecalculate),
+                          label: Text(appL10n().prodOrdRecalculate),
                         ),
                     ],
                   ),
@@ -777,45 +778,45 @@ class _ProductionOrderDetailsPageState
                         runSpacing: 12,
                         children: [
                           _infoTile(
-                            AppLocalizations.of(context).advancedProductionStandardMaterials,
+                            appL10n().advancedProductionStandardMaterials,
                             _costText(
                               (_costing!['standard']
                                   as Map?)?['materials_cost'],
                             ),
                           ),
                           _infoTile(
-                            AppLocalizations.of(context).advancedProductionStandardOperations,
+                            appL10n().advancedProductionStandardOperations,
                             _costText(
                               (_costing!['standard']
                                   as Map?)?['operations_cost'],
                             ),
                           ),
                           _infoTile(
-                            AppLocalizations.of(context).prodOrdTotalStandard,
+                            appL10n().prodOrdTotalStandard,
                             _costText(
                               (_costing!['standard'] as Map?)?['total_cost'],
                             ),
                           ),
                           _infoTile(
-                            AppLocalizations.of(context).advancedProductionActualMaterials,
+                            appL10n().advancedProductionActualMaterials,
                             _costText(
                               (_costing!['actual'] as Map?)?['materials_cost'],
                             ),
                           ),
                           _infoTile(
-                            AppLocalizations.of(context).advancedProductionActualOperations,
+                            appL10n().advancedProductionActualOperations,
                             _costText(
                               (_costing!['actual'] as Map?)?['operations_cost'],
                             ),
                           ),
                           _infoTile(
-                            AppLocalizations.of(context).prodOrdTotalActual,
+                            appL10n().prodOrdTotalActual,
                             _costText(
                               (_costing!['actual'] as Map?)?['total_cost'],
                             ),
                           ),
                           _infoTile(
-                            AppLocalizations.of(context).prodOrdTotalVariance,
+                            appL10n().prodOrdTotalVariance,
                             _costText(
                               (_costing!['variance'] as Map?)?['total_cost'],
                             ),
@@ -830,7 +831,7 @@ class _ProductionOrderDetailsPageState
                   children: [
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).prodOrdConsumedMaterials,
+                        appL10n().prodOrdConsumedMaterials,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -838,7 +839,7 @@ class _ProductionOrderDetailsPageState
                       TextButton.icon(
                         onPressed: _acting ? null : () => _editLots(order),
                         icon: const Icon(Icons.qr_code_2),
-                        label: Text(AppLocalizations.of(context).productionEditLots),
+                        label: Text(appL10n().productionEditLots),
                       ),
                   ],
                 ),
@@ -849,14 +850,14 @@ class _ProductionOrderDetailsPageState
                     child: DataTable(
                       columns: [
                         const DataColumn(label: Text('#')),
-                        DataColumn(label: Text(AppLocalizations.of(context).product)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColPlanned)),
-                        DataColumn(label: Text(AppLocalizations.of(context).prodOrdReserve)),
-                        DataColumn(label: Text(AppLocalizations.of(context).dashLeftIssued)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColStandard)),
-                        DataColumn(label: Text(AppLocalizations.of(context).lotPickerCode)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
-                        DataColumn(label: Text(AppLocalizations.of(context).prodOrdBomPath)),
+                        DataColumn(label: Text(appL10n().product)),
+                        DataColumn(label: Text(appL10n().advancedProductionColPlanned)),
+                        DataColumn(label: Text(appL10n().prodOrdReserve)),
+                        DataColumn(label: Text(appL10n().dashLeftIssued)),
+                        DataColumn(label: Text(appL10n().advancedProductionColStandard)),
+                        DataColumn(label: Text(appL10n().lotPickerCode)),
+                        DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+                        DataColumn(label: Text(appL10n().prodOrdBomPath)),
                       ],
                       rows: order.materials
                           .map(
@@ -865,7 +866,7 @@ class _ProductionOrderDetailsPageState
                                 DataCell(Text('${m.lineNo}')),
                                 DataCell(
                                   Text(
-                                    '${m.productName ?? m.productId}${m.isOptional ? AppLocalizations.of(context).prodOptionalSuffix : ''}',
+                                    '${m.productName ?? m.productId}${m.isOptional ? appL10n().prodOptionalSuffix : ''}',
                                   ),
                                 ),
                                 DataCell(
@@ -890,7 +891,7 @@ class _ProductionOrderDetailsPageState
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).productionOutputsTitle,
+                  appL10n().productionOutputsTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -900,13 +901,13 @@ class _ProductionOrderDetailsPageState
                     child: DataTable(
                       columns: [
                         const DataColumn(label: Text('#')),
-                        DataColumn(label: Text(AppLocalizations.of(context).product)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColPlanned)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColProduced)),
-                        DataColumn(label: Text(AppLocalizations.of(context).invoiceTypeWaste)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColStandard)),
-                        DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColActual)),
-                        DataColumn(label: Text(AppLocalizations.of(context).lotPickerCode)),
+                        DataColumn(label: Text(appL10n().product)),
+                        DataColumn(label: Text(appL10n().advancedProductionColPlanned)),
+                        DataColumn(label: Text(appL10n().advancedProductionColProduced)),
+                        DataColumn(label: Text(appL10n().invoiceTypeWaste)),
+                        DataColumn(label: Text(appL10n().advancedProductionColStandard)),
+                        DataColumn(label: Text(appL10n().advancedProductionColActual)),
+                        DataColumn(label: Text(appL10n().lotPickerCode)),
                       ],
                       rows: order.outputs
                           .map(

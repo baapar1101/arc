@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
@@ -82,7 +83,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     if (_calendarController == null) {
       return const Scaffold(
@@ -99,7 +100,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
           endpoint: '/api/v1/warehouse-docs/business/${widget.businessId}/search',
           businessId: widget.businessId,
           persistTableFiltersPageId: ListFilterPageIds.stockCountReportTable,
-          title: AppLocalizations.of(context).stkCntStockCountReport,
+          title: appL10n().stkCntStockCountReport,
           showBackButton: true,
           onBack: () {
             if (!mounted) return;
@@ -124,10 +125,10 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             'doc_type': ['adjustment'],
           },
           columns: [
-            ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: [
+            ActionColumn('actions', appL10n().reportTemplateRowActions, actions: [
               DataTableAction(
                 icon: Icons.visibility,
-                label: AppLocalizations.of(context).view,
+                label: appL10n().view,
                 onTap: (item) {
                   if (item is WarehouseDocument && item.id != null) {
                     context.go('/business/${widget.businessId}/warehouse-docs/${item.id}');
@@ -137,13 +138,13 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ]),
             TextColumn(
               'code',
-              AppLocalizations.of(context).warehouseDocumentCode,
+              appL10n().warehouseDocumentCode,
               formatter: (item) => (item as WarehouseDocument).code,
               width: ColumnWidth.small,
             ),
             TextColumn(
               'stock_count_code',
-              AppLocalizations.of(context).stCntStockCountCode,
+              appL10n().stCntStockCountCode,
               formatter: (item) {
                 final doc = (item as WarehouseDocument).toJson();
                 return _getStockCountCode(doc);
@@ -152,7 +153,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'stock_count_date',
-              AppLocalizations.of(context).stkCntStockCountDate,
+              appL10n().stkCntStockCountDate,
               formatter: (item) {
                 final doc = (item as WarehouseDocument).toJson();
                 return _getStockCountDate(doc);
@@ -161,7 +162,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'document_date',
-              AppLocalizations.of(context).warehouseDocumentDate,
+              appL10n().warehouseDocumentDate,
               formatter: (item) {
                 final doc = item as WarehouseDocument;
                 if (doc.documentDate != null) {
@@ -174,16 +175,16 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'status',
-              AppLocalizations.of(context).loanFacilitySummaryStatus,
+              appL10n().loanFacilitySummaryStatus,
               formatter: (item) {
                 final status = (item as WarehouseDocument).status;
                 switch (status) {
                   case 'draft':
-                    return AppLocalizations.of(context).reportTemplateStatusDraft;
+                    return appL10n().reportTemplateStatusDraft;
                   case 'posted':
-                    return AppLocalizations.of(context).statusPosted;
+                    return appL10n().statusPosted;
                   case 'cancelled':
-                    return AppLocalizations.of(context).statusCanceled;
+                    return appL10n().statusCanceled;
                   default:
                     return status;
                 }
@@ -191,14 +192,14 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
               width: ColumnWidth.small,
               filterType: ColumnFilterType.multiSelect,
               filterOptions: [
-                FilterOption(value: 'draft', label: AppLocalizations.of(context).reportTemplateStatusDraft),
-                FilterOption(value: 'posted', label: AppLocalizations.of(context).statusPosted),
-                FilterOption(value: 'cancelled', label: AppLocalizations.of(context).statusCanceled),
+                FilterOption(value: 'draft', label: appL10n().reportTemplateStatusDraft),
+                FilterOption(value: 'posted', label: appL10n().statusPosted),
+                FilterOption(value: 'cancelled', label: appL10n().statusCanceled),
               ],
             ),
             TextColumn(
               'total_quantity',
-              AppLocalizations.of(context).stkCntTotalCount,
+              appL10n().stkCntTotalCount,
               formatter: (item) {
                 final qty = (item as WarehouseDocument).totalQuantity;
                 if (qty != null) {
@@ -210,7 +211,7 @@ class _StockCountReportPageState extends State<StockCountReportPage> {
             ),
             TextColumn(
               'notes',
-              AppLocalizations.of(context).loanFacilityFieldNotes,
+              appL10n().loanFacilityFieldNotes,
               formatter: (item) {
                 final doc = (item as WarehouseDocument).toJson();
                 final notes = _getNotes(doc);

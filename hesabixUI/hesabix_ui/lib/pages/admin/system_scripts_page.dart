@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/admin_scripts_service.dart';
@@ -60,7 +61,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            '${AppLocalizations.of(context).aSystemScriptsPageCouldNotLoadScripts}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().aSystemScriptsPageCouldNotLoadScripts}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -78,28 +79,28 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
           return StatefulBuilder(
             builder: (context, setLocal) {
               return AlertDialog(
-                title: Text(AppLocalizations.of(context).aSystemScriptsPageConfirmARealRun),
+                title: Text(appL10n().aSystemScriptsPageConfirmARealRun),
                 content: TextField(
                   controller: controller,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).aSystemScriptsPageTypeRunToExecute,
+                    labelText: appL10n().aSystemScriptsPageTypeRunToExecute,
                     errorText: phraseError.isEmpty ? null : phraseError,
                   ),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext, false),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   FilledButton(
                     onPressed: () {
                       if (controller.text.trim() != 'RUN') {
-                        setLocal(() => phraseError = AppLocalizations.of(context).aSystemScriptsPageThePhraseMustBeExactlyRun);
+                        setLocal(() => phraseError = appL10n().aSystemScriptsPageThePhraseMustBeExactlyRun);
                         return;
                       }
                       Navigator.pop(dialogContext, true);
                     },
-                    child: Text(AppLocalizations.of(context).execute),
+                    child: Text(appL10n().execute),
                   ),
                 ],
               );
@@ -130,13 +131,13 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
         confirmation: _dryRun ? null : 'RUN',
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aSystemScriptsPageScriptRunQueued);
+      SnackBarHelper.showSuccess(context, message: appL10n().aSystemScriptsPageScriptRunQueued);
       await _refreshRuns();
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: '${AppLocalizations.of(context).aSystemScriptsPageCouldNotStartTheRun}: ${ErrorExtractor.forContext(e, context)}',
+        message: '${appL10n().aSystemScriptsPageCouldNotStartTheRun}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -172,7 +173,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            '${AppLocalizations.of(context).aSystemScriptsPageCouldNotLoadRunDetails}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().aSystemScriptsPageCouldNotLoadRunDetails}: ${ErrorExtractor.forContext(e, context)}',
       );
     }
   }
@@ -198,12 +199,12 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
     final hub = context.settingsHub;
     final textTheme = Theme.of(context).textTheme;
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsSystemScripts,
+      title: appL10n().settingsSystemScripts,
       actions: [
         IconButton(
           onPressed: _refreshRuns,
           icon: const Icon(Icons.refresh, size: 20),
-          tooltip: AppLocalizations.of(context).workflowRefresh,
+          tooltip: appL10n().workflowRefresh,
         ),
       ],
       body: _isLoading
@@ -218,14 +219,14 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).aSystemScriptsPageRunAScript,
+                          appL10n().aSystemScriptsPageRunAScript,
                           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
                         ),
                         SwitchListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            AppLocalizations.of(context).aSystemScriptsPageDryRunNoChanges,
+                            appL10n().aSystemScriptsPageDryRunNoChanges,
                             style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
                           ),
                           value: _dryRun,
@@ -240,7 +241,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                                 style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: AppLocalizations.of(context).aSystemScriptsPageBusinessIdOptional,
+                                  labelText: appL10n().aSystemScriptsPageBusinessIdOptional,
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -253,7 +254,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                                 style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: AppLocalizations.of(context).aSystemScriptsPageLimitOptional,
+                                  labelText: appL10n().aSystemScriptsPageLimitOptional,
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -277,14 +278,14 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                               ),
                               trailing: FilledButton(
                                 onPressed: _isSubmitting ? null : () => _startRun(key),
-                                child: Text(AppLocalizations.of(context).execute),
+                                child: Text(appL10n().execute),
                               ),
                             ),
                           );
                         }),
                         const Divider(),
                         Text(
-                          AppLocalizations.of(context).aSystemScriptsPageRunHistory,
+                          appL10n().aSystemScriptsPageRunHistory,
                           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
                         ),
                         const SizedBox(height: 4),
@@ -306,7 +307,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                                     style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
                                   ),
                                   subtitle: Text(
-                                    '${AppLocalizations.of(context).aSystemScriptsPageScanned}: ${item['scanned_count'] ?? 0} · ${AppLocalizations.of(context).refresh}: ${item['updated_count'] ?? 0} · ${AppLocalizations.of(context).error}: ${item['error_count'] ?? 0}',
+                                    '${appL10n().aSystemScriptsPageScanned}: ${item['scanned_count'] ?? 0} · ${appL10n().refresh}: ${item['updated_count'] ?? 0} · ${appL10n().error}: ${item['error_count'] ?? 0}',
                                     style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurfaceVariant),
                                   ),
                                   trailing: Chip(
@@ -332,7 +333,7 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
                     child: _selectedRunDetails == null
                         ? Center(
                             child: Text(
-                              AppLocalizations.of(context).aSystemScriptsPageSelectARunToSeeDetails,
+                              appL10n().aSystemScriptsPageSelectARunToSeeDetails,
                               style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurfaceVariant),
                             ),
                           )
@@ -358,33 +359,33 @@ class _SystemScriptsPageState extends State<SystemScriptsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${AppLocalizations.of(context).aSystemScriptsPageRun} #${run['id'] ?? ''}',
+          '${appL10n().aSystemScriptsPageRun} #${run['id'] ?? ''}',
           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
         ),
         const SizedBox(height: 6),
         Text(
-          '${AppLocalizations.of(context).loanFacilitySummaryStatus}: ${run['status'] ?? '-'}',
+          '${appL10n().loanFacilitySummaryStatus}: ${run['status'] ?? '-'}',
           style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
         ),
         Text(
-          '${AppLocalizations.of(context).aSystemScriptsPageDryRun}: ${run['dry_run'] == true ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no}',
+          '${appL10n().aSystemScriptsPageDryRun}: ${run['dry_run'] == true ? appL10n().yes : appL10n().no}',
           style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
         ),
         Text(
-          '${AppLocalizations.of(context).refresh}: ${run['updated_count'] ?? 0} / ${AppLocalizations.of(context).aSystemScriptsPageScanned}: ${run['scanned_count'] ?? 0}',
+          '${appL10n().refresh}: ${run['updated_count'] ?? 0} / ${appL10n().aSystemScriptsPageScanned}: ${run['scanned_count'] ?? 0}',
           style: hub.cardSubtitleStyle(textTheme, color: scheme.onSurface),
         ),
         if ((run['error_text'] ?? '').toString().isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              '${AppLocalizations.of(context).error}: ${run['error_text']}',
+              '${appL10n().error}: ${run['error_text']}',
               style: hub.cardSubtitleStyle(textTheme, color: SemanticColorResolver.negative(context)),
             ),
           ),
         const SizedBox(height: 8),
         Text(
-          AppLocalizations.of(context).workflowExecutionLogs,
+          appL10n().workflowExecutionLogs,
           style: hub.cardTitleStyle(textTheme, color: scheme.onSurface),
         ),
         const SizedBox(height: 8),

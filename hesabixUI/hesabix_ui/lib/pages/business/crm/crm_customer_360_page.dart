@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -53,7 +54,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     return Person(
       id: id,
       businessId: widget.businessId,
-      aliasName: name?.trim().isNotEmpty == true ? name! : AppLocalizations.of(context).personTypeCustomer,
+      aliasName: name?.trim().isNotEmpty == true ? name! : appL10n().personTypeCustomer,
       personTypes: [PersonType.customer],
       createdAt: DateTime(2020, 1, 1),
       updatedAt: DateTime(2020, 1, 1),
@@ -96,19 +97,19 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).crmMenuCustomer360),
+        title: Text(appL10n().crmMenuCustomer360),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (_personId != null)
             IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: _loading ? null : _load,
-              tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+              tooltip: appL10n().pluginMarketplaceRefresh,
             ),
         ],
       ),
@@ -119,8 +120,8 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: PersonComboboxWidget(
               businessId: widget.businessId,
-              label: AppLocalizations.of(context).personTypeCustomer,
-              hintText: AppLocalizations.of(context).repairShopCustomerHint,
+              label: appL10n().personTypeCustomer,
+              hintText: appL10n().repairShopCustomerHint,
               isRequired: false,
               personTypes: [PersonType.customer.persianName],
               selectedPerson: _selectedPerson,
@@ -144,19 +145,19 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
                     FilledButton.tonalIcon(
                       onPressed: () => context.go('/business/${widget.businessId}/crm/deals?openAdd=1'),
                       icon: const Icon(Icons.trending_up, size: 18),
-                      label: Text(AppLocalizations.of(context).crm360NewOpportunity),
+                      label: Text(appL10n().crm360NewOpportunity),
                     ),
                     const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: () => context.go('/business/${widget.businessId}/crm/activities?openAdd=1'),
                       icon: const Icon(Icons.add_task, size: 18),
-                      label: Text(AppLocalizations.of(context).personDlgLogActivity),
+                      label: Text(appL10n().personDlgLogActivity),
                     ),
                     const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: () => context.go('/business/${widget.businessId}/crm/notes-calendar'),
                       icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                      label: Text(AppLocalizations.of(context).loanFacilityFieldNotes),
+                      label: Text(appL10n().loanFacilityFieldNotes),
                     ),
                   ],
                 ),
@@ -176,7 +177,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
           children: [
             Icon(Icons.person_search, size: 64, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 16),
-            Text(AppLocalizations.of(context).crm360SelectACustomerToSeeThe),
+            Text(appL10n().crm360SelectACustomerToSeeThe),
           ],
         ),
       );
@@ -189,7 +190,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
           children: [
             Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 16),
-            TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(AppLocalizations.of(context).loanFacilityRetry)),
+            TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(appL10n().loanFacilityRetry)),
           ],
         ),
       );
@@ -230,7 +231,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
           if (tags.isNotEmpty) ...[
             const SizedBox(height: 16),
             CrmSectionCard(
-              title: AppLocalizations.of(context).pubShareTags,
+              title: appL10n().pubShareTags,
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -244,21 +245,21 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
           if (openDeals.isNotEmpty) ...[
             const SizedBox(height: 16),
             CrmSectionCard(
-              title: AppLocalizations.of(context).crm360OpenOpportunities,
+              title: appL10n().crm360OpenOpportunities,
               child: Column(children: openDeals.map((d) => _dealTile(d, closed: false)).toList()),
             ),
           ],
           if (closedDeals.isNotEmpty) ...[
             const SizedBox(height: 16),
             CrmSectionCard(
-              title: AppLocalizations.of(context).crm360ClosedOpportunities,
+              title: appL10n().crm360ClosedOpportunities,
               child: Column(children: closedDeals.map((d) => _dealTile(d, closed: true)).toList()),
             ),
           ],
           if (tasksOpen.isNotEmpty) ...[
             const SizedBox(height: 16),
             CrmSectionCard(
-              title: AppLocalizations.of(context).crm360OpenTasks,
+              title: appL10n().crm360OpenTasks,
               child: Column(
                 children: tasksOpen.map((t) {
                   final m = Map<String, dynamic>.from(t as Map);
@@ -267,10 +268,10 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.check_box_outlined, size: 20),
-                    title: Text(m['subject']?.toString() ?? AppLocalizations.of(context).oaNodeTask, overflow: TextOverflow.ellipsis),
+                    title: Text(m['subject']?.toString() ?? appL10n().oaNodeTask, overflow: TextOverflow.ellipsis),
                     subtitle: Text([
                       if (m['assigned_to_name'] != null) m['assigned_to_name'].toString(),
-                      if (m['due_at'] != null) AppLocalizations.of(context).crm360DueP0('${_formatDate(m['due_at'], withTime: true)}'),
+                      if (m['due_at'] != null) appL10n().crm360DueP0('${_formatDate(m['due_at'], withTime: true)}'),
                     ].join(' · ')),
                     trailing: const Icon(Icons.chevron_left, size: 18),
                     onTap: taskId == null
@@ -284,7 +285,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
           if (recentCalls.isNotEmpty) ...[
             const SizedBox(height: 16),
             CrmSectionCard(
-              title: AppLocalizations.of(context).telephonyCallsTab,
+              title: appL10n().telephonyCallsTab,
               child: Column(
                 children: recentCalls.map((raw) {
                   final m = Map<String, dynamic>.from(raw as Map);
@@ -300,7 +301,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
                     subtitle: Text([
                       dir,
                       m['status']?.toString() ?? '',
-                      if (m['duration_sec'] != null) AppLocalizations.of(context).crm360P0Seconds('${m['duration_sec']}'),
+                      if (m['duration_sec'] != null) appL10n().crm360P0Seconds('${m['duration_sec']}'),
                       _formatDate(m['started_at'], withTime: true),
                     ].where((e) => e.toString().trim().isNotEmpty).join(' · ')),
                   );
@@ -310,9 +311,9 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
           ],
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: AppLocalizations.of(context).crm360Timeline,
+            title: appL10n().crm360Timeline,
             child: timeline.isEmpty
-                ? Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text(AppLocalizations.of(context).crm360NoEventHasBeenRecorded))
+                ? Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text(appL10n().crm360NoEventHasBeenRecorded))
                 : Column(children: timeline.take(40).map((e) => _timelineTile(Map<String, dynamic>.from(e as Map))).toList()),
           ),
         ],
@@ -326,7 +327,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     final name = [person['first_name'], person['last_name']].where((e) => e != null && e.toString().isNotEmpty).join(' ');
     final displayName = (person['alias_name']?.toString().isNotEmpty == true)
         ? person['alias_name'].toString()
-        : (name.isNotEmpty ? name : (person['company_name']?.toString() ?? AppLocalizations.of(context).personTypeCustomer));
+        : (name.isNotEmpty ? name : (person['company_name']?.toString() ?? appL10n().personTypeCustomer));
     final theme = Theme.of(context);
     final contactRows = <Widget>[];
     void addContact(IconData icon, String? value, {bool callEnabled = false}) {
@@ -340,7 +341,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
               Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
               if (callEnabled)
                 IconButton(
-                  tooltip: AppLocalizations.of(context).authStepContact,
+                  tooltip: appL10n().authStepContact,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(Icons.phone_forwarded_rounded, size: 18, color: theme.colorScheme.primary),
                   onPressed: () async {
@@ -353,7 +354,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
                       );
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(AppLocalizations.of(context).telephonyPlacingCall)),
+                          SnackBar(content: Text(appL10n().telephonyPlacingCall)),
                         );
                       }
                     } catch (e) {
@@ -381,7 +382,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     }
 
     return CrmSectionCard(
-      title: AppLocalizations.of(context).aiToolGetCustomerInfo,
+      title: appL10n().aiToolGetCustomerInfo,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -411,14 +412,14 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
   }
 
   Widget _buildFinancial(Map<String, dynamic> financial) {
-    final status = financial['status']?.toString() ?? AppLocalizations.of(context).crm360NoTransaction;
+    final status = financial['status']?.toString() ?? appL10n().crm360NoTransaction;
     final exact = financial['open_invoices_exact'] != false;
     final openCount = financial['open_invoices_count'] ?? 0;
     final invoices = financial['open_invoices'] is List ? financial['open_invoices'] as List : const [];
     final cs = Theme.of(context).colorScheme;
     return CrmSectionCard(
-      title: AppLocalizations.of(context).docDetailsFinancialStatus,
-      subtitle: exact ? AppLocalizations.of(context).crm360BalanceFromTheLedger : AppLocalizations.of(context).crm360LedgerBalanceOpenInvoicesFromThe,
+      title: appL10n().docDetailsFinancialStatus,
+      subtitle: exact ? appL10n().crm360BalanceFromTheLedger : appL10n().crm360LedgerBalanceOpenInvoicesFromThe,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -426,10 +427,10 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              _moneyChip(AppLocalizations.of(context).installmentsTableRemaining, '${_money(financial['balance'])} · $status', cs),
-              _moneyChip(AppLocalizations.of(context).debit, _money(financial['total_debit']), cs),
-              _moneyChip(AppLocalizations.of(context).credit, _money(financial['total_credit']), cs),
-              _moneyChip(AppLocalizations.of(context).crm360OpenInvoice, '$openCount', cs),
+              _moneyChip(appL10n().installmentsTableRemaining, '${_money(financial['balance'])} · $status', cs),
+              _moneyChip(appL10n().debit, _money(financial['total_debit']), cs),
+              _moneyChip(appL10n().credit, _money(financial['total_credit']), cs),
+              _moneyChip(appL10n().crm360OpenInvoice, '$openCount', cs),
             ],
           ),
           if (invoices.isNotEmpty) ...[
@@ -439,9 +440,9 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: Text(row['code']?.toString() ?? AppLocalizations.of(context).invoice),
+                title: Text(row['code']?.toString() ?? appL10n().invoice),
                 subtitle: Text(row['document_date']?.toString() ?? ''),
-                trailing: Text(AppLocalizations.of(context).crm360P0Remaining('${_money(row['remaining'])}')),
+                trailing: Text(appL10n().crm360P0Remaining('${_money(row['remaining'])}')),
               );
             }),
           ],
@@ -476,8 +477,8 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     final commercial = Map<String, dynamic>.from(raw);
     if (commercial['error'] != null) {
       return CrmSectionCard(
-        title: AppLocalizations.of(context).crm360SalesDepth,
-        child: Text(AppLocalizations.of(context).crm360TheSalesSummaryCouldNotBe),
+        title: appL10n().crm360SalesDepth,
+        child: Text(appL10n().crm360TheSalesSummaryCouldNotBe),
       );
     }
     final mixed = commercial['mixed_currency'] == true;
@@ -488,15 +489,15 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     final openDocs = commercial['open_documents'] is List ? commercial['open_documents'] as List : const [];
     final margin = commercial['margin_amount'];
     final marginLabel = margin == null
-        ? AppLocalizations.of(context).crm360NoRecordedCost
+        ? appL10n().crm360NoRecordedCost
         : commercial['margin_complete'] == true
             ? _money(margin)
-            : AppLocalizations.of(context).crm360P0Incomplete('${_money(margin)}');
+            : appL10n().crm360P0Incomplete('${_money(margin)}');
     return CrmSectionCard(
-      title: AppLocalizations.of(context).crm360SalesDepth,
+      title: appL10n().crm360SalesDepth,
       subtitle: truncated
-          ? AppLocalizations.of(context).crm360FromTheLast300InvoicesDifferent
-          : AppLocalizations.of(context).crm360SalesAndReturnsFromInvoicesThe,
+          ? appL10n().crm360FromTheLast300InvoicesDifferent
+          : appL10n().crm360SalesAndReturnsFromInvoicesThe,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -505,7 +506,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
               final row = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(AppLocalizations.of(context).crm360P0SalesP1ReturnsP2Net('${row['currency_title'] ?? row['currency_code'] ?? AppLocalizations.of(context).crm360CurrencyP0('${row['currency_id']}')}', '${_money(row['sales_total'])}', '${_money(row['returns_total'])}', '${_money(row['net_sales'])}', '${row['margin_amount'] == null ? AppLocalizations.of(context).none : _money(row['margin_amount'])}')),
+                child: Text(appL10n().crm360P0SalesP1ReturnsP2Net('${row['currency_title'] ?? row['currency_code'] ?? appL10n().crm360CurrencyP0('${row['currency_id']}')}', '${_money(row['sales_total'])}', '${_money(row['returns_total'])}', '${_money(row['net_sales'])}', '${row['margin_amount'] == null ? appL10n().none : _money(row['margin_amount'])}')),
               );
             })
           else
@@ -513,32 +514,32 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
               spacing: 12,
               runSpacing: 12,
               children: [
-                _moneyChip(AppLocalizations.of(context).crm360ConfirmedSales, _money(commercial['sales_total']), Theme.of(context).colorScheme),
-                _moneyChip(AppLocalizations.of(context).procReturn, _money(commercial['returns_total']), Theme.of(context).colorScheme),
-                _moneyChip(AppLocalizations.of(context).payrollNetAmount, _money(commercial['net_sales']), Theme.of(context).colorScheme),
-                _moneyChip(AppLocalizations.of(context).crm360Margin, marginLabel, Theme.of(context).colorScheme),
+                _moneyChip(appL10n().crm360ConfirmedSales, _money(commercial['sales_total']), Theme.of(context).colorScheme),
+                _moneyChip(appL10n().procReturn, _money(commercial['returns_total']), Theme.of(context).colorScheme),
+                _moneyChip(appL10n().payrollNetAmount, _money(commercial['net_sales']), Theme.of(context).colorScheme),
+                _moneyChip(appL10n().crm360Margin, marginLabel, Theme.of(context).colorScheme),
               ],
             ),
           if (openDocs.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(AppLocalizations.of(context).crm360OpenDocuments, style: Theme.of(context).textTheme.titleSmall),
+            Text(appL10n().crm360OpenDocuments, style: Theme.of(context).textTheme.titleSmall),
             ...openDocs.map((item) => _documentTile(item, openInvoice: true)),
           ],
           if (receipts.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(AppLocalizations.of(context).crm360LinkedReceipts, style: Theme.of(context).textTheme.titleSmall),
+            Text(appL10n().crm360LinkedReceipts, style: Theme.of(context).textTheme.titleSmall),
             ...receipts.map((item) => _documentTile(item, openInvoice: false)),
           ],
           if (repeats.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(AppLocalizations.of(context).crm360RepeatPurchase, style: Theme.of(context).textTheme.titleSmall),
+            Text(appL10n().crm360RepeatPurchase, style: Theme.of(context).textTheme.titleSmall),
             ...repeats.map((item) {
               final row = item is Map ? Map<String, dynamic>.from(item) : <String, dynamic>{};
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: Text(row['product_name']?.toString() ?? AppLocalizations.of(context).procProductP0('${row['product_id']}')),
-                subtitle: Text(AppLocalizations.of(context).crm360P0InvoicesLastP1('${row['invoice_count']}', '${row['last_document_date'] ?? ''}')),
+                title: Text(row['product_name']?.toString() ?? appL10n().procProductP0('${row['product_id']}')),
+                subtitle: Text(appL10n().crm360P0InvoicesLastP1('${row['invoice_count']}', '${row['last_document_date'] ?? ''}')),
               );
             }),
           ],
@@ -554,7 +555,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      title: Text(row['code']?.toString() ?? (openInvoice ? AppLocalizations.of(context).invoice : AppLocalizations.of(context).repairShopReceived)),
+      title: Text(row['code']?.toString() ?? (openInvoice ? appL10n().invoice : appL10n().repairShopReceived)),
       subtitle: Text(row['document_date']?.toString() ?? ''),
       trailing: Text(amount == null ? '' : _money(amount)),
       onTap: id == null
@@ -569,12 +570,12 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
 
   Widget _buildSummary(Map<String, dynamic> summary) {
     final items = <(String, String, IconData)>[
-      (AppLocalizations.of(context).crm360OpenOpportunities, '${summary['open_deals_count'] ?? 0}', Icons.trending_up),
-      (AppLocalizations.of(context).crm360ClosedOpportunities2, '${summary['closed_deals_count'] ?? 0}', Icons.check_circle),
-      (AppLocalizations.of(context).crm360OpenAmount, _money(summary['open_deals_amount']), Icons.account_balance_wallet_outlined),
-      (AppLocalizations.of(context).crm360ClosedAmount, _money(summary['closed_deals_amount']), Icons.account_balance_wallet),
-      (AppLocalizations.of(context).crm360OpenTasks, '${summary['open_tasks_count'] ?? 0}', Icons.task_alt),
-      (AppLocalizations.of(context).crmMenuActivities, '${summary['activities_count'] ?? 0}', Icons.history),
+      (appL10n().crm360OpenOpportunities, '${summary['open_deals_count'] ?? 0}', Icons.trending_up),
+      (appL10n().crm360ClosedOpportunities2, '${summary['closed_deals_count'] ?? 0}', Icons.check_circle),
+      (appL10n().crm360OpenAmount, _money(summary['open_deals_amount']), Icons.account_balance_wallet_outlined),
+      (appL10n().crm360ClosedAmount, _money(summary['closed_deals_amount']), Icons.account_balance_wallet),
+      (appL10n().crm360OpenTasks, '${summary['open_tasks_count'] ?? 0}', Icons.task_alt),
+      (appL10n().crmMenuActivities, '${summary['activities_count'] ?? 0}', Icons.history),
     ];
     return LayoutBuilder(
       builder: (context, box) {
@@ -620,7 +621,7 @@ class _CrmCustomer360PageState extends State<CrmCustomer360Page> {
       title: Text(m['title']?.toString() ?? '-', overflow: TextOverflow.ellipsis),
       subtitle: Text([
         if (m['stage_name'] != null) m['stage_name'].toString(),
-        AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${_money(m['amount'])}'),
+        appL10n().aSupportBillingStatsAdminP0Irr('${_money(m['amount'])}'),
       ].join(' · ')),
       trailing: const Icon(Icons.chevron_left, size: 18),
       onTap: id == null ? null : () => context.go('/business/${widget.businessId}/crm/deals/$id'),

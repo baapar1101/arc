@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/support_billing_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -110,7 +111,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
     final s = '$v';
     try {
       final dt = DateTime.parse(s).toLocal();
-      return '${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')} '
+      return '${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')} ' +
           '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     } catch (_) {
       return s.length > 16 ? s.substring(0, 16) : s;
@@ -118,7 +119,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
   }
 
   String _statusLabel(String? status) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     switch (status) {
       case 'draft':
         return l10n.aSupportBillingStatusDraft;
@@ -140,7 +141,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
   }
 
   String _invoiceTypeLabel(String? type) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     switch (type) {
       case 'purchase':
         return l10n.aSupportBillingTypePurchase;
@@ -163,9 +164,9 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
       lastDate: now,
       initialDateRange: _customRange ??
           DateTimeRange(start: now.subtract(const Duration(days: 30)), end: now),
-      helpText: AppLocalizations.of(context).aSupportBillingStatsAdminReportRange,
-      cancelText: AppLocalizations.of(context).cancel,
-      confirmText: AppLocalizations.of(context).loanFacilityRegenerateApply,
+      helpText: appL10n().aSupportBillingStatsAdminReportRange,
+      cancelText: appL10n().cancel,
+      confirmText: appL10n().loanFacilityRegenerateApply,
     );
     if (picked == null) return;
     setState(() {
@@ -189,7 +190,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
       ),
     );
     if (result == 'voided' && mounted) {
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aSupportBillingStatsAdminInvoiceVoided);
+      SnackBarHelper.showSuccess(context, message: appL10n().aSupportBillingStatsAdminInvoiceVoided);
       await _load();
     }
   }
@@ -205,7 +206,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
         content: SizedBox(
           width: 420,
           child: rows.isEmpty
-              ? Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoData)
+              ? Text(appL10n().aSupportBillingStatsAdminNoData)
               : ListView.separated(
                   shrinkWrap: true,
                   itemCount: rows.length,
@@ -222,7 +223,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                 ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
         ],
       ),
     );
@@ -235,11 +236,11 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminSubscriptionsAboutToExpire),
+        title: Text(appL10n().aSupportBillingStatsAdminSubscriptionsAboutToExpire),
         content: SizedBox(
           width: 480,
           child: list.isEmpty
-              ? Text(AppLocalizations.of(context).aSupportBillingStatsAdminNothingExpiresInTheNext7)
+              ? Text(appL10n().aSupportBillingStatsAdminNothingExpiresInTheNext7)
               : ListView.separated(
                   shrinkWrap: true,
                   itemCount: list.length,
@@ -250,14 +251,14 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.schedule, size: 20),
-                      title: Text(s['plan_name']?.toString() ?? AppLocalizations.of(context).pluginMarketplaceConfirmPurchasePlan),
-                      subtitle: Text(AppLocalizations.of(context).aSupportBillingStatsAdminUserP0P1('${s['user_id']}', '${_fmtDate(s['ends_at'])}')),
+                      title: Text(s['plan_name']?.toString() ?? appL10n().pluginMarketplaceConfirmPurchasePlan),
+                      subtitle: Text(appL10n().aSupportBillingStatsAdminUserP0P1('${s['user_id']}', '${_fmtDate(s['ends_at'])}')),
                     );
                   },
                 ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
         ],
       ),
     );
@@ -342,16 +343,16 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
         .toList();
 
     final rangeLabel = _customRange != null
-        ? '${_customRange!.start.year}/${_customRange!.start.month}/${_customRange!.start.day} – '
+        ? '${_customRange!.start.year}/${_customRange!.start.month}/${_customRange!.start.day} – ' +
             '${_customRange!.end.year}/${_customRange!.end.month}/${_customRange!.end.day}'
-        : AppLocalizations.of(context).aSupportBillingStatsAdminLastP0Days('${_rangeDays}');
+        : appL10n().aSupportBillingStatsAdminLastP0Days('${_rangeDays}');
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).systemReportSupportRevenueTitle,
-      subtitle: AppLocalizations.of(context).settingsSupportBillingStats,
+      title: appL10n().systemReportSupportRevenueTitle,
+      subtitle: appL10n().settingsSupportBillingStats,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).workflowRefresh,
+          tooltip: appL10n().workflowRefresh,
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
@@ -367,7 +368,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       children: [
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
-                        FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                        FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                       ],
                     ),
                   ),
@@ -384,7 +385,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(AppLocalizations.of(context).aSupportBillingStatsAdminRangeP0('${rangeLabel}'), style: theme.textTheme.titleSmall),
+                              Text(appL10n().aSupportBillingStatsAdminRangeP0('${rangeLabel}'), style: theme.textTheme.titleSmall),
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
@@ -392,7 +393,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 children: [
                                   for (final days in [7, 30, 90])
                                     ChoiceChip(
-                                      label: Text(AppLocalizations.of(context).aSupportBillingStatsAdminP0Days('${days}')),
+                                      label: Text(appL10n().aSupportBillingStatsAdminP0Days('${days}')),
                                       selected: _customRange == null && _rangeDays == days,
                                       onSelected: (_) {
                                         setState(() {
@@ -404,7 +405,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                     ),
                                   ActionChip(
                                     avatar: Icon(Icons.date_range, size: 16),
-                                    label: Text(AppLocalizations.of(context).dashCustomRange),
+                                    label: Text(appL10n().dashCustomRange),
                                     onPressed: _pickCustomRange,
                                   ),
                                 ],
@@ -423,23 +424,23 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminPeriodRevenue,
-                              value: AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${_money(s?['revenue'])}'),
+                              title: appL10n().aSupportBillingStatsAdminPeriodRevenue,
+                              value: appL10n().aSupportBillingStatsAdminP0Irr('${_money(s?['revenue'])}'),
                               icon: Icons.payments,
                             ),
                           ),
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminApproximateMrr,
-                              value: AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${_money(s?['approximate_mrr'])}'),
+                              title: appL10n().aSupportBillingStatsAdminApproximateMrr,
+                              value: appL10n().aSupportBillingStatsAdminP0Irr('${_money(s?['approximate_mrr'])}'),
                               icon: Icons.trending_up,
                             ),
                           ),
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminSuccessfulPayments,
+                              title: appL10n().aSupportBillingStatsAdminSuccessfulPayments,
                               value: '${s?['paid_count'] ?? 0}',
                               icon: Icons.check_circle,
                               color: SemanticColorResolver.positive(context),
@@ -448,7 +449,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminFailedPayments,
+                              title: appL10n().aSupportBillingStatsAdminFailedPayments,
                               value: '${s?['failed_count'] ?? 0}',
                               icon: Icons.error_outline,
                               color: theme.colorScheme.error,
@@ -457,7 +458,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminPaymentSuccessRate,
+                              title: appL10n().aSupportBillingStatsAdminPaymentSuccessRate,
                               value: s?['success_rate_pct'] == null
                                   ? '—'
                                   : '${s?['success_rate_pct']}%',
@@ -467,7 +468,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).statusAwaitingPayment,
+                              title: appL10n().statusAwaitingPayment,
                               value: '${s?['awaiting_payment_count'] ?? 0}',
                               icon: Icons.hourglass_empty,
                               color: SemanticColorResolver.warning(context),
@@ -476,16 +477,16 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminActiveSubscriptions,
+                              title: appL10n().aSupportBillingStatsAdminActiveSubscriptions,
                               value:
-                                  AppLocalizations.of(context).aSupportBillingStatsAdminP0ActiveP1GraceP2('${s?['active_subscriptions'] ?? 0}', '${s?['active_only'] ?? 0}', '${s?['grace_subscriptions'] ?? 0}'),
+                                  appL10n().aSupportBillingStatsAdminP0ActiveP1GraceP2('${s?['active_subscriptions'] ?? 0}', '${s?['active_only'] ?? 0}', '${s?['grace_subscriptions'] ?? 0}'),
                               icon: Icons.workspace_premium,
                             ),
                           ),
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminExpiringIn7Days,
+                              title: appL10n().aSupportBillingStatsAdminExpiringIn7Days,
                               value: '${s?['expiring_in_7_days'] ?? 0}',
                               icon: Icons.schedule,
                               color: Colors.deepOrange,
@@ -495,7 +496,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminExpiredInPeriod,
+                              title: appL10n().aSupportBillingStatsAdminExpiredInPeriod,
                               value: '${s?['expired_in_period'] ?? 0}',
                               icon: Icons.event_busy,
                             ),
@@ -503,7 +504,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           SizedBox(
                             width: 280,
                             child: _kpi(
-                              title: AppLocalizations.of(context).aSupportBillingStatsAdminTicketsPerSubscriber,
+                              title: appL10n().aSupportBillingStatsAdminTicketsPerSubscriber,
                               value: '${s?['tickets_per_subscriber'] ?? 0}',
                               icon: Icons.confirmation_number_outlined,
                             ),
@@ -512,7 +513,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       ),
 
                       // نمودار درآمد
-                      _sectionTitle(AppLocalizations.of(context).aSupportBillingStatsAdminDailyRevenue),
+                      _sectionTitle(appL10n().aSupportBillingStatsAdminDailyRevenue),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
@@ -522,25 +523,25 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
 
                       // تفکیک پلن و درآمد
                       _sectionTitle(
-                        AppLocalizations.of(context).aSupportBillingStatsAdminSubscriptionsAndRevenue,
-                        actionLabel: AppLocalizations.of(context).crmNoteTabDetails,
+                        appL10n().aSupportBillingStatsAdminSubscriptionsAndRevenue,
+                        actionLabel: appL10n().crmNoteTabDetails,
                         onAction: () {
                           final rows = <(String, String)>[
                             ...byPlan.map(
                               (p) => (
-                                AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Mo('${p['plan_name']}', '${p['period_months']}'),
-                                AppLocalizations.of(context).aSupportBillingStatsAdminP0Subscriptions('${p['count']}'),
+                                appL10n().aSupportBillingStatsAdminP0P1Mo('${p['plan_name']}', '${p['period_months']}'),
+                                appL10n().aSupportBillingStatsAdminP0Subscriptions('${p['count']}'),
                               ),
                             ),
                             if (revenueByPlan.isNotEmpty) ('—', '—'),
                             ...revenueByPlan.map(
                               (p) => (
-                                AppLocalizations.of(context).aSupportBillingStatsAdminRevenueP0('${p['plan_name']}'),
-                                AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Payments('${_money(p['revenue'])}', '${p['paid_count']}'),
+                                appL10n().aSupportBillingStatsAdminRevenueP0('${p['plan_name']}'),
+                                appL10n().aSupportBillingStatsAdminP0P1Payments('${_money(p['revenue'])}', '${p['paid_count']}'),
                               ),
                             ),
                           ];
-                          _showBreakdownDialog(title: AppLocalizations.of(context).aSupportBillingStatsAdminByPlan, rows: rows);
+                          _showBreakdownDialog(title: appL10n().aSupportBillingStatsAdminByPlan, rows: rows);
                         },
                       ),
                       Card(
@@ -549,7 +550,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           child: Column(
                             children: [
                               if (byPlan.isEmpty)
-                                ListTile(title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoActiveSubscriptions))
+                                ListTile(title: Text(appL10n().aSupportBillingStatsAdminNoActiveSubscriptions))
                               else
                                 ...byPlan.map((p) {
                                   final maxCnt = byPlan
@@ -565,7 +566,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                           children: [
                                             Expanded(
                                               child: Text(
-                                                AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Mo2('${p['plan_name']}', '${p['period_months']}'),
+                                                appL10n().aSupportBillingStatsAdminP0P1Mo2('${p['plan_name']}', '${p['period_months']}'),
                                                 style: theme.textTheme.bodyMedium,
                                               ),
                                             ),
@@ -591,7 +592,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 const Divider(),
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: Text(AppLocalizations.of(context).aSupportBillingStatsAdminRevenueByGateway, style: theme.textTheme.titleSmall),
+                                  child: Text(appL10n().aSupportBillingStatsAdminRevenueByGateway, style: theme.textTheme.titleSmall),
                                 ),
                                 const SizedBox(height: 6),
                                 Wrap(
@@ -613,7 +614,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 const Divider(),
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: Text(AppLocalizations.of(context).aSupportBillingStatsAdminInvoiceStatusInRange, style: theme.textTheme.titleSmall),
+                                  child: Text(appL10n().aSupportBillingStatsAdminInvoiceStatusInRange, style: theme.textTheme.titleSmall),
                                 ),
                                 const SizedBox(height: 6),
                                 Wrap(
@@ -639,7 +640,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       ),
 
                       // CSAT و hybrid
-                      _sectionTitle(AppLocalizations.of(context).aSupportBillingStatsAdminQualityAndQuota),
+                      _sectionTitle(appL10n().aSupportBillingStatsAdminQualityAndQuota),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -649,11 +650,11 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                             child: Card(
                               child: ListTile(
                                 leading: const Icon(Icons.star_rate_rounded),
-                                title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminSubscriberCsat),
+                                title: Text(appL10n().aSupportBillingStatsAdminSubscriberCsat),
                                 subtitle: Text(
                                   csat['subscribers_avg'] == null
-                                      ? AppLocalizations.of(context).aSupportBillingStatsAdminNoRatingsInThisRange
-                                      : AppLocalizations.of(context).aSupportBillingStatsAdminP0Of5P1Ratings('${csat['subscribers_avg']}', '${csat['subscribers_count']}'),
+                                      ? appL10n().aSupportBillingStatsAdminNoRatingsInThisRange
+                                      : appL10n().aSupportBillingStatsAdminP0Of5P1Ratings('${csat['subscribers_avg']}', '${csat['subscribers_count']}'),
                                 ),
                               ),
                             ),
@@ -663,11 +664,11 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                             child: Card(
                               child: ListTile(
                                 leading: const Icon(Icons.star_outline),
-                                title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNonSubscriberCsat),
+                                title: Text(appL10n().aSupportBillingStatsAdminNonSubscriberCsat),
                                 subtitle: Text(
                                   csat['non_subscribers_avg'] == null
-                                      ? AppLocalizations.of(context).aSupportBillingStatsAdminNoRatingsInThisRange
-                                      : AppLocalizations.of(context).aSupportBillingStatsAdminP0Of5P1Ratings('${csat['non_subscribers_avg']}', '${csat['non_subscribers_count']}'),
+                                      ? appL10n().aSupportBillingStatsAdminNoRatingsInThisRange
+                                      : appL10n().aSupportBillingStatsAdminP0Of5P1Ratings('${csat['non_subscribers_avg']}', '${csat['non_subscribers_count']}'),
                                 ),
                               ),
                             ),
@@ -677,30 +678,30 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                             child: Card(
                               child: ListTile(
                                 leading: const Icon(Icons.data_usage),
-                                title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminHybridQuotaP0('${hybrid['billing_mode'] ?? '-'}')),
+                                title: Text(appL10n().aSupportBillingStatsAdminHybridQuotaP0('${hybrid['billing_mode'] ?? '-'}')),
                                 subtitle: Text(
-                                  AppLocalizations.of(context).aSupportBillingStatsAdminPeriodP0AvgUsageP1P2('${hybrid['period_key'] ?? '-'}', '${hybrid['avg_tickets_created'] ?? 0}', '${hybrid['free_quota_per_month'] != null ? ' از ' : ''}', '${hybrid['free_quota_per_month'] ?? ''}', '${hybrid['quota_utilization_pct'] != null ? ' · ' : ''}', '${hybrid['quota_utilization_pct'] ?? ''}', '${hybrid['quota_utilization_pct'] != null ? '%' : ''}'),
+                                  appL10n().aSupportBillingStatsAdminPeriodP0AvgUsageP1P2('${hybrid['period_key'] ?? '-'}', '${hybrid['avg_tickets_created'] ?? 0}', '${hybrid['free_quota_per_month'] != null ? ' از ' : ''}', '${hybrid['free_quota_per_month'] ?? ''}', '${hybrid['quota_utilization_pct'] != null ? ' · ' : ''}', '${hybrid['quota_utilization_pct'] ?? ''}', '${hybrid['quota_utilization_pct'] != null ? '%' : ''}'),
                                 ),
                                 onTap: () => _showBreakdownDialog(
-                                  title: AppLocalizations.of(context).aSupportBillingStatsAdminHybridQuotaDetails,
+                                  title: appL10n().aSupportBillingStatsAdminHybridQuotaDetails,
                                   rows: [
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminBillingMode, '${hybrid['billing_mode'] ?? '—'}'),
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminPeriodKey, '${hybrid['period_key'] ?? '—'}'),
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminFreeMonthlyQuota, '${hybrid['free_quota_per_month'] ?? '—'}'),
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminUsersWithUsage, '${hybrid['users_with_usage'] ?? 0}'),
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminAverageTicketsCreated, '${hybrid['avg_tickets_created'] ?? 0}'),
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminPeakUsage, '${hybrid['max_tickets_created'] ?? 0}'),
+                                    (appL10n().aSupportBillingStatsAdminBillingMode, '${hybrid['billing_mode'] ?? '—'}'),
+                                    (appL10n().aSupportBillingStatsAdminPeriodKey, '${hybrid['period_key'] ?? '—'}'),
+                                    (appL10n().aSupportBillingStatsAdminFreeMonthlyQuota, '${hybrid['free_quota_per_month'] ?? '—'}'),
+                                    (appL10n().aSupportBillingStatsAdminUsersWithUsage, '${hybrid['users_with_usage'] ?? 0}'),
+                                    (appL10n().aSupportBillingStatsAdminAverageTicketsCreated, '${hybrid['avg_tickets_created'] ?? 0}'),
+                                    (appL10n().aSupportBillingStatsAdminPeakUsage, '${hybrid['max_tickets_created'] ?? 0}'),
                                     (
-                                      AppLocalizations.of(context).aSupportBillingStatsAdminAverageUsagePercent,
+                                      appL10n().aSupportBillingStatsAdminAverageUsagePercent,
                                       hybrid['quota_utilization_pct'] == null
                                           ? '—'
                                           : '${hybrid['quota_utilization_pct']}%',
                                     ),
                                     (
-                                      AppLocalizations.of(context).aSupportBillingStatsAdminSubscriberTicketsInRange,
+                                      appL10n().aSupportBillingStatsAdminSubscriberTicketsInRange,
                                       '${s?['tickets_by_subscribers_in_period'] ?? 0}',
                                     ),
-                                    (AppLocalizations.of(context).aSupportBillingStatsAdminSubscriberCount, '${s?['subscriber_user_count'] ?? 0}'),
+                                    (appL10n().aSupportBillingStatsAdminSubscriberCount, '${s?['subscriber_user_count'] ?? 0}'),
                                   ],
                                 ),
                               ),
@@ -710,7 +711,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       ),
 
                       // صورت‌حساب‌ها
-                      _sectionTitle(AppLocalizations.of(context).aSupportBillingStatsAdminInvoicesP0('${_invoiceTotal}')),
+                      _sectionTitle(appL10n().aSupportBillingStatsAdminInvoicesP0('${_invoiceTotal}')),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -722,7 +723,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                     child: TextField(
                                       controller: _searchCtrl,
                                       decoration: InputDecoration(
-                                        hintText: AppLocalizations.of(context).aSupportBillingStatsAdminSearchByInvoiceCode,
+                                        hintText: appL10n().aSupportBillingStatsAdminSearchByInvoiceCode,
                                         prefixIcon: const Icon(Icons.search),
                                         isDense: true,
                                         border: const OutlineInputBorder(),
@@ -742,7 +743,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                   const SizedBox(width: 8),
                                   FilledButton.tonal(
                                     onPressed: _load,
-                                    child: Text(AppLocalizations.of(context).loanFacilityRegenerateApply),
+                                    child: Text(appL10n().loanFacilityRegenerateApply),
                                   ),
                                 ],
                               ),
@@ -751,7 +752,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                                 spacing: 6,
                                 children: [
                                   FilterChip(
-                                    label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                                    label: Text(appL10n().expiryReportAllStatuses),
                                     selected: _invoiceStatus == null,
                                     onSelected: (_) {
                                       setState(() => _invoiceStatus = null);
@@ -782,7 +783,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                       const SizedBox(height: 8),
                       if (_invoices.isEmpty)
                         Card(
-                          child: ListTile(title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoInvoices)),
+                          child: ListTile(title: Text(appL10n().aSupportBillingStatsAdminNoInvoices)),
                         )
                       else
                         ..._invoices.map((inv) {
@@ -797,7 +798,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                           };
                           final userLabel = inv['user_name']?.toString().trim().isNotEmpty == true
                               ? inv['user_name']
-                              : AppLocalizations.of(context).aSupportBillingStatsAdminUserP0('${inv['user_id']}');
+                              : appL10n().aSupportBillingStatsAdminUserP0('${inv['user_id']}');
                           return Card(
                             child: ListTile(
                               onTap: () => _openInvoiceDetail(inv),
@@ -807,7 +808,7 @@ class _SupportBillingStatsAdminPageState extends State<SupportBillingStatsAdminP
                               ),
                               title: Text(inv['code']?.toString() ?? ''),
                               subtitle: Text(
-                                '$userLabel · ${inv['plan_name'] ?? '-'} · ${AppLocalizations.of(context).aSupportBillingStatsAdminP0IrrP1('${_money(inv['amount'])}', '${_statusLabel(status)}')}',
+                                '$userLabel · ${inv['plan_name'] ?? '-'} · ${appL10n().aSupportBillingStatsAdminP0IrrP1('${_money(inv['amount'])}', '${_statusLabel(status)}')}',
                               ),
                               trailing: const Icon(Icons.chevron_left),
                             ),
@@ -832,7 +833,7 @@ class _RevenueTimeseriesChart extends StatelessWidget {
     if (points.isEmpty) {
       return SizedBox(
         height: 180,
-        child: Center(child: Text(AppLocalizations.of(context).aSupportBillingStatsAdminNoRevenueInThisRange)),
+        child: Center(child: Text(appL10n().aSupportBillingStatsAdminNoRevenueInThisRange)),
       );
     }
 
@@ -893,7 +894,7 @@ class _RevenueTimeseriesChart extends StatelessWidget {
                 final i = t.x.toInt();
                 final date = (i >= 0 && i < points.length) ? '${points[i]['date']}' : '';
                 return LineTooltipItem(
-                  AppLocalizations.of(context).aSupportBillingStatsAdminP0P1Irr('${date}', '${money(t.y)}'),
+                  appL10n().aSupportBillingStatsAdminP0P1Irr('${date}', '${money(t.y)}'),
                   TextStyle(color: theme.colorScheme.onInverseSurface, fontWeight: FontWeight.w600),
                 );
               }).toList(),
@@ -944,15 +945,15 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aSupportBillingStatsAdminVoidInvoice),
+        title: Text(appL10n().aSupportBillingStatsAdminVoidInvoice),
         content: Text(
-          AppLocalizations.of(context).aSupportBillingStatsAdminVoidInvoiceP0PaidInvoicesCannot('${widget.invoice['code']}'),
+          appL10n().aSupportBillingStatsAdminVoidInvoiceP0PaidInvoicesCannot('${widget.invoice['code']}'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).procRevoke),
+            child: Text(appL10n().procRevoke),
           ),
         ],
       ),
@@ -999,7 +1000,7 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
     final canVoid = status != null && status != 'paid' && status != 'void' && status != 'refunded';
     final userLabel = inv['user_name']?.toString().trim().isNotEmpty == true
         ? '${inv['user_name']} (#${inv['user_id']})'
-        : AppLocalizations.of(context).aSupportBillingStatsAdminUserP0('${inv['user_id']}');
+        : appL10n().aSupportBillingStatsAdminUserP0('${inv['user_id']}');
 
     return SafeArea(
       child: Padding(
@@ -1014,38 +1015,38 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(inv['code']?.toString() ?? AppLocalizations.of(context).aSupportBillingStatsAdminInvoice, style: theme.textTheme.titleLarge),
+              Text(inv['code']?.toString() ?? appL10n().aSupportBillingStatsAdminInvoice, style: theme.textTheme.titleLarge),
               const SizedBox(height: 4),
               Text(
                 widget.statusLabel(status),
                 style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
               ),
               const Divider(height: 24),
-              _row(AppLocalizations.of(context).user, userLabel),
-              if (inv['user_email'] != null) _row(AppLocalizations.of(context).email, '${inv['user_email']}'),
-              _row(AppLocalizations.of(context).pluginMarketplaceConfirmPurchasePlan, '${inv['plan_name'] ?? '—'}'),
-              if (inv['plan_code'] != null) _row(AppLocalizations.of(context).monPlanCode, '${inv['plan_code']}'),
-              _row(AppLocalizations.of(context).categoryType, widget.invoiceTypeLabel(inv['invoice_type']?.toString())),
-              _row(AppLocalizations.of(context).loanFacilityAmount, AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${widget.money(inv['amount'])}')),
+              _row(appL10n().user, userLabel),
+              if (inv['user_email'] != null) _row(appL10n().email, '${inv['user_email']}'),
+              _row(appL10n().pluginMarketplaceConfirmPurchasePlan, '${inv['plan_name'] ?? '—'}'),
+              if (inv['plan_code'] != null) _row(appL10n().monPlanCode, '${inv['plan_code']}'),
+              _row(appL10n().categoryType, widget.invoiceTypeLabel(inv['invoice_type']?.toString())),
+              _row(appL10n().loanFacilityAmount, appL10n().aSupportBillingStatsAdminP0Irr('${widget.money(inv['amount'])}')),
               if ((inv['discount_amount'] is num) && (inv['discount_amount'] as num) > 0)
-                _row(AppLocalizations.of(context).publicProcurementDiscount, AppLocalizations.of(context).aSupportBillingStatsAdminP0Irr('${widget.money(inv['discount_amount'])}')),
-              _row(AppLocalizations.of(context).duration, AppLocalizations.of(context).aSupportBillingStatsAdminP0Mo('${inv['period_months'] ?? '—'}')),
-              _row(AppLocalizations.of(context).aSupportBillingStatsAdminIssued, widget.formatDate(inv['issued_at'])),
-              _row(AppLocalizations.of(context).distributionChequeDueDate, widget.formatDate(inv['due_at'])),
-              _row(AppLocalizations.of(context).installmentsTablePaid, widget.formatDate(inv['paid_at'])),
-              _row(AppLocalizations.of(context).aSupportBillingStatsAdminCoverageStart, widget.formatDate(inv['coverage_starts_at'])),
-              _row(AppLocalizations.of(context).aSupportBillingStatsAdminCoverageEnd, widget.formatDate(inv['coverage_ends_at'])),
-              _row(AppLocalizations.of(context).aSupportBillingStatsAdminGateway, '${inv['gateway_provider'] ?? '—'}'),
-              if (inv['gateway_ref'] != null) _row(AppLocalizations.of(context).aSupportBillingStatsAdminGatewayReference, '${inv['gateway_ref']}'),
-              if (inv['gateway_trace'] != null) _row(AppLocalizations.of(context).oaFollowUp, '${inv['gateway_trace']}'),
-              if (inv['payment_session_id'] != null) _row(AppLocalizations.of(context).aSupportBillingStatsAdminPaymentSession, '#${inv['payment_session_id']}'),
+                _row(appL10n().publicProcurementDiscount, appL10n().aSupportBillingStatsAdminP0Irr('${widget.money(inv['discount_amount'])}')),
+              _row(appL10n().duration, appL10n().aSupportBillingStatsAdminP0Mo('${inv['period_months'] ?? '—'}')),
+              _row(appL10n().aSupportBillingStatsAdminIssued, widget.formatDate(inv['issued_at'])),
+              _row(appL10n().distributionChequeDueDate, widget.formatDate(inv['due_at'])),
+              _row(appL10n().installmentsTablePaid, widget.formatDate(inv['paid_at'])),
+              _row(appL10n().aSupportBillingStatsAdminCoverageStart, widget.formatDate(inv['coverage_starts_at'])),
+              _row(appL10n().aSupportBillingStatsAdminCoverageEnd, widget.formatDate(inv['coverage_ends_at'])),
+              _row(appL10n().aSupportBillingStatsAdminGateway, '${inv['gateway_provider'] ?? '—'}'),
+              if (inv['gateway_ref'] != null) _row(appL10n().aSupportBillingStatsAdminGatewayReference, '${inv['gateway_ref']}'),
+              if (inv['gateway_trace'] != null) _row(appL10n().oaFollowUp, '${inv['gateway_trace']}'),
+              if (inv['payment_session_id'] != null) _row(appL10n().aSupportBillingStatsAdminPaymentSession, '#${inv['payment_session_id']}'),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text(AppLocalizations.of(context).close),
+                      child: Text(appL10n().close),
                     ),
                   ),
                   if (canVoid) ...[
@@ -1062,7 +1063,7 @@ class _InvoiceDetailSheetState extends State<_InvoiceDetailSheet> {
                                 height: 18,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : Text(AppLocalizations.of(context).procRevoke),
+                            : Text(appL10n().procRevoke),
                       ),
                     ),
                   ],

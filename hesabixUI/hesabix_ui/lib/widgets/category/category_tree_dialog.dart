@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/category_service.dart';
 import '../../services/product_service.dart';
 import '../../core/api_client.dart';
@@ -102,7 +103,7 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final isMobile = ResponsiveHelper.isMobile(context);
     final modePad = _treeListHorizontalInset(context);
@@ -709,7 +710,7 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final loc = AppLocalizations.of(context);
+        final loc = appL10n();
         setState(() {
           _loadingProducts = false;
           _error = loc.categoryLoadProductsError(
@@ -978,7 +979,7 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
 
   Future<void> _confirmDelete(int? id) async {
     if (id == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1004,7 +1005,7 @@ class _CategoryTreeDialogState extends State<CategoryTreeDialog> {
     int? initialSortOrder,
     int? initialParentId,
   }) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final formKey = GlobalKey<FormState>();
     final labelCtrl = TextEditingController(text: initialLabel ?? '');
     final descriptionCtrl = TextEditingController(text: initialDescription ?? '');

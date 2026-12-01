@@ -4,6 +4,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/pages/admin/admin_compact_scaffold.dart';
 import 'package:hesabix_ui/services/support_mcp_connections_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -73,7 +74,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
   }
 
   Future<void> _create() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _busy = true);
     try {
       final created = await _service.createConnection();
@@ -82,13 +83,13 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: Text(AppLocalizations.of(context).aSupportMcpConnectionsPageMcpConnectionToken),
+          title: Text(appL10n().aSupportMcpConnectionsPageMcpConnectionToken),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce,
+                appL10n().aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce,
               ),
               const SizedBox(height: 12),
               SelectableText(created.serverUrl),
@@ -104,9 +105,9 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
             TextButton(
               onPressed: () => _copy(
                 created.token,
-                AppLocalizations.of(context).aSupportMcpConnectionsPageTokenCopied,
+                appL10n().aSupportMcpConnectionsPageTokenCopied,
               ),
-              child: Text(AppLocalizations.of(context).telephonyCopyToken),
+              child: Text(appL10n().telephonyCopyToken),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -125,7 +126,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
   }
 
   Future<void> _revoke(SupportMcpConnection item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -169,11 +170,11 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = _data;
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aSupportMcpConnectionsPageSupportMcp,
-      subtitle: AppLocalizations.of(context).aSupportMcpConnectionsPageConnectAnAiAssistantToThe,
+      title: appL10n().aSupportMcpConnectionsPageSupportMcp,
+      subtitle: appL10n().aSupportMcpConnectionsPageConnectAnAiAssistantToThe,
       backFallback: '/user/profile/operator',
       actions: [
         IconButton(
@@ -182,7 +183,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(
-          tooltip: AppLocalizations.of(context).aSupportMcpConnectionsPageNewConnection,
+          tooltip: appL10n().aSupportMcpConnectionsPageNewConnection,
           onPressed: _busy ? null : _create,
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -210,7 +211,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
                     padding: const EdgeInsets.all(16),
                     children: [
                       Text(
-                        AppLocalizations.of(context).aSupportMcpConnectionsPageAddThisServerUrlAsA,
+                        appL10n().aSupportMcpConnectionsPageAddThisServerUrlAsA,
                       ),
                       const SizedBox(height: 12),
                       if ((data?.serverUrl ?? '').isNotEmpty)
@@ -250,7 +251,7 @@ class _SupportMcpConnectionsPageState extends State<SupportMcpConnectionsPage> {
   }
 
   Widget _connectionCard(SupportMcpConnection item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lastUsed = item.lastUsedAt == null || item.lastUsedAt!.isEmpty
         ? t.aiMcpNeverUsed
         : t.aiMcpLastUsed(_formatWhen(item.lastUsedAt));

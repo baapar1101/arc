@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -253,14 +254,14 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           setState(() {
             _projectFilterOptions = projects.map((p) => FilterOption(
                   value: p['id'].toString(),
-                  label: p['name'] ?? AppLocalizations.of(context).rpProjectP0('${p['id']}'),
+                  label: p['name'] ?? appL10n().rpProjectP0('${p['id']}'),
                   description: p['code'],
                 )).toList();
           });
         }
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).expIncCouldNotLoadProjectsP0('${e}'));
+      debugPrint(appL10n().expIncCouldNotLoadProjectsP0('${e}'));
     }
   }
   
@@ -305,7 +306,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final contentPadding = ResponsiveHelper.getPadding(context);
     
@@ -370,12 +371,12 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).expenseAndIncome,
+                  appL10n().expenseAndIncome,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppLocalizations.of(context).expIncExpenseAndIncomeDocuments,
+                  appL10n().expIncExpenseAndIncomeDocuments,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -416,7 +417,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
             IconButton.filledTonal(
               onPressed: () => _openMobileFiltersSheet(t),
               icon: const Icon(Icons.tune),
-              tooltip: AppLocalizations.of(context).filters,
+              tooltip: appL10n().filters,
             ),
             if (_hasExternalFiltersActive()) ...[
               const SizedBox(width: 8),
@@ -455,7 +456,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 icon:
                     Icon(_showDesktopFilters ? Icons.expand_less : Icons.tune),
                 label:
-                    Text(_showDesktopFilters ? AppLocalizations.of(context).rpCloseFilters : AppLocalizations.of(context).filters),
+                    Text(_showDesktopFilters ? appL10n().rpCloseFilters : appL10n().filters),
               ),
               if (_hasExternalFiltersActive()) ...[
                 const SizedBox(width: 8),
@@ -548,7 +549,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           .cast<String?>()
           .firstWhere((e) => e != null && e!.isNotEmpty, orElse: () => null);
       chips.add(Chip(
-        label: Text(label ?? AppLocalizations.of(context).rpProjectP02('${_selectedProjectId}')),
+        label: Text(label ?? appL10n().rpProjectP02('${_selectedProjectId}')),
         avatar: const Icon(Icons.folder_open, size: 16),
       ));
     }
@@ -588,9 +589,9 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   String _expenseIncomeDocTypeChipLabel(AppLocalizations t, String? type) {
     switch (type) {
       case 'income':
-        return AppLocalizations.of(context).expIncIncome;
+        return appL10n().expIncIncome;
       case 'expense':
-        return AppLocalizations.of(context).repairShopCosts;
+        return appL10n().repairShopCosts;
       default:
         return t.all;
     }
@@ -652,7 +653,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 children: [
                   Row(
                     children: [
-                      Text(AppLocalizations.of(context).filters,
+                      Text(appL10n().filters,
                           style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
@@ -766,17 +767,17 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
             segments: [
               ButtonSegment<String?>(
                 value: null,
-                label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                label: Text(appL10n().expiryReportAllStatuses),
                 icon: Icon(Icons.all_inclusive),
               ),
               ButtonSegment<String?>(
                 value: 'expense',
-                label: Text(AppLocalizations.of(context).repairShopCosts),
+                label: Text(appL10n().repairShopCosts),
                 icon: Icon(Icons.trending_down),
               ),
               ButtonSegment<String?>(
                 value: 'income',
-                label: Text(AppLocalizations.of(context).expIncIncome),
+                label: Text(appL10n().expIncIncome),
                 icon: Icon(Icons.trending_up),
               ),
             ],
@@ -827,7 +828,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 authStore: widget.authStore,
                 calendarController: widget.calendarController,
                 allowNull: true,
-                labelText: AppLocalizations.of(context).documentProject,
+                labelText: appL10n().documentProject,
               ),
             ),
             SizedBox(
@@ -836,8 +837,8 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 businessId: widget.businessId,
                 selectedAccount: filterAccount,
                 onChanged: onAccountChanged,
-                label: AppLocalizations.of(context).ledgerAccount,
-                hintText: AppLocalizations.of(context).expIncSelectAnAccountFromTheTree,
+                label: appL10n().ledgerAccount,
+                hintText: appL10n().expIncSelectAnAccountFromTheTree,
                 documentTypeFilter: documentType,
               ),
             ),
@@ -980,7 +981,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         columns: [
           CustomColumn(
             'summary',
-            AppLocalizations.of(context).document,
+            appL10n().document,
             sortable: false,
             searchable: false,
             width: ColumnWidth.extraLarge,
@@ -1006,16 +1007,16 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         additionalParams: _expenseIncomeFilterParams(includeBusinessId: false),
         getExportParams: () => _expenseIncomeFilterParams(includeBusinessId: true),
         onRowTap: (item) => _onView(item as ExpenseIncomeDocument),
-        emptyStateMessage: AppLocalizations.of(context).expIncNoExpenseOrIncomeDocumentsFound,
-        loadingMessage: AppLocalizations.of(context).expIncLoadingDocuments,
-        errorMessage: AppLocalizations.of(context).expIncCouldNotLoadDocuments,
+        emptyStateMessage: appL10n().expIncNoExpenseOrIncomeDocumentsFound,
+        loadingMessage: appL10n().expIncLoadingDocuments,
+        errorMessage: appL10n().expIncCouldNotLoadDocuments,
         expandBodyHeightToFitRows: true,
       );
     }
 
     return DataTableConfig<ExpenseIncomeDocument>(
       endpoint: '/businesses/${widget.businessId}/expense-income',
-      title: AppLocalizations.of(context).expenseAndIncome,
+      title: appL10n().expenseAndIncome,
       excelEndpoint: '/businesses/${widget.businessId}/expense-income/export/excel',
       pdfEndpoint: '/businesses/${widget.businessId}/expense-income/export/pdf',
       businessId: widget.businessId,
@@ -1026,7 +1027,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       customHeaderActions: [
         if (widget.authStore.canDeleteSection('expenses_income'))
           Tooltip(
-            message: AppLocalizations.of(context).deleteSelected,
+            message: appL10n().deleteSelected,
             child: FilledButton.icon(
               onPressed: _selectedCount > 0 ? _onBulkDelete : null,
               style: FilledButton.styleFrom(
@@ -1034,7 +1035,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                 foregroundColor: theme.colorScheme.onErrorContainer,
               ),
               icon: const Icon(Icons.delete_forever),
-              label: Text(AppLocalizations.of(context).rpDeleteP0('${_selectedCount}')),
+              label: Text(appL10n().rpDeleteP0('${_selectedCount}')),
             ),
           ),
       ],
@@ -1043,7 +1044,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // کد سند
         TextColumn(
           'code',
-          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
+          appL10n().productCommercialInsightsDocumentCode,
           width: ColumnWidth.medium,
           formatter: (item) => item.code,
         ),
@@ -1051,7 +1052,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // نوع سند
         TextColumn(
           'document_type',
-          AppLocalizations.of(context).categoryType,
+          appL10n().categoryType,
           width: ColumnWidth.small,
           formatter: (item) => item.documentTypeName,
         ),
@@ -1059,7 +1060,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // تاریخ سند
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          appL10n().yearEndSplitBasisDocumentDate,
           width: ColumnWidth.medium,
           formatter: (item) => HesabixDateUtils.formatForDisplay(item.documentDate, widget.calendarController.isJalali),
         ),
@@ -1067,31 +1068,31 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // مبلغ کل
         TextColumn(
           'total_amount',
-          AppLocalizations.of(context).totalAmount,
+          appL10n().totalAmount,
           width: ColumnWidth.large,
-          formatter: (item) => '${formatWithThousands(item.totalAmount)} ${item.currencyCode ?? AppLocalizations.of(context).invTxRial}',
+          formatter: (item) => '${formatWithThousands(item.totalAmount)} ${item.currencyCode ?? appL10n().invTxRial}',
         ),
         
         // نام حساب‌ها
         TextColumn(
           'item_accounts',
-          AppLocalizations.of(context).accounts,
+          appL10n().accounts,
           width: ColumnWidth.medium,
-          formatter: (item) => item.itemAccountNames ?? AppLocalizations.of(context).taxVatUnknown,
+          formatter: (item) => item.itemAccountNames ?? appL10n().taxVatUnknown,
         ),
         
         // اطلاعات طرف‌حساب
         TextColumn(
           'counterparty_info',
-          AppLocalizations.of(context).docDlgCounterparty,
+          appL10n().docDlgCounterparty,
           width: ColumnWidth.medium,
-          formatter: (item) => item.counterpartyInfoFor(AppLocalizations.of(context)) ?? AppLocalizations.of(context).taxVatUnknown,
+          formatter: (item) => item.counterpartyInfoFor(appL10n()) ?? appL10n().taxVatUnknown,
         ),
         
         // توضیحات
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (item) => item.description ?? '',
         ),
@@ -1099,7 +1100,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // تعداد خطوط
         NumberColumn(
           'lines_count',
-          AppLocalizations.of(context).whDocLines,
+          appL10n().whDocLines,
           width: ColumnWidth.small,
           formatter: (item) => (item.itemLinesCount + item.counterpartyLinesCount).toString(),
         ),
@@ -1107,15 +1108,15 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // ایجادکننده
         TextColumn(
           'created_by_name',
-          AppLocalizations.of(context).docDlgCreatedBy,
+          appL10n().docDlgCreatedBy,
           width: ColumnWidth.medium,
-          formatter: (item) => item.createdByName ?? AppLocalizations.of(context).taxVatUnknown,
+          formatter: (item) => item.createdByName ?? appL10n().taxVatUnknown,
         ),
         
         // تاریخ ثبت
         DateColumn(
           'registered_at',
-          AppLocalizations.of(context).registrationDate,
+          appL10n().registrationDate,
           width: ColumnWidth.medium,
           formatter: (item) => HesabixDateUtils.formatForDisplay(item.registeredAt, widget.calendarController.isJalali),
         ),
@@ -1123,7 +1124,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // پروژه
         TextColumn(
           'project_name',
-          AppLocalizations.of(context).documentProject,
+          appL10n().documentProject,
           width: ColumnWidth.medium,
           formatter: (item) => item.projectName ?? '-',
           searchable: true,
@@ -1134,24 +1135,24 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         // عملیات
         ActionColumn(
           'actions',
-          AppLocalizations.of(context).reportTemplateRowActions,
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.medium,
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: AppLocalizations.of(context).view,
+              label: appL10n().view,
               onTap: (item) => _onView(item),
             ),
             if (widget.authStore.canWriteSection('expenses_income'))
               DataTableAction(
                 icon: Icons.edit,
-                label: AppLocalizations.of(context).reportTemplateEdit,
+                label: appL10n().reportTemplateEdit,
                 onTap: (item) => _onEdit(item),
               ),
             if (widget.authStore.canDeleteSection('expenses_income'))
               DataTableAction(
                 icon: Icons.delete,
-                label: AppLocalizations.of(context).reportTemplateDelete,
+                label: appL10n().reportTemplateDelete,
                 onTap: (item) => _onDelete(item),
                 isDestructive: true,
               ),
@@ -1184,9 +1185,9 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       additionalParams: _expenseIncomeFilterParams(includeBusinessId: false),
       onRowTap: (item) => _onView(item),
       onRowDoubleTap: (item) => _onEdit(item),
-      emptyStateMessage: AppLocalizations.of(context).expIncNoExpenseOrIncomeDocumentsFound,
-      loadingMessage: AppLocalizations.of(context).expIncLoadingDocuments,
-      errorMessage: AppLocalizations.of(context).expIncCouldNotLoadDocuments,
+      emptyStateMessage: appL10n().expIncNoExpenseOrIncomeDocumentsFound,
+      loadingMessage: appL10n().expIncLoadingDocuments,
+      errorMessage: appL10n().expIncCouldNotLoadDocuments,
       expandBodyHeightToFitRows: true,
       onAllFiltersCleared: _onExpenseIncomeDataTableAllFiltersCleared,
     );
@@ -1196,9 +1197,9 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
     final theme = Theme.of(context);
     final isIncome = doc.isIncome;
     final typeColor = isIncome ? SemanticColorResolver.positive(context) : SemanticColorResolver.warning(context);
-    final amountText = '${formatWithThousands(doc.totalAmount)} ${doc.currencyCode ?? AppLocalizations.of(context).invTxRial}';
+    final amountText = '${formatWithThousands(doc.totalAmount)} ${doc.currencyCode ?? appL10n().invTxRial}';
     final dateText = HesabixDateUtils.formatForDisplay(doc.documentDate, widget.calendarController.isJalali);
-    final counterparty = (doc.counterpartyInfoFor(AppLocalizations.of(context)) ?? '').trim();
+    final counterparty = (doc.counterpartyInfoFor(appL10n()) ?? '').trim();
     final accounts = (doc.itemAccountNames ?? '').trim();
     final description = (doc.description ?? '').trim();
     final linesCount = doc.itemLinesCount + doc.counterpartyLinesCount;
@@ -1250,7 +1251,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                     ),
                   ),
                   PopupMenuButton<String>(
-                    tooltip: AppLocalizations.of(context).reportTemplateRowActions,
+                    tooltip: appL10n().reportTemplateRowActions,
                     onSelected: (value) {
                       switch (value) {
                         case 'view':
@@ -1265,14 +1266,14 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                       }
                     },
                     itemBuilder: (_) => [
-                      PopupMenuItem(value: 'view', child: _PopupRow(icon: Icons.visibility, label: AppLocalizations.of(context).view)),
-                      if (canEdit) PopupMenuItem(value: 'edit', child: _PopupRow(icon: Icons.edit, label: AppLocalizations.of(context).reportTemplateEdit)),
+                      PopupMenuItem(value: 'view', child: _PopupRow(icon: Icons.visibility, label: appL10n().view)),
+                      if (canEdit) PopupMenuItem(value: 'edit', child: _PopupRow(icon: Icons.edit, label: appL10n().reportTemplateEdit)),
                       if (canDelete)
                         PopupMenuItem(
                           value: 'delete',
                           child: _PopupRow(
                             icon: Icons.delete,
-                            label: AppLocalizations.of(context).reportTemplateDelete,
+                            label: appL10n().reportTemplateDelete,
                             isDestructive: true,
                           ),
                         ),
@@ -1354,7 +1355,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                   Icon(Icons.format_list_numbered, size: 16, color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 6),
                   Text(
-                    AppLocalizations.of(context).expIncLineCountP0('${linesCount}'),
+                    appL10n().expIncLineCountP0('${linesCount}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -1390,7 +1391,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   /// افزودن سند جدید
   void _onAddNew() async {
     if (!widget.authStore.canWriteSection('expenses_income')) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo);
+      SnackBarHelper.showError(context, message: appL10n().expIncYouDoNotHavePermissionTo);
       return;
     }
 
@@ -1460,25 +1461,25 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
                       ),
                     ),
                     Text(
-                      AppLocalizations.of(context).expIncAddDocument,
+                      appL10n().expIncAddDocument,
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () => Navigator.pop(ctx, false),
                       icon: const Icon(Icons.trending_down),
-                      label: Text(AppLocalizations.of(context).documentTypeExpense),
+                      label: Text(appL10n().documentTypeExpense),
                     ),
                     const SizedBox(height: 10),
                     FilledButton.icon(
                       onPressed: () => Navigator.pop(ctx, true),
                       icon: const Icon(Icons.trending_up),
-                      label: Text(AppLocalizations.of(context).documentTypeIncome),
+                      label: Text(appL10n().documentTypeIncome),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, null),
-                      child: Text(AppLocalizations.of(context).cancel),
+                      child: Text(appL10n().cancel),
                     ),
                   ],
                 ),
@@ -1493,22 +1494,22 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: Text(AppLocalizations.of(context).expIncAddDocument),
-          content: Text(AppLocalizations.of(context).expIncChooseDocumentType),
+          title: Text(appL10n().expIncAddDocument),
+          content: Text(appL10n().expIncChooseDocumentType),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx, false),
               icon: const Icon(Icons.trending_down),
-              label: Text(AppLocalizations.of(context).documentTypeExpense),
+              label: Text(appL10n().documentTypeExpense),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(ctx, true),
               icon: const Icon(Icons.trending_up),
-              label: Text(AppLocalizations.of(context).documentTypeIncome),
+              label: Text(appL10n().documentTypeIncome),
             ),
           ],
         );
@@ -1525,7 +1526,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       final fullDoc = await _service.getById(document.id);
       if (fullDoc == null) {
         if (!ctx.mounted) return;
-        SnackBarHelper.show(ctx, message: AppLocalizations.of(context).rpDocumentNotFound);
+        SnackBarHelper.show(ctx, message: appL10n().rpDocumentNotFound);
         return;
       }
 
@@ -1545,7 +1546,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       SnackBarHelper.show(
         ctx,
         message:
-            AppLocalizations.of(context).rpErrorLoadingDetailsP0('${ErrorExtractor.forContext(e, ctx)}'),
+            appL10n().rpErrorLoadingDetailsP0('${ErrorExtractor.forContext(e, ctx)}'),
       );
     }
   }
@@ -1554,7 +1555,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   void _onEdit(ExpenseIncomeDocument document) async {
     if (!context.mounted) return;
     if (!widget.authStore.canWriteSection('expenses_income')) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo2);
+      SnackBarHelper.showError(context, message: appL10n().expIncYouDoNotHavePermissionTo2);
       return;
     }
     final ctx = context;
@@ -1563,7 +1564,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       final fullDoc = await _service.getById(document.id);
       if (fullDoc == null) {
         if (!ctx.mounted) return;
-        SnackBarHelper.show(ctx, message: AppLocalizations.of(context).rpDocumentNotFound);
+        SnackBarHelper.show(ctx, message: appL10n().rpDocumentNotFound);
         return;
       }
       if (!ctx.mounted) return;
@@ -1587,7 +1588,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       SnackBarHelper.show(
         ctx,
         message:
-            AppLocalizations.of(context).rpErrorPreparingEditP0('${ErrorExtractor.forContext(e, ctx)}'),
+            appL10n().rpErrorPreparingEditP0('${ErrorExtractor.forContext(e, ctx)}'),
       );
     }
   }
@@ -1595,26 +1596,26 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   /// حذف سند
   void _onDelete(ExpenseIncomeDocument document) {
     if (!widget.authStore.canDeleteSection('expenses_income')) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo3);
+      SnackBarHelper.showError(context, message: appL10n().expIncYouDoNotHavePermissionTo3);
       return;
     }
     showDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
-        content: Text(AppLocalizations.of(context).rpDeletingDocumentP0CannotBeUndone('${document.code}')),
+        title: Text(appL10n().deleteConfirmTitle),
+        content: Text(appL10n().rpDeletingDocumentP0CannotBeUndone('${document.code}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () async {
               Navigator.pop(dialogContext);
               await _performDelete(document);
             },
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -1638,7 +1639,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           navigator.pop();
         }
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).rpDocumentP0DeletedSuccessfully('${document.code}'));
+        SnackBarHelper.showSuccess(context, message: appL10n().rpDocumentP0DeletedSuccessfully('${document.code}'));
         setState(() {
           _selectedCount = 0; // پاک‌سازی شمارنده انتخاب پس از حذف
         });
@@ -1648,7 +1649,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
           navigator.pop();
         }
         if (!mounted) return;
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).rpErrorDeletingDocument);
+        SnackBarHelper.showError(context, message: appL10n().rpErrorDeletingDocument);
       }
     } catch (e) {
       if (navigator.canPop()) {
@@ -1656,7 +1657,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       }
       if (!mounted) return;
 
-      String message = AppLocalizations.of(context).rpErrorDeletingDocument;
+      String message = appL10n().rpErrorDeletingDocument;
       int? statusCode;
       if (e is DioException) {
         statusCode = e.response?.statusCode;
@@ -1677,14 +1678,14 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
         }
 
         if (statusCode == 404) {
-          message = AppLocalizations.of(context).expIncDocumentNotFoundOrAlreadyDeleted;
+          message = appL10n().expIncDocumentNotFoundOrAlreadyDeleted;
           _refreshData();
         } else if (statusCode == 403) {
-          message = AppLocalizations.of(context).expIncYouDoNotHavePermissionTo4;
+          message = appL10n().expIncYouDoNotHavePermissionTo4;
         } else if (statusCode == 409) {
           // پیام از سرور استخراج شده است (مثلاً سند قفل/دارای وابستگی)
-          if (message == AppLocalizations.of(context).rpErrorDeletingDocument) {
-            message = AppLocalizations.of(context).expIncThisDocumentCannotBeDeleted;
+          if (message == appL10n().rpErrorDeletingDocument) {
+            message = appL10n().expIncThisDocumentCannotBeDeleted;
           }
         }
       } else {
@@ -1699,7 +1700,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
   Future<void> _onBulkDelete() async {
     if (!widget.authStore.canDeleteSection('expenses_income')) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).expIncYouDoNotHavePermissionTo3);
+        SnackBarHelper.showError(context, message: appL10n().expIncYouDoNotHavePermissionTo3);
       }
       return;
     }
@@ -1726,23 +1727,23 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       useRootNavigator: true,
       builder: (ctx) {
         return AlertDialog(
-          title: Text(AppLocalizations.of(context).documentConfirmBulkDeleteTitle),
+          title: Text(appL10n().documentConfirmBulkDeleteTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context).rpSelectedDocumentsP0('${ids.length}')),
+              Text(appL10n().rpSelectedDocumentsP0('${ids.length}')),
               const SizedBox(height: 8),
-              Text(AppLocalizations.of(context).rpThisActionCannotBeUndoneContinue),
+              Text(appL10n().rpThisActionCannotBeUndoneContinue),
               if (codes.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(AppLocalizations.of(context).rpSampleCodesP0P1('${codes.take(5).join(', ')}', '${codes.length > 5 ? ' ...' : ''}')),
+                Text(appL10n().rpSampleCodesP0P1('${codes.take(5).join(', ')}', '${codes.length > 5 ? ' ...' : ''}')),
               ],
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
           ],
         );
       },
@@ -1766,7 +1767,7 @@ class _ExpenseIncomeListPageState extends State<ExpenseIncomeListPage> {
       if (rootNavigator.canPop()) {
         rootNavigator.pop();
       }
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).rpP0DocumentsDeletedSuccessfully('${ids.length}'));
+      SnackBarHelper.showSuccess(context, message: appL10n().rpP0DocumentsDeletedSuccessfully('${ids.length}'));
       setState(() {
         _selectedCount = 0; // پاک‌سازی شمارنده انتخاب پس از حذف گروهی
       });

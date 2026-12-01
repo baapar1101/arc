@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/api_client.dart';
@@ -130,14 +131,14 @@ class _TransfersPageState extends State<TransfersPage> {
           setState(() {
             _projectFilterOptions = projects.map((p) => FilterOption(
               value: p['id'].toString(),
-              label: p['name'] ?? AppLocalizations.of(context).rpProjectP0('${p['id']}'),
+              label: p['name'] ?? appL10n().rpProjectP0('${p['id']}'),
               description: p['code'],
             )).toList();
           });
         }
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).expIncCouldNotLoadProjectsP0('${e}'));
+      debugPrint(appL10n().expIncCouldNotLoadProjectsP0('${e}'));
     }
   }
 
@@ -160,7 +161,7 @@ class _TransfersPageState extends State<TransfersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final contentPadding = ResponsiveHelper.getPadding(context);
     final isMobile = ResponsiveHelper.isMobile(context);
 
@@ -228,7 +229,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppLocalizations.of(context).xferPgManageFundTransferDocuments,
+                  appL10n().xferPgManageFundTransferDocuments,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -238,7 +239,7 @@ class _TransfersPageState extends State<TransfersPage> {
           ),
           if (!isMobile)
             Tooltip(
-              message: AppLocalizations.of(context).xferPgAddANewTransfer,
+              message: appL10n().xferPgAddANewTransfer,
               child: FilledButton.icon(
                 onPressed: _onAddNew,
                 icon: const Icon(Icons.add),
@@ -272,7 +273,7 @@ class _TransfersPageState extends State<TransfersPage> {
             IconButton.filledTonal(
               onPressed: () => _openMobileFiltersSheet(t),
               icon: const Icon(Icons.tune),
-              tooltip: AppLocalizations.of(context).filters,
+              tooltip: appL10n().filters,
             ),
             if (_hasExternalFiltersActive()) ...[
               const SizedBox(width: 8),
@@ -314,7 +315,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 icon:
                     Icon(_showDesktopFilters ? Icons.expand_less : Icons.tune),
                 label:
-                    Text(_showDesktopFilters ? AppLocalizations.of(context).rpCloseFilters : AppLocalizations.of(context).filters),
+                    Text(_showDesktopFilters ? appL10n().rpCloseFilters : appL10n().filters),
               ),
               if (_hasExternalFiltersActive()) ...[
                 const SizedBox(width: 8),
@@ -405,7 +406,7 @@ class _TransfersPageState extends State<TransfersPage> {
           .map((o) => o.label)
           .firstWhere(
             (e) => e.trim().isNotEmpty,
-            orElse: () => AppLocalizations.of(context).rpProjectP02('${_selectedProjectId}'),
+            orElse: () => appL10n().rpProjectP02('${_selectedProjectId}'),
           );
       chips.add(Chip(
         label: Text(label),
@@ -505,7 +506,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 children: [
                   Row(
                     children: [
-                      Text(AppLocalizations.of(context).filters,
+                      Text(appL10n().filters,
                           style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
@@ -657,7 +658,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 authStore: widget.authStore,
                 calendarController: widget.calendarController,
                 allowNull: true,
-                labelText: AppLocalizations.of(context).documentProject,
+                labelText: appL10n().documentProject,
               ),
             ),
             SizedBox(
@@ -666,8 +667,8 @@ class _TransfersPageState extends State<TransfersPage> {
                 businessId: widget.businessId,
                 selectedAccountId: filterBankAccount?.id,
                 onChanged: onBankAccountChanged,
-                label: AppLocalizations.of(context).accountTypeBank,
-                hintText: AppLocalizations.of(context).xferPgAllBankAccounts,
+                label: appL10n().accountTypeBank,
+                hintText: appL10n().xferPgAllBankAccounts,
               ),
             ),
             SizedBox(
@@ -676,8 +677,8 @@ class _TransfersPageState extends State<TransfersPage> {
                 businessId: widget.businessId,
                 selectedRegisterId: filterCashRegister?.id,
                 onChanged: onCashRegisterChanged,
-                label: AppLocalizations.of(context).cashBox,
-                hintText: AppLocalizations.of(context).xferPgAllCashBoxes,
+                label: appL10n().cashBox,
+                hintText: appL10n().xferPgAllCashBoxes,
               ),
             ),
             SizedBox(
@@ -686,8 +687,8 @@ class _TransfersPageState extends State<TransfersPage> {
                 businessId: widget.businessId,
                 selectedPettyCashId: filterPettyCash?.id,
                 onChanged: onPettyCashChanged,
-                label: AppLocalizations.of(context).xferPgPettyCash,
-                hintText: AppLocalizations.of(context).xferPgAllPettyCashAccounts,
+                label: appL10n().xferPgPettyCash,
+                hintText: appL10n().xferPgAllPettyCashAccounts,
               ),
             ),
           ],
@@ -799,55 +800,55 @@ class _TransfersPageState extends State<TransfersPage> {
       columns: [
         TextColumn(
           'code',
-          AppLocalizations.of(context).productCommercialInsightsDocumentCode,
+          appL10n().productCommercialInsightsDocumentCode,
           width: ColumnWidth.medium,
           formatter: (it) => it.code,
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (it) => (it.description ?? '').isNotEmpty ? it.description! : _composeDesc(it),
         ),
         TextColumn(
           'source',
-          AppLocalizations.of(context).xferPgOrigin,
+          appL10n().xferPgOrigin,
           width: ColumnWidth.large,
           formatter: (it) => _composeSource(it),
         ),
         TextColumn(
           'destination',
-          AppLocalizations.of(context).xferPgDestination,
+          appL10n().xferPgDestination,
           width: ColumnWidth.large,
           formatter: (it) => _composeDestination(it),
         ),
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          appL10n().yearEndSplitBasisDocumentDate,
           width: ColumnWidth.medium,
           formatter: (it) => HesabixDateUtils.formatForDisplay(it.documentDate, widget.calendarController.isJalali),
         ),
         TextColumn(
           'total_amount',
-          AppLocalizations.of(context).totalAmount,
+          appL10n().totalAmount,
           width: ColumnWidth.large,
-          formatter: (it) => '${formatWithThousands(it.totalAmount)} ${it.currencyCode ?? AppLocalizations.of(context).invTxRial}',
+          formatter: (it) => '${formatWithThousands(it.totalAmount)} ${it.currencyCode ?? appL10n().invTxRial}',
         ),
         TextColumn(
           'created_by_name',
-          AppLocalizations.of(context).docDlgCreatedBy,
+          appL10n().docDlgCreatedBy,
           width: ColumnWidth.medium,
-          formatter: (it) => it.createdByName ?? AppLocalizations.of(context).taxVatUnknown,
+          formatter: (it) => it.createdByName ?? appL10n().taxVatUnknown,
         ),
         DateColumn(
           'registered_at',
-          AppLocalizations.of(context).registrationDate,
+          appL10n().registrationDate,
           width: ColumnWidth.medium,
           formatter: (it) => HesabixDateUtils.formatForDisplay(it.registeredAt, widget.calendarController.isJalali),
         ),
         TextColumn(
           'project_name',
-          AppLocalizations.of(context).documentProject,
+          appL10n().documentProject,
           width: ColumnWidth.medium,
           formatter: (it) => it.projectName ?? '-',
           searchable: true,
@@ -856,12 +857,12 @@ class _TransfersPageState extends State<TransfersPage> {
         ),
         ActionColumn(
           'actions',
-          AppLocalizations.of(context).reportTemplateRowActions,
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.medium,
           actions: [
-            DataTableAction(icon: Icons.visibility, label: AppLocalizations.of(context).view, onTap: (it) => _onView(it as TransferDocument)),
-            DataTableAction(icon: Icons.edit, label: AppLocalizations.of(context).reportTemplateEdit, onTap: (it) => _onEdit(it as TransferDocument)),
-            DataTableAction(icon: Icons.delete, label: AppLocalizations.of(context).reportTemplateDelete, onTap: (it) => _onDelete(it as TransferDocument), isDestructive: true),
+            DataTableAction(icon: Icons.visibility, label: appL10n().view, onTap: (it) => _onView(it as TransferDocument)),
+            DataTableAction(icon: Icons.edit, label: appL10n().reportTemplateEdit, onTap: (it) => _onEdit(it as TransferDocument)),
+            DataTableAction(icon: Icons.delete, label: appL10n().reportTemplateDelete, onTap: (it) => _onDelete(it as TransferDocument), isDestructive: true),
           ],
         ),
       ],
@@ -884,9 +885,9 @@ class _TransfersPageState extends State<TransfersPage> {
       additionalParams: _transferTableExtraParams(),
       onRowTap: (item) => _onView(item as TransferDocument),
       onRowDoubleTap: (item) => _onEdit(item as TransferDocument),
-      emptyStateMessage: AppLocalizations.of(context).xferPgNoTransferDocumentWasFound,
-      loadingMessage: AppLocalizations.of(context).xferPgLoadingTransferDocuments,
-      errorMessage: AppLocalizations.of(context).xferPgErrorLoadingTransferDocuments,
+      emptyStateMessage: appL10n().xferPgNoTransferDocumentWasFound,
+      loadingMessage: appL10n().xferPgLoadingTransferDocuments,
+      errorMessage: appL10n().xferPgErrorLoadingTransferDocuments,
       expandBodyHeightToFitRows: true,
     );
   }
@@ -894,11 +895,11 @@ class _TransfersPageState extends State<TransfersPage> {
   String _typeFa(String? t) {
     switch (t) {
       case 'bank':
-        return AppLocalizations.of(context).accountTypeBank;
+        return appL10n().accountTypeBank;
       case 'cash_register':
-        return AppLocalizations.of(context).cashBox;
+        return appL10n().cashBox;
       case 'petty_cash':
-        return AppLocalizations.of(context).fixedAssetsCounterpartyPetty;
+        return appL10n().fixedAssetsCounterpartyPetty;
       default:
         return t ?? '';
     }
@@ -916,7 +917,7 @@ class _TransfersPageState extends State<TransfersPage> {
     final src = _composeSource(it);
     final dst = _composeDestination(it);
     if (src.isEmpty && dst.isEmpty) return '';
-    return AppLocalizations.of(context).xferPgTransferP0P1('${src}', '${dst}');
+    return appL10n().xferPgTransferP0P1('${src}', '${dst}');
   }
 
   void _onAddNew() async {
@@ -968,11 +969,11 @@ class _TransfersPageState extends State<TransfersPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).xferPgDeleteTransfer),
-        content: Text(AppLocalizations.of(context).xferPgAreYouSureYouWantTo('${item.code}')),
+        title: Text(appL10n().xferPgDeleteTransfer),
+        content: Text(appL10n().xferPgAreYouSureYouWantTo('${item.code}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );
@@ -981,12 +982,12 @@ class _TransfersPageState extends State<TransfersPage> {
         final svc = TransferService(widget.apiClient);
         await svc.deleteById(item.id);
         if (mounted) {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).loanFacilityDeleted);
+          SnackBarHelper.showSuccess(context, message: appL10n().loanFacilityDeleted);
         }
         _refreshData();
       } catch (e) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+          SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
         }
       }
     }

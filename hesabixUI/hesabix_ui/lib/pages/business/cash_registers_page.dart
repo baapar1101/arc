@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
@@ -94,7 +95,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 
 	@override
 	Widget build(BuildContext context) {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 
 		if (!widget.authStore.canReadSection('cash')) {
 			return AccessDeniedPage(message: t.accessDenied);
@@ -167,7 +168,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 					'currency_id',
 					t.currency,
 					width: ColumnWidth.medium,
-					formatter: (row) => _currencyNames[row.currencyId] ?? (AppLocalizations.of(context).taxVatUnknown),
+					formatter: (row) => _currencyNames[row.currencyId] ?? (appL10n().taxVatUnknown),
 				),
 				TextColumn(
 					'is_active',
@@ -183,19 +184,19 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 				),
 				TextColumn(
 					'payment_switch_number',
-					AppLocalizations.of(context).cash_registePaymentSwitchNumber,
+					appL10n().cash_registePaymentSwitchNumber,
 					width: ColumnWidth.large,
 					formatter: (row) => row.paymentSwitchNumber ?? '-',
 				),
 				TextColumn(
 					'payment_terminal_number',
-					AppLocalizations.of(context).cash_registeTerminalNumber,
+					appL10n().cash_registeTerminalNumber,
 					width: ColumnWidth.large,
 					formatter: (row) => row.paymentTerminalNumber ?? '-',
 				),
 				TextColumn(
 					'merchant_id',
-					AppLocalizations.of(context).cash_registeMerchantId2,
+					appL10n().cash_registeMerchantId2,
 					width: ColumnWidth.large,
 					formatter: (row) => row.merchantId ?? '-',
 				),
@@ -207,7 +208,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 				),
 				CustomColumn(
 					'balance',
-					AppLocalizations.of(context).inventory,
+					appL10n().inventory,
 					width: ColumnWidth.medium,
 					formatter: (row) {
 						if (row.balance == null) return '-';
@@ -322,7 +323,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 	}
 
 	Future<void> _delete(CashRegister row) async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final confirm = await showDialog<bool>(
 			context: context,
 			builder: (ctx) => AlertDialog(
@@ -352,7 +353,7 @@ class _CashRegistersPageState extends State<CashRegistersPage> {
 	}
 
 	Future<void> _bulkDelete() async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		try {
 			final state = _tableKey.currentState as dynamic;
 			final selectedIndices = (state?.getSelectedRowIndices() as List<int>?) ?? const <int>[];

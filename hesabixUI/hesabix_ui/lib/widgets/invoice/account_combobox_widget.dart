@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/account_model.dart';
 import '../../services/account_service.dart';
 
@@ -91,8 +92,8 @@ class _AccountComboboxWidgetState extends State<AccountComboboxWidget> {
     return TextFormField(
       controller: _searchController,
       decoration: InputDecoration(
-        labelText: (widget.label ?? AppLocalizations.of(context).ledgerAccount),
-        hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSelectAccount),
+        labelText: (widget.label ?? appL10n().ledgerAccount),
+        hintText: (widget.hintText ?? appL10n().workflowConfigSelectAccount),
         suffixIcon: _isLoading
             ? const SizedBox(
                 width: 20,
@@ -109,7 +110,7 @@ class _AccountComboboxWidgetState extends State<AccountComboboxWidget> {
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return AppLocalizations.of(context).detSelP0IsRequired('${(widget.label ?? AppLocalizations.of(context).ledgerAccount)}');
+                return appL10n().detSelP0IsRequired('${(widget.label ?? appL10n().ledgerAccount)}');
               }
               return null;
             }
@@ -201,7 +202,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).workflowConfigSelectAccount,
+                      appL10n().workflowConfigSelectAccount,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -210,7 +211,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -222,8 +223,8 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).searchInNameEmail,
-                  hintText: AppLocalizations.of(context).acctTreeAccountNameOrCode,
+                  labelText: appL10n().searchInNameEmail,
+                  hintText: appL10n().acctTreeAccountNameOrCode,
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                 ),
@@ -240,7 +241,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                   if (filtered.isEmpty) {
                     return Center(
                       child: Text(
-                        queryEmpty ? AppLocalizations.of(context).acctRevNoAccountsFound : AppLocalizations.of(context).businessesHubNoSearchResults,
+                        queryEmpty ? appL10n().acctRevNoAccountsFound : appL10n().businessesHubNoSearchResults,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -255,7 +256,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
 
                       return ListTile(
                         title: Text(account.name),
-                        subtitle: Text(AppLocalizations.of(context).rpCodeP0('${account.code}')),
+                        subtitle: Text(appL10n().rpCodeP0('${account.code}')),
                         selected: isSelected,
                         onTap: () {
                           widget.onAccountSelected(account);
@@ -281,7 +282,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -289,7 +290,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                       widget.onAccountSelected(null);
                       Navigator.pop(context);
                     },
-                    child: Text(AppLocalizations.of(context).glRepClearSelection),
+                    child: Text(appL10n().glRepClearSelection),
                   ),
                 ],
               ),

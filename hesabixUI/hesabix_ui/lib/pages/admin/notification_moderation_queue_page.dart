@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' show HesabixDateUtils;
@@ -84,7 +85,7 @@ class _NotificationModerationQueuePageState
       } else {
         if (mounted) {
           setState(() {
-            _error = AppLocalizations.of(context).aNotificationModerationQueuePageCouldNotLoadTheQueueP0('${response.statusCode}');
+            _error = appL10n().aNotificationModerationQueuePageCouldNotLoadTheQueueP0('${response.statusCode}');
             _cachedFilteredItems = [];
             _isLoading = false;
           });
@@ -93,7 +94,7 @@ class _NotificationModerationQueuePageState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.userMessage(e)}');
+          _error = appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e)}');
           _cachedFilteredItems = [];
           _isLoading = false;
         });
@@ -131,12 +132,12 @@ class _NotificationModerationQueuePageState
 
   String _statusLabel(String? status) {
     return switch (status) {
-      'pending' => AppLocalizations.of(context).pending,
-      'ai_reviewing' => AppLocalizations.of(context).aNotificationModerationQueuePageAiReviewing,
-      'ai_reviewed' => AppLocalizations.of(context).aNotificationModerationQueuePageAiReviewed,
-      'admin_reviewing' => AppLocalizations.of(context).aNotificationModerationQueuePageInAdminReview,
-      'completed' => AppLocalizations.of(context).aNotificationModerationQueuePageReviewed,
-      _ => status ?? AppLocalizations.of(context).aNotificationModerationQueuePageUnknown,
+      'pending' => appL10n().pending,
+      'ai_reviewing' => appL10n().aNotificationModerationQueuePageAiReviewing,
+      'ai_reviewed' => appL10n().aNotificationModerationQueuePageAiReviewed,
+      'admin_reviewing' => appL10n().aNotificationModerationQueuePageInAdminReview,
+      'completed' => appL10n().aNotificationModerationQueuePageReviewed,
+      _ => status ?? appL10n().aNotificationModerationQueuePageUnknown,
     };
   }
 
@@ -146,8 +147,8 @@ class _NotificationModerationQueuePageState
     final d = ai['decision'] as String?;
     final c = ai['confidence'] as num?;
     if (d == null) return '-';
-    final label = d == 'approve' ? AppLocalizations.of(context).reportTemplateSetDefaultTitle : (d == 'reject' ? AppLocalizations.of(context).firewallActionDeny : AppLocalizations.of(context).aNotificationModerationQueuePageNeedsReview);
-    if (c != null) return AppLocalizations.of(context).aNotificationModerationQueuePageP0P1('${label}', '${c.toStringAsFixed(0)}');
+    final label = d == 'approve' ? appL10n().reportTemplateSetDefaultTitle : (d == 'reject' ? appL10n().firewallActionDeny : appL10n().aNotificationModerationQueuePageNeedsReview);
+    if (c != null) return appL10n().aNotificationModerationQueuePageP0P1('${label}', '${c.toStringAsFixed(0)}');
     return label;
   }
 
@@ -166,18 +167,18 @@ class _NotificationModerationQueuePageState
       );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageTemplateApproved)),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageTemplateApproved)),
         );
         await _loadQueue();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
+          SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -198,18 +199,18 @@ class _NotificationModerationQueuePageState
       );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageTemplateRejected)),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageTemplateRejected)),
         );
         await _loadQueue();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
+          SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -229,18 +230,18 @@ class _NotificationModerationQueuePageState
       );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageTemplateUpdated)),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageTemplateUpdated)),
         );
         await _loadQueue();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
+          SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -255,14 +256,14 @@ class _NotificationModerationQueuePageState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aNotificationModerationQueuePageApproveTemplate),
+        title: Text(appL10n().aNotificationModerationQueuePageApproveTemplate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (aiReview != null) ...[
-                Text(AppLocalizations.of(context).aNotificationModerationQueuePageAiNote, style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().aNotificationModerationQueuePageAiNote, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -280,8 +281,8 @@ class _NotificationModerationQueuePageState
               TextField(
                 controller: notesController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional,
-                  hintText: AppLocalizations.of(context).aNotificationModerationQueuePageApprovalNoteForTheOwner,
+                  labelText: appL10n().aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional,
+                  hintText: appL10n().aNotificationModerationQueuePageApprovalNoteForTheOwner,
                 ),
                 maxLines: 3,
               ),
@@ -291,14 +292,14 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               _approveWithNotes(queueId, {'_approve_notes': notesController.text});
             },
-            child: Text(AppLocalizations.of(context).aNotificationModerationQueuePageApproveTemplate),
+            child: Text(appL10n().aNotificationModerationQueuePageApproveTemplate),
           ),
         ],
       ),
@@ -313,14 +314,14 @@ class _NotificationModerationQueuePageState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aNotificationModerationQueuePageRejectTemplate),
+        title: Text(appL10n().aNotificationModerationQueuePageRejectTemplate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (aiReview != null) ...[
-                Text(AppLocalizations.of(context).aNotificationModerationQueuePageAiNote, style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().aNotificationModerationQueuePageAiNote, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -338,8 +339,8 @@ class _NotificationModerationQueuePageState
               TextField(
                 controller: reasonController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).aNotificationModerationQueuePageRejectionReasonRequired,
-                  hintText: AppLocalizations.of(context).aNotificationModerationQueuePageExamplePromotionalContent,
+                  labelText: appL10n().aNotificationModerationQueuePageRejectionReasonRequired,
+                  hintText: appL10n().aNotificationModerationQueuePageExamplePromotionalContent,
                 ),
                 maxLines: 2,
               ),
@@ -347,7 +348,7 @@ class _NotificationModerationQueuePageState
               TextField(
                 controller: notesController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional,
+                  labelText: appL10n().aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional,
                 ),
                 maxLines: 2,
               ),
@@ -357,7 +358,7 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -367,14 +368,14 @@ class _NotificationModerationQueuePageState
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  SnackBar(content: Text(AppLocalizations.of(context).aNotificationModerationQueuePageEnterARejectionReason)),
+                  SnackBar(content: Text(appL10n().aNotificationModerationQueuePageEnterARejectionReason)),
                 );
                 return;
               }
               Navigator.pop(ctx);
               _rejectWithReasonAndNotes(queueId, reason, notesController.text.trim().isEmpty ? null : notesController.text.trim());
             },
-            child: Text(AppLocalizations.of(context).aNotificationModerationQueuePageRejectTemplate),
+            child: Text(appL10n().aNotificationModerationQueuePageRejectTemplate),
           ),
         ],
       ),
@@ -385,15 +386,15 @@ class _NotificationModerationQueuePageState
     final parts = <String>[];
     final d = aiReview['decision'] as String?;
     if (d != null) {
-      final label = d == 'approve' ? AppLocalizations.of(context).reportTemplateSetDefaultTitle : (d == 'reject' ? AppLocalizations.of(context).firewallActionDeny : AppLocalizations.of(context).aNotificationModerationQueuePageNeedsAnAdminReview);
-      parts.add(AppLocalizations.of(context).aNotificationModerationQueuePageDecisionP0('${label}'));
+      final label = d == 'approve' ? appL10n().reportTemplateSetDefaultTitle : (d == 'reject' ? appL10n().firewallActionDeny : appL10n().aNotificationModerationQueuePageNeedsAnAdminReview);
+      parts.add(appL10n().aNotificationModerationQueuePageDecisionP0('${label}'));
     }
     final c = aiReview['confidence'] as num?;
-    if (c != null) parts.add(AppLocalizations.of(context).aNotificationModerationQueuePageConfidenceP0('${c.toStringAsFixed(0)}'));
+    if (c != null) parts.add(appL10n().aNotificationModerationQueuePageConfidenceP0('${c.toStringAsFixed(0)}'));
     final s = aiReview['suggestions'] as String?;
-    if (s != null && s.trim().isNotEmpty) parts.add(AppLocalizations.of(context).aNotificationModerationQueuePageSuggestionsP0('${s}'));
+    if (s != null && s.trim().isNotEmpty) parts.add(appL10n().aNotificationModerationQueuePageSuggestionsP0('${s}'));
     final f = aiReview['flags'];
-    if (f is List && f.isNotEmpty) parts.add(AppLocalizations.of(context).aNotificationModerationQueuePageFlagsP0('${f.join('؛ ')}'));
+    if (f is List && f.isNotEmpty) parts.add(appL10n().aNotificationModerationQueuePageFlagsP0('${f.join('؛ ')}'));
     return parts.isEmpty ? '-' : parts.join('\n');
   }
 
@@ -405,20 +406,20 @@ class _NotificationModerationQueuePageState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aNotificationModerationQueuePageEditTemplate),
+        title: Text(appL10n().aNotificationModerationQueuePageEditTemplate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: subjectController,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowConfigFieldSubject),
+                decoration: InputDecoration(labelText: appL10n().workflowConfigFieldSubject),
                 maxLines: 1,
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: bodyController,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).aNotificationModerationQueuePageTemplateBody),
+                decoration: InputDecoration(labelText: appL10n().aNotificationModerationQueuePageTemplateBody),
                 maxLines: 8,
               ),
             ],
@@ -427,7 +428,7 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -438,7 +439,7 @@ class _NotificationModerationQueuePageState
                 body: bodyController.text,
               );
             },
-            child: Text(AppLocalizations.of(context).save),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -455,22 +456,22 @@ class _NotificationModerationQueuePageState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aNotificationModerationQueuePageTemplateDetails),
+        title: Text(appL10n().aNotificationModerationQueuePageTemplateDetails),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (template != null) ...[
-                Text(AppLocalizations.of(context).aNotificationModerationQueuePageNameP0('${template['name'] ?? '-'}'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(AppLocalizations.of(context).rpCodeP0('${template['code'] ?? '-'}')),
-                Text(AppLocalizations.of(context).personDlgStatusP0('${_statusLabel(status)}')),
+                Text(appL10n().aNotificationModerationQueuePageNameP0('${template['name'] ?? '-'}'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().rpCodeP0('${template['code'] ?? '-'}')),
+                Text(appL10n().personDlgStatusP0('${_statusLabel(status)}')),
                 if (aiReview != null) ...[
                   const SizedBox(height: 8),
-                  Text(AppLocalizations.of(context).aNotificationModerationQueuePageAiNoteP0('${_buildAiSummaryText(aiReview)}'), style: Theme.of(ctx).textTheme.bodySmall),
+                  Text(appL10n().aNotificationModerationQueuePageAiNoteP0('${_buildAiSummaryText(aiReview)}'), style: Theme.of(ctx).textTheme.bodySmall),
                 ],
                 const SizedBox(height: 12),
-                Text(AppLocalizations.of(context).aNotificationModerationQueuePageContent, style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().aNotificationModerationQueuePageContent, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 SelectableText(fullBody, style: Theme.of(ctx).textTheme.bodyMedium),
               ],
@@ -480,7 +481,7 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(context).close),
+            child: Text(appL10n().close),
           ),
         ],
       ),
@@ -490,7 +491,7 @@ class _NotificationModerationQueuePageState
   DataTableConfig<Map<String, dynamic>> _buildTableConfig(ThemeData theme, ColorScheme cs) {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/admin/notification-moderation/queue',
-      title: AppLocalizations.of(context).aNotificationModerationQueuePageNotificationTemplateReview,
+      title: appL10n().aNotificationModerationQueuePageNotificationTemplateReview,
       tableId: 'admin_notification_moderation_queue',
       showSearch: true,
       showPagination: true,
@@ -500,20 +501,20 @@ class _NotificationModerationQueuePageState
       expandBodyHeightToFitRows: true,
       pageSizeOptions: const [10, 20, 50, 100],
       searchFields: const ['business.name', 'template.name', 'template.code', 'template.event_type'],
-      emptyStateMessage: AppLocalizations.of(context).aNotificationModerationQueuePageTheQueueIsEmpty,
+      emptyStateMessage: appL10n().aNotificationModerationQueuePageTheQueueIsEmpty,
       enableColumnSettings: false,
       showTableIcon: false,
       columns: [
         TextColumn(
           'id',
-          AppLocalizations.of(context).workflowFieldPersonId,
+          appL10n().workflowFieldPersonId,
           width: ColumnWidth.small,
           sortable: true,
           formatter: (item) => '${item['queue_id'] ?? item['id']}',
         ),
         TextColumn(
           'business_name',
-          AppLocalizations.of(context).mobileLauncherBusinessFallback,
+          appL10n().mobileLauncherBusinessFallback,
           width: ColumnWidth.medium,
           formatter: (item) {
             final b = item['business'] as Map<String, dynamic>?;
@@ -522,7 +523,7 @@ class _NotificationModerationQueuePageState
         ),
         TextColumn(
           'template_name',
-          AppLocalizations.of(context).workflowTemplateDefault,
+          appL10n().workflowTemplateDefault,
           width: ColumnWidth.medium,
           formatter: (item) {
             final t = item['template'] as Map<String, dynamic>?;
@@ -531,7 +532,7 @@ class _NotificationModerationQueuePageState
         ),
         CustomColumn(
           'channel',
-          AppLocalizations.of(context).aNotificationModerationQueuePageChannel,
+          appL10n().aNotificationModerationQueuePageChannel,
           width: ColumnWidth.small,
           builder: (item, _) {
             final t = item['template'] as Map<String, dynamic>?;
@@ -541,32 +542,32 @@ class _NotificationModerationQueuePageState
               children: [
                 Icon(ch == 'sms' ? Icons.sms : Icons.email, size: 18, color: cs.primary),
                 const SizedBox(width: 4),
-                Text(ch == 'sms' ? AppLocalizations.of(context).notificationsChannelSms : AppLocalizations.of(context).email, style: theme.textTheme.bodySmall),
+                Text(ch == 'sms' ? appL10n().notificationsChannelSms : appL10n().email, style: theme.textTheme.bodySmall),
               ],
             );
           },
         ),
         TextColumn(
           'status',
-          AppLocalizations.of(context).loanFacilitySummaryStatus,
+          appL10n().loanFacilitySummaryStatus,
           width: ColumnWidth.medium,
           formatter: (item) => _statusLabel(item['status'] as String?),
         ),
         TextColumn(
           'created_at',
-          AppLocalizations.of(context).dateLabel,
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: _formatCreatedAt,
         ),
         TextColumn(
           'ai_decision',
-          AppLocalizations.of(context).aNotificationModerationQueuePageAiNote2,
+          appL10n().aNotificationModerationQueuePageAiNote2,
           width: ColumnWidth.medium,
           formatter: _aiDecisionLabel,
         ),
         CustomColumn(
           'actions',
-          AppLocalizations.of(context).reportTemplateRowActions,
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.large,
           sortable: false,
           searchable: false,
@@ -579,27 +580,27 @@ class _NotificationModerationQueuePageState
                 IconButton(
                   icon: Icon(Icons.visibility_outlined),
                   onPressed: () => _showDetailsDialog(item),
-                  tooltip: AppLocalizations.of(context).crmNoteTabDetails,
+                  tooltip: appL10n().crmNoteTabDetails,
                   iconSize: 20,
                 ),
                 if (canAct) ...[
                   IconButton(
                     icon: Icon(Icons.edit_outlined),
                     onPressed: _isProcessing ? null : () => _showEditDialog(item),
-                    tooltip: AppLocalizations.of(context).reportTemplateEdit,
+                    tooltip: appL10n().reportTemplateEdit,
                     iconSize: 20,
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: _isProcessing ? null : () => _showRejectDialog(item),
-                    tooltip: AppLocalizations.of(context).firewallActionDeny,
+                    tooltip: appL10n().firewallActionDeny,
                     color: cs.error,
                     iconSize: 20,
                   ),
                   IconButton(
                     icon: const Icon(Icons.check),
                     onPressed: _isProcessing ? null : () => _showApproveDialog(item),
-                    tooltip: AppLocalizations.of(context).reportTemplateSetDefaultTitle,
+                    tooltip: appL10n().reportTemplateSetDefaultTitle,
                     color: SemanticColorResolver.positive(context),
                     iconSize: 20,
                   ),
@@ -618,13 +619,13 @@ class _NotificationModerationQueuePageState
     final cs = theme.colorScheme;
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aNotificationModerationQueuePageTemplateReviewQueue,
-      subtitle: AppLocalizations.of(context).aNotificationModerationQueuePageNotificationTemplatesWaitingForReview,
+      title: appL10n().aNotificationModerationQueuePageTemplateReviewQueue,
+      subtitle: appL10n().aNotificationModerationQueuePageNotificationTemplatesWaitingForReview,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: _isLoading ? null : _loadQueue,
-          tooltip: AppLocalizations.of(context).workflowRefresh,
+          tooltip: appL10n().workflowRefresh,
         ),
       ],
       body: Column(
@@ -637,13 +638,13 @@ class _NotificationModerationQueuePageState
             ),
             child: Row(
               children: [
-                _buildFilterChip(AppLocalizations.of(context).expiryReportAllStatuses, 'all'),
+                _buildFilterChip(appL10n().expiryReportAllStatuses, 'all'),
                 const SizedBox(width: 8),
-                _buildFilterChip(AppLocalizations.of(context).pending, 'pending'),
+                _buildFilterChip(appL10n().pending, 'pending'),
                 const SizedBox(width: 8),
-                _buildFilterChip(AppLocalizations.of(context).aNotificationModerationQueuePageReviewedByAi, 'ai_reviewed'),
+                _buildFilterChip(appL10n().aNotificationModerationQueuePageReviewedByAi, 'ai_reviewed'),
                 const SizedBox(width: 8),
-                _buildFilterChip(AppLocalizations.of(context).aNotificationModerationQueuePageInAdminReview, 'admin_reviewing'),
+                _buildFilterChip(appL10n().aNotificationModerationQueuePageInAdminReview, 'admin_reviewing'),
               ],
             ),
           ),
@@ -662,7 +663,7 @@ class _NotificationModerationQueuePageState
                             ElevatedButton.icon(
                               onPressed: _loadQueue,
                               icon: const Icon(Icons.refresh),
-                              label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                              label: Text(appL10n().loanFacilityRetry),
                             ),
                           ],
                         ),
@@ -675,7 +676,7 @@ class _NotificationModerationQueuePageState
                                 Icon(Icons.inbox_outlined, size: 64, color: cs.outline),
                                 const SizedBox(height: 16),
                                 Text(
-                                  AppLocalizations.of(context).aNotificationModerationQueuePageTheQueueIsEmpty,
+                                  appL10n().aNotificationModerationQueuePageTheQueueIsEmpty,
                                   style: theme.textTheme.titleMedium?.copyWith(color: cs.outline),
                                 ),
                               ],

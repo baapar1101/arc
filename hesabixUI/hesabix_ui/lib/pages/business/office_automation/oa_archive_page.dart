@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -60,7 +61,7 @@ class _OaArchivePageState extends State<OaArchivePage> {
   }
 
   Future<void> _editFolder({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final fa = TextEditingController(text: '${(existing?['name_i18n'] as Map?)?['fa'] ?? existing?['title'] ?? ''}');
     final en = TextEditingController(text: '${(existing?['name_i18n'] as Map?)?['en'] ?? ''}');
     final code = TextEditingController(text: '${existing?['code'] ?? ''}');
@@ -122,7 +123,7 @@ class _OaArchivePageState extends State<OaArchivePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final wide = MediaQuery.sizeOf(context).width >= 980;
     final tree = ListView(
       padding: const EdgeInsets.all(12),

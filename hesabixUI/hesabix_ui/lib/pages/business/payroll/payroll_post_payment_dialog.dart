@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../models/account_model.dart';
 import '../../../widgets/invoice/account_tree_combobox_widget.dart';
@@ -27,7 +28,7 @@ class _PayrollPostPaymentDialogState extends State<PayrollPostPaymentDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return PayrollUi.dialogShell(
       context: context,
       title: t.payrollPostPayment,

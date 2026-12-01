@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/invoice_line_item.dart';
 import '../../models/product_bundle.dart';
@@ -109,7 +110,7 @@ class _ProductBundlePickerDialogState
   Future<void> _submit() async {
     final selected = _selected;
     if (selected == null) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).bunPickSelectABundle);
+      SnackBarHelper.show(context, message: appL10n().bunPickSelectABundle);
       return;
     }
     final multiplier = num.tryParse(
@@ -118,7 +119,7 @@ class _ProductBundlePickerDialogState
     if (multiplier == null || multiplier <= 0) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).bunPickBundleQuantityMustBeGreaterThan,
+        message: appL10n().bunPickBundleQuantityMustBeGreaterThan,
       );
       return;
     }
@@ -214,7 +215,7 @@ class _ProductBundlePickerDialogState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).bunPickInsertProductBundle),
+      title: Text(appL10n().bunPickInsertProductBundle),
       content: SizedBox(
         width: 720,
         height: 560,
@@ -224,10 +225,10 @@ class _ProductBundlePickerDialogState
             TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bunPickSearchBundles,
+                labelText: appL10n().bunPickSearchBundles,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
-                  tooltip: AppLocalizations.of(context).prodOrdPgSearch,
+                  tooltip: appL10n().prodOrdPgSearch,
                   onPressed: () => _loadBundles(_searchController.text),
                   icon: const Icon(Icons.arrow_forward),
                 ),
@@ -248,7 +249,7 @@ class _ProductBundlePickerDialogState
                       child: _loading
                           ? const Center(child: CircularProgressIndicator())
                           : _bundles.isEmpty
-                          ? Center(child: Text(AppLocalizations.of(context).bunPickNoActiveBundleWasFound))
+                          ? Center(child: Text(appL10n().bunPickNoActiveBundleWasFound))
                           : ListView.separated(
                               itemCount: _bundles.length,
                                   separatorBuilder: (_, _) =>
@@ -259,7 +260,7 @@ class _ProductBundlePickerDialogState
                                   selected: _selected?.id == bundle.id,
                                   title: Text(bundle.name),
                                   subtitle: Text(
-                                    AppLocalizations.of(context).bunPickP0Products('${bundle.itemsCount}'),
+                                    appL10n().bunPickP0Products('${bundle.itemsCount}'),
                                   ),
                                   trailing: _selected?.id == bundle.id
                                       ? const Icon(Icons.check_circle)
@@ -278,7 +279,7 @@ class _ProductBundlePickerDialogState
                         padding: const EdgeInsets.all(12),
                         child: _selected == null
                             ? Center(
-                                child: Text(AppLocalizations.of(context).bunPickSelectABundle),
+                                child: Text(appL10n().bunPickSelectABundle),
                               )
                             : _loadingDetails
                             ? const Center(child: CircularProgressIndicator())
@@ -343,8 +344,8 @@ class _ProductBundlePickerDialogState
               ),
               inputFormatters: const [EnglishDigitsFormatter()],
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bunPickBundleQuantity,
-                helperText: AppLocalizations.of(context).bunPickEachProductQuantityIsMultipliedBy,
+                labelText: appL10n().bunPickBundleQuantity,
+                helperText: appL10n().bunPickEachProductQuantityIsMultipliedBy,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -354,7 +355,7 @@ class _ProductBundlePickerDialogState
       actions: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton.icon(
           onPressed: _submitting || _loadingDetails ? null : _submit,
@@ -365,7 +366,7 @@ class _ProductBundlePickerDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.playlist_add),
-          label: Text(AppLocalizations.of(context).bunPickAddRows),
+          label: Text(appL10n().bunPickAddRows),
         ),
       ],
     );

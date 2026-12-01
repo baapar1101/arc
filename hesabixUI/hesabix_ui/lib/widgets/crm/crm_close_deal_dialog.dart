@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -120,11 +121,11 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
 
   Future<void> _submit() async {
     if (_stageId == null) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmClNoCloseStageIsDefined, isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmClNoCloseStageIsDefined, isError: true);
       return;
     }
     if (_reasonCode == null || _reasonCode!.trim().isEmpty) {
-      SnackBarHelper.show(context, message: _isWon ? AppLocalizations.of(context).crmClSelectAWinReason : AppLocalizations.of(context).crmClSelectALossReason, isError: true);
+      SnackBarHelper.show(context, message: _isWon ? appL10n().crmClSelectAWinReason : appL10n().crmClSelectALossReason, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -143,10 +144,10 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
-      SnackBarHelper.show(context, message: _isWon ? AppLocalizations.of(context).crmClTheDealWasClosedAsWon : AppLocalizations.of(context).crmClTheDealWasClosedAsLost);
+      SnackBarHelper.show(context, message: _isWon ? appL10n().crmClTheDealWasClosedAsWon : appL10n().crmClTheDealWasClosedAsLost);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -156,26 +157,26 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
   Widget build(BuildContext context) {
     final outcomeStages = _isWon ? _winStages : _lostStages;
     return CrmResponsiveDialog(
-      title: AppLocalizations.of(context).crmClCloseDeal,
-      subtitle: AppLocalizations.of(context).crmClSetTheOutcomeAndTheReason,
+      title: appL10n().crmClCloseDeal,
+      subtitle: appL10n().crmClSetTheOutcomeAndTheReason,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: Text(AppLocalizations.of(context).cancel)),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: Text(appL10n().cancel)),
         FilledButton(
           onPressed: _saving ? null : _submit,
           child: _saving
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(_isWon ? AppLocalizations.of(context).crmClRecordWin : AppLocalizations.of(context).crmClRecordLoss),
+              : Text(_isWon ? appL10n().crmClRecordWin : appL10n().crmClRecordLoss),
         ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CrmSectionCard(
-            title: AppLocalizations.of(context).results,
+            title: appL10n().results,
             child: SegmentedButton<bool>(
               segments: [
-                ButtonSegment(value: true, label: Text(AppLocalizations.of(context).crmProcWon), icon: Icon(Icons.emoji_events_outlined, size: 18)),
-                ButtonSegment(value: false, label: Text(AppLocalizations.of(context).crmProcLost), icon: Icon(Icons.sentiment_dissatisfied_outlined, size: 18)),
+                ButtonSegment(value: true, label: Text(appL10n().crmProcWon), icon: Icon(Icons.emoji_events_outlined, size: 18)),
+                ButtonSegment(value: false, label: Text(appL10n().crmProcLost), icon: Icon(Icons.sentiment_dissatisfied_outlined, size: 18)),
               ],
               selected: {_isWon},
               onSelectionChanged: (s) {
@@ -191,12 +192,12 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: AppLocalizations.of(context).crmClFinalStage,
+            title: appL10n().crmClFinalStage,
             child: outcomeStages.isEmpty
-                ? Text(AppLocalizations.of(context).crmClNoWinLossStageIsDefined)
+                ? Text(appL10n().crmClNoWinLossStageIsDefined)
                 : DropdownButtonFormField<int?>(
                     value: _stageId,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).step, border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: appL10n().step, border: OutlineInputBorder()),
                     items: outcomeStages
                         .map((s) => DropdownMenuItem<int?>(
                               value: s['id'] as int?,
@@ -208,20 +209,20 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: _isWon ? AppLocalizations.of(context).crmSeqWinReason : AppLocalizations.of(context).crmSeqLossReason,
+            title: _isWon ? appL10n().crmSeqWinReason : appL10n().crmSeqLossReason,
             child: _loadingReasons
                 ? const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2)))
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_reasons.isEmpty)
-                        Text(AppLocalizations.of(context).crmClNoReasonIsDefinedYouCan)
+                        Text(appL10n().crmClNoReasonIsDefinedYouCan)
                       else
                         DropdownButtonFormField<String?>(
                           value: _reasonCode,
-                          decoration: InputDecoration(labelText: AppLocalizations.of(context).reportsBasalamColumnReason, border: OutlineInputBorder()),
+                          decoration: InputDecoration(labelText: appL10n().reportsBasalamColumnReason, border: OutlineInputBorder()),
                           items: [
-                            DropdownMenuItem<String?>(value: null, child: Text(AppLocalizations.of(context).workflowConfigNotSelected)),
+                            DropdownMenuItem<String?>(value: null, child: Text(appL10n().workflowConfigNotSelected)),
                             ..._reasons.map((r) => DropdownMenuItem<String?>(
                                   value: r['code']?.toString(),
                                   child: Text(r['name']?.toString() ?? r['code']?.toString() ?? ''),
@@ -234,7 +235,7 @@ class _CrmCloseDealDialogState extends State<_CrmCloseDealDialog> {
                         TextField(
                           controller: _competitorCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).crmClCompetitorNameOptional,
+                            labelText: appL10n().crmClCompetitorNameOptional,
                             border: OutlineInputBorder(),
                           ),
                         ),

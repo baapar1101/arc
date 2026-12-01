@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/hscript_report_service.dart';
 import '../../utils/error_extractor.dart';
@@ -79,16 +80,16 @@ class _RecipesSheetState extends State<_RecipesSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(AppLocalizations.of(context).hsRecReadyMadeRecipes, style: Theme.of(context).textTheme.titleLarge),
+                  Text(appL10n().hsRecReadyMadeRecipes, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    AppLocalizations.of(context).hsRecSelectATemplateToInsertIt,
+                    appL10n().hsRecSelectATemplateToInsertIt,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context).hsRecSearch,
+                      hintText: appL10n().hsRecSearch,
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                       isDense: true,
@@ -102,7 +103,7 @@ class _RecipesSheetState extends State<_RecipesSheet> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : filtered.isEmpty
-                      ? Center(child: Text(AppLocalizations.of(context).pnlPerNoItemsFound, style: TextStyle(color: cs.onSurfaceVariant)))
+                      ? Center(child: Text(appL10n().pnlPerNoItemsFound, style: TextStyle(color: cs.onSurfaceVariant)))
                       : ListView.separated(
                           controller: controller,
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -128,14 +129,14 @@ class _RecipesSheetState extends State<_RecipesSheet> {
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              item['title']?.toString() ?? AppLocalizations.of(context).aiKnowledgeUntitled,
+                                              item['title']?.toString() ?? appL10n().aiKnowledgeUntitled,
                                               style: Theme.of(context).textTheme.titleMedium,
                                             ),
                                           ),
                                           if (code.isNotEmpty)
                                             TextButton(
                                               onPressed: () => Navigator.pop(context, code),
-                                              child: Text(AppLocalizations.of(context).loanFacilityRegenerateApply),
+                                              child: Text(appL10n().loanFacilityRegenerateApply),
                                             ),
                                         ],
                                       ),

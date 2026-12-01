@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../theme/app_theme.dart';
 import '../../theme/tokens/theme_catalog.dart';
@@ -27,7 +28,7 @@ class HesabixDevelopersMemorialDialog extends StatefulWidget {
           context,
           MaterialLocalizations,
         )?.modalBarrierDismissLabel ??
-        AppLocalizations.of(context).close;
+        appL10n().close;
 
     return showGeneralDialog<void>(
       context: context,
@@ -186,7 +187,7 @@ class _HesabixDevelopersMemorialDialogState
         data: dark,
         child: Semantics(
           namesRoute: true,
-          label: AppLocalizations.of(context).memDlgInRemembrance,
+          label: appL10n().memDlgInRemembrance,
           child: Scaffold(
             backgroundColor: bg,
             body: Stack(
@@ -249,7 +250,7 @@ class _HesabixDevelopersMemorialDialogState
                                     start: 0.24,
                                     end: 0.5,
                                     child: Text(
-                                      AppLocalizations.of(context).memDlgMemory,
+                                      appL10n().memDlgMemory,
                                       textAlign: TextAlign.center,
                                       style: titleStyle,
                                     ),
@@ -261,10 +262,10 @@ class _HesabixDevelopersMemorialDialogState
                                     end: 0.64,
                                     dy: 12,
                                     child: Text(
-                                      AppLocalizations.of(context).memDlgForThoseWhoWerePartOf
-                                      AppLocalizations.of(context).memDlgWhoContributed
-                                      AppLocalizations.of(context).memDlgWhoWorkedForChange
-                                      AppLocalizations.of(context).memDlgAndAreNoLongerWithUs,
+                                      appL10n().memDlgForThoseWhoWerePartOf +
+                                      appL10n().memDlgWhoContributed +
+                                      appL10n().memDlgWhoWorkedForChange +
+                                      appL10n().memDlgAndAreNoLongerWithUs,
                                       textAlign: TextAlign.center,
                                       style: bodyStyle,
                                     ),
@@ -305,7 +306,7 @@ class _HesabixDevelopersMemorialDialogState
                                     end: 1,
                                     dy: 8,
                                     child: Text(
-                                      AppLocalizations.of(context).memDlgWhatTheyBuiltRemainsOnThis,
+                                      appL10n().memDlgWhatTheyBuiltRemainsOnThis,
                                       textAlign: TextAlign.center,
                                       style: closingStyle,
                                     ),
@@ -326,7 +327,7 @@ class _HesabixDevelopersMemorialDialogState
                                           vertical: 12,
                                         ),
                                       ),
-                                      child: Text(AppLocalizations.of(context).close),
+                                      child: Text(appL10n().close),
                                     ),
                                   ),
                                 ],
@@ -354,7 +355,7 @@ class _HesabixDevelopersMemorialDialogState
                         dy: 0,
                         child: IconButton(
                           onPressed: _close,
-                          tooltip: AppLocalizations.of(context).close,
+                          tooltip: appL10n().close,
                           icon: Icon(
                             Icons.close_rounded,
                             color: onSurface.withValues(alpha: 0.72),

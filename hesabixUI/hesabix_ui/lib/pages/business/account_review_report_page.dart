@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -421,7 +422,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Text(
-                            _localizedAccountType(AppLocalizations.of(context), account['account_type']?.toString()),
+                            _localizedAccountType(appL10n(), account['account_type']?.toString()),
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -501,7 +502,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                             ? IconButton(
                                 icon: const Icon(Icons.visibility, size: 20),
                                 onPressed: () => _selectAccount(accountIdInt),
-                                tooltip: AppLocalizations.of(context).acctRevViewDetails,
+                                tooltip: appL10n().acctRevViewDetails,
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -523,14 +524,14 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: Text(AppLocalizations.of(context).acctRevAccountReviewReport),
+        title: Text(appL10n().acctRevAccountReviewReport),
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.download),
@@ -593,7 +594,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           value: _selectedFiscalYearId,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).acctRevFiscalYear,
+                            labelText: appL10n().acctRevFiscalYear,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
@@ -653,15 +654,15 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           value: _selectedCurrencyId,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).acctRevCurrency,
+                            labelText: appL10n().acctRevCurrency,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
-                            const DropdownMenuItem<int>(
+                            DropdownMenuItem<int>(
                               value: null,
                               child: Text(
-                                AppLocalizations.of(context).acctRevAllCurrenciesBaseEquivalent,
+                                appL10n().acctRevAllCurrenciesBaseEquivalent,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
@@ -698,17 +699,17 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           value: _selectedAccountType,
                           isExpanded: true,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).acctRevAccountType,
+                            labelText: appL10n().acctRevAccountType,
                             border: const OutlineInputBorder(),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
-                            const DropdownMenuItem<String>(
+                            DropdownMenuItem<String>(
                               value: null,
-                              child: Text(AppLocalizations.of(context).acctRevAllTypes),
+                              child: Text(appL10n().acctRevAllTypes),
                             ),
                             ..._accountTypes.map((type) {
-                              final t = AppLocalizations.of(context);
+                              final t = appL10n();
                               return DropdownMenuItem<String>(
                                 value: type,
                                 child: Text(
@@ -732,7 +733,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                       SizedBox(
                         width: 200,
                         child: CheckboxListTile(
-                          title: Text(AppLocalizations.of(context).acctRevIncludeZeroBalanceAccounts),
+                          title: Text(appL10n().acctRevIncludeZeroBalanceAccounts),
                           value: _includeZeroBalance,
                           onChanged: (value) {
                             setState(() {
@@ -765,7 +766,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          _summary!['balance_error']?.toString() ?? AppLocalizations.of(context).acctRevAccountsAreNotInBalance,
+                          _summary!['balance_error']?.toString() ?? appL10n().acctRevAccountsAreNotInBalance,
                           style: TextStyle(
                             color: cs.onErrorContainer,
                             fontWeight: FontWeight.bold,
@@ -793,7 +794,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).acctRevOpeningBalanceTotalDebit,
+                              appL10n().acctRevOpeningBalanceTotalDebit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -821,7 +822,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).acctRevOpeningBalanceTotalCredit,
+                              appL10n().acctRevOpeningBalanceTotalCredit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -849,7 +850,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).acctRevPeriodDebitTotal,
+                              appL10n().acctRevPeriodDebitTotal,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -877,7 +878,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).acctRevPeriodCreditTotal,
+                              appL10n().acctRevPeriodCreditTotal,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -905,7 +906,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).acctRevClosingBalanceTotalDebit,
+                              appL10n().acctRevClosingBalanceTotalDebit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -933,7 +934,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppLocalizations.of(context).acctRevClosingBalanceTotalCredit,
+                              appL10n().acctRevClosingBalanceTotalCredit,
                               style: TextStyle(
                                 fontSize: 11,
                                 color: cs.onSurface.withOpacity(0.7),
@@ -981,63 +982,63 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                     width: 100,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevCode, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevCode, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 200,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevName, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevName, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 120,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevType, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevType, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevOpeningDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevOpeningDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevOpeningCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevOpeningCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 120,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevPeriodDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevPeriodDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 120,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevPeriodCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevPeriodCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevClosingDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevClosingDebit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 140,
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(AppLocalizations.of(context).acctRevClosingCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                      child: Text(appL10n().acctRevClosingCredit, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
                                     ),
                                   ),
                                   const SizedBox(width: 40), // action space
@@ -1052,9 +1053,9 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           child: _loading
                               ? const Center(child: CircularProgressIndicator())
                               : _error != null
-                                  ? Center(child: Text(AppLocalizations.of(context).acctRevErrorP0('$_error'), style: TextStyle(color: cs.error)))
+                                  ? Center(child: Text(appL10n().acctRevErrorP0('$_error'), style: TextStyle(color: cs.error)))
                                   : _accounts.isEmpty
-                                      ? Center(child: Text(AppLocalizations.of(context).acctRevNoAccountsFound))
+                                      ? Center(child: Text(appL10n().acctRevNoAccountsFound))
                                       : SingleChildScrollView(
                                           scrollDirection: Axis.horizontal,
                                           child: SingleChildScrollView(
@@ -1083,7 +1084,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    AppLocalizations.of(context).acctRevSelectedAccountTransactionDetails,
+                                    appL10n().acctRevSelectedAccountTransactionDetails,
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: cs.onPrimaryContainer,
@@ -1106,7 +1107,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           // Details Table
                           Expanded(
                             child: _accountDetails.isEmpty
-                                ? Center(child: Text(AppLocalizations.of(context).acctRevNoTransactionsFound))
+                                ? Center(child: Text(appL10n().acctRevNoTransactionsFound))
                                 : Column(
                                     children: [
                                       Expanded(
@@ -1116,14 +1117,14 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                             child: DataTable(
                                               columnSpacing: 16,
                                               columns: [
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDate)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDocumentType)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDocumentNumber)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDescription)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevCounterparty)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevDebit, textAlign: TextAlign.center)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevCredit, textAlign: TextAlign.center)),
-                                                DataColumn(label: Text(AppLocalizations.of(context).acctRevBalance, textAlign: TextAlign.center)),
+                                                DataColumn(label: Text(appL10n().acctRevDate)),
+                                                DataColumn(label: Text(appL10n().acctRevDocumentType)),
+                                                DataColumn(label: Text(appL10n().acctRevDocumentNumber)),
+                                                DataColumn(label: Text(appL10n().acctRevDescription)),
+                                                DataColumn(label: Text(appL10n().acctRevCounterparty)),
+                                                DataColumn(label: Text(appL10n().acctRevDebit, textAlign: TextAlign.center)),
+                                                DataColumn(label: Text(appL10n().acctRevCredit, textAlign: TextAlign.center)),
+                                                DataColumn(label: Text(appL10n().acctRevBalance, textAlign: TextAlign.center)),
                                               ],
                                               rows: _accountDetails.map((detail) {
                                                 return DataRow(
@@ -1178,10 +1179,10 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                                         _fetchData(fetchDetails: true, page: currentPage - 1);
                                                       }
                                                     : null,
-                                                tooltip: AppLocalizations.of(context).acctRevPreviousPage,
+                                                tooltip: appL10n().acctRevPreviousPage,
                                               ),
                                               Text(
-                                                AppLocalizations.of(context).acctRevPageP0OfP1('${_pagination!['page']}', '${_pagination!['total_pages']}'),
+                                                appL10n().acctRevPageP0OfP1('${_pagination!['page']}', '${_pagination!['total_pages']}'),
                                                 style: TextStyle(fontSize: 12),
                                               ),
                                               IconButton(
@@ -1192,7 +1193,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                                                         _fetchData(fetchDetails: true, page: currentPage + 1);
                                                       }
                                                     : null,
-                                                tooltip: AppLocalizations.of(context).acctRevNextPage,
+                                                tooltip: appL10n().acctRevNextPage,
                                               ),
                                             ],
                                           ),

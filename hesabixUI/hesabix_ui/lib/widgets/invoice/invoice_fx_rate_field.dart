@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 
 import 'invoice_form_layout.dart';
@@ -67,7 +68,7 @@ class _InvoiceFxRateFieldState extends State<InvoiceFxRateField> {
 
   Future<void> _openPicker() async {
     if (widget.onChanged == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final searchCtrl = TextEditingController();
     final rows = _rowsWithOrphan(t);
     final selected = await showDialog<int?>(
@@ -188,7 +189,7 @@ class _InvoiceFxRateFieldState extends State<InvoiceFxRateField> {
       return const SizedBox.shrink();
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return InputDecorator(
       decoration: InvoiceFormFieldMetrics.mergeDecoration(

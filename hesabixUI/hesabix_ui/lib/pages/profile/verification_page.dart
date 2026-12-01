@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
@@ -117,7 +118,7 @@ class _VerificationPageState extends State<VerificationPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -176,12 +177,12 @@ class _VerificationPageState extends State<VerificationPage> {
 
   Future<void> _updateMobile() async {
     if (_mobileCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).verifyPgPleaseEnterTheMobileNumber);
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheMobileNumber);
       return;
     }
     
     if (_mobileCaptchaId == null || _mobileCaptchaCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).verifyPgPleaseEnterTheCaptchaCode);
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheCaptchaCode);
       return;
     }
 
@@ -202,7 +203,7 @@ class _VerificationPageState extends State<VerificationPage> {
     
     // اعتبارسنجی فرمت نهایی (باید 0912... باشد)
     if (!RegExp(r'^09\d{9}$').hasMatch(iranianMobile)) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).verifyPgInvalidMobileNumberUse09123456789Or);
+      SnackBarHelper.showError(context, message: appL10n().verifyPgInvalidMobileNumberUse09123456789Or);
       return;
     }
 
@@ -223,12 +224,12 @@ class _VerificationPageState extends State<VerificationPage> {
       // به‌روزرسانی اطلاعات کاربر
       await _loadUserInfo();
       
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgMobileNumberUpdated);
+      SnackBarHelper.show(context, message: appL10n().verifyPgMobileNumberUpdated);
       await _openMobileOtpDialog(iranianMobile);
     } on DioException catch (e) {
       if (!mounted) return;
       
-      String errorMessage = AppLocalizations.of(context).verifyPgErrorUpdatingMobileNumber;
+      String errorMessage = appL10n().verifyPgErrorUpdatingMobileNumber;
       String? errorCode;
       
       if (e.error is ApiErrorDetails) {
@@ -252,16 +253,16 @@ class _VerificationPageState extends State<VerificationPage> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).verifyPgWarning),
+            title: Text(appL10n().verifyPgWarning),
             content: Text(errorMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text(AppLocalizations.of(context).authContinue),
+                child: Text(appL10n().authContinue),
               ),
             ],
           ),
@@ -279,13 +280,13 @@ class _VerificationPageState extends State<VerificationPage> {
             
             if (!mounted) return;
             await _loadUserInfo();
-            SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgMobileNumberUpdated);
+            SnackBarHelper.show(context, message: appL10n().verifyPgMobileNumberUpdated);
             await _openMobileOtpDialog(iranianMobile);
           } catch (e2) {
             if (mounted) {
               SnackBarHelper.showError(
                 context,
-                message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.userMessage(e2)}'),
+                message: appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e2)}'),
               );
             }
           }
@@ -298,7 +299,7 @@ class _VerificationPageState extends State<VerificationPage> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).verifyPgErrorUpdatingMobileNumberP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().verifyPgErrorUpdatingMobileNumberP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -317,20 +318,20 @@ class _VerificationPageState extends State<VerificationPage> {
       final verified = await showDialog<bool>(
         context: context,
         builder: (ctx) => OtpInputDialog(
-          title: AppLocalizations.of(context).verifyPgVerifyMobileNumber,
-          message: AppLocalizations.of(context).verifyPgEnterThe6DigitCodeSent('${mobile}'),
+          title: appL10n().verifyPgVerifyMobileNumber,
+          message: appL10n().verifyPgEnterThe6DigitCodeSent('${mobile}'),
           onVerify: (otp) async {
             try {
               await _service.verifyMobile(otp);
               if (ctx.mounted) {
-                SnackBarHelper.show(ctx, message: AppLocalizations.of(context).verifyPgMobileNumberVerified);
+                SnackBarHelper.show(ctx, message: appL10n().verifyPgMobileNumberVerified);
                 return true;
               }
               return false;
             } catch (e) {
               SnackBarHelper.showError(
                 ctx,
-                message: AppLocalizations.of(context).verifyPgVerificationErrorP0('${ErrorExtractor.forContext(e, ctx)}'),
+                message: appL10n().verifyPgVerificationErrorP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
               return false;
             }
@@ -339,13 +340,13 @@ class _VerificationPageState extends State<VerificationPage> {
             try {
               await _service.resendMobileVerification();
               if (ctx.mounted) {
-                SnackBarHelper.show(ctx, message: AppLocalizations.of(context).verifyPgANewCodeWasSent);
+                SnackBarHelper.show(ctx, message: appL10n().verifyPgANewCodeWasSent);
               }
             } catch (e) {
               SnackBarHelper.showError(
                 ctx,
                 message:
-                    AppLocalizations.of(context).verifyPgResendErrorP0('${ErrorExtractor.forContext(e, ctx)}'),
+                    appL10n().verifyPgResendErrorP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
             }
           },
@@ -357,26 +358,26 @@ class _VerificationPageState extends State<VerificationPage> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
 
   Future<void> _updateEmail() async {
     if (_emailCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).verifyPgPleaseEnterTheEmail);
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheEmail);
       return;
     }
     
     if (_emailCaptchaId == null || _emailCaptchaCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).verifyPgPleaseEnterTheCaptchaCode);
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheCaptchaCode);
       return;
     }
 
     // اعتبارسنجی فرمت ایمیل
     final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
     if (!emailRegex.hasMatch(_emailCtrl.text.trim())) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).invalidEmail);
+      SnackBarHelper.showError(context, message: appL10n().invalidEmail);
       return;
     }
 
@@ -397,18 +398,18 @@ class _VerificationPageState extends State<VerificationPage> {
       // به‌روزرسانی اطلاعات کاربر
       await _loadUserInfo();
       
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgEmailUpdated);
+      SnackBarHelper.show(context, message: appL10n().verifyPgEmailUpdated);
       
       // ارسال ایمیل تایید
       await _service.sendEmailVerification();
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgVerificationEmailSentCheckYourInbox);
+        SnackBarHelper.show(context, message: appL10n().verifyPgVerificationEmailSentCheckYourInbox);
       }
       
     } on DioException catch (e) {
       if (!mounted) return;
       
-      String errorMessage = AppLocalizations.of(context).verifyPgErrorUpdatingEmail;
+      String errorMessage = appL10n().verifyPgErrorUpdatingEmail;
       String? errorCode;
       
       if (e.error is ApiErrorDetails) {
@@ -432,16 +433,16 @@ class _VerificationPageState extends State<VerificationPage> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).verifyPgWarning),
+            title: Text(appL10n().verifyPgWarning),
             content: Text(errorMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text(AppLocalizations.of(context).authContinue),
+                child: Text(appL10n().authContinue),
               ),
             ],
           ),
@@ -459,16 +460,16 @@ class _VerificationPageState extends State<VerificationPage> {
             
             if (!mounted) return;
             await _loadUserInfo();
-            SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgEmailUpdated);
+            SnackBarHelper.show(context, message: appL10n().verifyPgEmailUpdated);
             await _service.sendEmailVerification();
             if (mounted) {
-              SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgVerificationEmailSent);
+              SnackBarHelper.show(context, message: appL10n().verifyPgVerificationEmailSent);
             }
           } catch (e2) {
             if (mounted) {
               SnackBarHelper.showError(
                 context,
-                message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.userMessage(e2)}'),
+                message: appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e2)}'),
               );
             }
           }
@@ -481,7 +482,7 @@ class _VerificationPageState extends State<VerificationPage> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).verifyPgErrorUpdatingEmailP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().verifyPgErrorUpdatingEmailP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -516,7 +517,7 @@ class _VerificationPageState extends State<VerificationPage> {
     if (_loadingUserInfo) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).accountSettingsVerificationTitle),
+          title: Text(appL10n().accountSettingsVerificationTitle),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -529,7 +530,7 @@ class _VerificationPageState extends State<VerificationPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).accountSettingsVerificationTitle),
+        title: Text(appL10n().accountSettingsVerificationTitle),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -540,7 +541,7 @@ class _VerificationPageState extends State<VerificationPage> {
             _VerificationSection(
               captchaKeyboardType: _captchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
               captchaInputFormatters: _captchaInputFormatters,
-              title: AppLocalizations.of(context).workflowFieldDescMobile,
+              title: appL10n().workflowFieldDescMobile,
               icon: Icons.phone_android,
               value: mobile,
               maskedValue: _maskMobile(mobile),
@@ -564,7 +565,7 @@ class _VerificationPageState extends State<VerificationPage> {
               onSave: _updateMobile,
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return AppLocalizations.of(context).verifyPgMobileNumberIsRequired;
+                  return appL10n().verifyPgMobileNumberIsRequired;
                 }
                 final cleaned = toEnglishDigits(v.trim().replaceAll(RegExp(r'[\s\-\(\)]'), ''));
                 
@@ -592,7 +593,7 @@ class _VerificationPageState extends State<VerificationPage> {
                   return null; // فرمت‌های دیگر هم معتبرند
                 }
                 
-                return AppLocalizations.of(context).verifyPgInvalidMobileNumberUse09123456789Or;
+                return appL10n().verifyPgInvalidMobileNumberUse09123456789Or;
               },
             ),
             const SizedBox(height: 24),
@@ -600,7 +601,7 @@ class _VerificationPageState extends State<VerificationPage> {
             _VerificationSection(
               captchaKeyboardType: _captchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
               captchaInputFormatters: _captchaInputFormatters,
-              title: AppLocalizations.of(context).email,
+              title: appL10n().email,
               icon: Icons.email,
               value: email,
               maskedValue: _maskEmail(email),
@@ -624,11 +625,11 @@ class _VerificationPageState extends State<VerificationPage> {
               onSave: _updateEmail,
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return AppLocalizations.of(context).verifyPgEmailIsRequired;
+                  return appL10n().verifyPgEmailIsRequired;
                 }
                 final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
                 if (!emailRegex.hasMatch(v.trim())) {
-                  return AppLocalizations.of(context).invalidEmail;
+                  return appL10n().invalidEmail;
                 }
                 return null;
               },
@@ -730,14 +731,14 @@ class _VerificationSectionState extends State<_VerificationSection> {
               SizedBox(height: 16),
               if (widget.verified)
                 Text(
-                  AppLocalizations.of(context).verifyPgVerified,
+                  appL10n().verifyPgVerified,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: SemanticColorResolver.positive(context),
                   ),
                 )
               else
                 Text(
-                  AppLocalizations.of(context).verifyPgNotVerified,
+                  appL10n().verifyPgNotVerified,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: SemanticColorResolver.warning(context),
                   ),
@@ -750,13 +751,13 @@ class _VerificationSectionState extends State<_VerificationSection> {
                 )
               else
                 Text(
-                  widget.value ?? AppLocalizations.of(context).personShareNotSet,
+                  widget.value ?? appL10n().personShareNotSet,
                   style: theme.textTheme.bodyMedium,
                 ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Text(AppLocalizations.of(context).verifyPgEnableEditing),
+                  Text(appL10n().verifyPgEnableEditing),
                   const Spacer(),
                   Switch(
                     value: widget.editEnabled,
@@ -779,11 +780,11 @@ class _VerificationSectionState extends State<_VerificationSection> {
                     border: const OutlineInputBorder(),
                     alignLabelWithHint: false,
                   ),
-                  keyboardType: widget.title == AppLocalizations.of(context).email 
+                  keyboardType: widget.title == appL10n().email 
                       ? TextInputType.emailAddress 
                       : TextInputType.phone,
                   validator: widget.validator,
-                  inputFormatters: widget.title == AppLocalizations.of(context).workflowFieldDescMobile
+                  inputFormatters: widget.title == appL10n().workflowFieldDescMobile
                       ? [
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s]')),
                         ]
@@ -799,7 +800,7 @@ class _VerificationSectionState extends State<_VerificationSection> {
                           controller: widget.captchaController,
                           enabled: !widget.loading,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).verifyPgCaptchaCode,
+                            labelText: appL10n().verifyPgCaptchaCode,
                             border: OutlineInputBorder(),
                           ),
                           keyboardType: widget.captchaKeyboardType,
@@ -823,7 +824,7 @@ class _VerificationSectionState extends State<_VerificationSection> {
                       IconButton(
                         icon: const Icon(Icons.refresh),
                         onPressed: widget.onRefreshCaptcha,
-                        tooltip: AppLocalizations.of(context).verifyPgRefreshCaptcha,
+                        tooltip: appL10n().verifyPgRefreshCaptcha,
                       ),
                     ],
                   ),
@@ -836,7 +837,7 @@ class _VerificationSectionState extends State<_VerificationSection> {
                           if (_formKey.currentState!.validate()) {
                             if (widget.captchaId == null || widget.captchaController.text.trim().isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(AppLocalizations.of(context).verifyPgPleaseEnterTheCaptchaCode)),
+                                SnackBar(content: Text(appL10n().verifyPgPleaseEnterTheCaptchaCode)),
                               );
                               return;
                             }
@@ -850,9 +851,9 @@ class _VerificationSectionState extends State<_VerificationSection> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.save),
-                  label: Text(widget.title == AppLocalizations.of(context).workflowFieldDescMobile 
-                      ? AppLocalizations.of(context).verifyPgUpdateAndSendVerificationCode 
-                      : AppLocalizations.of(context).verifyPgUpdateAndSendVerificationEmail),
+                  label: Text(widget.title == appL10n().workflowFieldDescMobile 
+                      ? appL10n().verifyPgUpdateAndSendVerificationCode 
+                      : appL10n().verifyPgUpdateAndSendVerificationEmail),
                 ),
               ],
             ],

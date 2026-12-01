@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
 import 'ai_chat_design.dart';
 import 'ai_conversation_scroll_sync.dart';
@@ -88,7 +89,7 @@ class _AIConversationRailState extends State<AIConversationRail> {
 
     final scheme = Theme.of(context).colorScheme;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncRailScrollToActive());
 
@@ -152,7 +153,7 @@ class _RailDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isUser = message.role == MessageRole.user;
-    final hasError = message.content.contains(AppLocalizations.of(context).aiConvErrorPrefix);
+    final hasError = message.content.contains(appL10n().aiConvErrorPrefix);
 
     final color = hasError
         ? scheme.error

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -121,7 +122,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
       if (mounted) {
         setState(() {
           _error =
-              AppLocalizations.of(context).attFilErrorLoadingFilesP0('${ErrorExtractor.forContext(e, context)}');
+              appL10n().attFilErrorLoadingFilesP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -151,7 +152,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -175,13 +176,13 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
         
         widget.onFileDeleted?.call(fileId);
         
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageFilesFileDeletedSuccessfully);
+        SnackBarHelper.showSuccess(context, message: appL10n().storageFilesFileDeletedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).attFilErrorDeletingFileP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().attFilErrorDeletingFileP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -210,29 +211,29 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).storageFilesDeleteFile),
+        title: Text(appL10n().storageFilesDeleteFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).attFilDeleteFileP0('${file['original_name']}'),
+              appL10n().attFilDeleteFileP0('${file['original_name']}'),
               style: theme.textTheme.bodyMedium,
             ),
             SizedBox(height: 16),
             if (usageError != null)
               Text(
-                AppLocalizations.of(context).storageFilesErrorLoadingDependenciesP0('${usageError}'),
+                appL10n().storageFilesErrorLoadingDependenciesP0('${usageError}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: SemanticColorResolver.negative(context)),
               )
             else if (dependencies.isEmpty)
               Text(
-                AppLocalizations.of(context).attFilThisFileIsNotUsedIn,
+                appL10n().attFilThisFileIsNotUsedIn,
                 style: theme.textTheme.bodySmall,
               )
             else ...[
               Text(
-                AppLocalizations.of(context).storageFilesThisFileIsUsedInThe,
+                appL10n().storageFilesThisFileIsUsedInThe,
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -259,7 +260,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
               ),
               SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).attFilDeletingTheFileAlsoRemovesRelated,
+                appL10n().attFilDeletingTheFileAlsoRemovesRelated,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -268,12 +269,12 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -325,7 +326,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
                 IconButton(
                   icon: Icon(Icons.refresh),
                   onPressed: _loadFiles,
-                  tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+                  tooltip: appL10n().pluginMarketplaceRefresh,
                 ),
             ],
           ),
@@ -356,7 +357,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
                   ),
                   TextButton(
                     onPressed: _loadFiles,
-                    child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                    child: Text(appL10n().loanFacilityRetry),
                   ),
                 ],
               ),
@@ -368,7 +369,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
               padding: const EdgeInsets.all(16),
               child: Center(
                 child: Text(
-                  AppLocalizations.of(context).attFilNoFilesAreAttached,
+                  appL10n().attFilNoFilesAreAttached,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.grey,
                   ),
@@ -386,7 +387,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
               separatorBuilder: (context, index) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final file = _files[index];
-                final filename = file['original_name'] as String? ?? AppLocalizations.of(context).taxVatUnknown;
+                final filename = file['original_name'] as String? ?? appL10n().taxVatUnknown;
                 final fileSize = file['file_size'] as int? ?? 0;
                 final mimeType = file['mime_type'] as String?;
 
@@ -411,14 +412,14 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
                       IconButton(
                         icon: Icon(Icons.download),
                         onPressed: () => _downloadFile(file),
-                        tooltip: AppLocalizations.of(context).reportTemplateDownload,
+                        tooltip: appL10n().reportTemplateDownload,
                         color: theme.colorScheme.primary,
                       ),
                       if (widget.allowDelete)
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
                           onPressed: () => _deleteFile(file),
-                          tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                          tooltip: appL10n().reportTemplateDelete,
                           color: SemanticColorResolver.negative(context),
                         ),
                     ],

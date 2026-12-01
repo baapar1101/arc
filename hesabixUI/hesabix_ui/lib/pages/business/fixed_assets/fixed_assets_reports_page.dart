@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -183,7 +184,7 @@ class _FixedAssetsReportsPageState extends State<FixedAssetsReportsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canView) return AccessDeniedPage(message: t.accessDenied);
     final items = (_report['items'] as List? ?? const [])
         .whereType<Map>()

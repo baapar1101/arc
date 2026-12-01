@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 /// فرم کاربرپسند پارامترهای گزارش بر اساس schema سرور.
@@ -31,7 +32,7 @@ class HScriptParamsForm extends StatelessWidget {
       return Align(
         alignment: AlignmentDirectional.centerStart,
         child: Text(
-          AppLocalizations.of(context).hsParNoParametersDefinedAddParamName,
+          appL10n().hsParNoParametersDefinedAddParamName,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -77,7 +78,7 @@ class HScriptParamsForm extends StatelessWidget {
                 child: DropdownButton<String>(
                   isExpanded: true,
                   value: (currentStr != null && options.contains(currentStr)) ? currentStr : null,
-                  hint: Text(AppLocalizations.of(context).hsParSelect),
+                  hint: Text(appL10n().hsParSelect),
                   items: [
                     for (final o in options) DropdownMenuItem(value: o, child: Text(o)),
                   ],
@@ -191,7 +192,7 @@ class _DateParamField extends StatelessWidget {
           border: const OutlineInputBorder(),
           isDense: true,
           suffixIcon: IconButton(
-            tooltip: AppLocalizations.of(context).clear,
+            tooltip: appL10n().clear,
             onPressed: value == null || value!.isEmpty ? null : () => onChanged(null),
             icon: const Icon(Icons.clear, size: 18),
           ),
@@ -200,7 +201,7 @@ class _DateParamField extends StatelessWidget {
           children: [
             const Icon(Icons.event, size: 18),
             const SizedBox(width: 8),
-            Expanded(child: Text(value?.isNotEmpty == true ? value! : AppLocalizations.of(context).selectDate)),
+            Expanded(child: Text(value?.isNotEmpty == true ? value! : appL10n().selectDate)),
           ],
         ),
       ),

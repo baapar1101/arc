@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/production_settings_service.dart';
 import '../../utils/error_extractor.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -69,7 +70,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
       setState(() {
         _saving = false;
         _errorMessage =
-            AppLocalizations.of(context).warSetErrorSavingSettingsP0('${ErrorExtractor.forContext(e, context)}');
+            appL10n().warSetErrorSavingSettingsP0('${ErrorExtractor.forContext(e, context)}');
       });
     }
   }
@@ -85,7 +86,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(AppLocalizations.of(context).prodSetProductionAccountSettings, style: Theme.of(context).textTheme.titleMedium),
+              Text(appL10n().prodSetProductionAccountSettings, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               if (_loading) const Center(child: CircularProgressIndicator()) else ...[
                 Form(
@@ -99,15 +100,15 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                         enabled: !_saving,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: AppLocalizations.of(context).prodSetInventoryAccountCodeMaterialConsumption,
-                          helperText: AppLocalizations.of(context).prodSetAccountCodeForRawMaterialConsumption,
+                          labelText: appL10n().prodSetInventoryAccountCodeMaterialConsumption,
+                          helperText: appL10n().prodSetAccountCodeForRawMaterialConsumption,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).prodSetPleaseEnterTheAccountCode;
+                            return appL10n().prodSetPleaseEnterTheAccountCode;
                           }
                           if (value.trim().length < 3) {
-                            return AppLocalizations.of(context).prodSetAccountCodeMustBeAtLeast;
+                            return appL10n().prodSetAccountCodeMustBeAtLeast;
                           }
                           return null;
                         },
@@ -118,15 +119,15 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                         enabled: !_saving,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: AppLocalizations.of(context).prodSetWipFinishedGoodsAccountCode,
-                          helperText: AppLocalizations.of(context).prodSetAccountCodeForWorkInProgress,
+                          labelText: appL10n().prodSetWipFinishedGoodsAccountCode,
+                          helperText: appL10n().prodSetAccountCodeForWorkInProgress,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).prodSetPleaseEnterTheAccountCode;
+                            return appL10n().prodSetPleaseEnterTheAccountCode;
                           }
                           if (value.trim().length < 3) {
-                            return AppLocalizations.of(context).prodSetAccountCodeMustBeAtLeast;
+                            return appL10n().prodSetAccountCodeMustBeAtLeast;
                           }
                           return null;
                         },
@@ -137,15 +138,15 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                         enabled: !_saving,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: AppLocalizations.of(context).prodSetProductionOperationsOverheadAccountCode,
-                          helperText: AppLocalizations.of(context).prodSetToRecordProductionOperationsCostDebit,
+                          labelText: appL10n().prodSetProductionOperationsOverheadAccountCode,
+                          helperText: appL10n().prodSetToRecordProductionOperationsCostDebit,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).prodSetPleaseEnterTheAccountCode;
+                            return appL10n().prodSetPleaseEnterTheAccountCode;
                           }
                           if (value.trim().length < 3) {
-                            return AppLocalizations.of(context).prodSetAccountCodeMustBeAtLeast;
+                            return appL10n().prodSetAccountCodeMustBeAtLeast;
                           }
                           return null;
                         },
@@ -182,7 +183,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                   children: [
                     TextButton(
                       onPressed: _saving ? null : () => Navigator.pop(context, false),
-                      child: Text(AppLocalizations.of(context).cancel),
+                      child: Text(appL10n().cancel),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
@@ -193,7 +194,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(AppLocalizations.of(context).save),
+                          : Text(appL10n().save),
                     ),
                   ],
                 )

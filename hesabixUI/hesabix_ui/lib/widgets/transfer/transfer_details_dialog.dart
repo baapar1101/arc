@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/date_utils.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/api_client.dart';
@@ -26,11 +27,11 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
   String _typeFa(String? t) {
     switch (t) {
       case 'bank':
-        return AppLocalizations.of(context).accountTypeBank;
+        return appL10n().accountTypeBank;
       case 'cash_register':
-        return AppLocalizations.of(context).cashBox;
+        return appL10n().cashBox;
       case 'petty_cash':
-        return AppLocalizations.of(context).fixedAssetsCounterpartyPetty;
+        return appL10n().fixedAssetsCounterpartyPetty;
       default:
         return t ?? '';
     }
@@ -52,7 +53,7 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
       final api = ApiClient();
       final documentId = widget.document['id'] as int?;
       if (documentId == null) {
-        throw Exception(AppLocalizations.of(context).xferDetDocumentIdWasNotFound);
+        throw Exception(appL10n().xferDetDocumentIdWasNotFound);
       }
       
       final path = '/transfers/$documentId/pdf';
@@ -71,7 +72,7 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).docDlgErrorGeneratingPdfP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().docDlgErrorGeneratingPdfP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -90,7 +91,7 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
     final dateStr = widget.document['document_date'] as String? ?? '';
     final date = DateTime.tryParse(dateStr);
     final total = (widget.document['total_amount'] as num?)?.toStringAsFixed(0) ?? '0';
-    final currencyCode = widget.document['currency_code'] as String? ?? AppLocalizations.of(context).taxCurrencyRial;
+    final currencyCode = widget.document['currency_code'] as String? ?? appL10n().taxCurrencyRial;
     
     // Get source and destination info
     final sourceType = widget.document['source_type'] as String?;
@@ -113,7 +114,7 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                 children: [
                   const Icon(Icons.swap_horiz),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(AppLocalizations.of(context).xferDetTransferDocumentP0('${code}'))),
+                  Expanded(child: Text(appL10n().xferDetTransferDocumentP0('${code}'))),
                   IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
                 ],
               ),
@@ -125,9 +126,9 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                 children: [
                   Row(
                     children: [
-                      Chip(label: Text(AppLocalizations.of(context).rpDateP0('${HesabixDateUtils.formatForDisplay(date, widget.calendarController.isJalali)}'))),
+                      Chip(label: Text(appL10n().rpDateP0('${HesabixDateUtils.formatForDisplay(date, widget.calendarController.isJalali)}'))),
                       const SizedBox(width: 8),
-                      Chip(label: Text(AppLocalizations.of(context).xferDetTotalAmountP0P1('${total}', '${currencyCode}'))),
+                      Chip(label: Text(appL10n().xferDetTotalAmountP0P1('${total}', '${currencyCode}'))),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -141,8 +142,8 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(AppLocalizations.of(context).xferPgOrigin, style: TextStyle(fontWeight: FontWeight.bold)),
-                                  Text(sourceText.isNotEmpty ? sourceText : AppLocalizations.of(context).taxVatUnknown),
+                                  Text(appL10n().xferPgOrigin, style: TextStyle(fontWeight: FontWeight.bold)),
+                                  Text(sourceText.isNotEmpty ? sourceText : appL10n().taxVatUnknown),
                                 ],
                               ),
                             ),
@@ -158,8 +159,8 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(AppLocalizations.of(context).xferPgDestination, style: TextStyle(fontWeight: FontWeight.bold)),
-                                  Text(destinationText.isNotEmpty ? destinationText : AppLocalizations.of(context).taxVatUnknown),
+                                  Text(appL10n().xferPgDestination, style: TextStyle(fontWeight: FontWeight.bold)),
+                                  Text(destinationText.isNotEmpty ? destinationText : appL10n().taxVatUnknown),
                                 ],
                               ),
                             ),
@@ -186,14 +187,14 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                   
                   String sideText = '';
                   if (isCommission) {
-                    sideText = AppLocalizations.of(context).feeAmount;
+                    sideText = appL10n().feeAmount;
                   } else {
                     switch (side) {
                       case 'source':
-                        sideText = AppLocalizations.of(context).xferPgOrigin;
+                        sideText = appL10n().xferPgOrigin;
                         break;
                       case 'destination':
-                        sideText = AppLocalizations.of(context).xferPgDestination;
+                        sideText = appL10n().xferPgDestination;
                         break;
                       default:
                         sideText = side;
@@ -203,7 +204,7 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                   return ListTile(
                     leading: Icon(isCommission ? Icons.receipt_long : Icons.account_balance_wallet),
                     title: Text(name),
-                    subtitle: Text(AppLocalizations.of(context).xferDetCodeP0SideP1('${code}', '${sideText}')),
+                    subtitle: Text(appL10n().xferDetCodeP0SideP1('${code}', '${sideText}')),
                     trailing: Text('$amount $currencyCode'),
                   );
                 },
@@ -224,12 +225,12 @@ class _TransferDetailsDialogState extends State<TransferDetailsDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.picture_as_pdf),
-                    label: Text(_isGeneratingPdf ? AppLocalizations.of(context).generating : AppLocalizations.of(context).exportToPdf),
+                    label: Text(_isGeneratingPdf ? appL10n().generating : appL10n().exportToPdf),
                   ),
                   const SizedBox(width: 12),
                   FilledButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text(AppLocalizations.of(context).close),
+                    child: Text(appL10n().close),
                   ),
                 ],
               ),

@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../core/distribution_map_tiles.dart';
 import '../../core/memaps_config.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'distribution_map_marker.dart';
 
 /// نقشهٔ تعاملی با تایل OSM یا می‌مپس و مارکرها.
@@ -110,7 +111,7 @@ class _DistributionMemapsMapState extends State<DistributionMemapsMap> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final tiles = widget.tileConfig;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final allMarkers = <Marker>[];
@@ -214,7 +215,7 @@ class _DistributionMemapsMapState extends State<DistributionMemapsMap> {
               right: 8,
               bottom: 6,
               child: Text(
-                tiles.attributionLabel(AppLocalizations.of(context).mapAttributionOsmMimaps),
+                tiles.attributionLabel(appL10n().mapAttributionOsmMimaps),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: cs.onSurface.withValues(alpha: 0.72),
                       shadows: const [Shadow(color: Colors.white70, blurRadius: 6)],

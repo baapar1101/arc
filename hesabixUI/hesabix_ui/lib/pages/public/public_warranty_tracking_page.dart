@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/warranty_service.dart';
 import '../../models/warranty_models.dart';
 import '../../core/api_client.dart';
@@ -83,7 +84,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
       if (mounted) {
         setState(() {
           _error =
-              AppLocalizations.of(context).pubWarTErrorTrackingWarrantyP0('${ErrorExtractor.forContext(e, context)}');
+              appL10n().pubWarTErrorTrackingWarrantyP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -117,7 +118,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
       if (mounted) {
         setState(() {
           _error =
-              AppLocalizations.of(context).pubWarTErrorTrackingWarrantyP0('${ErrorExtractor.forContext(e, context)}');
+              appL10n().pubWarTErrorTrackingWarrantyP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -134,12 +135,12 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
         return data['detail'].toString();
       }
     }
-    return e.message ?? AppLocalizations.of(context).errorUnknown;
+    return e.message ?? appL10n().errorUnknown;
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final calendarController = _calendarController;
@@ -208,7 +209,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).pubWarTEnterTheWarrantyCodeOrSerial,
+              appL10n().pubWarTEnterTheWarrantyCodeOrSerial,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -220,7 +221,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).pubWarTWarrantyCodeOrSerial,
+                      labelText: appL10n().pubWarTWarrantyCodeOrSerial,
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.qr_code),
                     ),
@@ -241,7 +242,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
                           }
                         },
                   icon: const Icon(Icons.search),
-                  label: Text(AppLocalizations.of(context).searchInNameEmail),
+                  label: Text(appL10n().searchInNameEmail),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   ),
@@ -295,7 +296,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
             Icon(Icons.search, size: 64, color: colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).pubWarTEnterTheCodeOrSerialTo,
+              appL10n().pubWarTEnterTheCodeOrSerialTo,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -326,7 +327,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
                 Icon(Icons.verified_user, color: SemanticColorResolver.positive(context)),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).pubWarTWarrantyInformation,
+                  appL10n().pubWarTWarrantyInformation,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -334,7 +335,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
               ],
             ),
             const SizedBox(height: 24),
-            _buildInfoRow(context, theme, AppLocalizations.of(context).warrantyCode, info.code),
+            _buildInfoRow(context, theme, appL10n().warrantyCode, info.code),
             _buildInfoRow(context, theme, t.warrantySerial, info.warrantySerial),
             _buildInfoRow(
               context,
@@ -343,7 +344,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
               _getStatusLabel(info.status, t),
             ),
             if (info.business != null)
-              _buildInfoRow(context, theme, AppLocalizations.of(context).business, info.business!.name ?? '-'),
+              _buildInfoRow(context, theme, appL10n().business, info.business!.name ?? '-'),
             if (info.product != null)
               _buildInfoRow(context, theme, t.warrantyProduct, info.product!.name ?? '-'),
             _buildInfoRow(
@@ -449,7 +450,7 @@ class _PublicWarrantyTrackingPageState extends State<PublicWarrantyTrackingPage>
   }
 
   String _getEventTypeLabel(WarrantyEventType type) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     switch (type) {
       case WarrantyEventType.activation:
         return t.warrantyEventActivation;

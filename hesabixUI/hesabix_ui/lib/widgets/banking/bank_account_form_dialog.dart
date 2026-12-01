@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/bank_account_model.dart';
 import '../../services/bank_account_service.dart';
@@ -96,8 +97,8 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
     if (!_formKey.currentState!.validate()) return;
     
     if (_currencyId == null) {
-      final t = AppLocalizations.of(context);
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).detSelP0IsRequired('${t.currency}'));
+      final t = appL10n();
+      SnackBarHelper.showError(context, message: appL10n().detSelP0IsRequired('${t.currency}'));
       return;
     }
 
@@ -142,13 +143,13 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
         SnackBarHelper.showSuccess(
           context,
           message: widget.account == null 
-            ? AppLocalizations.of(context).bankFrmBankAccountCreated
-            : AppLocalizations.of(context).bankFrmBankAccountUpdated,
+            ? appL10n().bankFrmBankAccountCreated
+            : appL10n().bankFrmBankAccountUpdated,
         );
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -161,7 +162,7 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isEditing = widget.account != null;
 
     return Dialog(
@@ -365,7 +366,7 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return AppLocalizations.of(context).bankFrmAccountNameIsRequired;
+              return appL10n().bankFrmAccountNameIsRequired;
             }
             return null;
           },
@@ -394,8 +395,8 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
               child: TextFormField(
                 controller: _branchController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).chkLeftBranch,
-                  hintText: AppLocalizations.of(context).chkLeftBranch,
+                  labelText: appL10n().chkLeftBranch,
+                  hintText: appL10n().chkLeftBranch,
                 ),
               ),
             ),
@@ -466,8 +467,8 @@ class _BankAccountFormDialogState extends State<BankAccountFormDialog> {
               child: TextFormField(
                 controller: _posNumberController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bank_accountPosNumber,
-                  hintText: AppLocalizations.of(context).bank_accountPosNumber,
+                  labelText: appL10n().bank_accountPosNumber,
+                  hintText: appL10n().bank_accountPosNumber,
                 ),
                 keyboardType: TextInputType.number,
                 inputFormatters: [

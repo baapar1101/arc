@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/basalam_integration_service.dart';
 import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -66,7 +67,7 @@ class _BasalamReportsOverviewPageState extends State<BasalamReportsOverviewPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -357,7 +358,7 @@ class _BasalamSyncedInvoicesReportPageState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.reportsBasalamSyncedInvoicesTitle),
@@ -483,7 +484,7 @@ class _BasalamDeadLetterReportPageState extends State<BasalamDeadLetterReportPag
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.reportsBasalamDeadLetterTitle),
@@ -613,7 +614,7 @@ class _BasalamProductConflictsReportPageState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final items = (_data?['items'] is List)
         ? (_data!['items'] as List)
             .whereType<Map>()

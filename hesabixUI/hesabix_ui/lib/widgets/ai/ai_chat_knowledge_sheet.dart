@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart' show SnackBarHelper;
@@ -58,7 +59,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).aiKnowledgeLoadFailed(
+          message: appL10n().aiKnowledgeLoadFailed(
             ErrorExtractor.forContext(e, context),
           ),
           isError: true,
@@ -70,7 +71,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
   }
 
   Future<void> _addManual() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final titleCtrl = TextEditingController();
     final bodyCtrl = TextEditingController();
     final ok = await showDialog<bool>(
@@ -108,7 +109,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
     try {
       await widget.aiService.createKnowledgeDocument(
         title: titleCtrl.text.trim().isEmpty
-            ? AppLocalizations.of(context).aiKnowledgeUntitled
+            ? appL10n().aiKnowledgeUntitled
             : titleCtrl.text.trim(),
         content: bodyCtrl.text,
         businessId: widget.businessId,
@@ -117,7 +118,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).aiKnowledgeAdded,
+          message: appL10n().aiKnowledgeAdded,
         );
       }
     } catch (e) {
@@ -148,7 +149,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).aiKnowledgeUploaded,
+          message: appL10n().aiKnowledgeUploaded,
         );
       }
     } catch (e) {
@@ -170,7 +171,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).aiKnowledgeReindexResult(
+        message: appL10n().aiKnowledgeReindexResult(
           stats['documents'],
           stats['chunks'],
         ),
@@ -225,7 +226,7 @@ class _AIChatKnowledgeSheetState extends State<_AIChatKnowledgeSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottom),

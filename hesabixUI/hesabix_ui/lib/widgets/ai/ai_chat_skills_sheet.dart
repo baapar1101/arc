@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/business_nav.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -16,7 +17,7 @@ Future<void> showAIChatSkillsSheet({
   void Function(String relativePath)? onOpenPanelPage,
 }) async {
   if (businessId == null) {
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillSelectABusinessFirst, isError: true);
+    SnackBarHelper.show(context, message: appL10n().aiSkillSelectABusinessFirst, isError: true);
     return;
   }
   await showModalBottomSheet<void>(
@@ -75,7 +76,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -128,7 +129,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
         bytes: bytes,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillSkillImported);
+      SnackBarHelper.show(context, message: appL10n().aiSkillSkillImported);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -148,7 +149,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aiSkillImportFromGithub),
+        title: Text(appL10n().aiSkillImportFromGithub),
         content: TextField(
           controller: ctrl,
           decoration: const InputDecoration(
@@ -157,8 +158,8 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
           maxLines: 2,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).aiSkillImport)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().aiSkillImport)),
         ],
       ),
     );
@@ -170,7 +171,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
         gitUrl: ctrl.text.trim(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillSkillImportedFromGithub);
+      SnackBarHelper.show(context, message: appL10n().aiSkillSkillImportedFromGithub);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -188,15 +189,15 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
   String _visibilityLabel(String? v) {
     switch (v) {
       case 'draft':
-        return AppLocalizations.of(context).reportTemplateStatusDraft;
+        return appL10n().reportTemplateStatusDraft;
       case 'pending_review':
-        return AppLocalizations.of(context).rptTplPendingReview;
+        return appL10n().rptTplPendingReview;
       case 'published':
-        return AppLocalizations.of(context).reportTemplateStatusPublished;
+        return appL10n().reportTemplateStatusPublished;
       case 'hidden':
-        return AppLocalizations.of(context).skipped;
+        return appL10n().skipped;
       case 'business_only':
-        return AppLocalizations.of(context).aiSkillLocal;
+        return appL10n().aiSkillLocal;
       default:
         return v ?? '';
     }
@@ -227,7 +228,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
         anthropicSkillId: skillId,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkillAnthropicSkillInstalled);
+      SnackBarHelper.show(context, message: appL10n().aiSkillAnthropicSkillInstalled);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -269,7 +270,7 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(AppLocalizations.of(context).settingsAISkills, style: theme.textTheme.titleLarge),
+              Text(appL10n().settingsAISkills, style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -278,26 +279,26 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                   FilledButton.tonalIcon(
                     onPressed: _busy ? null : _importZip,
                     icon: const Icon(Icons.upload_file_outlined, size: 18),
-                    label: Text(AppLocalizations.of(context).aiSkillImportZip),
+                    label: Text(appL10n().aiSkillImportZip),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : _importGit,
                     icon: const Icon(Icons.code_rounded, size: 18),
-                    label: Text(AppLocalizations.of(context).aiSkillGithub),
+                    label: Text(appL10n().aiSkillGithub),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy
                         ? null
                         : () => _openPanelPage('ai/skills/marketplace'),
                     icon: const Icon(Icons.storefront_outlined, size: 18),
-                    label: Text(AppLocalizations.of(context).aBusinessActivityLogsAdminMarketplace),
+                    label: Text(appL10n().aBusinessActivityLogsAdminMarketplace),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy
                         ? null
                         : () => _openPanelPage('ai/skills/publisher'),
                     icon: const Icon(Icons.payments_outlined, size: 18),
-                    label: Text(AppLocalizations.of(context).documentTypeIncome),
+                    label: Text(appL10n().documentTypeIncome),
                   ),
                 ],
               ),
@@ -309,11 +310,11 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                   child: ListView(
                     controller: scrollController,
                     children: [
-                      Text(AppLocalizations.of(context).aiSkillInstalled, style: theme.textTheme.titleSmall),
+                      Text(appL10n().aiSkillInstalled, style: theme.textTheme.titleSmall),
                       if (_installs.isEmpty)
                         Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Text(AppLocalizations.of(context).aiSkillNoSkillIsInstalled),
+                          child: Text(appL10n().aiSkillNoSkillIsInstalled),
                         )
                       else
                         ..._installs.map((inst) {
@@ -329,11 +330,11 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                           );
                         }),
                       const Divider(height: 24),
-                      Text(AppLocalizations.of(context).aiSkillMySkills, style: theme.textTheme.titleSmall),
+                      Text(appL10n().aiSkillMySkills, style: theme.textTheme.titleSmall),
                       if (_owned.isEmpty)
                         Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Text(AppLocalizations.of(context).aiSkillNoSkillImportedTryZipOr),
+                          child: Text(appL10n().aiSkillNoSkillImportedTryZipOr),
                         )
                       else
                         ..._owned.map((pkg) {
@@ -346,13 +347,13 @@ class _AIChatSkillsSheetState extends State<_AIChatSkillsSheet> {
                             trailing: _canPublish(vis)
                                 ? TextButton(
                                     onPressed: _busy ? null : () => _publish(pkg),
-                                    child: Text(AppLocalizations.of(context).reportTemplatePublish),
+                                    child: Text(appL10n().reportTemplatePublish),
                                   )
                                 : null,
                           );
                         }),
                       const Divider(height: 24),
-                      Text(AppLocalizations.of(context).aiSkillAnthropicLibrary, style: theme.textTheme.titleSmall),
+                      Text(appL10n().aiSkillAnthropicLibrary, style: theme.textTheme.titleSmall),
                       ..._anthropicCatalog.map((item) {
                         final sid = item['anthropic_skill_id']?.toString() ?? '';
                         return ListTile(

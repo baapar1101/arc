@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../utils/number_normalizer.dart' show parseFormattedNumber;
 import '../../widgets/date_input_field.dart';
@@ -83,11 +84,11 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     if (widget.trackSerial && _serialController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).uniqFrmPleaseEnterTheSerialNumber);
+      SnackBarHelper.show(context, message: appL10n().uniqFrmPleaseEnterTheSerialNumber);
       return;
     }
     if (widget.trackExpiry && _manufacturingDate == null && _expiryDate == null) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.instanceDatesRequired);
       return;
     }
@@ -109,7 +110,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
 
   Widget _buildAttributeField(Map<String, dynamic> attribute) {
     final attrId = attribute['id'] as int?;
-    final attrName = (attribute['title'] ?? AppLocalizations.of(context).prodBasAttributeP0('${attrId}')).toString();
+    final attrName = (attribute['title'] ?? appL10n().prodBasAttributeP0('${attrId}')).toString();
     // استفاده از data_type به جای attribute_type (برای سازگاری با هر دو)
     final attrType = (attribute['data_type'] ?? attribute['attribute_type'] ?? 'text').toString();
     final isRequired = (attribute['is_required'] == true);
@@ -131,7 +132,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
           ],
           validator: isRequired
               ? (value) => value == null || value.trim().isEmpty
-                  ? AppLocalizations.of(context).uniqFrmPleaseEnterP0('${attrName}')
+                  ? appL10n().uniqFrmPleaseEnterP0('${attrName}')
                   : null
               : null,
           onChanged: (value) {
@@ -157,7 +158,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
             decoration: InputDecoration(
               labelText: attrName + (isRequired ? ' *' : ''),
               border: const OutlineInputBorder(),
-              hintText: AppLocalizations.of(context).loading,
+              hintText: appL10n().loading,
             ),
             enabled: false,
           );
@@ -193,7 +194,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
           }).toList(),
           validator: isRequired
               ? (value) => value == null || value.isEmpty
-                  ? AppLocalizations.of(context).uniqFrmPleaseSelectP0('${attrName}')
+                  ? appL10n().uniqFrmPleaseSelectP0('${attrName}')
                   : null
               : null,
           onChanged: (value) {
@@ -229,7 +230,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
           ),
           validator: isRequired
               ? (value) => value == null || value.trim().isEmpty
-                  ? AppLocalizations.of(context).uniqFrmPleaseEnterP0('${attrName}')
+                  ? appL10n().uniqFrmPleaseEnterP0('${attrName}')
                   : null
               : null,
           onChanged: (value) {
@@ -245,7 +246,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Dialog(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
@@ -271,7 +272,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).uniqFrmRegisterUniqueProductData,
+                      appL10n().uniqFrmRegisterUniqueProductData,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -280,7 +281,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -301,7 +302,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                           color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.5),
                           child: ListTile(
                             leading: const Icon(Icons.inventory_2),
-                            title: Text(AppLocalizations.of(context).product),
+                            title: Text(appL10n().product),
                             subtitle: Text(widget.productName),
                           ),
                         ),
@@ -311,13 +312,13 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                           TextFormField(
                             controller: _serialController,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).uniqFrmSerialNumber,
+                              labelText: appL10n().uniqFrmSerialNumber,
                               border: OutlineInputBorder(),
-                              hintText: AppLocalizations.of(context).uniqFrmExampleSn123456,
+                              hintText: appL10n().uniqFrmExampleSn123456,
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return AppLocalizations.of(context).uniqFrmPleaseEnterTheSerialNumber;
+                                return appL10n().uniqFrmPleaseEnterTheSerialNumber;
                               }
                               return null;
                             },
@@ -328,9 +329,9 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                           TextFormField(
                             controller: _barcodeController,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).barcode,
+                              labelText: appL10n().barcode,
                               border: OutlineInputBorder(),
-                              hintText: AppLocalizations.of(context).uniqFrmExampleBc789012,
+                              hintText: appL10n().uniqFrmExampleBc789012,
                             ),
                           ),
                         if (widget.trackBarcode) const SizedBox(height: 16),
@@ -353,7 +354,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                         // ویژگی‌های کالا
                         if (widget.productAttributes.isNotEmpty) ...[
                           Text(
-                            AppLocalizations.of(context).permInfoProductAttributes,
+                            appL10n().permInfoProductAttributes,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -385,7 +386,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                 children: [
                   TextButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -396,7 +397,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(AppLocalizations.of(context).save),
+                        : Text(appL10n().save),
                   ),
                 ],
               ),

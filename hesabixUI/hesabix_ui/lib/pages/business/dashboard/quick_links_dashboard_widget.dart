@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
@@ -202,7 +203,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
       if (messenger != null) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).qLinkShortcutsSaved),
+            content: Text(appL10n().qLinkShortcutsSaved),
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 2),
           ),
@@ -267,7 +268,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
       builder: (ctx) => LayoutBuilder(
         builder: (context, c) {
           return AlertDialog(
-            title: Text(AppLocalizations.of(context).qLinkExternalLink),
+            title: Text(appL10n().qLinkExternalLink),
             content: SizedBox(
               width: c.maxWidth < 400 ? null : 400,
               child: SingleChildScrollView(
@@ -277,7 +278,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                     TextField(
                       controller: cTitle,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).title,
+                        labelText: appL10n().title,
                         border: OutlineInputBorder(),
                       ),
                       textInputAction: TextInputAction.next,
@@ -286,7 +287,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                     TextField(
                       controller: cUrl,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).address,
+                        labelText: appL10n().address,
                         hintText: 'https://...',
                         border: OutlineInputBorder(),
                       ),
@@ -297,17 +298,17 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).cancel)),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
               FilledButton(
                 onPressed: () async {
                   final url = cUrl.text.trim();
                   if (!url.startsWith('http://') && !url.startsWith('https://')) {
-                    SnackBarHelper.showError(ctx, message: AppLocalizations.of(context).qLinkHttpOrHttpsUrlOnly);
+                    SnackBarHelper.showError(ctx, message: appL10n().qLinkHttpOrHttpsUrlOnly);
                     return;
                   }
                   final uri = Uri.tryParse(url);
                   if (uri == null) {
-                    SnackBarHelper.showError(ctx, message: AppLocalizations.of(context).qLinkInvalidUrl);
+                    SnackBarHelper.showError(ctx, message: appL10n().qLinkInvalidUrl);
                     return;
                   }
                   if (!context.mounted) return;
@@ -317,7 +318,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       QuickLinkStoredItem(
                         id: const Uuid().v4(),
                         kind: 'external',
-                        title: cTitle.text.trim().isEmpty ? AppLocalizations.of(context).qLinkLink : cTitle.text.trim(),
+                        title: cTitle.text.trim().isEmpty ? appL10n().qLinkLink : cTitle.text.trim(),
                         url: url,
                       ),
                     ];
@@ -325,7 +326,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   HapticFeedback.lightImpact();
                   Navigator.pop(ctx);
                 },
-                child: Text(AppLocalizations.of(context).add),
+                child: Text(appL10n().add),
               ),
             ],
           );
@@ -366,13 +367,13 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                 OutlinedButton.icon(
                   onPressed: _openPresetsWithSearch,
                   icon: const Icon(Icons.add_circle_outline, size: 20),
-                  label: Text(AppLocalizations.of(context).qLinkAddFromAppDefaults),
+                  label: Text(appL10n().qLinkAddFromAppDefaults),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _addExternal,
                   icon: const Icon(Icons.link, size: 20),
-                  label: Text(AppLocalizations.of(context).qLinkWebLink),
+                  label: Text(appL10n().qLinkWebLink),
                 ),
               ],
             )
@@ -382,7 +383,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   child: OutlinedButton.icon(
                     onPressed: _openPresetsWithSearch,
                     icon: const Icon(Icons.add_circle_outline, size: 20),
-                    label: Text(AppLocalizations.of(context).qLinkAppDefault),
+                    label: Text(appL10n().qLinkAppDefault),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -390,7 +391,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   child: OutlinedButton.icon(
                     onPressed: _addExternal,
                     icon: const Icon(Icons.link, size: 20),
-                    label: Text(AppLocalizations.of(context).qLinkWebLink),
+                    label: Text(appL10n().qLinkWebLink),
                   ),
                 ),
               ],
@@ -400,14 +401,14 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
         if (_items.isEmpty) {
           return Center(
             child: Text(
-              AppLocalizations.of(context).qLinkNoTilesYetAddSomeWith,
+              appL10n().qLinkNoTilesYetAddSomeWith,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           );
         }
         return Semantics(
-          label: AppLocalizations.of(context).qLinkShortcutListDragToReorder,
+          label: appL10n().qLinkShortcutListDragToReorder,
           child: ReorderableListView.builder(
             scrollController: widget.sheetScrollController,
             padding: const EdgeInsets.only(top: 4, bottom: 8),
@@ -431,7 +432,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                 leading: ReorderableDragStartListener(
                   index: index,
                   child: Semantics(
-                    label: AppLocalizations.of(context).qLinkMoveP0('${label}'),
+                    label: appL10n().qLinkMoveP0('${label}'),
                     child: IconButton(
                       icon: const Icon(Icons.drag_handle, size: 24),
                       onPressed: null,
@@ -440,7 +441,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                 ),
                 title: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: Semantics(
-                  label: AppLocalizations.of(context).qLinkDeleteP0('${label}'),
+                  label: appL10n().qLinkDeleteP0('${label}'),
                   child: IconButton(
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () {
@@ -466,7 +467,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(AppLocalizations.of(context).qLinkEditQuickAccess, style: theme.textTheme.titleLarge),
+                    child: Text(appL10n().qLinkEditQuickAccess, style: theme.textTheme.titleLarge),
                   ),
                   IconButton(
                     onPressed: () {
@@ -474,7 +475,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       widget.onRequestClose();
                     },
                     icon: const Icon(Icons.close),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -487,7 +488,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: padding.left),
               child: Text(
-                AppLocalizations.of(context).qLinkDragTilesToReorder,
+                appL10n().qLinkDragTilesToReorder,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -509,12 +510,12 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                         HapticFeedback.lightImpact();
                         widget.onRequestClose();
                       },
-                      child: Text(AppLocalizations.of(context).close),
+                      child: Text(appL10n().close),
                     ),
                     const Spacer(),
                     FilledButton(
                       onPressed: _items.isEmpty ? null : _save,
-                      child: Text(AppLocalizations.of(context).save),
+                      child: Text(appL10n().save),
                     ),
                   ],
                 ),
@@ -531,7 +532,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(AppLocalizations.of(context).qLinkEditQuickAccess, style: theme.textTheme.titleLarge),
+                    child: Text(appL10n().qLinkEditQuickAccess, style: theme.textTheme.titleLarge),
                   ),
                   IconButton(
                     onPressed: () {
@@ -539,7 +540,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       widget.onRequestClose();
                     },
                     icon: const Icon(Icons.close),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -552,7 +553,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                AppLocalizations.of(context).qLinkDragToChangeOrder,
+                appL10n().qLinkDragToChangeOrder,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -573,12 +574,12 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       HapticFeedback.lightImpact();
                       widget.onRequestClose();
                     },
-                    child: Text(AppLocalizations.of(context).close),
+                    child: Text(appL10n().close),
                   ),
                   const Spacer(),
                   FilledButton(
                     onPressed: _items.isEmpty ? null : _save,
-                    child: Text(AppLocalizations.of(context).save),
+                    child: Text(appL10n().save),
                   ),
                 ],
               ),
@@ -647,7 +648,7 @@ class _PresetSearchSheetState extends State<_PresetSearchSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(AppLocalizations.of(context).qLinkChooseShortcut, style: theme.textTheme.titleLarge),
+              child: Text(appL10n().qLinkChooseShortcut, style: theme.textTheme.titleLarge),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -655,7 +656,7 @@ class _PresetSearchSheetState extends State<_PresetSearchSheet> {
                 controller: _q,
                 decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search),
-                  hintText: AppLocalizations.of(context).qLinkSearch,
+                  hintText: appL10n().qLinkSearch,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -714,7 +715,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
       if (u == null) return;
       if (!await canLaunchUrl(u)) {
         if (context.mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).qLinkThisLinkCannotBeOpened);
+          SnackBarHelper.showError(context, message: appL10n().qLinkThisLinkCannotBeOpened);
         }
         return;
       }
@@ -737,7 +738,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).qLinkThisPathCannotBeOpened);
+        SnackBarHelper.showError(context, message: appL10n().qLinkThisPathCannotBeOpened);
       }
     }
   }
@@ -775,13 +776,13 @@ class QuickLinksDashboardBody extends StatelessWidget {
               Icon(Icons.widgets_outlined, size: 48, color: theme.colorScheme.outline),
               const SizedBox(height: 12),
               Text(
-                AppLocalizations.of(context).qLinkYouHaveNotAddedAShortcut,
+                appL10n().qLinkYouHaveNotAddedAShortcut,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).qLinkInLayoutEditModeAddAnd,
+                appL10n().qLinkInLayoutEditModeAddAnd,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -792,7 +793,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
                     HapticFeedback.selectionClick();
                     onOpenEditor();
                   },
-                  child: Text(AppLocalizations.of(context).qLinkEditShortcuts),
+                  child: Text(appL10n().qLinkEditShortcuts),
                 ),
               ] else
                 const SizedBox(height: 4),
@@ -816,7 +817,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
             children: [
               if (editMode)
                 Semantics(
-                  label: AppLocalizations.of(context).qLinkEditQuickAccessTiles,
+                  label: appL10n().qLinkEditQuickAccessTiles,
                   button: true,
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -826,7 +827,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
                         onOpenEditor();
                       },
                       icon: const Icon(Icons.tune, size: 20),
-                      label: Text(AppLocalizations.of(context).qLinkEditTiles),
+                      label: Text(appL10n().qLinkEditTiles),
                     ),
                   ),
                 ),
@@ -878,7 +879,7 @@ class _QuickLinkTile extends StatelessWidget {
     return Semantics(
       label: t,
       button: true,
-      hint: item.kind == 'external' ? AppLocalizations.of(context).qLinkOpenInBrowser : AppLocalizations.of(context).qLinkGoToRelatedSection,
+      hint: item.kind == 'external' ? appL10n().qLinkOpenInBrowser : appL10n().qLinkGoToRelatedSection,
       child: Material(
         type: MaterialType.transparency,
         child: ConstrainedBox(

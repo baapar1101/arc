@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -110,7 +111,7 @@ class _ReportCurrencyFilterDropdownState
     final code = (c['code'] ?? '').toString();
     final isDefault = c['is_default'] == true;
     final base = code.isNotEmpty && title != code ? '$title ($code)' : title;
-    return isDefault ? AppLocalizations.of(context).fxFiltP0Base('${base}') : base;
+    return isDefault ? appL10n().fxFiltP0Base('${base}') : base;
   }
 
   @override
@@ -125,7 +126,7 @@ class _ReportCurrencyFilterDropdownState
                 value: widget.selectedCurrencyId,
                 isDense: widget.dense,
                 decoration: InputDecoration(
-                  labelText: (widget.label ?? AppLocalizations.of(context).loanFacilitySummaryCurrency),
+                  labelText: (widget.label ?? appL10n().loanFacilitySummaryCurrency),
                   border: const OutlineInputBorder(),
                   isDense: widget.dense,
                   errorText: _error,
@@ -136,7 +137,7 @@ class _ReportCurrencyFilterDropdownState
                 items: [
                   DropdownMenuItem<int?>(
                     value: null,
-                    child: Text((widget.allCurrenciesLabel ?? AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent)),
+                    child: Text((widget.allCurrenciesLabel ?? appL10n().pplTxAllCurrenciesBaseEquivalent)),
                   ),
                   ..._currencies.map((c) {
                     final id = (c['id'] as num?)?.toInt();

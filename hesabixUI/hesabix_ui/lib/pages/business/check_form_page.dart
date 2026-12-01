@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -150,7 +151,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
       });
     } catch (e) {
       if (mounted) {
-        _showError(AppLocalizations.of(context).chkDetErrorLoadingCheckDetailsP0('${ErrorExtractor.forContext(e, context)}'));
+        _showError(appL10n().chkDetErrorLoadingCheckDetailsP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -185,24 +186,24 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
   }
 
   String? _validate() {
-    if (_type != 'received' && _type != 'transferred') return AppLocalizations.of(context).chkFormChequeTypeIsRequired;
+    if (_type != 'received' && _type != 'transferred') return appL10n().chkFormChequeTypeIsRequired;
     if (_selectedPerson == null) {
-      return _type == 'received' ? AppLocalizations.of(context).chkFormAPersonIsRequiredForA : AppLocalizations.of(context).chkFormAPayeeIsRequiredForA;
+      return _type == 'received' ? appL10n().chkFormAPersonIsRequiredForA : appL10n().chkFormAPayeeIsRequiredForA;
     }
-    if ((_checkNumberCtrl.text.trim()).isEmpty) return AppLocalizations.of(context).chkFormChequeNumberIsRequired;
+    if ((_checkNumberCtrl.text.trim()).isEmpty) return appL10n().chkFormChequeNumberIsRequired;
     final sayadText = _sayadCtrl.text.trim();
     if (sayadText.isNotEmpty) {
-      if (sayadText.length != 16) return AppLocalizations.of(context).chkFormSayadIdMustBe16Digits;
-      if (!RegExp(r'^\d+$').hasMatch(sayadText)) return AppLocalizations.of(context).chkFormSayadIdMustBeNumeric;
+      if (sayadText.length != 16) return appL10n().chkFormSayadIdMustBe16Digits;
+      if (!RegExp(r'^\d+$').hasMatch(sayadText)) return appL10n().chkFormSayadIdMustBeNumeric;
     }
-    if (_issueDate == null) return AppLocalizations.of(context).chkFormIssueDateIsRequired;
-    if (_dueDate == null) return AppLocalizations.of(context).chkFormDueDateIsRequired;
+    if (_issueDate == null) return appL10n().chkFormIssueDateIsRequired;
+    if (_dueDate == null) return appL10n().chkFormDueDateIsRequired;
     if (_issueDate != null && _dueDate != null && _dueDate!.isBefore(_issueDate!)) {
-      return AppLocalizations.of(context).chkFormDueDateCannotBeBeforeIssue;
+      return appL10n().chkFormDueDateCannotBeBeforeIssue;
     }
     final amount = num.tryParse(_amountCtrl.text.replaceAll(',', '').trim());
-    if (amount == null || amount <= 0) return AppLocalizations.of(context).chkFormAmountMustBeGreaterThanZero;
-    if (_currencyId == null) return AppLocalizations.of(context).chkFormCurrencyIsRequired;
+    if (amount == null || amount <= 0) return appL10n().chkFormAmountMustBeGreaterThanZero;
+    if (_currencyId == null) return appL10n().chkFormCurrencyIsRequired;
     return null;
   }
 
@@ -216,7 +217,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
     try {
       final payload = <String, dynamic>{
         'type': _type,
-        'person_id': _selectedPerson!.id, // همیشه باید مقدار داشته باشد (توسط اعتبارسنجی بررسی شده)
+        'person_id': _selectedPerson!.id, // همیشه باید مقدار داشته باشد (توسط اعتبارسنجی بررسی شده) +
         'issue_date': HesabixDateUtils.formatForApiDate(_issueDate!),
         'due_date': HesabixDateUtils.formatForApiDate(_dueDate!),
         'check_number': _checkNumberCtrl.text.trim(),
@@ -237,12 +238,12 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
       }
 
       if (!mounted) return;
-      SnackBarHelper.show(context, message: widget.checkId == null ? AppLocalizations.of(context).chkFormChequeSaved : AppLocalizations.of(context).chkFormChequeUpdated);
+      SnackBarHelper.show(context, message: widget.checkId == null ? appL10n().chkFormChequeSaved : appL10n().chkFormChequeUpdated);
       Navigator.of(context).pop(true);
       widget.onSuccess?.call();
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         _showError(_buildSaveErrorMessage(error: e, t: t));
       }
     } finally {
@@ -272,7 +273,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
         rawError.contains('sayad') ||
         rawError.contains('sayad_code') ||
         extracted.contains('sayad') ||
-        extracted.contains(AppLocalizations.of(context).chkLeftSayadId);
+        extracted.contains(appL10n().chkLeftSayadId);
 
     return looksLikeDuplicate && mentionsSayad;
   }
@@ -283,7 +284,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isEdit = widget.checkId != null;
 
     if (!widget.authStore.canWriteSection('checks')) {
@@ -333,11 +334,11 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                   DropdownButtonFormField<String>(
                     initialValue: _type,
                     items: [
-                      DropdownMenuItem(value: 'received', child: Text(AppLocalizations.of(context).chkLeftReceivable)),
-                      DropdownMenuItem(value: 'transferred', child: Text(AppLocalizations.of(context).chkFormPayableIssued)),
+                      DropdownMenuItem(value: 'received', child: Text(appL10n().chkLeftReceivable)),
+                      DropdownMenuItem(value: 'transferred', child: Text(appL10n().chkFormPayableIssued)),
                     ],
                     onChanged: (val) => setState(() => _type = val),
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).chkFormChequeType, border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: appL10n().chkFormChequeType, border: OutlineInputBorder()),
                   ),
                   const SizedBox(height: 12),
 
@@ -348,10 +349,10 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                     selectedPerson: _selectedPerson,
                     onChanged: (p) => setState(() => _selectedPerson = p),
                     isRequired: true,
-                    label: _type == 'received' ? AppLocalizations.of(context).chkFormPersonIssuerOfReceivedCheque : AppLocalizations.of(context).chkFormPersonPayeeOfPayableCheque,
+                    label: _type == 'received' ? appL10n().chkFormPersonIssuerOfReceivedCheque : appL10n().chkFormPersonPayeeOfPayableCheque,
                     hintText: _type == 'received'
-                        ? AppLocalizations.of(context).repairShopPersonHint
-                        : AppLocalizations.of(context).chkFormSearchAndSelectThePersonThe,
+                        ? appL10n().repairShopPersonHint
+                        : appL10n().chkFormSearchAndSelectThePersonThe,
                   ),
                   const SizedBox(height: 12),
 
@@ -365,8 +366,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             widget.calendarController != null
                                 ? DateInputField(
                                     value: _issueDate,
-                                    labelText: AppLocalizations.of(context).chkFormIssueDate,
-                                    hintText: AppLocalizations.of(context).chkFormSelectIssueDate,
+                                    labelText: appL10n().chkFormIssueDate,
+                                    hintText: appL10n().chkFormSelectIssueDate,
                                     calendarController: widget.calendarController!,
                                     onChanged: (d) => setState(() => _issueDate = d),
                                   )
@@ -375,8 +376,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             widget.calendarController != null
                                 ? DateInputField(
                                     value: _dueDate,
-                                    labelText: AppLocalizations.of(context).chkFormDueDate,
-                                    hintText: AppLocalizations.of(context).chkFormSelectDueDate,
+                                    labelText: appL10n().chkFormDueDate,
+                                    hintText: appL10n().chkFormSelectDueDate,
                                     calendarController: widget.calendarController!,
                                     onChanged: (d) => setState(() => _dueDate = d),
                                   )
@@ -390,8 +391,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: widget.calendarController != null
                                   ? DateInputField(
                                       value: _issueDate,
-                                      labelText: AppLocalizations.of(context).chkFormIssueDate,
-                                      hintText: AppLocalizations.of(context).chkFormSelectIssueDate,
+                                      labelText: appL10n().chkFormIssueDate,
+                                      hintText: appL10n().chkFormSelectIssueDate,
                                       calendarController: widget.calendarController!,
                                       onChanged: (d) => setState(() => _issueDate = d),
                                     )
@@ -402,8 +403,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: widget.calendarController != null
                                   ? DateInputField(
                                       value: _dueDate,
-                                      labelText: AppLocalizations.of(context).chkFormDueDate,
-                                      hintText: AppLocalizations.of(context).chkFormSelectDueDate,
+                                      labelText: appL10n().chkFormDueDate,
+                                      hintText: appL10n().chkFormSelectDueDate,
                                       calendarController: widget.calendarController!,
                                       onChanged: (d) => setState(() => _dueDate = d),
                                     )
@@ -425,12 +426,12 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                           children: [
                             TextFormField(
                               controller: _checkNumberCtrl,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).chkFormChequeNumber, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().chkFormChequeNumber, border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _sayadCtrl,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).chkLeftSayadId, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().chkLeftSayadId, border: OutlineInputBorder()),
                             ),
                           ],
                         );
@@ -441,7 +442,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: TextFormField(
                                 controller: _checkNumberCtrl,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).chkFormChequeNumber,
+                                  labelText: appL10n().chkFormChequeNumber,
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -451,7 +452,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: TextFormField(
                                 controller: _sayadCtrl,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).chkLeftSayadId,
+                                  labelText: appL10n().chkLeftSayadId,
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -473,14 +474,14 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             TextFormField(
                               controller: _bankCtrl,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).chkFormIssuingBank,
+                                labelText: appL10n().chkFormIssuingBank,
                                 border: OutlineInputBorder(),
                               ),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _branchCtrl,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).chkLeftBranch, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().chkLeftBranch, border: OutlineInputBorder()),
                             ),
                           ],
                         );
@@ -491,7 +492,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: TextFormField(
                                 controller: _bankCtrl,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).chkFormIssuingBank,
+                                  labelText: appL10n().chkFormIssuingBank,
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -500,7 +501,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             Expanded(
                               child: TextFormField(
                                 controller: _branchCtrl,
-                                decoration: InputDecoration(labelText: AppLocalizations.of(context).chkLeftBranch, border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: appL10n().chkLeftBranch, border: OutlineInputBorder()),
                               ),
                             ),
                           ],
@@ -524,15 +525,15 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 EnglishDigitsFormatter(),
                                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                               ],
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).docDlgAmount, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().docDlgAmount, border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 12),
                             CurrencyPickerWidget(
                               businessId: widget.businessId,
                               selectedCurrencyId: _currencyId,
                               onChanged: (id) => setState(() => _currencyId = id),
-                              label: AppLocalizations.of(context).currency,
-                              hintText: AppLocalizations.of(context).chkFormSelectCurrency,
+                              label: appL10n().currency,
+                              hintText: appL10n().chkFormSelectCurrency,
                             ),
                           ],
                         );
@@ -547,7 +548,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                   EnglishDigitsFormatter(),
                                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                                 ],
-                                decoration: InputDecoration(labelText: AppLocalizations.of(context).docDlgAmount, border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: appL10n().docDlgAmount, border: OutlineInputBorder()),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -556,8 +557,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 businessId: widget.businessId,
                                 selectedCurrencyId: _currencyId,
                                 onChanged: (id) => setState(() => _currencyId = id),
-                                label: AppLocalizations.of(context).currency,
-                                hintText: AppLocalizations.of(context).chkFormSelectCurrency,
+                                label: appL10n().currency,
+                                hintText: appL10n().chkFormSelectCurrency,
                               ),
                             ),
                           ],
@@ -577,8 +578,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               widget.calendarController != null
                                   ? DateInputField(
                                       value: _documentDate,
-                                      labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-                                      hintText: AppLocalizations.of(context).chkFormSelectDocumentDate,
+                                      labelText: appL10n().yearEndSplitBasisDocumentDate,
+                                      hintText: appL10n().chkFormSelectDocumentDate,
                                       calendarController: widget.calendarController!,
                                       onChanged: (d) => setState(() => _documentDate = d),
                                     )
@@ -588,7 +589,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 businessId: widget.businessId,
                                 scope: FrequentDescriptionScope.check,
                                 controller: _docDescCtrl,
-                                decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowFieldDescDocDescription, border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: appL10n().workflowFieldDescDocDescription, border: OutlineInputBorder()),
                               ),
                             ],
                           );
@@ -599,8 +600,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 child: widget.calendarController != null
                                     ? DateInputField(
                                         value: _documentDate,
-                                        labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-                                        hintText: AppLocalizations.of(context).chkFormSelectDocumentDate,
+                                        labelText: appL10n().yearEndSplitBasisDocumentDate,
+                                        hintText: appL10n().chkFormSelectDocumentDate,
                                         calendarController: widget.calendarController!,
                                         onChanged: (d) => setState(() => _documentDate = d),
                                       )
@@ -612,7 +613,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                   businessId: widget.businessId,
                                   scope: FrequentDescriptionScope.check,
                                   controller: _docDescCtrl,
-                                  decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowFieldDescDocDescription, border: OutlineInputBorder()),
+                                  decoration: InputDecoration(labelText: appL10n().workflowFieldDescDocDescription, border: OutlineInputBorder()),
                                 ),
                               ),
                             ],

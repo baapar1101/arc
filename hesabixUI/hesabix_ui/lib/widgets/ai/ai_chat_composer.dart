@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/ai_models.dart';
@@ -29,47 +30,47 @@ class SlashCommand {
   });
 }
 
-const kSlashCommands = [
+List<SlashCommand> slashCommands() => [
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompReport,
-    description: AppLocalizations.of(context).aiCompFullFinancialReport,
-    prompt: AppLocalizations.of(context).aiCompPrepareAFullFinancialReportIncluding,
+    command: appL10n().aiCompReport,
+    description: appL10n().aiCompFullFinancialReport,
+    prompt: appL10n().aiCompPrepareAFullFinancialReportIncluding,
     icon: Icons.bar_chart_rounded,
   ),
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompInvoice,
-    description: AppLocalizations.of(context).aiCompSearchInvoices,
-    prompt: AppLocalizations.of(context).aiCompShowRecentBusinessInvoices,
+    command: appL10n().aiCompInvoice,
+    description: appL10n().aiCompSearchInvoices,
+    prompt: appL10n().aiCompShowRecentBusinessInvoices,
     icon: Icons.receipt_long_outlined,
   ),
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompStock,
-    description: AppLocalizations.of(context).aiCompWarehouseStockStatus,
-    prompt: AppLocalizations.of(context).aiCompCheckWarehouseStockAndLowStock,
+    command: appL10n().aiCompStock,
+    description: appL10n().aiCompWarehouseStockStatus,
+    prompt: appL10n().aiCompCheckWarehouseStockAndLowStock,
     icon: Icons.inventory_2_outlined,
   ),
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompCustomers,
-    description: AppLocalizations.of(context).aiCompCustomersAndDebtors,
-    prompt: AppLocalizations.of(context).aiCompShowCustomersWithTheHighestDebt,
+    command: appL10n().aiCompCustomers,
+    description: appL10n().aiCompCustomersAndDebtors,
+    prompt: appL10n().aiCompShowCustomersWithTheHighestDebt,
     icon: Icons.people_outline_rounded,
   ),
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompDashboard,
-    description: AppLocalizations.of(context).aiCompDashboardSummary,
-    prompt: AppLocalizations.of(context).aiCompSummarizeTheOverallBusinessStatusFor,
+    command: appL10n().aiCompDashboard,
+    description: appL10n().aiCompDashboardSummary,
+    prompt: appL10n().aiCompSummarizeTheOverallBusinessStatusFor,
     icon: Icons.dashboard_outlined,
   ),
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompCompare,
-    description: AppLocalizations.of(context).advancedProductionReportMonthly,
-    prompt: AppLocalizations.of(context).aiCompCompareThisMonthSSalesAnd,
+    command: appL10n().aiCompCompare,
+    description: appL10n().advancedProductionReportMonthly,
+    prompt: appL10n().aiCompCompareThisMonthSSalesAnd,
     icon: Icons.compare_arrows_rounded,
   ),
   SlashCommand(
-    command: AppLocalizations.of(context).aiCompAlert,
-    description: AppLocalizations.of(context).aiCompFinancialAlerts,
-    prompt: AppLocalizations.of(context).aiCompReviewImportantFinancialAlertsAndNotes,
+    command: appL10n().aiCompAlert,
+    description: appL10n().aiCompFinancialAlerts,
+    prompt: appL10n().aiCompReviewImportantFinancialAlertsAndNotes,
     icon: Icons.warning_amber_rounded,
   ),
 ];
@@ -208,7 +209,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
     }
 
     final query = text.toLowerCase();
-    final matches = kSlashCommands
+    final matches = slashCommands()
         .where((c) =>
             c.command.toLowerCase().startsWith(query) ||
             c.description.contains(query.replaceAll('/', '')))
@@ -269,7 +270,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final compact = AIChatDesign.isCompactWidth(context);
     final isCenter = widget.placement == AIChatComposerPlacement.center;
     final composerHint = compact
@@ -599,7 +600,7 @@ class _SlashCommandOverlay extends StatelessWidget {
                       size: 14, color: scheme.primary),
                   const SizedBox(width: 4),
                   Text(
-                    AppLocalizations.of(context).aiCompQuickCommands,
+                    appL10n().aiCompQuickCommands,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,
@@ -689,7 +690,7 @@ class _SendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
 
     return Semantics(
       button: true,

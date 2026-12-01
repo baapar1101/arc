@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/backup_service.dart';
 import 'package:hesabix_ui/services/business_ftp_backup_service.dart';
@@ -84,7 +85,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
   }
 
   Future<void> _createBackup() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_uploadToFtp && _ftpConfigured != true) {
       SnackBarHelper.showError(context, message: t.backupFtpNotConfiguredError);
       return;
@@ -192,7 +193,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
   }
 
   Future<void> _delete(String id) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -215,7 +216,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.dataBackup),
@@ -420,7 +421,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
   }
 
   String _formatBytes(int bytes) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (bytes <= 0) {
       return '0 ${t.byteUnitB}';
     }
@@ -439,7 +440,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
     if (message == null || message.isEmpty) {
       return message;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lowerMessage = message.toLowerCase().trim();
     
     // تبدیل پیام‌های رایج
@@ -529,7 +530,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
       }
     }
     
-    String errorMessage = AppLocalizations.of(context).bakPageErrorCreatingBackup;
+    String errorMessage = appL10n().bakPageErrorCreatingBackup;
     if (response?.data is Map) {
       final data = response!.data as Map<String, dynamic>;
       if (data.containsKey('message')) {
@@ -563,7 +564,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
     final required = (error['required_gb'] as num?)?.toDouble() ?? 0.0;
     
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isNoPlan = errorCode == 'NO_ACTIVE_STORAGE_PLAN';
     
     if (!mounted) return;
@@ -580,7 +581,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                isNoPlan ? AppLocalizations.of(context).bakPageStoragePackageIsNotActive : AppLocalizations.of(context).docDlgStorageLimit,
+                isNoPlan ? appL10n().bakPageStoragePackageIsNotActive : appL10n().docDlgStorageLimit,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -594,8 +595,8 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
               Text(
                 error['message'] as String? ?? 
                 (isNoPlan 
-                  ? AppLocalizations.of(context).bakPageThisBusinessHasNoActiveStorage
-                  : AppLocalizations.of(context).docDlgTheFileExceedsTheStorageLimit),
+                  ? appL10n().bakPageThisBusinessHasNoActiveStorage
+                  : appL10n().docDlgTheFileExceedsTheStorageLimit),
                 style: theme.textTheme.bodyLarge,
               ),
               if (!isNoPlan) ...[
@@ -609,18 +610,18 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
-                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
-                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
+                      _buildStorageInfoRow(appL10n().storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
+                      _buildStorageInfoRow(appL10n().storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
+                      _buildStorageInfoRow(appL10n().storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
                       const Divider(height: 24),
-                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
-                      _buildStorageInfoRow(AppLocalizations.of(context).storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
+                      _buildStorageInfoRow(appL10n().storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
+                      _buildStorageInfoRow(appL10n().storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).bakPageUpgradeYourStoragePlanToCreate,
+                  appL10n().bakPageUpgradeYourStoragePlanToCreate,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
@@ -641,7 +642,7 @@ class _BusinessBackupPageState extends State<BusinessBackupPage> {
               context.go('/business/${widget.businessId}/storage-files');
             },
             icon: const Icon(Icons.storage_outlined),
-            label: Text(AppLocalizations.of(context).storageFilesViewPlans),
+            label: Text(appL10n().storageFilesViewPlans),
           ),
         ],
       ),

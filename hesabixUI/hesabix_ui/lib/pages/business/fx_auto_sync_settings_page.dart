@@ -4,6 +4,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/permission_guard.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_fx_auto_sync_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -103,7 +104,7 @@ class _FxAutoSyncSettingsPageState extends State<FxAutoSyncSettingsPage> {
       await _refreshPreview(silent: true);
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: t.fxAutoSyncLoadError(ErrorExtractor.forContext(e, context)),
@@ -197,12 +198,12 @@ class _FxAutoSyncSettingsPageState extends State<FxAutoSyncSettingsPage> {
       );
       if (!mounted) return;
       _applySettings(data);
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.savedSuccessfully);
       await _refreshPreview(silent: true);
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: t.fxAutoSyncSaveError(ErrorExtractor.forContext(e, context)),
@@ -241,7 +242,7 @@ class _FxAutoSyncSettingsPageState extends State<FxAutoSyncSettingsPage> {
       setState(() {});
     } catch (e) {
       if (!silent && mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: t.fxAutoSyncPreviewError(ErrorExtractor.forContext(e, context)),
@@ -260,13 +261,13 @@ class _FxAutoSyncSettingsPageState extends State<FxAutoSyncSettingsPage> {
       await _svc.saveSettings(businessId: widget.businessId, payload: _payload());
       final out = await _svc.runNow(businessId: widget.businessId);
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       final msg = out['message']?.toString() ?? t.fxAutoSyncRunDone;
       SnackBarHelper.show(context, message: msg);
       await _load();
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: t.fxAutoSyncRunError(ErrorExtractor.forContext(e, context)),
@@ -281,7 +282,7 @@ class _FxAutoSyncSettingsPageState extends State<FxAutoSyncSettingsPage> {
     final raw = _newTimeController.text.trim();
     final m = RegExp(r'^([01]?\d|2[0-3]):([0-5]\d)$').firstMatch(raw);
     if (m == null) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(context, message: t.fxAutoSyncInvalidTime);
       return;
     }
@@ -328,7 +329,7 @@ class _FxAutoSyncSettingsPageState extends State<FxAutoSyncSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.hasBusinessPermission('settings', 'business') &&
         !widget.authStore.hasBusinessPermission('currency_revaluation', 'view')) {
       return PermissionGuard.buildAccessDeniedPage();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/invoice_transaction.dart';
@@ -135,7 +136,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         symbol =
             currency['symbol']?.toString() ??
             currency['code']?.toString() ??
-            AppLocalizations.of(context).invTxRial;
+            appL10n().invTxRial;
       }
       if (!mounted) return;
       setState(() {
@@ -145,13 +146,13 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _currencySymbol = widget.selectedCurrencyId != null ? AppLocalizations.of(context).invTxRial : null;
+        _currencySymbol = widget.selectedCurrencyId != null ? appL10n().invTxRial : null;
       });
     }
   }
 
   String _unitForCurrencyId(int? id, {String? fallback}) {
-    fallback ??= AppLocalizations.of(context).invTxRial;
+    fallback ??= appL10n().invTxRial;
     if (id == null) return fallback;
     final c = _currencyById[id];
     if (c == null) return fallback;
@@ -228,12 +229,12 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         SnackBarHelper.showError(
           context,
           message:
-              AppLocalizations.of(context).invTxTransactionsExceedTheInvoiceAmountAdjust,
+              appL10n().invTxTransactionsExceedTheInvoiceAmountAdjust,
         );
       } else {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).invTxThereIsNoRemainingAmountTo,
+          message: appL10n().invTxThereIsNoRemainingAmountTo,
         );
       }
       return;
@@ -268,8 +269,8 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         onPressed: enabled ? _fillRemainingBalance : null,
         icon: const Icon(Icons.price_change_outlined),
         tooltip: enabled
-            ? AppLocalizations.of(context).invTxFillTheRemainingAmountOnA
-            : AppLocalizations.of(context).invTxThereIsNoPositiveRemainingAmount,
+            ? appL10n().invTxFillTheRemainingAmountOnA
+            : appL10n().invTxThereIsNoPositiveRemainingAmount,
         style: IconButton.styleFrom(
           visualDensity: widget.compactMode ? VisualDensity.compact : null,
           foregroundColor: enabled
@@ -289,7 +290,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         SizedBox(width: widget.compactMode ? 6 : 8),
         Expanded(
           child: Text(
-            AppLocalizations.of(context).invTxTransactions,
+            appL10n().invTxTransactions,
             style: titleStyle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -301,7 +302,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
           ElevatedButton.icon(
             onPressed: _canAddTransaction ? _addTransaction : null,
             icon: const Icon(Icons.add),
-            label: Text(AppLocalizations.of(context).invTxAddTransaction),
+            label: Text(appL10n().invTxAddTransaction),
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
@@ -312,8 +313,8 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             onPressed: _canAddTransaction ? _addTransaction : null,
             icon: const Icon(Icons.add),
             tooltip: _canAddTransaction
-                ? AppLocalizations.of(context).invTxAddTransaction
-                : AppLocalizations.of(context).invTxAddItemLinesFirst,
+                ? appL10n().invTxAddTransaction
+                : appL10n().invTxAddItemLinesFirst,
             style: IconButton.styleFrom(
               visualDensity: widget.compactMode ? VisualDensity.compact : null,
               backgroundColor: _canAddTransaction
@@ -418,7 +419,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
               Row(
                 children: [
                   Text(
-                    AppLocalizations.of(context).invTxTransactionList,
+                    appL10n().invTxTransactionList,
                     style:
                         (widget.compactMode
                                 ? theme.textTheme.titleSmall
@@ -427,7 +428,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                   ),
                   const Spacer(),
                   Text(
-                    AppLocalizations.of(context).invTxP0Transactions('${widget.transactions.length}'),
+                    appL10n().invTxP0Transactions('${widget.transactions.length}'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -464,7 +465,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
               children: [
                 // هدر کارت مانده
                 Text(
-                  AppLocalizations.of(context).invTxFinancialSummary,
+                  appL10n().invTxFinancialSummary,
                   style:
                       (widget.compactMode
                               ? theme.textTheme.titleSmall
@@ -487,7 +488,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
               children: [
                 // هدر
                 Text(
-                  AppLocalizations.of(context).invTxFinancialSummary,
+                  appL10n().invTxFinancialSummary,
                   style:
                       (widget.compactMode
                               ? theme.textTheme.titleSmall
@@ -523,7 +524,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).invTxNoTransactionsHaveBeenAdded,
+              appL10n().invTxNoTransactionsHaveBeenAdded,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.outline,
               ),
@@ -531,7 +532,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).invTxTapAddTransactionToAddA,
+              appL10n().invTxTapAddTransactionToAddA,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.outline,
               ),
@@ -565,7 +566,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  transaction.type.localizedLabel(AppLocalizations.of(context)),
+                  transaction.type.localizedLabel(appL10n()),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -588,7 +589,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 IconButton(
                   onPressed: () => _editTransaction(index),
                   icon: const Icon(Icons.edit),
-                  tooltip: AppLocalizations.of(context).invTxEdit,
+                  tooltip: appL10n().invTxEdit,
                   visualDensity: widget.compactMode
                       ? VisualDensity.compact
                       : null,
@@ -596,7 +597,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 IconButton(
                   onPressed: () => _removeTransaction(index),
                   icon: const Icon(Icons.delete),
-                  tooltip: AppLocalizations.of(context).invTxDelete,
+                  tooltip: appL10n().invTxDelete,
                   color: theme.colorScheme.error,
                   visualDensity: widget.compactMode
                       ? VisualDensity.compact
@@ -620,17 +621,17 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
       children: [
         // نام/عنوان تراکنش
         if (transaction.bankName != null)
-          _buildDetailRow(AppLocalizations.of(context).invTxBank2, transaction.bankName!),
+          _buildDetailRow(appL10n().invTxBank2, transaction.bankName!),
         if (transaction.cashRegisterName != null)
-          _buildDetailRow(AppLocalizations.of(context).invTxCashRegister2, transaction.cashRegisterName!),
+          _buildDetailRow(appL10n().invTxCashRegister2, transaction.cashRegisterName!),
         if (transaction.pettyCashName != null)
-          _buildDetailRow(AppLocalizations.of(context).invTxPettyCash2, transaction.pettyCashName!),
+          _buildDetailRow(appL10n().invTxPettyCash2, transaction.pettyCashName!),
         if (transaction.checkNumber != null)
-          _buildDetailRow(AppLocalizations.of(context).invTxCheckNumber, transaction.checkNumber!),
+          _buildDetailRow(appL10n().invTxCheckNumber, transaction.checkNumber!),
         if (transaction.personName != null)
-          _buildDetailRow(AppLocalizations.of(context).invTxPerson2, transaction.personName!),
+          _buildDetailRow(appL10n().invTxPerson2, transaction.personName!),
         if (transaction.accountName != null)
-          _buildDetailRow(AppLocalizations.of(context).invTxAccount2, transaction.accountName!),
+          _buildDetailRow(appL10n().invTxAccount2, transaction.accountName!),
 
         const SizedBox(height: 8),
 
@@ -639,7 +640,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
           children: [
             Expanded(
               child: _buildDetailRow(
-                AppLocalizations.of(context).invTxDate,
+                appL10n().invTxDate,
                 HesabixDateUtils.formatForDisplay(
                   transaction.transactionDate,
                   widget.calendarController.isJalali == true,
@@ -648,7 +649,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             Expanded(
               child: _buildDetailRow(
-                transaction.settlesAmount != null ? AppLocalizations.of(context).invTxPaymentAmount : AppLocalizations.of(context).invTxAmount2,
+                transaction.settlesAmount != null ? appL10n().invTxPaymentAmount : appL10n().invTxAmount2,
                 transaction.settlesAmount != null
                     ? formatAmountWithCurrencyUnit(
                         transaction.amount,
@@ -671,7 +672,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             if (transaction.commission != null)
               Expanded(
                 child: _buildDetailRow(
-                  AppLocalizations.of(context).invTxBankFee,
+                  appL10n().invTxBankFee,
                   formatWithThousands(
                     transaction.commission!,
                     decimalPlaces: _decimalPlacesForCurrency(
@@ -698,7 +699,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    AppLocalizations.of(context).invTxCrossCurrencySettlement,
+                    appL10n().invTxCrossCurrencySettlement,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -706,13 +707,13 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                   const SizedBox(height: 4),
                   Text(
                     formatCrossCurrencyPaymentDisplay(
-                      l10n: AppLocalizations.of(context),
+                      l10n: appL10n(),
                       settlesAmount: transaction.settlesAmount,
-                      invoiceCurrencyUnit: _currencySymbol ?? AppLocalizations.of(context).invTxInvoiceCurrency,
+                      invoiceCurrencyUnit: _currencySymbol ?? appL10n().invTxInvoiceCurrency,
                       paymentAmount: transaction.amount,
                       paymentCurrencyUnit: _unitForCurrencyId(
                         transaction.paymentCurrencyId,
-                        fallback: AppLocalizations.of(context).invTxPaymentCurrency,
+                        fallback: appL10n().invTxPaymentCurrency,
                       ),
                       fxRate: transaction.fxRate,
                       settlesDecimalPlaces: _invoiceDecimalPlaces,
@@ -744,7 +745,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         if (transaction.description != null &&
             transaction.description!.isNotEmpty) ...[
           const SizedBox(height: 8),
-          _buildDetailRow(AppLocalizations.of(context).invTxNotes, transaction.description!),
+          _buildDetailRow(appL10n().invTxNotes, transaction.description!),
         ],
       ],
     );
@@ -808,19 +809,19 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).invTxDeleteTransaction),
-        content: Text(AppLocalizations.of(context).invTxDeleteThisTransaction),
+        title: Text(appL10n().invTxDeleteTransaction),
+        content: Text(appL10n().invTxDeleteThisTransaction),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).invTxCancel),
+            child: Text(appL10n().invTxCancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               _removeTransactionAt(index);
             },
-            child: Text(AppLocalizations.of(context).invTxDelete),
+            child: Text(appL10n().invTxDelete),
           ),
         ],
       ),
@@ -867,7 +868,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         calendarController: widget.calendarController,
         invoiceType: widget.invoiceType,
         selectedCurrencyId: widget.selectedCurrencyId,
-        currencyUnit: _currencySymbol ?? AppLocalizations.of(context).invTxRial,
+        currencyUnit: _currencySymbol ?? appL10n().invTxRial,
         checkPickerMode: widget.checkPickerMode,
         authStore: widget.authStore,
         invoiceFxRate: widget.invoiceFxRate,
@@ -925,7 +926,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).invTxInvoiceRemaining,
+                    appL10n().invTxInvoiceRemaining,
                     style: isDesktop
                         ? theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -941,7 +942,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             // یک ستون تمام‌عرض در موبایل و دسکتاپ (جلوگیری از فشردگی و به‌هم‌ریختگی)
             _buildBalanceRow(
               theme,
-              AppLocalizations.of(context).invTxInvoiceTotal,
+              appL10n().invTxInvoiceTotal,
               formatWithThousands(
                 widget.invoiceTotal!,
                 decimalPlaces: _invoiceDecimalPlaces,
@@ -952,7 +953,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 16 : 12),
             _buildBalanceRow(
               theme,
-              AppLocalizations.of(context).invTxTransactionsTotal,
+              appL10n().invTxTransactionsTotal,
               formatWithThousands(
                 _totalPaid,
                 decimalPlaces: _invoiceDecimalPlaces,
@@ -965,7 +966,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 16 : 12),
             _buildBalanceRow(
               theme,
-              AppLocalizations.of(context).invTxInvoiceBalance,
+              appL10n().invTxInvoiceBalance,
               formatWithThousands(
                 _remainingBalance,
                 decimalPlaces: _invoiceDecimalPlaces,
@@ -977,7 +978,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 12 : 8),
             _buildBalanceRow(
               theme,
-              AppLocalizations.of(context).invTxBalancePercent,
+              appL10n().invTxBalancePercent,
               '${_remainingPercentage.toStringAsFixed(1)}%',
               remainingColor,
               isBold: true,
@@ -987,7 +988,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 12 : 8),
             _buildBalanceRow(
               theme,
-              AppLocalizations.of(context).invTxPaidPercent,
+              appL10n().invTxPaidPercent,
               '${_paidPercentage.toStringAsFixed(1)}%',
               theme.colorScheme.onSurface,
               isDesktop: isDesktop,
@@ -1013,7 +1014,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).invTxTheInvoiceIsNotFullySettled('${formatWithThousands(_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)}', '${_currencySymbol ?? AppLocalizations.of(context).invTxRial}'),
+                        appL10n().invTxTheInvoiceIsNotFullySettled('${formatWithThousands(_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)}', '${_currencySymbol ?? appL10n().invTxRial}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.error,
                           fontWeight: FontWeight.w500,
@@ -1047,7 +1048,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).invTxPaidAmountExceedsTheInvoiceOverpayment('${formatWithThousands(-_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)}', '${_currencySymbol ?? AppLocalizations.of(context).invTxRial}'),
+                        appL10n().invTxPaidAmountExceedsTheInvoiceOverpayment('${formatWithThousands(-_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)}', '${_currencySymbol ?? appL10n().invTxRial}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.tertiary,
                           fontWeight: FontWeight.w500,
@@ -1081,7 +1082,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).invTxTheInvoiceIsFullySettled,
+                        appL10n().invTxTheInvoiceIsFullySettled,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w500,
@@ -1165,7 +1166,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).invTxInvoiceHasNoItemLines,
+              appL10n().invTxInvoiceHasNoItemLines,
               style:
                   (isDesktop
                           ? theme.textTheme.titleLarge
@@ -1178,7 +1179,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).invTxToAddATransactionFirstAdd,
+              appL10n().invTxToAddATransactionFirstAdd,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1206,7 +1207,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      AppLocalizations.of(context).invTxTheInvoiceTotalMustBeGreater,
+                      appL10n().invTxTheInvoiceTotalMustBeGreater,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.primary,
                       ),
@@ -1429,10 +1430,10 @@ class _TransactionDialogState extends State<TransactionDialog> {
         widget.transaction!.fxRate,
       );
       _fxRateManuallyEdited = true;
-      _fxRateSourceHint = AppLocalizations.of(context).invTxRateStoredOnTheTransaction;
+      _fxRateSourceHint = appL10n().invTxRateStoredOnTheTransaction;
     } else if (widget.invoiceFxRate != null) {
       _fxRateController.text = formatFxRateForDisplay(widget.invoiceFxRate);
-      _fxRateSourceHint = AppLocalizations.of(context).invTxDocumentExchangeRate;
+      _fxRateSourceHint = appL10n().invTxDocumentExchangeRate;
     }
 
     _settlesAmountController.addListener(_onSettlesOrRateChanged);
@@ -1615,7 +1616,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
   void _onFxRateEdited() {
     if (_syncingFxRate) return;
     _fxRateManuallyEdited = true;
-    _fxRateSourceHint = AppLocalizations.of(context).invTxManualRate;
+    _fxRateSourceHint = appL10n().invTxManualRate;
     _onSettlesOrRateChanged();
   }
 
@@ -1646,12 +1647,12 @@ class _TransactionDialogState extends State<TransactionDialog> {
 
   String get _fxRateHelperText {
     if (_paymentIsBase) {
-      return AppLocalizations.of(context).invTx1InvoiceCurrencyUnitRateBase;
+      return appL10n().invTx1InvoiceCurrencyUnitRateBase;
     }
     if (_settleIsBase) {
-      return AppLocalizations.of(context).invTx1PaymentAccountCurrencyUnitRate;
+      return appL10n().invTx1PaymentAccountCurrencyUnitRate;
     }
-    return AppLocalizations.of(context).invTxCrossRate1InvoiceCurrencyUnit;
+    return appL10n().invTxCrossRate1InvoiceCurrencyUnit;
   }
 
   /// مبلغ پرداخت مورد انتظار مطابق بک‌اند: تسویه × (نرخ‌تسویه / نرخ‌پرداخت).
@@ -1744,17 +1745,17 @@ class _TransactionDialogState extends State<TransactionDialog> {
       if (rSettle != null && rPay != null && rSettle > 0 && rPay > 0) {
         if (_paymentIsBase) {
           displayRate = rSettle;
-          hint = AppLocalizations.of(context).invTxFromTheLatestInvoiceCurrencyExchange;
+          hint = appL10n().invTxFromTheLatestInvoiceCurrencyExchange;
         } else if (_settleIsBase) {
           displayRate = rPay;
-          hint = AppLocalizations.of(context).invTxFromTheLatestPaymentAccountExchange;
+          hint = appL10n().invTxFromTheLatestPaymentAccountExchange;
         } else {
           displayRate = rSettle / rPay;
-          hint = AppLocalizations.of(context).invTxCrossRateFromTheLatestExchange;
+          hint = appL10n().invTxCrossRateFromTheLatestExchange;
         }
       } else if (widget.invoiceFxRate != null) {
         displayRate = widget.invoiceFxRate!.toDouble();
-        hint = AppLocalizations.of(context).invTxDocumentExchangeRateNoLedgerRate;
+        hint = appL10n().invTxDocumentExchangeRateNoLedgerRate;
       }
 
       if (displayRate != null && displayRate > 0) {
@@ -1765,7 +1766,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         _fxRateSourceHint = hint;
       } else if (_fxRateController.text.trim().isEmpty) {
         _fxRateSourceHint =
-            AppLocalizations.of(context).invTxNoRateInTheExchangeLedger;
+            appL10n().invTxNoRateInTheExchangeLedger;
       }
 
       _recalcPaymentAmountFromSettles(
@@ -1787,7 +1788,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         false;
     if (!canAdd) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxYouDoNotHavePermissionTo);
+        SnackBarHelper.showError(context, message: appL10n().invTxYouDoNotHavePermissionTo);
       }
       return;
     }
@@ -1815,7 +1816,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         SnackBarHelper.showError(
           context,
           message:
-              AppLocalizations.of(context).invTxTheCentralSnapshotIsEmptyFetch,
+              appL10n().invTxTheCentralSnapshotIsEmptyFetch,
         );
         return;
       }
@@ -1825,18 +1826,18 @@ class _TransactionDialogState extends State<TransactionDialog> {
         final cont = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).invTxStaleSnapshot),
+            title: Text(appL10n().invTxStaleSnapshot),
             content: Text(
-              AppLocalizations.of(context).invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
+              appL10n().invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(AppLocalizations.of(context).invTxCancel),
+                child: Text(appL10n().invTxCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: Text(AppLocalizations.of(context).invTxContinue),
+                child: Text(appL10n().invTxContinue),
               ),
             ],
           ),
@@ -1854,7 +1855,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         if (!mounted) return;
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).invTxTheCentralSnapshotHasNoRate,
+          message: appL10n().invTxTheCentralSnapshotHasNoRate,
         );
         return;
       }
@@ -1862,7 +1863,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
       await _globalFxService.applyFromGlobal(
         businessId: widget.businessId,
         items: applyItems,
-        note: AppLocalizations.of(context).invTxFromTheReceiptPaymentTransactionDialog,
+        note: appL10n().invTxFromTheReceiptPaymentTransactionDialog,
       );
 
       _fxRateManuallyEdited = false;
@@ -1870,7 +1871,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).invTxTheRateFromTheCentralSnapshot,
+        message: appL10n().invTxTheRateFromTheCentralSnapshot,
       );
     } catch (e) {
       if (!mounted) return;
@@ -2007,8 +2008,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
                   const SizedBox(width: 8),
                   Text(
                     widget.transaction != null
-                        ? AppLocalizations.of(context).invTxEditTransaction
-                        : AppLocalizations.of(context).invTxAddTransaction,
+                        ? appL10n().invTxEditTransaction
+                        : appL10n().invTxAddTransaction,
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.bold,
@@ -2037,13 +2038,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
                       DropdownButtonFormField<TransactionType>(
                         initialValue: _selectedType,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).invTxTransactionType,
+                          labelText: appL10n().invTxTransactionType,
                           border: OutlineInputBorder(),
                         ),
                         items: _availableTransactionTypes().map((type) {
                           return DropdownMenuItem(
                             value: type,
-                            child: Text(type.localizedLabel(AppLocalizations.of(context))),
+                            child: Text(type.localizedLabel(appL10n())),
                           );
                         }).toList(),
                         onChanged: (value) {
@@ -2070,14 +2071,14 @@ class _TransactionDialogState extends State<TransactionDialog> {
                             });
                           }
                         },
-                        labelText: AppLocalizations.of(context).invTxTransactionDate,
-                        helpText: AppLocalizations.of(context).invTxSelectTransactionDate,
+                        labelText: appL10n().invTxTransactionDate,
+                        helpText: appL10n().invTxSelectTransactionDate,
                         calendarController: widget.calendarController,
                         firstDate: DateTime(2020),
                         lastDate: DateTime(2030),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return AppLocalizations.of(context).invTxTransactionDateIsRequired;
+                            return appL10n().invTxTransactionDateIsRequired;
                           }
                           return null;
                         },
@@ -2092,7 +2093,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                               child: _TransactionDialogMoneyField(
                                 key: const ValueKey('transaction_amount_field'),
                                 controller: _amountController,
-                                label: AppLocalizations.of(context).invTxAmount,
+                                label: appL10n().invTxAmount,
                                 currencyUnit: widget.currencyUnit,
                                 decimalPlaces: _paymentDecimalPlaces,
                                 isRequired: true,
@@ -2105,7 +2106,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   'transaction_commission_field',
                                 ),
                                 controller: _commissionController,
-                                label: AppLocalizations.of(context).invTxFee,
+                                label: appL10n().invTxFee,
                                 currencyUnit: widget.currencyUnit,
                                 decimalPlaces: _paymentDecimalPlaces,
                                 isRequired: false,
@@ -2128,14 +2129,14 @@ class _TransactionDialogState extends State<TransactionDialog> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                AppLocalizations.of(context).invTxCrossCurrencyPayment,
+                                appL10n().invTxCrossCurrencyPayment,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                '${AppLocalizations.of(context).invTxEnterOnlyTheSettlementAmountThe}${AppLocalizations.of(context).invTxAutomaticallyTheRateIsFilledFrom}${AppLocalizations.of(context).invTxAndCanBeEditedIfNeeded}',
+                                '${appL10n().invTxEnterOnlyTheSettlementAmountThe}${appL10n().invTxAutomaticallyTheRateIsFilledFrom}${appL10n().invTxAndCanBeEditedIfNeeded}',
                                 style: theme.textTheme.bodySmall,
                               ),
                               const SizedBox(height: 12),
@@ -2144,7 +2145,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   'transaction_settles_field',
                                 ),
                                 controller: _settlesAmountController,
-                                label: AppLocalizations.of(context).invTxSettlementAmountInvoiceCurrency,
+                                label: appL10n().invTxSettlementAmountInvoiceCurrency,
                                 currencyUnit: widget.currencyUnit,
                                 decimalPlaces: _invoiceDecimalPlaces,
                                 isRequired: true,
@@ -2153,7 +2154,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                               TextFormField(
                                 controller: _fxRateController,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).invTxConversionRate,
+                                  labelText: appL10n().invTxConversionRate,
                                   border: const OutlineInputBorder(),
                                   helperText: _fxRateSourceHint != null
                                       ? '$_fxRateHelperText\n$_fxRateSourceHint'
@@ -2188,10 +2189,10 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                     ',',
                                     '',
                                   );
-                                  if (t.isEmpty) return AppLocalizations.of(context).invTxConversionRateIsRequired;
+                                  if (t.isEmpty) return appL10n().invTxConversionRateIsRequired;
                                   final n = double.tryParse(t);
                                   if (n == null || n <= 0) {
-                                    return AppLocalizations.of(context).invTxRateIsInvalid;
+                                    return appL10n().invTxRateIsInvalid;
                                   }
                                   return null;
                                 },
@@ -2209,7 +2210,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                             force: true,
                                           ),
                                     icon: const Icon(Icons.history, size: 18),
-                                    label: Text(AppLocalizations.of(context).invTxLatestRevaluation),
+                                    label: Text(appL10n().invTxLatestRevaluation),
                                   ),
                                   FilledButton.tonalIcon(
                                     onPressed:
@@ -2220,7 +2221,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                       Icons.cloud_download_outlined,
                                       size: 18,
                                     ),
-                                    label: Text(AppLocalizations.of(context).invTxCentralSnapshot),
+                                    label: Text(appL10n().invTxCentralSnapshot),
                                   ),
                                 ],
                               ),
@@ -2234,8 +2235,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                       ),
                                       controller: _amountController,
                                       label: _paymentAmountManuallyEdited
-                                          ? AppLocalizations.of(context).invTxPaymentAmountManual
-                                          : AppLocalizations.of(context).invTxPaymentAmountCalculated,
+                                          ? appL10n().invTxPaymentAmountManual
+                                          : appL10n().invTxPaymentAmountCalculated,
                                       currencyUnit:
                                           _paymentCurrencyUnit ??
                                           widget.currencyUnit,
@@ -2248,7 +2249,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                     children: [
                                       IconButton(
                                         tooltip:
-                                            AppLocalizations.of(context).invTxResetPaymentAmountFromSettlementX,
+                                            appL10n().invTxResetPaymentAmountFromSettlementX,
                                         onPressed: () =>
                                             _recalcPaymentAmountFromSettles(
                                               force: true,
@@ -2259,7 +2260,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                       ),
                                       if (_paymentAmountManuallyEdited)
                                         Text(
-                                          AppLocalizations.of(context).invTxManual,
+                                          appL10n().invTxManual,
                                           style: theme.textTheme.labelSmall
                                               ?.copyWith(
                                                 color:
@@ -2274,7 +2275,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   _paymentAmountManuallyEdited) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  '${AppLocalizations.of(context).invTxRatedEquivalent}${formatWithThousands(_expectedPaymentAmount(), decimalPlaces: _paymentDecimalPlaces)} ${_paymentCurrencyUnit ?? ''}',
+                                  '${appL10n().invTxRatedEquivalent}${formatWithThousands(_expectedPaymentAmount(), decimalPlaces: _paymentDecimalPlaces)} ${_paymentCurrencyUnit ?? ''}',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
@@ -2286,7 +2287,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   'transaction_commission_field_cross',
                                 ),
                                 controller: _commissionController,
-                                label: AppLocalizations.of(context).invTxFee,
+                                label: appL10n().invTxFee,
                                 currencyUnit:
                                     _paymentCurrencyUnit ?? widget.currencyUnit,
                                 decimalPlaces: _paymentDecimalPlaces,
@@ -2302,7 +2303,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                       TextFormField(
                         controller: _descriptionController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).invTxDescription,
+                          labelText: appL10n().invTxDescription,
                           border: OutlineInputBorder(),
                         ),
                         maxLines: 3,
@@ -2328,13 +2329,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text(AppLocalizations.of(context).invTxCancel),
+                    child: Text(appL10n().invTxCancel),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _saveTransaction,
                     child: Text(
-                      widget.transaction != null ? AppLocalizations.of(context).invTxSave : AppLocalizations.of(context).invTxAdd,
+                      widget.transaction != null ? appL10n().invTxSave : appL10n().invTxAdd,
                     ),
                   ),
                 ],
@@ -2387,8 +2388,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _setPaymentCurrency(opt?.currencyId);
         });
       },
-      label: AppLocalizations.of(context).invTxBank,
-      hintText: AppLocalizations.of(context).invTxSearchAndSelectBank,
+      label: appL10n().invTxBank,
+      hintText: appL10n().invTxSearchAndSelectBank,
       isRequired: true,
     );
   }
@@ -2404,8 +2405,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _setPaymentCurrency(opt?.currencyId);
         });
       },
-      label: AppLocalizations.of(context).invTxCashRegister,
-      hintText: AppLocalizations.of(context).invTxSearchAndSelectCashRegister,
+      label: appL10n().invTxCashRegister,
+      hintText: appL10n().invTxSearchAndSelectCashRegister,
       isRequired: true,
     );
   }
@@ -2421,8 +2422,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _setPaymentCurrency(opt?.currencyId);
         });
       },
-      label: AppLocalizations.of(context).invTxPettyCash,
-      hintText: AppLocalizations.of(context).invTxSearchAndSelectPettyCash,
+      label: appL10n().invTxPettyCash,
+      hintText: appL10n().invTxSearchAndSelectPettyCash,
       isRequired: true,
     );
   }
@@ -2432,8 +2433,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
     String? label,
     String? hintText,
   }) {
-    label ??= AppLocalizations.of(context).invTxCheque;
-    hintText ??= AppLocalizations.of(context).invTxSearchAndSelectACheck;
+    label ??= appL10n().invTxCheque;
+    hintText ??= appL10n().invTxSearchAndSelectACheck;
     return CheckComboboxWidget(
       businessId: widget.businessId,
       selectedCheckId: _selectedCheckId,
@@ -2451,8 +2452,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
   Widget _buildCheckExpenseFields() {
     return _buildCheckFields(
       pickerMode: CheckPickerMode.payment,
-      label: AppLocalizations.of(context).invTxChequePayout,
-      hintText: AppLocalizations.of(context).invTxSelectPaidOutCheque,
+      label: appL10n().invTxChequePayout,
+      hintText: appL10n().invTxSelectPaidOutCheque,
     );
   }
 
@@ -2488,8 +2489,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _selectedPersonId = person?.id?.toString();
         });
       },
-      label: AppLocalizations.of(context).invTxPerson,
-      hintText: AppLocalizations.of(context).invTxSelectPerson,
+      label: appL10n().invTxPerson,
+      hintText: appL10n().invTxSelectPerson,
       isRequired: true,
     );
   }
@@ -2522,8 +2523,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
               _selectedDetail = null;
             });
           },
-          label: AppLocalizations.of(context).invTxAccount,
-          hintText: AppLocalizations.of(context).invTxSelectAccount,
+          label: appL10n().invTxAccount,
+          hintText: appL10n().invTxSelectAccount,
           isRequired: true,
         ),
         if (detailType != null && detailIdKey != null) ...[
@@ -2539,7 +2540,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                 ? (_selectedDetail![detailIdKey] as num).toInt()
                 : int.tryParse(_selectedDetail?[detailIdKey]?.toString() ?? ''),
             onChanged: (detail) => setState(() => _selectedDetail = detail),
-            label: AppLocalizations.of(context).invTxDetail,
+            label: appL10n().invTxDetail,
             isRequired: true,
           ),
         ],
@@ -2577,20 +2578,20 @@ class _TransactionDialogState extends State<TransactionDialog> {
     switch (_selectedType) {
       case TransactionType.person:
         if (_selectedPersonId == null || _selectedPersonId!.isEmpty) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxSelectingAPersonIsRequired);
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingAPersonIsRequired);
           return;
         }
         break;
       case TransactionType.bank:
         if (_selectedBankId == null || _selectedBankId!.isEmpty) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxSelectingABankIsRequired);
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingABankIsRequired);
           return;
         }
         break;
       case TransactionType.cashRegister:
         if (_selectedCashRegisterId == null ||
             _selectedCashRegisterId!.isEmpty) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxSelectingACashRegisterIsRequired);
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingACashRegisterIsRequired);
           return;
         }
         break;
@@ -2598,7 +2599,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         if (_selectedPettyCashId == null || _selectedPettyCashId!.isEmpty) {
           SnackBarHelper.showError(
             context,
-            message: AppLocalizations.of(context).invTxSelectingPettyCashIsRequired,
+            message: appL10n().invTxSelectingPettyCashIsRequired,
           );
           return;
         }
@@ -2606,13 +2607,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
       case TransactionType.check:
       case TransactionType.checkExpense:
         if (_selectedCheckId == null || _selectedCheckId!.isEmpty) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxSelectingAChequeIsRequired);
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingAChequeIsRequired);
           return;
         }
         break;
       case TransactionType.account:
         if (_selectedAccount == null) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxSelectingAnAccountIsRequired);
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingAnAccountIsRequired);
           return;
         }
         final detailType = _accountDetailType(_selectedAccount!.toAccount());
@@ -2620,7 +2621,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         if (detailKey != null && _selectedDetail?[detailKey] == null) {
           SnackBarHelper.showError(
             context,
-            message: AppLocalizations.of(context).invTxSelectingAnAccountDetailIsRequired,
+            message: appL10n().invTxSelectingAnAccountDetailIsRequired,
           );
           return;
         }
@@ -2630,7 +2631,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
     final amountRaw = _amountController.text.replaceAll(',', '').trim();
     var amount = amountRaw.isEmpty ? 0.0 : (double.tryParse(amountRaw) ?? 0.0);
     if (amountRaw.isEmpty && !(_isMultiCurrency && _isCrossCurrencyPayment)) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxAmountIsRequired);
+      SnackBarHelper.showError(context, message: appL10n().invTxAmountIsRequired);
       return;
     }
     final commission = _commissionController.text.isNotEmpty
@@ -2649,7 +2650,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         accountCurrencyId = int.tryParse(
           '${bank['currency_id'] ?? bank['currencyId'] ?? ''}',
         );
-        mismatchMsg = AppLocalizations.of(context).invTxSelectedBankCurrencyDoesNotMatch;
+        mismatchMsg = appL10n().invTxSelectedBankCurrencyDoesNotMatch;
       } else if (_selectedType == TransactionType.cashRegister &&
           _selectedCashRegisterId != null) {
         final cr = _cashRegisters.firstWhere(
@@ -2659,7 +2660,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         accountCurrencyId = int.tryParse(
           '${cr['currency_id'] ?? cr['currencyId'] ?? ''}',
         );
-        mismatchMsg = AppLocalizations.of(context).invTxSelectedCashRegisterCurrencyDoesNot;
+        mismatchMsg = appL10n().invTxSelectedCashRegisterCurrencyDoesNot;
       } else if (_selectedType == TransactionType.pettyCash &&
           _selectedPettyCashId != null) {
         final pc = _pettyCashList.firstWhere(
@@ -2669,19 +2670,19 @@ class _TransactionDialogState extends State<TransactionDialog> {
         accountCurrencyId = int.tryParse(
           '${pc['currency_id'] ?? pc['currencyId'] ?? ''}',
         );
-        mismatchMsg = AppLocalizations.of(context).invTxSelectedPettyCashCurrencyDoesNot;
+        mismatchMsg = appL10n().invTxSelectedPettyCashCurrencyDoesNot;
       } else if ((_selectedType == TransactionType.check ||
               _selectedType == TransactionType.checkExpense) &&
           _selectedCheckId != null) {
         accountCurrencyId = _selectedCheckCurrencyId;
-        mismatchMsg = AppLocalizations.of(context).invTxSelectedCheckCurrencyDoesNotMatch;
+        mismatchMsg = appL10n().invTxSelectedCheckCurrencyDoesNotMatch;
       }
 
       if (accountCurrencyId != null && accountCurrencyId != invoiceCurrencyId) {
         if (!_isMultiCurrency) {
           SnackBarHelper.showError(
             context,
-            message: mismatchMsg ?? AppLocalizations.of(context).invTxCurrencyMismatch,
+            message: mismatchMsg ?? appL10n().invTxCurrencyMismatch,
           );
           return;
         }
@@ -2737,13 +2738,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
       if (settlesText.isEmpty) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).invTxSettlementAmountInTheInvoiceCurrency,
+          message: appL10n().invTxSettlementAmountInTheInvoiceCurrency,
         );
         return;
       }
       settlesAmount = double.tryParse(settlesText);
       if (settlesAmount == null || settlesAmount <= 0) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxSettlementAmountIsInvalid);
+        SnackBarHelper.showError(context, message: appL10n().invTxSettlementAmountIsInvalid);
         return;
       }
       if (_fxRateController.text.trim().isEmpty &&
@@ -2777,18 +2778,18 @@ class _TransactionDialogState extends State<TransactionDialog> {
             final cont = await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: Text(AppLocalizations.of(context).invTxUnusualFxDifference),
+                title: Text(appL10n().invTxUnusualFxDifference),
                 content: Text(
-                  '${AppLocalizations.of(context).invTxPaymentAmountP0('${formatWithThousands(amount, decimalPlaces: _paymentDecimalPlaces)}')}${AppLocalizations.of(context).invTxVsRatedSettlementEquivalentP0('${formatWithThousands(expected, decimalPlaces: _paymentDecimalPlaces)}')}${AppLocalizations.of(context).invTxDiffersByMoreThan25}${AppLocalizations.of(context).invTxDoYouWantToSaveThis}',
+                  '${appL10n().invTxPaymentAmountP0('${formatWithThousands(amount, decimalPlaces: _paymentDecimalPlaces)}')}${appL10n().invTxVsRatedSettlementEquivalentP0('${formatWithThousands(expected, decimalPlaces: _paymentDecimalPlaces)}')}${appL10n().invTxDiffersByMoreThan25}${appL10n().invTxDoYouWantToSaveThis}',
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(AppLocalizations.of(context).invTxCancel),
+                    child: Text(appL10n().invTxCancel),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: Text(AppLocalizations.of(context).invTxPostWithThisAmount),
+                    child: Text(appL10n().invTxPostWithThisAmount),
                   ),
                 ],
               ),
@@ -2803,7 +2804,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         amount = settlesAmount.toDouble();
       }
       if (amount <= 0) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).invTxPaymentAmountIsInvalid);
+        SnackBarHelper.showError(context, message: appL10n().invTxPaymentAmountIsInvalid);
         return;
       }
     }
@@ -2944,11 +2945,11 @@ class _TransactionDialogMoneyFieldState
         validator: widget.isRequired
             ? (value) {
                 if (value == null || value.isEmpty) {
-                  return AppLocalizations.of(context).invTxAmountIsRequired2;
+                  return appL10n().invTxAmountIsRequired2;
                 }
                 final cleanValue = value.replaceAll(',', '');
                 if (double.tryParse(cleanValue) == null) {
-                  return AppLocalizations.of(context).invTxAmountMustBeANumber;
+                  return appL10n().invTxAmountMustBeANumber;
                 }
                 return null;
               }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -66,16 +67,16 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         _jobId = jobId;
         _jobStatus = {
           'state': 'queued',
-          'message': AppLocalizations.of(context).aTaxProductCodesPageWaitingForTheBackgroundJob,
+          'message': appL10n().aTaxProductCodesPageWaitingForTheBackgroundJob,
         };
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aTaxProductCodesPageImportStartedStatusIsShownIn);
+      SnackBarHelper.show(context, message: appL10n().aTaxProductCodesPageImportStartedStatusIsShownIn);
       _startJobPolling();
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: '${AppLocalizations.of(context).aTaxProductCodesPageCouldNotUploadTheFile}: ${ErrorExtractor.forContext(e, context)}',
+        message: '${appL10n().aTaxProductCodesPageCouldNotUploadTheFile}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -108,12 +109,12 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         _jobTimer?.cancel();
         _jobTimer = null;
         if (state == 'succeeded') {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).aTaxProductCodesPageImportFinished);
+          SnackBarHelper.show(context, message: appL10n().aTaxProductCodesPageImportFinished);
           setState(() {
             _tableRefreshToken++;
           });
         } else {
-          final err = status['error'] ?? status['message'] ?? AppLocalizations.of(context).aTaxProductCodesPageImportFailed;
+          final err = status['error'] ?? status['message'] ?? appL10n().aTaxProductCodesPageImportFailed;
           SnackBarHelper.showError(context, message: err.toString());
         }
       }
@@ -124,7 +125,7 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         SnackBarHelper.showError(
         context,
         message:
-            '${AppLocalizations.of(context).aTaxProductCodesPageCouldNotReadTheJobStatus}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().aTaxProductCodesPageCouldNotReadTheJobStatus}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     }
@@ -133,13 +134,13 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsTaxProductCodes,
-      subtitle: AppLocalizations.of(context).aTaxProductCodesPageTaxAuthorityProductCodes,
+      title: appL10n().settingsTaxProductCodes,
+      subtitle: appL10n().aTaxProductCodesPageTaxAuthorityProductCodes,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).aTaxProductCodesPageImportXmlOrZip,
+          tooltip: appL10n().aTaxProductCodesPageImportXmlOrZip,
           onPressed: _importing ? null : _pickAndImportFile,
           icon: _importing
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -199,7 +200,7 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${AppLocalizations.of(context).aTaxProductCodesPageImportStatus}: ${_jobStateLabel(state)}', style: theme.textTheme.titleSmall?.copyWith(color: color, fontSize: 13)),
+                Text('${appL10n().aTaxProductCodesPageImportStatus}: ${_jobStateLabel(state)}', style: theme.textTheme.titleSmall?.copyWith(color: color, fontSize: 13)),
                 if (progress != null) LinearProgressIndicator(value: progress.clamp(0, 100) / 100),
                 if (message.isNotEmpty)
                   Padding(
@@ -212,9 +213,9 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
           if (state == 'failed' && (_jobStatus?['error'] ?? '').toString().isNotEmpty)
             IconButton(
               icon: const Icon(Icons.info_outline),
-              tooltip: AppLocalizations.of(context).aEmailSettingsPageErrorDetails,
+              tooltip: appL10n().aEmailSettingsPageErrorDetails,
               onPressed: () {
-                final err = _jobStatus?['error'] ?? AppLocalizations.of(context).taxVatUnknown;
+                final err = _jobStatus?['error'] ?? appL10n().taxVatUnknown;
                 showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
@@ -257,19 +258,19 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         ),
         TextColumn(
           'taxable_status',
-          AppLocalizations.of(context).taxStatus,
+          appL10n().taxStatus,
           width: ColumnWidth.medium,
           formatter: (item) => item['taxable_status']?.toString(),
         ),
         TextColumn(
           'run_date',
-          AppLocalizations.of(context).aTaxProductCodesPageEffectiveDate,
+          appL10n().aTaxProductCodesPageEffectiveDate,
           width: ColumnWidth.small,
           formatter: (item) => item['run_date']?.toString(),
         ),
         TextColumn(
           'last_edit_date',
-          AppLocalizations.of(context).aTaxProductCodesPageLastEdit,
+          appL10n().aTaxProductCodesPageLastEdit,
           width: ColumnWidth.small,
           formatter: (item) => item['last_edit_date']?.toString(),
         ),
@@ -316,7 +317,7 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).aTaxProductCodesPageUploadingFile,
+                  appL10n().aTaxProductCodesPageUploadingFile,
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
@@ -335,10 +336,10 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
 
   String _jobStateLabel(String state) {
     return switch (state) {
-      'succeeded' => AppLocalizations.of(context).statusSucceeded,
-      'failed' => AppLocalizations.of(context).statusFailed,
-      'running' => AppLocalizations.of(context).aiSubagentStatusRunning,
-      'queued' => AppLocalizations.of(context).taxKpiPending,
+      'succeeded' => appL10n().statusSucceeded,
+      'failed' => appL10n().statusFailed,
+      'running' => appL10n().aiSubagentStatusRunning,
+      'queued' => appL10n().taxKpiPending,
       _ => state,
     };
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -266,7 +267,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
     if (accounts.isEmpty) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).glRepNoSubsidiaryAccountWasFound,
+        message: appL10n().glRepNoSubsidiaryAccountWasFound,
       );
       return;
     }
@@ -314,7 +315,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
     final rialCurrencyId = _rialCurrencyId ?? _findRialCurrencyId(_currencies);
 
     setState(() => _isExportingElectronic = true);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     try {
       final api = ApiClient();
@@ -340,7 +341,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
 
       final data = response.data;
       if (data == null || data.isEmpty) {
-        throw Exception(AppLocalizations.of(context).glRepEmptyServerResponse);
+        throw Exception(appL10n().glRepEmptyServerResponse);
       }
 
       final exportFormat = response.headers.value('x-export-format')?.toLowerCase() ?? 'xlsx';
@@ -383,7 +384,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
       }
     }
     def ??= _currencies.isNotEmpty ? _currencies.first : null;
-    if (def == null) return AppLocalizations.of(context).taxCurrencyRial;
+    if (def == null) return appL10n().taxCurrencyRial;
     return currencyUnitLabelFromBusinessCurrencyMap(def);
   }
 
@@ -409,9 +410,9 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
     final formatted = DataTableUtils.formatNumber(b.abs());
     final type = (balanceType?.toString() ?? '').toLowerCase();
     if (type == 'debit') {
-      return AppLocalizations.of(context).glRepP0Debit('${formatted}');
+      return appL10n().glRepP0Debit('${formatted}');
     } else if (type == 'credit') {
-      return AppLocalizations.of(context).glRepP0Credit('${formatted}');
+      return appL10n().glRepP0Credit('${formatted}');
     }
     return formatted;
   }
@@ -428,7 +429,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
       columns: [
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          appL10n().yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final date = m['document_date'];
@@ -448,27 +449,27 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         ),
         TextColumn(
           'document_type_name',
-          AppLocalizations.of(context).documentType,
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          AppLocalizations.of(context).docDetailsDocumentNumber,
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).workflowFieldDocDescription,
+          appL10n().workflowFieldDocDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
         TextColumn(
           'counterpart_name',
-          AppLocalizations.of(context).fixedAssetsCounterparty,
+          appL10n().fixedAssetsCounterparty,
           formatter: (item) => (item as Map<String, dynamic>)['counterpart_name']?.toString() ?? '',
         ),
         NumberColumn(
           'debit',
-          AppLocalizations.of(context).debit,
+          appL10n().debit,
           formatter: (item) => _formatLedgerAmount(
             item as Map<String, dynamic>,
             'debit',
@@ -477,7 +478,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         ),
         NumberColumn(
           'credit',
-          AppLocalizations.of(context).credit,
+          appL10n().credit,
           formatter: (item) => _formatLedgerAmount(
             item as Map<String, dynamic>,
             'credit',
@@ -486,7 +487,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         ),
         TextColumn(
           'balance',
-          AppLocalizations.of(context).installmentsTableRemaining,
+          appL10n().installmentsTableRemaining,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final balance = m['balance'];
@@ -506,8 +507,8 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
       pdfEndpoint: '/api/v1/businesses/${widget.businessId}/reports/general-ledger/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'debit': AppLocalizations.of(context).totalsDebit,
-        'credit': AppLocalizations.of(context).totalsCredit,
+        'debit': appL10n().totalsDebit,
+        'credit': appL10n().totalsCredit,
       },
       defaultSortBy: 'document_date',
       defaultSortDesc: false,
@@ -525,17 +526,17 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
         : const Icon(Icons.upload_file_outlined);
     if (compact) {
       return IconButton(
-        tooltip: AppLocalizations.of(context).glRepElectronicLedgerExportInTheTax,
+        tooltip: appL10n().glRepElectronicLedgerExportInTheTax,
         onPressed: _isExportingElectronic ? null : _exportElectronicBooks,
         icon: icon,
       );
     }
     return Tooltip(
-      message: AppLocalizations.of(context).glRepElectronicLedgerExportInTheTax,
+      message: appL10n().glRepElectronicLedgerExportInTheTax,
       child: FilledButton.tonalIcon(
         onPressed: _isExportingElectronic ? null : _exportElectronicBooks,
         icon: icon,
-        label: Text(AppLocalizations.of(context).glRepElectronicLedger),
+        label: Text(appL10n().glRepElectronicLedger),
       ),
     );
   }
@@ -550,7 +551,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.select_all, size: 18),
-      label: Text(AppLocalizations.of(context).glRepSelectAllSubsidiaryAccounts),
+      label: Text(appL10n().glRepSelectAllSubsidiaryAccounts),
     );
   }
 
@@ -564,8 +565,8 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
           avatar: const Icon(Icons.account_tree_outlined, size: 16),
           label: Text(
             _allMoeinsSelected
-                ? AppLocalizations.of(context).glRepAllSubsidiaryAccountsP0Accounts('${_selectedAccounts.length}')
-                : AppLocalizations.of(context).glRepP0AccountsSelected('${_selectedAccounts.length}'),
+                ? appL10n().glRepAllSubsidiaryAccountsP0Accounts('${_selectedAccounts.length}')
+                : appL10n().glRepP0AccountsSelected('${_selectedAccounts.length}'),
             style: const TextStyle(fontSize: 12),
           ),
           onDeleted: _clearSelectedAccounts,
@@ -614,7 +615,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
               DropdownButtonFormField<int>(
                 value: _selectedFiscalYearId,
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                  hintText: appL10n().installmentsFiltersFiscalYear,
                   border: const OutlineInputBorder(),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   isDense: true,
@@ -647,7 +648,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   setState(() => _fromDate = date);
                   _refreshData();
                 },
-                hintText: AppLocalizations.of(context).dateFrom,
+                hintText: appL10n().dateFrom,
               ),
             ),
             cell(
@@ -658,7 +659,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   setState(() => _toDate = date);
                   _refreshData();
                 },
-                hintText: AppLocalizations.of(context).dateTo,
+                hintText: appL10n().dateTo,
               ),
             ),
             cell(
@@ -666,7 +667,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   ? DropdownButtonFormField<int?>(
                 value: _selectedCurrencyId,
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).loanFacilitySummaryCurrency,
+                  hintText: appL10n().loanFacilitySummaryCurrency,
                   border: const OutlineInputBorder(),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   isDense: true,
@@ -674,7 +675,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                 ),
                 isExpanded: true,
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text(AppLocalizations.of(context).pplTxAllCurrenciesBaseEquivalent)),
+                  DropdownMenuItem<int?>(value: null, child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent)),
                   ..._currencies.map<DropdownMenuItem<int?>>((c) {
                     final id = c['id'] as int?;
                     final code = (c['code'] ?? '').toString();
@@ -721,12 +722,12 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   _refreshData();
                 },
                 allowNull: true,
-                labelText: AppLocalizations.of(context).glRepProjectAll,
+                labelText: appL10n().glRepProjectAll,
               ),
             ),
             cell(
               CheckboxListTile(
-                title: Text(AppLocalizations.of(context).glRepIncludeDraftDocuments, style: TextStyle(fontSize: 13)),
+                title: Text(appL10n().glRepIncludeDraftDocuments, style: TextStyle(fontSize: 13)),
                 value: _includeProforma,
                 onChanged: (value) {
                   setState(() => _includeProforma = value ?? false);
@@ -750,7 +751,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
               TextButton.icon(
                 onPressed: _clearSelectedAccounts,
                 icon: const Icon(Icons.clear_all, size: 18),
-                label: Text(AppLocalizations.of(context).glRepClearSelection),
+                label: Text(appL10n().glRepClearSelection),
               ),
           ],
         ),
@@ -763,8 +764,8 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                 businessId: widget.businessId,
                 selectedAccount: _accountToAdd,
                 onChanged: _addAccount,
-                label: AppLocalizations.of(context).addAccount,
-                hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
+                label: appL10n().addAccount,
+                hintText: appL10n().workflowConfigSelectAccount,
               ),
             ),
             if (!isMobile) const SizedBox(width: 12),
@@ -776,7 +777,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                   children: _selectedAccounts.isEmpty
                       ? [
                           Text(
-                            AppLocalizations.of(context).glRepNoAccountSelected,
+                            appL10n().glRepNoAccountSelected,
                             style: TextStyle(color: cs.error, fontSize: 12),
                           ),
                         ]
@@ -799,10 +800,10 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
 
   Widget _buildSummaryCards(BuildContext context, ColorScheme cs, bool isMobile) {
     final cards = [
-      (AppLocalizations.of(context).glRepOpeningBalance, _formatBalance(_summary!['opening_balance'], _summary!['opening_balance_type'])),
-      (AppLocalizations.of(context).totalsDebit, _formatNumber(_summary!['total_debit'])),
-      (AppLocalizations.of(context).totalsCredit, _formatNumber(_summary!['total_credit'])),
-      (AppLocalizations.of(context).glRepClosingBalance, _formatBalance(_summary!['closing_balance'], _summary!['closing_balance_type'])),
+      (appL10n().glRepOpeningBalance, _formatBalance(_summary!['opening_balance'], _summary!['opening_balance_type'])),
+      (appL10n().totalsDebit, _formatNumber(_summary!['total_debit'])),
+      (appL10n().totalsCredit, _formatNumber(_summary!['total_credit'])),
+      (appL10n().glRepClosingBalance, _formatBalance(_summary!['closing_balance'], _summary!['closing_balance_type'])),
     ];
     if (isMobile) {
       return Column(
@@ -852,7 +853,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
 
@@ -888,7 +889,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                         Icon(Icons.filter_list, size: 20, color: cs.primary),
                         const SizedBox(width: 8),
                         Text(
-                          AppLocalizations.of(context).filters,
+                          appL10n().filters,
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -896,7 +897,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                         const SizedBox(width: 8),
                         if (_selectedAccounts.isNotEmpty)
                           Text(
-                            AppLocalizations.of(context).glRepP0Accounts('${_selectedAccounts.length}'),
+                            appL10n().glRepP0Accounts('${_selectedAccounts.length}'),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: cs.onSurface.withOpacity(0.7),
                             ),
@@ -905,7 +906,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                     ),
                     subtitle: _selectedAccounts.isEmpty
                         ? Text(
-                            AppLocalizations.of(context).glRepSelectAtLeastOneAccount,
+                            appL10n().glRepSelectAtLeastOneAccount,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: cs.error.withOpacity(0.9),
                             ),
@@ -933,7 +934,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                               Icon(Icons.account_tree_outlined, size: 48, color: cs.onSurface.withOpacity(0.5)),
                               const SizedBox(height: 12),
                               Text(
-                                AppLocalizations.of(context).glRepPleaseSelectAtLeastOneAccount,
+                                appL10n().glRepPleaseSelectAtLeastOneAccount,
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: cs.onSurface.withOpacity(0.7),
@@ -957,7 +958,7 @@ class _GeneralLedgerReportPageState extends State<GeneralLedgerReportPage> {
                                             child: CircularProgressIndicator(strokeWidth: 2),
                                           )
                                         : const Icon(Icons.select_all),
-                                    label: Text(AppLocalizations.of(context).glRepSelectAllSubsidiaryAccounts),
+                                    label: Text(appL10n().glRepSelectAllSubsidiaryAccounts),
                                   ),
                                   _buildElectronicExportButton(),
                                 ],

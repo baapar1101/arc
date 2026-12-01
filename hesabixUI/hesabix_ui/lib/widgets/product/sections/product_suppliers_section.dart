@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../models/person_model.dart';
 import '../../../models/person_social_platforms.dart';
@@ -161,7 +162,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final spacing = ResponsiveHelper.getGridSpacing(context);
     final theme = Theme.of(context);
 
@@ -174,10 +175,10 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppLocalizations.of(context).productSuppliersTitle, style: theme.textTheme.titleMedium),
+                  Text(appL10n().productSuppliersTitle, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    AppLocalizations.of(context).prodSupSupplySourcesForThisProductWith,
+                    appL10n().prodSupSupplySourcesForThisProductWith,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -188,7 +189,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             FilledButton.tonalIcon(
               onPressed: _addSupplier,
               icon: const Icon(Icons.add, size: 18),
-              label: Text(AppLocalizations.of(context).prodSupAddSupplier),
+              label: Text(appL10n().prodSupAddSupplier),
             ),
           ],
         ),
@@ -201,7 +202,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              AppLocalizations.of(context).prodSupNoSuppliersYetUseTheButton,
+              appL10n().prodSupNoSuppliersYetUseTheButton,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -236,12 +237,12 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
               children: [
                 Expanded(
                   child: Text(
-                    row.displayLabel(AppLocalizations.of(context)),
+                    row.displayLabel(appL10n()),
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 FilterChip(
-                  label: Text(AppLocalizations.of(context).productSupplierPreferred),
+                  label: Text(appL10n().productSupplierPreferred),
                   selected: row.isPreferred,
                   onSelected: (_) => _setPreferred(index),
                   avatar: Icon(
@@ -250,7 +251,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                   ),
                 ),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                  tooltip: appL10n().reportTemplateDelete,
                   onPressed: () => _removeSupplier(index),
                   icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
                 ),
@@ -259,9 +260,9 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             SizedBox(height: spacing),
             PersonComboboxWidget(
               businessId: widget.businessId,
-              label: AppLocalizations.of(context).prodSupSelectFromPeopleOptional,
-              hintText: AppLocalizations.of(context).prodSupSearchARegisteredSupplier,
-              personTypes: [AppLocalizations.of(context).personTypeSupplier],
+              label: appL10n().prodSupSelectFromPeopleOptional,
+              hintText: appL10n().prodSupSearchARegisteredSupplier,
+              personTypes: [appL10n().personTypeSupplier],
               selectedPerson: _personForRow(row, index),
               onChanged: (p) => _onPersonSelected(index, p),
               dense: true,
@@ -270,8 +271,8 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             TextFormField(
               initialValue: row.name,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).prodSupNameCompany,
-                helperText: AppLocalizations.of(context).prodSupFilledAutomaticallyWhenAPersonIs,
+                labelText: appL10n().prodSupNameCompany,
+                helperText: appL10n().prodSupFilledAutomaticallyWhenAPersonIs,
               ),
               onChanged: (v) => _updateSupplier(index, row.copyWith(name: v)),
             ),
@@ -279,7 +280,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             TextFormField(
               initialValue: row.website ?? '',
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).personWebsite,
+                labelText: appL10n().personWebsite,
                 prefixIcon: Icon(Icons.language_outlined),
               ),
               keyboardType: TextInputType.url,
@@ -295,7 +296,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                   child: TextFormField(
                     initialValue: row.phone ?? '',
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).userPhone,
+                      labelText: appL10n().userPhone,
                       prefixIcon: Icon(Icons.phone_outlined),
                     ),
                     keyboardType: TextInputType.phone,
@@ -310,7 +311,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                   child: TextFormField(
                     initialValue: row.email ?? '',
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).email,
+                      labelText: appL10n().email,
                       prefixIcon: Icon(Icons.email_outlined),
                     ),
                     keyboardType: TextInputType.emailAddress,
@@ -326,8 +327,8 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             TextFormField(
               initialValue: row.notes ?? '',
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
-                helperText: AppLocalizations.of(context).prodSupOrderTermsWarehouseAddressNotesAnd,
+                labelText: appL10n().reportTemplateFieldDescription,
+                helperText: appL10n().prodSupOrderTermsWarehouseAddressNotesAnd,
               ),
               maxLines: 3,
               onChanged: (v) => _updateSupplier(

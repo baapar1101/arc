@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import 'admin_compact_scaffold.dart';
 import '../../services/monitoring_service.dart';
@@ -162,7 +163,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                '${AppLocalizations.of(context).dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
+                '${appL10n().dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
               ),
               backgroundColor: SemanticColorResolver.negative(context),
             ),
@@ -203,16 +204,16 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
     final hub = context.settingsHub;
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsSystemMonitoring,
+      title: appL10n().settingsSystemMonitoring,
       bottom: TabBar(
         controller: _tabController,
         labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         unselectedLabelStyle: const TextStyle(fontSize: 12),
         tabs: [
-          Tab(text: AppLocalizations.of(context).aSystemMonitoringPageOverview),
-          Tab(text: AppLocalizations.of(context).aSystemMonitoringPageHardware),
-          Tab(text: AppLocalizations.of(context).aSystemMonitoringPageServices),
-          Tab(text: AppLocalizations.of(context).importWarningsTitle),
+          Tab(text: appL10n().aSystemMonitoringPageOverview),
+          Tab(text: appL10n().aSystemMonitoringPageHardware),
+          Tab(text: appL10n().aSystemMonitoringPageServices),
+          Tab(text: appL10n().importWarningsTitle),
         ],
       ),
       actions: [
@@ -230,20 +231,20 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
             }
           },
           tooltip: _useWebSocket
-              ? AppLocalizations.of(context).aSystemMonitoringPageWebsocketOn
-              : AppLocalizations.of(context).aSystemMonitoringPageWebsocketOff,
+              ? appL10n().aSystemMonitoringPageWebsocketOn
+              : appL10n().aSystemMonitoringPageWebsocketOff,
         ),
         IconButton(
           icon: Icon(_autoRefresh ? Icons.pause : Icons.play_arrow, size: 20),
           onPressed: _toggleAutoRefresh,
           tooltip: _autoRefresh
-              ? AppLocalizations.of(context).serviceLogsPauseAutoRefreshTooltip
-              : AppLocalizations.of(context).serviceLogsResumeAutoRefreshTooltip,
+              ? appL10n().serviceLogsPauseAutoRefreshTooltip
+              : appL10n().serviceLogsResumeAutoRefreshTooltip,
         ),
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: () => _loadData(),
-          tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+          tooltip: appL10n().pluginMarketplaceRefresh,
         ),
       ],
       body: _isLoading && _hardwareMetrics == null
@@ -254,7 +255,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        AppLocalizations.of(context).dataLoadingError,
+                        appL10n().dataLoadingError,
                         style: hub.cardSubtitleStyle(
                           theme.textTheme,
                           color: SemanticColorResolver.negative(context),
@@ -263,7 +264,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => _loadData(),
-                        child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        child: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -287,7 +288,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_hardwareMetrics != null) ...[
-            _buildSectionTitle(theme, AppLocalizations.of(context).aSystemMonitoringPageResourceSummary),
+            _buildSectionTitle(theme, appL10n().aSystemMonitoringPageResourceSummary),
             const SizedBox(height: 8),
             _buildSummaryCards(theme),
             const SizedBox(height: 16),
@@ -296,7 +297,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_cpuHistory.isNotEmpty) ...[
             MetricLineChart(
               data: _cpuHistory,
-              title: AppLocalizations.of(context).aSystemMonitoringPageCpuUsage,
+              title: appL10n().aSystemMonitoringPageCpuUsage,
               color: SemanticColorResolver.info(context),
               unit: '%',
               maxY: 100,
@@ -307,7 +308,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_memoryHistory.isNotEmpty) ...[
             AreaChartWidget(
               data: _memoryHistory,
-              title: AppLocalizations.of(context).aSystemMonitoringPageMemoryUsage,
+              title: appL10n().aSystemMonitoringPageMemoryUsage,
               color: SemanticColorResolver.positive(context),
               unit: '%',
               maxY: 100,
@@ -316,7 +317,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           ],
 
           if (_servicesStatus != null) ...[
-            _buildSectionTitle(theme, AppLocalizations.of(context).aSystemMonitoringPageServiceStatus),
+            _buildSectionTitle(theme, appL10n().aSystemMonitoringPageServiceStatus),
             const SizedBox(height: 8),
             _buildServicesGrid(theme),
           ],
@@ -327,7 +328,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
 
   Widget _buildHardwareTab(ThemeData theme) {
     if (_hardwareMetrics == null) {
-      return Center(child: Text(AppLocalizations.of(context).workflowNoData));
+      return Center(child: Text(appL10n().workflowNoData));
     }
 
     final cpu = _hardwareMetrics!['cpu'] as Map? ?? {};
@@ -354,7 +355,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 child: MetricGauge(
                   value: memory['percent'] as double? ?? 0.0,
                   maxValue: 100.0,
-                  title: AppLocalizations.of(context).aAiPromptsAdminPageMemory,
+                  title: appL10n().aAiPromptsAdminPageMemory,
                   unit: '%',
                 ),
               ),
@@ -367,7 +368,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 child: MetricGauge(
                   value: disk['percent'] as double? ?? 0.0,
                   maxValue: 100.0,
-                  title: AppLocalizations.of(context).aSystemMonitoringPageDisk,
+                  title: appL10n().aSystemMonitoringPageDisk,
                   unit: '%',
                 ),
               ),
@@ -379,7 +380,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_cpuHistory.isNotEmpty)
             MetricLineChart(
               data: _cpuHistory,
-              title: AppLocalizations.of(context).aSystemMonitoringPageCpuHistory,
+              title: appL10n().aSystemMonitoringPageCpuHistory,
               color: SemanticColorResolver.info(context),
               unit: '%',
             ),
@@ -387,7 +388,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
           if (_memoryHistory.isNotEmpty)
             AreaChartWidget(
               data: _memoryHistory,
-              title: AppLocalizations.of(context).aSystemMonitoringPageMemoryHistory,
+              title: appL10n().aSystemMonitoringPageMemoryHistory,
               color: SemanticColorResolver.positive(context),
               unit: '%',
             ),
@@ -398,7 +399,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
 
   Widget _buildServicesTab(ThemeData theme) {
     if (_servicesStatus == null) {
-      return Center(child: Text(AppLocalizations.of(context).workflowNoData));
+      return Center(child: Text(appL10n().workflowNoData));
     }
 
     return SingleChildScrollView(
@@ -418,7 +419,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                   Icon(Icons.check_circle, size: 64, color: SemanticColorResolver.positive(context)),
                   const SizedBox(height: 16),
                   Text(
-                    AppLocalizations.of(context).aSystemMonitoringPageNoActiveAlerts,
+                    appL10n().aSystemMonitoringPageNoActiveAlerts,
                     style: context.settingsHub.cardTitleStyle(
                       theme.textTheme,
                       color: theme.colorScheme.onSurface,
@@ -457,7 +458,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
         Expanded(
           child: _buildMetricCard(
             theme,
-            AppLocalizations.of(context).aAiPromptsAdminPageMemory,
+            appL10n().aAiPromptsAdminPageMemory,
             '${memory['percent']?.toStringAsFixed(1) ?? '0'}%',
             _getStatusColor(memory['percent'] as double? ?? 0),
             Icons.storage,
@@ -600,7 +601,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                   if (status['version'] != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      '${AppLocalizations.of(context).oaVersion}: ${status['version']}',
+                      '${appL10n().oaVersion}: ${status['version']}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.grey[600],
                       ),
@@ -684,7 +685,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 Expanded(
                   child: _buildStatItem(
                     theme,
-                    AppLocalizations.of(context).taxKpiPending,
+                    appL10n().taxKpiPending,
                     pending.toString(),
                     Icons.hourglass_empty,
                     pending > 10 ? SemanticColorResolver.warning(context) : SemanticColorResolver.info(context),
@@ -694,7 +695,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 Expanded(
                   child: _buildStatItem(
                     theme,
-                    AppLocalizations.of(context).today,
+                    appL10n().today,
                     reviewedToday.toString(),
                     Icons.check_circle_outline,
                     SemanticColorResolver.positive(context),
@@ -709,7 +710,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                   Icon(Icons.access_time, size: 14, color: Colors.grey[600]),
                   const SizedBox(width: 4),
                   Text(
-                    '${AppLocalizations.of(context).lastActive}: ${_formatLastActivity(lastActivity)}',
+                    '${appL10n().lastActive}: ${_formatLastActivity(lastActivity)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: Colors.grey[600],
                     ),
@@ -772,14 +773,14 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       final now = DateTime.now();
       final diff = now.difference(dt);
       
-      if (diff.inMinutes < 1) return AppLocalizations.of(context).justNow;
+      if (diff.inMinutes < 1) return appL10n().justNow;
       if (diff.inMinutes < 60) {
-        return AppLocalizations.of(context).aSystemMonitoringPageP0MAgo('${diff.inMinutes}');
+        return appL10n().aSystemMonitoringPageP0MAgo('${diff.inMinutes}');
       }
       if (diff.inHours < 24) {
-        return AppLocalizations.of(context).aSystemMonitoringPageP0HAgo('${diff.inHours}');
+        return appL10n().aSystemMonitoringPageP0HAgo('${diff.inHours}');
       }
-      return AppLocalizations.of(context).aSystemMonitoringPageP0DAgo('${diff.inDays}');
+      return appL10n().aSystemMonitoringPageP0DAgo('${diff.inDays}');
     } catch (e) {
       return isoTime;
     }
@@ -790,18 +791,18 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(AppLocalizations.of(context).aSystemMonitoringPageRestartWorker),
+          title: Text(appL10n().aSystemMonitoringPageRestartWorker),
           content: Text(
-            AppLocalizations.of(context).aSystemMonitoringPageRestartTheNotificationModerationWorker,
+            appL10n().aSystemMonitoringPageRestartTheNotificationModerationWorker,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+              child: Text(appL10n().aiVoiceAdminCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(AppLocalizations.of(context).serviceLogsRestart),
+              child: Text(appL10n().serviceLogsRestart),
             ),
           ],
         ),
@@ -812,7 +813,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       // نمایش loading
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).aSystemMonitoringPageRestartingWorker)),
+          SnackBar(content: Text(appL10n().aSystemMonitoringPageRestartingWorker)),
         );
       }
       
@@ -825,7 +826,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).aSystemMonitoringPageWorkerRestarted),
+            content: Text(appL10n().aSystemMonitoringPageWorkerRestarted),
             backgroundColor: SemanticColorResolver.positive(context),
           ),
         );
@@ -840,7 +841,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${AppLocalizations.of(context).aSystemMonitoringPageRestartFailed}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().aSystemMonitoringPageRestartFailed}: ${ErrorExtractor.forContext(e, context)}',
             ),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
@@ -878,7 +879,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                 PopupMenuButton(
                   itemBuilder: (context) => [
                     PopupMenuItem(
-                      child: Text(AppLocalizations.of(context).businessConfirmation),
+                      child: Text(appL10n().businessConfirmation),
                       onTap: () {
                         Future.delayed(Duration.zero, () {
                           _service.acknowledgeAlert(alert['id'] as int);
@@ -887,7 +888,7 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
                       },
                     ),
                     PopupMenuItem(
-                      child: Text(AppLocalizations.of(context).telephonyResolved),
+                      child: Text(appL10n().telephonyResolved),
                       onTap: () {
                         Future.delayed(Duration.zero, () {
                           _service.resolveAlert(alert['id'] as int);
@@ -969,13 +970,13 @@ class _SystemMonitoringPageState extends State<SystemMonitoringPage> with Single
   String _translateStatus(String status) {
     switch (status.toLowerCase()) {
       case 'online':
-        return AppLocalizations.of(context).distributionPresenceOnline;
+        return appL10n().distributionPresenceOnline;
       case 'offline':
-        return AppLocalizations.of(context).distributionPresenceOffline;
+        return appL10n().distributionPresenceOffline;
       case 'degraded':
-        return AppLocalizations.of(context).aSystemMonitoringPageDegraded;
+        return appL10n().aSystemMonitoringPageDegraded;
       case 'disabled':
-        return AppLocalizations.of(context).authChannelUnavailable;
+        return appL10n().authChannelUnavailable;
       default:
         return status;
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../../controllers/product_form_controller.dart';
@@ -164,7 +165,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   @override
   Widget build(BuildContext context) {
     // اگر نوع کالا "خدمت" است، بخش کنترل موجودی را نمایش نده
-    final isService = widget.formData.itemType == AppLocalizations.of(context).serviceType;
+    final isService = widget.formData.itemType == appL10n().serviceType;
     
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,7 +189,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
 
 
   Widget _buildInventorySection(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -201,7 +202,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).prInvInventoryMode,
+                  appL10n().prInvInventoryMode,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -211,12 +212,12 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   segments: [
                     ButtonSegment(
                       value: 'bulk',
-                      label: Text(AppLocalizations.of(context).prInvBulk),
+                      label: Text(appL10n().prInvBulk),
                       icon: Icon(Icons.inventory_2_outlined),
                     ),
                     ButtonSegment(
                       value: 'unique',
-                      label: Text(AppLocalizations.of(context).prInvUnique),
+                      label: Text(appL10n().prInvUnique),
                       icon: Icon(Icons.qr_code_scanner),
                     ),
                   ],
@@ -239,14 +240,14 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   SwitchListTile(
                     value: widget.formData.trackSerial,
                     onChanged: (value) => _updateFormData(widget.formData.copyWith(trackSerial: value)),
-                    title: Text(AppLocalizations.of(context).prInvSerialNumberTracking),
-                    subtitle: Text(AppLocalizations.of(context).prInvEachUnitWillHaveAUnique),
+                    title: Text(appL10n().prInvSerialNumberTracking),
+                    subtitle: Text(appL10n().prInvEachUnitWillHaveAUnique),
                   ),
                   SwitchListTile(
                     value: widget.formData.trackBarcode,
                     onChanged: (value) => _updateFormData(widget.formData.copyWith(trackBarcode: value)),
-                    title: Text(AppLocalizations.of(context).prInvBarcodeTracking),
-                    subtitle: Text(AppLocalizations.of(context).prInvEachUnitWillHaveAUnique2),
+                    title: Text(appL10n().prInvBarcodeTracking),
+                    subtitle: Text(appL10n().prInvEachUnitWillHaveAUnique2),
                   ),
                 ],
                 // هشدار اگر trackInventory غیرفعال باشد
@@ -414,8 +415,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
             onChanged: (warehouseId) {
               _updateFormData(widget.formData.copyWith(defaultWarehouseId: warehouseId));
             },
-            label: AppLocalizations.of(context).prInvDefaultWarehouse,
-            hintText: AppLocalizations.of(context).prInvSelectDefaultWarehouse,
+            label: appL10n().prInvDefaultWarehouse,
+            hintText: appL10n().prInvSelectDefaultWarehouse,
             isRequired: false,
             selectDefaultWhenUnset: true,
           ),
@@ -548,7 +549,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).prInvOpeningQuantityOpeningBalance,
+              appL10n().prInvOpeningQuantityOpeningBalance,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -562,7 +563,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
             if (fyTitle != null && fyTitle.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(AppLocalizations.of(context).openingBalFiscalYearP0('${fyTitle}')),
+                child: Text(appL10n().openingBalFiscalYearP0('${fyTitle}')),
               ),
             if (readonly)
               Container(
@@ -606,7 +607,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   ),
                 ),
               Text(
-                AppLocalizations.of(context).prInvTheQuantityIsPostedOnThe,
+                appL10n().prInvTheQuantityIsPostedOnThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -616,8 +617,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 controller: _openingQuantityController,
                 readOnly: readonly || loading,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).prInvOpeningQuantity,
-                  hintText: AppLocalizations.of(context).prInvForExample100,
+                  labelText: appL10n().prInvOpeningQuantity,
+                  hintText: appL10n().prInvForExample100,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -631,8 +632,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 controller: _openingCostPriceController,
                 readOnly: readonly || loading,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).prInvUnitCost,
-                  hintText: AppLocalizations.of(context).prInvToDebitTheInventoryAccount,
+                  labelText: appL10n().prInvUnitCost,
+                  hintText: appL10n().prInvToDebitTheInventoryAccount,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -649,8 +650,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                       controller: _openingQuantityController,
                       readOnly: readonly || loading,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).prInvOpeningQuantity,
-                        hintText: AppLocalizations.of(context).prInvForExample100,
+                        labelText: appL10n().prInvOpeningQuantity,
+                        hintText: appL10n().prInvForExample100,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
@@ -666,8 +667,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                       controller: _openingCostPriceController,
                       readOnly: readonly || loading,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).prInvUnitCost,
-                        hintText: AppLocalizations.of(context).prInvToDebitTheInventoryAccount,
+                        labelText: appL10n().prInvUnitCost,
+                        hintText: appL10n().prInvToDebitTheInventoryAccount,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
@@ -685,7 +686,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 controller: _openingLotCodeController,
                 readOnly: readonly || loading,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).openingBalanceLotCode,
+                  labelText: appL10n().openingBalanceLotCode,
                 ),
                 onChanged: (readonly || loading)
                     ? null
@@ -698,7 +699,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   onChanged: (readonly || loading)
                       ? null
                       : controller.setOpeningBalanceManufacturingDate,
-                  labelText: AppLocalizations.of(context).openingBalanceManufacturing,
+                  labelText: appL10n().openingBalanceManufacturing,
                   enabled: !(readonly || loading),
                   calendarController: _calendar!,
                 ),
@@ -708,7 +709,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   onChanged: (readonly || loading)
                       ? null
                       : controller.setOpeningBalanceExpiryDate,
-                  labelText: AppLocalizations.of(context).openingBalanceExpiry,
+                  labelText: appL10n().openingBalanceExpiry,
                   enabled: !(readonly || loading),
                   calendarController: _calendar!,
                 ),
@@ -721,7 +722,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   }
 
   Widget _buildPricingSection(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -779,16 +780,16 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                Text(AppLocalizations.of(context).prInvFxPriceMultiCurrency, style: Theme.of(context).textTheme.titleSmall),
+                Text(appL10n().prInvFxPriceMultiCurrency, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int?>(
                   value: widget.formData.priceFxCurrencyId,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).prInvFxPriceCurrency,
+                    labelText: appL10n().prInvFxPriceCurrency,
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                    DropdownMenuItem<int?>(value: null, child: Text('—')),
                     ...widget.currencies.map((c) {
                       final id = (c['id'] as num?)?.toInt();
                       final label =
@@ -803,7 +804,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 const SizedBox(height: 12),
                 TextFormField(
                   initialValue: formatNumberForInput(widget.formData.salesPriceFx),
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).prInvFxSalesPrice),
+                  decoration: InputDecoration(labelText: appL10n().prInvFxSalesPrice),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     const EnglishDigitsFormatter(),
@@ -818,7 +819,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 const SizedBox(height: 12),
                 TextFormField(
                   initialValue: formatNumberForInput(widget.formData.purchasePriceFx),
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).prInvFxPurchasePrice),
+                  decoration: InputDecoration(labelText: appL10n().prInvFxPurchasePrice),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     const EnglishDigitsFormatter(),
@@ -832,8 +833,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).prInvAutoUpdateBasePriceFromThe),
-                  subtitle: Text(AppLocalizations.of(context).prInvAfterANewRateIsSaved),
+                  title: Text(appL10n().prInvAutoUpdateBasePriceFromThe),
+                  subtitle: Text(appL10n().prInvAfterANewRateIsSaved),
                   value: widget.formData.autoUpdateBaseFromFx,
                   onChanged: (v) => _updateFormData(
                     widget.formData.copyWith(autoUpdateBaseFromFx: v),
@@ -842,8 +843,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                 if (widget.productId != null) ...[
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(AppLocalizations.of(context).prInvSyncWithTheDefaultPriceList),
-                    subtitle: Text(AppLocalizations.of(context).prInvAfterSyncUpdateTheBaseSales),
+                    title: Text(appL10n().prInvSyncWithTheDefaultPriceList),
+                    subtitle: Text(appL10n().prInvAfterSyncUpdateTheBaseSales),
                     value: _syncPriceListWithFx,
                     onChanged: _syncingFxBase
                         ? null
@@ -863,8 +864,8 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             )
                           : const Icon(Icons.currency_exchange, size: 18),
                       label: Text(_syncingFxBase
-                          ? AppLocalizations.of(context).prInvUpdating
-                          : AppLocalizations.of(context).prInvUpdateBasePriceFromTheRate),
+                          ? appL10n().prInvUpdating
+                          : appL10n().prInvUpdateBasePriceFromTheRate),
                     ),
                   ),
                 ],
@@ -876,7 +877,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   }
 
   Widget _buildPerPriceListPricing(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -966,7 +967,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.layers, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text(AppLocalizations.of(context).prInvLevelP0('${it['tier_name']}')),
+                              Text(appL10n().prInvLevelP0('${it['tier_name']}')),
                             ],
                           ),
                         ],
@@ -976,7 +977,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.shopping_cart, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text(AppLocalizations.of(context).prInvMinimumQuantityP0('${minQty.toStringAsFixed(0)}')),
+                              Text(appL10n().prInvMinimumQuantityP0('${minQty.toStringAsFixed(0)}')),
                             ],
                           ),
                         ],
@@ -1015,7 +1016,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.layers, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text(AppLocalizations.of(context).prInvLevelP0('${it['tier_name']}')),
+                              Text(appL10n().prInvLevelP0('${it['tier_name']}')),
                             ],
                           ),
                         ],
@@ -1025,7 +1026,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                             children: [
                               Icon(Icons.shopping_cart, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                               const SizedBox(width: 4),
-                              Text(AppLocalizations.of(context).prInvMinimumQuantityP0('${minQty.toStringAsFixed(0)}')),
+                              Text(appL10n().prInvMinimumQuantityP0('${minQty.toStringAsFixed(0)}')),
                             ],
                           ),
                         ],
@@ -1060,20 +1061,20 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   String _resolvePriceListTitle(dynamic id) {
     if (id == null) return '-';
     final idNum = _toNum(id);
-    if (idNum == null) return AppLocalizations.of(context).prInvListP0('${id.toString()}');
+    if (idNum == null) return appL10n().prInvListP0('${id.toString()}');
     for (final pl in widget.priceLists) {
       final plId = _toNum(pl['id']);
       if (plId != null && plId == idNum) {
         return (pl['name'] ?? '').toString();
       }
     }
-    return AppLocalizations.of(context).prInvListP0('${id.toString()}');
+    return appL10n().prInvListP0('${id.toString()}');
   }
   
   String _resolveCurrencyTitle(dynamic id) {
     if (id == null) return '-';
     final idNum = _toNum(id);
-    if (idNum == null) return AppLocalizations.of(context).crmEntLeftCurrencyP0('${id.toString()}');
+    if (idNum == null) return appL10n().crmEntLeftCurrencyP0('${id.toString()}');
     for (final c in widget.currencies) {
       final cId = _toNum(c['id']);
       if (cId != null && cId == idNum) {
@@ -1082,7 +1083,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
         return code.isNotEmpty ? '$title ($code)' : title;
       }
     }
-    return AppLocalizations.of(context).crmEntLeftCurrencyP0('${id.toString()}');
+    return appL10n().crmEntLeftCurrencyP0('${id.toString()}');
   }
   
   String _formatPrice(dynamic price) {
@@ -1110,7 +1111,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
   }
 
   void _showNoPriceListsWarning(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1199,7 +1200,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
     }
     num price = _toNum(existing?['price']) ?? 0;
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     await showDialog<bool>(
       context: context,
@@ -1364,7 +1365,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
     final productId = widget.productId;
     if (productId == null) return;
     if (widget.formData.priceFxCurrencyId == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).prInvSelectTheFxPriceCurrencyFirst);
+      SnackBarHelper.showError(context, message: appL10n().prInvSelectTheFxPriceCurrencyFirst);
       return;
     }
     setState(() => _syncingFxBase = true);
@@ -1396,20 +1397,20 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
         }
         SnackBarHelper.show(
           context,
-          message: '${AppLocalizations.of(context).prInvBasePriceWasUpdatedFromThe}${result['rate'] != null ? ' (${result['rate']})' : ''}',
+          message: '${appL10n().prInvBasePriceWasUpdatedFromThe}${result['rate'] != null ? ' (${result['rate']})' : ''}',
         );
       } else {
-        final reason = result['reason']?.toString() ?? AppLocalizations.of(context).bizInfoNoChange;
+        final reason = result['reason']?.toString() ?? appL10n().bizInfoNoChange;
         final messages = <String, String>{
-          'no_fx_currency': AppLocalizations.of(context).prInvFxPriceCurrencyIsNotSet,
-          'no_rate': AppLocalizations.of(context).prInvNoExchangeRateWasFoundFor,
-          'fx_currency_is_base': AppLocalizations.of(context).prInvTheFxPriceCurrencyIsThe,
-          'auto_update_disabled': AppLocalizations.of(context).prInvAutoUpdateIsDisabled,
-          'no_base_currency': AppLocalizations.of(context).prInvTheBusinessBaseCurrencyIsNot,
+          'no_fx_currency': appL10n().prInvFxPriceCurrencyIsNotSet,
+          'no_rate': appL10n().prInvNoExchangeRateWasFoundFor,
+          'fx_currency_is_base': appL10n().prInvTheFxPriceCurrencyIsThe,
+          'auto_update_disabled': appL10n().prInvAutoUpdateIsDisabled,
+          'no_base_currency': appL10n().prInvTheBusinessBaseCurrencyIsNot,
         };
         SnackBarHelper.show(
           context,
-          message: messages[reason] ?? AppLocalizations.of(context).prInvBasePriceDidNotChangeP0('${reason}'),
+          message: messages[reason] ?? appL10n().prInvBasePriceDidNotChangeP0('${reason}'),
         );
       }
     } catch (e) {
@@ -1432,7 +1433,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
     if (statusMessage != null && statusMessage.trim().isNotEmpty) {
       return statusMessage.trim();
     }
-    return '${AppLocalizations.of(context).prInvOpeningQuantityAndUnitCostCannot}${AppLocalizations.of(context).prInvUseTheOpeningBalancePageTo}';
+    return '${appL10n().prInvOpeningQuantityAndUnitCostCannot}${appL10n().prInvUseTheOpeningBalancePageTo}';
   }
 
   Widget _buildConversionWarning() {
@@ -1474,7 +1475,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).prInvConvertToUniqueMode,
+                      appL10n().prInvConvertToUniqueMode,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: SemanticColorResolver.warning(context),
@@ -1485,7 +1486,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
               ),
               SizedBox(height: 12),
               Text(
-                AppLocalizations.of(context).prInvThisItemHasP0StockUnits('${stock}'),
+                appL10n().prInvThisItemHasP0StockUnits('${stock}'),
                 style: TextStyle(color: SemanticColorResolver.warning(context)),
               ),
               const SizedBox(height: 12),
@@ -1497,7 +1498,7 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                       // بازگشت به حالت bulk
                       _updateFormData(widget.formData.copyWith(inventoryMode: 'bulk'));
                     },
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton.icon(
@@ -1505,15 +1506,15 @@ class _ProductPricingInventorySectionState extends State<ProductPricingInventory
                       // تبدیل کالا
                       final success = await controller?.convertProductToUnique(widget.productId!);
                       if (success == true && mounted) {
-                        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).prInvTheItemWasConvertedToUnique);
+                        SnackBarHelper.showSuccess(context, message: appL10n().prInvTheItemWasConvertedToUnique);
                         // به‌روزرسانی فرم
                         setState(() {});
                       } else if (mounted) {
-                        SnackBarHelper.showError(context, message: controller?.errorMessage ?? AppLocalizations.of(context).prInvErrorConvertingTheItem);
+                        SnackBarHelper.showError(context, message: controller?.errorMessage ?? appL10n().prInvErrorConvertingTheItem);
                       }
                     },
                     icon: Icon(Icons.transform),
-                    label: Text(AppLocalizations.of(context).prInvConvertAndCreateInstances),
+                    label: Text(appL10n().prInvConvertAndCreateInstances),
                     style: FilledButton.styleFrom(
                       backgroundColor: SemanticColorResolver.warning(context),
                     ),

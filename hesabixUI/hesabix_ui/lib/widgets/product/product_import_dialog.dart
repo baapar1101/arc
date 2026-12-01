@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../person/file_picker_bridge.dart';
 import '../../core/api_client.dart';
@@ -45,7 +46,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
   Future<void> _pickFile() async {
     if (!_isInitialized) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.loading);
       }
       return;
@@ -60,7 +61,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: '${t.pickFileError}: ${ErrorExtractor.forContext(e, context)}',
@@ -99,7 +100,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
         filename: filename,
       );
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         BytesExportService.showFeedback(
           context,
           result,
@@ -108,7 +109,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: '${t.templateDownloadError}: ${ErrorExtractor.forContext(e, context)}',
@@ -161,6 +162,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
         final issues = warehouseSync?['issues_created'] ?? 0;
         final lines = warehouseSync?['lines_created'] ?? 0;
         if (mounted && (receipts != 0 || issues != 0 || lines != 0)) {
+          final t = appL10n();
           SnackBarHelper.show(
             context,
             message: t.importDlgImportCompletedP0ReceiptSAndP1IssueSWithP2WarehouseLineSWerePosted('${receipts}', '${issues}', '${lines}'),
@@ -170,7 +172,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: '${t.importError}: ${ErrorExtractor.forContext(e, context)}',
@@ -183,7 +185,7 @@ class _ProductImportDialogState extends State<ProductImportDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return ExcelImportDialogShell(
       title: t.importFromExcel,
@@ -394,7 +396,7 @@ class _ResultSummaryBodyState extends State<_ResultSummaryBody> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = widget.result['data'] as Map<String, dynamic>?;
     final summary = (data?['summary'] as Map<String, dynamic>?) ?? {};
     final errors = (data?['errors'] as List?)?.cast<Map<String, dynamic>>() ?? const [];

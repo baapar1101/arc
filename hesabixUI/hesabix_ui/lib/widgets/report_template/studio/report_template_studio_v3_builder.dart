@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import 'report_template_media_settings.dart';
@@ -490,7 +491,7 @@ class _ReportTemplateStudioV3BuilderState
     final definition = _definition(found.block['type'].toString());
     if (definition?['required'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).stV3ThisSectionIsRequiredForInvoices)),
+        SnackBar(content: Text(appL10n().stV3ThisSectionIsRequiredForInvoices)),
       );
       return;
     }
@@ -679,9 +680,9 @@ class _ReportTemplateStudioV3BuilderState
               Material(
                 child: TabBar(
                   tabs: [
-                    Tab(icon: Icon(Icons.dashboard_customize), text: AppLocalizations.of(context).stV3Design),
-                    Tab(icon: Icon(Icons.edit_note_outlined), text: AppLocalizations.of(context).page),
-                    Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).settings),
+                    Tab(icon: Icon(Icons.dashboard_customize), text: appL10n().stV3Design),
+                    Tab(icon: Icon(Icons.edit_note_outlined), text: appL10n().page),
+                    Tab(icon: Icon(Icons.tune), text: appL10n().settings),
                   ],
                 ),
               ),
@@ -715,8 +716,8 @@ class _ReportTemplateStudioV3BuilderState
                 Expanded(
                   child: Text(
                     _showLivePreview
-                        ? AppLocalizations.of(context).stV3LiveOutputPreview
-                        : AppLocalizations.of(context).stV3InteractiveDesignCanvas,
+                        ? appL10n().stV3LiveOutputPreview
+                        : appL10n().stV3InteractiveDesignCanvas,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -738,12 +739,12 @@ class _ReportTemplateStudioV3BuilderState
                     ButtonSegment(
                       value: false,
                       icon: Icon(Icons.touch_app_outlined, size: 18),
-                      label: Text(AppLocalizations.of(context).stV3Design),
+                      label: Text(appL10n().stV3Design),
                     ),
                     ButtonSegment(
                       value: true,
                       icon: Icon(Icons.visibility_outlined, size: 18),
-                      label: Text(AppLocalizations.of(context).export),
+                      label: Text(appL10n().export),
                     ),
                   ],
                   selected: {_showLivePreview},
@@ -780,7 +781,7 @@ class _ReportTemplateStudioV3BuilderState
           IconButton(
             key: const ValueKey('studio-zoom-out'),
             visualDensity: VisualDensity.compact,
-            tooltip: AppLocalizations.of(context).stV3ZoomOut,
+            tooltip: appL10n().stV3ZoomOut,
             onPressed: _canvasZoom <= 0.5
                 ? null
                 : () => _setCanvasZoom(_canvasZoom - 0.1),
@@ -792,13 +793,13 @@ class _ReportTemplateStudioV3BuilderState
             borderRadius: BorderRadius.circular(6),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: Text(AppLocalizations.of(context).crmEntLeftP0('${(_canvasZoom * 100).round()}')),
+              child: Text(appL10n().crmEntLeftP0('${(_canvasZoom * 100).round()}')),
             ),
           ),
           IconButton(
             key: const ValueKey('studio-zoom-in'),
             visualDensity: VisualDensity.compact,
-            tooltip: AppLocalizations.of(context).stV3ZoomIn,
+            tooltip: appL10n().stV3ZoomIn,
             onPressed: _canvasZoom >= 2.5
                 ? null
                 : () => _setCanvasZoom(_canvasZoom + 0.1),
@@ -1194,7 +1195,7 @@ class _ReportTemplateStudioV3BuilderState
                                                         vertical: 3,
                                                       ),
                                                   child: Text(
-                                                    AppLocalizations.of(context).stV3FullPageGridP0MmP1('${gridMm.toStringAsFixed(0)}', '${snapEnabled ? ' · Snap' : ''}'),
+                                                    appL10n().stV3FullPageGridP0MmP1('${gridMm.toStringAsFixed(0)}', '${snapEnabled ? ' · Snap' : ''}'),
                                                     style: Theme.of(
                                                       context,
                                                     ).textTheme.labelSmall,
@@ -1296,9 +1297,9 @@ class _ReportTemplateStudioV3BuilderState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _canvasRegion(context, 'header', AppLocalizations.of(context).oaLetterhead),
-                      _canvasRegion(context, 'body', AppLocalizations.of(context).stV3InvoiceBody),
-                      _canvasRegion(context, 'footer', AppLocalizations.of(context).oaFooter),
+                      _canvasRegion(context, 'header', appL10n().oaLetterhead),
+                      _canvasRegion(context, 'body', appL10n().stV3InvoiceBody),
+                      _canvasRegion(context, 'footer', appL10n().oaFooter),
                       if (isRoll)
                         Padding(
                           padding: const EdgeInsets.only(top: 16),
@@ -1312,7 +1313,7 @@ class _ReportTemplateStudioV3BuilderState
                                   horizontal: 8,
                                 ),
                                 child: Text(
-                                  AppLocalizations.of(context).stV3ContinueRoll,
+                                  appL10n().stV3ContinueRoll,
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(color: Colors.grey.shade600),
                                 ),
@@ -1772,7 +1773,7 @@ class _ReportTemplateStudioV3BuilderState
     final axis = _anchorAxis(pendingPoint);
     if (axis == null || axis != _anchorAxis(point)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).stV3ConnectionPointsMustBeOnThe)),
+        SnackBar(content: Text(appL10n().stV3ConnectionPointsMustBeOnThe)),
       );
       return;
     }
@@ -1789,7 +1790,7 @@ class _ReportTemplateStudioV3BuilderState
     if (source == null || target == null) return;
     if (_wouldCreateAnchorCycle(pendingId, blockId)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).stV3ThisConnectionWouldCreateACycle)),
+        SnackBar(content: Text(appL10n().stV3ThisConnectionWouldCreateACycle)),
       );
       setState(() {
         _pendingAnchorBlockId = null;
@@ -1813,7 +1814,7 @@ class _ReportTemplateStudioV3BuilderState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).stV3ThisPointAlreadyHasAFollower,
+              appL10n().stV3ThisPointAlreadyHasAFollower,
             ),
           ),
         );
@@ -2183,7 +2184,7 @@ class _ReportTemplateStudioV3BuilderState
                       vertical: 3,
                     ),
                     child: Text(
-                      AppLocalizations.of(context).stV3FreeGridP0MmP1('${gridMm.toStringAsFixed(0)}', '${snapEnabled ? ' · Snap' : ''}'),
+                      appL10n().stV3FreeGridP0MmP1('${gridMm.toStringAsFixed(0)}', '${snapEnabled ? ' · Snap' : ''}'),
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ),
@@ -2310,8 +2311,8 @@ class _ReportTemplateStudioV3BuilderState
                         alignment: entry.value,
                         child: Tooltip(
                           message: _pendingAnchorBlockId == null
-                              ? AppLocalizations.of(context).stV3StartConnectionFromP0('${_anchorPointLabel(entry.key)}')
-                              : AppLocalizations.of(context).stV3ConnectToP0('${_anchorPointLabel(entry.key)}'),
+                              ? appL10n().stV3StartConnectionFromP0('${_anchorPointLabel(entry.key)}')
+                              : appL10n().stV3ConnectToP0('${_anchorPointLabel(entry.key)}'),
                           child: GestureDetector(
                             key: ValueKey('anchor-handle-$id-${entry.key}'),
                             behavior: HitTestBehavior.opaque,
@@ -2413,12 +2414,12 @@ class _ReportTemplateStudioV3BuilderState
   }
 
   String _anchorPointLabel(String point) => switch (point) {
-    'top' => AppLocalizations.of(context).high,
-    'right' => AppLocalizations.of(context).right,
-    'bottom' => AppLocalizations.of(context).down,
-    'left' => AppLocalizations.of(context).left,
-    'center_x' => AppLocalizations.of(context).stV3HorizontalCenter,
-    _ => AppLocalizations.of(context).stV3VerticalCenter,
+    'top' => appL10n().high,
+    'right' => appL10n().right,
+    'bottom' => appL10n().down,
+    'left' => appL10n().left,
+    'center_x' => appL10n().stV3HorizontalCenter,
+    _ => appL10n().stV3VerticalCenter,
   };
 
   bool _canDropOnRegion(_BlockDragData data, String region) {
@@ -2452,7 +2453,7 @@ class _ReportTemplateStudioV3BuilderState
           ),
         ),
         child: Text(
-          AppLocalizations.of(context).stV3P0DropTheBlockHere('${title}'),
+          appL10n().stV3P0DropTheBlockHere('${title}'),
           style: Theme.of(
             context,
           ).textTheme.labelSmall?.copyWith(color: Colors.grey.shade600),
@@ -2680,13 +2681,13 @@ class _ReportTemplateStudioV3BuilderState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).basalamSyncInvoiceTypeSales,
+                    appL10n().basalamSyncInvoiceTypeSales,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(AppLocalizations.of(context).stV3No1001Date14050727, style: small),
+                  Text(appL10n().stV3No1001Date14050727, style: small),
                 ],
               ),
             ),
@@ -2705,14 +2706,14 @@ class _ReportTemplateStudioV3BuilderState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                (props['title'] ?? AppLocalizations.of(context).fixedAssetsCounterparty).toString(),
+                (props['title'] ?? appL10n().fixedAssetsCounterparty).toString(),
                 style: small?.copyWith(
                   color: primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(AppLocalizations.of(context).stV3PartyNameAndDetails),
+              Text(appL10n().stV3PartyNameAndDetails),
             ],
           ),
         );
@@ -2723,7 +2724,7 @@ class _ReportTemplateStudioV3BuilderState
             .take(4)
             .toList();
         final titles = columns.isEmpty
-            ? [AppLocalizations.of(context).workflowFieldDocDescription, AppLocalizations.of(context).quantity, AppLocalizations.of(context).loanFacilityAmount]
+            ? [appL10n().workflowFieldDocDescription, appL10n().quantity, appL10n().loanFacilityAmount]
             : columns
                   .map(
                     (column) => (column['title'] ?? column['key']).toString(),
@@ -2754,7 +2755,7 @@ class _ReportTemplateStudioV3BuilderState
                       padding: const EdgeInsets.all(5),
                       child: Text(
                         column == 0
-                            ? AppLocalizations.of(context).stV3SampleItemP0('${row + 1}')
+                            ? appL10n().stV3SampleItemP0('${row + 1}')
                             : '${row + column + 1}',
                         style: const TextStyle(fontSize: 9),
                       ),
@@ -2766,10 +2767,10 @@ class _ReportTemplateStudioV3BuilderState
       case 'invoice_totals':
         return Column(
           children: [
-            _CanvasTotalRow(label: AppLocalizations.of(context).stV3ItemsTotal, value: '۱٬۲۰۰٬۰۰۰'),
-            _CanvasTotalRow(label: AppLocalizations.of(context).publicProcurementDiscount, value: '۵۰٬۰۰۰'),
+            _CanvasTotalRow(label: appL10n().stV3ItemsTotal, value: '۱٬۲۰۰٬۰۰۰'),
+            _CanvasTotalRow(label: appL10n().publicProcurementDiscount, value: '۵۰٬۰۰۰'),
             _CanvasTotalRow(
-              label: AppLocalizations.of(context).docDlgPayable,
+              label: appL10n().docDlgPayable,
               value: '۱٬۱۵۰٬۰۰۰',
               bold: true,
             ),
@@ -2780,34 +2781,34 @@ class _ReportTemplateStudioV3BuilderState
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.payments_outlined),
-          title: Text(AppLocalizations.of(context).payments),
-          subtitle: Text(AppLocalizations.of(context).stV3CardReader1150000),
+          title: Text(appL10n().payments),
+          subtitle: Text(appL10n().stV3CardReader1150000),
         );
       case 'note':
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.all(8),
           color: const Color(0xfffffbeb),
-          child: Text(AppLocalizations.of(context).stV3TheInvoiceNoteIsShownIn),
+          child: Text(appL10n().stV3TheInvoiceNoteIsShownIn),
         );
       case 'signatures':
         return Row(
           children: [
-            Expanded(child: _CanvasSignature(label: AppLocalizations.of(context).stV3SellerSignature)),
+            Expanded(child: _CanvasSignature(label: appL10n().stV3SellerSignature)),
             SizedBox(width: 12),
-            Expanded(child: _CanvasSignature(label: AppLocalizations.of(context).stV3BuyerSignature)),
+            Expanded(child: _CanvasSignature(label: appL10n().stV3BuyerSignature)),
           ],
         );
       case 'qr':
         return const Center(child: Icon(Icons.qr_code_2, size: 72));
       case 'footer_meta':
         return Text(
-          AppLocalizations.of(context).stV3PrintTimeDocumentAuthor,
+          appL10n().stV3PrintTimeDocumentAuthor,
           textAlign: TextAlign.center,
           style: small?.copyWith(color: Colors.grey.shade600),
         );
       case 'custom_text':
-        return Text((props['text'] ?? AppLocalizations.of(context).stV3CustomText).toString());
+        return Text((props['text'] ?? appL10n().stV3CustomText).toString());
       case 'divider':
         return Divider(color: Colors.grey.shade500);
       case 'spacer':
@@ -2845,8 +2846,8 @@ class _ReportTemplateStudioV3BuilderState
           children: [
             Text(
               isReportTemplateV4(widget.design)
-                  ? AppLocalizations.of(context).stV3FullPageGridDesigner
-                  : AppLocalizations.of(context).stV3BlockDesigner,
+                  ? appL10n().stV3FullPageGridDesigner
+                  : appL10n().stV3BlockDesigner,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -2855,26 +2856,26 @@ class _ReportTemplateStudioV3BuilderState
             IconButton(
               onPressed: _historyIndex > 0 ? _undo : null,
               icon: const Icon(Icons.undo),
-              tooltip: AppLocalizations.of(context).undo,
+              tooltip: appL10n().undo,
             ),
             IconButton(
               onPressed: _historyIndex + 1 < _history.length ? _redo : null,
               icon: const Icon(Icons.redo),
-              tooltip: AppLocalizations.of(context).stV3Redo,
+              tooltip: appL10n().stV3Redo,
             ),
           ],
         ),
         Text(
           isReportTemplateV4(widget.design)
-              ? AppLocalizations.of(context).stV3DropAPieceFromTheList
-              : AppLocalizations.of(context).stV3DropAPieceBetweenRowsTo,
+              ? appL10n().stV3DropAPieceFromTheList
+              : appL10n().stV3DropAPieceBetweenRowsTo,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
         _buildAppearance(context),
         const SizedBox(height: 12),
         Text(
-          AppLocalizations.of(context).repairShopParts,
+          appL10n().repairShopParts,
           style: Theme.of(
             context,
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -2888,11 +2889,11 @@ class _ReportTemplateStudioV3BuilderState
               .toList(),
         ),
         const SizedBox(height: 16),
-        _region(context, 'header', AppLocalizations.of(context).oaLetterhead),
+        _region(context, 'header', appL10n().oaLetterhead),
         const SizedBox(height: 10),
-        _region(context, 'body', AppLocalizations.of(context).stV3InvoiceBody),
+        _region(context, 'body', appL10n().stV3InvoiceBody),
         const SizedBox(height: 10),
-        _region(context, 'footer', AppLocalizations.of(context).oaFooter),
+        _region(context, 'footer', appL10n().oaFooter),
         if (selected != null) ...[
           const SizedBox(height: 16),
           _inspector(context, selected),
@@ -2910,7 +2911,7 @@ class _ReportTemplateStudioV3BuilderState
           initiallyExpanded: selected == null,
           tilePadding: EdgeInsets.zero,
           leading: const Icon(Icons.straighten_outlined),
-          title: Text(AppLocalizations.of(context).stV3PageAndPrint),
+          title: Text(appL10n().stV3PageAndPrint),
           subtitle: Text(_mediaSummary()),
           children: [
             ReportTemplateMediaSettings(
@@ -2930,10 +2931,10 @@ class _ReportTemplateStudioV3BuilderState
                   dense: true,
                   leading: const Icon(Icons.devices_fold_outlined),
                   title: Text(
-                    AppLocalizations.of(context).stV3ActiveVariantP0('${reportTemplateV4ProfileKey(widget.design)}'),
+                    appL10n().stV3ActiveVariantP0('${reportTemplateV4ProfileKey(widget.design)}'),
                   ),
                   subtitle: Text(
-                    AppLocalizations.of(context).stV3EachPaperSizeHasItsOwn,
+                    appL10n().stV3EachPaperSizeHasItsOwn,
                   ),
                 ),
               ),
@@ -2955,7 +2956,7 @@ class _ReportTemplateStudioV3BuilderState
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    AppLocalizations.of(context).stV3SelectABlockToShowIts,
+                    appL10n().stV3SelectABlockToShowIts,
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -2974,11 +2975,11 @@ class _ReportTemplateStudioV3BuilderState
       preferRoll: widget.design['layout'] == 'invoice_receipt',
     );
     if (media['type'] == 'roll') {
-      return AppLocalizations.of(context).stV3RollP0WithAutomaticHeight('${reportTemplatePaperSizeFromMedia(media)}');
+      return appL10n().stV3RollP0WithAutomaticHeight('${reportTemplatePaperSizeFromMedia(media)}');
     }
-    final orientation = media['orientation'] == 'landscape' ? AppLocalizations.of(context).labelPdfOrientationLandscape : AppLocalizations.of(context).labelPdfOrientationPortrait;
+    final orientation = media['orientation'] == 'landscape' ? appL10n().labelPdfOrientationLandscape : appL10n().labelPdfOrientationPortrait;
     final preset = (media['preset'] ?? 'A4').toString();
-    return AppLocalizations.of(context).stV3P0P1('${preset == 'custom' ? reportTemplatePaperSizeFromMedia(media) : preset}', '${orientation}');
+    return appL10n().stV3P0P1('${preset == 'custom' ? reportTemplatePaperSizeFromMedia(media) : preset}', '${orientation}');
   }
 
   Widget _buildAppearance(BuildContext context) {
@@ -2999,11 +3000,11 @@ class _ReportTemplateStudioV3BuilderState
     final direction = theme['direction'] == 'ltr' ? 'ltr' : 'rtl';
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
-      title: Text(AppLocalizations.of(context).stV3AppearanceBrandingAndWritingDirection),
+      title: Text(appL10n().stV3AppearanceBrandingAndWritingDirection),
       children: [
         Align(
           alignment: Alignment.centerRight,
-          child: Text(AppLocalizations.of(context).stV3OverallInvoiceDirection),
+          child: Text(appL10n().stV3OverallInvoiceDirection),
         ),
         const SizedBox(height: 6),
         SegmentedButton<String>(
@@ -3011,12 +3012,12 @@ class _ReportTemplateStudioV3BuilderState
             ButtonSegment(
               value: 'rtl',
               icon: Icon(Icons.format_textdirection_r_to_l),
-              label: Text(AppLocalizations.of(context).stV3RightToLeft),
+              label: Text(appL10n().stV3RightToLeft),
             ),
             ButtonSegment(
               value: 'ltr',
               icon: Icon(Icons.format_textdirection_l_to_r),
-              label: Text(AppLocalizations.of(context).stV3LeftToRight),
+              label: Text(appL10n().stV3LeftToRight),
             ),
           ],
           selected: {direction},
@@ -3069,7 +3070,7 @@ class _ReportTemplateStudioV3BuilderState
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).stV3ShowLogo),
+          title: Text(appL10n().stV3ShowLogo),
           value: branding['show_logo'] != false,
           onChanged: (value) => _patchRoot((design) {
             final next =
@@ -3081,9 +3082,9 @@ class _ReportTemplateStudioV3BuilderState
         if (branding['show_logo'] != false) ...[
           SegmentedButton<String>(
             segments: [
-              ButtonSegment(value: 'business', label: Text(AppLocalizations.of(context).mobileLauncherBusinessFallback)),
-              ButtonSegment(value: 'custom', label: Text(AppLocalizations.of(context).productCommercialInsightsPresetCustom)),
-              ButtonSegment(value: 'none', label: Text(AppLocalizations.of(context).stV3NoLogo)),
+              ButtonSegment(value: 'business', label: Text(appL10n().mobileLauncherBusinessFallback)),
+              ButtonSegment(value: 'custom', label: Text(appL10n().productCommercialInsightsPresetCustom)),
+              ButtonSegment(value: 'none', label: Text(appL10n().stV3NoLogo)),
             ],
             selected: {logoSource},
             onSelectionChanged: (values) => _patchRoot((design) {
@@ -3101,15 +3102,15 @@ class _ReportTemplateStudioV3BuilderState
                 icon: const Icon(Icons.upload_file),
                 label: Text(
                   (branding['custom_logo_data_uri'] ?? '').toString().isEmpty
-                      ? AppLocalizations.of(context).stV3UploadLogo
-                      : AppLocalizations.of(context).stV3ChangeLogo,
+                      ? appL10n().stV3UploadLogo
+                      : appL10n().stV3ChangeLogo,
                 ),
               ),
             ),
         ],
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(AppLocalizations.of(context).stV3ShowBusinessName),
+          title: Text(appL10n().stV3ShowBusinessName),
           value: branding['show_business_name'] != false,
           onChanged: (value) => _patchRoot((design) {
             final next =
@@ -3119,7 +3120,7 @@ class _ReportTemplateStudioV3BuilderState
           }),
         ),
         Text(
-          AppLocalizations.of(context).stV3FontSizeP0('${((theme['font_size_base'] as num?) ?? 11).round()}'),
+          appL10n().stV3FontSizeP0('${((theme['font_size_base'] as num?) ?? 11).round()}'),
         ),
         Slider(
           min: 8,
@@ -3266,7 +3267,7 @@ class _ReportTemplateStudioV3BuilderState
           ),
           alignment: Alignment.center,
           child: expanded
-              ? Text(active ? AppLocalizations.of(context).stV3DropHere : AppLocalizations.of(context).stV3DragAPieceIntoThisSection)
+              ? Text(active ? appL10n().stV3DropHere : appL10n().stV3DragAPieceIntoThisSection)
               : null,
         );
       },
@@ -3311,7 +3312,7 @@ class _ReportTemplateStudioV3BuilderState
           children: [
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: AppLocalizations.of(context).high,
+              tooltip: appL10n().high,
               onPressed: index > 0
                   ? () => _moveBlock(id, region, index - 1)
                   : null,
@@ -3319,7 +3320,7 @@ class _ReportTemplateStudioV3BuilderState
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: AppLocalizations.of(context).down,
+              tooltip: appL10n().down,
               onPressed: index + 1 < _regionBlocks(widget.design, region).length
                   ? () => _moveBlock(id, region, index + 2)
                   : null,
@@ -3327,7 +3328,7 @@ class _ReportTemplateStudioV3BuilderState
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: AppLocalizations.of(context).workflowCopy,
+              tooltip: appL10n().workflowCopy,
               onPressed: _canAdd(_definition(type) ?? const <String, dynamic>{})
                   ? () => _duplicateBlock(id)
                   : null,
@@ -3335,7 +3336,7 @@ class _ReportTemplateStudioV3BuilderState
             ),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: AppLocalizations.of(context).reportTemplateDelete,
+              tooltip: appL10n().reportTemplateDelete,
               onPressed: () => _removeBlock(id),
               icon: const Icon(Icons.delete_outline, size: 19),
             ),
@@ -3433,37 +3434,37 @@ class _ReportTemplateStudioV3BuilderState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).stV3P0Settings('${_labelForType(type)}'),
+              appL10n().stV3P0Settings('${_labelForType(type)}'),
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context).stV3ShowThisSection),
+              title: Text(appL10n().stV3ShowThisSection),
               value: block['visible'] != false,
               onChanged: (value) =>
                   _patchBlock(id, (next) => next['visible'] = value),
             ),
             if (alignableTypes.contains(type)) ...[
-              Text(AppLocalizations.of(context).stV3TextAlignmentForThisBlock),
+              Text(appL10n().stV3TextAlignmentForThisBlock),
               const SizedBox(height: 6),
               SegmentedButton<String>(
                 segments: [
                   ButtonSegment(
                     value: 'right',
                     icon: Icon(Icons.format_align_right),
-                    label: Text(AppLocalizations.of(context).right),
+                    label: Text(appL10n().right),
                   ),
                   ButtonSegment(
                     value: 'center',
                     icon: Icon(Icons.format_align_center),
-                    label: Text(AppLocalizations.of(context).center),
+                    label: Text(appL10n().center),
                   ),
                   ButtonSegment(
                     value: 'left',
                     icon: Icon(Icons.format_align_left),
-                    label: Text(AppLocalizations.of(context).left),
+                    label: Text(appL10n().left),
                   ),
                 ],
                 selected: {
@@ -3477,9 +3478,9 @@ class _ReportTemplateStudioV3BuilderState
               const SizedBox(height: 12),
             ],
             if (pageGrid) ...[
-              Text(AppLocalizations.of(context).stV3PlaceOnTheFullPageGrid),
+              Text(appL10n().stV3PlaceOnTheFullPageGrid),
               Text(
-                AppLocalizations.of(context).stV3AllPartsMoveAndResizeOn,
+                appL10n().stV3AllPartsMoveAndResizeOn,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 14),
@@ -3490,7 +3491,7 @@ class _ReportTemplateStudioV3BuilderState
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).stV3AnchorAndDynamicConnection,
+                      appL10n().stV3AnchorAndDynamicConnection,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -3500,14 +3501,14 @@ class _ReportTemplateStudioV3BuilderState
                         _pendingAnchorBlockId = null;
                         _pendingAnchorPoint = null;
                       }),
-                      child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                      child: Text(appL10n().aiVoiceAdminCancel),
                     ),
                 ],
               ),
               Text(
                 _pendingAnchorBlockId == id
-                    ? AppLocalizations.of(context).stV3NowSelectTheAlignedPointOn
-                    : AppLocalizations.of(context).stV3TapOneOfTheBlockGreen,
+                    ? appL10n().stV3NowSelectTheAlignedPointOn
+                    : appL10n().stV3TapOneOfTheBlockGreen,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               if (links.isNotEmpty) ...[
@@ -3531,7 +3532,7 @@ class _ReportTemplateStudioV3BuilderState
                               ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
-                                tooltip: AppLocalizations.of(context).notificationsTelegramDisconnectButton,
+                                tooltip: appL10n().notificationsTelegramDisconnectButton,
                                 onPressed: () => _removeAnchorAxis(
                                   id,
                                   (link['axis'] ?? '').toString(),
@@ -3541,13 +3542,13 @@ class _ReportTemplateStudioV3BuilderState
                             ],
                           ),
                           Text(
-                            AppLocalizations.of(context).stV3GapOnThisPaperSizeP0('${_activeAnchorOffset(link).toStringAsFixed(1)}'),
+                            appL10n().stV3GapOnThisPaperSizeP0('${_activeAnchorOffset(link).toStringAsFixed(1)}'),
                           ),
                           if (link['axis'] == 'vertical' &&
                               link['source_anchor'] == 'top' &&
                               (link['target'] as Map?)?['anchor'] == 'bottom')
                             Text(
-                              AppLocalizations.of(context).stV3InPrintItIsPlacedAfter,
+                              appL10n().stV3InPrintItIsPlacedAfter,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           Slider(
@@ -3564,7 +3565,7 @@ class _ReportTemplateStudioV3BuilderState
                   ),
               ],
               const SizedBox(height: 8),
-              Text(AppLocalizations.of(context).stV3FixedPointsRelativeToThePage),
+              Text(appL10n().stV3FixedPointsRelativeToThePage),
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
@@ -3596,17 +3597,17 @@ class _ReportTemplateStudioV3BuilderState
                 DropdownButtonFormField<String>(
                   initialValue: bottomMode,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).stV3BottomConnectionBehaviorInPrint,
+                    labelText: appL10n().stV3BottomConnectionBehaviorInPrint,
                     isDense: true,
                   ),
                   items: [
                     DropdownMenuItem(
                       value: 'last_page',
-                      child: Text(AppLocalizations.of(context).stV3BottomOfTheLastPage),
+                      child: Text(appL10n().stV3BottomOfTheLastPage),
                     ),
                     DropdownMenuItem(
                       value: 'every_page',
-                      child: Text(AppLocalizations.of(context).stV3BottomOfEveryPage),
+                      child: Text(appL10n().stV3BottomOfEveryPage),
                     ),
                   ],
                   onChanged: (value) => value == null
@@ -3616,8 +3617,8 @@ class _ReportTemplateStudioV3BuilderState
               ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).stV3KeepTheBlockTogetherAcrossPage),
-                subtitle: Text(AppLocalizations.of(context).stV3UsefulForPaymentTotalsAndSignatures),
+                title: Text(appL10n().stV3KeepTheBlockTogetherAcrossPage),
+                subtitle: Text(appL10n().stV3UsefulForPaymentTotalsAndSignatures),
                 value:
                     anchorConstraints['keep_together'] == true ||
                     (anchorConstraints['keep_together'] == null &&
@@ -3632,7 +3633,7 @@ class _ReportTemplateStudioV3BuilderState
               const Divider(),
             ],
             if (layoutType == 'freeform' || pageGrid) ...[
-              Text(pageGrid ? AppLocalizations.of(context).stV3FullPageGridAndSnap : AppLocalizations.of(context).stV3GridAndSnap),
+              Text(pageGrid ? appL10n().stV3FullPageGridAndSnap : appL10n().stV3GridAndSnap),
               const SizedBox(height: 6),
               SegmentedButton<int>(
                 segments: const [
@@ -3652,8 +3653,8 @@ class _ReportTemplateStudioV3BuilderState
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).stV3SmartSnap),
-                subtitle: Text(AppLocalizations.of(context).stV3GridMarginEdgesAndElementCenters),
+                title: Text(appL10n().stV3SmartSnap),
+                subtitle: Text(appL10n().stV3GridMarginEdgesAndElementCenters),
                 value: style[pageGrid ? 'page_snap' : 'freeform_snap'] != false,
                 onChanged: (value) => pageGrid
                     ? _patchPageGridSettings({'page_snap': value})
@@ -3664,7 +3665,7 @@ class _ReportTemplateStudioV3BuilderState
               ),
               if (!pageGrid || media['type'] == 'roll') ...[
                 Text(
-                  '${pageGrid ? AppLocalizations.of(context).stV3RollCanvasLength : AppLocalizations.of(context).stV3RangeHeight}: ${freeformHeight.toStringAsFixed(0)} mm',
+                  '${pageGrid ? appL10n().stV3RollCanvasLength : appL10n().stV3RangeHeight}: ${freeformHeight.toStringAsFixed(0)} mm',
                 ),
                 Slider(
                   min: pageGrid ? 120 : 10,
@@ -3728,13 +3729,13 @@ class _ReportTemplateStudioV3BuilderState
               ),
               const SizedBox(height: 6),
               Text(
-                AppLocalizations.of(context).stV3DragTheElementAnywhereOnThe,
+                appL10n().stV3DragTheElementAnywhereOnThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ] else ...[
-              Text(AppLocalizations.of(context).stV3BlockWidth),
+              Text(appL10n().stV3BlockWidth),
               Text(
-                AppLocalizations.of(context).stV3Precise60ColumnGrid,
+                appL10n().stV3Precise60ColumnGrid,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 6),
@@ -3743,12 +3744,12 @@ class _ReportTemplateStudioV3BuilderState
                 runSpacing: 6,
                 children:
                     <(String, int)>[
-                      (AppLocalizations.of(context).stV3FullWidth, 60),
-                      (AppLocalizations.of(context).stV3Half, 30),
-                      (AppLocalizations.of(context).stV3OneThird, 20),
-                      (AppLocalizations.of(context).stV3OneFourth, 15),
-                      (AppLocalizations.of(context).stV3OneFifth, 12),
-                      (AppLocalizations.of(context).stV3OneSixth, 10),
+                      (appL10n().stV3FullWidth, 60),
+                      (appL10n().stV3Half, 30),
+                      (appL10n().stV3OneThird, 20),
+                      (appL10n().stV3OneFourth, 15),
+                      (appL10n().stV3OneFifth, 12),
+                      (appL10n().stV3OneSixth, 10),
                     ].map((preset) {
                       return ChoiceChip(
                         label: Text(preset.$1),
@@ -3764,7 +3765,7 @@ class _ReportTemplateStudioV3BuilderState
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(context).stV3P0Of60ColumnsP1('${gridSpan}', '${(gridSpan * 100 / 60).toStringAsFixed(1)}'),
+                appL10n().stV3P0Of60ColumnsP1('${gridSpan}', '${(gridSpan * 100 / 60).toStringAsFixed(1)}'),
               ),
               Slider(
                 min: 1,
@@ -3777,17 +3778,17 @@ class _ReportTemplateStudioV3BuilderState
                 }),
               ),
               Text(
-                AppLocalizations.of(context).stV3YouCanAlsoDragTheVertical,
+                appL10n().stV3YouCanAlsoDragTheVertical,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
-              Text(AppLocalizations.of(context).stV3RowHeight),
+              Text(appL10n().stV3RowHeight),
               const SizedBox(height: 6),
               SegmentedButton<String>(
                 segments: [
-                  ButtonSegment(value: 'auto', label: Text(AppLocalizations.of(context).bizInfoAutomatic)),
-                  ButtonSegment(value: 'minimum', label: Text(AppLocalizations.of(context).stV3Minimum)),
-                  ButtonSegment(value: 'fixed', label: Text(AppLocalizations.of(context).stV3Fixed)),
+                  ButtonSegment(value: 'auto', label: Text(appL10n().bizInfoAutomatic)),
+                  ButtonSegment(value: 'minimum', label: Text(appL10n().stV3Minimum)),
+                  ButtonSegment(value: 'fixed', label: Text(appL10n().stV3Fixed)),
                 ],
                 selected: {
                   const {'auto', 'minimum', 'fixed'}.contains(rowHeightMode)
@@ -3804,7 +3805,7 @@ class _ReportTemplateStudioV3BuilderState
               ),
               if (rowHeightMode != 'auto') ...[
                 const SizedBox(height: 8),
-                Text(AppLocalizations.of(context).stV3HeightP0Mm('${rowHeightMm.toStringAsFixed(0)}')),
+                Text(appL10n().stV3HeightP0Mm('${rowHeightMm.toStringAsFixed(0)}')),
                 Slider(
                   min: 4,
                   max: 200,
@@ -3819,7 +3820,7 @@ class _ReportTemplateStudioV3BuilderState
                 ),
               ],
               Text(
-                AppLocalizations.of(context).stV3DragTheHorizontalHandleAtThe,
+                appL10n().stV3DragTheHorizontalHandleAtThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -3830,7 +3831,7 @@ class _ReportTemplateStudioV3BuilderState
                 initialValue: (props['text'] ?? '').toString(),
                 maxLines: 3,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).workflowConfigFieldBody,
+                  labelText: appL10n().workflowConfigFieldBody,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _patchProps(id, {'text': value}),
@@ -3840,26 +3841,26 @@ class _ReportTemplateStudioV3BuilderState
                 key: ValueKey('$id-party-title'),
                 initialValue: (props['title'] ?? '').toString(),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).stV3SectionTitle,
+                  labelText: appL10n().stV3SectionTitle,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (value) => _patchProps(id, {'title': value}),
               ),
             if (type == 'signatures') ...[
-              _propertySwitch(id, props, 'show_seller', AppLocalizations.of(context).stV3SellerSignature),
-              _propertySwitch(id, props, 'show_buyer', AppLocalizations.of(context).stV3BuyerSignature),
+              _propertySwitch(id, props, 'show_seller', appL10n().stV3SellerSignature),
+              _propertySwitch(id, props, 'show_buyer', appL10n().stV3BuyerSignature),
             ],
             if (type == 'footer_meta') ...[
-              _propertySwitch(id, props, 'show_print_time', AppLocalizations.of(context).stV3PrintTime),
-              _propertySwitch(id, props, 'show_preparer', AppLocalizations.of(context).stV3IssuerName),
+              _propertySwitch(id, props, 'show_print_time', appL10n().stV3PrintTime),
+              _propertySwitch(id, props, 'show_preparer', appL10n().stV3IssuerName),
             ],
             if (type == 'divider')
               DropdownButtonFormField<String>(
                 initialValue: (props['style'] ?? 'solid').toString(),
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).stV3LineType),
+                decoration: InputDecoration(labelText: appL10n().stV3LineType),
                 items: [
-                  DropdownMenuItem(value: 'solid', child: Text(AppLocalizations.of(context).stV3Solid)),
-                  DropdownMenuItem(value: 'dashed', child: Text(AppLocalizations.of(context).stV3Dashed)),
+                  DropdownMenuItem(value: 'solid', child: Text(appL10n().stV3Solid)),
+                  DropdownMenuItem(value: 'dashed', child: Text(appL10n().stV3Dashed)),
                 ],
                 onChanged: (value) => _patchProps(id, {'style': value}),
               ),
@@ -3868,7 +3869,7 @@ class _ReportTemplateStudioV3BuilderState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).stV3SpacerHeightP0Px('${(props['height'] as num?)?.round() ?? 12}'),
+                    appL10n().stV3SpacerHeightP0Px('${(props['height'] as num?)?.round() ?? 12}'),
                   ),
                   Slider(
                     min: 4,
@@ -3931,7 +3932,7 @@ class _ReportTemplateStudioV3BuilderState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(),
-        Text(AppLocalizations.of(context).tableColumns),
+        Text(appL10n().tableColumns),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -3972,7 +3973,7 @@ class _ReportTemplateStudioV3BuilderState
                               ),
                               initialValue: (column['title'] ?? '').toString(),
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).title,
+                                labelText: appL10n().title,
                                 isDense: true,
                               ),
                               onChanged: (value) => _updateColumn(
@@ -4003,7 +4004,7 @@ class _ReportTemplateStudioV3BuilderState
                                   ? column['width'].toString()
                                   : 'auto',
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).width,
+                                labelText: appL10n().width,
                                 isDense: true,
                               ),
                               items:
@@ -4065,7 +4066,7 @@ class _ReportTemplateStudioV3BuilderState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(),
-        Text(AppLocalizations.of(context).stV3SummaryRows),
+        Text(appL10n().stV3SummaryRows),
         ReorderableListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

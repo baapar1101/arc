@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -78,7 +79,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
   DataTableConfig<Map<String, dynamic>> _config() => DataTableConfig(
     endpoint: '/api/v1/businesses/${widget.businessId}/reports/fx-revaluation',
     businessId: widget.businessId,
-    title: AppLocalizations.of(context).reportsFxRevaluationTitle,
+    title: appL10n().reportsFxRevaluationTitle,
     reportModuleKey: 'fx_revaluation',
     reportSubtype: 'list',
     showRowNumbers: true,
@@ -96,32 +97,32 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     columns: [
       TextColumn(
         'document_code',
-        AppLocalizations.of(context).docDetailsDocumentNumber,
+        appL10n().docDetailsDocumentNumber,
         formatter: (i) => (i as Map)['document_code']?.toString() ?? '',
       ),
       DateColumn(
         'document_date',
-        AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+        appL10n().yearEndSplitBasisDocumentDate,
         formatter: (i) => _date((i as Map)['document_date']),
       ),
       TextColumn(
         'description',
-        AppLocalizations.of(context).workflowFieldDocDescription,
+        appL10n().workflowFieldDocDescription,
         formatter: (i) => (i as Map)['description']?.toString() ?? '',
       ),
       NumberColumn(
         'fx_gain',
-        AppLocalizations.of(context).fxRevFxGain,
+        appL10n().fxRevFxGain,
         formatter: (i) => _amount((i as Map)['fx_gain']),
       ),
       NumberColumn(
         'fx_loss',
-        AppLocalizations.of(context).fxRevFxLoss,
+        appL10n().fxRevFxLoss,
         formatter: (i) => _amount((i as Map)['fx_loss']),
       ),
       NumberColumn(
         'net_fx',
-        AppLocalizations.of(context).fxRevNetFx,
+        appL10n().fxRevNetFx,
         formatter: (i) => _amount((i as Map)['net_fx']),
       ),
     ],
@@ -132,7 +133,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: Text(AppLocalizations.of(context).reportsFxRevaluationTitle),
+        title: Text(appL10n().reportsFxRevaluationTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -155,7 +156,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _fiscalYearId,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).installmentsFiltersFiscalYear,
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -174,7 +175,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _fromDate = value),
@@ -183,7 +184,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _toDate = value),
@@ -192,7 +193,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   FilledButton.icon(
                     onPressed: () => setState(() {}),
                     icon: const Icon(Icons.assessment_outlined),
-                    label: Text(AppLocalizations.of(context).cashFlShowReport),
+                    label: Text(appL10n().cashFlShowReport),
                   ),
                 ],
               ),
@@ -224,13 +225,13 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
         spacing: 24,
         children: [
           Text(
-            AppLocalizations.of(context).fxRevTotalFxGainP0('${_amount(_summary!['fx_gain'] ?? _summary!['total_fx_gain'])}'),
+            appL10n().fxRevTotalFxGainP0('${_amount(_summary!['fx_gain'] ?? _summary!['total_fx_gain'])}'),
           ),
           Text(
-            AppLocalizations.of(context).fxRevTotalFxLossP0('${_amount(_summary!['fx_loss'] ?? _summary!['total_fx_loss'])}'),
+            appL10n().fxRevTotalFxLossP0('${_amount(_summary!['fx_loss'] ?? _summary!['total_fx_loss'])}'),
           ),
           Text(
-            AppLocalizations.of(context).fxRevNetFxP0('${_amount(_summary!['net_fx'] ?? _summary!['total_net_fx'])}'),
+            appL10n().fxRevNetFxP0('${_amount(_summary!['net_fx'] ?? _summary!['total_net_fx'])}'),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],
@@ -242,11 +243,11 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
     child: ListTile(
       leading: const Icon(Icons.visibility_outlined),
-      title: Text(AppLocalizations.of(context).fxRevFxPreview),
+      title: Text(appL10n().fxRevFxPreview),
       subtitle: Text(
         _preview is Map
-            ? AppLocalizations.of(context).fxRevPreviewDataForTheSelectedPeriod
-            : AppLocalizations.of(context).fxRevFxCalculationPreview,
+            ? appL10n().fxRevPreviewDataForTheSelectedPeriod
+            : appL10n().fxRevFxCalculationPreview,
       ),
     ),
   );

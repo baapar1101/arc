@@ -9,6 +9,7 @@ import 'package:hesabix_ui/models/ai_models.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
@@ -80,7 +81,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
       if (mounted) {
         loadError = ErrorExtractor.extractErrorMessage(
           e,
-          AppLocalizations.of(context),
+          appL10n(),
         );
       }
     }
@@ -93,7 +94,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
       if (mounted) {
         loadError ??= ErrorExtractor.extractErrorMessage(
           e,
-          AppLocalizations.of(context),
+          appL10n(),
         );
       }
     }
@@ -155,23 +156,23 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
 
   Future<bool> _confirmPlanAction(AIPlan plan, {required bool isUpgrade}) async {
     if (!_planRequiresPayment(plan)) return true;
-    final periodLabel = _billingPeriod == 'yearly' ? AppLocalizations.of(context).pluginMarketplacePlanYearly : AppLocalizations.of(context).systemReportGranularityMonth;
-    final action = isUpgrade ? AppLocalizations.of(context).aiSubUpgradeTo : AppLocalizations.of(context).activate;
+    final periodLabel = _billingPeriod == 'yearly' ? appL10n().pluginMarketplacePlanYearly : appL10n().systemReportGranularityMonth;
+    final action = isUpgrade ? appL10n().aiSubUpgradeTo : appL10n().activate;
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text('$action ${plan.name}'),
             content: Text(
-              AppLocalizations.of(context).aiSubThePeriodAmountP0WillBe('${periodLabel}'),
+              appL10n().aiSubThePeriodAmountP0WillBe('${periodLabel}'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(AppLocalizations.of(context).pluginMarketplaceConfirmPay),
+                child: Text(appL10n().pluginMarketplaceConfirmPay),
               ),
             ],
           ),
@@ -190,24 +191,24 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         period: _billingPeriod,
       );
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSubSubscriptionActivated);
+        SnackBarHelper.show(context, message: appL10n().aiSubSubscriptionActivated);
         _load();
         if (plan.planType == AIPlanType.byok) {
           final go = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text(AppLocalizations.of(context).aiSubConfigureProvider),
+                  title: Text(appL10n().aiSubConfigureProvider),
                   content: Text(
-                    AppLocalizations.of(context).aiSubTheCustomProviderPlanIsActive,
+                    appL10n().aiSubTheCustomProviderPlanIsActive,
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context, false),
-                      child: Text(AppLocalizations.of(context).verificationLater),
+                      child: Text(appL10n().verificationLater),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: Text(AppLocalizations.of(context).taxHealthGoSettings),
+                      child: Text(appL10n().taxHealthGoSettings),
                     ),
                   ],
                 ),
@@ -222,7 +223,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: ErrorExtractor.extractErrorMessage(e, t),
@@ -244,12 +245,12 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         period: _billingPeriod,
       );
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSubSubscriptionUpgraded);
+        SnackBarHelper.show(context, message: appL10n().aiSubSubscriptionUpgraded);
         _load();
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: ErrorExtractor.extractErrorMessage(e, t),
@@ -264,16 +265,16 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
     if (await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(AppLocalizations.of(context).aiSubCancelSubscription),
-            content: Text(AppLocalizations.of(context).aiSubAreYouSureYouWantTo),
+            title: Text(appL10n().aiSubCancelSubscription),
+            content: Text(appL10n().aiSubAreYouSureYouWantTo),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(AppLocalizations.of(context).aiSubYesDeactivate),
+                child: Text(appL10n().aiSubYesDeactivate),
               ),
             ],
           ),
@@ -282,12 +283,12 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
       try {
         await _aiService.cancelSubscription(businessId: widget.businessId);
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSubSubscriptionCancelled);
+          SnackBarHelper.show(context, message: appL10n().aiSubSubscriptionCancelled);
           _load();
         }
       } catch (e) {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
             context,
             message: ErrorExtractor.extractErrorMessage(e, t),
@@ -304,7 +305,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
 
     if (_loading && _loadError == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context).aiSubAiSubscription)),
+        appBar: AppBar(title: Text(appL10n().aiSubAiSubscription)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -315,7 +316,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
         !_loading) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).aiSubAiSubscription),
+          title: Text(appL10n().aiSubAiSubscription),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: Center(
@@ -327,7 +328,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                 Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).aiSubTheInformationCouldNotBeLoaded,
+                  appL10n().aiSubTheInformationCouldNotBeLoaded,
                   style: theme.textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -343,7 +344,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                 FilledButton.icon(
                   onPressed: _load,
                   icon: const Icon(Icons.refresh),
-                  label: Text(AppLocalizations.of(context).qsTryAgain),
+                  label: Text(appL10n().qsTryAgain),
                 ),
               ],
             ),
@@ -354,13 +355,13 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).aiSubAiSubscription),
+        title: Text(appL10n().aiSubAiSubscription),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.businessId != null)
             IconButton(
               icon: const Icon(Icons.bar_chart_outlined),
-              tooltip: AppLocalizations.of(context).aiUsageMenu,
+              tooltip: appL10n().aiUsageMenu,
               onPressed: () {
                 final bid = widget.businessId!;
                 try {
@@ -423,7 +424,7 @@ class _AISubscriptionPageState extends State<AISubscriptionPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).aiSubAvailablePlans,
+                      appL10n().aiSubAvailablePlans,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -486,14 +487,14 @@ class _SubscriptionHero extends StatelessWidget {
             Icon(Icons.bolt_outlined, size: 32, color: theme.colorScheme.primary),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).aiSubYouDoNotHaveAnActive,
+              appL10n().aiSubYouDoNotHaveAnActive,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).aiSubActivateOneOfThePlansBelow,
+              appL10n().aiSubActivateOneOfThePlansBelow,
               style: theme.textTheme.bodyMedium,
             ),
           ],
@@ -502,7 +503,7 @@ class _SubscriptionHero extends StatelessWidget {
     }
 
     final plan = subscription!.plan;
-    final planName = plan?.name ?? AppLocalizations.of(context).aiSubActivePlan;
+    final planName = plan?.name ?? appL10n().aiSubActivePlan;
     final planType = plan?.planType ?? AIPlanType.free;
 
     return Container(
@@ -533,7 +534,7 @@ class _SubscriptionHero extends StatelessWidget {
               Icon(Icons.verified, color: theme.colorScheme.onPrimary, size: 32),
               const SizedBox(width: 12),
               Text(
-                AppLocalizations.of(context).aSupportBillingStatsAdminActiveSubscriptions,
+                appL10n().aSupportBillingStatsAdminActiveSubscriptions,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimary,
                   fontWeight: FontWeight.bold,
@@ -547,7 +548,7 @@ class _SubscriptionHero extends StatelessWidget {
                 ),
                 onPressed: onCancel,
                 icon: const Icon(Icons.power_settings_new, size: 18),
-                label: Text(AppLocalizations.of(context).productVariantDeactivate),
+                label: Text(appL10n().productVariantDeactivate),
               )
             ],
           ),
@@ -579,13 +580,13 @@ class _SubscriptionHero extends StatelessWidget {
                 );
               },
               icon: const Icon(Icons.settings_suggest_outlined, size: 18),
-              label: Text(AppLocalizations.of(context).aiSubConfigureCustomProvider),
+              label: Text(appL10n().aiSubConfigureCustomProvider),
             ),
           ],
           if (subscription!.periodEnd != null) ...[
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).aiSubExpiresP0('${HesabixDateUtils.formatForDisplay(subscription!.periodEnd!.toLocal(), isJalali)}'),
+              appL10n().aiSubExpiresP0('${HesabixDateUtils.formatForDisplay(subscription!.periodEnd!.toLocal(), isJalali)}'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
               ),
@@ -599,15 +600,15 @@ class _SubscriptionHero extends StatelessWidget {
   String _planBadge(BuildContext context, AIPlanType type) {
     switch (type) {
       case AIPlanType.free:
-        return AppLocalizations.of(context).aiSubFreePlan;
+        return appL10n().aiSubFreePlan;
       case AIPlanType.subscription:
-        return AppLocalizations.of(context).aiSubSharedPlan;
+        return appL10n().aiSubSharedPlan;
       case AIPlanType.payAsGo:
-        return AppLocalizations.of(context).aAiPlansAdminPagePayAsYouGo;
+        return appL10n().aAiPlansAdminPagePayAsYouGo;
       case AIPlanType.hybrid:
-        return AppLocalizations.of(context).aiSubHybridPlan;
+        return appL10n().aiSubHybridPlan;
       case AIPlanType.byok:
-        return AppLocalizations.of(context).aAiPlansAdminPageBringYourOwnKey;
+        return appL10n().aAiPlansAdminPageBringYourOwnKey;
     }
   }
 }
@@ -654,7 +655,7 @@ class _UsageSummary extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  AppLocalizations.of(context).aiSubUsageStatus,
+                  appL10n().aiSubUsageStatus,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
@@ -663,7 +664,7 @@ class _UsageSummary extends StatelessWidget {
                     avatar: Icon(Icons.hourglass_bottom,
                         size: 16, color: theme.colorScheme.primary),
                     label: Text(
-                      AppLocalizations.of(context).aiSubUntilP0('${HesabixDateUtils.formatForDisplay(
+                      appL10n().aiSubUntilP0('${HesabixDateUtils.formatForDisplay(
                         subscription!.periodEnd!.toLocal(),
                         isJalali,
                       )}'),
@@ -676,7 +677,7 @@ class _UsageSummary extends StatelessWidget {
               children: [
                 Expanded(
                   child: _InfoCard(
-                    label: AppLocalizations.of(context).aiSubUsedQuota,
+                    label: appL10n().aiSubUsedQuota,
                     value: formatWithThousands(tokensUsed),
                     icon: Icons.data_usage,
                   ),
@@ -684,7 +685,7 @@ class _UsageSummary extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _InfoCard(
-                    label: !hasCap ? AppLocalizations.of(context).distributionStopsRemaining : AppLocalizations.of(context).aiSubRemainingQuota,
+                    label: !hasCap ? appL10n().distributionStopsRemaining : appL10n().aiSubRemainingQuota,
                     value: !hasCap
                         ? '∞'
                         : formatWithThousands(remaining ?? 0),
@@ -694,9 +695,9 @@ class _UsageSummary extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _InfoCard(
-                    label: AppLocalizations.of(context).aiSubTokenCapPeriod,
+                    label: appL10n().aiSubTokenCapPeriod,
                     value: !hasCap
-                        ? AppLocalizations.of(context).unlimited
+                        ? appL10n().unlimited
                         : formatWithThousands(tokensLimit!),
                     icon: Icons.speed,
                   ),
@@ -706,7 +707,7 @@ class _UsageSummary extends StatelessWidget {
             if (hasAnyLog) ...[
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).aiSubLoggedCurrentPeriod,
+                appL10n().aiSubLoggedCurrentPeriod,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
@@ -720,12 +721,12 @@ class _UsageSummary extends StatelessWidget {
                   if (logTokens > 0)
                     Chip(
                       avatar: Icon(Icons.notes, size: 16, color: theme.colorScheme.secondary),
-                      label: Text(AppLocalizations.of(context).aiSubTotalLoggedTokensP0('${formatWithThousands(logTokens)}')),
+                      label: Text(appL10n().aiSubTotalLoggedTokensP0('${formatWithThousands(logTokens)}')),
                     ),
                   if (logRequests > 0)
                     Chip(
                       avatar: Icon(Icons.request_quote, size: 16, color: theme.colorScheme.secondary),
-                      label: Text(AppLocalizations.of(context).aiSubRequestCountP0('${formatWithThousands(logRequests)}')),
+                      label: Text(appL10n().aiSubRequestCountP0('${formatWithThousands(logRequests)}')),
                     ),
                 ],
               ),
@@ -739,7 +740,7 @@ class _UsageSummary extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                AppLocalizations.of(context).aiSubP0OfTheQuotaHasBeen('${(usageRatio * 100).toStringAsFixed(1)}'),
+                appL10n().aiSubP0OfTheQuotaHasBeen('${(usageRatio * 100).toStringAsFixed(1)}'),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -763,8 +764,8 @@ class _BillingPeriodSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<String>(
       segments: [
-        ButtonSegment(value: 'monthly', label: Text(AppLocalizations.of(context).systemReportGranularityMonth)),
-        ButtonSegment(value: 'yearly', label: Text(AppLocalizations.of(context).pluginMarketplacePlanYearly)),
+        ButtonSegment(value: 'monthly', label: Text(appL10n().systemReportGranularityMonth)),
+        ButtonSegment(value: 'yearly', label: Text(appL10n().pluginMarketplacePlanYearly)),
       ],
       selected: {value},
       onSelectionChanged: onChanged == null
@@ -796,7 +797,7 @@ class _PlanGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (plans.isEmpty) {
-      return Text(AppLocalizations.of(context).aiSubThereIsNoPlanToShow);
+      return Text(appL10n().aiSubThereIsNoPlanToShow);
     }
 
     return LayoutBuilder(
@@ -897,7 +898,7 @@ class _PlanCard extends StatelessWidget {
                     avatar: Icon(Icons.check, color: theme.colorScheme.onPrimary),
                     backgroundColor: theme.colorScheme.primary,
                     label: Text(
-                      AppLocalizations.of(context).aiSubActivePlan,
+                      appL10n().aiSubActivePlan,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onPrimary,
                       ),
@@ -932,18 +933,18 @@ class _PlanCard extends StatelessWidget {
                 _FeatureChip(
                   icon: Icons.token,
                   label: plan.tokensLimit == null
-                      ? AppLocalizations.of(context).aiSubUnlimitedTokens
-                      : AppLocalizations.of(context).aiSubTokenCapP0('${formatWithThousands(plan.tokensLimit)}'),
+                      ? appL10n().aiSubUnlimitedTokens
+                      : appL10n().aiSubTokenCapP0('${formatWithThousands(plan.tokensLimit)}'),
                 ),
                 if (plan.monthlyTokensLimit != null)
                   _FeatureChip(
                     icon: Icons.calendar_month,
-                    label: AppLocalizations.of(context).aiSubMonthlyCapP0('${formatWithThousands(plan.monthlyTokensLimit)}'),
+                    label: appL10n().aiSubMonthlyCapP0('${formatWithThousands(plan.monthlyTokensLimit)}'),
                   ),
                 if (plan.autoRenew)
                   _FeatureChip(
                     icon: Icons.autorenew,
-                    label: AppLocalizations.of(context).aAiPlansAdminPageAutoRenew,
+                    label: appL10n().aAiPlansAdminPageAutoRenew,
                   ),
               ],
             ),
@@ -954,7 +955,7 @@ class _PlanCard extends StatelessWidget {
                 if (isCurrent)
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).aiSubThisPlanIsActiveForYou,
+                      appL10n().aiSubThisPlanIsActiveForYou,
                       textAlign: TextAlign.end,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -971,7 +972,7 @@ class _PlanCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.trending_up),
-                    label: Text(AppLocalizations.of(context).aiSubUpgrade),
+                    label: Text(appL10n().aiSubUpgrade),
                   )
                 else
                   FilledButton.icon(
@@ -983,7 +984,7 @@ class _PlanCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.playlist_add_check),
-                    label: Text(AppLocalizations.of(context).activate),
+                    label: Text(appL10n().activate),
                   ),
               ],
             ),
@@ -998,7 +999,7 @@ class _PlanCard extends StatelessWidget {
     final pc = plan.pricingConfig;
     if (pc.isEmpty) return null;
     if (plan.planType == AIPlanType.free) {
-      return AppLocalizations.of(context).free;
+      return appL10n().free;
     }
     if (plan.planType == AIPlanType.subscription ||
         plan.planType == AIPlanType.hybrid ||
@@ -1012,11 +1013,11 @@ class _PlanCard extends StatelessWidget {
           if (n != null && n > 0) {
             parts.add(
               plan.planType == AIPlanType.byok
-                  ? AppLocalizations.of(context).aiSubP0P1FeeMonth('${formatWithThousands(n)}', '${currency}')
-                  : AppLocalizations.of(context).aiSubP0P1Month('${formatWithThousands(n)}', '${currency}'),
+                  ? appL10n().aiSubP0P1FeeMonth('${formatWithThousands(n)}', '${currency}')
+                  : appL10n().aiSubP0P1Month('${formatWithThousands(n)}', '${currency}'),
             );
           } else if (plan.planType == AIPlanType.byok) {
-            parts.add(AppLocalizations.of(context).aiSubNoPlatformFeeYouPayThe);
+            parts.add(appL10n().aiSubNoPlatformFeeYouPayThe);
           }
         } else {
           final y = sub['yearly_price'];
@@ -1024,18 +1025,18 @@ class _PlanCard extends StatelessWidget {
           if (n != null && n > 0) {
             parts.add(
               plan.planType == AIPlanType.byok
-                  ? AppLocalizations.of(context).aiSubP0P1FeeYear('${formatWithThousands(n)}', '${currency}')
-                  : AppLocalizations.of(context).aiSubP0P1Year('${formatWithThousands(n)}', '${currency}'),
+                  ? appL10n().aiSubP0P1FeeYear('${formatWithThousands(n)}', '${currency}')
+                  : appL10n().aiSubP0P1Year('${formatWithThousands(n)}', '${currency}'),
             );
           } else if (plan.planType == AIPlanType.byok) {
-            parts.add(AppLocalizations.of(context).aiSubNoPlatformFeeYouPayThe);
+            parts.add(appL10n().aiSubNoPlatformFeeYouPayThe);
           }
         }
         if (parts.isNotEmpty) {
           return parts.join(' — ');
         }
       } else if (plan.planType == AIPlanType.byok) {
-        return AppLocalizations.of(context).aiSubNoPlatformFeeYouPayThe;
+        return appL10n().aiSubNoPlatformFeeYouPayThe;
       }
     }
     if (plan.planType == AIPlanType.payAsGo || plan.planType == AIPlanType.hybrid) {
@@ -1048,13 +1049,13 @@ class _PlanCard extends StatelessWidget {
         if (inN != null || outN != null) {
           final chunks = <String>[];
           if (inN != null && inN > 0) {
-            chunks.add(AppLocalizations.of(context).aiSubInputP0('${formatWithThousands(inN)}'));
+            chunks.add(appL10n().aiSubInputP0('${formatWithThousands(inN)}'));
           }
           if (outN != null && outN > 0) {
-            chunks.add(AppLocalizations.of(context).aiSubOutputP0('${formatWithThousands(outN)}'));
+            chunks.add(appL10n().aiSubOutputP0('${formatWithThousands(outN)}'));
           }
           if (chunks.isNotEmpty) {
-            return AppLocalizations.of(context).aiSubPer1000TokensP0P1('${chunks.join('، ')}', '${currency}');
+            return appL10n().aiSubPer1000TokensP0P1('${chunks.join('، ')}', '${currency}');
           }
         }
       }
@@ -1065,15 +1066,15 @@ class _PlanCard extends StatelessWidget {
   String _planTypeLabel(BuildContext context, AIPlanType type) {
     switch (type) {
       case AIPlanType.free:
-        return AppLocalizations.of(context).free;
+        return appL10n().free;
       case AIPlanType.subscription:
-        return AppLocalizations.of(context).aiSubShared;
+        return appL10n().aiSubShared;
       case AIPlanType.payAsGo:
-        return AppLocalizations.of(context).aAiPlansAdminPagePayAsYouGo;
+        return appL10n().aAiPlansAdminPagePayAsYouGo;
       case AIPlanType.hybrid:
-        return AppLocalizations.of(context).policyTypeHybrid;
+        return appL10n().policyTypeHybrid;
       case AIPlanType.byok:
-        return AppLocalizations.of(context).aAiPlansAdminPageBringYourOwnKey;
+        return appL10n().aAiPlansAdminPageBringYourOwnKey;
     }
   }
 }

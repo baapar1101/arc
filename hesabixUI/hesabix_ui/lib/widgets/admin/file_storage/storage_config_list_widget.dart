@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_card.dart';
 import '../../../core/api_client.dart';
@@ -47,7 +48,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
           _isLoading = false;
         });
       } else {
-        throw Exception(response.data?['message'] ?? AppLocalizations.of(context).storCfgErrorLoadingStorageSettings);
+        throw Exception(response.data?['message'] ?? appL10n().storCfgErrorLoadingStorageSettings);
       }
     } catch (e) {
       if (!mounted) return;
@@ -67,18 +68,18 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
       if (response.data != null && response.data['success'] == true) {
         final testResult = response.data['data']['test_result'];
         if (testResult['success'] == true) {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storCfgConnectionSucceeded);
+          SnackBarHelper.showSuccess(context, message: appL10n().storCfgConnectionSucceeded);
         } else {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).storCfgConnectionFailedP0('${testResult['error']}'));
+          SnackBarHelper.showError(context, message: appL10n().storCfgConnectionFailedP0('${testResult['error']}'));
         }
       } else {
-        throw Exception(response.data?['message'] ?? AppLocalizations.of(context).aAiSettingsPageConnectionTestFailed);
+        throw Exception(response.data?['message'] ?? appL10n().aAiSettingsPageConnectionTestFailed);
       }
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).storCfgConnectionFailedP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().storCfgConnectionFailedP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -87,16 +88,16 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).deleteConfirmTitle),
-        content: Text(AppLocalizations.of(context).storCfgDeleteThisConfiguration),
+        title: Text(appL10n().deleteConfirmTitle),
+        content: Text(appL10n().storCfgDeleteThisConfiguration),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -109,14 +110,14 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
         
         if (!mounted) return;
         if (response.data != null && response.data['success'] == true) {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).fileDeleted);
+          SnackBarHelper.showSuccess(context, message: appL10n().fileDeleted);
           
           // Refresh the list
           loadStorageConfigs();
         } else {
           final errorMessage = response.data?['error']?['message'] ?? 
                               response.data?['message'] ?? 
-                              AppLocalizations.of(context).storCfgErrorDeletingSettings;
+                              appL10n().storCfgErrorDeletingSettings;
           throw Exception(errorMessage);
         }
       } catch (e) {
@@ -176,7 +177,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
         onSaved: () {
           loadStorageConfigs();
           // Show success message
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storageConfigUpdated);
+          SnackBarHelper.showSuccess(context, message: appL10n().storageConfigUpdated);
         },
       ),
     );
@@ -196,7 +197,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).loading,
+              appL10n().loading,
               style: theme.textTheme.bodyLarge,
             ),
           ],
@@ -216,7 +217,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).error,
+              appL10n().error,
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
@@ -231,7 +232,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ElevatedButton.icon(
               onPressed: loadStorageConfigs,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).loanFacilityRetry),
+              label: Text(appL10n().loanFacilityRetry),
             ),
           ],
         ),
@@ -250,14 +251,14 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).storCfgThereIsNoStorageConfiguration,
+              appL10n().storCfgThereIsNoStorageConfiguration,
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).storCfgCreateTheFirstStorageConfiguration,
+              appL10n().storCfgCreateTheFirstStorageConfiguration,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
@@ -265,7 +266,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
             ),
             const SizedBox(height: 24),
             Text(
-              AppLocalizations.of(context).storCfgUseTheButtonAtTheBottom,
+              appL10n().storCfgUseTheButtonAtTheBottom,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 fontStyle: FontStyle.italic,
@@ -293,7 +294,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).storageConfigurations,
+                  appL10n().storageConfigurations,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.onSurface,
@@ -301,7 +302,7 @@ class StorageConfigListWidgetState extends State<StorageConfigListWidget> {
                 ),
                 const Spacer(),
                 Text(
-                  AppLocalizations.of(context).storCfgP0Configurations('${_storageConfigs.length}'),
+                  appL10n().storCfgP0Configurations('${_storageConfigs.length}'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),

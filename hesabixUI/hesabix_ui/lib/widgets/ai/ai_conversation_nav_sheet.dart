@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
 /// bottom sheet ناوبری پیام‌ها (موبایل / عرض کم).
 Future<void> showAIConversationNavSheet({
@@ -10,7 +11,7 @@ Future<void> showAIConversationNavSheet({
   required int activeIndex,
   required void Function(int index) onJumpToIndex,
 }) {
-  final l10n = AppLocalizations.of(context);
+  final l10n = appL10n();
   final theme = Theme.of(context);
   final scheme = theme.colorScheme;
 
@@ -58,7 +59,7 @@ Future<void> showAIConversationNavSheet({
                   final isUser = msg.role == MessageRole.user;
                   final isActive = index == activeIndex;
                   final preview = _messagePreview(msg.content);
-                  final hasError = msg.content.contains(AppLocalizations.of(context).aiConvErrorPrefix);
+                  final hasError = msg.content.contains(appL10n().aiConvErrorPrefix);
 
                   final accent = hasError
                       ? scheme.error

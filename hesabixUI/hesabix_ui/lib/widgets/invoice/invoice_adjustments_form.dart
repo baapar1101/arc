@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../constants/frequent_description_scope.dart';
@@ -130,7 +131,7 @@ String? validateAdjustmentRows(
 }) {
   if (!invoiceTypeSupportsAdjustments) {
     if (adjustmentRowsHasNonEmpty(rows)) {
-      return AppLocalizations.of(context).invAdjAdditionsAndDeductionsAreOnlyAllowed;
+      return appL10n().invAdjAdditionsAndDeductionsAreOnlyAllowed;
     }
     return null;
   }
@@ -141,13 +142,13 @@ String? validateAdjustmentRows(
     final hasAcct = r.account != null;
     if (!hasAmt && !hasAcct) continue;
     if (!hasAmt) {
-      return AppLocalizations.of(context).invAdjAdditionsDeductionsRowP0AmountIs('${i + 1}');
+      return appL10n().invAdjAdditionsDeductionsRowP0AmountIs('${i + 1}');
     }
     if (amt <= 0) {
-      return AppLocalizations.of(context).invAdjRowP0AmountMustBeGreater('${i + 1}');
+      return appL10n().invAdjRowP0AmountMustBeGreater('${i + 1}');
     }
     if (!hasAcct) {
-      return AppLocalizations.of(context).invAdjRowP0AnAccountIsRequired('${i + 1}');
+      return appL10n().invAdjRowP0AnAccountIsRequired('${i + 1}');
     }
     final expectedDocType = adjustmentAccountDocumentType(
       invoiceTypeValue: invoiceTypeValue,
@@ -155,11 +156,11 @@ String? validateAdjustmentRows(
       serverRules: accountFilterRules,
     );
     if (!isAdjustmentAccountAllowedForDocumentType(r.account, expectedDocType)) {
-      return AppLocalizations.of(context).invAdjRowP0TheSelectedAccountDoes('${i + 1}', '${r.kind == 'addition' ? AppLocalizations.of(context).invAdjAddition : AppLocalizations.of(context).invAdjDeduction}');
+      return appL10n().invAdjRowP0TheSelectedAccountDoes('${i + 1}', '${r.kind == 'addition' ? appL10n().invAdjAddition : appL10n().invAdjDeduction}');
     }
     final tr = _rowTaxRate(r);
     if (tr < 0 || tr > 100) {
-      return AppLocalizations.of(context).invAdjRowP0TaxRateMustBe('${i + 1}');
+      return appL10n().invAdjRowP0TaxRateMustBe('${i + 1}');
     }
   }
   return null;
@@ -224,12 +225,12 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                AppLocalizations.of(context).pubShareInvoiceAdditionsAndDeductions,
+                appL10n().pubShareInvoiceAdditionsAndDeductions,
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
-                '${AppLocalizations.of(context).invAdjForEachRowSetTheType}${AppLocalizations.of(context).invAdjTheInvoiceTotalIsUpdatedWith}',
+                '${appL10n().invAdjForEachRowSetTheType}${appL10n().invAdjTheInvoiceTotalIsUpdatedWith}',
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
               ),
               const SizedBox(height: 16),
@@ -241,7 +242,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                     onChanged();
                   },
                   icon: const Icon(Icons.add),
-                  label: Text(AppLocalizations.of(context).invAdjNewRow),
+                  label: Text(appL10n().invAdjNewRow),
                 ),
               ),
               const SizedBox(height: 12),
@@ -250,7 +251,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      AppLocalizations.of(context).invAdjNoRowsYet,
+                      appL10n().invAdjNoRowsYet,
                       style: theme.textTheme.bodyLarge,
                       textAlign: TextAlign.center,
                     ),
@@ -281,8 +282,8 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   segments: [
-                                    ButtonSegment(value: 'addition', label: Text(AppLocalizations.of(context).pubShareAddition)),
-                                    ButtonSegment(value: 'deduction', label: Text(AppLocalizations.of(context).pubShareDeduction)),
+                                    ButtonSegment(value: 'addition', label: Text(appL10n().pubShareAddition)),
+                                    ButtonSegment(value: 'deduction', label: Text(appL10n().pubShareDeduction)),
                                   ],
                                   selected: {r.kind},
                                   onSelectionChanged: (s) {
@@ -309,10 +310,10 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                           final accountField = AccountTreeComboboxWidget(
                             businessId: businessId,
                             selectedAccount: r.account,
-                            label: AppLocalizations.of(context).ledgerAccount,
+                            label: appL10n().ledgerAccount,
                             hintText: docTypeFilter == 'expense'
-                                ? AppLocalizations.of(context).invAdjSelectExpenseAccount
-                                : AppLocalizations.of(context).invAdjSelectIncomeAccount,
+                                ? appL10n().invAdjSelectExpenseAccount
+                                : appL10n().invAdjSelectIncomeAccount,
                             isRequired: false,
                             documentTypeFilter: docTypeFilter,
                             dense: true,
@@ -326,7 +327,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                             controller: r.amountController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).aWalletPayoutsAdminPageNetAmount,
+                              labelText: appL10n().aWalletPayoutsAdminPageNetAmount,
                               border: OutlineInputBorder(),
                             ),
                             inputFormatters: const [
@@ -339,7 +340,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                             controller: r.taxRateController,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).invAdjTaxRateOptional,
+                              labelText: appL10n().invAdjTaxRateOptional,
                               border: OutlineInputBorder(),
                             ),
                             inputFormatters: [
@@ -353,7 +354,7 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                             scope: FrequentDescriptionScope.invoiceAdjustment,
                             controller: r.descriptionController,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).descriptionOptional,
+                              labelText: appL10n().descriptionOptional,
                               border: OutlineInputBorder(),
                             ),
                             onChanged: (_) => onChanged(),
@@ -363,9 +364,9 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Expanded(child: Text(AppLocalizations.of(context).bomRowP0('${i + 1}'), style: theme.textTheme.titleSmall)),
+                                  Expanded(child: Text(appL10n().bomRowP0('${i + 1}'), style: theme.textTheme.titleSmall)),
                                   IconButton(
-                                    tooltip: AppLocalizations.of(context).motamedAsaPaymentRemoveRow,
+                                    tooltip: appL10n().motamedAsaPaymentRemoveRow,
                                     onPressed: () {
                                       r.dispose();
                                       rows.removeAt(i);
@@ -415,8 +416,8 @@ class InvoiceAdjustmentsTabContent extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 8,
                 children: [
-                  Text(AppLocalizations.of(context).invLeftNetAdditionsDeductionsP0('${formatWithThousands(net, decimalPlaces: decimalPlaces)}')),
-                  Text(AppLocalizations.of(context).invAdjTaxTotalP0('${formatWithThousands(tax, decimalPlaces: decimalPlaces)}')),
+                  Text(appL10n().invLeftNetAdditionsDeductionsP0('${formatWithThousands(net, decimalPlaces: decimalPlaces)}')),
+                  Text(appL10n().invAdjTaxTotalP0('${formatWithThousands(tax, decimalPlaces: decimalPlaces)}')),
                 ],
               ),
             ],

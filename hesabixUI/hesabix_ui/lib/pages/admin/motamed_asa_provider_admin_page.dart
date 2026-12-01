@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/tax_provider_admin_service.dart';
@@ -65,7 +66,7 @@ class _MotamedAsaProviderAdminPageState extends State<MotamedAsaProviderAdminPag
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_active &&
         ((_settings['client_id_configured'] != true && _clientId.text.trim().isEmpty) ||
@@ -100,7 +101,7 @@ class _MotamedAsaProviderAdminPageState extends State<MotamedAsaProviderAdminPag
   }
 
   Future<void> _testConnection() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_clientId.text.trim().isNotEmpty ||
         _clientSecret.text.isNotEmpty ||
         _baseUrl.text.trim() != (_settings['base_url']?.toString() ?? _defaultBaseUrl)) {
@@ -144,11 +145,11 @@ class _MotamedAsaProviderAdminPageState extends State<MotamedAsaProviderAdminPag
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     return AdminCompactScaffold(
       title: t.motamedAsaAdminTitle,
-      subtitle: AppLocalizations.of(context).motamedAsaAdminTitle,
+      subtitle: appL10n().motamedAsaAdminTitle,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null

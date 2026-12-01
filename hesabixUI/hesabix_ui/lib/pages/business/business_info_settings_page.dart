@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart' as dio;
 import 'package:file_picker/file_picker.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/models/account_model.dart';
 import 'package:hesabix_ui/models/business_models.dart';
@@ -308,7 +309,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).bizInfoErrorLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().bizInfoErrorLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -503,7 +504,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
     final payload = _buildUpdatePayload();
     if (payload.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizInfoNoChange);
+        SnackBarHelper.show(context, message: appL10n().bizInfoNoChange);
       }
       return;
     }
@@ -515,11 +516,11 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       final resp = await _apiClient.put('/api/v1/businesses/${widget.businessId}', data: payload);
       if (resp.data['success'] == true) {
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).bizInfoSavedSuccessfully);
+          SnackBarHelper.show(context, message: appL10n().bizInfoSavedSuccessfully);
           context.go('/business/${widget.businessId}/settings');
         }
       } else {
-        throw Exception(resp.data['message'] ?? AppLocalizations.of(context).bizInfoErrorSavingChanges);
+        throw Exception(resp.data['message'] ?? appL10n().bizInfoErrorSavingChanges);
       }
     } catch (e) {
       final msg = ErrorExtractor.forContext(e, context);
@@ -591,7 +592,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       );
       _logoBytes = Uint8List.fromList(bytes);
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizInfoLogoSavedSuccessfully);
+        SnackBarHelper.show(context, message: appL10n().bizInfoLogoSavedSuccessfully);
       }
     } on dio.DioException catch (e) {
       if (mounted) {
@@ -627,7 +628,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       );
       _stampBytes = Uint8List.fromList(bytes);
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bizInfoStampSignatureSavedSuccessfully);
+        SnackBarHelper.show(context, message: appL10n().bizInfoStampSignatureSavedSuccessfully);
       }
     } on dio.DioException catch (e) {
       if (mounted) {
@@ -680,7 +681,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       }
       if (code == 'FILE_SIZE_EXCEEDED') {
         if (mounted) {
-          final msg = err['message'] as String? ?? AppLocalizations.of(context).bizInfoTheFileIsTooLarge;
+          final msg = err['message'] as String? ?? appL10n().bizInfoTheFileIsTooLarge;
           SnackBarHelper.showError(context, message: msg);
         }
         return;
@@ -714,7 +715,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
 
   Future<void> _showNoStoragePlanDialog(Map<String, dynamic> error) async {
     final msg = error['message'] as String? ??
-        AppLocalizations.of(context).bizInfoThisBusinessHasNoActiveStorage;
+        appL10n().bizInfoThisBusinessHasNoActiveStorage;
     final theme = Theme.of(context);
     final stateContext = context;
     await showDialog<void>(
@@ -738,7 +739,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                AppLocalizations.of(context).bizInfoStoragePlan,
+                appL10n().bizInfoStoragePlan,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
               ),
             ),
@@ -756,7 +757,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).bizInfoClose),
+            child: Text(appL10n().bizInfoClose),
           ),
           FilledButton.icon(
             onPressed: () {
@@ -766,7 +767,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               }
             },
             icon: const Icon(Icons.storage_outlined),
-            label: Text(AppLocalizations.of(context).bizInfoManageStorageAndPlans),
+            label: Text(appL10n().bizInfoManageStorageAndPlans),
           ),
         ],
       ),
@@ -816,7 +817,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  AppLocalizations.of(context).bizInfoStorageLimit,
+                  appL10n().bizInfoStorageLimit,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
@@ -832,7 +833,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                error['message'] as String? ?? AppLocalizations.of(context).bizInfoTheFileExceedsTheStorageLimit,
+                error['message'] as String? ?? appL10n().bizInfoTheFileExceedsTheStorageLimit,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   height: 1.6,
                   color: theme.colorScheme.onSurface,
@@ -858,18 +859,18 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow(AppLocalizations.of(context).storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(appL10n().storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
                     const SizedBox(height: 12),
-                    _buildInfoRow(AppLocalizations.of(context).storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(appL10n().storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
                     const SizedBox(height: 12),
-                    _buildInfoRow(AppLocalizations.of(context).storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(appL10n().storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Divider(),
                     ),
-                    _buildInfoRow(AppLocalizations.of(context).storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
+                    _buildInfoRow(appL10n().storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
                     const SizedBox(height: 12),
-                    _buildInfoRow(AppLocalizations.of(context).storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
+                    _buildInfoRow(appL10n().storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
                   ],
                 ),
               ),
@@ -890,7 +891,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).bizInfoUpgradeYourStoragePlanToUpload,
+                        appL10n().bizInfoUpgradeYourStoragePlanToUpload,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                           height: 1.5,
@@ -909,7 +910,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: Text(AppLocalizations.of(context).bizInfoGotIt),
+            child: Text(appL10n().bizInfoGotIt),
           ),
         ],
       ),
@@ -961,7 +962,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     if (_loading) {
@@ -1111,7 +1112,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               _buildTextField(controller: _economicIdController, label: t.economicId),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).bizInfoBusinessLogoAndStamp, cs),
+              _buildSectionTitle(appL10n().bizInfoBusinessLogoAndStamp, cs),
               const SizedBox(height: 8),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -1168,15 +1169,15 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 2,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoDefaultRegionForLocalNumbers,
+                  labelText: appL10n().bizInfoDefaultRegionForLocalNumbers,
                   hintText: 'IR',
-                  helperText: AppLocalizations.of(context).bizInfoTwoLetterCountryCodeSuchAs,
+                  helperText: appL10n().bizInfoTwoLetterCountryCodeSuchAs,
                   counterText: '',
                 ),
                 validator: (value) {
                   final region = (value ?? '').trim();
                   if (!RegExp(r'^[A-Za-z]{2}$').hasMatch(region)) {
-                    return AppLocalizations.of(context).bizInfEnterAValidTwoLetterCountry;
+                    return appL10n().bizInfEnterAValidTwoLetterCountry;
                   }
                   return null;
                 },
@@ -1186,15 +1187,15 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _displayTimezoneController,
-                label: AppLocalizations.of(context).bizInfoDisplayTimeZone,
+                label: appL10n().bizInfoDisplayTimeZone,
                 hint: 'Asia/Tehran',
-                helperText: AppLocalizations.of(context).bizInfoEmptySystemDefaultIanaFormatFor,
+                helperText: appL10n().bizInfoEmptySystemDefaultIanaFormatFor,
               ),
               
               // بخش ارز پیش‌فرض (فقط برای کسب‌وکارهایی که ارز پیش‌فرض ندارند)
               if (_original?.defaultCurrency == null) ...[
                 const SizedBox(height: 24),
-                _buildSectionTitle(AppLocalizations.of(context).defaultCurrency, cs),
+                _buildSectionTitle(appL10n().defaultCurrency, cs),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1215,7 +1216,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              AppLocalizations.of(context).bizInfoThisBusinessHasNoDefaultCurrency,
+                              appL10n().bizInfoThisBusinessHasNoDefaultCurrency,
                               style: TextStyle(
                                 color: cs.onSurface,
                                 fontSize: 13,
@@ -1231,9 +1232,9 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                         DropdownButtonFormField<int>(
                           value: _selectedDefaultCurrencyId,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).bizInfoDefaultCurrency,
+                            labelText: appL10n().bizInfoDefaultCurrency,
                             border: OutlineInputBorder(),
-                            helperText: AppLocalizations.of(context).bizInfoThisCurrencyIsUsedByDefault,
+                            helperText: appL10n().bizInfoThisCurrencyIsUsedByDefault,
                           ),
                           items: _currencies.map((currency) {
                             return DropdownMenuItem<int>(
@@ -1248,7 +1249,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                           },
                           validator: (value) {
                             if (value == null) {
-                              return AppLocalizations.of(context).bizInfPleaseSelectTheDefaultCurrency;
+                              return appL10n().bizInfPleaseSelectTheDefaultCurrency;
                             }
                             return null;
                           },
@@ -1259,11 +1260,11 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               ],
               
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).bizInfCustomerCreditSettings, cs),
+              _buildSectionTitle(appL10n().bizInfCustomerCreditSettings, cs),
               const SizedBox(height: 8),
               SwitchListTile(
-                title: Text(AppLocalizations.of(context).bizInfoCustomerCreditCheckDefault),
-                subtitle: Text(AppLocalizations.of(context).bizInfoWhenEnabledCustomerCreditIsChecked),
+                title: Text(appL10n().bizInfoCustomerCreditCheckDefault),
+                subtitle: Text(appL10n().bizInfoWhenEnabledCustomerCreditIsChecked),
                 value: _checkCreditEnabledByDefault,
                 onChanged: (v) => setState(() => _checkCreditEnabledByDefault = v),
               ),
@@ -1271,66 +1272,66 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               TextFormField(
                 controller: _defaultCreditLimitController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoDefaultCreditLimitRial,
+                  labelText: appL10n().bizInfoDefaultCreditLimitRial,
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).bizInfInvoiceProfitCalculationSettings, cs),
+              _buildSectionTitle(appL10n().bizInfInvoiceProfitCalculationSettings, cs),
               const SizedBox(height: 8),
               _buildProfitCalculationSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).bizInfUpdateProductPriceFromInvoice, cs),
+              _buildSectionTitle(appL10n().bizInfUpdateProductPriceFromInvoice, cs),
               const SizedBox(height: 8),
               _buildInvoicePriceSyncSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).businessSettingsInvoiceGlobalDiscountTitle, cs),
+              _buildSectionTitle(appL10n().businessSettingsInvoiceGlobalDiscountTitle, cs),
               const SizedBox(height: 8),
               _buildInvoiceGlobalDiscountBusinessSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).invoiceWarehouseReleaseBusinessTitle, cs),
+              _buildSectionTitle(appL10n().invoiceWarehouseReleaseBusinessTitle, cs),
               const SizedBox(height: 8),
               _buildInvoiceWarehouseReleaseSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).invoicePurchaseAccountingBusinessTitle, cs),
+              _buildSectionTitle(appL10n().invoicePurchaseAccountingBusinessTitle, cs),
               const SizedBox(height: 8),
               _buildInvoicePurchaseAccountingSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).invoiceMissingLineWarehousePolicySectionTitle, cs),
+              _buildSectionTitle(appL10n().invoiceMissingLineWarehousePolicySectionTitle, cs),
               const SizedBox(height: 8),
               _buildInvoiceMissingLineWarehousePolicySettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).inventoryNegativePolicySectionTitle, cs),
+              _buildSectionTitle(appL10n().inventoryNegativePolicySectionTitle, cs),
               const SizedBox(height: 8),
               _buildInventoryNegativePolicySettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).bizInfProductPhysicalSpecificationUnits, cs),
+              _buildSectionTitle(appL10n().bizInfProductPhysicalSpecificationUnits, cs),
               const SizedBox(height: 8),
               _measurementUnitDropdown(
-                AppLocalizations.of(context).bizInfProductDimensionUnit,
+                appL10n().bizInfProductDimensionUnit,
                 _productDimensionUnit,
                 ProductMeasurementUnit.dimensionUnits,
                 (unit) => setState(() => _productDimensionUnit = unit),
               ),
               const SizedBox(height: 12),
               _measurementUnitDropdown(
-                AppLocalizations.of(context).bizInfProductWeightUnit,
+                appL10n().bizInfProductWeightUnit,
                 _productWeightUnit,
                 ProductMeasurementUnit.weightUnits,
                 (unit) => setState(() => _productWeightUnit = unit),
               ),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).geiListExpensedIncomeGoods, cs),
+              _buildSectionTitle(appL10n().geiListExpensedIncomeGoods, cs),
               const SizedBox(height: 8),
               _buildGoodsExpenseIncomeSettings(cs),
 
@@ -1352,14 +1353,14 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             DropdownButtonFormField<String>(
               value: _invoiceProfitCalculationMethod,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bizInfoProfitCalculationMethod,
-                helperText: AppLocalizations.of(context).bizInfoChooseHowInvoiceProfitIsCalculated,
+                labelText: appL10n().bizInfoProfitCalculationMethod,
+                helperText: appL10n().bizInfoChooseHowInvoiceProfitIsCalculated,
                 border: OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: 'automatic', child: Text(AppLocalizations.of(context).bizInfoAutomatic)),
-                DropdownMenuItem(value: 'manual', child: Text(AppLocalizations.of(context).bizInfoManual)),
-                DropdownMenuItem(value: 'disabled', child: Text(AppLocalizations.of(context).bizInfoDisabled)),
+                DropdownMenuItem(value: 'automatic', child: Text(appL10n().bizInfoAutomatic)),
+                DropdownMenuItem(value: 'manual', child: Text(appL10n().bizInfoManual)),
+                DropdownMenuItem(value: 'disabled', child: Text(appL10n().bizInfoDisabled)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -1373,50 +1374,50 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               DropdownButtonFormField<String>(
                 value: _invoiceProfitCalculationBasis,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoCostBasis,
-                  helperText: AppLocalizations.of(context).bizInfoChooseTheCostBasisUsedFor,
+                  labelText: appL10n().bizInfoCostBasis,
+                  helperText: appL10n().bizInfoChooseTheCostBasisUsedFor,
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'purchase_price',
-                    child: Text(AppLocalizations.of(context).bizInfoProductPurchasePrice),
+                    child: Text(appL10n().bizInfoProductPurchasePrice),
                   ),
                   DropdownMenuItem(
                     value: 'cost_price',
-                    child: Text(AppLocalizations.of(context).bizInfoCostFromWarehouse),
+                    child: Text(appL10n().bizInfoCostFromWarehouse),
                   ),
                   DropdownMenuItem(
                     value: 'actual_cost',
-                    child: Text(AppLocalizations.of(context).bizInfoActualCost),
+                    child: Text(appL10n().bizInfoActualCost),
                   ),
                   DropdownMenuItem(
                     value: 'average_cost',
-                    child: Text(AppLocalizations.of(context).bizInfoAveragePurchasePrice),
+                    child: Text(appL10n().bizInfoAveragePurchasePrice),
                   ),
                   DropdownMenuItem(
                     value: 'fifo',
-                    child: Text(AppLocalizations.of(context).bizInfoFifoFirstInFirstOut),
+                    child: Text(appL10n().bizInfoFifoFirstInFirstOut),
                   ),
                   DropdownMenuItem(
                     value: 'fifo_jbfn',
-                    child: Text(AppLocalizations.of(context).bizInfoFifoJbfnShortageFromLaterPurchases),
+                    child: Text(appL10n().bizInfoFifoJbfnShortageFromLaterPurchases),
                   ),
                   DropdownMenuItem(
                     value: 'lifo',
-                    child: Text(AppLocalizations.of(context).bizInfoLifoLastInFirstOut),
+                    child: Text(appL10n().bizInfoLifoLastInFirstOut),
                   ),
                   DropdownMenuItem(
                     value: 'weighted_average',
-                    child: Text(AppLocalizations.of(context).bizInfoWeightedAverageOfPurchasesUntilDocument),
+                    child: Text(appL10n().bizInfoWeightedAverageOfPurchasesUntilDocument),
                   ),
                   DropdownMenuItem(
                     value: 'moving_weighted_average',
-                    child: Text(AppLocalizations.of(context).bizInfoMovingWeightedAveragePerpetualWma),
+                    child: Text(appL10n().bizInfoMovingWeightedAveragePerpetualWma),
                   ),
                   DropdownMenuItem(
                     value: 'standard_cost',
-                    child: Text(AppLocalizations.of(context).bizInfoStandardCost),
+                    child: Text(appL10n().bizInfoStandardCost),
                   ),
                 ],
                 onChanged: (value) {
@@ -1433,19 +1434,19 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 DropdownButtonFormField<String>(
                   value: _invoiceProfitFifoShortageMode,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).bizInfoShortagePolicyFifoLifoWmaFifo,
+                    labelText: appL10n().bizInfoShortagePolicyFifoLifoWmaFifo,
                     helperText:
-                        AppLocalizations.of(context).bizInfoOnShortageLastWeightedLayerCost,
+                        appL10n().bizInfoOnShortageLastWeightedLayerCost,
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem(
                       value: 'perpetual_mixed',
-                      child: Text(AppLocalizations.of(context).bizInfoLayersLastLayerPricePreviousDefault),
+                      child: Text(appL10n().bizInfoLayersLastLayerPricePreviousDefault),
                     ),
                     DropdownMenuItem(
                       value: 'average_purchase_on_shortage',
-                      child: Text(AppLocalizations.of(context).bizInfoAveragePurchaseForTheUnlayeredPortion),
+                      child: Text(appL10n().bizInfoAveragePurchaseForTheUnlayeredPortion),
                     ),
                   ],
                   onChanged: (value) {
@@ -1461,22 +1462,22 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 DropdownButtonFormField<String>(
                   initialValue: _invoiceProfitMissingPurchasePricePolicy,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).bizInfoMissingPurchasePriceBehavior,
-                    helperText: AppLocalizations.of(context).bizInfoWhatShouldHappenIfTheProduct,
+                    labelText: appL10n().bizInfoMissingPurchasePriceBehavior,
+                    helperText: appL10n().bizInfoWhatShouldHappenIfTheProduct,
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem(
                       value: 'block_calculation',
-                      child: Text(AppLocalizations.of(context).bizInfoBlockPostingCalculationUntilAPurchase),
+                      child: Text(appL10n().bizInfoBlockPostingCalculationUntilAPurchase),
                     ),
                     DropdownMenuItem(
                       value: 'use_line_cost_price',
-                      child: Text(AppLocalizations.of(context).bizInfoUseTheBaseCostOnThe),
+                      child: Text(appL10n().bizInfoUseTheBaseCostOnThe),
                     ),
                     DropdownMenuItem(
                       value: 'zero_cost',
-                      child: Text(AppLocalizations.of(context).bizInfoCalculateWithZeroCostPreviousCompatible),
+                      child: Text(appL10n().bizInfoCalculateWithZeroCostPreviousCompatible),
                     ),
                   ],
                   onChanged: (value) {
@@ -1490,22 +1491,22 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               DropdownButtonFormField<String>(
                 value: _invoiceProfitCalculationType,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoProfitCalculationType,
-                  helperText: AppLocalizations.of(context).bizInfoChooseTheProfitType,
+                  labelText: appL10n().bizInfoProfitCalculationType,
+                  helperText: appL10n().bizInfoChooseTheProfitType,
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'gross',
-                    child: Text(AppLocalizations.of(context).bizInfoGrossProfitWithoutExpenses),
+                    child: Text(appL10n().bizInfoGrossProfitWithoutExpenses),
                   ),
                   DropdownMenuItem(
                     value: 'net',
-                    child: Text(AppLocalizations.of(context).bizInfoNetProfitWithExpenses),
+                    child: Text(appL10n().bizInfoNetProfitWithExpenses),
                   ),
                   DropdownMenuItem(
                     value: 'both',
-                    child: Text(AppLocalizations.of(context).bizInfoBothGrossAndNet),
+                    child: Text(appL10n().bizInfoBothGrossAndNet),
                   ),
                 ],
                 onChanged: (value) {
@@ -1518,19 +1519,19 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               DropdownButtonFormField<String>(
                 value: _invoiceProfitLedgerRecognitionBasis,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoRecognizePostedCostLedger,
+                  labelText: appL10n().bizInfoRecognizePostedCostLedger,
                   helperText:
-                      AppLocalizations.of(context).bizInfoTheAnalyticalGrossProfitIsAlways,
+                      appL10n().bizInfoTheAnalyticalGrossProfitIsAlways,
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'warehouse_document_posting',
-                    child: Text(AppLocalizations.of(context).bizInfoWhenTheRelatedWarehouseTransferIs),
+                    child: Text(appL10n().bizInfoWhenTheRelatedWarehouseTransferIs),
                   ),
                   DropdownMenuItem(
                     value: 'sales_invoice_document',
-                    child: Text(AppLocalizations.of(context).bizInfoWhenTheInvoiceIsPostedWithout),
+                    child: Text(appL10n().bizInfoWhenTheInvoiceIsPostedWithout),
                   ),
                 ],
                 onChanged: (value) {
@@ -1543,8 +1544,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               if (_invoiceProfitCalculationType != null && _invoiceProfitCalculationType != 'gross') ...[
                 const SizedBox(height: 16),
                 SwitchListTile(
-                  title: Text(AppLocalizations.of(context).bizInfoIncludeOverheadCosts),
-                  subtitle: Text(AppLocalizations.of(context).bizInfoShouldOverheadCostsBeIncludedIn),
+                  title: Text(appL10n().bizInfoIncludeOverheadCosts),
+                  subtitle: Text(appL10n().bizInfoShouldOverheadCostsBeIncludedIn),
                   value: _invoiceProfitIncludeOverhead,
                   onChanged: (value) {
                     setState(() {
@@ -1561,26 +1562,26 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 DropdownButtonFormField<String>(
                   value: _invoiceProfitOverheadType,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).bizInfoOverheadCostType,
-                    helperText: AppLocalizations.of(context).bizInfoChooseTheOverheadCostType,
+                    labelText: appL10n().bizInfoOverheadCostType,
+                    helperText: appL10n().bizInfoChooseTheOverheadCostType,
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     DropdownMenuItem(
                       value: 'none',
-                      child: Text(AppLocalizations.of(context).bizInfoNoOverhead),
+                      child: Text(appL10n().bizInfoNoOverhead),
                     ),
                     DropdownMenuItem(
                       value: 'production_overhead',
-                      child: Text(AppLocalizations.of(context).bizInfoProductionOverheadOnly),
+                      child: Text(appL10n().bizInfoProductionOverheadOnly),
                     ),
                     DropdownMenuItem(
                       value: 'all_overhead',
-                      child: Text(AppLocalizations.of(context).bizInfoAllOverheadCosts),
+                      child: Text(appL10n().bizInfoAllOverheadCosts),
                     ),
                     DropdownMenuItem(
                       value: 'custom_percent',
-                      child: Text(AppLocalizations.of(context).bizInfoCustomPercent),
+                      child: Text(appL10n().bizInfoCustomPercent),
                     ),
                   ],
                   onChanged: (value) {
@@ -1595,8 +1596,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                   TextFormField(
                     controller: _invoiceProfitOverheadPercentController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).bizInfoOverheadCostPercent,
-                      helperText: AppLocalizations.of(context).bizInfoOverheadPercentOfTotalCost0,
+                      labelText: appL10n().bizInfoOverheadCostPercent,
+                      helperText: appL10n().bizInfoOverheadPercentOfTotalCost0,
                       suffixText: '%',
                       border: OutlineInputBorder(),
                     ),
@@ -1604,11 +1605,11 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                     validator: (value) {
                       if (_invoiceProfitOverheadType == 'custom_percent' && 
                           (value == null || value.isEmpty)) {
-                        return AppLocalizations.of(context).bizInfPleaseEnterThePercentage;
+                        return appL10n().bizInfPleaseEnterThePercentage;
                       }
                       final percent = double.tryParse(value ?? '');
                       if (percent != null && (percent < 0 || percent > 100)) {
-                        return AppLocalizations.of(context).bizInfPercentageMustBeBetween0And;
+                        return appL10n().bizInfPercentageMustBeBetween0And;
                       }
                       return null;
                     },
@@ -1639,7 +1640,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              AppLocalizations.of(context).bizInfoUpdateInvoiceProfit,
+                              appL10n().bizInfoUpdateInvoiceProfit,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -1651,7 +1652,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        AppLocalizations.of(context).bizInfoAfterChangingProfitSettingsYouCan,
+                        appL10n().bizInfoAfterChangingProfitSettingsYouCan,
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
                           fontSize: 12,
@@ -1667,7 +1668,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.refresh),
-                        label: Text(_recalculatingProfits ? AppLocalizations.of(context).bizInfoUpdating : AppLocalizations.of(context).bizInfoUpdateProfitOnAllInvoices),
+                        label: Text(_recalculatingProfits ? appL10n().bizInfoUpdating : appL10n().bizInfoUpdateProfitOnAllInvoices),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
                         ),
@@ -1684,8 +1685,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                             : const Icon(Icons.savings_outlined),
                         label: Text(
                           _backfillingProfitLedger
-                              ? AppLocalizations.of(context).bizInfoPostingLedgerValues
-                              : AppLocalizations.of(context).bizInfoPostLedgerCostForPreviousDocuments,
+                              ? appL10n().bizInfoPostingLedgerValues
+                              : appL10n().bizInfoPostLedgerCostForPreviousDocuments,
                         ),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
@@ -1693,7 +1694,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${AppLocalizations.of(context).bizInfoTheButtonAboveStoresLedgerValues}${AppLocalizations.of(context).bizInfoBasedOnTheSelectedCostBasis}',
+                        '${appL10n().bizInfoTheButtonAboveStoresLedgerValues}${appL10n().bizInfoBasedOnTheSelectedCostBasis}',
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
                           fontSize: 11,
@@ -1711,7 +1712,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   List<DropdownMenuItem<String>> _invoiceSyncBasisItems(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return [
       DropdownMenuItem(
         value: 'unit_price',
@@ -1743,7 +1744,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       decoration: InputDecoration(labelText: label),
       items: [
         for (final unit in units)
-          DropdownMenuItem(value: unit, child: Text(unit.localizedLabel(AppLocalizations.of(context)))),
+          DropdownMenuItem(value: unit, child: Text(unit.localizedLabel(appL10n()))),
       ],
       onChanged: _saving ? null : (unit) {
         if (unit != null) onChanged(unit);
@@ -1752,7 +1753,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInventoryNegativePolicySettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -1796,24 +1797,24 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).bizInfoChooseSimpleForSmallOrganizationsOr,
+              appL10n().bizInfoChooseSimpleForSmallOrganizationsOr,
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 14),
-            Text(AppLocalizations.of(context).bizInfoWorkflow, style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w600)),
+            Text(appL10n().bizInfoWorkflow, style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             SegmentedButton<String>(
               segments: [
-                ButtonSegment(value: 'simple', label: Text(AppLocalizations.of(context).bizInfoSimple)),
-                ButtonSegment(value: 'two_step', label: Text(AppLocalizations.of(context).bizInfoTwoStep)),
+                ButtonSegment(value: 'simple', label: Text(appL10n().bizInfoSimple)),
+                ButtonSegment(value: 'two_step', label: Text(appL10n().bizInfoTwoStep)),
               ],
               selected: {_geiWorkflowMode},
               onSelectionChanged: (s) => setState(() => _geiWorkflowMode = s.first),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context).bizInfoAutoPostInSimpleMode),
-              subtitle: Text(AppLocalizations.of(context).bizInfoIfTheUserCanPostThe),
+              title: Text(appL10n().bizInfoAutoPostInSimpleMode),
+              subtitle: Text(appL10n().bizInfoIfTheUserCanPostThe),
               value: _geiAutoPostInSimpleMode,
               onChanged: _geiWorkflowMode == 'simple'
                   ? (v) => setState(() => _geiAutoPostInSimpleMode = v)
@@ -1823,8 +1824,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             AccountTreeComboboxWidget(
               businessId: widget.businessId,
               selectedAccount: _geiDefaultExpenseAccount,
-              label: AppLocalizations.of(context).bizInfoDefaultAccountForGoodsIssuedAs,
-              hintText: AppLocalizations.of(context).bizInfoSelectFromTheAccountTree,
+              label: appL10n().bizInfoDefaultAccountForGoodsIssuedAs,
+              hintText: appL10n().bizInfoSelectFromTheAccountTree,
               isRequired: true,
               dense: true,
               onChanged: (account) => setState(() => _geiDefaultExpenseAccount = account),
@@ -1833,8 +1834,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             AccountTreeComboboxWidget(
               businessId: widget.businessId,
               selectedAccount: _geiDefaultIncomeAccount,
-              label: AppLocalizations.of(context).bizInfoDefaultAccountForGoodsReceivedAs,
-              hintText: AppLocalizations.of(context).bizInfoSelectFromTheAccountTree,
+              label: appL10n().bizInfoDefaultAccountForGoodsReceivedAs,
+              hintText: appL10n().bizInfoSelectFromTheAccountTree,
               isRequired: true,
               dense: true,
               documentTypeFilter: 'income',
@@ -1844,21 +1845,21 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             DropdownButtonFormField<String>(
               value: _geiStockCountMode,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bizInfoStockCountOutput,
+                labelText: appL10n().bizInfoStockCountOutput,
                 border: OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(
                   value: 'goods_docs',
-                  child: Text(AppLocalizations.of(context).bizInfoGoodsExpenseIncomeDocumentsWithFinancial),
+                  child: Text(appL10n().bizInfoGoodsExpenseIncomeDocumentsWithFinancial),
                 ),
                 DropdownMenuItem(
                   value: 'physical_adjustment',
-                  child: Text(AppLocalizations.of(context).bizInfoPhysicalAdjustmentTransferOnly),
+                  child: Text(appL10n().bizInfoPhysicalAdjustmentTransferOnly),
                 ),
                 DropdownMenuItem(
                   value: 'ask',
-                  child: Text(AppLocalizations.of(context).bizInfoAskTheUserWhenSaving),
+                  child: Text(appL10n().bizInfoAskTheUserWhenSaving),
                 ),
               ],
               onChanged: (v) {
@@ -1868,14 +1869,14 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context).bizInfoAllowManualUnitCostChanges),
-              subtitle: Text(AppLocalizations.of(context).bizInfoRequiresTheSeparateChangeUnitCost),
+              title: Text(appL10n().bizInfoAllowManualUnitCostChanges),
+              subtitle: Text(appL10n().bizInfoRequiresTheSeparateChangeUnitCost),
               value: _geiAllowManualUnitCost,
               onChanged: (v) => setState(() => _geiAllowManualUnitCost = v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(AppLocalizations.of(context).bizInfoRequireSelectingAPerson),
+              title: Text(appL10n().bizInfoRequireSelectingAPerson),
               value: _geiRequirePerson,
               onChanged: (v) => setState(() => _geiRequirePerson = v),
             ),
@@ -1886,7 +1887,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoiceGlobalDiscountBusinessSettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -1965,7 +1966,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoiceWarehouseReleaseSettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -2011,7 +2012,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoicePurchaseAccountingSettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -2048,7 +2049,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoiceMissingLineWarehousePolicySettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -2114,13 +2115,13 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${AppLocalizations.of(context).bizInfoWhenAPostedInvoiceNotA}${AppLocalizations.of(context).bizInfoTheseValuesAreAlwaysStoredIn}${AppLocalizations.of(context).bizInfoSyncIsNotPerformedForThatInvoice}',
+              '${appL10n().bizInfoWhenAPostedInvoiceNotA}${appL10n().bizInfoTheseValuesAreAlwaysStoredIn}${appL10n().bizInfoSyncIsNotPerformedForThatInvoice}',
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 16),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).bizInfoUpdateSalePriceFromSalesInvoices),
-              subtitle: Text(AppLocalizations.of(context).bizInfoPostedSalesInvoicesOnly),
+              title: Text(appL10n().bizInfoUpdateSalePriceFromSalesInvoices),
+              subtitle: Text(appL10n().bizInfoPostedSalesInvoicesOnly),
               value: _invoiceSyncUpdateSalesPriceEnabled,
               onChanged: (v) => setState(() => _invoiceSyncUpdateSalesPriceEnabled = v),
             ),
@@ -2129,7 +2130,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               DropdownButtonFormField<String>(
                 value: _invoiceSyncSalesPriceBasis,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoSalePriceBasis,
+                  labelText: appL10n().bizInfoSalePriceBasis,
                   border: OutlineInputBorder(),
                 ),
                 items: _invoiceSyncBasisItems(context),
@@ -2138,8 +2139,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             ],
             const SizedBox(height: 8),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).bizInfoUpdatePurchasePriceFromPurchaseInvoices),
-              subtitle: Text(AppLocalizations.of(context).bizInfoPostedPurchaseInvoicesOnly),
+              title: Text(appL10n().bizInfoUpdatePurchasePriceFromPurchaseInvoices),
+              subtitle: Text(appL10n().bizInfoPostedPurchaseInvoicesOnly),
               value: _invoiceSyncUpdatePurchasePriceEnabled,
               onChanged: (v) => setState(() => _invoiceSyncUpdatePurchasePriceEnabled = v),
             ),
@@ -2148,7 +2149,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               DropdownButtonFormField<String>(
                 value: _invoiceSyncPurchasePriceBasis,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoPurchasePriceBasis,
+                  labelText: appL10n().bizInfoPurchasePriceBasis,
                   border: OutlineInputBorder(),
                 ),
                 items: _invoiceSyncBasisItems(context),
@@ -2158,26 +2159,26 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               DropdownButtonFormField<String>(
                 initialValue: _invoiceSyncPurchasePriceMultiLinePolicy,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizInfoPolicyForMultiplePurchaseLinesOf,
-                  helperText: AppLocalizations.of(context).bizInfoIfAProductHasSeveralPrices,
+                  labelText: appL10n().bizInfoPolicyForMultiplePurchaseLinesOf,
+                  helperText: appL10n().bizInfoIfAProductHasSeveralPrices,
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   DropdownMenuItem(
                     value: 'weighted_average',
-                    child: Text(AppLocalizations.of(context).bizInfoQuantityWeightedAverage),
+                    child: Text(appL10n().bizInfoQuantityWeightedAverage),
                   ),
                   DropdownMenuItem(
                     value: 'last_line',
-                    child: Text(AppLocalizations.of(context).bizInfoLastEnteredLine),
+                    child: Text(appL10n().bizInfoLastEnteredLine),
                   ),
                   DropdownMenuItem(
                     value: 'highest_price',
-                    child: Text(AppLocalizations.of(context).bizInfoHighestPrice),
+                    child: Text(appL10n().bizInfoHighestPrice),
                   ),
                   DropdownMenuItem(
                     value: 'lowest_price',
-                    child: Text(AppLocalizations.of(context).bizInfoLowestPrice),
+                    child: Text(appL10n().bizInfoLowestPrice),
                   ),
                 ],
                 onChanged: (value) {
@@ -2214,7 +2215,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (data != null && data['job_id'] != null) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).bizInfoPostingLedgerValuesStartedInThe,
+          message: appL10n().bizInfoPostingLedgerValuesStartedInThe,
           duration: const Duration(seconds: 5),
         );
       } else {
@@ -2222,7 +2223,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         final skipped = data?['skipped'] as int? ?? 0;
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).bizInfoPostingFinishedP0InvoicesProcessedP1('${processed}', '${skipped}'),
+          message: appL10n().bizInfoPostingFinishedP0InvoicesProcessedP1('${processed}', '${skipped}'),
           duration: const Duration(seconds: 5),
         );
       }
@@ -2230,7 +2231,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).bizInfoErrorPostingLedgerCostP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().bizInfoErrorPostingLedgerCostP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -2261,7 +2262,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         // Background job شروع شده
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).bizInfoUpdatingInvoiceProfitStartedInThe,
+          message: appL10n().bizInfoUpdatingInvoiceProfitStartedInThe,
           duration: const Duration(seconds: 5),
         );
       } else {
@@ -2272,7 +2273,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).bizInfoProfitUpdateFinishedP0OfP1('${processed}', '${total}', '${skipped > 0 ? AppLocalizations.of(context).bizInfoSkippedInvoicesP0('$skipped') : ''}'),
+          message: appL10n().bizInfoProfitUpdateFinishedP0OfP1('${processed}', '${total}', '${skipped > 0 ? appL10n().bizInfoSkippedInvoicesP0('$skipped') : ''}'),
           duration: const Duration(seconds: 4),
         );
       }
@@ -2280,7 +2281,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).bizInfoErrorUpdatingInvoiceProfitP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().bizInfoErrorUpdatingInvoiceProfitP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -2306,7 +2307,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               children: [
                 Icon(Icons.image_outlined, color: cs.primary),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context).bizInfoLogo, style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(appL10n().bizInfoLogo, style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 8),
@@ -2325,7 +2326,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       fit: BoxFit.contain,
                     )
                   : Text(
-                      AppLocalizations.of(context).bizInfoNoLogoIsRecorded,
+                      appL10n().bizInfoNoLogoIsRecorded,
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
             ),
@@ -2341,7 +2342,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.upload_file),
-                label: Text(AppLocalizations.of(context).bizInfoChooseAndUploadLogo),
+                label: Text(appL10n().bizInfoChooseAndUploadLogo),
               ),
             ),
           ],
@@ -2361,7 +2362,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               children: [
                 Icon(Icons.verified_outlined, color: cs.primary),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context).bizInfoCompanyStampSignature, style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(appL10n().bizInfoCompanyStampSignature, style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 8),
@@ -2380,7 +2381,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       fit: BoxFit.contain,
                     )
                   : Text(
-                      AppLocalizations.of(context).bizInfoNoStampSignatureIsRecorded,
+                      appL10n().bizInfoNoStampSignatureIsRecorded,
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
             ),
@@ -2396,7 +2397,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.upload_file),
-                label: Text(AppLocalizations.of(context).bizInfoChooseAndUploadStampSignature),
+                label: Text(appL10n().bizInfoChooseAndUploadStampSignature),
               ),
             ),
           ],

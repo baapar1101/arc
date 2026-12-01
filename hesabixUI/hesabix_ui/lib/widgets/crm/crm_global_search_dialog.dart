@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -85,7 +86,7 @@ class _CrmGlobalSearchDialogState extends State<CrmGlobalSearchDialog> {
     final persons = _list('persons');
     final base = '/business/${widget.businessId}/crm';
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).crmSrchCrmSearch),
+      title: Text(appL10n().crmSrchCrmSearch),
       content: SizedBox(
         width: 480,
         child: Column(
@@ -95,7 +96,7 @@ class _CrmGlobalSearchDialogState extends State<CrmGlobalSearchDialog> {
               controller: _query,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).crmSrchNameMobileCodeOrTitle,
+                hintText: appL10n().crmSrchNameMobileCodeOrTitle,
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -113,10 +114,10 @@ class _CrmGlobalSearchDialogState extends State<CrmGlobalSearchDialog> {
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  ..._section(AppLocalizations.of(context).crmMenuLeads, leads, (item) => _open('$base/leads/${item['id']}')),
-                  ..._section(AppLocalizations.of(context).crmSrchDeals, deals, (item) => _open('$base/deals/${item['id']}')),
+                  ..._section(appL10n().crmMenuLeads, leads, (item) => _open('$base/leads/${item['id']}')),
+                  ..._section(appL10n().crmSrchDeals, deals, (item) => _open('$base/deals/${item['id']}')),
                   ..._section(
-                    AppLocalizations.of(context).people,
+                    appL10n().people,
                     persons,
                     (item) => _open('$base/customer-360?personId=${item['id']}'),
                   ),
@@ -127,7 +128,7 @@ class _CrmGlobalSearchDialogState extends State<CrmGlobalSearchDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).close)),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(appL10n().close)),
       ],
     );
   }

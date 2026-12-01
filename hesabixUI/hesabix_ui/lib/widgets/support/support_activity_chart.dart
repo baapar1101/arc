@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Bar chart: created vs resolved tickets per day.
 class SupportActivityChart extends StatelessWidget {
@@ -14,7 +15,7 @@ class SupportActivityChart extends StatelessWidget {
     if (activity.isEmpty) {
       return SizedBox(
         height: 220,
-        child: Center(child: Text(AppLocalizations.of(context).supActNoDataToDisplay)),
+        child: Center(child: Text(appL10n().supActNoDataToDisplay)),
       );
     }
 

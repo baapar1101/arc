@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/zohal_service.dart';
 import '../../services/system_settings_service.dart';
@@ -63,7 +64,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
       final walletCurrencyCode = (walletSettings['wallet_base_currency_code'] ?? 'IRR').toString();
       final walletCurrency = currencies.firstWhere(
         (c) => (c['code'] ?? '').toString() == walletCurrencyCode,
-        orElse: () => {'code': 'IRR', 'title': AppLocalizations.of(context).currencyToman},
+        orElse: () => {'code': 'IRR', 'title': appL10n().currencyToman},
       );
       
       setState(() {
@@ -71,7 +72,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
         _baseUrlController.text = (settings['base_url'] ?? 'https://service.zohal.io/api/v0').toString();
         _lowBalanceThresholdController.text = (settings['low_balance_threshold'] ?? 10000).toString();
         _walletCurrencyCode = walletCurrencyCode;
-        _walletCurrencyTitle = (walletCurrency['title'] ?? AppLocalizations.of(context).currencyToman).toString();
+        _walletCurrencyTitle = (walletCurrency['title'] ?? appL10n().currencyToman).toString();
       });
     } catch (e) {
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -91,14 +92,14 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
         lowBalanceThreshold: double.tryParse(_lowBalanceThresholdController.text.trim()),
       );
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+        SnackBarHelper.show(context, message: appL10n().saved);
         _load(); // Reload to get updated values
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: '${AppLocalizations.of(context).aShareLinkSettingsPageCouldNotSave}: ${ErrorExtractor.forContext(e, context)}',
+          message: '${appL10n().aShareLinkSettingsPageCouldNotSave}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     } finally {
@@ -113,12 +114,12 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsZohalSettings,
-      subtitle: AppLocalizations.of(context).aZohalSettingsPageZohalConnectionAndKey,
+      title: appL10n().settingsZohalSettings,
+      subtitle: appL10n().aZohalSettingsPageZohalConnectionAndKey,
       actions: [
         if (!_loading)
           IconButton(
-            tooltip: AppLocalizations.of(context).save,
+            tooltip: appL10n().save,
             onPressed: _saving ? null : _save,
             icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -128,7 +129,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
           IconButton(
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
-            tooltip: AppLocalizations.of(context).reload,
+            tooltip: appL10n().reload,
           ),
       ],
       body: _loading
@@ -145,7 +146,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -168,7 +169,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                     Icon(Icons.key, color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
                                     Text(
-                                      AppLocalizations.of(context).notificationsFieldSmsApiKey,
+                                      appL10n().notificationsFieldSmsApiKey,
                                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                     ),
                                   ],
@@ -177,7 +178,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                 TextFormField(
                                   controller: _apiKeyController,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).aZohalSettingsPageZohalApiKey,
+                                    labelText: appL10n().aZohalSettingsPageZohalApiKey,
                                     border: const OutlineInputBorder(),
                                     isDense: true,
                                     prefixIcon: const Icon(Icons.vpn_key),
@@ -185,14 +186,14 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   obscureText: true,
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return AppLocalizations.of(context).aZohalSettingsPageApiKeyIsRequired;
+                                      return appL10n().aZohalSettingsPageApiKeyIsRequired;
                                     }
                                     return null;
                                   },
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  AppLocalizations.of(context).aZohalSettingsPageCopyTheKeyFromTheZohal,
+                                  appL10n().aZohalSettingsPageCopyTheKeyFromTheZohal,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                                   ),
@@ -213,7 +214,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                     Icon(Icons.link, color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
                                     Text(
-                                      AppLocalizations.of(context).aShareLinkSettingsPageBaseUrl,
+                                      appL10n().aShareLinkSettingsPageBaseUrl,
                                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                     ),
                                   ],
@@ -222,7 +223,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                 TextFormField(
                                   controller: _baseUrlController,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).aiVoiceAdminApiBaseUrl,
+                                    labelText: appL10n().aiVoiceAdminApiBaseUrl,
                                     hintText: 'https://service.zohal.io/api/v0',
                                     border: const OutlineInputBorder(),
                                     isDense: true,
@@ -230,11 +231,11 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   ),
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return AppLocalizations.of(context).aZohalSettingsPageBaseUrlIsRequired;
+                                      return appL10n().aZohalSettingsPageBaseUrlIsRequired;
                                     }
                                     final uri = Uri.tryParse(value.trim());
                                     if (uri == null || !uri.hasAbsolutePath) {
-                                      return AppLocalizations.of(context).aZohalSettingsPageInvalidUrl;
+                                      return appL10n().aZohalSettingsPageInvalidUrl;
                                     }
                                     return null;
                                   },
@@ -255,7 +256,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                     Icon(Icons.warning_amber, color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
                                     Text(
-                                      AppLocalizations.of(context).aZohalSettingsPageLowBalanceThreshold,
+                                      appL10n().aZohalSettingsPageLowBalanceThreshold,
                                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                     ),
                                   ],
@@ -264,7 +265,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                 TextFormField(
                                   controller: _lowBalanceThresholdController,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).aZohalSettingsPageThreshold + ' (${_walletCurrencyTitle ?? AppLocalizations.of(context).currencyToman})',
+                                    labelText: appL10n().aZohalSettingsPageThreshold + ' (${_walletCurrencyTitle ?? appL10n().currencyToman})',
                                     hintText: '10000',
                                     border: const OutlineInputBorder(),
                                     prefixIcon: const Icon(Icons.account_balance_wallet),
@@ -272,18 +273,18 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   keyboardType: TextInputType.number,
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return AppLocalizations.of(context).aZohalSettingsPageThresholdIsRequired;
+                                      return appL10n().aZohalSettingsPageThresholdIsRequired;
                                     }
                                     final num = double.tryParse(value.trim());
                                     if (num == null || num < 0) {
-                                      return AppLocalizations.of(context).aZohalSettingsPageInvalidValue;
+                                      return appL10n().aZohalSettingsPageInvalidValue;
                                     }
                                     return null;
                                   },
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  AppLocalizations.of(context).aZohalSettingsPageUsersAreWarnedWhenTheWallet,
+                                  appL10n().aZohalSettingsPageUsersAreWarnedWhenTheWallet,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                                   ),
@@ -302,7 +303,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save),
-                          label: Text(_saving ? AppLocalizations.of(context).aShareLinkSettingsPageSaving : AppLocalizations.of(context).save),
+                          label: Text(_saving ? appL10n().aShareLinkSettingsPageSaving : appL10n().save),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),

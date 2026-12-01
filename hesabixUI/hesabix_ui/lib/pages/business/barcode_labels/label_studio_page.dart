@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/auth_store.dart';
@@ -259,7 +260,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
 
   Future<bool> _confirmLeave() async {
     if (!_dirty) return true;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -292,7 +293,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
         detail = await _service.createTemplate(
           businessId: widget.businessId,
           name: _nameCtrl.text.trim().isEmpty
-              ? AppLocalizations.of(context).barcodeLabelUntitled
+              ? appL10n().barcodeLabelUntitled
               : _nameCtrl.text.trim(),
           designJson: _design.toJson(),
           sheetJson: _sheet.toJson(),
@@ -319,8 +320,8 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
       SnackBarHelper.showSuccess(
         context,
         message: publish
-            ? AppLocalizations.of(context).barcodeLabelPublished
-            : AppLocalizations.of(context).barcodeLabelSaved,
+            ? appL10n().barcodeLabelPublished
+            : appL10n().barcodeLabelSaved,
       );
       setState(() {});
     } catch (e) {
@@ -335,7 +336,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     await Future<void>.delayed(Duration.zero);
     if (!mounted) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final previewCount = _sheet.isRollMode ? math.max(2, _sheet.rollColumns) : 2;
       final bytes = await LabelPdfRenderer.render(
@@ -482,7 +483,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     if (_loading) {
@@ -771,7 +772,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
                             ),
                             if (_selected != null)
                               Text(
-                                'X:${_selected!.xMm.toStringAsFixed(1)} Y:${_selected!.yMm.toStringAsFixed(1)} '
+                                'X:${_selected!.xMm.toStringAsFixed(1)} Y:${_selected!.yMm.toStringAsFixed(1)} ' +
                                 'W:${_selected!.wMm.toStringAsFixed(1)} H:${_selected!.hMm.toStringAsFixed(1)}',
                                 style: Theme.of(context).textTheme.labelSmall,
                               ),
@@ -788,7 +789,7 @@ class _LabelStudioPageState extends State<LabelStudioPage> {
                             const SizedBox(width: 16),
                             if (_selected != null)
                               Text(
-                                'X:${_selected!.xMm.toStringAsFixed(1)}  Y:${_selected!.yMm.toStringAsFixed(1)}  '
+                                'X:${_selected!.xMm.toStringAsFixed(1)}  Y:${_selected!.yMm.toStringAsFixed(1)}  ' +
                                 'W:${_selected!.wMm.toStringAsFixed(1)}  H:${_selected!.hMm.toStringAsFixed(1)}',
                                 style: Theme.of(context).textTheme.labelMedium,
                               ),
@@ -1078,7 +1079,7 @@ class _Toolbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     Widget btn(IconData icon, String tip, VoidCallback? onPressed, {bool selected = false}) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: compact ? 0 : 4, horizontal: compact ? 2 : 0),
@@ -1173,7 +1174,7 @@ class _Inspector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final rollLeft = sheet.rollMarginMm['left'] ?? 0;
     final rollRight = sheet.rollMarginMm['right'] ?? 0;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart' show HesabixDateUtils;
 import '../../utils/invoice_payable_total.dart';
@@ -52,7 +53,7 @@ class _ReceiptsPaymentsPageState extends State<ReceiptsPaymentsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
@@ -166,7 +167,7 @@ class _DraftsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       margin: const EdgeInsets.all(8),
       child: Column(
@@ -244,7 +245,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
   final List<_PersonLine> _personLines = <_PersonLine>[];
   final List<InvoiceTransaction> _centerTransactions = <InvoiceTransaction>[];
   List<Map<String, dynamic>>? _businessCurrenciesCache;
-  String _documentCurrencyUnitLabel = AppLocalizations.of(context).taxCurrencyRial;
+  String _documentCurrencyUnitLabel = appL10n().taxCurrencyRial;
 
   @override
   void initState() {
@@ -285,7 +286,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
       _selectedCurrencyId,
       _businessCurrenciesCache,
     );
-    _documentCurrencyUnitLabel = label ?? AppLocalizations.of(context).taxCurrencyRial;
+    _documentCurrencyUnitLabel = label ?? appL10n().taxCurrencyRial;
   }
 
   @override
@@ -308,7 +309,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (_centerTransactions.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).rpAtLeastOneAccountLineIs,
+        message: appL10n().rpAtLeastOneAccountLineIs,
       );
       return;
     }
@@ -321,7 +322,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).rpTheLastAccountLineWouldBecome,
+        message: appL10n().rpTheLastAccountLineWouldBecome,
       );
       return;
     }
@@ -335,7 +336,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (_personLines.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).rpAtLeastOnePersonLineIs,
+        message: appL10n().rpAtLeastOnePersonLineIs,
       );
       return;
     }
@@ -348,7 +349,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).recPayTheLastPersonRowAmountWould,
+        message: appL10n().recPayTheLastPersonRowAmountWould,
       );
       return;
     }
@@ -382,12 +383,12 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
         OutlinedButton.icon(
           onPressed: canMatchPeople ? _onBalanceToMatchPeople : null,
           icon: const Icon(Icons.people, size: 18),
-          label: Text(AppLocalizations.of(context).rpMatchPersons),
+          label: Text(appL10n().rpMatchPersons),
         ),
         OutlinedButton.icon(
           onPressed: canMatchAccounts ? _onBalanceToMatchAccounts : null,
           icon: const Icon(Icons.account_balance, size: 18),
-          label: Text(AppLocalizations.of(context).rpMatchAccounts),
+          label: Text(appL10n().rpMatchAccounts),
         ),
       ],
     );
@@ -395,7 +396,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final sumPersons = _personLines.fold<double>(0, (p, e) => p + e.amount);
     final sumCenters = _centerTransactions.fold<double>(0, (p, e) => p + (e.amount.toDouble()));
     final diff = (_isReceipt ? sumCenters - sumPersons : sumPersons - sumCenters).toDouble();
@@ -529,7 +530,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                               Text(t.receiptsAndPayments, style: theme.textTheme.titleLarge),
                               const SizedBox(height: 4),
                               Text(
-                                isEdit ? AppLocalizations.of(context).recPayEditReceiptPaymentDocument : AppLocalizations.of(context).recPayCreateReceiptPaymentDocument,
+                                isEdit ? appL10n().recPayEditReceiptPaymentDocument : appL10n().recPayCreateReceiptPaymentDocument,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
@@ -557,8 +558,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                             value: _docDate,
                             calendarController: widget.calendarController,
                             onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-                            hintText: AppLocalizations.of(context).selectDate,
+                            labelText: appL10n().yearEndSplitBasisDocumentDate,
+                            hintText: appL10n().selectDate,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -571,8 +572,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                               _selectedCurrencyId = currencyId;
                               _syncDocumentCurrencyUnitLabel();
                             }),
-                            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
-                            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+                            label: appL10n().loanFacilitySummaryCurrency,
+                            hintText: appL10n().loanFacilityFieldCurrencyHint,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -583,7 +584,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                             selectedProjectId: _selectedProjectId,
                             onChanged: (projectId) => setState(() => _selectedProjectId = projectId),
                             allowNull: true,
-                            labelText: AppLocalizations.of(context).documentProject,
+                            labelText: appL10n().documentProject,
                           ),
                         ),
                       ],
@@ -596,7 +597,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                     Text(t.receiptsAndPayments, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 8),
                     Text(
-                      isEdit ? AppLocalizations.of(context).recPayEditReceiptPaymentDocument : AppLocalizations.of(context).recPayCreateReceiptPaymentDocument,
+                      isEdit ? appL10n().recPayEditReceiptPaymentDocument : appL10n().recPayCreateReceiptPaymentDocument,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -618,8 +619,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                       value: _docDate,
                       calendarController: widget.calendarController,
                       onChanged: (d) => setState(() => _docDate = d ?? DateTime.now()),
-                      labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-                      hintText: AppLocalizations.of(context).selectDate,
+                      labelText: appL10n().yearEndSplitBasisDocumentDate,
+                      hintText: appL10n().selectDate,
                     ),
                     const SizedBox(height: 8),
                     CurrencyPickerWidget(
@@ -629,8 +630,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                         _selectedCurrencyId = currencyId;
                         _syncDocumentCurrencyUnitLabel();
                       }),
-                      label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
-                      hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+                      label: appL10n().loanFacilitySummaryCurrency,
+                      hintText: appL10n().loanFacilityFieldCurrencyHint,
                     ),
                     const SizedBox(height: 8),
                     ProjectSelectorWidget(
@@ -639,7 +640,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                       selectedProjectId: _selectedProjectId,
                       onChanged: (projectId) => setState(() => _selectedProjectId = projectId),
                       allowNull: true,
-                      labelText: AppLocalizations.of(context).documentProject,
+                      labelText: appL10n().documentProject,
                     ),
                   ],
                 ),
@@ -655,8 +656,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
           scope: FrequentDescriptionScope.receiptPayment,
           controller: _descriptionController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).rpDocumentDescription,
-            hintText: AppLocalizations.of(context).rpOptionalDescription,
+            labelText: appL10n().rpDocumentDescription,
+            hintText: appL10n().rpOptionalDescription,
             border: OutlineInputBorder(),
           ),
           maxLines: 2,
@@ -679,7 +680,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                 children: [
                   _TotalChip(label: t.people, value: sumPersons),
                   _TotalChip(label: t.accounts, value: sumCenters),
-                  _TotalChip(label: AppLocalizations.of(context).rpDifference, value: diff, isError: diff != 0),
+                  _TotalChip(label: appL10n().rpDifference, value: diff, isError: diff != 0),
                 ],
               ),
               Padding(
@@ -721,7 +722,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                     children: [
                       _TotalChip(label: t.people, value: sumPersons),
                       _TotalChip(label: t.accounts, value: sumCenters),
-                      _TotalChip(label: AppLocalizations.of(context).rpDifference, value: diff, isError: diff != 0),
+                      _TotalChip(label: appL10n().rpDifference, value: diff, isError: diff != 0),
                     ],
                   ),
                   Padding(
@@ -767,7 +768,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
                       ),
                       Expanded(
                         child: Text(
-                          isEdit ? AppLocalizations.of(context).recPayEditReceiptPaymentDocument : t.receiptsAndPayments,
+                          isEdit ? appL10n().recPayEditReceiptPaymentDocument : t.receiptsAndPayments,
                           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -947,8 +948,8 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
       
       // نمایش پیام موفقیت
       SnackBarHelper.showSuccess(context, message: _isReceipt 
-              ? AppLocalizations.of(context).rpReceiptDocumentSavedSuccessfully
-              : AppLocalizations.of(context).rpPaymentDocumentSavedSuccessfully,);
+              ? appL10n().rpReceiptDocumentSavedSuccessfully
+              : appL10n().rpPaymentDocumentSavedSuccessfully,);
     } catch (e) {
       if (!mounted) return;
       
@@ -958,7 +959,7 @@ class _BulkSettlementDialogState extends State<_BulkSettlementDialog> {
       // نمایش خطا
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -989,7 +990,7 @@ class _PersonsPanel extends StatefulWidget {
 class _PersonsPanelState extends State<_PersonsPanel> {
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Padding(
       padding: const EdgeInsets.all(12),
       child: LayoutBuilder(
@@ -1011,7 +1012,7 @@ class _PersonsPanelState extends State<_PersonsPanel> {
                       isReceipt: widget.isReceipt,
                       line: line,
                       selectedCurrencyId: widget.selectedCurrencyId,
-                      currencyUnit: ((widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial)Label ?? AppLocalizations.of(context).taxCurrencyRial),
+                      currencyUnit: widget.currencyUnitLabel ?? appL10n().taxCurrencyRial,
                       onChanged: (l) {
                         final newLines = List<_PersonLine>.from(widget.lines);
                         newLines[i] = l;
@@ -1325,7 +1326,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -1370,7 +1371,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                   width: 180,
                   child: AmountFieldWordsTooltip(
                     controller: _amountController,
-                    currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
+                    currencyUnit: (widget.currencyUnit ?? appL10n().taxCurrencyRial),
                     child: TextFormField(
                       controller: _amountController,
                       decoration: InputDecoration(
@@ -1414,10 +1415,10 @@ class _PersonLineTileState extends State<_PersonLineTile> {
             const SizedBox(height: 8),
             // سوئیچ لینک به فاکتور
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).rpLinkToInvoice),
+              title: Text(appL10n().rpLinkToInvoice),
               subtitle: Text(widget.isReceipt 
-                  ? AppLocalizations.of(context).recPayLinkThisReceiptToASales
-                  : AppLocalizations.of(context).rpLinkThisPaymentToAPurchase),
+                  ? appL10n().recPayLinkThisReceiptToASales
+                  : appL10n().rpLinkThisPaymentToAPurchase),
               value: widget.line.linkToInvoice,
               onChanged: widget.line.personId != null
                   ? (value) {
@@ -1439,13 +1440,13 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                 value: widget.line.invoiceId,
                 isExpanded: true,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).invoice,
-                  hintText: _loadingInvoices ? AppLocalizations.of(context).loading : AppLocalizations.of(context).installmentsFiltersInvoiceButton,
+                  labelText: appL10n().invoice,
+                  hintText: _loadingInvoices ? appL10n().loading : appL10n().installmentsFiltersInvoiceButton,
                   border: const OutlineInputBorder(),
                 ),
                 items: _loadingInvoices
                     ? [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
                           child: Center(child: CircularProgressIndicator()),
                         )
@@ -1475,18 +1476,18 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                               ),
                               Text(
                                 dateDisplay.isNotEmpty 
-                                    ? AppLocalizations.of(context).rpDateP0('${dateDisplay}')
+                                    ? appL10n().rpDateP0('${dateDisplay}')
                                     : '',
                                 style: Theme.of(context).textTheme.bodySmall,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                AppLocalizations.of(context).rpTotalAmountP0('${formatWithThousands(total)}'),
+                                appL10n().rpTotalAmountP0('${formatWithThousands(total)}'),
                                 style: Theme.of(context).textTheme.bodySmall,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                AppLocalizations.of(context).docDlgRemainingP0('${formatWithThousands(remaining)}'),
+                                appL10n().docDlgRemainingP0('${formatWithThousands(remaining)}'),
                                 style: TextStyle(
                                   color: remaining > 0 
                                       ? Theme.of(context).colorScheme.primary
@@ -1518,7 +1519,7 @@ class _PersonLineTileState extends State<_PersonLineTile> {
                   return _invoices.map((inv) {
                     final code = inv['code']?.toString() ?? '';
                     return Text(
-                      code.isNotEmpty ? code : AppLocalizations.of(context).invoice,
+                      code.isNotEmpty ? code : appL10n().invoice,
                       overflow: TextOverflow.ellipsis,
                     );
                   }).toList();

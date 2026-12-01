@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// گزینه‌های ثابت نوع سند فاکتور (هم‌ارز API فیلد `document_type`)
 class InvoiceDocumentTypeOption {
@@ -87,7 +88,7 @@ class InvoiceListDocumentTypeFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Material(
       color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.65),

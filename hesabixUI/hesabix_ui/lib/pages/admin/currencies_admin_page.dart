@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/admin_currencies_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'admin_compact_scaffold.dart';
@@ -48,7 +49,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
   }
 
   Future<void> _openEdit({Map<String, dynamic>? row}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isNew = row == null;
     final nameCtrl = TextEditingController(text: row?['name']?.toString() ?? '');
     final titleCtrl = TextEditingController(text: row?['title']?.toString() ?? '');
@@ -63,32 +64,32 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text(isNew ? AppLocalizations.of(context).aCurrenciesAdminPageNewCurrency : AppLocalizations.of(context).aCurrenciesAdminPageEditCurrency),
+              title: Text(isNew ? appL10n().aCurrenciesAdminPageNewCurrency : appL10n().aCurrenciesAdminPageEditCurrency),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextField(
                       controller: nameCtrl,
-                      decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aCurrenciesAdminPageUniqueEnglishName),
+                      decoration: InputDecoration(isDense: true, labelText: appL10n().aCurrenciesAdminPageUniqueEnglishName),
                       enabled: isNew,
                     ),
                     TextField(
                       controller: titleCtrl,
-                      decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).title),
+                      decoration: InputDecoration(isDense: true, labelText: appL10n().title),
                     ),
                     TextField(
                       controller: symbolCtrl,
-                      decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aCurrenciesAdminPageSymbol),
+                      decoration: InputDecoration(isDense: true, labelText: appL10n().aCurrenciesAdminPageSymbol),
                     ),
                     TextField(
                       controller: codeCtrl,
-                      decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).aCurrenciesAdminPageCodeForExampleIrrOrUsd),
+                      decoration: InputDecoration(isDense: true, labelText: appL10n().aCurrenciesAdminPageCodeForExampleIrrOrUsd),
                       enabled: isNew,
                     ),
                     Row(
                       children: [
-                        Text(AppLocalizations.of(context).aCurrenciesAdminPageDecimalPlacesP0('${dp}')),
+                        Text(appL10n().aCurrenciesAdminPageDecimalPlacesP0('${dp}')),
                         Expanded(
                           child: Slider(
                             value: dp.toDouble(),
@@ -104,7 +105,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
                     SwitchListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(AppLocalizations.of(context).aCurrenciesAdminPageRoundAmountsInCalculations),
+                      title: Text(appL10n().aCurrenciesAdminPageRoundAmountsInCalculations),
                       value: round,
                       onChanged: (v) => setLocal(() => round = v),
                     ),
@@ -158,7 +159,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
   }
 
   Future<void> _confirmDelete(Map<String, dynamic> row) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final id = (row['id'] as num).toInt();
     Map<String, dynamic> check = const {};
     try {
@@ -173,7 +174,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aCurrenciesAdminPageDeleteCurrency),
+        title: Text(appL10n().aCurrenciesAdminPageDeleteCurrency),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +184,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
               if (!canDelete) ...[
                 const SizedBox(height: 12),
                 Text(
-                  AppLocalizations.of(context).aCurrenciesAdminPageThisCurrencyCannotBeDeletedBecause,
+                  appL10n().aCurrenciesAdminPageThisCurrencyCannotBeDeletedBecause,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 ...blockers.map((b) => Padding(
@@ -191,7 +192,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
                       child: Text('• $b'),
                     )),
               ] else
-                Text(AppLocalizations.of(context).aCurrenciesAdminPageDeleteThisCurrency),
+                Text(appL10n().aCurrenciesAdminPageDeleteThisCurrency),
             ],
           ),
         ),
@@ -224,7 +225,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
@@ -232,7 +233,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
       subtitle: t.settingsCurrenciesAdminDescription,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).aCurrenciesAdminPageNewCurrency,
+          tooltip: appL10n().aCurrenciesAdminPageNewCurrency,
           onPressed: () => _openEdit(),
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -250,12 +251,12 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
                           columns: [
-                            DataColumn(label: Text(AppLocalizations.of(context).code)),
-                            DataColumn(label: Text(AppLocalizations.of(context).title)),
-                            DataColumn(label: Text(AppLocalizations.of(context).aCurrenciesAdminPageSymbol)),
-                            DataColumn(label: Text(AppLocalizations.of(context).aCurrenciesAdminPageDecimals)),
-                            DataColumn(label: Text(AppLocalizations.of(context).aCurrenciesAdminPageRound)),
-                            DataColumn(label: Text(AppLocalizations.of(context).reportTemplateRowActions)),
+                            DataColumn(label: Text(appL10n().code)),
+                            DataColumn(label: Text(appL10n().title)),
+                            DataColumn(label: Text(appL10n().aCurrenciesAdminPageSymbol)),
+                            DataColumn(label: Text(appL10n().aCurrenciesAdminPageDecimals)),
+                            DataColumn(label: Text(appL10n().aCurrenciesAdminPageRound)),
+                            DataColumn(label: Text(appL10n().reportTemplateRowActions)),
                           ],
                           rows: _rows.map((r) {
                             return DataRow(
@@ -264,7 +265,7 @@ class _CurrenciesAdminPageState extends State<CurrenciesAdminPage> {
                                 DataCell(Text('${r['title']}')),
                                 DataCell(Text('${r['symbol']}')),
                                 DataCell(Text('${r['decimal_places'] ?? 2}')),
-                                DataCell(Text((r['round_monetary_amounts'] != false) ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no)),
+                                DataCell(Text((r['round_monetary_amounts'] != false) ? appL10n().yes : appL10n().no)),
                                 DataCell(
                                   Row(
                                     mainAxisSize: MainAxisSize.min,

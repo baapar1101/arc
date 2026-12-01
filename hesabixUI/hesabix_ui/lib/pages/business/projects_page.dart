@@ -7,6 +7,7 @@ import 'package:hesabix_ui/services/project_service.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/utils/responsive_helper.dart';
@@ -62,14 +63,14 @@ class _ProjectsPageState extends State<ProjectsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final contentPadding = ResponsiveHelper.getPadding(context);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).businessPanelTabRouteProjects),
+        title: Text(appL10n().businessPanelTabRouteProjects),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           if (!isMobile)
@@ -78,7 +79,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
               child: ElevatedButton.icon(
                 onPressed: _onAddProject,
                 icon: const Icon(Icons.add),
-                label: Text(AppLocalizations.of(context).projNewProject),
+                label: Text(appL10n().projNewProject),
               ),
             ),
         ],
@@ -142,27 +143,27 @@ class _ProjectsPageState extends State<ProjectsPage> {
               segments: [
                 ButtonSegment<String?>(
                   value: null,
-                  label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                  label: Text(appL10n().expiryReportAllStatuses),
                   icon: const Icon(Icons.all_inclusive),
                 ),
                 ButtonSegment<String?>(
                   value: 'active',
-                  label: Text(AppLocalizations.of(context).isActive),
+                  label: Text(appL10n().isActive),
                   icon: const Icon(Icons.check_circle_outline),
                 ),
                 ButtonSegment<String?>(
                   value: 'completed',
-                  label: Text(AppLocalizations.of(context).woocommerceOrderStatusCompleted),
+                  label: Text(appL10n().woocommerceOrderStatusCompleted),
                   icon: const Icon(Icons.done_all),
                 ),
                 ButtonSegment<String?>(
                   value: 'on_hold',
-                  label: Text(AppLocalizations.of(context).woocommerceOrderStatusOnHold),
+                  label: Text(appL10n().woocommerceOrderStatusOnHold),
                   icon: const Icon(Icons.pause_circle_outline),
                 ),
                 ButtonSegment<String?>(
                   value: 'cancelled',
-                  label: Text(AppLocalizations.of(context).statusCanceled),
+                  label: Text(appL10n().statusCanceled),
                   icon: const Icon(Icons.cancel_outlined),
                 ),
               ],
@@ -188,7 +189,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                   _refreshData();
                 },
               ),
-              Text(AppLocalizations.of(context).projActiveProjectsOnly),
+              Text(appL10n().projActiveProjectsOnly),
             ],
           ),
         ],
@@ -215,13 +216,13 @@ class _ProjectsPageState extends State<ProjectsPage> {
       columns: [
         TextColumn(
           'code',
-          AppLocalizations.of(context).code,
+          appL10n().code,
           width: ColumnWidth.small,
           formatter: (item) => (item as ProjectModel).code,
         ),
         CustomColumn(
           'name',
-          AppLocalizations.of(context).projProjectName,
+          appL10n().projProjectName,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -233,7 +234,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'status_name',
-          AppLocalizations.of(context).loanFacilitySummaryStatus,
+          appL10n().loanFacilitySummaryStatus,
           width: ColumnWidth.small,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -277,7 +278,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         DateColumn(
           'start_date',
-          AppLocalizations.of(context).fiscalStartDate,
+          appL10n().fiscalStartDate,
           width: ColumnWidth.small,
           formatter: (item) {
             final project = item as ProjectModel;
@@ -286,7 +287,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         DateColumn(
           'end_date',
-          AppLocalizations.of(context).fiscalEndDate,
+          appL10n().fiscalEndDate,
           width: ColumnWidth.small,
           formatter: (item) {
             final project = item as ProjectModel;
@@ -295,7 +296,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'person_name',
-          AppLocalizations.of(context).projCustomerSupplier,
+          appL10n().projCustomerSupplier,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -304,7 +305,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'manager_name',
-          AppLocalizations.of(context).projProjectManager,
+          appL10n().projProjectManager,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -313,7 +314,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'budget',
-          AppLocalizations.of(context).procBudgets,
+          appL10n().procBudgets,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -323,7 +324,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         DateColumn(
           'created_at',
-          AppLocalizations.of(context).ticketCreatedAt,
+          appL10n().ticketCreatedAt,
           width: ColumnWidth.medium,
           formatter: (item) {
             final project = item as ProjectModel;
@@ -332,22 +333,22 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         ActionColumn(
           'actions',
-          AppLocalizations.of(context).reportTemplateRowActions,
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.small,
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: AppLocalizations.of(context).view,
+              label: appL10n().view,
               onTap: _onViewProject,
             ),
             DataTableAction(
               icon: Icons.edit,
-              label: AppLocalizations.of(context).reportTemplateEdit,
+              label: appL10n().reportTemplateEdit,
               onTap: _onEditProject,
             ),
             DataTableAction(
               icon: Icons.delete,
-              label: AppLocalizations.of(context).reportTemplateDelete,
+              label: appL10n().reportTemplateDelete,
               onTap: _onDeleteProject,
               isDestructive: true,
             ),
@@ -390,25 +391,25 @@ class _ProjectsPageState extends State<ProjectsPage> {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(AppLocalizations.of(context).projProjectDetailsP0('${result['project']['name']}')),
+          title: Text(appL10n().projProjectDetailsP0('${result['project']['name']}')),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildInfoRow(AppLocalizations.of(context).code, result['project']['code']),
-                _buildInfoRow(AppLocalizations.of(context).loanFacilitySummaryStatus, result['project']['status_name']),
-                _buildInfoRow(AppLocalizations.of(context).projDocumentCount, result['statistics']['total_documents'].toString()),
-                _buildInfoRow(AppLocalizations.of(context).projTotalDebit, result['statistics']['total_debit'].toString()),
-                _buildInfoRow(AppLocalizations.of(context).projTotalCredit, result['statistics']['total_credit'].toString()),
-                _buildInfoRow(AppLocalizations.of(context).installmentsTableRemaining, result['statistics']['balance'].toString()),
+                _buildInfoRow(appL10n().code, result['project']['code']),
+                _buildInfoRow(appL10n().loanFacilitySummaryStatus, result['project']['status_name']),
+                _buildInfoRow(appL10n().projDocumentCount, result['statistics']['total_documents'].toString()),
+                _buildInfoRow(appL10n().projTotalDebit, result['statistics']['total_debit'].toString()),
+                _buildInfoRow(appL10n().projTotalCredit, result['statistics']['total_credit'].toString()),
+                _buildInfoRow(appL10n().installmentsTableRemaining, result['statistics']['balance'].toString()),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).close),
+              child: Text(appL10n().close),
             ),
           ],
         ),
@@ -418,7 +419,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).projErrorLoadingProjectDetailsP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().projErrorLoadingProjectDetailsP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -473,7 +474,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).projErrorLoadingProjectDetailsP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().projErrorLoadingProjectDetailsP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -486,12 +487,12 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).projDeleteProject),
-        content: Text(AppLocalizations.of(context).projAreYouSureYouWantTo('${projectName}')),
+        title: Text(appL10n().projDeleteProject),
+        content: Text(appL10n().projAreYouSureYouWantTo('${projectName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -499,7 +500,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
               backgroundColor: SemanticColorResolver.negative(context),
               foregroundColor: Colors.white,
             ),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -511,13 +512,13 @@ class _ProjectsPageState extends State<ProjectsPage> {
       await _projectService.deleteProject(projectId);
       
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).projTheProjectWasDeleted);
+      SnackBarHelper.showSuccess(context, message: appL10n().projTheProjectWasDeleted);
       _refreshData();
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).projErrorDeletingTheProjectP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().projErrorDeletingTheProjectP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -526,12 +527,12 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).projBulkDelete),
-        content: Text(AppLocalizations.of(context).projAreYouSureYouWantTo2('${selectedItems.length}')),
+        title: Text(appL10n().projBulkDelete),
+        content: Text(appL10n().projAreYouSureYouWantTo2('${selectedItems.length}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -539,7 +540,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
               backgroundColor: SemanticColorResolver.negative(context),
               foregroundColor: Colors.white,
             ),
-            child: Text(AppLocalizations.of(context).sessionsDeleteAll),
+            child: Text(appL10n().sessionsDeleteAll),
           ),
         ],
       ),
@@ -563,11 +564,11 @@ class _ProjectsPageState extends State<ProjectsPage> {
     if (!mounted) return;
     
     if (errorCount == 0) {
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).projP0ProjectsWereDeleted('${successCount}'));
+      SnackBarHelper.showSuccess(context, message: appL10n().projP0ProjectsWereDeleted('${successCount}'));
     } else {
       SnackBarHelper.showWarning(
         context,
-        message: AppLocalizations.of(context).projP0SucceededP1Failed('${successCount}', '${errorCount}'),
+        message: appL10n().projP0SucceededP1Failed('${successCount}', '${errorCount}'),
       );
     }
     

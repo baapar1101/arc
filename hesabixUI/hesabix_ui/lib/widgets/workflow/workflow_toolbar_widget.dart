@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/workflow_editor_state.dart';
 import '../../utils/workflow_auto_layout.dart';
@@ -42,7 +43,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
 
   static void _showValidationErrors(BuildContext context, WorkflowEditorState state) {
     final errors = state.getAllValidationErrors();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     if (errors.isEmpty) {
       showDialog(
@@ -59,7 +60,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(t.workflowClose ?? AppLocalizations.of(context).close),
+              child: Text(t.workflowClose ?? appL10n().close),
             ),
           ],
         ),
@@ -98,7 +99,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                node?.label ?? AppLocalizations.of(context).workflowNodeUnknown,
+                                node?.label ?? appL10n().workflowNodeUnknown,
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -126,7 +127,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(t.workflowClose ?? AppLocalizations.of(context).close),
+            child: Text(t.workflowClose ?? appL10n().close),
           ),
         ],
       ),
@@ -135,7 +136,7 @@ class WorkflowToolbarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final isDesktop = WorkflowResponsive.isDesktop(context);
     final toolbarRow = Row(

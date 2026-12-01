@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/auth_store.dart';
@@ -98,10 +99,10 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         _basalamMarketplaceActive = _readBasalamMarketplaceActiveFromRaw(plugins);
       });
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfVisErrorUpdatingBasalamPluginStatusP0('${e}'));
+      debugPrint(appL10n().wfVisErrorUpdatingBasalamPluginStatusP0('${e}'));
       debugPrint('$stackTrace');
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: t.workflowBasalamRefreshPluginFailed);
       }
     } finally {
@@ -181,7 +182,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                 : null,
           ));
         } catch (e) {
-          debugPrint(AppLocalizations.of(context).wfVisErrorProcessingTriggerP0('${e}'));
+          debugPrint(appL10n().wfVisErrorProcessingTriggerP0('${e}'));
         }
       }
 
@@ -202,7 +203,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                 : null,
           ));
         } catch (e) {
-          debugPrint(AppLocalizations.of(context).wfVisErrorProcessingActionP0('${e}'));
+          debugPrint(appL10n().wfVisErrorProcessingActionP0('${e}'));
         }
       }
 
@@ -222,7 +223,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
               _editorState.loadWorkflow({'nodes': [], 'connections': []});
             }
           } catch (e) {
-            debugPrint(AppLocalizations.of(context).wfVisErrorDecodingWorkflowDataP0('${e}'));
+            debugPrint(appL10n().wfVisErrorDecodingWorkflowDataP0('${e}'));
             _editorState.loadWorkflow({'nodes': [], 'connections': []});
           }
         } else if (workflowData is Map) {
@@ -235,10 +236,10 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         _editorState.clear();
       }
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfVisErrorLoadingWorkflowDataP0('${e}'));
+      debugPrint(appL10n().wfVisErrorLoadingWorkflowDataP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: t.workflowErrorLoading);
       }
     } finally {
@@ -250,7 +251,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final canAccess = widget.authStore.currentBusiness?.isOwner == true ||
         widget.authStore.canReadSection('settings');
 
@@ -290,7 +291,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                   child: MaterialBanner(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     content: Text(
-                      AppLocalizations.of(context).wfVisThisIsAnAiPreviewAfter,
+                      appL10n().wfVisThisIsAnAiPreviewAfter,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     leading: const Icon(Icons.science_outlined, size: 22),
@@ -358,7 +359,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
                 // بستن drawer بدون pop کردن صفحه
                 Scaffold.of(context).closeDrawer();
               } catch (e, stackTrace) {
-                debugPrint(AppLocalizations.of(context).wfVisErrorAddingNodeP0('${e}'));
+                debugPrint(appL10n().wfVisErrorAddingNodeP0('${e}'));
                 debugPrint('StackTrace: $stackTrace');
                 if (mounted) {
                   SnackBarHelper.showError(
@@ -521,7 +522,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   bool get _canLiveTestRun {
     if (_workflow == null || _workflow!['id'] == null) return false;
     final s = _workflow!['status']?.toString();
-    return s == AppLocalizations.of(context).isActive;
+    return s == appL10n().isActive;
   }
 
   void _applyLiveRunLogEntry(Map<String, dynamic> log) {
@@ -550,7 +551,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
 
   Future<void> _runLiveTestWorkflow() async {
     if (_testRunBusy || !_canLiveTestRun) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final wid = _workflow!['id'] as int;
 
     final errors = WorkflowValidator.validateWorkflow(
@@ -639,7 +640,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         );
       }
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfVisErrorRunningWorkflowTestP0('${e}'));
+      debugPrint(appL10n().wfVisErrorRunningWorkflowTestP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (mounted) {
         SnackBarHelper.showError(context, message: t.workflowErrorExecuting);
@@ -664,7 +665,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       _editorState.updateNodePosition(entry.key, entry.value);
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     SnackBarHelper.show(context, message: layoutType == WorkflowAutoLayoutType.hierarchical
               ? t.workflowHierarchicalLayoutApplied
               : t.workflowForceDirectedLayoutApplied,);
@@ -682,7 +683,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   }
 
   Future<void> _editWorkflowInfo() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameController = TextEditingController(
       text: _workflow?['name'] ?? '',
     );
@@ -767,7 +768,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
 
   Future<void> _saveWorkflow() async {
     if (_saving) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     // Validation
     final errors = WorkflowValidator.validateWorkflow(
@@ -781,7 +782,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       await showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(AppLocalizations.of(context).workflowValidationError),
+          title: Text(appL10n().workflowValidationError),
           content: SizedBox(
             width: 400,
             child: SingleChildScrollView(
@@ -805,7 +806,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).workflowClose),
+              child: Text(appL10n().workflowClose),
             ),
           ],
         ),
@@ -879,7 +880,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
     setState(() => _saving = true);
     try {
       // استفاده از enum value به جای localization string
-      final statusValue = _workflow?['status'] ?? AppLocalizations.of(context).reportTemplateStatusDraft; // استفاده از enum value
+      final statusValue = _workflow?['status'] ?? appL10n().reportTemplateStatusDraft; // استفاده از enum value
       
       final payload = {
         'name': workflowName,
@@ -918,7 +919,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       }
 
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showSuccess(context, message: t.workflowSaved);
       // بازگشت به صفحه لیست ورکفلوها
       BusinessNamedRoutes.goNamed(
@@ -930,10 +931,10 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         },
       );
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfVisErrorSavingWorkflowP0('${e}'));
+      debugPrint(appL10n().wfVisErrorSavingWorkflowP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(context, message: t.workflowErrorSaving);
     } finally {
       if (mounted) {
@@ -943,7 +944,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   }
 
   Future<void> _publishToMarketplace() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final rawId = _workflow?['id'];
     if (rawId == null) return;
     final workflowId = rawId is int ? rawId : int.tryParse(rawId.toString());
@@ -1003,7 +1004,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       if (isCtrlPressed && event.logicalKey == LogicalKeyboardKey.keyC) {
         _editorState.copySelectedNodes();
         if (_editorState.selectedNodeIds.isNotEmpty) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).wfVisP0NodesCopied('${_editorState.selectedNodeIds.length}'));
+          SnackBarHelper.show(context, message: appL10n().wfVisP0NodesCopied('${_editorState.selectedNodeIds.length}'));
         }
         return;
       }
@@ -1012,7 +1013,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       if (isCtrlPressed && event.logicalKey == LogicalKeyboardKey.keyX) {
         _editorState.cutSelectedNodes();
         if (_editorState.hasClipboardContent) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).wfVisP0NodesCut('${_editorState.selectedNodeIds.length}'));
+          SnackBarHelper.show(context, message: appL10n().wfVisP0NodesCut('${_editorState.selectedNodeIds.length}'));
         }
         return;
       }
@@ -1021,7 +1022,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
       if (isCtrlPressed && event.logicalKey == LogicalKeyboardKey.keyV) {
         if (_editorState.hasClipboardContent) {
           _editorState.pasteNodes();
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).wfVisNodesPasted);
+          SnackBarHelper.show(context, message: appL10n().wfVisNodesPasted);
         }
         return;
       }
@@ -1095,7 +1096,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   }
 
   void _deleteSelectedNodes() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     if (_editorState.selectedNodeIds.isEmpty) {
       return;
@@ -1119,12 +1120,12 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
 
   void _deleteNode(WorkflowNodeModel node) {
     _editorState.removeNode(node.id);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     SnackBarHelper.show(context, message: t.workflowNodeDeleted);
   }
 
   void _duplicateNode(WorkflowNodeModel node) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     // پیدا کردن موقعیت خالی نزدیک به node اصلی
     final targetPosition = Offset(node.position.dx + 50, node.position.dy + 50);
@@ -1146,7 +1147,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   }
 
   void _editNodeComment(WorkflowNodeModel node) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final commentController = TextEditingController(text: node.comment ?? '');
     
     showDialog(
@@ -1206,7 +1207,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   }
 
   Future<void> _saveAsTemplate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameController = TextEditingController();
     
     final confirmed = await showDialog<bool>(
@@ -1271,7 +1272,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         SnackBarHelper.show(context, message: t.workflowTemplateSaved(templateName));
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfVisErrorSavingTemplateP0('${e}'));
+      debugPrint(appL10n().wfVisErrorSavingTemplateP0('${e}'));
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop(); // بستن loading indicator
         SnackBarHelper.showError(
@@ -1284,7 +1285,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
   }
 
   Future<void> _loadTemplate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!mounted) return;
     final rootNav = Navigator.of(context, rootNavigator: true);
     var loadingOpen = true;
@@ -1343,7 +1344,7 @@ class _WorkflowVisualEditorPageState extends State<WorkflowVisualEditorPage> {
         }
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfVisErrorLoadingTemplateP0('${e}'));
+      debugPrint(appL10n().wfVisErrorLoadingTemplateP0('${e}'));
       if (mounted) {
         if (loadingOpen) {
           rootNav.pop();
@@ -1374,7 +1375,7 @@ class _TemplateSelectorDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     return AlertDialog(
       title: Text(t.workflowSelectTemplate),

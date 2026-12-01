@@ -3,6 +3,7 @@ import 'package:flutter_sound/flutter_sound.dart';
 
 import '../../services/telephony/telephony_api.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// پخش‌کننده ضبط مکالمه — بارگذاری تنبل تا هر ردیف لیست باز نشود.
 class TelephonyRecordingPlayer extends StatefulWidget {
@@ -42,7 +43,7 @@ class _TelephonyRecordingPlayerState extends State<TelephonyRecordingPlayer> {
       final url = info['recording_url']?.toString();
       if (url == null || url.isEmpty) {
         setState(() {
-          _error = AppLocalizations.of(context).telephonyRecordingUnavailable;
+          _error = appL10n().telephonyRecordingUnavailable;
           _loading = false;
         });
         return;
@@ -84,7 +85,7 @@ class _TelephonyRecordingPlayerState extends State<TelephonyRecordingPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
 
     if (!_expanded) {

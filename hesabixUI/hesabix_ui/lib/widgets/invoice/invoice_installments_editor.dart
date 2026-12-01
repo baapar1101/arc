@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/calendar_controller.dart';
 import '../../models/credit_models.dart';
@@ -251,10 +252,10 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
   /// خطای فارسی یا null در صورت اعتبار.
   String? validate() {
     if (_installmentRows.isEmpty) {
-      return AppLocalizations.of(context).invInstTheInstallmentPlanIsEmptyAdd;
+      return appL10n().invInstTheInstallmentPlanIsEmptyAdd;
     }
     if ((_numInstallments ?? 0) <= 0) {
-      return AppLocalizations.of(context).invInstInstallmentCountMustBeGreaterThan;
+      return appL10n().invInstInstallmentCountMustBeGreaterThan;
     }
     final totalNet = widget.sumTotal.toDouble();
     final principalTarget = (totalNet - (_downPayment ?? 0)).clamp(0, double.infinity);
@@ -263,13 +264,13 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
       sumPrincipal += (r['principal'] as num?)?.toDouble() ?? 0.0;
     }
     if ((sumPrincipal - principalTarget).abs() > 1) {
-      return AppLocalizations.of(context).invInstInstallmentPrincipalTotalP0DoesNot('${sumPrincipal.toStringAsFixed(0)}', '${principalTarget.toStringAsFixed(0)}');
+      return appL10n().invInstInstallmentPrincipalTotalP0DoesNot('${sumPrincipal.toStringAsFixed(0)}', '${principalTarget.toStringAsFixed(0)}');
     }
     for (final r in _installmentRows) {
       final total = (r['total'] as num?)?.toDouble() ?? 0.0;
       final paid = (r['paid_amount'] as num?)?.toDouble() ?? 0.0;
       if (paid - total > 0.02) {
-        return AppLocalizations.of(context).invInstInstallmentAmountCannotBeLessThan('${paid.toStringAsFixed(0)}');
+        return appL10n().invInstInstallmentAmountCannotBeLessThan('${paid.toStringAsFixed(0)}');
       }
     }
     return null;
@@ -325,7 +326,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
 
   void _autoDistribute() {
     if (_anyPaid) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).invInstAutoGenerateIsDisabledBecauseSome);
+      SnackBarHelper.show(context, message: appL10n().invInstAutoGenerateIsDisabledBecauseSome);
       return;
     }
     final n = _numInstallments ?? 0;
@@ -443,12 +444,12 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
       );
     }
     setState(() {});
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).invInstUnpaidInstallmentPrincipalDifferenceWasBalanced);
+    SnackBarHelper.show(context, message: appL10n().invInstUnpaidInstallmentPrincipalDifferenceWasBalanced);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -468,7 +469,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).invInstSomeInstallmentsArePaidThoseAmounts,
+                          appL10n().invInstSomeInstallmentsArePaidThoseAmounts,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
@@ -673,7 +674,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
               ElevatedButton.icon(
                 onPressed: _autoDistribute,
                 icon: const Icon(Icons.auto_fix_high),
-                label: Text(AppLocalizations.of(context).invLeftAutoGenerateInstallments),
+                label: Text(appL10n().invLeftAutoGenerateInstallments),
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
@@ -697,13 +698,13 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                         });
                       },
                 icon: const Icon(Icons.add),
-                label: Text(AppLocalizations.of(context).invLeftAddInstallment),
+                label: Text(appL10n().invLeftAddInstallment),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: _balancePrincipal,
                 icon: const Icon(Icons.tune),
-                label: Text(AppLocalizations.of(context).invLeftBalancePrincipalDifference),
+                label: Text(appL10n().invLeftBalancePrincipalDifference),
               ),
             ],
           ),
@@ -715,12 +716,12 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                 children: [
                   Row(
                     children: [
-                      SizedBox(width: 50, child: Text(AppLocalizations.of(context).rowNumber, textAlign: TextAlign.center)),
-                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableDueDate)),
-                      Expanded(child: Text(AppLocalizations.of(context).installmentsTablePrincipal)),
-                      Expanded(child: Text(AppLocalizations.of(context).installmentsTableInterest)),
-                      Expanded(child: Text(AppLocalizations.of(context).woocommerceStatsTotalLabel)),
-                      SizedBox(width: 72, child: Text(AppLocalizations.of(context).installmentsTablePaid, textAlign: TextAlign.center)),
+                      SizedBox(width: 50, child: Text(appL10n().rowNumber, textAlign: TextAlign.center)),
+                      Expanded(child: Text(appL10n().installmentsTableDueDate)),
+                      Expanded(child: Text(appL10n().installmentsTablePrincipal)),
+                      Expanded(child: Text(appL10n().installmentsTableInterest)),
+                      Expanded(child: Text(appL10n().woocommerceStatsTotalLabel)),
+                      SizedBox(width: 72, child: Text(appL10n().installmentsTablePaid, textAlign: TextAlign.center)),
                       const SizedBox(width: 40),
                     ],
                   ),
@@ -748,7 +749,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                             child: DateInputField(
                               value: due,
                               calendarController: widget.calendarController,
-                              labelText: AppLocalizations.of(context).dateLabel,
+                              labelText: appL10n().dateLabel,
                               isDense: true,
                               onChanged: (d) {
                                 setState(() => _installmentRows[i]['due_date'] = d ?? due);
@@ -871,7 +872,7 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                                     });
                                   },
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                            tooltip: appL10n().reportTemplateDelete,
                           ),
                         ],
                       ),
@@ -893,11 +894,11 @@ class InvoiceInstallmentsEditorState extends State<InvoiceInstallmentsEditor> {
                           spacing: 12,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Chip(label: Text(AppLocalizations.of(context).invLeftPrincipalTotalP0('${formatWithThousands(sumPrincipal, decimalPlaces: 0)}'))),
-                            Chip(label: Text(AppLocalizations.of(context).invLeftInterestTotalP0('${formatWithThousands(sumInterest, decimalPlaces: 0)}'))),
-                            Chip(label: Text(AppLocalizations.of(context).invLeftInstallmentsTotalP0('${formatWithThousands(sumTotal, decimalPlaces: 0)}'))),
+                            Chip(label: Text(appL10n().invLeftPrincipalTotalP0('${formatWithThousands(sumPrincipal, decimalPlaces: 0)}'))),
+                            Chip(label: Text(appL10n().invLeftInterestTotalP0('${formatWithThousands(sumInterest, decimalPlaces: 0)}'))),
+                            Chip(label: Text(appL10n().invLeftInstallmentsTotalP0('${formatWithThousands(sumTotal, decimalPlaces: 0)}'))),
                             Chip(
-                              label: Text(AppLocalizations.of(context).invLeftPrincipalDifferenceP0('${formatWithThousands(diff, decimalPlaces: 0)}')),
+                              label: Text(appL10n().invLeftPrincipalDifferenceP0('${formatWithThousands(diff, decimalPlaces: 0)}')),
                               backgroundColor: diffColor.withValues(alpha: 0.12),
                               labelStyle: TextStyle(color: diffColor),
                             ),

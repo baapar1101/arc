@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 
@@ -22,7 +23,7 @@ Future<void> copySupportTextToClipboard(
 
   await Clipboard.setData(ClipboardData(text: trimmed));
   if (!context.mounted) return;
-  SnackBarHelper.show(context, message: AppLocalizations.of(context).copied);
+  SnackBarHelper.show(context, message: appL10n().copied);
 }
 
 String supportMessageSenderLabel(SupportMessage message, AppLocalizations l10n) {

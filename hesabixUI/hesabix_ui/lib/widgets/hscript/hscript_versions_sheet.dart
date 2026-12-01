@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/hscript_report_service.dart';
 import '../../utils/error_extractor.dart';
@@ -104,14 +105,14 @@ class _VersionsSheetState extends State<_VersionsSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).hsVerRestoreVersion),
+        title: Text(appL10n().hsVerRestoreVersion),
         content: Text(
-          AppLocalizations.of(context).hsVerApplyVersionP0ToTheCurrent('${item['version_no']}')
-          AppLocalizations.of(context).hsVerHistoryIsKeptAndIfPublished,
+          appL10n().hsVerApplyVersionP0ToTheCurrent('${item['version_no']}') +
+          appL10n().hsVerHistoryIsKeptAndIfPublished,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).workflowUndo)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().workflowUndo)),
         ],
       ),
     );
@@ -148,10 +149,10 @@ class _VersionsSheetState extends State<_VersionsSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(AppLocalizations.of(context).hsLeftVersionHistory, style: Theme.of(context).textTheme.titleLarge),
+                    child: Text(appL10n().hsLeftVersionHistory, style: Theme.of(context).textTheme.titleLarge),
                   ),
                   IconButton(
-                    tooltip: AppLocalizations.of(context).reset,
+                    tooltip: appL10n().reset,
                     onPressed: _busy ? null : _load,
                     icon: const Icon(Icons.refresh),
                   ),
@@ -165,7 +166,7 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                   : _items.isEmpty
                       ? Center(
                           child: Text(
-                            AppLocalizations.of(context).hsVerNoVersionsAreRecordedYet,
+                            appL10n().hsVerNoVersionsAreRecordedYet,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         )
@@ -205,7 +206,7 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                                               Text(
                                                 item['changelog']?.toString().isNotEmpty == true
                                                     ? item['changelog'].toString()
-                                                    : AppLocalizations.of(context).hsVerVersionP0('${item['version_no']}'),
+                                                    : appL10n().hsVerVersionP0('${item['version_no']}'),
                                               ),
                                               Text(
                                                 item['created_at']?.toString() ?? '',
@@ -218,11 +219,11 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                                         ),
                                         TextButton(
                                           onPressed: _busy || id == null ? null : () => _preview(id),
-                                          child: Text(expanded ? AppLocalizations.of(context).crmNoteTabDetails : AppLocalizations.of(context).view),
+                                          child: Text(expanded ? appL10n().crmNoteTabDetails : appL10n().view),
                                         ),
                                         FilledButton.tonal(
                                           onPressed: _busy ? null : () => _restore(item),
-                                          child: Text(AppLocalizations.of(context).workflowUndo),
+                                          child: Text(appL10n().workflowUndo),
                                         ),
                                       ],
                                     ),

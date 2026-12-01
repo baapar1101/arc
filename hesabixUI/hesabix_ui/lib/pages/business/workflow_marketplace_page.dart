@@ -7,6 +7,7 @@ import '../../core/business_nav.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/workflow_marketplace_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -96,7 +97,7 @@ class _WorkflowMarketplacePageState extends State<WorkflowMarketplacePage> with 
       SnackBarHelper.showError(
         context,
         message:
-            '${AppLocalizations.of(context).workflowMarketplaceError}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().workflowMarketplaceError}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) {
@@ -109,7 +110,7 @@ class _WorkflowMarketplacePageState extends State<WorkflowMarketplacePage> with 
   }
 
   Future<void> _openDetail(Map<String, dynamic> summary) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final rawId = summary['id'];
     if (rawId == null) return;
     final packageId = rawId is int ? rawId : int.tryParse(rawId.toString());
@@ -308,7 +309,7 @@ class _WorkflowMarketplacePageState extends State<WorkflowMarketplacePage> with 
   }
 
   Future<void> _unpublishPackage(int packageId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _busy = true);
     try {
       await _service.unpublish(businessId: widget.businessId, packageId: packageId);
@@ -327,7 +328,7 @@ class _WorkflowMarketplacePageState extends State<WorkflowMarketplacePage> with 
   }
 
   Future<void> _republishPackage(int packageId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _busy = true);
     try {
       await _service.republish(businessId: widget.businessId, packageId: packageId);
@@ -346,7 +347,7 @@ class _WorkflowMarketplacePageState extends State<WorkflowMarketplacePage> with 
   }
 
   Future<void> _installPackage({required int packageId, String? name}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _busy = true);
     try {
       final data = await _service.install(
@@ -389,7 +390,7 @@ class _WorkflowMarketplacePageState extends State<WorkflowMarketplacePage> with 
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
@@ -654,7 +655,7 @@ class _WorkflowMarketCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 

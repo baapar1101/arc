@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../services/warranty_service.dart';
@@ -83,7 +84,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
         SnackBarHelper.showError(
           context,
           message:
-              AppLocalizations.of(context).qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -112,7 +113,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
       };
       await _warrantyService.updateSettings(widget.businessId, payload);
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).settingsSavedSuccessfully);
+        SnackBarHelper.showSuccess(context, message: appL10n().settingsSavedSuccessfully);
         _loadSettings();
       }
     } catch (e) {
@@ -120,7 +121,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
         SnackBarHelper.showError(
           context,
           message:
-              AppLocalizations.of(context).warSetErrorSavingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().warSetErrorSavingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -132,7 +133,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -154,7 +155,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                   children: [
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).warSetCodeAndSerialFormat,
+                      title: appL10n().warSetCodeAndSerialFormat,
                       children: [
                         _buildCodeFormatSection(context, theme),
                         const SizedBox(height: 16),
@@ -204,11 +205,11 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).warSetCustomerSettings,
+                      title: appL10n().warSetCustomerSettings,
                       children: [
                         SwitchListTile(
-                          title: Text(AppLocalizations.of(context).warSetRequireCustomerRegistrationInTheSystem),
-                          subtitle: Text(AppLocalizations.of(context).warSetWhenEnabledTheCustomerMustAlready),
+                          title: Text(appL10n().warSetRequireCustomerRegistrationInTheSystem),
+                          subtitle: Text(appL10n().warSetWhenEnabledTheCustomerMustAlready),
                           value: _requireCustomerRegistration,
                           onChanged: (value) => setState(() => _requireCustomerRegistration = value),
                         ),
@@ -238,7 +239,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).warSetNotifications,
+                      title: appL10n().warSetNotifications,
                       children: [
                         SwitchListTile(
                           title: Text(t.warrantyEnableSmsNotification),
@@ -266,7 +267,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(AppLocalizations.of(context).repairShopSaveSettings),
+                          : Text(appL10n().repairShopSaveSettings),
                     ),
                   ],
                 ),
@@ -296,7 +297,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
   }
 
   Widget _buildCodeFormatSection(BuildContext context, ThemeData theme) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -322,7 +323,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
             decoration: InputDecoration(
               labelText: t.warrantyCodePrefix,
               border: const OutlineInputBorder(),
-              hintText: AppLocalizations.of(context).warSetExampleWr,
+              hintText: appL10n().warSetExampleWr,
             ),
             initialValue: _codePrefix,
             onChanged: (value) => _codePrefix = value.isEmpty ? null : value,
@@ -333,7 +334,7 @@ class _WarrantySettingsPageState extends State<WarrantySettingsPage> {
   }
 
   Widget _buildSerialFormatSection(BuildContext context, ThemeData theme) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

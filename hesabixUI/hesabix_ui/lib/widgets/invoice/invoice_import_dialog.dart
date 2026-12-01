@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../person/file_picker_bridge.dart';
 import '../../services/bytes_export/bytes_export_service.dart';
@@ -48,7 +49,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
   Future<void> _pickFile() async {
     if (!_isInitialized) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.loading);
       }
       return;
@@ -64,7 +65,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message:
@@ -86,7 +87,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
         filename: filename,
       );
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         BytesExportService.showFeedback(
           context,
           result,
@@ -95,7 +96,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message:
@@ -144,7 +145,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: '${t.importError}: ${ErrorExtractor.forContext(e, context)}',
@@ -157,7 +158,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Row(
         children: [
@@ -165,11 +166,11 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
             child: Text(t.importFromExcel),
           ),
           Tooltip(
-            message: AppLocalizations.of(context).invImpInvoiceImportGuide,
+            message: appL10n().invImpInvoiceImportGuide,
             child: IconButton(
               onPressed: _loading ? null : _showHelp,
               icon: const Icon(Icons.help_outline),
-              tooltip: AppLocalizations.of(context).taxSettingsTabGuide,
+              tooltip: appL10n().taxSettingsTabGuide,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
@@ -264,7 +265,7 @@ class _ResultSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = result['data'] as Map<String, dynamic>?;
     final summary = (data?['summary'] as Map<String, dynamic>?) ?? {};
     final errors = (data?['errors'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
@@ -279,7 +280,7 @@ class _ResultSummary extends StatelessWidget {
             _chip(t.total, summary['total']),
             _chip(t.valid, summary['valid']),
             _chip(t.invalid, summary['invalid']),
-            _chip(AppLocalizations.of(context).inserted, summary['created']),
+            _chip(appL10n().inserted, summary['created']),
             _chip(t.dryRun, summary['dry_run'] == true ? t.yes : t.no),
           ],
         ),
@@ -297,7 +298,7 @@ class _ResultSummary extends StatelessWidget {
                 return ListTile(
                   dense: true,
                   leading: Icon(Icons.error_outline, color: SemanticColorResolver.negative(context)),
-                  title: Text(AppLocalizations.of(context).invImpInvoiceP0RowP1('${invoiceNumber}', '${row}')),
+                  title: Text(appL10n().invImpInvoiceP0RowP1('${invoiceNumber}', '${row}')),
                   subtitle: Text(errorList.join(', ')),
                 );
               },
@@ -330,7 +331,7 @@ class _ImportHelpDialog extends StatelessWidget {
                 const Icon(Icons.help_outline, size: 28),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).invImpInvoiceImportGuide,
+                  appL10n().invImpInvoiceImportGuide,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const Spacer(),
@@ -348,90 +349,90 @@ class _ImportHelpDialog extends StatelessWidget {
                   children: [
                     _buildSection(
                       context,
-                      AppLocalizations.of(context).invImpExcelFileStructure,
+                      appL10n().invImpExcelFileStructure,
                       [
-                        AppLocalizations.of(context).invImpTheExcelTemplateHasOneSheet,
+                        appL10n().invImpTheExcelTemplateHasOneSheet,
                         '',
-                        AppLocalizations.of(context).invImpImportant,
-                        AppLocalizations.of(context).invImpRowsWithTheSameInvoiceNumber,
-                        AppLocalizations.of(context).invImpYouCanEnterSeveralRowsSeveral,
-                        AppLocalizations.of(context).invImpHeaderFieldsTypeDateCustomerMust,
-                        AppLocalizations.of(context).invImpOnLaterRowsOfTheSame,
-                        AppLocalizations.of(context).invImpOnlyInvoiceNumberAndLineFields,
+                        appL10n().invImpImportant,
+                        appL10n().invImpRowsWithTheSameInvoiceNumber,
+                        appL10n().invImpYouCanEnterSeveralRowsSeveral,
+                        appL10n().invImpHeaderFieldsTypeDateCustomerMust,
+                        appL10n().invImpOnLaterRowsOfTheSame,
+                        appL10n().invImpOnlyInvoiceNumberAndLineFields,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      AppLocalizations.of(context).invImpRequiredColumns,
+                      appL10n().invImpRequiredColumns,
                       [
-                        AppLocalizations.of(context).invImpInvoiceHeaderColumnsFirstRowOnly,
-                        AppLocalizations.of(context).invImpInvoiceNumberInvoiceNumberForGrouping,
-                        AppLocalizations.of(context).invImpInvoiceTypeInvoiceTypeSalesPurchase,
-                        AppLocalizations.of(context).invImpDocumentDateInvoiceDateYyyyMm,
-                        AppLocalizations.of(context).invImpCurrencyCodeCurrencyCodeIrrUsd,
-                        AppLocalizations.of(context).invImpPersonCodeCustomerSupplierCodeRequired,
+                        appL10n().invImpInvoiceHeaderColumnsFirstRowOnly,
+                        appL10n().invImpInvoiceNumberInvoiceNumberForGrouping,
+                        appL10n().invImpInvoiceTypeInvoiceTypeSalesPurchase,
+                        appL10n().invImpDocumentDateInvoiceDateYyyyMm,
+                        appL10n().invImpCurrencyCodeCurrencyCodeIrrUsd,
+                        appL10n().invImpPersonCodeCustomerSupplierCodeRequired,
                         '',
-                        AppLocalizations.of(context).invImpInvoiceLineColumnsEveryRow,
-                        AppLocalizations.of(context).invImpProductCodeItemServiceCode,
-                        AppLocalizations.of(context).invImpQuantityQuantity,
-                        AppLocalizations.of(context).invImpUnitPriceUnitPrice,
+                        appL10n().invImpInvoiceLineColumnsEveryRow,
+                        appL10n().invImpProductCodeItemServiceCode,
+                        appL10n().invImpQuantityQuantity,
+                        appL10n().invImpUnitPriceUnitPrice,
                         '',
-                        AppLocalizations.of(context).invImpOptionalColumns,
-                        AppLocalizations.of(context).invImpIsProformaProformaTrueFalse,
-                        AppLocalizations.of(context).invImpDescriptionInvoiceNotes,
-                        AppLocalizations.of(context).invImpSellerCodeSellerMarketerCode,
-                        AppLocalizations.of(context).invImpDueDateDueDate,
-                        AppLocalizations.of(context).invImpPostInventoryPostInventoryTrueFalse,
-                        AppLocalizations.of(context).invImpUnitUnitMainSecondary,
-                        AppLocalizations.of(context).invImpDiscountTypeDiscountTypePercentAmount,
-                        AppLocalizations.of(context).invImpDiscountValueDiscountValue,
-                        AppLocalizations.of(context).invImpTaxRateTaxRatePercent,
-                        AppLocalizations.of(context).invImpLineDescriptionLineNotes,
-                        AppLocalizations.of(context).invImpMovementDirectionInOutProductionInvoices,
-                        AppLocalizations.of(context).invImpWarehouseCodeWarehouseCode,
+                        appL10n().invImpOptionalColumns,
+                        appL10n().invImpIsProformaProformaTrueFalse,
+                        appL10n().invImpDescriptionInvoiceNotes,
+                        appL10n().invImpSellerCodeSellerMarketerCode,
+                        appL10n().invImpDueDateDueDate,
+                        appL10n().invImpPostInventoryPostInventoryTrueFalse,
+                        appL10n().invImpUnitUnitMainSecondary,
+                        appL10n().invImpDiscountTypeDiscountTypePercentAmount,
+                        appL10n().invImpDiscountValueDiscountValue,
+                        appL10n().invImpTaxRateTaxRatePercent,
+                        appL10n().invImpLineDescriptionLineNotes,
+                        appL10n().invImpMovementDirectionInOutProductionInvoices,
+                        appL10n().invImpWarehouseCodeWarehouseCode,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      AppLocalizations.of(context).invImpWorkedExample,
+                      appL10n().invImpWorkedExample,
                       [
-                        AppLocalizations.of(context).invImpExampleASalesInvoiceWith2,
+                        appL10n().invImpExampleASalesInvoiceWith2,
                         '',
-                        AppLocalizations.of(context).invImpRow1,
+                        appL10n().invImpRow1,
                         'INV-001 | sales | 2024-01-15 | IRR | FALSE | فاکتور فروش | CUST-001 | | 2024-02-15 | TRUE | P1001 | 10 | main | 100000 | amount | 5000 | 9',
                         '',
-                        AppLocalizations.of(context).invImpRow2EmptyHeaderColumns,
+                        appL10n().invImpRow2EmptyHeaderColumns,
                         'INV-001 | | | | | | | | | | P1002 | 5 | main | 200000 | percent | 10 | 9',
                         '',
-                        AppLocalizations.of(context).invImpNoteTheSecondRowOnlyHas,
+                        appL10n().invImpNoteTheSecondRowOnlyHas,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      AppLocalizations.of(context).invImpHowToUse,
+                      appL10n().invImpHowToUse,
                       [
-                        AppLocalizations.of(context).invImp1DownloadTheTemplateClickDownload,
-                        AppLocalizations.of(context).invImp2FillTheFile,
-                        AppLocalizations.of(context).invImpChooseAUniqueInvoiceNumberFor,
-                        AppLocalizations.of(context).invImpFillTheHeaderCompletelyOnThe,
-                        AppLocalizations.of(context).invImpOnLaterRowsEnterOnlyInvoice,
-                        AppLocalizations.of(context).invImp3ReviewClickDryRunTo,
-                        AppLocalizations.of(context).invImp4ImportAfterFixingErrorsClick,
+                        appL10n().invImp1DownloadTheTemplateClickDownload,
+                        appL10n().invImp2FillTheFile,
+                        appL10n().invImpChooseAUniqueInvoiceNumberFor,
+                        appL10n().invImpFillTheHeaderCompletelyOnThe,
+                        appL10n().invImpOnLaterRowsEnterOnlyInvoice,
+                        appL10n().invImp3ReviewClickDryRunTo,
+                        appL10n().invImp4ImportAfterFixingErrorsClick,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      AppLocalizations.of(context).invImpImportantNotes,
+                      appL10n().invImpImportantNotes,
                       [
-                        AppLocalizations.of(context).invImpProductCustomerCurrencyAndWarehouseCodes,
-                        AppLocalizations.of(context).invImpDateFormatYyyyMmDdOr,
-                        AppLocalizations.of(context).invImpForProductionInvoicesMovementIsRequired,
-                        AppLocalizations.of(context).invImpForSalesPurchaseInvoicesPersonCode,
-                        AppLocalizations.of(context).invImpOnLaterRowsOfEachInvoice,
+                        appL10n().invImpProductCustomerCurrencyAndWarehouseCodes,
+                        appL10n().invImpDateFormatYyyyMmDdOr,
+                        appL10n().invImpForProductionInvoicesMovementIsRequired,
+                        appL10n().invImpForSalesPurchaseInvoicesPersonCode,
+                        appL10n().invImpOnLaterRowsOfEachInvoice,
                       ],
                     ),
                   ],
@@ -444,7 +445,7 @@ class _ImportHelpDialog extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close),
-                label: Text(AppLocalizations.of(context).close),
+                label: Text(appL10n().close),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/warehouse_model.dart';
@@ -43,13 +44,13 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
   static String _statusLabel(String? s) {
     switch (s) {
       case 'available':
-        return AppLocalizations.of(context).storageFilesAvailable2;
+        return appL10n().storageFilesAvailable2;
       case 'sold':
-        return AppLocalizations.of(context).prodPgSold;
+        return appL10n().prodPgSold;
       case 'warranty':
-        return AppLocalizations.of(context).warranty;
+        return appL10n().warranty;
       case 'defective':
-        return AppLocalizations.of(context).prodPgDefective;
+        return appL10n().prodPgDefective;
       default:
         return s ?? '-';
     }
@@ -116,7 +117,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
       productCode: code,
       serialNumber: serial,
       instanceBarcode: (bc != null && bc.isNotEmpty) ? bc : null,
-      warehouseLabel: AppLocalizations.of(context).qsWarehouseP0('${_warehouseLine(row)}'),
+      warehouseLabel: appL10n().qsWarehouseP0('${_warehouseLine(row)}'),
       status: st,
     );
   }
@@ -131,7 +132,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
 
   Future<void> _printSelected() async {
     if (_selected.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).uniqInstSelectAtLeastOneRow);
+      SnackBarHelper.showError(context, message: appL10n().uniqInstSelectAtLeastOneRow);
       return;
     }
     final list = _rows
@@ -148,7 +149,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
   Future<void> _copy(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).reportTemplateCopied);
+    SnackBarHelper.show(context, message: appL10n().reportTemplateCopied);
   }
 
   @override
@@ -169,7 +170,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
               FilledButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                label: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -182,7 +183,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            AppLocalizations.of(context).uniqInstNoUniqueUnitsAreRecordedFor,
+            appL10n().uniqInstNoUniqueUnitsAreRecordedFor,
             style: theme.textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
@@ -203,15 +204,15 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
               OutlinedButton.icon(
                 onPressed: _selected.isEmpty ? null : _printSelected,
                 icon: const Icon(Icons.print_outlined),
-                label: Text(AppLocalizations.of(context).uniqInstPrintSelectedP0('${_selected.length}')),
+                label: Text(appL10n().uniqInstPrintSelectedP0('${_selected.length}')),
               ),
               FilledButton.icon(
                 onPressed: _printAll,
                 icon: const Icon(Icons.print),
-                label: Text(AppLocalizations.of(context).uniqInstPrintAll),
+                label: Text(appL10n().uniqInstPrintAll),
               ),
               IconButton(
-                tooltip: AppLocalizations.of(context).reload,
+                tooltip: appL10n().reload,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
               ),
@@ -248,11 +249,11 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                       },
                     ),
                   ),
-                  DataColumn(label: Text(AppLocalizations.of(context).repairShopSerial)),
-                  DataColumn(label: Text(AppLocalizations.of(context).barcode)),
-                  DataColumn(label: Text(AppLocalizations.of(context).advancedProductionColWarehouse)),
-                  DataColumn(label: Text(AppLocalizations.of(context).loanFacilitySummaryStatus)),
-                  DataColumn(label: Text(AppLocalizations.of(context).reportTemplateRowActions)),
+                  DataColumn(label: Text(appL10n().repairShopSerial)),
+                  DataColumn(label: Text(appL10n().barcode)),
+                  DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+                  DataColumn(label: Text(appL10n().loanFacilitySummaryStatus)),
+                  DataColumn(label: Text(appL10n().reportTemplateRowActions)),
                 ],
                 rows: _rows.map((row) {
                   final id = _parseId(row['id']);
@@ -286,7 +287,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                             IconButton(
                               icon: const Icon(Icons.copy, size: 18),
                               onPressed: serial.isEmpty ? null : () => _copy(serial),
-                              tooltip: AppLocalizations.of(context).uniqInstCopySerial,
+                              tooltip: appL10n().uniqInstCopySerial,
                             ),
                           ],
                         ),
@@ -300,7 +301,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                               IconButton(
                                 icon: const Icon(Icons.copy, size: 18),
                                 onPressed: () => _copy(bc),
-                                tooltip: AppLocalizations.of(context).uniqInstCopyBarcode,
+                                tooltip: appL10n().uniqInstCopyBarcode,
                               ),
                           ],
                         ),
@@ -310,7 +311,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                       DataCell(
                         IconButton(
                           icon: const Icon(Icons.print_outlined),
-                          tooltip: AppLocalizations.of(context).uniqInstPrintThisUnit,
+                          tooltip: appL10n().uniqInstPrintThisUnit,
                           onPressed: () => _printOne(row),
                         ),
                       ),

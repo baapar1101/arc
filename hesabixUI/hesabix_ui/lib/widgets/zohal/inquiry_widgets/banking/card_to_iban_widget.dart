@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -25,7 +26,7 @@ class CardToIbanWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqC2iEnterYourBankCardNumberTo,
+        appL10n().inqC2iEnterYourBankCardNumberTo,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -42,7 +43,7 @@ class CardToIbanWidget extends ZohalInquiryFormWidget {
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.cardNumber(),
-        validator: (v) => ZohalValidators.validateCardNumber(v, AppLocalizations.of(context)),
+        validator: (v) => ZohalValidators.validateCardNumber(v, appL10n()),
       ),
     ];
   }

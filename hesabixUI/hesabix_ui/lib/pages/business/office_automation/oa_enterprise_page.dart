@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/office_automation_service.dart';
@@ -62,7 +63,7 @@ class _OaEnterprisePageState extends State<OaEnterprisePage> {
 
   Future<void> _createProvider() async {
     if (!_canAdmin) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final code = TextEditingController();
     final name = TextEditingController();
     final endpoint = TextEditingController();
@@ -111,7 +112,7 @@ class _OaEnterprisePageState extends State<OaEnterprisePage> {
 
   Future<void> _createBranch() async {
     if (!_canAdmin) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final code = TextEditingController();
     final name = TextEditingController();
     final accepted = await showDialog<bool>(
@@ -146,7 +147,7 @@ class _OaEnterprisePageState extends State<OaEnterprisePage> {
 
   Future<void> _savePolicy() async {
     if (!_canAdmin) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var confidentiality = 'normal';
     final days = TextEditingController(text: '365');
     final accepted = await showDialog<bool>(
@@ -208,7 +209,7 @@ class _OaEnterprisePageState extends State<OaEnterprisePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(title: Text(t.oaEnterprise)),
       floatingActionButton: _canAdmin

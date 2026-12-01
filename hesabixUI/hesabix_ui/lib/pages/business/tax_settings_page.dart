@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/tax_settings_model.dart';
 import '../../services/tax_settings_service.dart';
 import '../../utils/error_extractor.dart';
@@ -123,7 +124,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<bool> _saveCurrentTaxSettings() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!(_connectionFormKey.currentState?.validate() ?? false)) {
       return false;
     }
@@ -185,13 +186,13 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
     if (await _saveCurrentTaxSettings() && mounted) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).taxSettingsSaved,
+        message: appL10n().taxSettingsSaved,
       );
     }
   }
 
   Future<Map<String, dynamic>?> _requestFanavaEnrollment() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final prefill = _settings?.enrollmentPrefill ?? const <String, dynamic>{};
     final formKey = GlobalKey<FormState>();
     final fields = <String, TextEditingController>{
@@ -266,7 +267,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
                           _fanavaEnrollmentField(
                             fields['birth_date']!,
                             t.fanavaBirthDate,
-                            hint: AppLocalizations.of(context).taxSet13700101,
+                            hint: appL10n().taxSet13700101,
                           ),
                           _fanavaEnrollmentField(
                             fields['phone_number']!,
@@ -338,14 +339,14 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
           border: const OutlineInputBorder(),
         ),
         validator: (value) => value == null || value.trim().isEmpty
-            ? AppLocalizations.of(context).required
+            ? appL10n().required
             : null,
       ),
     );
   }
 
   Future<void> _selectSubmissionProvider(String providerCode) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_providerSaving || _saving) return;
     if (providerCode == _settings?.submissionProvider &&
         (providerCode == 'moadian_direct' ||
@@ -412,7 +413,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<void> _syncFanavaAccount() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_fanavaSyncing) return;
     setState(() => _fanavaSyncing = true);
     try {
@@ -438,7 +439,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   );
 
   Future<bool> _requestMotamedAsaConsent() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     bool consent = false;
     final result = await showDialog<bool>(
       context: context,
@@ -550,7 +551,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
     if (!RegExp(r'^(\d{11}|\d{14})$').hasMatch(economicCode)) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).motamedAsaEconomicCodeRequired,
+        message: appL10n().motamedAsaEconomicCodeRequired,
       );
       return null;
     }
@@ -558,7 +559,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<void> _selectMotamedAsa() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_providerSaving || _saving || _motamedAsaBusy) return;
     if (_settings?.submissionProvider == 'motamed_asa' &&
         _settings?.motamedAsaAccount?['connected'] == true) {
@@ -598,7 +599,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<void> _openMotamedAsaSignup(String url) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final uri = Uri.tryParse(url);
     var opened = false;
     if (uri != null && uri.scheme == 'https') {
@@ -656,7 +657,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
       } else if (refreshed.motamedAsaAccount?['connected'] == true) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).motamedAsaConnectedSuccess,
+          message: appL10n().motamedAsaConnectedSuccess,
         );
       }
     } catch (e) {
@@ -678,7 +679,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
       final refreshed = await _service.fetchSettings(widget.businessId);
       if (!mounted) return;
       setState(() => _settings = refreshed);
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       if (refreshed.motamedAsaAccount?['connected'] == true &&
           refreshed.submissionProvider == 'motamed_asa') {
         if (!silent)
@@ -699,7 +700,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<void> _enterMotamedAsaCredentials() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_motamedAsaBusy) return;
     final economicCode = _validMotamedAsaEconomicCode();
     if (economicCode == null) return;
@@ -814,7 +815,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<void> _testConnection() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     setState(() {
       _saving = true;
@@ -988,7 +989,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).taxSetConnectionTestErrorP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().taxSetConnectionTestErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -1148,7 +1149,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   }
 
   Future<void> _generateKeys() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final result = await showDialog<_GenerateKeysRequest>(
       context: context,
       builder: (context) => _GenerateKeysDialog(
@@ -1205,13 +1206,13 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
   void _copyToClipboard(String value) {
     if (value.trim().isEmpty) return;
     Clipboard.setData(ClipboardData(text: value));
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     SnackBarHelper.show(context, message: t.copied);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return MoadianPluginGate(
@@ -1808,7 +1809,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.file_download),
-                        tooltip: AppLocalizations.of(context).downloadTemplate,
+                        tooltip: appL10n().downloadTemplate,
                         onPressed: hasText
                             ? () =>
                                   _downloadKeyFile(value.text, downloadFileName)
@@ -1816,7 +1817,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.copy),
-                        tooltip: AppLocalizations.of(context).copyLink,
+                        tooltip: appL10n().copyLink,
                         onPressed: hasText
                             ? () => _copyToClipboard(value.text)
                             : null,
@@ -2054,7 +2055,7 @@ class _TaxSettingsPageState extends State<TaxSettingsPage> {
                 Text(
                   hasNoIssues
                       ? t.taxDataQualitySubtitle
-                      : AppLocalizations.of(context).taxSetP0ItemsNeedCorrection('${formattedIssues}'),
+                      : appL10n().taxSetP0ItemsNeedCorrection('${formattedIssues}'),
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: fgColor),

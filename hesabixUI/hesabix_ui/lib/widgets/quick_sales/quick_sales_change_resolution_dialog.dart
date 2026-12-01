@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models/person_model.dart';
@@ -134,29 +135,29 @@ class _QuickSalesChangeResolutionDialogState
 
   String? _validationMessage() {
     if (_isOverAllocated) {
-      return AppLocalizations.of(context).qsResReturnedAmountsExceedTheOverpayment;
+      return appL10n().qsResReturnedAmountsExceedTheOverpayment;
     }
     for (var i = 0; i < _rows.length; i++) {
       final row = _rows[i];
       if (row.sourceId == null || row.sourceId! <= 0) {
-        return AppLocalizations.of(context).qsResSelectASourceForRowP0('${i + 1}');
+        return appL10n().qsResSelectASourceForRowP0('${i + 1}');
       }
       if (row.sourceType == QuickSalesChangeSourceType.person &&
           row.sourceId == widget.customerId) {
-        return AppLocalizations.of(context).qsResTheInvoiceCustomerCannotBeThe;
+        return appL10n().qsResTheInvoiceCustomerCannotBeThe;
       }
       if (row.amount <= _epsilon) {
-        return AppLocalizations.of(context).qsResTheAmountOnRowP0Must('${i + 1}');
+        return appL10n().qsResTheAmountOnRowP0Must('${i + 1}');
       }
       if (row.commission < 0) {
-        return AppLocalizations.of(context).qsResBankFeeCannotBeNegative;
+        return appL10n().qsResBankFeeCannotBeNegative;
       }
     }
     if (_unresolved > _epsilon) {
-      return AppLocalizations.of(context).qsResP0P1IsStillUnresolved('${_format(_unresolved)}', '${widget.currencyUnit}');
+      return appL10n().qsResP0P1IsStillUnresolved('${_format(_unresolved)}', '${widget.currencyUnit}');
     }
     if (_rows.isEmpty && _credit <= _epsilon) {
-      return AppLocalizations.of(context).qsResChooseAtLeastOneRefundOr;
+      return appL10n().qsResChooseAtLeastOneRefundOr;
     }
     return null;
   }
@@ -206,7 +207,7 @@ class _QuickSalesChangeResolutionDialogState
     final cs = Theme.of(context).colorScheme;
     final validation = _validationMessage();
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).qsResResolveOverpayment),
+      title: Text(appL10n().qsResResolveOverpayment),
       content: SizedBox(
         width: 820,
         height: 590,
@@ -223,9 +224,9 @@ class _QuickSalesChangeResolutionDialogState
                 alignment: WrapAlignment.spaceBetween,
                 runSpacing: 8,
                 children: [
-                  Text(AppLocalizations.of(context).qsResReceivingCustomerP0('${widget.customerName}')),
+                  Text(appL10n().qsResReceivingCustomerP0('${widget.customerName}')),
                   Text(
-                    AppLocalizations.of(context).qsResOverpaymentP0P1('${_format(widget.overpaymentAmount)}', '${widget.currencyUnit}'),
+                    appL10n().qsResOverpaymentP0P1('${_format(widget.overpaymentAmount)}', '${widget.currencyUnit}'),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -236,12 +237,12 @@ class _QuickSalesChangeResolutionDialogState
               children: [
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).qsResRefundSources,
+                    appL10n().qsResRefundSources,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
                 PopupMenuButton<QuickSalesChangeSourceType>(
-                  tooltip: AppLocalizations.of(context).qsResAddRefundSource,
+                  tooltip: appL10n().qsResAddRefundSource,
                   onSelected: _addRow,
                   itemBuilder: (context) => QuickSalesChangeSourceType.values
                       .map(
@@ -265,7 +266,7 @@ class _QuickSalesChangeResolutionDialogState
                           Icon(Icons.add, size: 18, color: cs.onPrimary),
                           const SizedBox(width: 6),
                           Text(
-                            AppLocalizations.of(context).qsResAddSource,
+                            appL10n().qsResAddSource,
                             style: TextStyle(color: cs.onPrimary),
                           ),
                         ],
@@ -280,7 +281,7 @@ class _QuickSalesChangeResolutionDialogState
               child: _rows.isEmpty
                   ? Center(
                       child: Text(
-                        AppLocalizations.of(context).qsResAddACashRegisterBankOr,
+                        appL10n().qsResAddACashRegisterBankOr,
                         style: TextStyle(color: cs.onSurfaceVariant),
                       ),
                     )
@@ -298,21 +299,21 @@ class _QuickSalesChangeResolutionDialogState
               onChanged: widget.isAnonymousCustomer
                   ? null
                   : (value) => setState(() => _creditRemainder = value),
-              title: Text(AppLocalizations.of(context).qsResMoveTheRemainderToCustomerCredit),
+              title: Text(appL10n().qsResMoveTheRemainderToCustomerCredit),
               subtitle: Text(
                 widget.isAnonymousCustomer
-                    ? AppLocalizations.of(context).qsResCreditCannotBeCreatedForAn
-                    : AppLocalizations.of(context).qsResCreditAmountP0P1('${_format(_credit)}', '${widget.currencyUnit}'),
+                    ? appL10n().qsResCreditCannotBeCreatedForAn
+                    : appL10n().qsResCreditAmountP0P1('${_format(_credit)}', '${widget.currencyUnit}'),
               ),
             ),
             Wrap(
               spacing: 20,
               runSpacing: 6,
               children: [
-                Text(AppLocalizations.of(context).qsResRefundToCustomerP0('${_format(_returned)}')),
-                Text(AppLocalizations.of(context).qsResCreditP0('${_format(_credit)}')),
+                Text(appL10n().qsResRefundToCustomerP0('${_format(_returned)}')),
+                Text(appL10n().qsResCreditP0('${_format(_credit)}')),
                 Text(
-                  AppLocalizations.of(context).qsResUnresolvedP0('${_format(_unresolved)}'),
+                  appL10n().qsResUnresolvedP0('${_format(_unresolved)}'),
                   style: TextStyle(
                     color: validation == null ? cs.primary : cs.error,
                     fontWeight: FontWeight.w700,
@@ -326,18 +327,18 @@ class _QuickSalesChangeResolutionDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         if (!widget.isAnonymousCustomer)
           TextButton.icon(
             onPressed: _continueAsCustomerCredit,
             icon: const Icon(Icons.account_balance_wallet_outlined),
-            label: Text(AppLocalizations.of(context).qsResContinueWithoutResolving),
+            label: Text(appL10n().qsResContinueWithoutResolving),
           ),
         FilledButton.icon(
           onPressed: validation == null ? _submit : null,
           icon: const Icon(Icons.check),
-          label: Text(AppLocalizations.of(context).qsResConfirmResolution),
+          label: Text(appL10n().qsResConfirmResolution),
         ),
       ],
     );
@@ -379,7 +380,7 @@ class _QuickSalesChangeResolutionDialogState
                   ),
                 ],
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).qsResRefundAmount,
+                  labelText: appL10n().qsResRefundAmount,
                   suffixText: widget.currencyUnit,
                   border: const OutlineInputBorder(),
                   isDense: true,
@@ -405,9 +406,9 @@ class _QuickSalesChangeResolutionDialogState
                     ),
                   ],
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).qsResTransferFee,
+                    labelText: appL10n().qsResTransferFee,
                     suffixText: widget.currencyUnit,
-                    helperText: AppLocalizations.of(context).qsResFeeSeparateFromTheCustomerAmount,
+                    helperText: appL10n().qsResFeeSeparateFromTheCustomerAmount,
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -416,7 +417,7 @@ class _QuickSalesChangeResolutionDialogState
               ),
             ],
             IconButton(
-              tooltip: AppLocalizations.of(context).motamedAsaPaymentRemoveRow,
+              tooltip: appL10n().motamedAsaPaymentRemoveRow,
               color: cs.error,
               onPressed: () => _removeRow(row),
               icon: const Icon(Icons.delete_outline),
@@ -435,7 +436,7 @@ class _QuickSalesChangeResolutionDialogState
           selectedRegisterId: row.sourceId?.toString(),
           filterCurrencyId: widget.currencyId,
           dense: true,
-          label: AppLocalizations.of(context).qsResPayingCashRegister,
+          label: appL10n().qsResPayingCashRegister,
           isRequired: true,
           onChanged: (option) => setState(() {
             row.sourceId = int.tryParse(option?.id ?? '');
@@ -448,7 +449,7 @@ class _QuickSalesChangeResolutionDialogState
           selectedAccountId: row.sourceId?.toString(),
           filterCurrencyId: widget.currencyId,
           dense: true,
-          label: AppLocalizations.of(context).qsResPayingBank,
+          label: appL10n().qsResPayingBank,
           isRequired: true,
           onChanged: (option) => setState(() {
             row.sourceId = int.tryParse(option?.id ?? '');
@@ -461,8 +462,8 @@ class _QuickSalesChangeResolutionDialogState
           selectedPerson: row.person,
           dense: true,
           showFinancialBalance: true,
-          label: AppLocalizations.of(context).qsResPayingPerson,
-          hintText: row.sourceName.isEmpty ? AppLocalizations.of(context).invTxSelectPerson : row.sourceName,
+          label: appL10n().qsResPayingPerson,
+          hintText: row.sourceName.isEmpty ? appL10n().invTxSelectPerson : row.sourceName,
           isRequired: true,
           onChanged: (person) => setState(() {
             row.person = person;

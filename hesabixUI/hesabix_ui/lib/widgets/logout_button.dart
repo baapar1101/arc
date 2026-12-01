@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth_store.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../utils/snackbar_helper.dart';
 class LogoutButton extends StatelessWidget {
   final AuthStore authStore;
@@ -10,7 +11,7 @@ class LogoutButton extends StatelessWidget {
   const LogoutButton({super.key, required this.authStore, this.toolbarCompact = false});
 
   Future<void> _confirmAndLogout(BuildContext context) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (ctx) {
@@ -36,7 +37,7 @@ class LogoutButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final iconSz = toolbarCompact ? 14.0 : 16.0;
     final avatarR = toolbarCompact ? 12.0 : 14.0;
     return Tooltip(

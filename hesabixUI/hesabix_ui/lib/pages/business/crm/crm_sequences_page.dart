@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -14,7 +15,7 @@ import 'package:hesabix_ui/core/hesabix_back.dart';
 
 /// عناوین اقدام‌های توالی خودکار
 Map<String, String> sequenceActionLabels(BuildContext context) {
-  final l10n = AppLocalizations.of(context);
+  final l10n = appL10n();
   return {
     'create_task': l10n.crmSeqCreateTask,
     'send_sms': l10n.crmSeqSendSms,
@@ -76,25 +77,25 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
     final canWrite = widget.authStore.hasBusinessPermission('crm', 'write');
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).crmMenuSequences),
+        title: Text(appL10n().crmMenuSequences),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (widget.authStore.hasBusinessPermission('workflows', 'add'))
             IconButton(
               icon: const Icon(Icons.rule_folder_outlined),
-              tooltip: AppLocalizations.of(context).crmSeqDiscountApprovalDraft,
+              tooltip: appL10n().crmSeqDiscountApprovalDraft,
               onPressed: _installDiscountTemplate,
             ),
           if (canWrite)
             IconButton(
               icon: const Icon(Icons.add),
-              tooltip: AppLocalizations.of(context).crmSeqNewSequence,
+              tooltip: appL10n().crmSeqNewSequence,
               onPressed: _onAdd,
             ),
         ],
@@ -108,7 +109,7 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 16),
-                      TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -119,10 +120,10 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                         children: [
                           Icon(Icons.timeline_outlined, size: 64, color: Theme.of(context).colorScheme.outline),
                           const SizedBox(height: 16),
-                          Text(AppLocalizations.of(context).crmSeqNoAutomatedSequenceIsDefinedYet),
+                          Text(appL10n().crmSeqNoAutomatedSequenceIsDefinedYet),
                           if (canWrite) ...[
                             const SizedBox(height: 8),
-                            FilledButton.icon(onPressed: _onAdd, icon: const Icon(Icons.add), label: Text(AppLocalizations.of(context).crmSeqNewSequence)),
+                            FilledButton.icon(onPressed: _onAdd, icon: const Icon(Icons.add), label: Text(appL10n().crmSeqNewSequence)),
                           ],
                         ],
                       ),
@@ -148,8 +149,8 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                               ),
                               title: Text(seq['name']?.toString() ?? '-'),
                               subtitle: Text([
-                                AppLocalizations.of(context).crmSeqP0Steps('${steps.length}'),
-                                if (!active) AppLocalizations.of(context).authChannelUnavailable,
+                                appL10n().crmSeqP0Steps('${steps.length}'),
+                                if (!active) appL10n().authChannelUnavailable,
                                 if (seq['description'] != null && seq['description'].toString().isNotEmpty) seq['description'].toString(),
                               ].join(' · ')),
                               trailing: canWrite
@@ -160,9 +161,9 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                                         if (v == 'delete' && id != null) _onDelete(id, seq['name']?.toString() ?? '');
                                       },
                                       itemBuilder: (_) => [
-                                        PopupMenuItem(value: 'edit', child: Text(AppLocalizations.of(context).reportTemplateEdit)),
-                                        PopupMenuItem(value: 'preview', child: Text(AppLocalizations.of(context).crmSeqPreviewWithoutSending)),
-                                        PopupMenuItem(value: 'delete', child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                                        PopupMenuItem(value: 'edit', child: Text(appL10n().reportTemplateEdit)),
+                                        PopupMenuItem(value: 'preview', child: Text(appL10n().crmSeqPreviewWithoutSending)),
+                                        PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
                                       ],
                                     )
                                   : null,
@@ -207,14 +208,14 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
       final id = (result['id'] as num?)?.toInt();
       SnackBarHelper.show(
         context,
-        message: created ? AppLocalizations.of(context).crmSeqDiscountApprovalWorkflowDraftWasCreated : AppLocalizations.of(context).crmSeqThisDraftAlreadyExists,
+        message: created ? appL10n().crmSeqDiscountApprovalWorkflowDraftWasCreated : appL10n().crmSeqThisDraftAlreadyExists,
       );
       if (id != null) {
         context.push('/business/${widget.businessId}/workflows/$id/edit');
       }
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -226,11 +227,11 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).crmSeqPreviewWithoutSending),
+          title: Text(appL10n().crmSeqPreviewWithoutSending),
           content: SizedBox(
             width: 420,
             child: steps.isEmpty
-                ? Text(AppLocalizations.of(context).crmSeqThereIsNoStepToPreview)
+                ? Text(appL10n().crmSeqThereIsNoStepToPreview)
                 : ListView(
                     shrinkWrap: true,
                     children: [
@@ -245,30 +246,30 @@ class _CrmSequencesPageState extends State<CrmSequencesPage> {
                     ],
                   ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(context).close))],
+          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(appL10n().close))],
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _onDelete(int id, String name) async {
     final ok = await showCrmDeleteConfirmDialog(
       context,
-      title: AppLocalizations.of(context).crmSeqDeleteSequence,
-      message: AppLocalizations.of(context).crmSeqAreYouSureYouWantTo('${name}'),
+      title: appL10n().crmSeqDeleteSequence,
+      message: appL10n().crmSeqAreYouSureYouWantTo('${name}'),
     );
     if (ok != true || !mounted) return;
     try {
       await _crmService.deleteSequence(businessId: widget.businessId, sequenceId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqSequenceDeleted);
+      SnackBarHelper.show(context, message: appL10n().crmSeqSequenceDeleted);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }
@@ -374,7 +375,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       if (!mounted) return;
       setState(() {
         _stagesLoading = false;
-        _stagesError = AppLocalizations.of(context).crmSeqTheStageListCouldNotBe;
+        _stagesError = appL10n().crmSeqTheStageListCouldNotBe;
       });
     }
   }
@@ -393,10 +394,10 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
   String _localPreview(String template) {
     return template.replaceAllMapped(RegExp(r'\{\{\s*([a-zA-Z0-9_]+)\s*\}\}'), (match) {
       final samples = {
-        'name': AppLocalizations.of(context).crmSeqSampleCustomer,
-        'company': AppLocalizations.of(context).crmSeqSampleCompany,
+        'name': appL10n().crmSeqSampleCustomer,
+        'company': appL10n().crmSeqSampleCompany,
         'mobile': '09120000000',
-        'title': AppLocalizations.of(context).crmSeqSampleOpportunity,
+        'title': appL10n().crmSeqSampleOpportunity,
         'code': 'CRM-0',
       };
       return samples[match.group(1)] ?? '';
@@ -407,13 +408,13 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.initial != null;
     return CrmResponsiveDialog(
-      title: isEdit ? AppLocalizations.of(context).crmSeqEditSequence : AppLocalizations.of(context).crmSeqNewSequence,
-      subtitle: AppLocalizations.of(context).crmSeqScheduledAutomaticActionsOnLeadsAnd,
+      title: isEdit ? appL10n().crmSeqEditSequence : appL10n().crmSeqNewSequence,
+      subtitle: appL10n().crmSeqScheduledAutomaticActionsOnLeadsAnd,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).cancel)),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(appL10n().cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(AppLocalizations.of(context).save),
+          child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(appL10n().save),
         ),
       ],
       child: Column(
@@ -421,23 +422,23 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CrmSectionCard(
-            title: AppLocalizations.of(context).authStepProfile,
+            title: appL10n().authStepProfile,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _nameController,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqName, border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: appL10n().crmSeqName, border: OutlineInputBorder()),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _descController,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription, border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: appL10n().reportTemplateFieldDescription, border: OutlineInputBorder()),
                   maxLines: 2,
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).isActive),
+                  title: Text(appL10n().isActive),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
@@ -445,22 +446,22 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                   controller: _capController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).crmSeqDailySmsCap,
-                    helperText: AppLocalizations.of(context).crmSeqEmptyMeansNoCapHittingThe,
+                    labelText: appL10n().crmSeqDailySmsCap,
+                    helperText: appL10n().crmSeqEmptyMeansNoCapHittingThe,
                     border: OutlineInputBorder(),
                   ),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).crmSeqStopOnCustomerReply),
-                  subtitle: Text(AppLocalizations.of(context).crmSeqIfTheCustomerRepliesInWeb),
+                  title: Text(appL10n().crmSeqStopOnCustomerReply),
+                  subtitle: Text(appL10n().crmSeqIfTheCustomerRepliesInWeb),
                   value: _stopOnReply,
                   onChanged: (v) => setState(() => _stopOnReply = v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).crmSeqStopOnClosingTheOpportunity),
-                  subtitle: Text(AppLocalizations.of(context).crmSeqClosingASalesOpportunityStopsThat),
+                  title: Text(appL10n().crmSeqStopOnClosingTheOpportunity),
+                  subtitle: Text(appL10n().crmSeqClosingASalesOpportunityStopsThat),
                   value: _stopOnClose,
                   onChanged: (v) => setState(() => _stopOnClose = v),
                 ),
@@ -469,14 +470,14 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: AppLocalizations.of(context).crmSeqSteps,
+            title: appL10n().crmSeqSteps,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_steps.isEmpty)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(AppLocalizations.of(context).crmSeqNoStepHasBeenAdded),
+                    child: Text(appL10n().crmSeqNoStepHasBeenAdded),
                   )
                 else
                   ...List.generate(_steps.length, (index) {
@@ -493,7 +494,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                               Expanded(
                                 child: TextFormField(
                                   initialValue: step.delayHours.toString(),
-                                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqDelayHours, isDense: true, border: OutlineInputBorder()),
+                                  decoration: InputDecoration(labelText: appL10n().crmSeqDelayHours, isDense: true, border: OutlineInputBorder()),
                                   keyboardType: TextInputType.number,
                                   onChanged: (v) => step.delayHours = int.tryParse(v.trim()) ?? 0,
                                 ),
@@ -503,7 +504,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                                 flex: 2,
                                 child: DropdownButtonFormField<String>(
                                   value: step.actionType,
-                                  decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqAction, isDense: true, border: OutlineInputBorder()),
+                                  decoration: InputDecoration(labelText: appL10n().crmSeqAction, isDense: true, border: OutlineInputBorder()),
                                   items: sequenceActionLabels(context).entries
                                       .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
                                       .toList(),
@@ -525,8 +526,8 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                               controller: step.message,
                               maxLines: 3,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).crmSeqSmsText,
-                                helperText: AppLocalizations.of(context).crmSeqTemplateVarsHint,
+                                labelText: appL10n().crmSeqSmsText,
+                                helperText: appL10n().crmSeqTemplateVarsHint,
                                 border: OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),
@@ -534,23 +535,23 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                             if (step.message.text.trim().isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),
-                                child: Text(AppLocalizations.of(context).crmSeqPreviewP0('${_localPreview(step.message.text)}'), style: Theme.of(context).textTheme.bodySmall),
+                                child: Text(appL10n().crmSeqPreviewP0('${_localPreview(step.message.text)}'), style: Theme.of(context).textTheme.bodySmall),
                               ),
                           ],
                           if (step.actionType == 'create_task')
                             TextField(
                               controller: step.subject,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqTaskSubject, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSeqTaskSubject, border: OutlineInputBorder()),
                             ),
                           if (step.actionType == 'notify_assignee') ...[
                             TextField(
                               controller: step.title,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqNotificationTitle, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSeqNotificationTitle, border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 8),
                             TextField(
                               controller: step.message,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqNotificationBody, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSeqNotificationBody, border: OutlineInputBorder()),
                             ),
                           ],
                           if (step.actionType == 'update_lead_stage' || step.actionType == 'update_deal_stage')
@@ -563,7 +564,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
                 OutlinedButton.icon(
                   onPressed: () => setState(() => _steps.add(_StepDraft(delayHours: 0, actionType: 'create_task'))),
                   icon: const Icon(Icons.add),
-                  label: Text(AppLocalizations.of(context).crmSeqAddStep),
+                  label: Text(appL10n().crmSeqAddStep),
                 ),
               ],
             ),
@@ -590,7 +591,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_stagesError!),
-          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: Text(AppLocalizations.of(context).qsTryAgain)),
+          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: Text(appL10n().qsTryAgain)),
         ],
       );
     }
@@ -600,8 +601,8 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(dealStep ? AppLocalizations.of(context).crmSeqNoStageIsDefinedInThe : AppLocalizations.of(context).crmSeqNoStageIsDefinedInThe2),
-          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: Text(AppLocalizations.of(context).crmSeqReload)),
+          Text(dealStep ? appL10n().crmSeqNoStageIsDefinedInThe : appL10n().crmSeqNoStageIsDefinedInThe2),
+          TextButton(onPressed: () => _loadStageChoices(refresh: true), child: Text(appL10n().crmSeqReload)),
         ],
       );
     }
@@ -612,7 +613,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       children: [
         DropdownButtonFormField<int>(
           value: known ? selected : null,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).step, border: OutlineInputBorder()),
+          decoration: InputDecoration(labelText: appL10n().step, border: OutlineInputBorder()),
           items: [
             for (final stage in stages)
               if ((stage['id'] as num?) != null)
@@ -644,11 +645,11 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: reasons.isEmpty
-          ? Text(AppLocalizations.of(context).crmSeqNoWinLossReasonIsDefined)
+          ? Text(appL10n().crmSeqNoWinLossReasonIsDefined)
           : DropdownButtonFormField<String>(
               value: known ? selected : null,
               decoration: InputDecoration(
-                labelText: won ? AppLocalizations.of(context).crmSeqWinReason : AppLocalizations.of(context).crmSeqLossReason,
+                labelText: won ? appL10n().crmSeqWinReason : appL10n().crmSeqLossReason,
                 border: const OutlineInputBorder(),
               ),
               items: [
@@ -666,22 +667,22 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
 
   Future<void> _save() async {
     if (_nameController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).monNameIsRequired, isError: true);
+      SnackBarHelper.show(context, message: appL10n().monNameIsRequired, isError: true);
       return;
     }
     for (final step in _steps) {
       if (step.actionType == 'send_sms' && step.message.text.trim().isEmpty) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqWriteTheSmsTextForEvery, isError: true);
+        SnackBarHelper.show(context, message: appL10n().crmSeqWriteTheSmsTextForEvery, isError: true);
         return;
       }
       if ((step.actionType == 'update_lead_stage' || step.actionType == 'update_deal_stage') && int.tryParse(step.stageId.text.trim()) == null) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqSelectAStageForTheChange, isError: true);
+        SnackBarHelper.show(context, message: appL10n().crmSeqSelectAStageForTheChange, isError: true);
         return;
       }
       if (step.actionType == 'update_deal_stage') {
         final stage = _stageById(_dealStages, step);
         if (stage != null && (stage['is_win'] == true || stage['is_lost'] == true) && step.reason.text.trim().isEmpty) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqSelectAReasonForAWin, isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSeqSelectAReasonForAWin, isError: true);
           return;
         }
       }
@@ -689,7 +690,7 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
     final capText = _capController.text.trim();
     final cap = capText.isEmpty ? null : int.tryParse(capText);
     if (capText.isNotEmpty && cap == null) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSeqTheSmsCapMustBeA, isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmSeqTheSmsCapMustBeA, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -732,10 +733,10 @@ class _SequenceFormDialogState extends State<_SequenceFormDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       widget.onSaved();
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+      SnackBarHelper.show(context, message: appL10n().saved);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -773,10 +774,10 @@ class _StepDraft {
       case 'send_sms':
         return {'message': message.text.trim()};
       case 'create_task':
-        return {'subject': subject.text.trim().isEmpty ? AppLocalizations.of(context).oaFollowUp : subject.text.trim(), 'due_in_hours': 24};
+        return {'subject': subject.text.trim().isEmpty ? appL10n().oaFollowUp : subject.text.trim(), 'due_in_hours': 24};
       case 'notify_assignee':
         return {
-          'title': title.text.trim().isEmpty ? AppLocalizations.of(context).crmSeqCrmSequenceReminder : title.text.trim(),
+          'title': title.text.trim().isEmpty ? appL10n().crmSeqCrmSequenceReminder : title.text.trim(),
           'message': message.text.trim(),
         };
       case 'update_lead_stage':

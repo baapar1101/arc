@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -26,7 +27,7 @@ class CheckIbanWithNameWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqInmEnterTheIbanAndAccountHolder,
+        appL10n().inqInmEnterTheIbanAndAccountHolder,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -44,7 +45,7 @@ class CheckIbanWithNameWidget extends ZohalInquiryFormWidget {
         keyboardType: TextInputType.text,
         textCapitalization: TextCapitalization.characters,
         inputFormatters: ZohalInputFormatters.iban(),
-        validator: (v) => ZohalValidators.validateIban(v, AppLocalizations.of(context)),
+        validator: (v) => ZohalValidators.validateIban(v, appL10n()),
       ),
       const SizedBox(height: 16),
       TextFormField(
@@ -58,7 +59,7 @@ class CheckIbanWithNameWidget extends ZohalInquiryFormWidget {
         ),
         keyboardType: TextInputType.text,
         textDirection: TextDirection.rtl,
-        validator: (v) => ZohalValidators.validatePersianName(v, AppLocalizations.of(context)),
+        validator: (v) => ZohalValidators.validatePersianName(v, appL10n()),
       ),
     ];
   }

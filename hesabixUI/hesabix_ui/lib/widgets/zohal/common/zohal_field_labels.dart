@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Localized labels and hints for Zohal inquiry fields.
 class ZohalFieldLabels {
@@ -8,7 +9,7 @@ class ZohalFieldLabels {
   final AppLocalizations t;
 
   factory ZohalFieldLabels.of(BuildContext context) =>
-      ZohalFieldLabels(AppLocalizations.of(context));
+      ZohalFieldLabels(appL10n());
 
   String get cardNumber => t.zohalFldBankCardNumber;
   String get iban => t.shebaNumber;

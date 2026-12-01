@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/widgets/data_table/helpers/data_table_utils.dart';
 import 'package:hesabix_ui/utils/financial_report_navigation.dart';
@@ -78,7 +79,7 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
     final baseAmount = account['${field}_base'];
     if (!widget.includeBaseEquivalent || baseAmount == null)
       return nativeAmount;
-    return AppLocalizations.of(context).tbRepP0BaseP1('${nativeAmount}', '${_fmt(baseAmount)}');
+    return appL10n().tbRepP0BaseP1('${nativeAmount}', '${_fmt(baseAmount)}');
   }
 
   Widget _amountCell(String text) {
@@ -94,12 +95,12 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
   Widget _buildHeader() {
     final labels = <String>[];
     if (widget.columnMode >= 6) {
-      labels.addAll([AppLocalizations.of(context).tbTreeOpeningDebit, AppLocalizations.of(context).tbTreeOpeningCredit]);
+      labels.addAll([appL10n().tbTreeOpeningDebit, appL10n().tbTreeOpeningCredit]);
     }
     if (widget.columnMode >= 4) {
-      labels.addAll([AppLocalizations.of(context).tbTreeDebitTurnover, AppLocalizations.of(context).tbTreeCreditTurnover]);
+      labels.addAll([appL10n().tbTreeDebitTurnover, appL10n().tbTreeCreditTurnover]);
     }
-    labels.addAll([AppLocalizations.of(context).tbTreeClosingDebit, AppLocalizations.of(context).tbTreeClosingCredit]);
+    labels.addAll([appL10n().tbTreeClosingDebit, appL10n().tbTreeClosingCredit]);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -111,11 +112,11 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
           const SizedBox(width: 28),
           SizedBox(
             width: 90,
-            child: Text(AppLocalizations.of(context).code, style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(appL10n().code, style: TextStyle(fontWeight: FontWeight.w700)),
           ),
           Expanded(
             child: Text(
-              AppLocalizations.of(context).pnlPerAccountName,
+              appL10n().pnlPerAccountName,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -201,7 +202,7 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
                   ),
                   ..._amountCells(account),
                   IconButton(
-                    tooltip: AppLocalizations.of(context).reportsGeneralLedgerTitle,
+                    tooltip: appL10n().reportsGeneralLedgerTitle,
                     icon: const Icon(Icons.menu_book_outlined, size: 18),
                     onPressed: () => _openLedger(account),
                   ),
@@ -244,9 +245,9 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
                   Expanded(
                     child: Text(
                       balanceValid
-                          ? AppLocalizations.of(context).tbTreeTheTrialBalanceIsBalanced
+                          ? appL10n().tbTreeTheTrialBalanceIsBalanced
                           : (summary['balance_error']?.toString() ??
-                                AppLocalizations.of(context).tbTreeTheTrialBalanceIsUnbalanced),
+                                appL10n().tbTreeTheTrialBalanceIsUnbalanced),
                       style: TextStyle(
                         color: balanceValid
                             ? SemanticColorResolver.positive(context)
@@ -256,7 +257,7 @@ class _TrialBalanceTreeViewState extends State<TrialBalanceTreeView> {
                     ),
                   ),
                   Text(
-                    AppLocalizations.of(context).tbTreeTapAnAccountToOpenThe,
+                    appL10n().tbTreeTapAnAccountToOpenThe,
                     style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,

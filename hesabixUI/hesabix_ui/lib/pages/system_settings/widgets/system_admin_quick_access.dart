@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../theme/tokens/extensions.dart';
 import '../../business/settings/business_settings_layout.dart';
@@ -19,7 +20,7 @@ class SystemAdminQuickAccess extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final hub = context.settingsHub;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Container(
       margin: hub.setupMargin,

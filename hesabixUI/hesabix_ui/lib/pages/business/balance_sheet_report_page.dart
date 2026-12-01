@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/utils/financial_report_navigation.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -201,7 +202,7 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -264,7 +265,7 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
                                   child: DropdownButtonFormField<int>(
                                     value: _selectedFiscalYearId,
                                     isExpanded: true,
-                                    decoration: _decoration(AppLocalizations.of(context).installmentsFiltersFiscalYear),
+                                    decoration: _decoration(appL10n().installmentsFiltersFiscalYear),
                                     items: _fiscalYears
                                         .map((fy) => DropdownMenuItem<int>(value: fy['id'] as int?, child: Text(fy['title']?.toString() ?? '')))
                                         .toList(),
@@ -279,7 +280,7 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
                                   child: DateInputField(
                                     value: _toDate,
                                     calendarController: widget.calendarController,
-                                    labelText: AppLocalizations.of(context).balShtAsOfDate,
+                                    labelText: appL10n().balShtAsOfDate,
                                     onChanged: (v) {
                                       setState(() => _toDate = v);
                                       _fetchData();
@@ -302,7 +303,7 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
                                   ),
                                 if (_selectedCurrencyId != null)
                                   FilterChip(
-                                    label: Text(AppLocalizations.of(context).tbRepShowBaseEquivalent),
+                                    label: Text(appL10n().tbRepShowBaseEquivalent),
                                     selected: _includeBaseEquivalent,
                                     onSelected: (value) {
                                       setState(() => _includeBaseEquivalent = value);
@@ -325,12 +326,12 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
                                   width: fieldWidth,
                                   child: DropdownButtonFormField<int>(
                                     value: _accountLevel,
-                                    decoration: _decoration(AppLocalizations.of(context).balShtDisplayLevel),
+                                    decoration: _decoration(appL10n().balShtDisplayLevel),
                                     items: [
-                                      DropdownMenuItem(value: 1, child: Text(AppLocalizations.of(context).personGroupColumn)),
-                                      DropdownMenuItem(value: 2, child: Text(AppLocalizations.of(context).total)),
-                                      DropdownMenuItem(value: 3, child: Text(AppLocalizations.of(context).rptLeftSubsidiary)),
-                                      DropdownMenuItem(value: 4, child: Text(AppLocalizations.of(context).docDlgDetail)),
+                                      DropdownMenuItem(value: 1, child: Text(appL10n().personGroupColumn)),
+                                      DropdownMenuItem(value: 2, child: Text(appL10n().total)),
+                                      DropdownMenuItem(value: 3, child: Text(appL10n().rptLeftSubsidiary)),
+                                      DropdownMenuItem(value: 4, child: Text(appL10n().docDlgDetail)),
                                     ],
                                     onChanged: (v) {
                                       if (v == null) return;
@@ -343,11 +344,11 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
                                   width: fieldWidth,
                                   child: DropdownButtonFormField<String?>(
                                     value: _compareMode,
-                                    decoration: _decoration(AppLocalizations.of(context).balShtCompareWith),
+                                    decoration: _decoration(appL10n().balShtCompareWith),
                                     items: [
-                                      DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).pnlShNoComparison)),
-                                      DropdownMenuItem(value: 'prior_period', child: Text(AppLocalizations.of(context).finPkgPreviousPeriod)),
-                                      DropdownMenuItem(value: 'prior_year', child: Text(AppLocalizations.of(context).finPkgPreviousYear)),
+                                      DropdownMenuItem(value: null, child: Text(appL10n().pnlShNoComparison)),
+                                      DropdownMenuItem(value: 'prior_period', child: Text(appL10n().finPkgPreviousPeriod)),
+                                      DropdownMenuItem(value: 'prior_year', child: Text(appL10n().finPkgPreviousYear)),
                                     ],
                                     onChanged: (v) {
                                       setState(() => _compareMode = v);
@@ -358,7 +359,7 @@ class _BalanceSheetReportPageState extends State<BalanceSheetReportPage> {
                                 SizedBox(
                                   width: fieldWidth,
                                   child: CheckboxListTile(
-                                    title: Text(AppLocalizations.of(context).balShtShowZeroBalanceAccounts),
+                                    title: Text(appL10n().balShtShowZeroBalanceAccounts),
                                     value: _includeZeroBalance,
                                     onChanged: (v) {
                                       setState(() => _includeZeroBalance = v ?? false);

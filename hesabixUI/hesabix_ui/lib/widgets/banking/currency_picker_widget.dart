@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
 import '../../utils/error_extractor.dart';
@@ -97,15 +98,15 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
         ? InvoiceFormFieldMetrics.mergeDecoration(
             context,
             InputDecoration(
-              labelText: widget.label ?? AppLocalizations.of(context).loanFacilitySummaryCurrency,
-              hintText: widget.hintText ?? AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+              labelText: widget.label ?? appL10n().loanFacilitySummaryCurrency,
+              hintText: widget.hintText ?? appL10n().loanFacilityFieldCurrencyHint,
               enabled: enabled,
               errorText: errorText,
             ),
           )
         : InputDecoration(
-            labelText: widget.label ?? AppLocalizations.of(context).loanFacilitySummaryCurrency,
-            hintText: widget.hintText ?? AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+            labelText: widget.label ?? appL10n().loanFacilitySummaryCurrency,
+            hintText: widget.hintText ?? appL10n().loanFacilityFieldCurrencyHint,
             border: border ?? const OutlineInputBorder(),
             enabled: enabled,
             errorText: errorText,
@@ -142,13 +143,13 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                AppLocalizations.of(context).curPickErrorLoadingCurrencies,
+                appL10n().curPickErrorLoadingCurrencies,
                 style: TextStyle(color: SemanticColorResolver.negative(context)),
               ),
             ),
             TextButton(
               onPressed: _loadCurrencies,
-              child: Text(AppLocalizations.of(context).loanFacilityRetry),
+              child: Text(appL10n().loanFacilityRetry),
             ),
           ],
         ),
@@ -159,7 +160,7 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
       return InputDecorator(
         decoration: _decoration(enabled: false),
         child: Center(
-          child: Text(AppLocalizations.of(context).curPickNoCurrenciesFound),
+          child: Text(appL10n().curPickNoCurrenciesFound),
         ),
       );
     }
@@ -200,7 +201,7 @@ class _CurrencyPickerWidgetState extends State<CurrencyPickerWidget> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        AppLocalizations.of(context).reportTemplateDefaultBadge,
+                        appL10n().reportTemplateDefaultBadge,
                         style: TextStyle(
                           fontSize: 10,
                           color: Theme.of(context).primaryColor,

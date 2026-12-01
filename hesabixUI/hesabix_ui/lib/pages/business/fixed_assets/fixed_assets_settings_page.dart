@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/hesabix_back.dart';
@@ -141,7 +142,7 @@ class _FixedAssetsSettingsPageState extends State<FixedAssetsSettingsPage> {
         _settings = updated;
         _saving = false;
       });
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).fixedAssetsSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().fixedAssetsSaved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -192,7 +193,7 @@ class _FixedAssetsSettingsPageState extends State<FixedAssetsSettingsPage> {
       );
       await _load();
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).fixedAssetsSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().fixedAssetsSaved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -233,7 +234,7 @@ class _FixedAssetsSettingsPageState extends State<FixedAssetsSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canView) {
       return PermissionGuard.buildAccessDeniedPage();
     }
@@ -510,7 +511,7 @@ class _ClassAccountEditorState extends State<_ClassAccountEditor> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${widget.cls['name']} (${widget.cls['code']})'
+            '${widget.cls['name']} (${widget.cls['code']})' +
             '${depreciable ? '' : ' — ${widget.notDepreciableLabel}'}',
             style: Theme.of(context).textTheme.titleSmall,
           ),

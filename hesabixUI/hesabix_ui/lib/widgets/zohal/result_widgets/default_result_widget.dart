@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
 
@@ -23,7 +24,7 @@ class DefaultResultWidget extends ZohalResultWidget {
     if (data == null) {
       return [
         Text(
-          AppLocalizations.of(context).zohDefNoDataWasReceived,
+          appL10n().zohDefNoDataWasReceived,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -94,7 +95,7 @@ class DefaultResultWidget extends ZohalResultWidget {
     if (widgets.isEmpty) {
       return [
         Text(
-          AppLocalizations.of(context).zohDefNoDataWasFound,
+          appL10n().zohDefNoDataWasFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -110,7 +111,7 @@ class DefaultResultWidget extends ZohalResultWidget {
     if (data.isEmpty) {
       return [
         Text(
-          AppLocalizations.of(context).zohDefTheListIsEmpty,
+          appL10n().zohDefTheListIsEmpty,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -131,7 +132,7 @@ class DefaultResultWidget extends ZohalResultWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).zohDefItemP0('${index + 1}'),
+                  appL10n().zohDefItemP0('${index + 1}'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -186,7 +187,7 @@ class DefaultResultWidget extends ZohalResultWidget {
 
     if (value is bool) {
       return Chip(
-        label: Text(value ? AppLocalizations.of(context).yes : AppLocalizations.of(context).no),
+        label: Text(value ? appL10n().yes : appL10n().no),
         backgroundColor: value
             ? theme.colorScheme.primaryContainer
             : theme.colorScheme.errorContainer,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../utils/number_normalizer.dart';
@@ -88,7 +89,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  widget.label ?? AppLocalizations.of(context).workflowFieldInvoiceNumber,
+                  widget.label ?? appL10n().workflowFieldInvoiceNumber,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
@@ -114,7 +115,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                 child: _buildModeButton(
                   context: context,
                   icon: Icons.auto_awesome,
-                  label: AppLocalizations.of(context).automatic,
+                  label: appL10n().automatic,
                   isSelected: _isAutoGenerate,
                   onTap: () {
                     setState(() {
@@ -131,7 +132,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                 child: _buildModeButton(
                   context: context,
                   icon: Icons.edit,
-                  label: AppLocalizations.of(context).manual,
+                  label: appL10n().manual,
                   isSelected: _isManualEntry,
                   onTap: () {
                     setState(() {
@@ -155,7 +156,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                     controller: _controller,
                     decoration: InputDecoration(
                       hintText:
-                          widget.hintText ?? AppLocalizations.of(context).invNumEnterTheInvoiceNumber,
+                          widget.hintText ?? appL10n().invNumEnterTheInvoiceNumber,
                       prefixIcon: const Icon(Icons.numbers),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -174,7 +175,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                     validator: widget.isRequired && _isManualEntry
                         ? (value) {
                             if (value == null || value.isEmpty) {
-                              return AppLocalizations.of(context).invLeftInvoiceNumberIsRequired;
+                              return appL10n().invLeftInvoiceNumberIsRequired;
                             }
                             return null;
                           }
@@ -223,7 +224,7 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).invNumTheInvoiceNumberWillBeGenerated,
+                      appL10n().invNumTheInvoiceNumberWillBeGenerated,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onPrimaryContainer,
                       ),
@@ -253,8 +254,8 @@ class _InvoiceNumberFieldState extends State<InvoiceNumberField> {
                 Expanded(
                   child: Text(
                     _isAutoGenerate
-                        ? AppLocalizations.of(context).invNumTheInvoiceNumberIsGeneratedFrom
-                        : AppLocalizations.of(context).invNumEnterTheInvoiceNumberManuallyEnglish,
+                        ? appL10n().invNumTheInvoiceNumberIsGeneratedFrom
+                        : appL10n().invNumEnterTheInvoiceNumberManuallyEnglish,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

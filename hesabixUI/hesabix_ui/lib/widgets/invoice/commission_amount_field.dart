@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../utils/number_normalizer.dart';
 import '../money/amount_field_words_tooltip.dart';
@@ -58,7 +59,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
     final doubleValue = parseFormattedDouble(value);
     if (doubleValue == null) {
       setState(() {
-        _errorText = AppLocalizations.of(context).commAmtPleaseEnterAValidAmount;
+        _errorText = appL10n().commAmtPleaseEnterAValidAmount;
       });
       widget.onChanged(null);
       return;
@@ -66,7 +67,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
 
     if (doubleValue < 0) {
       setState(() {
-        _errorText = AppLocalizations.of(context).invLeftFeeAmountCannotBeNegative;
+        _errorText = appL10n().invLeftFeeAmountCannotBeNegative;
       });
       widget.onChanged(null);
       return;
@@ -79,7 +80,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
   Widget build(BuildContext context) {
     return AmountFieldWordsTooltip(
       controller: _controller,
-      currencyUnit: (widget.currencyUnit ?? AppLocalizations.of(context).taxCurrencyRial),
+      currencyUnit: (widget.currencyUnit ?? appL10n().taxCurrencyRial),
       child: TextFormField(
         controller: _controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -90,8 +91,8 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
         decoration: InvoiceFormFieldMetrics.mergeDecoration(
           context,
           InputDecoration(
-            labelText: (widget.label ?? AppLocalizations.of(context).invInfoCommissionAmount),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).invInfoExample100000),
+            labelText: (widget.label ?? appL10n().invInfoCommissionAmount),
+            hintText: (widget.hintText ?? appL10n().invInfoExample100000),
             errorText: _errorText,
             errorStyle: TextStyle(
               color: Theme.of(context).colorScheme.error,
@@ -102,7 +103,7 @@ class _CommissionAmountFieldState extends State<CommissionAmountField> {
         onChanged: _validateAndUpdate,
         validator: (value) {
           if (widget.isRequired && (value == null || value.isEmpty)) {
-            return AppLocalizations.of(context).walletPayoutsAdminFormRequired;
+            return appL10n().walletPayoutsAdminFormRequired;
           }
           return _errorText;
         },

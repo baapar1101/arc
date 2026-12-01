@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -19,9 +20,9 @@ const String _kSection = 'goods_expense_income';
 String docKindLabel(BuildContext context, String? kind) {
   switch (kind) {
     case 'goods_expense':
-      return AppLocalizations.of(context).geiFmGoodsIssued;
+      return appL10n().geiFmGoodsIssued;
     case 'goods_income':
-      return AppLocalizations.of(context).geiFmGoodsReceived;
+      return appL10n().geiFmGoodsReceived;
     default:
       return kind ?? '-';
   }
@@ -30,15 +31,15 @@ String docKindLabel(BuildContext context, String? kind) {
 String geiStatusLabel(BuildContext context, String? status) {
   switch (status) {
     case 'draft_ops':
-      return AppLocalizations.of(context).geiListOperationsDraft;
+      return appL10n().geiListOperationsDraft;
     case 'pending_accounting':
-      return AppLocalizations.of(context).geiListPendingAccounting;
+      return appL10n().geiListPendingAccounting;
     case 'draft_accounting':
-      return AppLocalizations.of(context).geiListAccountingDraft;
+      return appL10n().geiListAccountingDraft;
     case 'posted':
-      return AppLocalizations.of(context).finalized;
+      return appL10n().finalized;
     case 'cancelled':
-      return AppLocalizations.of(context).geiListVoided;
+      return appL10n().geiListVoided;
     default:
       return status ?? '-';
   }
@@ -149,7 +150,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).geiListErrorLoadingListP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().geiListErrorLoadingListP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -177,11 +178,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.submit(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListDocumentSentToAccounting);
+      SnackBarHelper.showSuccess(context, message: appL10n().geiListDocumentSentToAccounting);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -189,11 +190,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.allocate(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListEffectAccountAssigned);
+      SnackBarHelper.showSuccess(context, message: appL10n().geiListEffectAccountAssigned);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -201,11 +202,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).geiListFinalizeDocument),
-        content: Text(AppLocalizations.of(context).geiListFinalizeDocumentP0ThisCreatesA('${doc['code']}')),
+        title: Text(appL10n().geiListFinalizeDocument),
+        content: Text(appL10n().geiListFinalizeDocumentP0ThisCreatesA('${doc['code']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).aiVoiceAdminCancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).payrollFinalizeRun)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().aiVoiceAdminCancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().payrollFinalizeRun)),
         ],
       ),
     );
@@ -213,11 +214,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.post(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListDocumentFinalized);
+      SnackBarHelper.showSuccess(context, message: appL10n().geiListDocumentFinalized);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -225,14 +226,14 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).geiListVoidDocument),
-        content: Text(AppLocalizations.of(context).geiListVoidFinalizedDocumentP0RelatedWarehouse('${doc['code']}')),
+        title: Text(appL10n().geiListVoidDocument),
+        content: Text(appL10n().geiListVoidFinalizedDocumentP0RelatedWarehouse('${doc['code']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).procRevoke),
+            child: Text(appL10n().procRevoke),
           ),
         ],
       ),
@@ -241,11 +242,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.cancel(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiFmTheDocumentWasVoided);
+      SnackBarHelper.showSuccess(context, message: appL10n().geiFmTheDocumentWasVoided);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -253,14 +254,14 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).geiListDeleteDocument),
-        content: Text(AppLocalizations.of(context).xferPgAreYouSureYouWantTo('${doc['code']}')),
+        title: Text(appL10n().geiListDeleteDocument),
+        content: Text(appL10n().xferPgAreYouSureYouWantTo('${doc['code']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -269,11 +270,11 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     try {
       await _svc.delete(businessId: widget.businessId, documentId: doc['id'] as int);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).geiListDocumentDeleted);
+      SnackBarHelper.showSuccess(context, message: appL10n().geiListDocumentDeleted);
       _refresh();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -283,34 +284,34 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     final actions = <DataTableAction>[
       DataTableAction(
         icon: Icons.edit,
-        label: AppLocalizations.of(context).geiListEditView,
+        label: appL10n().geiListEditView,
         onTap: (item) => _openForm(doc: item as Map<String, dynamic>),
       ),
       if (_isTwoStep && _canSubmit)
         DataTableAction(
           icon: Icons.send,
-          label: AppLocalizations.of(context).geiFmSendToAccounting,
+          label: appL10n().geiFmSendToAccounting,
           onTap: (item) => _submitDoc(item as Map<String, dynamic>),
           enabled: (item) => (item as Map<String, dynamic>)['status'] == 'draft_ops',
         ),
       if (_canAllocate)
         DataTableAction(
           icon: Icons.account_tree,
-          label: AppLocalizations.of(context).geiFmAssignAccount,
+          label: appL10n().geiFmAssignAccount,
           onTap: (item) => _allocateDoc(item as Map<String, dynamic>),
           enabled: (item) => _editableStatuses.contains((item as Map<String, dynamic>)['status']),
         ),
       if (_canPost)
         DataTableAction(
           icon: Icons.check_circle_outline,
-          label: AppLocalizations.of(context).payrollFinalizeRun,
+          label: appL10n().payrollFinalizeRun,
           onTap: (item) => _postDoc(item as Map<String, dynamic>),
           enabled: (item) => _editableStatuses.contains((item as Map<String, dynamic>)['status']),
         ),
       if (_canCancel)
         DataTableAction(
           icon: Icons.undo,
-          label: AppLocalizations.of(context).procRevoke,
+          label: appL10n().procRevoke,
           isDestructive: true,
           onTap: (item) => _cancelDoc(item as Map<String, dynamic>),
           enabled: (item) => (item as Map<String, dynamic>)['status'] == 'posted',
@@ -318,7 +319,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       if (_canDelete)
         DataTableAction(
           icon: Icons.delete,
-          label: AppLocalizations.of(context).reportTemplateDelete,
+          label: appL10n().reportTemplateDelete,
           isDestructive: true,
           onTap: (item) => _deleteDoc(item as Map<String, dynamic>),
           enabled: (item) => _isEditable(item as Map<String, dynamic>),
@@ -328,7 +329,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: 'local_goods_expense_income',
       tableId: 'goods_expense_income_table',
-      title: AppLocalizations.of(context).geiListExpensedIncomeGoods,
+      title: appL10n().geiListExpensedIncomeGoods,
       showSearch: false,
       showFilters: false,
       showColumnSearch: false,
@@ -338,16 +339,16 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
       enableGlobalSearch: false,
       enableHorizontalScroll: true,
       columns: [
-        ActionColumn('actions', AppLocalizations.of(context).reportTemplateRowActions, actions: actions),
+        ActionColumn('actions', appL10n().reportTemplateRowActions, actions: actions),
         TextColumn(
           'code',
-          AppLocalizations.of(context).docDetailsDocumentNumber,
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['code']?.toString() ?? '-',
           width: ColumnWidth.medium,
         ),
         TextColumn(
           'doc_kind',
-          AppLocalizations.of(context).documentType,
+          appL10n().documentType,
           sortable: false,
           searchable: false,
           formatter: (item) => docKindLabel(context, (item as Map<String, dynamic>)['doc_kind'] as String?),
@@ -355,7 +356,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         CustomColumn(
           'status',
-          AppLocalizations.of(context).loanFacilitySummaryStatus,
+          appL10n().loanFacilitySummaryStatus,
           sortable: false,
           searchable: false,
           width: ColumnWidth.medium,
@@ -373,7 +374,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         DateColumn(
           'document_date',
-          AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
+          appL10n().yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return HesabixDateUtils.formatApiDateForDisplay(
@@ -388,7 +389,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         TextColumn(
           'person',
-          AppLocalizations.of(context).person,
+          appL10n().person,
           sortable: false,
           searchable: false,
           formatter: (item) {
@@ -400,7 +401,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         TextColumn(
           'effect_account',
-          AppLocalizations.of(context).geiListEffectAccount,
+          appL10n().geiListEffectAccount,
           sortable: false,
           searchable: false,
           formatter: (item) {
@@ -413,7 +414,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
         ),
         NumberColumn(
           'total_amount',
-          AppLocalizations.of(context).totalAmount,
+          appL10n().totalAmount,
           sortable: false,
           formatter: (item) => formatWithThousands((item as Map<String, dynamic>)['total_amount'] ?? 0),
           width: ColumnWidth.medium,
@@ -440,7 +441,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               child: TextField(
                 controller: _searchCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).geiListSearchDocumentNumberDescription,
+                  labelText: appL10n().geiListSearchDocumentNumberDescription,
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                   isDense: true,
@@ -456,14 +457,14 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               child: DropdownButtonFormField<String?>(
                 initialValue: _docKindFilter,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).documentType,
+                  labelText: appL10n().documentType,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
-                  DropdownMenuItem(value: 'goods_expense', child: Text(AppLocalizations.of(context).geiFmGoodsIssued)),
-                  DropdownMenuItem(value: 'goods_income', child: Text(AppLocalizations.of(context).geiFmGoodsReceived)),
+                  DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
+                  DropdownMenuItem(value: 'goods_expense', child: Text(appL10n().geiFmGoodsIssued)),
+                  DropdownMenuItem(value: 'goods_income', child: Text(appL10n().geiFmGoodsReceived)),
                 ],
                 onChanged: (v) {
                   setState(() => _docKindFilter = v);
@@ -477,17 +478,17 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               child: DropdownButtonFormField<String?>(
                 initialValue: _statusFilter,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).loanFacilitySummaryStatus,
+                  labelText: appL10n().loanFacilitySummaryStatus,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context).expiryReportAllStatuses)),
-                  DropdownMenuItem(value: 'draft_ops', child: Text(AppLocalizations.of(context).geiListOperationsDraft)),
-                  DropdownMenuItem(value: 'pending_accounting', child: Text(AppLocalizations.of(context).geiListPendingAccounting)),
-                  DropdownMenuItem(value: 'draft_accounting', child: Text(AppLocalizations.of(context).geiListAccountingDraft)),
-                  DropdownMenuItem(value: 'posted', child: Text(AppLocalizations.of(context).finalized)),
-                  DropdownMenuItem(value: 'cancelled', child: Text(AppLocalizations.of(context).geiListVoided)),
+                  DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
+                  DropdownMenuItem(value: 'draft_ops', child: Text(appL10n().geiListOperationsDraft)),
+                  DropdownMenuItem(value: 'pending_accounting', child: Text(appL10n().geiListPendingAccounting)),
+                  DropdownMenuItem(value: 'draft_accounting', child: Text(appL10n().geiListAccountingDraft)),
+                  DropdownMenuItem(value: 'posted', child: Text(appL10n().finalized)),
+                  DropdownMenuItem(value: 'cancelled', child: Text(appL10n().geiListVoided)),
                 ],
                 onChanged: (v) {
                   setState(() => _statusFilter = v);
@@ -497,7 +498,7 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               ),
             ),
             IconButton(
-              tooltip: AppLocalizations.of(context).refresh,
+              tooltip: appL10n().refresh,
               onPressed: _loading ? null : _refresh,
               icon: const Icon(Icons.refresh),
             ),
@@ -505,12 +506,12 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
               FilledButton.tonalIcon(
                 onPressed: () => _openForm(initialDocKind: 'goods_expense'),
                 icon: const Icon(Icons.remove_circle_outline),
-                label: Text(AppLocalizations.of(context).geiFmGoodsIssued),
+                label: Text(appL10n().geiFmGoodsIssued),
               ),
               FilledButton.icon(
                 onPressed: () => _openForm(initialDocKind: 'goods_income'),
                 icon: const Icon(Icons.add_circle_outline),
-                label: Text(AppLocalizations.of(context).geiFmGoodsReceived),
+                label: Text(appL10n().geiFmGoodsReceived),
               ),
             ],
           ],
@@ -526,12 +527,12 @@ class _GoodsExpenseIncomeListPageState extends State<GoodsExpenseIncomeListPage>
     }
     if (!_canView) {
       return Scaffold(
-        body: Center(child: Text(AppLocalizations.of(context).geiListYouDoNotHavePermissionTo)),
+        body: Center(child: Text(appL10n().geiListYouDoNotHavePermissionTo)),
       );
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).geiListExpensedIncomeGoods),
+        title: Text(appL10n().geiListExpensedIncomeGoods),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: CustomScrollView(

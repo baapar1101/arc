@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../core/api_client.dart';
 import '../core/calendar_controller.dart';
 import '../core/auth_store.dart';
@@ -455,12 +456,12 @@ class _LoginPageState extends State<LoginPage> {
           final message = (err?['message'] ?? data['message'])?.toString().toLowerCase() ?? '';
           if (message.contains('email') ||
               message.contains('mobile') ||
-              message.contains(AppLocalizations.of(context).email) ||
-              message.contains(AppLocalizations.of(context).mobile) ||
-              message.contains(AppLocalizations.of(context).woocommerceColumnOrderNumber)) {
+              message.contains(appL10n().email) ||
+              message.contains(appL10n().mobile) ||
+              message.contains(appL10n().woocommerceColumnOrderNumber)) {
             return 0;
           }
-          if (message.contains('captcha') || message.contains(AppLocalizations.of(context).loginPgCaptcha) || message.contains(AppLocalizations.of(context).loginPgSecurity)) {
+          if (message.contains('captcha') || message.contains(appL10n().loginPgCaptcha) || message.contains(appL10n().loginPgSecurity)) {
             return 2;
           }
         }
@@ -479,20 +480,20 @@ class _LoginPageState extends State<LoginPage> {
     if (form == null || !form.validate()) return;
     
     if (_selectedChannel == null || _selectedChannel!.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpSelectChannelError);
+      SnackBarHelper.showError(context, message: appL10n().otpSelectChannelError);
       return;
     }
 
     if (_otpChannelOnServer[_selectedChannel!] != true) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).loginPgThisCodeDeliveryMethodIsNot,
+        message: appL10n().loginPgThisCodeDeliveryMethodIsNot,
       );
       return;
     }
 
     if ((_otpLoginCaptchaCtrl.text.trim().isEmpty) || (_otpLoginCaptchaId == null)) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).captchaRequired);
+      SnackBarHelper.showError(context, message: appL10n().captchaRequired);
       return;
     }
 
@@ -524,12 +525,12 @@ class _LoginPageState extends State<LoginPage> {
           _availableChannels = availableChannels;
         });
         
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final channelNames = {
           'sms': t.otpChannelSms,
           'email': t.otpChannelEmail,
           'telegram': t.otpChannelTelegram,
-          'bale': AppLocalizations.of(context).yes,
+          'bale': appL10n().yes,
         };
         final channelName = channelNames[_selectedChannel] ?? _selectedChannel ?? '';
         SnackBarHelper.show(context, message: t.otpCodeSentMessage(channelName));
@@ -538,8 +539,8 @@ class _LoginPageState extends State<LoginPage> {
         final verified = await showDialog<bool>(
           context: context,
           builder: (ctx) => OtpInputDialog(
-            title: AppLocalizations.of(context).otpLoginTitle,
-            message: AppLocalizations.of(context).loginPgEnterThe6DigitCodeThat,
+            title: appL10n().otpLoginTitle,
+            message: appL10n().loginPgEnterThe6DigitCodeThat,
             onVerify: (otp) async {
               try {
                 final verifyResult = await service.verifyLoginOtp(
@@ -587,7 +588,7 @@ class _LoginPageState extends State<LoginPage> {
                 return false;
               } catch (e) {
                 // استخراج پیام خطای مناسب از ApiErrorDetails
-                String errorMessage = AppLocalizations.of(context).loginPgSignInError;
+                String errorMessage = appL10n().loginPgSignInError;
                 if (e is DioException && e.error is ApiErrorDetails) {
                   final apiError = e.error as ApiErrorDetails;
                   errorMessage = apiError.message ?? errorMessage;
@@ -595,7 +596,7 @@ class _LoginPageState extends State<LoginPage> {
                   errorMessage = e.message ?? errorMessage;
                 } else {
                   errorMessage =
-                      AppLocalizations.of(context).loginPgSignInErrorP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}');
+                      appL10n().loginPgSignInErrorP0('${ErrorExtractor.extractErrorMessage(e, appL10n())}');
                 }
                 
                 SnackBarHelper.showError(context, message: errorMessage);
@@ -605,7 +606,7 @@ class _LoginPageState extends State<LoginPage> {
             onResend: () async {
               try {
                 // استفاده از همان کپتچای قبلی یا refresh در صورت نیاز
-                final t = AppLocalizations.of(context);
+                final t = appL10n();
                 if (_otpLoginCaptchaId == null) {
                   await _refreshCaptcha('otpLogin');
                   if (_otpLoginCaptchaId == null) {
@@ -633,11 +634,11 @@ class _LoginPageState extends State<LoginPage> {
                   setState(() {
                     _otpLoginSessionId = newSessionId;
                   });
-                  SnackBarHelper.show(context, message: AppLocalizations.of(context).otpCodeResentMessage);
+                  SnackBarHelper.show(context, message: appL10n().otpCodeResentMessage);
                 }
               } catch (e) {
                 // استخراج پیام خطای مناسب از ApiErrorDetails
-                String errorMessage = AppLocalizations.of(context).loginPgErrorResendingTheCode;
+                String errorMessage = appL10n().loginPgErrorResendingTheCode;
                 if (e is DioException && e.error is ApiErrorDetails) {
                   final apiError = e.error as ApiErrorDetails;
                   errorMessage = apiError.message ?? errorMessage;
@@ -645,7 +646,7 @@ class _LoginPageState extends State<LoginPage> {
                   errorMessage = e.message ?? errorMessage;
                 } else {
                   errorMessage =
-                      AppLocalizations.of(context).loginPgErrorResendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}');
+                      appL10n().loginPgErrorResendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, appL10n())}');
                 }
                 
                 SnackBarHelper.showError(context, message: errorMessage);
@@ -655,7 +656,7 @@ class _LoginPageState extends State<LoginPage> {
         );
         
         if (verified == true && mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).homeWelcome);
+          SnackBarHelper.show(context, message: appL10n().homeWelcome);
           await BiometricPostLoginFlow.completeLoginAndNavigate(
             context,
             authStore: widget.authStore,
@@ -664,13 +665,13 @@ class _LoginPageState extends State<LoginPage> {
           widget.authStore.endPostLoginFlow();
         }
       } else {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpSendError);
+        SnackBarHelper.showError(context, message: appL10n().otpSendError);
       }
     } catch (e) {
       if (!mounted) return;
       
       // استخراج پیام خطای مناسب از ApiErrorDetails
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       String errorMessage = t.otpSendError;
       if (e is DioException && e.error is ApiErrorDetails) {
         final apiError = e.error as ApiErrorDetails;
@@ -679,7 +680,7 @@ class _LoginPageState extends State<LoginPage> {
         errorMessage = e.message ?? errorMessage;
       } else {
         errorMessage =
-            AppLocalizations.of(context).loginPgErrorSendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, t)}');
+            appL10n().loginPgErrorSendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, t)}');
       }
       
       SnackBarHelper.showError(context, message: errorMessage);
@@ -701,7 +702,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _onSubmit() async {
     final form = _formKey.currentState;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (form == null || !form.validate()) return;
     if ((_loginCaptchaCtrl.text.trim().isEmpty) || (_loginCaptchaId == null)) {
       SnackBarHelper.show(context, message: t.captchaRequired);
@@ -809,7 +810,7 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       widget.authStore.endPostLoginFlow();
-      final msg = _extractErrorMessage(e, AppLocalizations.of(context));
+      final msg = _extractErrorMessage(e, appL10n());
       _showSnack(msg);
       setState(() {
         _loginCaptchaCtrl.clear();
@@ -826,7 +827,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _onRegister() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     // اعتبارسنجی دستی و نمایش فقط Snackbar
     if (_firstNameCtrl.text.trim().isEmpty) {
       _showSnack('${t.firstName} ${t.requiredField}');
@@ -942,7 +943,7 @@ class _LoginPageState extends State<LoginPage> {
     } catch (e) {
       widget.authStore.endPostLoginFlow();
       if (!mounted) return;
-      final msg = _extractErrorMessage(e, AppLocalizations.of(context));
+      final msg = _extractErrorMessage(e, appL10n());
       _showSnack(msg.isEmpty ? t.registerFailed : msg);
       final errorStep = _inferRegisterErrorStep(e);
       if (errorStep != null) {
@@ -958,7 +959,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _onForgot() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     // اعتبارسنجی دستی و نمایش فقط Snackbar
     if (_forgotIdentifierCtrl.text.trim().isEmpty) {
       _showSnack('${t.identifier} ${t.requiredField}');
@@ -1019,8 +1020,8 @@ class _LoginPageState extends State<LoginPage> {
         final verified = await showDialog<bool>(
           context: context,
           builder: (ctx) => OtpInputDialog(
-            title: AppLocalizations.of(context).authForgotTitle,
-            message: AppLocalizations.of(context).loginPgEnterThe6DigitCodeThat,
+            title: appL10n().authForgotTitle,
+            message: appL10n().loginPgEnterThe6DigitCodeThat,
             onVerify: (otp) async {
               try {
                 final verifyResult = await otpService.verifyPasswordResetOtp(
@@ -1036,7 +1037,7 @@ class _LoginPageState extends State<LoginPage> {
               } catch (e) {
                 SnackBarHelper.showError(
                   ctx,
-                  message: AppLocalizations.of(context).verifyPgVerificationErrorP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(ctx))}'),
+                  message: appL10n().verifyPgVerificationErrorP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(ctx))}'),
                 );
                 return false;
               }
@@ -1045,7 +1046,7 @@ class _LoginPageState extends State<LoginPage> {
         );
         
         if (verified == true) {
-          _showSnack(AppLocalizations.of(context).loginPgPasswordChanged);
+          _showSnack(appL10n().loginPgPasswordChanged);
         }
       } else {
         // استفاده از روش قدیمی (ایمیل)
@@ -1070,7 +1071,7 @@ class _LoginPageState extends State<LoginPage> {
           if (ok == true) {
             _showSnack(t.forgotSent);
           } else {
-            _showSnack(AppLocalizations.of(context).loginPgErrorSendingThePasswordResetRequest);
+            _showSnack(appL10n().loginPgErrorSendingThePasswordResetRequest);
           }
         } else {
           _showSnack(t.forgotSent);
@@ -1078,7 +1079,7 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = _extractErrorMessage(e, AppLocalizations.of(context));
+      final msg = _extractErrorMessage(e, appL10n());
       _showSnack(msg);
       setState(() {
         _forgotCaptchaCtrl.clear();
@@ -1145,7 +1146,7 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).loginPgChangePassword),
+          title: Text(appL10n().loginPgChangePassword),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -1155,16 +1156,16 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: newPasswordCtrl,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).loginPgNewPassword,
+                      labelText: appL10n().loginPgNewPassword,
                       prefixIcon: Icon(Icons.lock),
                     ),
                     obscureText: true,
                     validator: (v) {
                       if (v == null || v.isEmpty) {
-                        return AppLocalizations.of(context).loginPgPasswordIsRequired;
+                        return appL10n().loginPgPasswordIsRequired;
                       }
                       if (v.length < 6) {
-                        return AppLocalizations.of(context).loginPgPasswordMustBeAtLeast6;
+                        return appL10n().loginPgPasswordMustBeAtLeast6;
                       }
                       if (passwordExceedsMaxBytes(v)) {
                         return AppLocalizations.of(dialogContext).passwordMaxLength;
@@ -1176,13 +1177,13 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: confirmPasswordCtrl,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).loginPgConfirmPassword,
+                      labelText: appL10n().loginPgConfirmPassword,
                       prefixIcon: Icon(Icons.lock_outline),
                     ),
                     obscureText: true,
                     validator: (v) {
                       if (v != newPasswordCtrl.text) {
-                        return AppLocalizations.of(context).loginPgPasswordsDoNotMatch;
+                        return appL10n().loginPgPasswordsDoNotMatch;
                       }
                       return null;
                     },
@@ -1194,7 +1195,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: TextFormField(
                           controller: captchaCtrl,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).verifyPgCaptchaCode,
+                            labelText: appL10n().verifyPgCaptchaCode,
                             prefixIcon: Icon(Icons.security),
                           ),
                           keyboardType: dialogCaptchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
@@ -1203,7 +1204,7 @@ class _LoginPageState extends State<LoginPage> {
                               : <TextInputFormatter>[const EnglishDigitsFormatter(), FilteringTextInputFormatter.digitsOnly],
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return AppLocalizations.of(context).loginPgCaptchaCodeIsRequired;
+                              return appL10n().loginPgCaptchaCodeIsRequired;
                             }
                             return null;
                           },
@@ -1229,7 +1230,7 @@ class _LoginPageState extends State<LoginPage> {
                           setDialogState(() {});
                         },
                         icon: const Icon(Icons.refresh),
-                        tooltip: AppLocalizations.of(context).whLocRefresh,
+                        tooltip: appL10n().whLocRefresh,
                       ),
                     ],
                   ),
@@ -1243,7 +1244,7 @@ class _LoginPageState extends State<LoginPage> {
                 captchaTimer?.cancel();
                 Navigator.of(dialogContext).pop(false);
               },
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -1256,7 +1257,7 @@ class _LoginPageState extends State<LoginPage> {
                 if (!formKey.currentState!.validate()) return;
                 
                 if (captchaId == null || captchaCtrl.text.trim().isEmpty) {
-                  SnackBarHelper.showError(dialogContext, message: AppLocalizations.of(context).verifyPgPleaseEnterTheCaptchaCode);
+                  SnackBarHelper.showError(dialogContext, message: appL10n().verifyPgPleaseEnterTheCaptchaCode);
                   return;
                 }
                 
@@ -1288,7 +1289,7 @@ class _LoginPageState extends State<LoginPage> {
                       dialogContext,
                       message: msg.isNotEmpty
                           ? msg
-                          : AppLocalizations.of(context).loginPgErrorChangingPasswordP0('${ErrorExtractor.extractErrorMessage(e, tDialog)}'),
+                          : appL10n().loginPgErrorChangingPasswordP0('${ErrorExtractor.extractErrorMessage(e, tDialog)}'),
                     );
                     // تازه‌سازی کپچا در صورت خطا
                     await loadCaptcha();
@@ -1312,7 +1313,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     )
                   : Text(
-                      AppLocalizations.of(context).loginPgChangePassword,
+                      appL10n().loginPgChangePassword,
                       style: TextStyle(color: Theme.of(dialogContext).colorScheme.onPrimary),
                     ),
             ),

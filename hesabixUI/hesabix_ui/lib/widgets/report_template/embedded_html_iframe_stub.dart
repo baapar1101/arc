@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class ReportTemplateEmbeddedHtml extends StatelessWidget {
   final String html;
@@ -14,7 +15,7 @@ class ReportTemplateEmbeddedHtml extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Text(AppLocalizations.of(context).rptHtmlPreviewIsOnlyAvailableOn),
+      child: Text(appL10n().rptHtmlPreviewIsOnlyAvailableOn),
     );
   }
 }

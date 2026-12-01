@@ -3,6 +3,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/customer_model.dart';
 import 'package:hesabix_ui/models/invoice_type_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
@@ -179,8 +180,8 @@ class InvoiceInfoForm extends StatelessWidget {
         businessId: businessId,
         authStore: authStore,
         isRequired: false,
-        label: AppLocalizations.of(context).fixedAssetsCounterparty,
-        hintText: AppLocalizations.of(context).invInfoSelectCounterparty,
+        label: appL10n().fixedAssetsCounterparty,
+        hintText: appL10n().invInfoSelectCounterparty,
         showFinancialBalance: true,
         dense: true,
       );
@@ -192,10 +193,10 @@ class InvoiceInfoForm extends StatelessWidget {
         selectedPerson: selectedSupplier,
         onChanged: onSupplierChanged,
         isRequired: false,
-        label: AppLocalizations.of(context).personTypeSupplier,
-        hintText: AppLocalizations.of(context).invInfoSelectSupplier,
-        personTypes: [AppLocalizations.of(context).personTypeSupplier, AppLocalizations.of(context).personTypeSeller],
-        searchHint: AppLocalizations.of(context).invInfoSearchSuppliers,
+        label: appL10n().personTypeSupplier,
+        hintText: appL10n().invInfoSelectSupplier,
+        personTypes: [appL10n().personTypeSupplier, appL10n().personTypeSeller],
+        searchHint: appL10n().invInfoSearchSuppliers,
         dense: true,
       );
     }
@@ -204,7 +205,7 @@ class InvoiceInfoForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final counterparty = _counterpartyField();
     final showToggles = enableDraftToggle || showAutoGenerateToggle;
 
@@ -218,8 +219,8 @@ class InvoiceInfoForm extends StatelessWidget {
         enableTypeChange: enableTypeChange,
         allowedTypes: allowedInvoiceTypes,
         isRequired: true,
-        label: AppLocalizations.of(context).workflowConfigFieldInvoiceType,
-        hintText: AppLocalizations.of(context).invInfoSelectInvoiceType,
+        label: appL10n().workflowConfigFieldInvoiceType,
+        hintText: appL10n().invInfoSelectInvoiceType,
         compact: true,
       ),
       Column(
@@ -230,10 +231,10 @@ class InvoiceInfoForm extends StatelessWidget {
             onChanged: onInvoiceNumberChanged,
             onAutoGenerateChanged: onAutoGenerateInvoiceNumberChanged,
             isRequired: true,
-            label: AppLocalizations.of(context).workflowFieldInvoiceNumber,
+            label: appL10n().workflowFieldInvoiceNumber,
             hintText: autoGenerateInvoiceNumber && invoiceNumberLoading
-                ? AppLocalizations.of(context).invInfoFetchingNumber
-                : AppLocalizations.of(context).invInfoExampleInv2024001,
+                ? appL10n().invInfoFetchingNumber
+                : appL10n().invInfoExampleInv2024001,
             autoGenerateCode: autoGenerateInvoiceNumber,
             invoiceDocumentCode: true,
             showAutoManualToggle: showAutoGenerateToggle,
@@ -263,7 +264,7 @@ class InvoiceInfoForm extends StatelessWidget {
                   if (onRetryReserveInvoiceNumber != null)
                     TextButton(
                       onPressed: onRetryReserveInvoiceNumber,
-                      child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                      child: Text(appL10n().loanFacilityRetry),
                     ),
                 ],
               ),
@@ -272,16 +273,16 @@ class InvoiceInfoForm extends StatelessWidget {
       ),
       DateInputField(
         value: invoiceDate,
-        labelText: AppLocalizations.of(context).invInfoInvoiceDate,
-        hintText: AppLocalizations.of(context).selectDate,
+        labelText: appL10n().invInfoInvoiceDate,
+        hintText: appL10n().selectDate,
         calendarController: calendarController,
         onChanged: onInvoiceDateChanged,
         isDense: true,
       ),
       DateInputField(
         value: dueDate,
-        labelText: AppLocalizations.of(context).installmentsTableDueDate,
-        hintText: AppLocalizations.of(context).selectDate,
+        labelText: appL10n().installmentsTableDueDate,
+        hintText: appL10n().selectDate,
         calendarController: calendarController,
         onChanged: onDueDateChanged,
         isDense: true,
@@ -291,20 +292,20 @@ class InvoiceInfoForm extends StatelessWidget {
         TextField(
           controller: loyaltyPointsController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).invInfoUseClubPoints, hintText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint),
+          decoration: InputDecoration(labelText: appL10n().invInfoUseClubPoints, hintText: appL10n().loanFacilityFieldFirstInstallmentHint),
         ),
       if (_isSalesFamily && voucherCodeController != null)
         TextField(
           controller: voucherCodeController,
           textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(labelText: AppLocalizations.of(context).invInfoClubRewardCode, hintText: AppLocalizations.of(context).loanFacilityFieldFirstInstallmentHint),
+          decoration: InputDecoration(labelText: appL10n().invInfoClubRewardCode, hintText: appL10n().loanFacilityFieldFirstInstallmentHint),
         ),
       CurrencyPickerWidget(
         businessId: businessId,
         selectedCurrencyId: selectedCurrencyId,
         onChanged: onCurrencyChanged,
-        label: AppLocalizations.of(context).invTxInvoiceCurrency,
-        hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+        label: appL10n().invTxInvoiceCurrency,
+        hintText: appL10n().loanFacilityFieldCurrencyHint,
         isDense: true,
       ),
       if (showFxRateField)
@@ -321,7 +322,7 @@ class InvoiceInfoForm extends StatelessWidget {
         selectedProjectId: selectedProjectId,
         onChanged: onProjectChanged,
         allowNull: true,
-        labelText: AppLocalizations.of(context).documentProject,
+        labelText: appL10n().documentProject,
         isDense: true,
       ),
       TextFormField(
@@ -332,8 +333,8 @@ class InvoiceInfoForm extends StatelessWidget {
         decoration: InvoiceFormFieldMetrics.mergeDecoration(
           context,
           InputDecoration(
-            labelText: AppLocalizations.of(context).oaRefer,
-            hintText: AppLocalizations.of(context).invInfoExamplePo2024001,
+            labelText: appL10n().oaRefer,
+            hintText: appL10n().invInfoExamplePo2024001,
           ),
         ),
         textInputAction: TextInputAction.next,
@@ -345,8 +346,8 @@ class InvoiceInfoForm extends StatelessWidget {
           businessId: businessId,
           authStore: authStore,
           isRequired: false,
-          label: AppLocalizations.of(context).invInfoSellerMarketer,
-          hintText: AppLocalizations.of(context).invInfoSelectSeller,
+          label: appL10n().invInfoSellerMarketer,
+          hintText: appL10n().invInfoSelectSeller,
           showFinancialBalance: false,
         ),
       if (showSellerCommissionSection && _isSalesFamily && selectedSeller != null)
@@ -354,8 +355,8 @@ class InvoiceInfoForm extends StatelessWidget {
           selectedType: commissionType,
           onTypeChanged: onCommissionTypeChanged,
           isRequired: false,
-          label: AppLocalizations.of(context).invInfoCommissionType,
-          hintText: AppLocalizations.of(context).invInfoSelectType,
+          label: appL10n().invInfoCommissionType,
+          hintText: appL10n().invInfoSelectType,
           compact: true,
         ),
       if (showSellerCommissionSection &&
@@ -366,8 +367,8 @@ class InvoiceInfoForm extends StatelessWidget {
           initialValue: commissionPercentage,
           onChanged: onCommissionPercentageChanged,
           isRequired: false,
-          label: AppLocalizations.of(context).digipayCommissionPercentLabel,
-          hintText: AppLocalizations.of(context).invInfoExample55,
+          label: appL10n().digipayCommissionPercentLabel,
+          hintText: appL10n().invInfoExample55,
         ),
       if (showSellerCommissionSection &&
           _isSalesFamily &&
@@ -377,8 +378,8 @@ class InvoiceInfoForm extends StatelessWidget {
           initialValue: commissionAmount,
           onChanged: onCommissionAmountChanged,
           isRequired: false,
-          label: AppLocalizations.of(context).invInfoCommissionAmount,
-          hintText: AppLocalizations.of(context).invInfoExample100000,
+          label: appL10n().invInfoCommissionAmount,
+          hintText: appL10n().invInfoExample100000,
           currencyUnit: currencyUnitLabel,
         ),
     ];
@@ -401,13 +402,13 @@ class InvoiceInfoForm extends StatelessWidget {
               children: [
                 if (enableDraftToggle)
                   InvoiceFormCompactToggle(
-                    label: AppLocalizations.of(context).reportTemplateStatusDraft,
+                    label: appL10n().reportTemplateStatusDraft,
                     value: isDraft,
                     onChanged: onDraftChanged,
                   ),
                 if (showAutoGenerateToggle)
                   InvoiceFormCompactToggle(
-                    label: AppLocalizations.of(context).invInfoAutomaticNumber,
+                    label: appL10n().invInfoAutomaticNumber,
                     value: autoGenerateInvoiceNumber,
                     onChanged: onAutoGenerateInvoiceNumberChanged,
                   ),

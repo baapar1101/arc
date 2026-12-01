@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/person_model.dart';
 
 /// کد ترتیبی مثل T-01، R-02، VAN-03.
@@ -65,7 +66,7 @@ Future<bool> confirmDistributionDelete({
   required String message,
   String? confirmLabel,
 }) async {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -97,7 +98,7 @@ Future<T?> showDistributionChoiceDialog<T>({
   bool Function(T item)? enabledOf,
   bool Function(T item)? selectedOf,
 }) async {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   return showDialog<T>(
     context: context,
     builder: (ctx) {
@@ -158,7 +159,7 @@ class DistributionChoiceField<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return InkWell(
       onTap: items.isEmpty
           ? null

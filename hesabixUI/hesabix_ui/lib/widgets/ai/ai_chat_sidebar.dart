@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
 import 'ai_chat_design.dart';
 import 'ai_session_pins_store.dart';
@@ -20,17 +21,17 @@ extension _SessionGroupLabel on _SessionGroup {
   String label() {
     switch (this) {
       case _SessionGroup.pinned:
-        return AppLocalizations.of(context).aiSidePinned;
+        return appL10n().aiSidePinned;
       case _SessionGroup.today:
-        return AppLocalizations.of(context).today;
+        return appL10n().today;
       case _SessionGroup.yesterday:
-        return AppLocalizations.of(context).sessionsYesterday;
+        return appL10n().sessionsYesterday;
       case _SessionGroup.thisWeek:
-        return AppLocalizations.of(context).dashThisWeek;
+        return appL10n().dashThisWeek;
       case _SessionGroup.lastMonth:
-        return AppLocalizations.of(context).aiSideLastMonth;
+        return appL10n().aiSideLastMonth;
       case _SessionGroup.older:
-        return AppLocalizations.of(context).aiSideOlder;
+        return appL10n().aiSideOlder;
     }
   }
 }
@@ -211,7 +212,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                   child: FilledButton.tonalIcon(
                     onPressed: widget.onNewChat,
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(AppLocalizations.of(context).payPageAbuseStatusNew),
+                    label: Text(appL10n().payPageAbuseStatusNew),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
@@ -219,7 +220,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                 ),
                 const SizedBox(width: 6),
                 IconButton(
-                  tooltip: AppLocalizations.of(context).searchInNameEmail,
+                  tooltip: appL10n().searchInNameEmail,
                   onPressed: () => setState(() => _searchExpanded = !_searchExpanded),
                   icon: Icon(
                     _searchExpanded ? Icons.close_rounded : Icons.search_rounded,
@@ -240,7 +241,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                   setState(() {});
                 },
                 decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context).workflowPaletteSearch,
+                  hintText: appL10n().workflowPaletteSearch,
                   isDense: true,
                   suffixIcon: _searchCtrl.text.isNotEmpty
                       ? IconButton(
@@ -266,7 +267,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            AppLocalizations.of(context).aiSideYouHaveNoConversationsYet,
+                            appL10n().aiSideYouHaveNoConversationsYet,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -373,7 +374,7 @@ class _SessionTileState extends State<_SessionTile> {
                         IconButton(
                           visualDensity: VisualDensity.compact,
                           iconSize: 16,
-                          tooltip: widget.isPinned ? AppLocalizations.of(context).businessPanelTabUnpin : AppLocalizations.of(context).aiSidePin,
+                          tooltip: widget.isPinned ? appL10n().businessPanelTabUnpin : appL10n().aiSidePin,
                           onPressed: widget.onTogglePin,
                           icon: Icon(
                             widget.isPinned
@@ -387,7 +388,7 @@ class _SessionTileState extends State<_SessionTile> {
                         IconButton(
                           visualDensity: VisualDensity.compact,
                           iconSize: 16,
-                          tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                          tooltip: appL10n().reportTemplateDelete,
                           onPressed: widget.onDelete,
                           icon: Icon(
                             Icons.delete_outline_rounded,

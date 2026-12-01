@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../utils/workflow_basalam_guard.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -87,20 +88,20 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
     return [
       WorkflowNodeMetadata(
         key: 'condition.if',
-        name: AppLocalizations.of(context).wfPalIfCondition,
-        description: AppLocalizations.of(context).wfPalEvaluateAConditionAndTakeThe,
+        name: appL10n().wfPalIfCondition,
+        description: appL10n().wfPalEvaluateAConditionAndTakeThe,
         type: WorkflowNodeType.condition,
       ),
       WorkflowNodeMetadata(
         key: 'condition.switch',
-        name: AppLocalizations.of(context).wfPalMultiConditionSwitch,
-        description: AppLocalizations.of(context).wfPalEvaluateSeveralConditionsAndPickOne,
+        name: appL10n().wfPalMultiConditionSwitch,
+        description: appL10n().wfPalEvaluateSeveralConditionsAndPickOne,
         type: WorkflowNodeType.condition,
       ),
       WorkflowNodeMetadata(
         key: 'condition.compare',
-        name: AppLocalizations.of(context).wfPalCompareValues,
-        description: AppLocalizations.of(context).wfPalCompareTwoValuesGreaterLessEqual,
+        name: appL10n().wfPalCompareValues,
+        description: appL10n().wfPalCompareTwoValuesGreaterLessEqual,
         type: WorkflowNodeType.condition,
       ),
     ];
@@ -110,20 +111,20 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
     return [
       WorkflowNodeMetadata(
         key: 'loop.for_each',
-        name: AppLocalizations.of(context).wfPalForEachLoop,
-        description: AppLocalizations.of(context).wfPalRepeatOverAnArrayOrList,
+        name: appL10n().wfPalForEachLoop,
+        description: appL10n().wfPalRepeatOverAnArrayOrList,
         type: WorkflowNodeType.loop,
       ),
       WorkflowNodeMetadata(
         key: 'loop.while',
-        name: AppLocalizations.of(context).wfPalWhileLoop,
-        description: AppLocalizations.of(context).wfPalRepeatWhileTheConditionIsTrue,
+        name: appL10n().wfPalWhileLoop,
+        description: appL10n().wfPalRepeatWhileTheConditionIsTrue,
         type: WorkflowNodeType.loop,
       ),
       WorkflowNodeMetadata(
         key: 'loop.for',
-        name: AppLocalizations.of(context).wfPalForLoop,
-        description: AppLocalizations.of(context).wfPalRepeatOverANumericRange,
+        name: appL10n().wfPalForLoop,
+        description: appL10n().wfPalRepeatOverANumericRange,
         type: WorkflowNodeType.loop,
       ),
     ];
@@ -149,7 +150,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
               Icon(Icons.view_list, color: theme.colorScheme.onPrimaryContainer),
               const SizedBox(width: 12),
               Text(
-                AppLocalizations.of(context).wfPalNodes,
+                appL10n().wfPalNodes,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimaryContainer,
                 ),
@@ -169,7 +170,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context).workflowPaletteSearch,
+                        hintText: appL10n().workflowPaletteSearch,
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -205,7 +206,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                 child: Row(
                   children: [
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteAll),
+                      label: Text(appL10n().workflowPaletteAll),
                       selected: _filterType == null,
                       onSelected: (selected) {
                         setState(() {
@@ -215,7 +216,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteTriggers),
+                      label: Text(appL10n().workflowPaletteTriggers),
                       avatar: const Icon(Icons.bolt, size: 16),
                       selected: _filterType == WorkflowNodeType.trigger,
                       onSelected: (selected) {
@@ -226,7 +227,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteActions),
+                      label: Text(appL10n().workflowPaletteActions),
                       avatar: const Icon(Icons.play_arrow, size: 16),
                       selected: _filterType == WorkflowNodeType.action,
                       onSelected: (selected) {
@@ -237,7 +238,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteLoops),
+                      label: Text(appL10n().workflowPaletteLoops),
                       avatar: const Icon(Icons.loop, size: 16),
                       selected: _filterType == WorkflowNodeType.loop,
                       onSelected: (selected) {
@@ -248,7 +249,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteConditions),
+                      label: Text(appL10n().workflowPaletteConditions),
                       avatar: const Icon(Icons.code, size: 16),
                       selected: _filterType == WorkflowNodeType.condition,
                       onSelected: (selected) {
@@ -280,7 +281,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.trigger)
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).wfPalTriggers,
+                      title: appL10n().wfPalTriggers,
                       icon: Icons.bolt,
                       color: SemanticColorResolver.positive(context),
                       items: filteredTriggers,
@@ -289,7 +290,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.action)
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).wfPalActions,
+                      title: appL10n().wfPalActions,
                       icon: Icons.play_arrow,
                       color: theme.colorScheme.primary,
                       items: filteredActions,
@@ -298,7 +299,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.loop)
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).wfPalLoops,
+                      title: appL10n().wfPalLoops,
                       icon: Icons.loop,
                       color: Colors.purple,
                       items: filteredLoops,
@@ -307,7 +308,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.condition)
                     _buildSection(
                       context,
-                      title: AppLocalizations.of(context).wfPalConditions,
+                      title: appL10n().wfPalConditions,
                       icon: Icons.code,
                       color: SemanticColorResolver.warning(context),
                       items: filteredConditions,
@@ -349,7 +350,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    AppLocalizations.of(context).wfPalNoP0Found('${title.toLowerCase()}'),
+                    appL10n().wfPalNoP0Found('${title.toLowerCase()}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -436,7 +437,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).workflowBasalamPluginInactivePalette,
+                      appL10n().workflowBasalamPluginInactivePalette,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.amber.shade900,
                         fontSize: 11,
@@ -465,37 +466,37 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
       case 'invoice.sales.created':
       case 'invoice.purchase.created':
       case 'invoice.created':
-        return AppLocalizations.of(context).wfPalRunsAfterAnInvoiceIsCreated;
+        return appL10n().wfPalRunsAfterAnInvoiceIsCreated;
       case 'document.created':
-        return AppLocalizations.of(context).wfPalRunsAfterAnAccountingDocumentIs;
+        return appL10n().wfPalRunsAfterAnAccountingDocumentIs;
       case 'receipt_payment.created':
-        return AppLocalizations.of(context).wfPalRunsAfterAReceiptPaymentIs;
+        return appL10n().wfPalRunsAfterAReceiptPaymentIs;
       case 'receipt_payment.updated':
-        return AppLocalizations.of(context).wfPalRunsAfterAReceiptPaymentDocument;
+        return appL10n().wfPalRunsAfterAReceiptPaymentDocument;
       case 'person.created':
-        return AppLocalizations.of(context).wfPalRunsAfterANewPersonIs;
+        return appL10n().wfPalRunsAfterANewPersonIs;
       case 'inventory.low':
-        return AppLocalizations.of(context).wfPalRunsWhenStockIsLow;
+        return appL10n().wfPalRunsWhenStockIsLow;
       case 'check.due_date':
-        return AppLocalizations.of(context).wfPalRunsWhenAChequeReachesDue;
+        return appL10n().wfPalRunsWhenAChequeReachesDue;
       case 'scheduled':
-        return AppLocalizations.of(context).wfPalRunsOnAScheduleCron;
+        return appL10n().wfPalRunsOnAScheduleCron;
       case 'webhook':
-        return AppLocalizations.of(context).wfPalRunsFromAnExternalWebhook;
+        return appL10n().wfPalRunsFromAnExternalWebhook;
       case 'crm.chat.conversation.started':
-        return AppLocalizations.of(context).wfPalAfterANewWebChatConversation;
+        return appL10n().wfPalAfterANewWebChatConversation;
       case 'crm.chat.message.received':
-        return AppLocalizations.of(context).wfPalWhenAVisitorSendsAWeb;
+        return appL10n().wfPalWhenAVisitorSendsAWeb;
       case 'crm.chat.message.sent':
-        return AppLocalizations.of(context).wfPalWhenAnAgentOrTheSystem;
+        return appL10n().wfPalWhenAnAgentOrTheSystem;
       case 'crm.chat.conversation.assigned':
-        return AppLocalizations.of(context).wfPalWhenTheWebChatConversationOwner;
+        return appL10n().wfPalWhenTheWebChatConversationOwner;
       case 'crm.chat.conversation.resolved':
-        return AppLocalizations.of(context).wfPalWhenAWebChatConversationIs;
+        return appL10n().wfPalWhenAWebChatConversationIs;
       case 'crm.chat.conversation.reopened':
-        return AppLocalizations.of(context).wfPalWhenAResolvedConversationIsReopened;
+        return appL10n().wfPalWhenAResolvedConversationIsReopened;
       default:
-        return AppLocalizations.of(context).wfPalSystemEvent;
+        return appL10n().wfPalSystemEvent;
     }
   }
 

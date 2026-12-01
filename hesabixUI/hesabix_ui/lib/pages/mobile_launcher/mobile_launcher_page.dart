@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api_client.dart';
@@ -330,7 +331,7 @@ class _MobileLauncherHomePageState extends State<MobileLauncherHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!ResponsiveHelper.isMobile(context)) {
       if (!_desktopRedirectScheduled) {
         _desktopRedirectScheduled = true;
@@ -706,7 +707,7 @@ class _LauncherHeader extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              AppLocalizations.of(context)
+                              appL10n()
                                   .mobileLauncherTapToSwitchBusiness,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1066,7 +1067,7 @@ class _LauncherBusinessSwitcherSheetState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.62;
 

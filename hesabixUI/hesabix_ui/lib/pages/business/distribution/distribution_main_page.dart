@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/calendar_controller.dart';
@@ -256,7 +257,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
         if (_canManage && !_setupCompleted && mounted) {
           await Future<void>.delayed(const Duration(milliseconds: 300));
           if (!mounted) return;
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.show(context, message: t.distributionSetupNeeded);
         }
         break;
@@ -470,13 +471,13 @@ class _DistributionMainPageState extends State<DistributionMainPage>
     if (mounted) {
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).distributionOfflineQueued,
+        message: appL10n().distributionOfflineQueued,
       );
     }
   }
 
   Future<void> _showOfflineQueueSheet() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final uid = widget.authStore.currentUserId;
     final items = uid == null
         ? <Map<String, dynamic>>[]
@@ -531,7 +532,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   }
 
   Future<void> _syncOffline() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final uid = widget.authStore.currentUserId;
       if (uid == null) return;
@@ -570,7 +571,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   }
 
   Future<void> _printDailyPlan() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final bytes = await _svc.downloadDailyPlanPdf(
         businessId: widget.businessId,
@@ -593,7 +594,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
     if (items.isEmpty) return;
     final routeId = items.first is Map ? (items.first as Map)['route_id'] : null;
     if (routeId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final loc = await readDistributionVisitLocation();
       final data = await _svc.optimizeRoute(
@@ -620,7 +621,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   }
 
   Future<int?> _pickSupervisorIfWanted() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     List<BusinessUser> users = const [];
     try {
       users = (await BusinessUserService(ApiClient()).getBusinessUsers(widget.businessId)).users;
@@ -647,7 +648,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ...users
                       .where((u) => u.userId != widget.authStore.currentUserId)
                       .map(
@@ -675,10 +676,10 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   Future<void> _startVisitFromPlan(Map<String, dynamic> item) async {
     if (!_canOperate) return;
     if (_activeVisit != null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).distributionActiveVisitBanner);
+      SnackBarHelper.showError(context, message: appL10n().distributionActiveVisitBanner);
       return;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (mounted) {
       SnackBarHelper.show(context, message: t.distributionLocationCapturing);
     }
@@ -706,7 +707,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
       await _refreshVisits(detectActiveOnly: true);
     } catch (e) {
       final err = ErrorExtractor.forContext(e, context);
-      if (err.contains('GEOFENCE') || err.contains(AppLocalizations.of(context).spacer)) {
+      if (err.contains('GEOFENCE') || err.contains(appL10n().spacer)) {
         if (!_canManage) {
           if (mounted) {
             SnackBarHelper.showError(context, message: '$err\n${t.distributionGeofenceOverrideManageOnly}');
@@ -771,7 +772,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   Future<void> _cancelActiveVisit() async {
     final v = _activeVisit;
     if (v == null || !_canOperate) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -853,7 +854,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   }
 
   Future<void> _publishAllAssignedPlans() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final data = await _svc.publishDailyPlan(
         businessId: widget.businessId,
@@ -901,7 +902,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canView) {
       return Scaffold(
         appBar: AppBar(
@@ -1170,7 +1171,7 @@ class _DistributionMainPageState extends State<DistributionMainPage>
   }
 
   Future<void> _resolveReturn(int id, String status) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       await _svc.resolveReturnRequest(
         businessId: widget.businessId,

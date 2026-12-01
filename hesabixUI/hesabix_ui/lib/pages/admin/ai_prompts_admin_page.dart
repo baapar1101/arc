@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -36,21 +37,21 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
   String _categoryLabel(String? key) {
     switch (key) {
       case 'chat':
-        return AppLocalizations.of(context).aAiPromptsAdminPageMainChat;
+        return appL10n().aAiPromptsAdminPageMainChat;
       case 'auxiliary':
-        return AppLocalizations.of(context).aAiPromptsAdminPageAuxiliary;
+        return appL10n().aAiPromptsAdminPageAuxiliary;
       case 'support':
-        return AppLocalizations.of(context).support;
+        return appL10n().support;
       case 'crm':
         return 'CRM';
       case 'moderation':
-        return AppLocalizations.of(context).aAiPromptsAdminPageModeration;
+        return appL10n().aAiPromptsAdminPageModeration;
       case 'scheduled':
-        return AppLocalizations.of(context).aAiPromptsAdminPageScheduled;
+        return appL10n().aAiPromptsAdminPageScheduled;
       case 'insight':
-        return AppLocalizations.of(context).aAiPromptsAdminPageInsight;
+        return appL10n().aAiPromptsAdminPageInsight;
       case 'memory':
-        return AppLocalizations.of(context).aAiPromptsAdminPageMemory;
+        return appL10n().aAiPromptsAdminPageMemory;
       default:
         return key ?? '—';
     }
@@ -134,24 +135,24 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('${AppLocalizations.of(context).columnKey}: $promptKey'),
+                        Text('${appL10n().columnKey}: $promptKey'),
                         const SizedBox(height: 8),
-                        Text('${AppLocalizations.of(context).procCategory}: ${_categoryLabel(prompt.category)}'),
+                        Text('${appL10n().procCategory}: ${_categoryLabel(prompt.category)}'),
                         const SizedBox(height: 8),
                         Text(
-                          '${AppLocalizations.of(context).aAiPromptsAdminPageSource}: ${prompt.source == 'database' ? AppLocalizations.of(context).aAiPromptsAdminPageDatabase : AppLocalizations.of(context).aAiPromptsAdminPageCodeDefault}',
+                          '${appL10n().aAiPromptsAdminPageSource}: ${prompt.source == 'database' ? appL10n().aAiPromptsAdminPageDatabase : appL10n().aAiPromptsAdminPageCodeDefault}',
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: contentController,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: AppLocalizations.of(context).aAiPromptsAdminPagePromptText,
+                            labelText: appL10n().aAiPromptsAdminPagePromptText,
                             alignLabelWithHint: true,
                             border: const OutlineInputBorder(),
                           ),
                           maxLines: 18,
-                          validator: (v) => (v?.isEmpty ?? true) ? AppLocalizations.of(context).aAiPlansAdminPageRequired : null,
+                          validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiPlansAdminPageRequired : null,
                         ),
                       ],
                     ),
@@ -165,7 +166,7 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                      child: Text(appL10n().aiVoiceAdminCancel),
                     ),
                     const SizedBox(width: 12),
                     OutlinedButton(
@@ -175,16 +176,16 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                           if (!context.mounted) return;
                           Navigator.pop(context);
                           _load(category: _selectedCategory);
-                          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aAiPromptsAdminPageRestoredToTheCodeDefault);
+                          SnackBarHelper.showSuccess(context, message: appL10n().aAiPromptsAdminPageRestoredToTheCodeDefault);
                         } catch (e) {
                           if (!context.mounted) return;
                           SnackBarHelper.showError(
                             context,
-                            message: '${AppLocalizations.of(context).error}: ${ErrorExtractor.forContext(e, context)}',
+                            message: '${appL10n().error}: ${ErrorExtractor.forContext(e, context)}',
                           );
                         }
                       },
-                      child: Text(AppLocalizations.of(context).aAiPromptsAdminPageRestoreDefault),
+                      child: Text(appL10n().aAiPromptsAdminPageRestoreDefault),
                     ),
                     const SizedBox(width: 12),
                     FilledButton(
@@ -198,16 +199,16 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                           if (!context.mounted) return;
                           Navigator.pop(context);
                           _load(category: _selectedCategory);
-                          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).saved);
+                          SnackBarHelper.showSuccess(context, message: appL10n().saved);
                         } catch (e) {
                           if (!context.mounted) return;
                           SnackBarHelper.showError(
                             context,
-                            message: '${AppLocalizations.of(context).error}: ${ErrorExtractor.forContext(e, context)}',
+                            message: '${appL10n().error}: ${ErrorExtractor.forContext(e, context)}',
                           );
                         }
                       },
-                      child: Text(AppLocalizations.of(context).save),
+                      child: Text(appL10n().save),
                     ),
                   ],
                 ),
@@ -227,7 +228,7 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
       return Scaffold(
         appBar: aiHubAppBar(
           embedded: widget.embedded,
-          title: Text(AppLocalizations.of(context).aAiPromptsAdminPageDefaultPrompts),
+          title: Text(appL10n().aAiPromptsAdminPageDefaultPrompts),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -236,7 +237,7 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(AppLocalizations.of(context).aAiPromptsAdminPageDefaultPrompts),
+        title: Text(appL10n().aAiPromptsAdminPageDefaultPrompts),
       ),
       body: Column(
         children: [
@@ -250,9 +251,9 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(AppLocalizations.of(context).procCategory),
+                Text(appL10n().procCategory),
                 ChoiceChip(
-                  label: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                  label: Text(appL10n().expiryReportAllStatuses),
                   visualDensity: VisualDensity.compact,
                   selected: _selectedCategory == null,
                   onSelected: (_) => _load(),
@@ -274,11 +275,11 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('${AppLocalizations.of(context).error}: $_error'),
+                        Text('${appL10n().error}: $_error'),
                         const SizedBox(height: 12),
                         FilledButton(
                           onPressed: () => _load(category: _selectedCategory),
-                          child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                          child: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -292,8 +293,8 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                         final prompt = _prompts[index];
                         final sourceLabel =
                             prompt.source == 'database'
-                                ? AppLocalizations.of(context).aAiPromptsAdminPageDatabase
-                                : AppLocalizations.of(context).aAiPromptsAdminPageCodeDefault;
+                                ? appL10n().aAiPromptsAdminPageDatabase
+                                : appL10n().aAiPromptsAdminPageCodeDefault;
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
                           child: ExpansionTile(

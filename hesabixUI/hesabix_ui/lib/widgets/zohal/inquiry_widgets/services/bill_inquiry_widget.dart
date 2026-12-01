@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
@@ -29,7 +30,7 @@ class BillInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqBillEnterYourP0MobileNumber('${billType}'),
+        appL10n().inqBillEnterYourP0MobileNumber('${billType}'),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -46,7 +47,7 @@ class BillInquiryWidget extends ZohalInquiryFormWidget {
         ),
         keyboardType: TextInputType.phone,
         inputFormatters: ZohalInputFormatters.mobile(),
-        validator: (v) => ZohalValidators.validateMobile(v, AppLocalizations.of(context)),
+        validator: (v) => ZohalValidators.validateMobile(v, appL10n()),
       ),
     ];
   }
@@ -81,7 +82,7 @@ class FixedLineBillWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqBillEnterYourLandlineNumber,
+        appL10n().inqBillEnterYourLandlineNumber,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -103,11 +104,11 @@ class FixedLineBillWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).inqBillPhoneNumberIsRequired;
+            return appL10n().inqBillPhoneNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length < 8 || cleaned.length > 11) {
-            return AppLocalizations.of(context).inqBillPhoneNumberIsNotValid;
+            return appL10n().inqBillPhoneNumberIsNotValid;
           }
           return null;
         },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 
 /// انتخاب چند برچسب برای سرنخ/فرصت فروش. برچسب‌ها از سرور بارگذاری می‌شوند.
@@ -64,7 +65,7 @@ class _CrmTagSelectorState extends State<CrmTagSelector> {
       );
     }
     if (_tags.isEmpty) {
-      return Text(AppLocalizations.of(context).crmSetNoTagIsDefined, style: Theme.of(context).textTheme.bodySmall);
+      return Text(appL10n().crmSetNoTagIsDefined, style: Theme.of(context).textTheme.bodySmall);
     }
     return Wrap(
       spacing: 8,

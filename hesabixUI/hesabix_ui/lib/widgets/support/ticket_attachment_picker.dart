@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/services/support_service.dart';
 
@@ -26,7 +27,7 @@ class TicketAttachmentPicker extends StatelessWidget {
         child: TextButton.icon(
           onPressed: onPick,
           icon: const Icon(Icons.attach_file, size: 18),
-          label: Text(AppLocalizations.of(context).aiChatAttachFile),
+          label: Text(appL10n().aiChatAttachFile),
         ),
       );
     }
@@ -54,7 +55,7 @@ class TicketAttachmentPicker extends StatelessWidget {
         TextButton.icon(
           onPressed: isUploading ? null : onPick,
           icon: const Icon(Icons.add, size: 18),
-          label: Text(AppLocalizations.of(context).tktAttAddAttachment),
+          label: Text(appL10n().tktAttAddAttachment),
         ),
       ],
     );

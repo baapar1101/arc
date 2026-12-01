@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../constants/report_template_constants.dart';
@@ -251,18 +252,18 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
         final migrate = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).stPageUpgradeToTemplateStudio),
+            title: Text(appL10n().stPageUpgradeToTemplateStudio),
             content: Text(
-              '${AppLocalizations.of(context).stPageThisTemplateWasBuiltWithThe}${AppLocalizations.of(context).stPageSomeDetailsMayNeedAReview}',
+              '${appL10n().stPageThisTemplateWasBuiltWithThe}${appL10n().stPageSomeDetailsMayNeedAReview}',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: Text(AppLocalizations.of(context).transfers),
+                child: Text(appL10n().transfers),
               ),
             ],
           ),
@@ -323,8 +324,8 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
       _templateId = null;
       _legacyTemplateCopied = true;
       final currentName = _nameCtrl.text.trim();
-      if (currentName.isNotEmpty && !currentName.endsWith(AppLocalizations.of(context).stPageNewVersion)) {
-        _nameCtrl.text = AppLocalizations.of(context).stPageP0NewVersion('${currentName}');
+      if (currentName.isNotEmpty && !currentName.endsWith(appL10n().stPageNewVersion)) {
+        _nameCtrl.text = appL10n().stPageP0NewVersion('${currentName}');
       }
     }
   }
@@ -620,7 +621,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     if (_design == null) return;
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).stPageTemplateNameIsRequired);
+      SnackBarHelper.showError(context, message: appL10n().stPageTemplateNameIsRequired);
       return;
     }
 
@@ -685,7 +686,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
 
       _lastSavedFingerprint = _fingerprint();
       if (mounted) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).stPageTemplateSaved);
+        SnackBarHelper.show(context, message: appL10n().stPageTemplateSaved);
         _navigateBackAfterSave();
       }
     } catch (e) {
@@ -705,16 +706,16 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).stPageLeaveWithoutSaving),
-        content: Text(AppLocalizations.of(context).stPageUnsavedChangesWillBeLost),
+        title: Text(appL10n().stPageLeaveWithoutSaving),
+        content: Text(appL10n().stPageUnsavedChangesWillBeLost),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).unsavedChangesStay),
+            child: Text(appL10n().unsavedChangesStay),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).logout),
+            child: Text(appL10n().logout),
           ),
         ],
       ),
@@ -727,18 +728,18 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).stPageAdvancedModeHtml),
+        title: Text(appL10n().stPageAdvancedModeHtml),
         content: Text(
-          '${AppLocalizations.of(context).stPageTheStudioDesignWillBeConverted}${AppLocalizations.of(context).stPageYouCanEditTheCodeIn}',
+          '${appL10n().stPageTheStudioDesignWillBeConverted}${appL10n().stPageYouCanEditTheCodeIn}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context).authContinue),
+            child: Text(appL10n().authContinue),
           ),
         ],
       ),
@@ -849,7 +850,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).stPagePageAndPrint),
+          title: Text(appL10n().stPagePageAndPrint),
           content: SizedBox(
             width: 520,
             child: SingleChildScrollView(
@@ -862,7 +863,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -878,7 +879,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                   _schedulePreview();
                 }
               },
-              child: Text(AppLocalizations.of(context).loanFacilityRegenerateApply),
+              child: Text(appL10n().loanFacilityRegenerateApply),
             ),
           ],
         ),
@@ -904,12 +905,12 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
   Widget build(BuildContext context) {
     if (!widget.authStore.hasBusinessPermission('report_templates', 'write')) {
       return AccessDeniedPage(
-        message: AppLocalizations.of(context).stPageYouDoNotHavePermissionTo,
+        message: appL10n().stPageYouDoNotHavePermissionTo,
       );
     }
 
     final isNew = widget.isNew;
-    final title = isNew ? AppLocalizations.of(context).stPageTemplateStudioNew : AppLocalizations.of(context).stPageTemplateStudioEdit;
+    final title = isNew ? appL10n().stPageTemplateStudioNew : appL10n().stPageTemplateStudioEdit;
     final compactToolbar = MediaQuery.sizeOf(context).width < 900;
 
     return HesabixBackInterceptor(
@@ -926,7 +927,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               TextButton.icon(
                 onPressed: () => setState(() => _step = _StudioStep.gallery),
                 icon: const Icon(Icons.grid_view),
-                label: Text(AppLocalizations.of(context).stPageChangeTemplate),
+                label: Text(appL10n().stPageChangeTemplate),
               ),
             if (!compactToolbar &&
                 _step == _StudioStep.customize &&
@@ -934,17 +935,17 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               TextButton.icon(
                 onPressed: _openAdvancedHtml,
                 icon: const Icon(Icons.code),
-                label: Text(AppLocalizations.of(context).stPageAdvancedMode),
+                label: Text(appL10n().stPageAdvancedMode),
               ),
             if (!compactToolbar)
               IconButton(
                 icon: const Icon(Icons.settings),
-                tooltip: AppLocalizations.of(context).reportTemplatePageSettingsSection,
+                tooltip: appL10n().reportTemplatePageSettingsSection,
                 onPressed: _showPageSettings,
               ),
             if (compactToolbar)
               PopupMenuButton<_StudioToolbarAction>(
-                tooltip: AppLocalizations.of(context).stPageStudioOptions,
+                tooltip: appL10n().stPageStudioOptions,
                 onSelected: _handleToolbarAction,
                 itemBuilder: (context) => [
                   if (_step == _StudioStep.customize && isNew)
@@ -952,7 +953,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                       value: _StudioToolbarAction.changeTemplate,
                       child: ListTile(
                         leading: Icon(Icons.grid_view),
-                        title: Text(AppLocalizations.of(context).stPageChangeTemplate),
+                        title: Text(appL10n().stPageChangeTemplate),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -961,7 +962,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                       value: _StudioToolbarAction.advancedHtml,
                       child: ListTile(
                         leading: Icon(Icons.code),
-                        title: Text(AppLocalizations.of(context).stPageAdvancedMode),
+                        title: Text(appL10n().stPageAdvancedMode),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
@@ -969,7 +970,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                     value: _StudioToolbarAction.pageSettings,
                     child: ListTile(
                       leading: Icon(Icons.settings),
-                      title: Text(AppLocalizations.of(context).reportTemplatePageSettingsSection),
+                      title: Text(appL10n().reportTemplatePageSettingsSection),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -979,7 +980,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Chip(
-                  label: Text(AppLocalizations.of(context).stPageNotSaved),
+                  label: Text(appL10n().stPageNotSaved),
                   visualDensity: VisualDensity.compact,
                 ),
               ),
@@ -990,7 +991,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               ),
               child: compactToolbar
                   ? IconButton(
-                      tooltip: _saving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save,
+                      tooltip: _saving ? appL10n().saving : appL10n().save,
                       onPressed: _saving || _loading || _design == null
                           ? null
                           : _save,
@@ -1013,7 +1014,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save),
-                      label: Text(_saving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save),
+                      label: Text(_saving ? appL10n().saving : appL10n().save),
                     ),
             ),
           ],
@@ -1037,14 +1038,14 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).workflowSelectTemplate,
+                appL10n().workflowSelectTemplate,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                AppLocalizations.of(context).stPageChooseAProfessionalTemplateThenCustomize,
+                appL10n().stPageChooseAProfessionalTemplateThenCustomize,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -1063,7 +1064,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
                           ? _currentScopeId()
                           : null,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).stPageTemplateUse,
+                        labelText: appL10n().stPageTemplateUse,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -1101,7 +1102,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
   Widget _buildCustomizeStep(BuildContext context) {
     final design = _design;
     if (design == null) {
-      return Center(child: Text(AppLocalizations.of(context).stPageNoTemplateIsSelected));
+      return Center(child: Text(appL10n().stPageNoTemplateIsSelected));
     }
 
     if (const {3, 4}.contains((design['schema_version'] as num?)?.toInt())) {
@@ -1135,10 +1136,10 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               Material(
                 child: TabBar(
                   tabs: [
-                    Tab(icon: Icon(Icons.tune), text: AppLocalizations.of(context).settings),
+                    Tab(icon: Icon(Icons.tune), text: appL10n().settings),
                     Tab(
                       icon: Icon(Icons.picture_as_pdf_outlined),
-                      text: AppLocalizations.of(context).reportTemplatePreview,
+                      text: appL10n().reportTemplatePreview,
                     ),
                   ],
                 ),
@@ -1181,7 +1182,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
               padding: const EdgeInsets.all(10),
               leading: const Icon(Icons.copy_all_outlined),
               content: Text(
-                AppLocalizations.of(context).stPageThisDesignWasMigratedFromThe,
+                appL10n().stPageThisDesignWasMigratedFromThe,
               ),
               actions: const [SizedBox.shrink()],
             ),
@@ -1190,7 +1191,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           TextField(
             controller: _nameCtrl,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).reportTemplateFieldName,
+              labelText: appL10n().reportTemplateFieldName,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -1199,7 +1200,7 @@ class _ReportTemplateStudioPageState extends State<ReportTemplateStudioPage> {
           TextField(
             controller: _descCtrl,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).ntfLeftDescriptionOptional,
+              labelText: appL10n().ntfLeftDescriptionOptional,
               border: OutlineInputBorder(),
               isDense: true,
             ),

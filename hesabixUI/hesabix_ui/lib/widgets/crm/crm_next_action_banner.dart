@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 /// مسیر رکوردی که اقدام بعدی به آن اشاره می‌کند.
@@ -79,10 +80,10 @@ class CrmLinkedDocumentsCard extends StatelessWidget {
   final List<dynamic> documents;
   final int? businessId;
 
-  static const _roles = {
-    'proforma': AppLocalizations.of(context).proforma,
-    'invoice': AppLocalizations.of(context).invoice,
-    'receipt': AppLocalizations.of(context).procReceive,
+  static get _roles => {
+    'proforma': appL10n().proforma,
+    'invoice': appL10n().invoice,
+    'receipt': appL10n().procReceive,
   };
 
   @override
@@ -96,7 +97,7 @@ class CrmLinkedDocumentsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).crmNxtRelatedDocuments, style: Theme.of(context).textTheme.titleSmall),
+            Text(appL10n().crmNxtRelatedDocuments, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             for (final raw in documents)
               if (raw is Map)
@@ -117,7 +118,7 @@ class CrmLinkedDocumentsCard extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '${_roles[raw['role']?.toString()] ?? raw['role'] ?? AppLocalizations.of(context).document} ${raw['code'] ?? raw['document_id'] ?? ''}',
+                                '${_roles[raw['role']?.toString()] ?? raw['role'] ?? appL10n().document} ${raw['code'] ?? raw['document_id'] ?? ''}',
                               ),
                             ),
                             if (canOpen) Icon(Icons.chevron_left, size: 18, color: cs.onSurfaceVariant),

@@ -8,6 +8,7 @@ import 'package:hesabix_ui/config/app_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
 import 'package:hesabix_ui/services/crm_chat_service.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
@@ -120,7 +121,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     required bool voice,
   }) async {
     if (!widget.authStore.canWriteSection('crm')) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmWebChatNoCrmWritePermission, isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -136,13 +137,13 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
         _allowVoice = voice;
         _saving = false;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+      SnackBarHelper.show(context, message: appL10n().saved);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -171,7 +172,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -214,7 +215,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
 
   Future<void> _saveAutomation() async {
     if (!widget.authStore.canWriteSection('crm')) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmWebChatNoCrmWritePermission, isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
     setState(() => _savingAutomation = true);
@@ -228,9 +229,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
         staleDealDays: int.tryParse(_staleDealCtrl.text.trim()),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetAutomationSettingsSaved);
+      SnackBarHelper.show(context, message: appL10n().crmSetAutomationSettingsSaved);
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _savingAutomation = false);
     }
@@ -242,18 +243,18 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).crmSetNewTag),
+        title: Text(appL10n().crmSetNewTag),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqName, border: OutlineInputBorder())),
+            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: appL10n().crmSeqName, border: OutlineInputBorder())),
             const SizedBox(height: 12),
-            TextField(controller: colorCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSetColorForExample4caf50, border: OutlineInputBorder())),
+            TextField(controller: colorCtrl, decoration: InputDecoration(labelText: appL10n().crmSetColorForExample4caf50, border: OutlineInputBorder())),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).add)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().add)),
         ],
       ),
     );
@@ -267,9 +268,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       final tags = await _crm.listTags(businessId: widget.businessId);
       if (!mounted) return;
       setState(() => _tags = tags);
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetTagAdded);
+      SnackBarHelper.show(context, message: appL10n().crmSetTagAdded);
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -279,7 +280,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       if (!mounted) return;
       setState(() => _tags = _tags.where((t) => (t['id'] as num?)?.toInt() != id).toList());
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -289,18 +290,18 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(reasonType == 'won' ? AppLocalizations.of(context).crmSetNewWinReason : AppLocalizations.of(context).crmSetNewLossReason),
+        title: Text(reasonType == 'won' ? appL10n().crmSetNewWinReason : appL10n().crmSetNewLossReason),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: codeCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSetCodeLatin, border: OutlineInputBorder())),
+            TextField(controller: codeCtrl, decoration: InputDecoration(labelText: appL10n().crmSetCodeLatin, border: OutlineInputBorder())),
             const SizedBox(height: 12),
-            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSeqName, border: OutlineInputBorder())),
+            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: appL10n().crmSeqName, border: OutlineInputBorder())),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).add)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().add)),
         ],
       ),
     );
@@ -320,9 +321,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
           _lostReasons = reasons;
         }
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetReasonAdded);
+      SnackBarHelper.show(context, message: appL10n().crmSetReasonAdded);
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -338,13 +339,13 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
         }
       });
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _createWidgetDialog() async {
     if (!widget.authStore.canManageCrmWebChatWidgets()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -386,19 +387,19 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       final raw = originsCtrl.text.trim();
       if (raw.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetAtLeastOneAllowedOriginSuch, isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetAtLeastOneAllowedOriginSuch, isError: true);
         }
         return;
       }
       final origins = raw.split(RegExp(r'[،,]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       if (origins.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetAtLeastOneAllowedOriginSuch, isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetAtLeastOneAllowedOriginSuch, isError: true);
         }
         return;
       }
 
-      final t0 = AppLocalizations.of(context);
+      final t0 = appL10n();
       await _svc.createWidget(
         businessId: widget.businessId,
         name: nameCtrl.text.trim().isEmpty ? t0.crmWebChatDefaultWidgetName : nameCtrl.text.trim(),
@@ -407,12 +408,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       );
       await _load();
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.crmWebChatWidgetCreated);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -427,7 +428,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
 
   Future<void> _editWidgetDialog(Map<String, dynamic> w) async {
     if (!widget.authStore.canManageCrmWebChatWidgets()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -458,14 +459,14 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       final raw = originsCtrl.text.trim();
       if (raw.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetDoNotLeaveAllowedOriginEmpty, isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetDoNotLeaveAllowedOriginEmpty, isError: true);
         }
         return;
       }
       final origins = raw.split(RegExp(r'[،,]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       if (origins.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).crmSetDoNotLeaveAllowedOriginEmpty, isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetDoNotLeaveAllowedOriginEmpty, isError: true);
         }
         return;
       }
@@ -481,12 +482,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       );
       await _load();
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.crmWebChatWidgetUpdated);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -504,7 +505,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (reasons.isEmpty)
-          Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text(AppLocalizations.of(context).crmSetNoReasonIsDefined))
+          Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text(appL10n().crmSetNoReasonIsDefined))
         else
           ...reasons.map((r) {
             final id = (r['id'] as num?)?.toInt();
@@ -524,7 +525,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
           child: OutlinedButton.icon(
             onPressed: canWrite ? () => _addCloseReasonDialog(reasonType) : null,
             icon: const Icon(Icons.add),
-            label: Text(AppLocalizations.of(context).crmSetAddReason),
+            label: Text(appL10n().crmSetAddReason),
           ),
         ),
       ],
@@ -534,18 +535,18 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     final canWrite = widget.authStore.canWriteSection('crm');
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final apiBase = AppConfig.apiBaseUrl;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).businessSettingsCrm),
+        title: Text(appL10n().businessSettingsCrm),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: _loading
@@ -560,9 +561,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SwitchListTile(
-                          title: Text(AppLocalizations.of(context).crmSetFileUploadInWebChat),
+                          title: Text(appL10n().crmSetFileUploadInWebChat),
                           subtitle: Text(
-                            '${AppLocalizations.of(context).crmSetWhenEnabledChatWidgetVisitorsCan}${AppLocalizations.of(context).crmSetRequiresAnActiveStoragePlanAnd}',
+                            '${appL10n().crmSetWhenEnabledChatWidgetVisitorsCan}${appL10n().crmSetRequiresAnActiveStoragePlanAnd}',
                           ),
                           value: _allowFiles,
                           onChanged: (!canWrite || _saving) ? null : (v) => unawaited(_setAllowFiles(v)),
@@ -580,8 +581,8 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: AppLocalizations.of(context).crmSetSalesAutomation,
-                  subtitle: AppLocalizations.of(context).crmSetSlaRulesAutomaticAssignmentAndFollow,
+                  title: appL10n().crmSetSalesAutomation,
+                  subtitle: appL10n().crmSetSlaRulesAutomaticAssignmentAndFollow,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -592,7 +593,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                               controller: _leadSlaCtrl,
                               enabled: canWrite,
                               keyboardType: TextInputType.number,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSetLeadSlaDeadlineHours, isDense: true, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSetLeadSlaDeadlineHours, isDense: true, border: OutlineInputBorder()),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -601,7 +602,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                               controller: _staleDealCtrl,
                               enabled: canWrite,
                               keyboardType: TextInputType.number,
-                              decoration: InputDecoration(labelText: AppLocalizations.of(context).crmSetDealIdleDays, isDense: true, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSetDealIdleDays, isDense: true, border: OutlineInputBorder()),
                             ),
                           ),
                         ],
@@ -609,14 +610,14 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                       const SizedBox(height: 4),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(AppLocalizations.of(context).crmSetAutomaticLeadAssignment),
+                        title: Text(appL10n().crmSetAutomaticLeadAssignment),
                         value: _autoAssignEnabled,
                         onChanged: canWrite ? (v) => setState(() => _autoAssignEnabled = v) : null,
                       ),
                       if (_autoAssignEnabled && _businessUsers.isNotEmpty) ...[
                         Padding(
                           padding: EdgeInsets.only(top: 4, bottom: 8),
-                          child: Align(alignment: Alignment.centerRight, child: Text(AppLocalizations.of(context).crmSetUsersAllowedForAssignment)),
+                          child: Align(alignment: Alignment.centerRight, child: Text(appL10n().crmSetUsersAllowedForAssignment)),
                         ),
                         Wrap(
                           spacing: 8,
@@ -644,7 +645,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                       ],
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(AppLocalizations.of(context).crmSetFollowUpNotifications),
+                        title: Text(appL10n().crmSetFollowUpNotifications),
                         value: _followUpNotifyEnabled,
                         onChanged: canWrite ? (v) => setState(() => _followUpNotifyEnabled = v) : null,
                       ),
@@ -656,7 +657,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                           icon: _savingAutomation
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.save_outlined),
-                          label: Text(AppLocalizations.of(context).crmSetSaveAutomationSettings),
+                          label: Text(appL10n().crmSetSaveAutomationSettings),
                         ),
                       ),
                     ],
@@ -664,12 +665,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: AppLocalizations.of(context).pubShareTags,
+                  title: appL10n().pubShareTags,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_tags.isEmpty)
-                        Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text(AppLocalizations.of(context).crmSetNoTagIsDefined))
+                        Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text(appL10n().crmSetNoTagIsDefined))
                       else
                         Wrap(
                           spacing: 8,
@@ -688,7 +689,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                         child: OutlinedButton.icon(
                           onPressed: canWrite ? _addTagDialog : null,
                           icon: const Icon(Icons.add),
-                          label: Text(AppLocalizations.of(context).crmSetAddTag),
+                          label: Text(appL10n().crmSetAddTag),
                         ),
                       ),
                     ],
@@ -702,12 +703,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: AppLocalizations.of(context).crmSetWinReasons,
+                  title: appL10n().crmSetWinReasons,
                   child: _buildReasonList('won', _wonReasons, canWrite),
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: AppLocalizations.of(context).crmSetLossReasons,
+                  title: appL10n().crmSetLossReasons,
                   child: _buildReasonList('lost', _lostReasons, canWrite),
                 ),
                 if (widget.authStore.canViewCrmWebChat()) ...[
@@ -802,7 +803,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                                       if (w['origins_unrestricted'] == true ||
                                           (w['allowed_origins'] is List && (w['allowed_origins'] as List).isEmpty))
                                         Text(
-                                          AppLocalizations.of(context).crmSetOriginIsUnrestrictedEditItAnd,
+                                          appL10n().crmSetOriginIsUnrestrictedEditItAnd,
                                           style: TextStyle(color: cs.error, fontSize: 12),
                                         ),
                                       const SizedBox(height: 4),

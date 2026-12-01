@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// راهنمای یک‌بار مصرف — یک خط کوچک به‌جای بنر بزرگ.
@@ -58,7 +59,7 @@ class _AIChatOnboardingBannerState extends State<AIChatOnboardingBanner> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              AppLocalizations.of(context).aiOnbUseForShortcutsMicrophoneConfirmBefore,
+              appL10n().aiOnbUseForShortcutsMicrophoneConfirmBefore,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -67,7 +68,7 @@ class _AIChatOnboardingBannerState extends State<AIChatOnboardingBanner> {
             ),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).close,
+            tooltip: appL10n().close,
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),

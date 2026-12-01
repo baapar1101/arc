@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -198,7 +199,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -212,7 +213,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
           children: [
             Text(t.reportsPnlCumulativeTitle, style: TextStyle(fontSize: 18)),
             Text(
-              AppLocalizations.of(context).pnlCumFromTheStartOfTheFiscal,
+              appL10n().pnlCumFromTheStartOfTheFiscal,
               style: TextStyle(
                 fontSize: 12,
                 color: cs.onSurface.withValues(alpha: 0.65),
@@ -342,98 +343,98 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
                           const SizedBox(height: 16),
                           if (_salesItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumSalesAndOperatingIncomeCumulative,
+                              title: appL10n().pnlCumSalesAndOperatingIncomeCumulative,
                               count: _salesItems.length,
                               icon: Icons.storefront_outlined,
                               accent: const Color(0xFF15803D),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).credit, AppLocalizations.of(context).debit, AppLocalizations.of(context).pnlCumNetIncome],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().credit, appL10n().debit, appL10n().pnlCumNetIncome],
                               rows: PnlTableRows.revenueRows(_salesItems),
-                              totalLabel: AppLocalizations.of(context).pnlCumTotalSales,
+                              totalLabel: appL10n().pnlCumTotalSales,
                               totalValue: PnlTableRows.fmt(_summary?['total_sales']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_otherIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumOperatingIncome601Cumulative,
+                              title: appL10n().pnlCumOperatingIncome601Cumulative,
                               count: _otherIncomeItems.length,
                               icon: Icons.trending_up_rounded,
                               accent: const Color(0xFF059669),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).credit, AppLocalizations.of(context).debit, AppLocalizations.of(context).pnlCumNetIncome],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().credit, appL10n().debit, appL10n().pnlCumNetIncome],
                               rows: PnlTableRows.revenueRows(_otherIncomeItems),
-                              totalLabel: AppLocalizations.of(context).pnlCumTotalOperatingIncome,
+                              totalLabel: appL10n().pnlCumTotalOperatingIncome,
                               totalValue: PnlTableRows.fmt(_summary?['total_other_income']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_cogsItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumCostOfGoodsSoldCumulative,
+                              title: appL10n().pnlCumCostOfGoodsSoldCumulative,
                               count: _cogsItems.length,
                               icon: Icons.inventory_2_outlined,
                               accent: const Color(0xFFB45309),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).debit, AppLocalizations.of(context).credit, AppLocalizations.of(context).pnlCumNetExpense],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_cogsItems),
-                              totalLabel: AppLocalizations.of(context).pnlCumTotalCostOfGoodsSold,
+                              totalLabel: appL10n().pnlCumTotalCostOfGoodsSold,
                               totalValue: PnlTableRows.fmt(_summary?['total_cogs']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_operatingItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumOperatingExpensesCumulative,
+                              title: appL10n().pnlCumOperatingExpensesCumulative,
                               count: _operatingItems.length,
                               icon: Icons.trending_down_rounded,
                               accent: const Color(0xFFB91C1C),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).debit, AppLocalizations.of(context).credit, AppLocalizations.of(context).pnlCumNetExpense],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_operatingItems),
-                              totalLabel: AppLocalizations.of(context).pnlCumTotalOperatingExpenses,
+                              totalLabel: appL10n().pnlCumTotalOperatingExpenses,
                               totalValue: PnlTableRows.fmt(_summary?['total_operating_expense']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_nonOperatingIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumNonOperatingIncomeCumulative,
+                              title: appL10n().pnlCumNonOperatingIncomeCumulative,
                               count: _nonOperatingIncomeItems.length,
                               icon: Icons.savings_outlined,
                               accent: const Color(0xFF047857),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).credit, AppLocalizations.of(context).debit, AppLocalizations.of(context).pnlCumNetIncome],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().credit, appL10n().debit, appL10n().pnlCumNetIncome],
                               rows: PnlTableRows.revenueRows(_nonOperatingIncomeItems),
-                              totalLabel: AppLocalizations.of(context).pnlCumTotalNonOperatingIncome,
+                              totalLabel: appL10n().pnlCumTotalNonOperatingIncome,
                               totalValue: PnlTableRows.fmt(_summary?['total_non_operating_income']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_nonOperatingExpenseItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumNonOperatingExpensesCumulative,
+                              title: appL10n().pnlCumNonOperatingExpensesCumulative,
                               count: _nonOperatingExpenseItems.length,
                               icon: Icons.money_off_csred_outlined,
                               accent: const Color(0xFF9F1239),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).debit, AppLocalizations.of(context).credit, AppLocalizations.of(context).pnlCumNetExpense],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_nonOperatingExpenseItems),
-                              totalLabel: AppLocalizations.of(context).pnlCumTotalNonOperatingExpenses,
+                              totalLabel: appL10n().pnlCumTotalNonOperatingExpenses,
                               totalValue: PnlTableRows.fmt(_summary?['total_non_operating_expense']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_taxItems.isNotEmpty)
                             PnlDetailSection(
-                              title: AppLocalizations.of(context).pnlCumIncomeTaxCumulative,
+                              title: appL10n().pnlCumIncomeTaxCumulative,
                               count: _taxItems.length,
                               icon: Icons.receipt_long_outlined,
                               accent: const Color(0xFF9A3412),
-                              emptyText: AppLocalizations.of(context).pnlCumNoItemsFound,
-                              headers: [AppLocalizations.of(context).pnlCumAccountCode, AppLocalizations.of(context).pnlCumAccountName, AppLocalizations.of(context).debit, AppLocalizations.of(context).credit, AppLocalizations.of(context).pnlCumNetExpense],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_taxItems),
-                              totalLabel: AppLocalizations.of(context).payrollTaxTotal,
+                              totalLabel: appL10n().payrollTaxTotal,
                               totalValue: PnlTableRows.fmt(_summary?['total_tax_expense']),
                             ),
                         ],
@@ -459,11 +460,11 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
         children: [
           Icon(Icons.error_outline, color: cs.error, size: 36),
           const SizedBox(height: 12),
-          Text(AppLocalizations.of(context).pnlCumErrorLoadingReport, style: TextStyle(fontWeight: FontWeight.w700, color: cs.error)),
+          Text(appL10n().pnlCumErrorLoadingReport, style: TextStyle(fontWeight: FontWeight.w700, color: cs.error)),
           const SizedBox(height: 8),
           Text(_error ?? '', textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          FilledButton.tonal(onPressed: _fetchData, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+          FilledButton.tonal(onPressed: _fetchData, child: Text(appL10n().loanFacilityRetry)),
         ],
       ),
     );

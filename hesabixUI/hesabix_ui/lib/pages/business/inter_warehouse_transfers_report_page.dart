@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -65,7 +66,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
       persistTableFiltersPageId: ListFilterPageIds.interWarehouseTransfersReportTable,
       reportModuleKey: 'inter_warehouse_transfers',
       reportSubtype: 'list',
-      title: AppLocalizations.of(context).reportsInterWarehouseTransfersTitle,
+      title: appL10n().reportsInterWarehouseTransfersTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -77,13 +78,13 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
       columns: [
         TextColumn(
           'code',
-          AppLocalizations.of(context).warehouseDocumentCode,
+          appL10n().warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          AppLocalizations.of(context).dateLabel,
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -93,24 +94,24 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
         ),
         TextColumn(
           'warehouse_from_name',
-          AppLocalizations.of(context).xferRptSourceWarehouse,
+          appL10n().xferRptSourceWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_from_name']?.toString() ?? '-',
         ),
         TextColumn(
           'warehouse_to_name',
-          AppLocalizations.of(context).distributionDestWarehouse,
+          appL10n().distributionDestWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_to_name']?.toString() ?? '-',
         ),
         NumberColumn(
           'items_count',
-          AppLocalizations.of(context).qsPageItemCount,
+          appL10n().qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'total_quantity',
-          AppLocalizations.of(context).whSumTotalQuantity,
+          appL10n().whSumTotalQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity']),
         ),
       ],
@@ -123,13 +124,13 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).reportsInterWarehouseTransfersTitle),
+        title: Text(appL10n().reportsInterWarehouseTransfersTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -157,7 +158,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -171,7 +172,7 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -193,8 +194,8 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).xferRptSourceWarehouse,
-                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
+                      label: appL10n().xferRptSourceWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -208,8 +209,8 @@ class _InterWarehouseTransfersReportPageState extends State<InterWarehouseTransf
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).distributionDestWarehouse,
-                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
+                      label: appL10n().distributionDestWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                 ],

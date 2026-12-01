@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
@@ -49,7 +50,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -59,7 +60,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.priceListName ?? t.priceLists),
@@ -130,7 +131,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
     final existingUpdatedAt =
         item == null ? '' : resolveApiDateTimeDisplay(Map<String, dynamic>.from(item), 'updated_at');
     int? productId = item?['product_id'] as int?;
-    String tierName = (item?['tier_name'] as String?) ?? AppLocalizations.of(context).prcItmRetail;
+    String tierName = (item?['tier_name'] as String?) ?? appL10n().prcItmRetail;
     int? unitId = item?['unit_id'] as int?;
     num minQty = (item?['min_qty'] as num?) ?? 0;
     num price = (item?['price'] as num?) ?? 0;
@@ -186,7 +187,7 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
                   ),
                   TextFormField(
                     initialValue: tierName,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).prcItmTierNameForExampleRetailWholesale),
+                    decoration: InputDecoration(labelText: appL10n().prcItmTierNameForExampleRetailWholesale),
                     validator: (v) => (v == null || v.trim().isEmpty) ? t.required : null,
                     onChanged: (v) => tierName = v,
                   ),
@@ -270,14 +271,14 @@ class _PriceListItemsPageState extends State<PriceListItemsPage> {
   }
 
   List<Map<String, dynamic>> get _fallbackUnits => [
-        {'id': 1, 'title': AppLocalizations.of(context).productTaxPiece},
-        {'id': 2, 'title': AppLocalizations.of(context).productTaxKilogram},
-        {'id': 3, 'title': AppLocalizations.of(context).productTaxLiter},
+        {'id': 1, 'title': appL10n().productTaxPiece},
+        {'id': 2, 'title': appL10n().productTaxKilogram},
+        {'id': 3, 'title': appL10n().productTaxLiter},
       ];
 
   List<Map<String, dynamic>> get _fallbackCurrencies => [
-        {'id': 1, 'title': AppLocalizations.of(context).currencyToman, 'code': 'IRR'},
-        {'id': 2, 'title': AppLocalizations.of(context).wfNodeUsDollar, 'code': 'USD'},
+        {'id': 1, 'title': appL10n().currencyToman, 'code': 'IRR'},
+        {'id': 2, 'title': appL10n().wfNodeUsDollar, 'code': 'USD'},
       ];
 }
 

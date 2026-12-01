@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table.dart';
@@ -27,7 +28,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          AppLocalizations.of(context).accountSettingsNotificationHistoryTitle,
+          appL10n().accountSettingsNotificationHistoryTitle,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
@@ -38,18 +39,18 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
       body: DataTableWidget<Map<String, dynamic>>(
         config: DataTableConfig<Map<String, dynamic>>(
           endpoint: '/api/v1/notifications/history',
-          title: AppLocalizations.of(context).accountSettingsNotificationHistoryTitle,
-          subtitle: AppLocalizations.of(context).notifHistViewAllNotificationsSentToYou,
+          title: appL10n().accountSettingsNotificationHistoryTitle,
+          subtitle: appL10n().notifHistViewAllNotificationsSentToYou,
           columns: [
             TextColumn(
               'id',
-              AppLocalizations.of(context).workflowFieldPersonId,
+              appL10n().workflowFieldPersonId,
               width: ColumnWidth.small,
               sortable: true,
             ),
             CustomColumn(
               'channel',
-              AppLocalizations.of(context).aNotificationModerationQueuePageChannel,
+              appL10n().aNotificationModerationQueuePageChannel,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final channel = item['channel'] as String? ?? '';
@@ -61,27 +62,27 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                   case 'email':
                     icon = Icons.email_outlined;
                     color = SemanticColorResolver.info(context);
-                    label = AppLocalizations.of(context).email;
+                    label = appL10n().email;
                     break;
                   case 'sms':
                     icon = Icons.sms_outlined;
                     color = SemanticColorResolver.positive(context);
-                    label = AppLocalizations.of(context).notificationsChannelSms;
+                    label = appL10n().notificationsChannelSms;
                     break;
                   case 'telegram':
                     icon = Icons.telegram;
                     color = Colors.lightBlue;
-                    label = AppLocalizations.of(context).notificationsChannelTelegram;
+                    label = appL10n().notificationsChannelTelegram;
                     break;
                   case 'bale':
                     icon = Icons.chat_bubble_outline;
                     color = Colors.indigo;
-                    label = AppLocalizations.of(context).yes;
+                    label = appL10n().yes;
                     break;
                   case 'inapp':
                     icon = Icons.notifications_active_outlined;
                     color = SemanticColorResolver.warning(context);
-                    label = AppLocalizations.of(context).notifHistInApp;
+                    label = appL10n().notifHistInApp;
                     break;
                   default:
                     icon = Icons.notifications_outlined;
@@ -110,14 +111,14 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             TextColumn(
               'event_title',
-              AppLocalizations.of(context).notifHistEventType,
+              appL10n().notifHistEventType,
               width: ColumnWidth.large,
               sortable: true,
               searchable: true,
             ),
             CustomColumn(
               'status',
-              AppLocalizations.of(context).loanFacilitySummaryStatus,
+              appL10n().loanFacilitySummaryStatus,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final status = item['status'] as String? ?? 'pending';
@@ -129,17 +130,17 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                   case 'sent':
                     bgColor = SemanticColorResolver.positive(context).withValues(alpha: 0.18);
                     textColor = SemanticColorResolver.positive(context);
-                    label = AppLocalizations.of(context).taxStatusSent;
+                    label = appL10n().taxStatusSent;
                     break;
                   case 'failed':
                     bgColor = SemanticColorResolver.negative(context).withValues(alpha: 0.18);
                     textColor = SemanticColorResolver.negative(context);
-                    label = AppLocalizations.of(context).statusFailed;
+                    label = appL10n().statusFailed;
                     break;
                   case 'pending':
                     bgColor = SemanticColorResolver.warning(context).withValues(alpha: 0.18);
                     textColor = SemanticColorResolver.warning(context);
-                    label = AppLocalizations.of(context).pending;
+                    label = appL10n().pending;
                     break;
                   default:
                     bgColor = Colors.grey.shade100;
@@ -169,7 +170,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             CustomColumn(
               'payload',
-              AppLocalizations.of(context).aNotificationTemplatesAdminPageBody,
+              appL10n().aNotificationTemplatesAdminPageBody,
               width: ColumnWidth.large,
               builder: (item, index) {
                 final payload = item['payload'] as Map<String, dynamic>? ?? {};
@@ -182,7 +183,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                   // نمایش کد OTP کامل
                   final code = payload['code'] as String?;
                   if (code != null) {
-                    content = AppLocalizations.of(context).rpCodeP0('${code}');
+                    content = appL10n().rpCodeP0('${code}');
                   }
                 } else if (payload.containsKey('subject')) {
                   content = payload['subject'] as String? ?? '';
@@ -209,7 +210,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             DateColumn(
               'created_at',
-              AppLocalizations.of(context).dateTimeLabel,
+              appL10n().dateTimeLabel,
               width: ColumnWidth.medium,
               sortable: true,
               showTime: true,
@@ -224,7 +225,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             CustomColumn(
               'error_message',
-              AppLocalizations.of(context).error,
+              appL10n().error,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final errorMessage = item['error_message'] as String?;
@@ -276,7 +277,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
           enableGlobalSearch: true,
           showRefreshButton: true,
           showBackButton: false,
-          emptyStateMessage: AppLocalizations.of(context).notifHistNoNotificationsFound,
+          emptyStateMessage: appL10n().notifHistNoNotificationsFound,
           tableId: 'notification_history',
           onRowTap: (item) {
             _showNotificationDetails(context, item);
@@ -334,7 +335,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).notifHistNotificationDetails,
+                    appL10n().notifHistNotificationDetails,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -352,24 +353,24 @@ class _NotificationDetailsDialog extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDetailRow(AppLocalizations.of(context).workflowFieldPersonId, notification['id'].toString()),
-                    _buildDetailRow(AppLocalizations.of(context).aNotificationModerationQueuePageChannel, _getChannelLabel(channel)),
-                    _buildDetailRow(AppLocalizations.of(context).notifHistEventType, notification['event_title'] as String? ?? '-'),
-                    _buildDetailRow(AppLocalizations.of(context).loanFacilitySummaryStatus, _getStatusLabel(status)),
+                    _buildDetailRow(appL10n().workflowFieldPersonId, notification['id'].toString()),
+                    _buildDetailRow(appL10n().aNotificationModerationQueuePageChannel, _getChannelLabel(channel)),
+                    _buildDetailRow(appL10n().notifHistEventType, notification['event_title'] as String? ?? '-'),
+                    _buildDetailRow(appL10n().loanFacilitySummaryStatus, _getStatusLabel(status)),
                     if (createdAt != null)
                       _buildDetailRow(
-                        AppLocalizations.of(context).dateTimeLabel,
+                        appL10n().dateTimeLabel,
                         HesabixDateUtils.formatDateTime(
                           DateTime.tryParse(createdAt),
                           calendarController.isJalali,
                         ),
                       ),
                     if (retryCount > 0)
-                      _buildDetailRow(AppLocalizations.of(context).workflowConfigFieldRetryCount, retryCount.toString()),
+                      _buildDetailRow(appL10n().workflowConfigFieldRetryCount, retryCount.toString()),
                     if (errorMessage != null && errorMessage.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
-                        AppLocalizations.of(context).notifHistErrorMessage,
+                        appL10n().notifHistErrorMessage,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: SemanticColorResolver.negative(context),
@@ -391,7 +392,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
                     ],
                     const SizedBox(height: 16),
                     Text(
-                      AppLocalizations.of(context).aNotificationModerationQueuePageContent,
+                      appL10n().aNotificationModerationQueuePageContent,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -416,7 +417,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context).close),
+                  child: Text(appL10n().close),
                 ),
               ],
             ),
@@ -463,7 +464,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
         children: [
           if (code != null) ...[
             Text(
-              AppLocalizations.of(context).notifHistOtpCode,
+              appL10n().notifHistOtpCode,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
@@ -491,7 +492,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
           ],
           if (expiryMinutes != null) ...[
             const SizedBox(height: 12),
-            Text(AppLocalizations.of(context).notifHistValidForP0Minutes('${expiryMinutes}')),
+            Text(appL10n().notifHistValidForP0Minutes('${expiryMinutes}')),
           ],
         ],
       );
@@ -531,15 +532,15 @@ class _NotificationDetailsDialog extends StatelessWidget {
   String _getChannelLabel(String channel) {
     switch (channel) {
       case 'email':
-        return AppLocalizations.of(context).email;
+        return appL10n().email;
       case 'sms':
-        return AppLocalizations.of(context).notificationsChannelSms;
+        return appL10n().notificationsChannelSms;
       case 'telegram':
-        return AppLocalizations.of(context).notificationsChannelTelegram;
+        return appL10n().notificationsChannelTelegram;
       case 'bale':
-        return AppLocalizations.of(context).yes;
+        return appL10n().yes;
       case 'inapp':
-        return AppLocalizations.of(context).notifHistInApp;
+        return appL10n().notifHistInApp;
       default:
         return channel;
     }
@@ -548,11 +549,11 @@ class _NotificationDetailsDialog extends StatelessWidget {
   String _getStatusLabel(String status) {
     switch (status) {
       case 'sent':
-        return AppLocalizations.of(context).taxStatusSent;
+        return appL10n().taxStatusSent;
       case 'failed':
-        return AppLocalizations.of(context).statusFailed;
+        return appL10n().statusFailed;
       case 'pending':
-        return AppLocalizations.of(context).pending;
+        return appL10n().pending;
       default:
         return status;
     }

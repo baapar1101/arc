@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../core/date_utils.dart';
 import '../core/calendar_controller.dart';
@@ -172,7 +173,7 @@ class _DateInputFieldState extends State<DateInputField> {
     if (text.isEmpty) {
       return null;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isJalali = widget.calendarController.isJalali == true;
     final parsed = HesabixDateUtils.parseFromDisplay(text, isJalali);
     if (parsed == null) {
@@ -236,7 +237,7 @@ class _DateInputFieldState extends State<DateInputField> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return TextFormField(
       key: _formFieldKey,

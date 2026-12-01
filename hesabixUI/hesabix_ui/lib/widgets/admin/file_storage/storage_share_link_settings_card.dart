@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api_client.dart';
@@ -58,11 +59,11 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
     try {
       await _service.updateShareLinkSettings(_urlController.text.trim());
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).storLinkPublicLinkUrlSaved);
+        SnackBarHelper.showSuccess(context, message: appL10n().storLinkPublicLinkUrlSaved);
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -84,7 +85,7 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                     children: [
                       Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
                       const SizedBox(height: 8),
-                      FilledButton.tonal(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      FilledButton.tonal(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   )
                 : Form(
@@ -98,7 +99,7 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                AppLocalizations.of(context).storLinkAppUrlForPublicLinks,
+                                appL10n().storLinkAppUrlForPublicLinks,
                                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                               ),
                             ),
@@ -106,8 +107,8 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          AppLocalizations.of(context).storLinkUsedForStorageFileSharesAnd
-                          AppLocalizations.of(context).storLinkTheValueIsStoredInSystem,
+                          appL10n().storLinkUsedForStorageFileSharesAnd +
+                          appL10n().storLinkTheValueIsStoredInSystem,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -123,13 +124,13 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                           ),
                           validator: (value) {
                             final text = (value ?? '').trim();
-                            if (text.isEmpty) return AppLocalizations.of(context).aShareLinkSettingsPageUrlIsRequired;
+                            if (text.isEmpty) return appL10n().aShareLinkSettingsPageUrlIsRequired;
                             final lower = text.toLowerCase();
                             if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
                               return 'با http:// یا https:// شروع شود';
                             }
                             if (lower.endsWith('/public')) {
-                              return AppLocalizations.of(context).storLinkDoNotWriteThePublicSuffix;
+                              return appL10n().storLinkDoNotWriteThePublicSuffix;
                             }
                             return null;
                           },
@@ -148,12 +149,12 @@ class _StorageShareLinkSettingsCardState extends State<StorageShareLinkSettingsC
                                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                     )
                                   : const Icon(Icons.save, size: 18),
-                              label: Text(_saving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).save),
+                              label: Text(_saving ? appL10n().saving : appL10n().save),
                             ),
                             OutlinedButton.icon(
                               onPressed: () => context.go('/user/profile/system-settings/share-links'),
                               icon: const Icon(Icons.open_in_new, size: 18),
-                              label: Text(AppLocalizations.of(context).storLinkFullLinkSettingsPage),
+                              label: Text(appL10n().storLinkFullLinkSettingsPage),
                             ),
                           ],
                         ),

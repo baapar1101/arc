@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../core/mobile_launcher_prefs.dart';
@@ -72,7 +73,7 @@ class _MobileLauncherAppearancePageState
     if (!mounted) return;
     SnackBarHelper.show(
       context,
-      message: AppLocalizations.of(context).mobileLauncherColorsSaved,
+      message: appL10n().mobileLauncherColorsSaved,
     );
     context.pop();
   }
@@ -81,7 +82,7 @@ class _MobileLauncherAppearancePageState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final bg = Color(_selectedArgb);
     final light = _isLight(bg);

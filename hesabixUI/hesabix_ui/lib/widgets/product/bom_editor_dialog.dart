@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/bom_models.dart';
@@ -200,7 +201,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).bomEditBillOfMaterials,
+                      appL10n().bomEditBillOfMaterials,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
@@ -224,7 +225,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              AppLocalizations.of(context).bomDefault,
+                              appL10n().bomDefault,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onPrimary,
                               ),
@@ -255,7 +256,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             controller: _nameController,
                             enabled: !_saving,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).bomTitle,
+                              labelText: appL10n().bomTitle,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -265,7 +266,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
+                                return appL10n().bomPleaseEnterTheFormulaTitle;
                               }
                               return null;
                             },
@@ -275,7 +276,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             controller: _versionController,
                             enabled: !_saving,
                             decoration: InputDecoration(
-                              labelText: AppLocalizations.of(context).bomVersion,
+                              labelText: appL10n().bomVersion,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -285,7 +286,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return AppLocalizations.of(context).bomPleaseEnterTheVersion;
+                                return appL10n().bomPleaseEnterTheVersion;
                               }
                               return null;
                             },
@@ -314,7 +315,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   size: 24,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(AppLocalizations.of(context).bomDefault),
+                                Text(appL10n().bomDefault),
                                 const SizedBox(width: 8),
                                 Switch(
                                   value: _isDefault,
@@ -332,7 +333,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               controller: _nameController,
                               enabled: !_saving,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).bomTitle,
+                                labelText: appL10n().bomTitle,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -342,7 +343,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return AppLocalizations.of(context).bomPleaseEnterTheFormulaTitle;
+                                  return appL10n().bomPleaseEnterTheFormulaTitle;
                                 }
                                 return null;
                               },
@@ -354,7 +355,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               controller: _versionController,
                               enabled: !_saving,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).bomVersion,
+                                labelText: appL10n().bomVersion,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -364,7 +365,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return AppLocalizations.of(context).bomPleaseEnterTheVersion;
+                                  return appL10n().bomPleaseEnterTheVersion;
                                 }
                                 return null;
                               },
@@ -394,7 +395,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   size: 24,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(AppLocalizations.of(context).bomDefault),
+                                Text(appL10n().bomDefault),
                                 const SizedBox(width: 8),
                                 Switch(
                                   value: _isDefault,
@@ -411,7 +412,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Tooltip(
-                            message: AppLocalizations.of(context).bomOverallBomYieldPercent0100,
+                            message: appL10n().bomOverallBomYieldPercent0100,
                             child: TextFormField(
                               controller: _yieldController,
                               enabled: !_saving,
@@ -421,7 +422,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                               ],
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).bomOverallYield,
+                                labelText: appL10n().bomOverallYield,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -433,10 +434,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 if (value != null && value.trim().isNotEmpty) {
                                   final yield = double.tryParse(value.replaceAll(',', '.'));
                                   if (yield == null) {
-                                    return AppLocalizations.of(context).bulkPriceInvalidValue;
+                                    return appL10n().bulkPriceInvalidValue;
                                   }
                                   if (yield < 0 || yield > 100) {
-                                    return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
+                                    return appL10n().mustBeBetweenZeroAndHundred;
                                   }
                                 }
                                 return null;
@@ -445,7 +446,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                           ),
                           SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
                           Tooltip(
-                            message: AppLocalizations.of(context).bomOverallBomScrapPercent0100,
+                            message: appL10n().bomOverallBomScrapPercent0100,
                             child: TextFormField(
                               controller: _wastageController,
                               enabled: !_saving,
@@ -455,7 +456,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                               ],
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).bomOverallScrap,
+                                labelText: appL10n().bomOverallScrap,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -467,10 +468,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                 if (value != null && value.trim().isNotEmpty) {
                                   final wastage = double.tryParse(value.replaceAll(',', '.'));
                                   if (wastage == null) {
-                                    return AppLocalizations.of(context).bulkPriceInvalidValue;
+                                    return appL10n().bulkPriceInvalidValue;
                                   }
                                   if (wastage < 0 || wastage > 100) {
-                                    return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
+                                    return appL10n().mustBeBetweenZeroAndHundred;
                                   }
                                 }
                                 return null;
@@ -483,7 +484,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                         children: [
                           Expanded(
                             child: Tooltip(
-                              message: AppLocalizations.of(context).bomOverallBomYieldPercent0100,
+                              message: appL10n().bomOverallBomYieldPercent0100,
                               child: TextFormField(
                                 controller: _yieldController,
                                 enabled: !_saving,
@@ -493,7 +494,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                                 ],
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).bomOverallYield,
+                                  labelText: appL10n().bomOverallYield,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -505,10 +506,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   if (value != null && value.trim().isNotEmpty) {
                                     final yield = double.tryParse(value.replaceAll(',', '.'));
                                     if (yield == null) {
-                                      return AppLocalizations.of(context).bulkPriceInvalidValue;
+                                      return appL10n().bulkPriceInvalidValue;
                                     }
                                     if (yield < 0 || yield > 100) {
-                                      return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
+                                      return appL10n().mustBeBetweenZeroAndHundred;
                                     }
                                   }
                                   return null;
@@ -519,7 +520,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
                           Expanded(
                             child: Tooltip(
-                              message: AppLocalizations.of(context).bomOverallBomScrapPercent0100,
+                              message: appL10n().bomOverallBomScrapPercent0100,
                               child: TextFormField(
                                 controller: _wastageController,
                                 enabled: !_saving,
@@ -529,7 +530,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   FilteringTextInputFormatter.allow(RegExp(r'[-0-9.,]')),
                                 ],
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).bomOverallScrap,
+                                  labelText: appL10n().bomOverallScrap,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -541,10 +542,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                                   if (value != null && value.trim().isNotEmpty) {
                                     final wastage = double.tryParse(value.replaceAll(',', '.'));
                                     if (wastage == null) {
-                                      return AppLocalizations.of(context).bulkPriceInvalidValue;
+                                      return appL10n().bulkPriceInvalidValue;
                                     }
                                     if (wastage < 0 || wastage > 100) {
-                                      return AppLocalizations.of(context).mustBeBetweenZeroAndHundred;
+                                      return appL10n().mustBeBetweenZeroAndHundred;
                                     }
                                   }
                                   return null;
@@ -570,7 +571,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(AppLocalizations.of(context).bomMaterials),
+              Text(appL10n().bomMaterials),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -593,7 +594,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(AppLocalizations.of(context).bomOutputs),
+              Text(appL10n().bomOutputs),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -616,7 +617,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(AppLocalizations.of(context).bomOperations),
+              Text(appL10n().bomOperations),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -832,7 +833,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       });
                     },
                     icon: const Icon(Icons.add),
-                    label: Text(AppLocalizations.of(context).bomAddMaterialLine),
+                    label: Text(appL10n().bomAddMaterialLine),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -842,10 +843,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     ? _buildEmptyState(
                         context,
                         icon: Icons.inventory_2,
-                        title: AppLocalizations.of(context).bomNoMaterialsAreDefined,
+                        title: appL10n().bomNoMaterialsAreDefined,
                         message: isMobile 
-                            ? AppLocalizations.of(context).bomTapAtTheBottomToAdd
-                            : AppLocalizations.of(context).bomTapAddMaterialLineToAdd,
+                            ? appL10n().bomTapAtTheBottomToAdd
+                            : appL10n().bomTapAddMaterialLineToAdd,
                       )
                     : ListView.separated(
                         key: ValueKey('items_list_$_itemsListKey'),
@@ -892,17 +893,17 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                           return await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: Text(AppLocalizations.of(context).bomConfirmDelete),
-                              content: Text(AppLocalizations.of(context).bomDeleteThisLine),
+                              title: Text(appL10n().bomConfirmDelete),
+                              content: Text(appL10n().bomDeleteThisLine),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, false),
-                                  child: Text(AppLocalizations.of(context).bomCancel),
+                                  child: Text(appL10n().bomCancel),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(context, true),
                                   style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-                                  child: Text(AppLocalizations.of(context).bomDelete),
+                                  child: Text(appL10n().bomDelete),
                                 ),
                               ],
                             ),
@@ -953,7 +954,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                 });
               },
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).bomAdd),
+              label: Text(appL10n().bomAdd),
             ),
           ),
       ],
@@ -988,7 +989,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       const SizedBox(width: 8),
                     ],
                     Text(
-                      AppLocalizations.of(context).bomRowP0('${actualLineNo}'),
+                      appL10n().bomRowP0('${actualLineNo}'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -1023,8 +1024,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _itemSelectedProducts[index],
-              label: AppLocalizations.of(context).bomProduct,
-              hintText: AppLocalizations.of(context).bomSearchProduct,
+              label: appL10n().bomProduct,
+              hintText: appL10n().bomSearchProduct,
               onChanged: (product) {
                 setState(() {
                   _itemSelectedProducts[index] = product;
@@ -1034,7 +1035,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       if (pid == widget.bom.productId) {
                         SnackBarHelper.showError(
                           context,
-                          message: AppLocalizations.of(context).bomAProductCannotBeUsedAs,
+                          message: appL10n().bomAProductCannotBeUsedAs,
                         );
                         _itemSelectedProducts[index] = null;
                         _updateItem(index, componentProductId: -1);
@@ -1063,7 +1064,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     controller: qtyCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).bomQuantity,
+                      labelText: appL10n().bomQuantity,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateItem(index, qtyPer: double.tryParse(v)),
@@ -1085,7 +1086,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               controller: wastCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bomScrap,
+                labelText: appL10n().bomScrap,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateItem(index, wastagePercent: double.tryParse(v)),
@@ -1094,7 +1095,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             TextField(
               controller: substCtrl,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bomSubstituteGroup,
+                labelText: appL10n().bomSubstituteGroup,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateItem(index, substituteGroup: v.isEmpty ? null : v),
@@ -1103,8 +1104,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             WarehouseComboboxWidget(
               businessId: widget.businessId,
               selectedWarehouseId: it.suggestedWarehouseId,
-              label: AppLocalizations.of(context).bomSuggestedWarehouse,
-              hintText: AppLocalizations.of(context).bomSelectWarehouse,
+              label: appL10n().bomSuggestedWarehouse,
+              hintText: appL10n().bomSelectWarehouse,
               onChanged: (warehouseId) => _updateItem(index, suggestedWarehouseId: warehouseId),
               selectDefaultWhenUnset: true,
             ),
@@ -1115,7 +1116,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   value: it.isOptional,
                   onChanged: (v) => _updateItem(index, isOptional: v ?? false),
                 ),
-                Text(AppLocalizations.of(context).bomOptional),
+                Text(appL10n().bomOptional),
               ],
             ),
           ],
@@ -1134,7 +1135,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 1: Warning icon (اگر نامعتبر)
           if (!isValid) ...[
             Tooltip(
-              message: AppLocalizations.of(context).bomThisLineIsInvalidSelectA,
+              message: appL10n().bomThisLineIsInvalidSelectA,
               child: Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.negative(context), size: 20),
             ),
             SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1143,8 +1144,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(
             width: 60,
             child: Tooltip(
-              message: AppLocalizations.of(context).bomRowNumberIsSetAutomatically,
-              child: Text(AppLocalizations.of(context).bomRowP0('${actualLineNo}')),
+              message: appL10n().bomRowNumberIsSetAutomatically,
+              child: Text(appL10n().bomRowP0('${actualLineNo}')),
             ),
           ),
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1154,8 +1155,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             child: ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _itemSelectedProducts[index],
-              label: AppLocalizations.of(context).bomProduct,
-              hintText: AppLocalizations.of(context).bomSearchProduct,
+              label: appL10n().bomProduct,
+              hintText: appL10n().bomSearchProduct,
               onChanged: (product) {
                 setState(() {
                   _itemSelectedProducts[index] = product;
@@ -1166,7 +1167,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       if (pid == widget.bom.productId) {
                         SnackBarHelper.showError(
                           context,
-                          message: AppLocalizations.of(context).bomAProductCannotBeUsedAs,
+                          message: appL10n().bomAProductCannotBeUsedAs,
                         );
                         _itemSelectedProducts[index] = null;
                         _updateItem(index, componentProductId: -1);
@@ -1192,12 +1193,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 4: مقدار
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomQuantityOfThisItemNeededTo,
+              message: appL10n().bomQuantityOfThisItemNeededTo,
               child: TextField(
                 controller: qtyCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomQuantity,
+                  labelText: appL10n().bomQuantity,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateItem(index, qtyPer: double.tryParse(v)),
@@ -1218,12 +1219,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 6: پرت %
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomScrapPercentOfThisItemIn,
+              message: appL10n().bomScrapPercentOfThisItemIn,
               child: TextField(
                 controller: wastCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomScrap,
+                  labelText: appL10n().bomScrap,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateItem(index, wastagePercent: double.tryParse(v)),
@@ -1234,11 +1235,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 7: گروه جایگزین
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomSubstituteGroupItemsWithTheSame,
+              message: appL10n().bomSubstituteGroupItemsWithTheSame,
               child: TextField(
                 controller: substCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomSubstituteGroup,
+                  labelText: appL10n().bomSubstituteGroup,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateItem(index, substituteGroup: v.isEmpty ? null : v),
@@ -1249,12 +1250,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 8: انبار پیشنهادی
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomSuggestedWarehouseForIssuingThisMaterial,
+              message: appL10n().bomSuggestedWarehouseForIssuingThisMaterial,
               child: WarehouseComboboxWidget(
                 businessId: widget.businessId,
                 selectedWarehouseId: it.suggestedWarehouseId,
-                label: AppLocalizations.of(context).bomSuggestedWarehouse,
-                hintText: AppLocalizations.of(context).bomSelectWarehouse,
+                label: appL10n().bomSuggestedWarehouse,
+                hintText: appL10n().bomSelectWarehouse,
                 onChanged: (warehouseId) => _updateItem(index, suggestedWarehouseId: warehouseId),
                 selectDefaultWhenUnset: true,
               ),
@@ -1263,7 +1264,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
           // ستون 9: اختیاری
           Tooltip(
-            message: AppLocalizations.of(context).bomIfEnabledThisMaterialIsOptional,
+            message: appL10n().bomIfEnabledThisMaterialIsOptional,
             child: Checkbox(
               value: it.isOptional,
               onChanged: (v) => _updateItem(index, isOptional: v ?? false),
@@ -1292,7 +1293,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               });
             },
             icon: const Icon(Icons.delete_outline),
-            tooltip: AppLocalizations.of(context).bomDeleteLine,
+            tooltip: appL10n().bomDeleteLine,
           ),
         ],
       ),
@@ -1323,7 +1324,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       });
                     },
                     icon: const Icon(Icons.add),
-                    label: Text(AppLocalizations.of(context).bomAddOutputLine),
+                    label: Text(appL10n().bomAddOutputLine),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -1333,10 +1334,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     ? _buildEmptyState(
                         context,
                         icon: Icons.output,
-                        title: AppLocalizations.of(context).bomNoOutputProductsAreDefined,
+                        title: appL10n().bomNoOutputProductsAreDefined,
                         message: isMobile 
-                            ? AppLocalizations.of(context).bomTapAtTheBottomToAdd2
-                            : AppLocalizations.of(context).bomTapAddOutputLineToAdd,
+                            ? appL10n().bomTapAtTheBottomToAdd2
+                            : appL10n().bomTapAddOutputLineToAdd,
                       )
                     : ListView.separated(
                         key: ValueKey('outputs_list_$_outputsListKey'),
@@ -1375,17 +1376,17 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               return await showDialog<bool>(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: Text(AppLocalizations.of(context).bomConfirmDelete),
-                                  content: Text(AppLocalizations.of(context).bomDeleteThisLine),
+                                  title: Text(appL10n().bomConfirmDelete),
+                                  content: Text(appL10n().bomDeleteThisLine),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context, false),
-                                      child: Text(AppLocalizations.of(context).bomCancel),
+                                      child: Text(appL10n().bomCancel),
                                     ),
                                     FilledButton(
                                       onPressed: () => Navigator.pop(context, true),
                                       style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-                                      child: Text(AppLocalizations.of(context).bomDelete),
+                                      child: Text(appL10n().bomDelete),
                                     ),
                                   ],
                                 ),
@@ -1429,7 +1430,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                 });
               },
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).bomAdd),
+              label: Text(appL10n().bomAdd),
             ),
           ),
       ],
@@ -1463,7 +1464,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       const SizedBox(width: 8),
                     ],
                     Text(
-                      AppLocalizations.of(context).bomRowP0('${actualLineNo}'),
+                      appL10n().bomRowP0('${actualLineNo}'),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -1492,8 +1493,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _outputSelectedProducts[index],
-              label: AppLocalizations.of(context).bomOutputProduct,
-              hintText: AppLocalizations.of(context).bomSearchOutputProduct,
+              label: appL10n().bomOutputProduct,
+              hintText: appL10n().bomSearchOutputProduct,
               onChanged: (product) {
                 setState(() {
                   _outputSelectedProducts[index] = product;
@@ -1523,7 +1524,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     controller: ratioCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).bomRatio,
+                      labelText: appL10n().bomRatio,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateOutput(index, ratio: double.tryParse(v)),
@@ -1555,7 +1556,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 1: Warning icon (اگر نامعتبر)
           if (!isValid) ...[
             Tooltip(
-              message: AppLocalizations.of(context).bomThisLineIsInvalidSelectAn,
+              message: appL10n().bomThisLineIsInvalidSelectAn,
               child: Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.negative(context), size: 20),
             ),
             SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1564,8 +1565,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(
             width: 60,
             child: Tooltip(
-              message: AppLocalizations.of(context).bomRowNumberIsSetAutomatically,
-              child: Text(AppLocalizations.of(context).bomRowP0('${actualLineNo}')),
+              message: appL10n().bomRowNumberIsSetAutomatically,
+              child: Text(appL10n().bomRowP0('${actualLineNo}')),
             ),
           ),
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1575,8 +1576,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             child: ProductComboboxWidget(
               businessId: widget.businessId,
               selectedProduct: _outputSelectedProducts[index],
-              label: AppLocalizations.of(context).bomOutputProduct,
-              hintText: AppLocalizations.of(context).bomSearchOutputProduct,
+              label: appL10n().bomOutputProduct,
+              hintText: appL10n().bomSearchOutputProduct,
               onChanged: (product) {
                 setState(() {
                   _outputSelectedProducts[index] = product;
@@ -1603,12 +1604,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 4: نسبت
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomOutputRatioOfThisProductPer,
+              message: appL10n().bomOutputRatioOfThisProductPer,
               child: TextField(
                 controller: ratioCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomRatio,
+                  labelText: appL10n().bomRatio,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOutput(index, ratio: double.tryParse(v)),
@@ -1642,7 +1643,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               });
             },
             icon: const Icon(Icons.delete_outline),
-            tooltip: AppLocalizations.of(context).bomDeleteLine,
+            tooltip: appL10n().bomDeleteLine,
           ),
         ],
       ),
@@ -1673,7 +1674,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                       });
                     },
                     icon: const Icon(Icons.add),
-                    label: Text(AppLocalizations.of(context).bomAddOperation),
+                    label: Text(appL10n().bomAddOperation),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -1683,10 +1684,10 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     ? _buildEmptyState(
                         context,
                         icon: Icons.build,
-                        title: AppLocalizations.of(context).bomNoOperationsAreDefined,
+                        title: appL10n().bomNoOperationsAreDefined,
                         message: isMobile 
-                            ? AppLocalizations.of(context).bomTapAtTheBottomToAdd3
-                            : AppLocalizations.of(context).bomTapAddOperationToAddProduction,
+                            ? appL10n().bomTapAtTheBottomToAdd3
+                            : appL10n().bomTapAddOperationToAddProduction,
                       )
                     : ListView.separated(
                         key: ValueKey('operations_list_$_operationsListKey'),
@@ -1727,17 +1728,17 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                               return await showDialog<bool>(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: Text(AppLocalizations.of(context).bomConfirmDelete),
-                                  content: Text(AppLocalizations.of(context).bomDeleteThisLine),
+                                  title: Text(appL10n().bomConfirmDelete),
+                                  content: Text(appL10n().bomDeleteThisLine),
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context, false),
-                                      child: Text(AppLocalizations.of(context).bomCancel),
+                                      child: Text(appL10n().bomCancel),
                                     ),
                                     FilledButton(
                                       onPressed: () => Navigator.pop(context, true),
                                       style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-                                      child: Text(AppLocalizations.of(context).bomDelete),
+                                      child: Text(appL10n().bomDelete),
                                     ),
                                   ],
                                 ),
@@ -1789,7 +1790,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                 });
               },
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).bomAdd),
+              label: Text(appL10n().bomAdd),
             ),
           ),
       ],
@@ -1815,7 +1816,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppLocalizations.of(context).bomRowP0('${actualLineNo}'),
+                  appL10n().bomRowP0('${actualLineNo}'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1850,7 +1851,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             TextField(
               controller: nameCtrl,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bomOperationName,
+                labelText: appL10n().bomOperationName,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateOperation(index, operationName: v),
@@ -1863,7 +1864,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     controller: fixedCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).bomFixedCost,
+                      labelText: appL10n().bomFixedCost,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateOperation(index, costFixed: double.tryParse(v)),
@@ -1875,7 +1876,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     controller: perCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).bomUnitCost,
+                      labelText: appL10n().bomUnitCost,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (v) => _updateOperation(index, costPerUnit: double.tryParse(v)),
@@ -1887,7 +1888,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             TextField(
               controller: uomCtrl,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bomCostUnit,
+                labelText: appL10n().bomCostUnit,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateOperation(index, costUom: v.isEmpty ? null : v),
@@ -1896,7 +1897,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             TextField(
               controller: wcCtrl,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bomWorkCenter,
+                labelText: appL10n().bomWorkCenter,
                 border: OutlineInputBorder(),
               ),
               onChanged: (v) => _updateOperation(index, workCenter: v.isEmpty ? null : v),
@@ -1918,8 +1919,8 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           SizedBox(
             width: 60,
             child: Tooltip(
-              message: AppLocalizations.of(context).bomRowNumberIsSetAutomatically,
-              child: Text(AppLocalizations.of(context).bomRowP0('${actualLineNo}')),
+              message: appL10n().bomRowNumberIsSetAutomatically,
+              child: Text(appL10n().bomRowP0('${actualLineNo}')),
             ),
           ),
           SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
@@ -1927,11 +1928,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           Expanded(
             flex: 2,
             child: Tooltip(
-              message: AppLocalizations.of(context).bomProductionOperationNameExampleCuttingWelding,
+              message: appL10n().bomProductionOperationNameExampleCuttingWelding,
               child: TextField(
                 controller: nameCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomOperationName,
+                  labelText: appL10n().bomOperationName,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, operationName: v),
@@ -1942,12 +1943,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 3: هزینه ثابت
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomFixedOperationCostNotUsedIn,
+              message: appL10n().bomFixedOperationCostNotUsedIn,
               child: TextField(
                 controller: fixedCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomFixedCost,
+                  labelText: appL10n().bomFixedCost,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, costFixed: double.tryParse(v)),
@@ -1958,12 +1959,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 4: هزینه واحد
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomCostPerUnitNotUsedIn,
+              message: appL10n().bomCostPerUnitNotUsedIn,
               child: TextField(
                 controller: perCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomUnitCost,
+                  labelText: appL10n().bomUnitCost,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, costPerUnit: double.tryParse(v)),
@@ -1974,11 +1975,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 5: واحد هزینه
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomCostUnitNotUsedInThe,
+              message: appL10n().bomCostUnitNotUsedInThe,
               child: TextField(
                 controller: uomCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomCostUnit,
+                  labelText: appL10n().bomCostUnit,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, costUom: v.isEmpty ? null : v),
@@ -1989,11 +1990,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           // ستون 6: ایستگاه کاری
           Expanded(
             child: Tooltip(
-              message: AppLocalizations.of(context).bomWorkCenterOrDepartmentInformationalOnly,
+              message: appL10n().bomWorkCenterOrDepartmentInformationalOnly,
               child: TextField(
                 controller: wcCtrl,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bomWorkCenter,
+                  labelText: appL10n().bomWorkCenter,
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _updateOperation(index, workCenter: v.isEmpty ? null : v),
@@ -2025,7 +2026,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               });
             },
             icon: const Icon(Icons.delete_outline),
-            tooltip: AppLocalizations.of(context).bomDeleteLine,
+            tooltip: appL10n().bomDeleteLine,
           ),
         ],
       ),
@@ -2047,7 +2048,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                     icon: _saving 
                         ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) 
                         : const Icon(Icons.save),
-                    label: Text(AppLocalizations.of(context).bomSave),
+                    label: Text(appL10n().bomSave),
                   ),
                 ),
                 SizedBox(height: ResponsiveHelper.getGridSpacing(context)),
@@ -2055,7 +2056,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: Text(AppLocalizations.of(context).bomCancel),
+                    child: Text(appL10n().bomCancel),
                   ),
                 ),
               ],
@@ -2065,7 +2066,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               children: [
                 OutlinedButton(
                   onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context).bomCancel),
+                  child: Text(appL10n().bomCancel),
                 ),
                 SizedBox(width: ResponsiveHelper.getGridSpacing(context)),
                 FilledButton.icon(
@@ -2073,7 +2074,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   icon: _saving 
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) 
                       : const Icon(Icons.save),
-                  label: Text(AppLocalizations.of(context).bomSave),
+                  label: Text(appL10n().bomSave),
                 ),
               ],
             ),
@@ -2125,9 +2126,9 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
           validator: validator ?? (value) {
             if (value == null || value.trim().isEmpty) return null;
             final num = double.tryParse(value.replaceAll(',', '.'));
-            if (num == null) return AppLocalizations.of(context).bulkPriceInvalidValue;
-            if (min != null && num < min) return AppLocalizations.of(context).bomEdMinimumQuantityP0('${min}');
-            if (max != null && num > max) return AppLocalizations.of(context).bomEdMaximumQuantityP0('${max}');
+            if (num == null) return appL10n().bulkPriceInvalidValue;
+            if (min != null && num < min) return appL10n().bomEdMinimumQuantityP0('${min}');
+            if (max != null && num > max) return appL10n().bomEdMaximumQuantityP0('${max}');
             return null;
           },
           onChanged: (value) {
@@ -2192,7 +2193,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
         child: TextField(
           controller: uomController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).bomUnit,
+            labelText: appL10n().bomUnit,
             border: OutlineInputBorder(),
           ),
           onChanged: (v) => onChanged(v.isEmpty ? null : v),
@@ -2202,18 +2203,18 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     
     return Expanded(
       child: Tooltip(
-        message: AppLocalizations.of(context).bomProductUnitOfMeasureBaseAnd,
+        message: appL10n().bomProductUnitOfMeasureBaseAnd,
         child: DropdownButtonFormField<String?>(
           value: currentUom.isEmpty ? null : currentUom,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).bomUnit,
+            labelText: appL10n().bomUnit,
             border: OutlineInputBorder(),
           ),
           items: [
             // گزینه خالی برای حذف واحد
             DropdownMenuItem<String?>(
               value: null,
-              child: Text(AppLocalizations.of(context).bomNoUnit),
+              child: Text(appL10n().bomNoUnit),
             ),
             // واحدهای موجود
             ...sortedUnits.map((unit) => DropdownMenuItem<String?>(
@@ -2319,11 +2320,11 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
   bool _validateBeforeSave() {
     // اعتبارسنجی نسخه و نام
     if (_versionController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).bomVersionCannotBeEmpty);
+      SnackBarHelper.show(context, message: appL10n().bomVersionCannotBeEmpty);
       return false;
     }
     if (_nameController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).bomTitleCannotBeEmpty);
+      SnackBarHelper.show(context, message: appL10n().bomTitleCannotBeEmpty);
       return false;
     }
 
@@ -2331,14 +2332,14 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     if (_yieldController.text.trim().isNotEmpty) {
       final yield = double.tryParse(_yieldController.text.replaceAll(',', '.'));
       if (yield == null || yield < 0 || yield > 100) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomYieldPercentMustBeBetween0);
+        SnackBarHelper.show(context, message: appL10n().bomYieldPercentMustBeBetween0);
         return false;
       }
     }
     if (_wastageController.text.trim().isNotEmpty) {
       final wastage = double.tryParse(_wastageController.text.replaceAll(',', '.'));
       if (wastage == null || wastage < 0 || wastage > 100) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomScrapPercentMustBeBetween0);
+        SnackBarHelper.show(context, message: appL10n().bomScrapPercentMustBeBetween0);
         return false;
       }
     }
@@ -2362,14 +2363,14 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       // بررسی qty_per مثبت
       if (item.qtyPer <= 0) {
         final originalIndex = _items.indexOf(item);
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomProductionQuantityOnRowP0Must('${originalIndex + 1}'));
+        SnackBarHelper.show(context, message: appL10n().bomProductionQuantityOnRowP0Must('${originalIndex + 1}'));
         return false;
       }
       
       // بررسی wastage_percent در محدوده 0-100
       if (item.wastagePercent != null && (item.wastagePercent! < 0 || item.wastagePercent! > 100)) {
         final originalIndex = _items.indexOf(item);
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomScrapPercentOnRowP0Must('${originalIndex + 1}'));
+        SnackBarHelper.show(context, message: appL10n().bomScrapPercentOnRowP0Must('${originalIndex + 1}'));
         return false;
       }
     }
@@ -2393,7 +2394,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       // بررسی ratio مثبت
       if (output.ratio <= 0) {
         final originalIndex = _outputs.indexOf(output);
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomOutputRatioOnRowP0Must('${originalIndex + 1}'));
+        SnackBarHelper.show(context, message: appL10n().bomOutputRatioOnRowP0Must('${originalIndex + 1}'));
         return false;
       }
     }
@@ -2405,23 +2406,23 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       
       // بررسی نام عملیات خالی نباشد
       if (op.operationName.trim().isEmpty) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomOperationNameOnRowP0Cannot('${i + 1}'));
+        SnackBarHelper.show(context, message: appL10n().bomOperationNameOnRowP0Cannot('${i + 1}'));
         return false;
       }
       
       // بررسی هزینه‌های منفی
       if (op.costFixed != null && op.costFixed! < 0) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomFixedCostOnRowP0Cannot('${i + 1}'));
+        SnackBarHelper.show(context, message: appL10n().bomFixedCostOnRowP0Cannot('${i + 1}'));
         return false;
       }
       if (op.costPerUnit != null && op.costPerUnit! < 0) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomUnitCostOnRowP0Cannot('${i + 1}'));
+        SnackBarHelper.show(context, message: appL10n().bomUnitCostOnRowP0Cannot('${i + 1}'));
         return false;
       }
       
       // بررسی line_no تکراری
       if (operationLineNos.contains(op.lineNo)) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).bomOperationRowNumberP0IsDuplicated('${op.lineNo}'));
+        SnackBarHelper.show(context, message: appL10n().bomOperationRowNumberP0IsDuplicated('${op.lineNo}'));
         return false;
       }
       operationLineNos.add(op.lineNo);
@@ -2440,7 +2441,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.warning(context), size: 28),
             SizedBox(width: 12),
             Expanded(
-              child: Text(AppLocalizations.of(context).bomWarningTheBomProductIsNot),
+              child: Text(appL10n().bomWarningTheBomProductIsNot),
             ),
           ],
         ),
@@ -2450,7 +2451,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context).bomBomProductP0IsNotDefined('${productName}'),
+                appL10n().bomBomProductP0IsNotDefined('${productName}'),
                 style: TextStyle(fontSize: 15),
               ),
               const SizedBox(height: 16),
@@ -2465,22 +2466,22 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      AppLocalizations.of(context).bomRecommendation,
+                      appL10n().bomRecommendation,
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     SizedBox(height: 8),
                     Text(
-                      AppLocalizations.of(context).bomTheBomProductShouldBeDefined,
+                      appL10n().bomTheBomProductShouldBeDefined,
                       style: TextStyle(fontSize: 13),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      AppLocalizations.of(context).bomThisLetsTheBillOfMaterials,
+                      appL10n().bomThisLetsTheBillOfMaterials,
                       style: TextStyle(fontSize: 13),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      AppLocalizations.of(context).bomOnTheProductionInvoiceThisProduct,
+                      appL10n().bomOnTheProductionInvoiceThisProduct,
                       style: TextStyle(fontSize: 13),
                     ),
                   ],
@@ -2488,7 +2489,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
               ),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).bomAddTheBomProductToThe,
+                appL10n().bomAddTheBomProductToThe,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ],
@@ -2497,12 +2498,12 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).bomNoContinueWithoutAdding),
+            child: Text(appL10n().bomNoContinueWithoutAdding),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop(true),
             icon: const Icon(Icons.add_circle_outline),
-            label: Text(AppLocalizations.of(context).bomYesAddIt),
+            label: Text(appL10n().bomYesAddIt),
           ),
         ],
       ),
@@ -2521,7 +2522,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
     }
 
     // دریافت اطلاعات محصول برای نمایش نام و واحد
-    String productName = AppLocalizations.of(context).invLeftProductP0('${widget.bom.productId}');
+    String productName = appL10n().invLeftProductP0('${widget.bom.productId}');
     String? mainUnit;
     
     try {
@@ -2533,7 +2534,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       mainUnit = productData['main_unit']?.toString();
     } catch (e) {
       // در صورت خطا، از نام پیش‌فرض استفاده می‌کنیم
-      debugPrint(AppLocalizations.of(context).bomEdErrorLoadingProductDataP0('${e}'));
+      debugPrint(appL10n().bomEdErrorLoadingProductDataP0('${e}'));
     }
 
     // نمایش دیالوگ تایید
@@ -2562,7 +2563,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
         // نمایش پیام موفقیت
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).bomBomProductP0WasAddedTo('${productName}'),
+          message: appL10n().bomBomProductP0WasAddedTo('${productName}'),
         );
       });
     }
@@ -2627,7 +2628,7 @@ class _BomEditorDialogState extends State<BomEditorDialog> with SingleTickerProv
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).bomErrorSavingP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().bomErrorSavingP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

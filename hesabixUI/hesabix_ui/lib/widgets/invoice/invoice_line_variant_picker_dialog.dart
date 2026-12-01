@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/product_variant_service.dart';
 import '../../utils/error_extractor.dart';
@@ -95,7 +96,7 @@ class _InvoiceLineVariantPickerDialogState extends State<InvoiceLineVariantPicke
   }
 
   void _submit() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final allocations = <Map<String, dynamic>>[];
     num total = 0;
     _qty.forEach((id, ctrl) {
@@ -118,7 +119,7 @@ class _InvoiceLineVariantPickerDialogState extends State<InvoiceLineVariantPicke
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text('${t.productVariantSelectCombination} — ${widget.productName}'),
       content: SizedBox(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:printing/printing.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
 import 'package:hesabix_ui/services/pdf_output_service.dart';
 import '../../utils/error_extractor.dart';
@@ -32,9 +33,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
   String _selectedDocType = 'all';
 
   List<_DocTypeDef> _docTypes(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     return [
-      _DocTypeDef('all', AppLocalizations.of(context).prnSetGeneralSettingsAllInvoices),
+      _DocTypeDef('all', appL10n().prnSetGeneralSettingsAllInvoices),
       _DocTypeDef('invoice_sales', l10n.basalamSyncInvoiceTypeSales),
       _DocTypeDef('invoice_sales_return', l10n.invoiceTypeSalesReturn),
       _DocTypeDef('invoice_purchase', l10n.fixedAssetsViewInvoice),
@@ -89,7 +90,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
     try {
       await PdfOutputService.savePreferences(_outputPreferences, businessId: widget.businessId);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).printDeviceSettingsSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().printDeviceSettingsSaved);
     } catch (e) {
       if (mounted) setState(() => _outputSettingsError = e.toString());
     } finally {
@@ -234,7 +235,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
       _syncFormWithConfig();
 
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.savedSuccessfully);
     } catch (e) {
       if (!mounted) return;
@@ -251,7 +252,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -312,7 +313,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
                         SwitchListTile(
                           title: Text(t.printSettings),
                           subtitle: Text(
-                            AppLocalizations.of(context).prnSetWhenOffGeneralSettingsAllInvoices,
+                            appL10n().prnSetWhenOffGeneralSettingsAllInvoices,
                           ),
                           value: _hasCustomConfigForCurrentType(),
                           onChanged: (v) {
@@ -374,7 +375,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
 
   Widget _buildDeviceOutputSettings(BuildContext context) {
     if (kIsWeb) return const SizedBox.shrink();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isWindows = defaultTargetPlatform == TargetPlatform.windows;
     final title = t.printOutputAndPrinters;
     if (_loadingOutputSettings) {
@@ -475,14 +476,14 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
 
   Widget _buildConfigForm(BuildContext context) {
     final cfg = _currentConfig();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SwitchListTile(
           title: Text(t.printDocuments),
-          subtitle: Text(AppLocalizations.of(context).prnSetShowTheBusinessLogoAtThe),
+          subtitle: Text(appL10n().prnSetShowTheBusinessLogoAtThe),
           value: cfg.showLogo,
           onChanged: (v) {
             setState(() {
@@ -491,8 +492,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowCompanyStampSignature),
-          subtitle: Text(AppLocalizations.of(context).prnSetInsertTheSavedStampAndSignature),
+          title: Text(appL10n().prnSetShowCompanyStampSignature),
+          subtitle: Text(appL10n().prnSetInsertTheSavedStampAndSignature),
           value: cfg.showStamp,
           onChanged: (v) {
             setState(() {
@@ -505,7 +506,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             child: Text(
-              AppLocalizations.of(context).prnSetStampSizeInPdf,
+              appL10n().prnSetStampSizeInPdf,
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -526,7 +527,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
               child: _ScaleSlider(
-                label: AppLocalizations.of(context).prnSetStampScale,
+                label: appL10n().prnSetStampScale,
                 value: cfg.stampScalePercent,
                 onChanged: (v) {
                   setState(() {
@@ -540,7 +541,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             child: Text(
-              AppLocalizations.of(context).prnSetSignatureSizeInPdf,
+              appL10n().prnSetSignatureSizeInPdf,
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -561,7 +562,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
               child: _ScaleSlider(
-                label: AppLocalizations.of(context).prnSetSignatureScale,
+                label: appL10n().prnSetSignatureScale,
                 value: cfg.signatureScalePercent,
                 onChanged: (v) {
                   setState(() {
@@ -574,8 +575,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           const SizedBox(height: 8),
         ],
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowSellerSignatureStampBlock),
-          subtitle: Text(AppLocalizations.of(context).prnSetTheWholeSellerSignatureSectionAt),
+          title: Text(appL10n().prnSetShowSellerSignatureStampBlock),
+          subtitle: Text(appL10n().prnSetTheWholeSellerSignatureSectionAt),
           value: cfg.showSellerSignatureArea,
           onChanged: (v) {
             setState(() {
@@ -584,8 +585,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowBuyerSignatureBlock),
-          subtitle: Text(AppLocalizations.of(context).prnSetEmptyBuyerSignatureFrameAtThe),
+          title: Text(appL10n().prnSetShowBuyerSignatureBlock),
+          subtitle: Text(appL10n().prnSetEmptyBuyerSignatureFrameAtThe),
           value: cfg.showBuyerSignatureArea,
           onChanged: (v) {
             setState(() {
@@ -594,9 +595,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowTheDocumentPartyAccountBalance),
+          title: Text(appL10n().prnSetShowTheDocumentPartyAccountBalance),
           subtitle: Text(
-            AppLocalizations.of(context).prnSetForAProformaCurrentAndProjected,
+            appL10n().prnSetForAProformaCurrentAndProjected,
           ),
           value: cfg.showCustomerBalance,
           onChanged: (v) {
@@ -606,9 +607,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowTheCurrencySymbolNextTo),
+          title: Text(appL10n().prnSetShowTheCurrencySymbolNextTo),
           subtitle: Text(
-            AppLocalizations.of(context).prnSetShowTheInvoiceCurrencySymbolNext,
+            appL10n().prnSetShowTheInvoiceCurrencySymbolNext,
           ),
           value: cfg.showCurrencySymbol,
           onChanged: (v) => setState(() {
@@ -616,8 +617,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           }),
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowRelatedPaymentTransactions),
-          subtitle: Text(AppLocalizations.of(context).prnSetTableOfReceiptsPaymentsLinkedTo),
+          title: Text(appL10n().prnSetShowRelatedPaymentTransactions),
+          subtitle: Text(appL10n().prnSetTableOfReceiptsPaymentsLinkedTo),
           value: cfg.showPayments,
           onChanged: (v) {
             setState(() {
@@ -626,8 +627,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowInstallmentSchedule),
-          subtitle: Text(AppLocalizations.of(context).prnSetForInstallmentSalesPrintTheInstallment),
+          title: Text(appL10n().prnSetShowInstallmentSchedule),
+          subtitle: Text(appL10n().prnSetForInstallmentSalesPrintTheInstallment),
           value: cfg.showInstallmentPlan,
           onChanged: (v) {
             setState(() {
@@ -636,8 +637,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).invLeftQrForOnlineViewValidation),
-          subtitle: Text(AppLocalizations.of(context).prnSetAllowAQrCodeOnThe),
+          title: Text(appL10n().invLeftQrForOnlineViewValidation),
+          subtitle: Text(appL10n().prnSetAllowAQrCodeOnThe),
           value: cfg.showShareQr,
           onChanged: (v) {
             setState(() {
@@ -646,8 +647,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowPrintTimeInThePdf),
-          subtitle: Text(AppLocalizations.of(context).prnSetThePrintTimeTextInThe),
+          title: Text(appL10n().prnSetShowPrintTimeInThePdf),
+          subtitle: Text(appL10n().prnSetThePrintTimeTextInThe),
           value: cfg.showFooterPrintTime,
           onChanged: (v) {
             setState(() {
@@ -656,8 +657,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: Text(AppLocalizations.of(context).prnSetShowTheAuthorInThePdf),
-          subtitle: Text(AppLocalizations.of(context).prnSetTheUsernameWhoSavedTheInvoice),
+          title: Text(appL10n().prnSetShowTheAuthorInThePdf),
+          subtitle: Text(appL10n().prnSetTheUsernameWhoSavedTheInvoice),
           value: cfg.showFooterPreparer,
           onChanged: (v) {
             setState(() {
@@ -667,59 +668,59 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
         ),
         const SizedBox(height: 16),
         Text(
-          AppLocalizations.of(context).prnSetShowTaxAndDiscountAmounts,
+          appL10n().prnSetShowTaxAndDiscountAmounts,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 4),
         Text(
-          AppLocalizations.of(context).prnSetSmartModeIfTheRelatedAmount,
+          appL10n().prnSetSmartModeIfTheRelatedAmount,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetDiscountColumnItemTable,
+          title: appL10n().prnSetDiscountColumnItemTable,
           value: cfg.lineDiscountDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineDiscountDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetTaxColumnItemTable,
+          title: appL10n().prnSetTaxColumnItemTable,
           value: cfg.lineTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineTaxDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetAmountBeforeDiscountColumnItemTable,
+          title: appL10n().prnSetAmountBeforeDiscountColumnItemTable,
           value: cfg.lineAmountBeforeDiscountDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineAmountBeforeDiscountDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetAmountBeforeTaxColumnItemTable,
+          title: appL10n().prnSetAmountBeforeTaxColumnItemTable,
           value: cfg.lineAmountBeforeTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineAmountBeforeTaxDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetDiscountRowFinancialSummary,
+          title: appL10n().prnSetDiscountRowFinancialSummary,
           value: cfg.summaryDiscountDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(summaryDiscountDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetAmountBeforeTaxRowFinancialSummary,
+          title: appL10n().prnSetAmountBeforeTaxRowFinancialSummary,
           value: cfg.summaryAmountWithoutTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(summaryAmountWithoutTaxDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: AppLocalizations.of(context).prnSetTaxRowFinancialSummary,
+          title: appL10n().prnSetTaxRowFinancialSummary,
           value: cfg.summaryTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(summaryTaxDisplay: v));
@@ -730,8 +731,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           controller: _footerController,
           maxLines: 4,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).prnSetFixedTextAtTheEndOf,
-            hintText: AppLocalizations.of(context).prnSetExampleThisInvoiceIsIssuedUnder,
+            labelText: appL10n().prnSetFixedTextAtTheEndOf,
+            hintText: appL10n().prnSetExampleThisInvoiceIsIssuedUnder,
             border: OutlineInputBorder(),
           ),
         ),
@@ -1020,9 +1021,9 @@ class _TaxDiscountDisplayModeTile extends StatelessWidget {
   });
 
   Map<String, String> _labels(BuildContext context) => {
-    _PrintConfig.displaySmart: AppLocalizations.of(context).prnSetSmart,
-    _PrintConfig.displayAlways: AppLocalizations.of(context).prnSetAlways,
-    _PrintConfig.displayNever: AppLocalizations.of(context).prnSetNever,
+    _PrintConfig.displaySmart: appL10n().prnSetSmart,
+    _PrintConfig.displayAlways: appL10n().prnSetAlways,
+    _PrintConfig.displayNever: appL10n().prnSetNever,
   };
 
   @override
@@ -1088,22 +1089,22 @@ class _ScalePresetRow extends StatelessWidget {
       runSpacing: 8,
       children: [
         ChoiceChip(
-          label: Text(AppLocalizations.of(context).prnSetSmall),
+          label: Text(appL10n().prnSetSmall),
           selected: selected == 'small',
           onSelected: (_) => onChanged(70),
         ),
         ChoiceChip(
-          label: Text(AppLocalizations.of(context).medium),
+          label: Text(appL10n().medium),
           selected: selected == 'medium',
           onSelected: (_) => onChanged(100),
         ),
         ChoiceChip(
-          label: Text(AppLocalizations.of(context).prnSetLarge),
+          label: Text(appL10n().prnSetLarge),
           selected: selected == 'large',
           onSelected: (_) => onChanged(140),
         ),
         ChoiceChip(
-          label: Text(_isCustomScale(value) ? AppLocalizations.of(context).prnSetCustomP0('${value}') : AppLocalizations.of(context).productCommercialInsightsPresetCustom),
+          label: Text(_isCustomScale(value) ? appL10n().prnSetCustomP0('${value}') : appL10n().productCommercialInsightsPresetCustom),
           selected: selected == 'custom',
           onSelected: (_) {
             if (!_isCustomScale(value)) {
@@ -1134,7 +1135,7 @@ class _ScaleSlider extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(AppLocalizations.of(context).prnSetP0P1('${label}', '${value}'))),
+            Expanded(child: Text(appL10n().prnSetP0P1('${label}', '${value}'))),
           ],
         ),
         Slider(
@@ -1142,7 +1143,7 @@ class _ScaleSlider extends StatelessWidget {
           min: 50,
           max: 200,
           divisions: 30,
-          label: AppLocalizations.of(context).crmEntLeftP0('${value}'),
+          label: appL10n().crmEntLeftP0('${value}'),
           onChanged: (v) => onChanged(v.round()),
         ),
       ],

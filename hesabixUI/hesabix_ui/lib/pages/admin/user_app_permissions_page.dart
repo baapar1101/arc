@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_users_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 import 'admin_compact_scaffold.dart';
@@ -36,20 +37,20 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
 
   String _permissionLabel(String key) {
     return switch (key) {
-      'support_operator' => AppLocalizations.of(context).aUserAppPermissionsPageSupportOperator,
-      'system_settings' => AppLocalizations.of(context).systemSettings,
-      'user_management' => AppLocalizations.of(context).userManagement,
-      'business_management' => AppLocalizations.of(context).aUserAppPermissionsPageBusinessManagement,
+      'support_operator' => appL10n().aUserAppPermissionsPageSupportOperator,
+      'system_settings' => appL10n().systemSettings,
+      'user_management' => appL10n().userManagement,
+      'business_management' => appL10n().aUserAppPermissionsPageBusinessManagement,
       _ => key,
     };
   }
 
   String _permissionDescription(String key) {
     return switch (key) {
-      'support_operator' => AppLocalizations.of(context).aUserAppPermissionsPageSupportDeskAndTickets,
-      'system_settings' => AppLocalizations.of(context).aUserAppPermissionsPageApplicationWideSettings,
-      'user_management' => AppLocalizations.of(context).aUserAppPermissionsPageApplicationUsers,
-      'business_management' => AppLocalizations.of(context).aUserAppPermissionsPageSystemBusinesses,
+      'support_operator' => appL10n().aUserAppPermissionsPageSupportDeskAndTickets,
+      'system_settings' => appL10n().aUserAppPermissionsPageApplicationWideSettings,
+      'user_management' => appL10n().aUserAppPermissionsPageApplicationUsers,
+      'business_management' => appL10n().aUserAppPermissionsPageSystemBusinesses,
       _ => '',
     };
   }
@@ -80,7 +81,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -100,7 +101,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
       await _service.updateUserAppPermissions(widget.userId, _permissions);
       
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(t.settingsSavedSuccessfully),
@@ -111,7 +112,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -129,7 +130,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
   }
 
   Future<void> _confirmAndSetAllAppPermissions(bool enable) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!enable) {
       final ok = await showDialog<bool>(
         context: context,
@@ -159,10 +160,10 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aUserAppPermissionsPageAppPermissions,
+      title: appL10n().aUserAppPermissionsPageAppPermissions,
       subtitle: widget.userEmail,
       actions: [
         if (!_isLoading)
@@ -188,7 +189,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
                         child: Text(widget.userEmail[0].toUpperCase()),
                       ),
                       title: Text(widget.userEmail),
-                      subtitle: Text(AppLocalizations.of(context).aUserAppPermissionsPageApplicationPermissions, style: context.settingsHub.cardSubtitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      subtitle: Text(appL10n().aUserAppPermissionsPageApplicationPermissions, style: context.settingsHub.cardSubtitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     ),
                   ),
                   
@@ -200,7 +201,7 @@ class _UserAppPermissionsPageState extends State<UserAppPermissionsPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).permissions,
+                          appL10n().permissions,
                           style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
                         ),
                       ),

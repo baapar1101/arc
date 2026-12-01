@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../models/invoice_tag_ref.dart';
 import '../../utils/error_extractor.dart';
@@ -82,17 +83,17 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
         content: TextField(
           controller: ctrl,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).invTagTagName,
+            labelText: appL10n().invTagTagName,
             border: OutlineInputBorder(),
           ),
           autofocus: true,
           onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text(AppLocalizations.of(context).submit),
+            child: Text(appL10n().submit),
           ),
         ],
       ),
@@ -109,7 +110,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
   }
 
   Future<void> _createTag() async {
-    final name = await _promptTagName(title: AppLocalizations.of(context).crmSetNewTag);
+    final name = await _promptTagName(title: appL10n().crmSetNewTag);
     if (name == null || name.isEmpty) return;
     try {
       final res = await widget.apiClient.post<Map<String, dynamic>>(
@@ -137,7 +138,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
 
   Future<void> _editTag(InvoiceTagRef tag) async {
     if (tag.isSystem) return;
-    final name = await _promptTagName(title: AppLocalizations.of(context).invTagEditTag, initial: tag.name);
+    final name = await _promptTagName(title: appL10n().invTagEditTag, initial: tag.name);
     if (name == null || name.isEmpty || name == tag.name) return;
     try {
       await _patchTag(tag.id, {'name': name});
@@ -156,14 +157,14 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).invTagDeleteTag),
-        content: Text(AppLocalizations.of(context).invTagDeleteTagP0('${tag.name}')),
+        title: Text(appL10n().invTagDeleteTag),
+        content: Text(appL10n().invTagDeleteTagP0('${tag.name}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -200,7 +201,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
               dense: true,
               visualDensity: VisualDensity.compact,
               leading: const Icon(Icons.edit_outlined, size: 20),
-              title: Text(AppLocalizations.of(context).invTagEditName),
+              title: Text(appL10n().invTagEditName),
               onTap: () {
                 Navigator.pop(ctx);
                 _editTag(tag);
@@ -210,7 +211,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
               dense: true,
               visualDensity: VisualDensity.compact,
               leading: Icon(Icons.delete_outline, size: 20, color: theme.colorScheme.error),
-              title: Text(AppLocalizations.of(context).reportTemplateDelete, style: TextStyle(color: theme.colorScheme.error)),
+              title: Text(appL10n().reportTemplateDelete, style: TextStyle(color: theme.colorScheme.error)),
               onTap: () {
                 Navigator.pop(ctx);
                 _deleteTag(tag);
@@ -242,7 +243,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
     );
     if (t.isSystem) return chip;
     return Tooltip(
-      message: AppLocalizations.of(context).invTagHoldToEditOrDelete,
+      message: appL10n().invTagHoldToEditOrDelete,
       child: GestureDetector(
         onLongPress: () => _showTagMenu(t),
         child: chip,
@@ -257,7 +258,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
       return Row(
         children: [
           if (!widget.embedded)
-            Text((widget.label ?? AppLocalizations.of(context).pubShareTags), style: theme.textTheme.titleSmall),
+            Text((widget.label ?? appL10n().pubShareTags), style: theme.textTheme.titleSmall),
           if (!widget.embedded) const SizedBox(width: 8),
           const SizedBox(
             width: 20,
@@ -271,7 +272,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
       return Row(
         children: [
           Expanded(child: Text(_error!, style: TextStyle(color: theme.colorScheme.error))),
-          TextButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+          TextButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
         ],
       );
     }
@@ -281,13 +282,13 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
         if (!widget.embedded)
           Row(
             children: [
-              Text((widget.label ?? AppLocalizations.of(context).pubShareTags), style: theme.textTheme.titleSmall),
+              Text((widget.label ?? appL10n().pubShareTags), style: theme.textTheme.titleSmall),
               if (widget.allowCreate) ...[
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _createTag,
                   icon: const Icon(Icons.add, size: 18),
-                  label: Text(AppLocalizations.of(context).crmSetNewTag),
+                  label: Text(appL10n().crmSetNewTag),
                 ),
               ],
             ],
@@ -297,7 +298,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
             children: [
               Expanded(
                 child: Text(
-                  (widget.label ?? AppLocalizations.of(context).pubShareTags),
+                  (widget.label ?? appL10n().pubShareTags),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -307,7 +308,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
                 TextButton.icon(
                   onPressed: _createTag,
                   icon: const Icon(Icons.add, size: 18),
-                  label: Text(AppLocalizations.of(context).crmSetNewTag),
+                  label: Text(appL10n().crmSetNewTag),
                 ),
             ],
           ),

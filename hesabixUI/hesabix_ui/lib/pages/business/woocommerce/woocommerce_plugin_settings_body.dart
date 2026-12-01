@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/woocommerce_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -95,7 +96,7 @@ class _WoocommercePluginSettingsBodyState
   }
 
   Future<void> _saveSettings() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canWooCommerceManage()) return;
     setState(() => _saving = true);
     try {
@@ -129,7 +130,7 @@ class _WoocommercePluginSettingsBodyState
   }
 
   Future<void> _testBridge() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canWooCommerceView()) return;
     setState(() {
       _testing = true;
@@ -193,7 +194,7 @@ class _WoocommercePluginSettingsBodyState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     if (!_canWooCommerceView()) {
       return Center(

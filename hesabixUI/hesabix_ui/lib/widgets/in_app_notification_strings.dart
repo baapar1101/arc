@@ -1,9 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// رشته‌های بخش هشدار in-app از ARB.
 class InAppNotificationStrings {
-  static AppLocalizations _l10n(BuildContext context) => AppLocalizations.of(context);
+  static AppLocalizations _l10n(BuildContext context) => appL10n();
 
   static String behaviorSectionTitle(BuildContext context) => _l10n(context).inAppBehaviorTitle;
 

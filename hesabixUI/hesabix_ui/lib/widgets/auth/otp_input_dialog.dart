@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 
@@ -45,7 +46,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
 
   Future<void> _handleVerify() async {
     if (_otp.length != 6) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpDlgTheVerificationCodeMustBe6);
+      SnackBarHelper.showError(context, message: appL10n().otpDlgTheVerificationCodeMustBe6);
       return;
     }
 
@@ -57,7 +58,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
       if (success) {
         Navigator.of(context).pop(true);
       } else {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpDlgTheVerificationCodeIsIncorrect);
+        SnackBarHelper.showError(context, message: appL10n().otpDlgTheVerificationCodeIsIncorrect);
         _pinKey.currentState?.clear();
         setState(() => _otp = '');
       }
@@ -65,7 +66,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).verifyPgVerificationErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().verifyPgVerificationErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _verifying = false);
@@ -79,7 +80,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
     try {
       await widget.onResend!();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).verifyPgANewCodeWasSent);
+      SnackBarHelper.show(context, message: appL10n().verifyPgANewCodeWasSent);
       _startResendCooldown();
       _pinKey.currentState?.clear();
       setState(() => _otp = '');
@@ -87,7 +88,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).verifyPgResendErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().verifyPgResendErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _resending = false);
@@ -98,7 +99,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -176,7 +177,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    AppLocalizations.of(context).otpDlgDidNotReceiveTheCode,
+                    appL10n().otpDlgDidNotReceiveTheCode,
                     style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                   TextButton(
@@ -191,7 +192,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
                             ),
                           )
                         : Text(
-                            _resendCooldown > 0 ? AppLocalizations.of(context).otpDlgResendP0S('${_resendCooldown}') : AppLocalizations.of(context).otpDlgResend,
+                            _resendCooldown > 0 ? appL10n().otpDlgResendP0S('${_resendCooldown}') : appL10n().otpDlgResend,
                           ),
                   ),
                 ],

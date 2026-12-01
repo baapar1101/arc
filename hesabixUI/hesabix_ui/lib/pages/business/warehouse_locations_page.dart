@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/warehouse_model.dart';
@@ -15,7 +16,7 @@ import '../../core/hesabix_back.dart';
 import '../../core/hesabix_back.dart';
 
 Map<String, String> _locationKinds(BuildContext context) {
-  final l10n = AppLocalizations.of(context);
+  final l10n = appL10n();
   return {
     'zone': l10n.whLocKindZone,
     'aisle': l10n.whLocKindAisle,
@@ -166,7 +167,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               ListTile(
-                title: Text(AppLocalizations.of(context).whLocAllPlacementsInThisWarehouse),
+                title: Text(appL10n().whLocAllPlacementsInThisWarehouse),
                 leading: const Icon(Icons.all_inclusive),
                 onTap: () => Navigator.pop(ctx, -1),
               ),
@@ -278,12 +279,12 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            existing == null ? AppLocalizations.of(context).whLocNewLocation : AppLocalizations.of(context).whLocEditLocation,
+                            existing == null ? appL10n().whLocNewLocation : appL10n().whLocEditLocation,
                             style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _warehouse?.name ?? AppLocalizations.of(context).advancedProductionColWarehouse,
+                            _warehouse?.name ?? appL10n().advancedProductionColWarehouse,
                             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                           ),
                           if (parentSummary != null) ...[
@@ -306,7 +307,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            AppLocalizations.of(context).whLocAddAsAChildLocation,
+                                            appL10n().whLocAddAsAChildLocation,
                                             style: tt.labelSmall?.copyWith(color: cs.primary),
                                           ),
                                           const SizedBox(height: 2),
@@ -331,7 +332,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _locationDialogSectionTitle(ctx, AppLocalizations.of(context).whLocIdAndName, Icons.tag_outlined, first: true),
+                        _locationDialogSectionTitle(ctx, appL10n().whLocIdAndName, Icons.tag_outlined, first: true),
                         CodeFieldWidget(
                           key: ValueKey<Object?>(
                             existing == null ? 'loc_new' : 'loc_edit_${existing['id']}',
@@ -342,8 +343,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                           showAutoManualToggle: existing == null,
                           showInlineAutoToggle: existing == null,
                           isRequired: true,
-                          label: AppLocalizations.of(context).whLocLocationCode,
-                          hintText: AppLocalizations.of(context).whLocExampleLoc202604190001,
+                          label: appL10n().whLocLocationCode,
+                          hintText: appL10n().whLocExampleLoc202604190001,
                           onChanged: (v) => manualLocationCode = v,
                           onAutoGenerateChanged: existing == null
                               ? (auto) {
@@ -356,7 +357,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
-                              AppLocalizations.of(context).whLocTheCodeIsGeneratedFromThe,
+                              appL10n().whLocTheCodeIsGeneratedFromThe,
                               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                             ),
                           ),
@@ -365,25 +366,25 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                           controller: nameCtrl,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).displayName,
-                            hintText: AppLocalizations.of(context).whLocExampleAisleAShelf3,
+                            labelText: appL10n().displayName,
+                            hintText: appL10n().whLocExampleAisleAShelf3,
                             filled: true,
                             fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return AppLocalizations.of(context).whLocDisplayNameIsRequired;
+                              return appL10n().whLocDisplayNameIsRequired;
                             }
                             return null;
                           },
                         ),
-                        _locationDialogSectionTitle(ctx, AppLocalizations.of(context).whLocLocationType, Icons.category_outlined),
+                        _locationDialogSectionTitle(ctx, appL10n().whLocLocationType, Icons.category_outlined),
                         DropdownButtonFormField<String>(
                           key: ValueKey(kind),
                           initialValue: kind,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).whLocTypeInTheHierarchy,
+                            labelText: appL10n().whLocTypeInTheHierarchy,
                             filled: true,
                             fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -404,7 +405,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                               .toList(),
                           onChanged: (v) => setLocal(() => kind = v ?? 'zone'),
                         ),
-                        _locationDialogSectionTitle(ctx, AppLocalizations.of(context).whLocDisplayAndStatus, Icons.tune_outlined),
+                        _locationDialogSectionTitle(ctx, appL10n().whLocDisplayAndStatus, Icons.tune_outlined),
                         Material(
                           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(12),
@@ -417,8 +418,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                   controller: sortOrderCtrl,
                                   keyboardType: TextInputType.number,
                                   decoration: InputDecoration(
-                                    labelText: AppLocalizations.of(context).whLocOrderInTheTree,
-                                    hintText: AppLocalizations.of(context).whLocSmallerNumbersAppearHigherForExample,
+                                    labelText: appL10n().whLocOrderInTheTree,
+                                    hintText: appL10n().whLocSmallerNumbersAppearHigherForExample,
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                     isDense: true,
                                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -426,7 +427,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                   validator: (v) {
                                     if (v == null || v.trim().isEmpty) return null;
                                     if (int.tryParse(v.trim()) == null) {
-                                      return AppLocalizations.of(context).repairShopEnterValidNumber;
+                                      return appL10n().repairShopEnterValidNumber;
                                     }
                                     return null;
                                   },
@@ -434,11 +435,11 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 const SizedBox(height: 4),
                                 SwitchListTile(
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                                  title: Text(AppLocalizations.of(context).aMarketplacePluginsAdminPageEnabledInTheSystem),
+                                  title: Text(appL10n().aMarketplacePluginsAdminPageEnabledInTheSystem),
                                   subtitle: Text(
                                     active
-                                        ? AppLocalizations.of(context).whLocShownInLocationListsAndPickers
-                                        : AppLocalizations.of(context).whLocInvalidNotOfferedInNewPickers,
+                                        ? appL10n().whLocShownInLocationListsAndPickers
+                                        : appL10n().whLocInvalidNotOfferedInNewPickers,
                                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                                   ),
                                   value: active,
@@ -448,13 +449,13 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                             ),
                           ),
                         ),
-                        _locationDialogSectionTitle(ctx, AppLocalizations.of(context).loanFacilityFieldNotes, Icons.notes_outlined),
+                        _locationDialogSectionTitle(ctx, appL10n().loanFacilityFieldNotes, Icons.notes_outlined),
                         TextField(
                           controller: notesCtrl,
                           minLines: 2,
                           maxLines: 4,
                           decoration: InputDecoration(
-                            hintText: AppLocalizations.of(context).whLocOptionalForWarehouseStaffGuidance,
+                            hintText: appL10n().whLocOptionalForWarehouseStaffGuidance,
                             filled: true,
                             fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -469,7 +470,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   FilledButton.icon(
                     onPressed: () {
@@ -477,7 +478,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       Navigator.pop(ctx, true);
                     },
                     icon: const Icon(Icons.save_outlined, size: 20),
-                    label: Text(AppLocalizations.of(context).save),
+                    label: Text(appL10n().save),
                   ),
                 ],
               );
@@ -526,7 +527,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         );
       }
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).saved);
+      SnackBarHelper.showSuccess(context, message: appL10n().saved);
       await _reloadTree();
     } catch (e) {
       if (!mounted) return;
@@ -542,11 +543,11 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).whLocDeleteLocation),
-        content: Text(AppLocalizations.of(context).whLocDeleteP0ChildLocationsOrPlacements('${loc['name']}')),
+        title: Text(appL10n().whLocDeleteLocation),
+        content: Text(appL10n().whLocDeleteP0ChildLocationsOrPlacements('${loc['name']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).no)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );
@@ -559,7 +560,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
       );
       if (!mounted) return;
       if (deleted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).loanFacilityDeleted);
+        SnackBarHelper.showSuccess(context, message: appL10n().loanFacilityDeleted);
         await _reloadTree();
         await _reloadPlacements();
       }
@@ -591,7 +592,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         return StatefulBuilder(
           builder: (ctx, setLocal) {
             return AlertDialog(
-              title: Text(existing == null ? AppLocalizations.of(context).whLocItemPlacement : AppLocalizations.of(context).whLocEditPlacement),
+              title: Text(existing == null ? appL10n().whLocItemPlacement : appL10n().whLocEditPlacement),
               content: SizedBox(
                 width: 420,
                 child: SingleChildScrollView(
@@ -602,7 +603,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       if (existing == null) ...[
                         TextField(
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).whLocSearchItemsNameOrCode,
+                            labelText: appL10n().whLocSearchItemsNameOrCode,
                           ),
                           onChanged: (v) async {
                             if (v.trim().length < 2) {
@@ -620,7 +621,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                         const SizedBox(height: 8),
                         if (productId != null)
                           Text(
-                            AppLocalizations.of(context).whLocSelectedItemP0('${pickedSummary ?? productId}'),
+                            appL10n().whLocSelectedItemP0('${pickedSummary ?? productId}'),
                             style: Theme.of(ctx).textTheme.bodySmall,
                           ),
                         ...searchResults.map((p) {
@@ -647,7 +648,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       DropdownButtonFormField<int>(
                         key: ValueKey(locationId ?? -1),
                         initialValue: locationId,
-                        decoration: InputDecoration(labelText: AppLocalizations.of(context).whDocWarehouseLocation),
+                        decoration: InputDecoration(labelText: appL10n().whDocWarehouseLocation),
                         items: _flat
                             .map(
                               (loc) => DropdownMenuItem(
@@ -665,13 +666,13 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       const SizedBox(height: 8),
                       TextField(
                         controller: qtyCtrl,
-                        decoration: InputDecoration(labelText: AppLocalizations.of(context).whLocQuantityAtThisLocation),
+                        decoration: InputDecoration(labelText: appL10n().whLocQuantityAtThisLocation),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: notesCtrl,
-                        decoration: InputDecoration(labelText: AppLocalizations.of(context).loanFacilityFieldNotes),
+                        decoration: InputDecoration(labelText: appL10n().loanFacilityFieldNotes),
                         maxLines: 2,
                       ),
                     ],
@@ -679,15 +680,15 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
+                TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
                 FilledButton(
                   onPressed: () async {
                     if (productId == null && existing == null) {
-                      SnackBarHelper.showError(ctx, message: AppLocalizations.of(context).whLocSelectAnItem);
+                      SnackBarHelper.showError(ctx, message: appL10n().whLocSelectAnItem);
                       return;
                     }
                     if (locationId == null) {
-                      SnackBarHelper.showError(ctx, message: AppLocalizations.of(context).whLocSelectALocation);
+                      SnackBarHelper.showError(ctx, message: appL10n().whLocSelectALocation);
                       return;
                     }
                     try {
@@ -717,7 +718,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       }
                       if (ctx.mounted) Navigator.pop(ctx);
                       if (!mounted) return;
-                      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).saved);
+                      SnackBarHelper.showSuccess(context, message: appL10n().saved);
                       await _reloadPlacements();
                     } catch (e) {
                       if (ctx.mounted) {
@@ -725,7 +726,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       }
                     }
                   },
-                  child: Text(AppLocalizations.of(context).save),
+                  child: Text(appL10n().save),
                 ),
               ],
             );
@@ -749,7 +750,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(context).whLocMatchPlacementsToAccountingStock),
+          title: Text(appL10n().whLocMatchPlacementsToAccountingStock),
           content: SizedBox(
             width: 520,
             height: 360,
@@ -757,15 +758,15 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  AppLocalizations.of(context).whLocItemsWithAtLeastOnePlacement,
+                  appL10n().whLocItemsWithAtLeastOnePlacement,
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
-                Text(AppLocalizations.of(context).whLocMeaningfulDifferencesP0('${mismatch ?? 0}')),
+                Text(appL10n().whLocMeaningfulDifferencesP0('${mismatch ?? 0}')),
                 const SizedBox(height: 8),
                 Expanded(
                   child: items.isEmpty
-                      ? Center(child: Text(AppLocalizations.of(context).whLocThereIsNoDataToCompare))
+                      ? Center(child: Text(appL10n().whLocThereIsNoDataToCompare))
                       : ListView.separated(
                           itemCount: items.length,
                           separatorBuilder: (_, index) => const Divider(height: 1),
@@ -776,7 +777,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                               dense: true,
                               title: Text(row['product_name']?.toString() ?? ''),
                               subtitle: Text(
-                                AppLocalizations.of(context).whLocAccountingP0LocationTotalP1Difference('${row['accounting_quantity']}', '${row['placed_quantity_sum']}', '${diff}'),
+                                appL10n().whLocAccountingP0LocationTotalP1Difference('${row['accounting_quantity']}', '${row['placed_quantity_sum']}', '${diff}'),
                               ),
                             );
                           },
@@ -786,7 +787,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(context).close)),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
           ],
         ),
       );
@@ -800,11 +801,11 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).whLocDeletePlacement),
-        content: Text(AppLocalizations.of(context).whLocDeleteTheRecordForP0('${row['product_name']}')),
+        title: Text(appL10n().whLocDeletePlacement),
+        content: Text(appL10n().whLocDeleteTheRecordForP0('${row['product_name']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).no)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );
@@ -816,7 +817,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         placementId: row['id'] as int,
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).loanFacilityDeleted);
+      SnackBarHelper.showSuccess(context, message: appL10n().loanFacilityDeleted);
       await _reloadPlacements();
     } catch (e) {
       if (!mounted) return;
@@ -827,8 +828,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
   @override
   Widget build(BuildContext context) {
     final title = _warehouse == null
-        ? AppLocalizations.of(context).whLocWarehouseLayout
-        : AppLocalizations.of(context).whLocLayoutP0('${_warehouse!.name}');
+        ? appL10n().whLocWarehouseLayout
+        : appL10n().whLocLayoutP0('${_warehouse!.name}');
 
     return Scaffold(
       appBar: AppBar(
@@ -836,12 +837,12 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).whLocMatchStockToPlacements,
+            tooltip: appL10n().whLocMatchStockToPlacements,
             onPressed: _showReconciliationDialog,
             icon: const Icon(Icons.fact_check_outlined),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).whLocRefresh,
+            tooltip: appL10n().whLocRefresh,
             onPressed: () {
               _loadAll();
             },
@@ -866,7 +867,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                             child: Row(
                               children: [
                                 Text(
-                                  AppLocalizations.of(context).whLocLocationTree,
+                                  appL10n().whLocLocationTree,
                                   style: Theme.of(context).textTheme.titleMedium,
                                 ),
                                 const Spacer(),
@@ -875,7 +876,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                       ? null
                                       : () => _showLocationDialog(parentId: null),
                                   icon: const Icon(Icons.add, size: 18),
-                                  label: Text(AppLocalizations.of(context).whLocRoot),
+                                  label: Text(appL10n().whLocRoot),
                                 ),
                               ],
                             ),
@@ -887,7 +888,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 : _roots.isEmpty
                                     ? Center(
                                         child: Text(
-                                          AppLocalizations.of(context).whLocNoLocationIsDefinedYetAdd,
+                                          appL10n().whLocNoLocationIsDefinedYetAdd,
                                           textAlign: TextAlign.center,
                                           style: Theme.of(context).textTheme.bodyMedium,
                                         ),
@@ -923,7 +924,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 Row(
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context).whLocItemPlacements,
+                                      appL10n().whLocItemPlacements,
                                       style: Theme.of(context).textTheme.titleMedium,
                                     ),
                                     const Spacer(),
@@ -932,7 +933,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                           ? null
                                           : () => _showPlacementDialog(),
                                       icon: const Icon(Icons.add, size: 18),
-                                      label: Text(AppLocalizations.of(context).add),
+                                      label: Text(appL10n().add),
                                     ),
                                   ],
                                 ),
@@ -942,8 +943,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                   icon: const Icon(Icons.filter_alt_outlined, size: 18),
                                   label: Text(
                                     _selectedLocationId == null
-                                        ? AppLocalizations.of(context).whLocFilterWholeWarehouse
-                                        : AppLocalizations.of(context).whLocFilterOneLocation,
+                                        ? appL10n().whLocFilterWholeWarehouse
+                                        : appL10n().whLocFilterOneLocation,
                                   ),
                                 ),
                               ],
@@ -955,8 +956,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 ? Center(
                                     child: Text(
                                       _flat.isEmpty
-                                          ? AppLocalizations.of(context).whLocDefineALocationFirst
-                                          : AppLocalizations.of(context).whLocNoPlacementIsRecordedForThis,
+                                          ? appL10n().whLocDefineALocationFirst
+                                          : appL10n().whLocNoPlacementIsRecordedForThis,
                                       style: Theme.of(context).textTheme.bodyMedium,
                                     ),
                                   )
@@ -973,7 +974,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         subtitle: Text(
-                                          '${row['path_codes'] ?? row['location_code']} — '
+                                          '${row['path_codes'] ?? row['location_code']} — ' +
                                           '${row['quantity']} ${row['main_unit']}',
                                           maxLines: 2,
                                         ),
@@ -981,13 +982,13 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             IconButton(
-                                              tooltip: AppLocalizations.of(context).reportTemplateEdit,
+                                              tooltip: appL10n().reportTemplateEdit,
                                               icon: const Icon(Icons.edit_outlined),
                                               onPressed: () =>
                                                   _showPlacementDialog(existing: row),
                                             ),
                                             IconButton(
-                                              tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                                              tooltip: appL10n().reportTemplateDelete,
                                               icon: const Icon(Icons.delete_outline),
                                               onPressed: () => _deletePlacement(row),
                                             ),
@@ -1065,17 +1066,17 @@ class _LocationNodeTile extends StatelessWidget {
               TextButton.icon(
                 onPressed: () => onAddChild(node['id'] as int),
                 icon: const Icon(Icons.subdirectory_arrow_right, size: 18),
-                label: Text(AppLocalizations.of(context).whLocChild),
+                label: Text(appL10n().whLocChild),
               ),
               TextButton.icon(
                 onPressed: () => onEdit(node),
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: Text(AppLocalizations.of(context).reportTemplateEdit),
+                label: Text(appL10n().reportTemplateEdit),
               ),
               TextButton.icon(
                 onPressed: () => onDelete(node),
                 icon: const Icon(Icons.delete_outline, size: 18),
-                label: Text(AppLocalizations.of(context).reportTemplateDelete),
+                label: Text(appL10n().reportTemplateDelete),
               ),
             ],
           ),

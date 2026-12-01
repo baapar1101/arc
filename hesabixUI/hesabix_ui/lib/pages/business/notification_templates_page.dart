@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../utils/snackbar_helper.dart';
@@ -72,7 +73,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
     } catch (e) {
       setState(() {
         _errorMessage =
-            AppLocalizations.of(context).ntfTplErrorLoadingTemplatesP0('${ErrorExtractor.forContext(e, context)}');
+            appL10n().ntfTplErrorLoadingTemplatesP0('${ErrorExtractor.forContext(e, context)}');
         _isLoading = false;
       });
     }
@@ -85,13 +86,13 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).settingsNotificationTemplates),
+        title: Text(appL10n().settingsNotificationTemplates),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           // فیلتر کانال
           PopupMenuButton<String>(
             icon: const Icon(Icons.filter_list),
-            tooltip: AppLocalizations.of(context).ntfTplChannelFilter,
+            tooltip: appL10n().ntfTplChannelFilter,
             onSelected: (value) {
               setState(() {
                 _selectedChannel = value == 'all' ? null : value;
@@ -100,16 +101,16 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
               _loadTemplates();
             },
             itemBuilder: (context) => [
-              PopupMenuItem(value: 'all', child: Text(AppLocalizations.of(context).ntfTplAllChannels)),
+              PopupMenuItem(value: 'all', child: Text(appL10n().ntfTplAllChannels)),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'sms', child: Text(AppLocalizations.of(context).ntfTplSms)),
-              PopupMenuItem(value: 'email', child: Text(AppLocalizations.of(context).ntfLeftEmail)),
+              PopupMenuItem(value: 'sms', child: Text(appL10n().ntfTplSms)),
+              PopupMenuItem(value: 'email', child: Text(appL10n().ntfLeftEmail)),
             ],
           ),
           // فیلتر وضعیت
           PopupMenuButton<String>(
             icon: const Icon(Icons.tune),
-            tooltip: AppLocalizations.of(context).workflowConfigFieldStatusFilter,
+            tooltip: appL10n().workflowConfigFieldStatusFilter,
             onSelected: (value) {
               setState(() {
                 _selectedStatus = value == 'all' ? null : value;
@@ -118,18 +119,18 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
               _loadTemplates();
             },
             itemBuilder: (context) => [
-              PopupMenuItem(value: 'all', child: Text(AppLocalizations.of(context).allStatuses)),
+              PopupMenuItem(value: 'all', child: Text(appL10n().allStatuses)),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'draft', child: Text(AppLocalizations.of(context).ntfTplDraft)),
-              PopupMenuItem(value: 'pending_approval', child: Text(AppLocalizations.of(context).ntfTplPendingApproval)),
-              PopupMenuItem(value: 'approved', child: Text(AppLocalizations.of(context).verifyPgVerified)),
-              PopupMenuItem(value: 'rejected', child: Text(AppLocalizations.of(context).ntfTplRejected)),
+              PopupMenuItem(value: 'draft', child: Text(appL10n().ntfTplDraft)),
+              PopupMenuItem(value: 'pending_approval', child: Text(appL10n().ntfTplPendingApproval)),
+              PopupMenuItem(value: 'approved', child: Text(appL10n().verifyPgVerified)),
+              PopupMenuItem(value: 'rejected', child: Text(appL10n().ntfTplRejected)),
             ],
           ),
           // راهنما
           IconButton(
             icon: const Icon(Icons.help_outline),
-            tooltip: AppLocalizations.of(context).taxSettingsTabGuide,
+            tooltip: appL10n().taxSettingsTabGuide,
             onPressed: () => _showHelp(),
           ),
         ],
@@ -138,7 +139,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createTemplate(),
         icon: const Icon(Icons.add),
-        label: Text(AppLocalizations.of(context).oaNewTemplate),
+        label: Text(appL10n().oaNewTemplate),
       ),
     );
   }
@@ -160,7 +161,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
             ElevatedButton.icon(
               onPressed: _loadTemplates,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).loanFacilityRetry),
+              label: Text(appL10n().loanFacilityRetry),
             ),
           ],
         ),
@@ -174,10 +175,10 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
           children: [
             Icon(Icons.notifications_off, size: 80, color: colorScheme.primary.withOpacity(0.3)),
             const SizedBox(height: 16),
-            Text(AppLocalizations.of(context).ntfTplNoTemplatesYet, style: theme.textTheme.titleLarge),
+            Text(appL10n().ntfTplNoTemplatesYet, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).ntfTplCreateNotificationTemplatesToSendSms,
+              appL10n().ntfTplCreateNotificationTemplatesToSendSms,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -185,7 +186,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
             ElevatedButton.icon(
               onPressed: _createTemplate,
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).ntfTplCreateFirstTemplate),
+              label: Text(appL10n().ntfTplCreateFirstTemplate),
             ),
           ],
         ),
@@ -224,10 +225,10 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                             _loadTemplates();
                           }
                         : null,
-                    tooltip: AppLocalizations.of(context).previousPage,
+                    tooltip: appL10n().previousPage,
                   ),
                   Text(
-                    AppLocalizations.of(context).aAdminOperationsPagesP0OfP1('${_currentPage + 1}', '${(_totalItems / _itemsPerPage).ceil()}'),
+                    appL10n().aAdminOperationsPagesP0OfP1('${_currentPage + 1}', '${(_totalItems / _itemsPerPage).ceil()}'),
                     style: theme.textTheme.bodyMedium,
                   ),
                   IconButton(
@@ -238,7 +239,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                             _loadTemplates();
                           }
                         : null,
-                    tooltip: AppLocalizations.of(context).nextPage,
+                    tooltip: appL10n().nextPage,
                   ),
                 ],
               ),
@@ -302,7 +303,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).ntfLeftEventP0('${eventType}'),
+                      appL10n().ntfLeftEventP0('${eventType}'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                     ),
                   ),
@@ -325,14 +326,14 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                 children: [
                   if (template['daily_limit'] != null)
                     Chip(
-                      label: Text(AppLocalizations.of(context).ntfTplDailyLimitP0('${template['daily_limit']}')),
+                      label: Text(appL10n().ntfTplDailyLimitP0('${template['daily_limit']}')),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                       labelStyle: theme.textTheme.bodySmall,
                     ),
                   if (template['is_automated'] == true)
                     Chip(
-                      label: Text(AppLocalizations.of(context).bizInfoAutomatic),
+                      label: Text(appL10n().bizInfoAutomatic),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                       labelStyle: theme.textTheme.bodySmall,
@@ -352,7 +353,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
               // تاریخ
               if (template['created_at'] != null)
                 Text(
-                  AppLocalizations.of(context).priceListCreatedP0('${_formatDate(template['created_at']?.toString())}'),
+                  appL10n().priceListCreatedP0('${_formatDate(template['created_at']?.toString())}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[500], fontSize: 11),
                 ),
               // دکمه‌های اقدام برای پیش‌نویس و رد شده: ارسال برای تایید + ویرایش
@@ -366,7 +367,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => _viewTemplate(template),
                         icon: const Icon(Icons.info_outline, size: 18),
-                        label: Text(AppLocalizations.of(context).crmNoteTabDetails),
+                        label: Text(appL10n().crmNoteTabDetails),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -374,7 +375,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                       child: FilledButton.icon(
                         onPressed: () => _submitForApproval(template['id'] as int),
                         icon: const Icon(Icons.send, size: 18),
-                        label: Text(AppLocalizations.of(context).ntfTplSubmitForApproval),
+                        label: Text(appL10n().ntfTplSubmitForApproval),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -382,7 +383,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => _openEditPage(template['id'] as int),
                         icon: const Icon(Icons.edit, size: 18),
-                        label: Text(AppLocalizations.of(context).reportTemplateEdit),
+                        label: Text(appL10n().reportTemplateEdit),
                       ),
                     ),
                   ],
@@ -414,13 +415,13 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
 
   String _getStatusLabel(String status, String approvalStatus) {
     if (status == 'approved') {
-      if (approvalStatus == 'ai_approved') return AppLocalizations.of(context).ntfTplApprovedAi;
-      if (approvalStatus == 'admin_approved') return AppLocalizations.of(context).verifyPgVerified;
-      return AppLocalizations.of(context).ntfTplActive;
+      if (approvalStatus == 'ai_approved') return appL10n().ntfTplApprovedAi;
+      if (approvalStatus == 'admin_approved') return appL10n().verifyPgVerified;
+      return appL10n().ntfTplActive;
     }
-    if (status == 'pending_approval') return AppLocalizations.of(context).ntfTplUnderReview;
-    if (status == 'rejected') return AppLocalizations.of(context).ntfTplRejected;
-    if (status == 'draft') return AppLocalizations.of(context).ntfTplDraft;
+    if (status == 'pending_approval') return appL10n().ntfTplUnderReview;
+    if (status == 'rejected') return appL10n().ntfTplRejected;
+    if (status == 'draft') return appL10n().ntfTplDraft;
     return status;
   }
 
@@ -455,22 +456,22 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(name.isEmpty ? AppLocalizations.of(context).workflowTemplateDefault : name),
+        title: Text(name.isEmpty ? appL10n().workflowTemplateDefault : name),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(AppLocalizations.of(context).rpCodeP0('${code}')),
-              Text(AppLocalizations.of(context).ntfLeftEventP0('${eventType}')),
-              Text(AppLocalizations.of(context).ntfTplChannelP0('${channel}')),
-              Text(AppLocalizations.of(context).personDlgStatusP0('${status}')),
+              Text(appL10n().rpCodeP0('${code}')),
+              Text(appL10n().ntfLeftEventP0('${eventType}')),
+              Text(appL10n().ntfTplChannelP0('${channel}')),
+              Text(appL10n().personDlgStatusP0('${status}')),
               // نمایش توضیحات/یادداشت برای مالک (دلیل تایید یا رد + نظر AI)
               if ((rejectionReason?.trim().isNotEmpty == true) ||
                   (adminNotes?.trim().isNotEmpty == true)) ...[
                 SizedBox(height: 12),
                 const Divider(),
-                Text(AppLocalizations.of(context).ntfTplReviewNotesForTheBusinessOwner, style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().ntfTplReviewNotesForTheBusinessOwner, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 if (rejectionReason != null && rejectionReason.trim().isNotEmpty) ...[
                   SelectableText(
@@ -486,7 +487,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                   ),
               ],
               const Divider(),
-              Text(AppLocalizations.of(context).aNotificationModerationQueuePageContent, style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(appL10n().aNotificationModerationQueuePageContent, style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(body),
               if ((status == 'draft' || status == 'rejected') && templateId != null && templateId > 0) ...[
@@ -500,7 +501,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                           _openEditPage(templateId);
                         },
                         icon: const Icon(Icons.edit, size: 18),
-                        label: Text(AppLocalizations.of(context).reportTemplateEdit),
+                        label: Text(appL10n().reportTemplateEdit),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -511,7 +512,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                           _submitForApproval(templateId);
                         },
                         icon: const Icon(Icons.send, size: 18),
-                        label: Text(AppLocalizations.of(context).ntfTplSubmitForApproval),
+                        label: Text(appL10n().ntfTplSubmitForApproval),
                       ),
                     ),
                   ],
@@ -523,7 +524,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).close),
+            child: Text(appL10n().close),
           ),
         ],
       ),
@@ -537,12 +538,12 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
       );
       
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).ntfTplTheTemplateWasSubmittedForApproval);
+        SnackBarHelper.showSuccess(context, message: appL10n().ntfTplTheTemplateWasSubmittedForApproval);
         _loadTemplates();
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -551,31 +552,31 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).ntfTplNotificationTemplatesGuide),
+        title: Text(appL10n().ntfTplNotificationTemplatesGuide),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(AppLocalizations.of(context).ntfTplNotificationTemplatesLetYouSendCustomers),
+              Text(appL10n().ntfTplNotificationTemplatesLetYouSendCustomers),
               SizedBox(height: 16),
-              Text(AppLocalizations.of(context).ntfTplFeatures, style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(appL10n().ntfTplFeatures, style: TextStyle(fontWeight: FontWeight.bold)),
               SizedBox(height: 8),
-              Text(AppLocalizations.of(context).ntfTplUseVariablesSuchAsCustomerName),
-              Text(AppLocalizations.of(context).ntfTplAutomaticAiApproval),
-              Text(AppLocalizations.of(context).ntfTplSpamPrevention),
-              Text(AppLocalizations.of(context).ntfTplDailySendLimit),
+              Text(appL10n().ntfTplUseVariablesSuchAsCustomerName),
+              Text(appL10n().ntfTplAutomaticAiApproval),
+              Text(appL10n().ntfTplSpamPrevention),
+              Text(appL10n().ntfTplDailySendLimit),
               SizedBox(height: 16),
-              Text(AppLocalizations.of(context).ntfTplNote, style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(appL10n().ntfTplNote, style: TextStyle(fontWeight: FontWeight.bold)),
               SizedBox(height: 8),
-              Text(AppLocalizations.of(context).ntfTplTemplatesAreReviewedBeforeActivationTo),
+              Text(appL10n().ntfTplTemplatesAreReviewedBeforeActivationTo),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).gotIt),
+            child: Text(appL10n().gotIt),
           ),
         ],
       ),

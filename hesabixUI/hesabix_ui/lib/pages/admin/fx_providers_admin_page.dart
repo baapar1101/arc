@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_fx_providers_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -90,7 +91,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text('${AppLocalizations.of(context).reportTemplateEdit} $code'),
+              title: Text('${appL10n().reportTemplateEdit} $code'),
               content: SizedBox(
                 width: 480,
                 child: SingleChildScrollView(
@@ -101,7 +102,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         controller: nameCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).displayName,
+                          labelText: appL10n().displayName,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -110,7 +111,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         controller: urlCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).aiVoiceAdminApiBaseUrl,
+                          labelText: appL10n().aiVoiceAdminApiBaseUrl,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -120,13 +121,13 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                           value: quoteUnit == 'IRR' ? 'IRR' : 'IRT',
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: AppLocalizations.of(context).aFxProvidersAdminPageNavasanQuoteUnit,
-                            helperText: AppLocalizations.of(context).aFxProvidersAdminPageDefaultIsTomanChangeThisOnly,
+                            labelText: appL10n().aFxProvidersAdminPageNavasanQuoteUnit,
+                            helperText: appL10n().aFxProvidersAdminPageDefaultIsTomanChangeThisOnly,
                             border: const OutlineInputBorder(),
                           ),
                           items: [
-                            DropdownMenuItem(value: 'IRT', child: Text(AppLocalizations.of(context).aFxProvidersAdminPageTomanIrt)),
-                            DropdownMenuItem(value: 'IRR', child: Text(AppLocalizations.of(context).aFxProvidersAdminPageRialIrr)),
+                            DropdownMenuItem(value: 'IRT', child: Text(appL10n().aFxProvidersAdminPageTomanIrt)),
+                            DropdownMenuItem(value: 'IRR', child: Text(appL10n().aFxProvidersAdminPageRialIrr)),
                           ],
                           onChanged: (value) {
                             if (value != null) setLocal(() => quoteUnit = value);
@@ -140,10 +141,10 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         decoration: InputDecoration(
                           isDense: true,
                           labelText: hasKey
-                              ? AppLocalizations.of(context).aFxProvidersAdminPageApiKeyEmptyKeepsTheCurrent
-                              : AppLocalizations.of(context).notificationsFieldSmsApiKey,
+                              ? appL10n().aFxProvidersAdminPageApiKeyEmptyKeepsTheCurrent
+                              : appL10n().notificationsFieldSmsApiKey,
                           border: const OutlineInputBorder(),
-                          helperText: hasKey ? AppLocalizations.of(context).aFxProvidersAdminPageAKeyIsAlreadySaved : null,
+                          helperText: hasKey ? appL10n().aFxProvidersAdminPageAKeyIsAlreadySaved : null,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -152,15 +153,15 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).aFxProvidersAdminPageFetchIntervalSeconds,
-                          helperText: AppLocalizations.of(context).aFxProvidersAdminPageDefaultIs900Every15Minutes,
+                          labelText: appL10n().aFxProvidersAdminPageFetchIntervalSeconds,
+                          helperText: appL10n().aFxProvidersAdminPageDefaultIs900Every15Minutes,
                           border: const OutlineInputBorder(),
                         ),
                       ),
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(AppLocalizations.of(context).aFxProvidersAdminPageEnabledForAutomaticFetch),
+                        title: Text(appL10n().aFxProvidersAdminPageEnabledForAutomaticFetch),
                         value: isActive,
                         onChanged: (v) => setLocal(() => isActive = v),
                       ),
@@ -169,8 +170,8 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).save)),
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().save)),
               ],
             );
           },
@@ -194,7 +195,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
         },
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+      SnackBarHelper.show(context, message: appL10n().saved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -210,7 +211,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
       final n = r['rates_upserted'];
       SnackBarHelper.show(
         context,
-        message: n != null ? AppLocalizations.of(context).aFxProvidersAdminPageP0P1Rates('${okMsg}', '${n}') : okMsg,
+        message: n != null ? appL10n().aFxProvidersAdminPageP0P1Rates('${okMsg}', '${n}') : okMsg,
       );
       await _load();
     } catch (e) {
@@ -225,11 +226,11 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsFxProvidersAdmin,
-      subtitle: AppLocalizations.of(context).aFxProvidersAdminPageRateSourceAndTheCentralSnapshot,
+      title: appL10n().settingsFxProvidersAdmin,
+      subtitle: appL10n().aFxProvidersAdminPageRateSourceAndTheCentralSnapshot,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).workflowRefresh,
+          tooltip: appL10n().workflowRefresh,
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
@@ -244,7 +245,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                     padding: context.settingsHub.pagePadding,
                     children: [
                       Text(
-                        AppLocalizations.of(context).aFxProvidersAdminPageRatesAreFetchedCentrallySoApi,
+                        appL10n().aFxProvidersAdminPageRatesAreFetchedCentrallySoApi,
                         style: theme.textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 16),
@@ -268,16 +269,16 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                                       ),
                                     ),
                                     if (p['is_active'] == true)
-                                      Chip(label: Text(AppLocalizations.of(context).isActive), visualDensity: VisualDensity.compact)
+                                      Chip(label: Text(appL10n().isActive), visualDensity: VisualDensity.compact)
                                     else
-                                      Chip(label: Text(AppLocalizations.of(context).authChannelUnavailable), visualDensity: VisualDensity.compact),
+                                      Chip(label: Text(appL10n().authChannelUnavailable), visualDensity: VisualDensity.compact),
                                   ],
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${AppLocalizations.of(context).firewallReportsPeriod}: ${p['fetch_interval_seconds'] ?? 900} ${AppLocalizations.of(context).aFxProvidersAdminPageSec} · '
-                                  '${AppLocalizations.of(context).columnKey}: ${p['has_db_api_key'] == true ? AppLocalizations.of(context).aAiPromptsAdminPageDatabase : (p['api_key_source'] == 'env' ? 'env' : AppLocalizations.of(context).advancedProductionNoFigure)} · '
-                                  '${AppLocalizations.of(context).loanFacilitySummaryStatus}: ${status ?? '—'}'
+                                  '${appL10n().firewallReportsPeriod}: ${p['fetch_interval_seconds'] ?? 900} ${appL10n().aFxProvidersAdminPageSec} · ' +
+                                  '${appL10n().columnKey}: ${p['has_db_api_key'] == true ? appL10n().aAiPromptsAdminPageDatabase : (p['api_key_source'] == 'env' ? 'env' : appL10n().advancedProductionNoFigure)} · ' +
+                                  '${appL10n().loanFacilitySummaryStatus}: ${status ?? '—'}' +
                                   '${p['last_fetch_at'] != null ? ' · ${p['last_fetch_at']}' : ''}',
                                   style: theme.textTheme.bodySmall,
                                 ),
@@ -298,25 +299,25 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                                   children: [
                                     OutlinedButton(
                                       onPressed: busy ? null : () => _edit(p),
-                                      child: Text(AppLocalizations.of(context).reportTemplateEdit),
+                                      child: Text(appL10n().reportTemplateEdit),
                                     ),
                                     FilledButton.tonal(
                                       onPressed: busy
                                           ? null
-                                          : () => _run(code, () => _service.testProvider(code), AppLocalizations.of(context).aFxProvidersAdminPageTestSucceeded),
+                                          : () => _run(code, () => _service.testProvider(code), appL10n().aFxProvidersAdminPageTestSucceeded),
                                       child: busy
                                           ? const SizedBox(
                                               width: 16,
                                               height: 16,
                                               child: CircularProgressIndicator(strokeWidth: 2),
                                             )
-                                          : Text(AppLocalizations.of(context).aFxProvidersAdminPageTestAndSave),
+                                          : Text(appL10n().aFxProvidersAdminPageTestAndSave),
                                     ),
                                     FilledButton(
                                       onPressed: busy
                                           ? null
-                                          : () => _run(code, () => _service.fetchNow(code), AppLocalizations.of(context).aFxProvidersAdminPageFetchCompleted),
-                                      child: Text(AppLocalizations.of(context).aFxProvidersAdminPageFetchNow),
+                                          : () => _run(code, () => _service.fetchNow(code), appL10n().aFxProvidersAdminPageFetchCompleted),
+                                      child: Text(appL10n().aFxProvidersAdminPageFetchNow),
                                     ),
                                   ],
                                 ),
@@ -326,7 +327,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         );
                       }),
                       const SizedBox(height: 8),
-                      Text(AppLocalizations.of(context).aFxProvidersAdminPageStoredRates, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
+                      Text(appL10n().aFxProvidersAdminPageStoredRates, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
                       const SizedBox(height: 8),
                       if (_loadingRates)
                         const Padding(
@@ -334,7 +335,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (_rates.isEmpty)
-                        Text(AppLocalizations.of(context).aFxProvidersAdminPageNoRatesHaveBeenFetchedYet)
+                        Text(appL10n().aFxProvidersAdminPageNoRatesHaveBeenFetchedYet)
                       else
                         ..._rates.take(40).map((r) {
                           return ListTile(
@@ -343,15 +344,15 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                               '${r['currency_code']} (${r['symbol']}) — ${r['name_fa'] ?? ''}',
                             ),
                             subtitle: Text(
-                              '${AppLocalizations.of(context).aFxProvidersAdminPageQuote}: ${formatFxRateForDisplay(r['price_quote'])} ${r['quote_unit']} · '
-                              '${AppLocalizations.of(context).taxCurrencyRial}: ${formatFxRateForDisplay(r['price_irr'])}',
+                              '${appL10n().aFxProvidersAdminPageQuote}: ${formatFxRateForDisplay(r['price_quote'])} ${r['quote_unit']} · ' +
+                              '${appL10n().taxCurrencyRial}: ${formatFxRateForDisplay(r['price_irr'])}',
                             ),
                           );
                         }),
                       if (_rates.length > 40)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(AppLocalizations.of(context).aFxProvidersAdminPageAndP0More('${_rates.length - 40}')),
+                          child: Text(appL10n().aFxProvidersAdminPageAndP0More('${_rates.length - 40}')),
                         ),
                     ],
                   ),

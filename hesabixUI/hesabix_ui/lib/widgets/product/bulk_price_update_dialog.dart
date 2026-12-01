@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:dio/dio.dart';
 
 import '../../core/api_client.dart';
@@ -120,7 +121,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message:
@@ -162,7 +163,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     } catch (e) {
       setState(() => _isPreviewLoading = false);
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: _formatBulkPriceUpdateError(e, t));
       }
     }
@@ -247,7 +248,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
       if (mounted) {
         Navigator.of(context).pop(true);
         widget.onSuccess?.call();
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showSuccess(
           context,
           message: result['message']?.toString() ?? t.operationSuccessful,
@@ -256,7 +257,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: _formatBulkPriceUpdateError(e, t));
       }
     }
@@ -265,7 +266,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final surface = theme.colorScheme.surface;
     final primary = theme.colorScheme.primary;
     final onPrimary = theme.colorScheme.onPrimary;
@@ -468,12 +469,12 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
           segments: [
             ButtonSegment(
               value: BulkPriceUpdateType.percentage,
-              label: Text(AppLocalizations.of(context).percentage),
+              label: Text(appL10n().percentage),
               icon: Icon(Icons.percent),
             ),
             ButtonSegment(
               value: BulkPriceUpdateType.amount,
-              label: Text(AppLocalizations.of(context).dashAmount),
+              label: Text(appL10n().dashAmount),
               icon: Icon(Icons.numbers),
             ),
           ],
@@ -489,12 +490,12 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
           segments: [
             ButtonSegment(
               value: BulkPriceUpdateDirection.increase,
-              label: Text(AppLocalizations.of(context).increase),
+              label: Text(appL10n().increase),
               icon: Icon(Icons.trending_up),
             ),
             ButtonSegment(
               value: BulkPriceUpdateDirection.decrease,
-              label: Text(AppLocalizations.of(context).decrease),
+              label: Text(appL10n().decrease),
               icon: Icon(Icons.trending_down),
             ),
           ],
@@ -508,7 +509,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
   }
 
   Widget _buildScopeSection() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: SegmentedButton<BulkPriceUpdateScope>(
@@ -544,7 +545,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
   }
 
   Widget _buildTargetSection() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final listOnly = _updateScope == BulkPriceUpdateScope.priceListItems;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -580,10 +581,10 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
         TextFormField(
           controller: _valueController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).bulkPriceAmountPercent,
+            labelText: appL10n().bulkPriceAmountPercent,
             helperText: _updateType == BulkPriceUpdateType.percentage
-                ? AppLocalizations.of(context).bulkPriceEG10PercentIsApplied
-                : AppLocalizations.of(context).bulkPriceEG1000000Amount,
+                ? appL10n().bulkPriceEG10PercentIsApplied
+                : appL10n().bulkPriceEG1000000Amount,
             helperMaxLines: 2,
             suffixText: _updateType == BulkPriceUpdateType.percentage ? '%' : null,
             border: const OutlineInputBorder(),
@@ -602,20 +603,20 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
                 ],
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppLocalizations.of(context).bulkPriceChangeAmountIsRequired;
+              return appL10n().bulkPriceChangeAmountIsRequired;
             }
             
             // برای درصد، مستقیماً پارس کن
             if (_updateType == BulkPriceUpdateType.percentage) {
               final parsed = double.tryParse(value.replaceAll(',', ''));
               if (parsed == null) {
-                return AppLocalizations.of(context).bulkPriceInvalidValue;
+                return appL10n().bulkPriceInvalidValue;
               }
               if (parsed < 0) {
-                return AppLocalizations.of(context).bulkPriceValueCannotBeNegative;
+                return appL10n().bulkPriceValueCannotBeNegative;
               }
               if (parsed == 0) {
-                return AppLocalizations.of(context).bulkPriceChangeAmountMustBeGreaterThan;
+                return appL10n().bulkPriceChangeAmountMustBeGreaterThan;
               }
               return null;
             }
@@ -624,13 +625,13 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
             final cleanValue = value.replaceAll(',', '');
             final parsed = double.tryParse(cleanValue);
             if (parsed == null) {
-              return AppLocalizations.of(context).bulkPriceInvalidValue;
+              return appL10n().bulkPriceInvalidValue;
             }
             if (parsed < 0) {
-              return AppLocalizations.of(context).bulkPriceValueCannotBeNegative;
+              return appL10n().bulkPriceValueCannotBeNegative;
             }
             if (parsed == 0) {
-              return AppLocalizations.of(context).bulkPriceChangeAmountMustBeGreaterThan;
+              return appL10n().bulkPriceChangeAmountMustBeGreaterThan;
             }
             return null;
           },
@@ -701,13 +702,13 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppLocalizations.of(context).category),
+        Text(appL10n().category),
         const SizedBox(height: 4),
         CategoryPickerField(
           businessId: widget.businessId,
           categoriesTree: _categories,
           initialValue: _selectedCategoryIds.isNotEmpty ? _selectedCategoryIds.first : null,
-          label: AppLocalizations.of(context).qsSelectCategory,
+          label: appL10n().qsSelectCategory,
           onChanged: (value) {
             setState(() {
               _selectedCategoryIds = value != null ? [value] : [];
@@ -722,18 +723,18 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppLocalizations.of(context).loanFacilitySummaryCurrency),
+        Text(appL10n().loanFacilitySummaryCurrency),
         const SizedBox(height: 4),
         DropdownButtonFormField<int?>(
           initialValue: _selectedCurrencyIds.isNotEmpty ? _selectedCurrencyIds.first : null,
           items: [
             DropdownMenuItem<int?>(
               value: null,
-              child: Text(AppLocalizations.of(context).allCurrencies),
+              child: Text(appL10n().allCurrencies),
             ),
             ..._currencies.map((currency) => DropdownMenuItem<int>(
               value: currency['id'] as int,
-              child: Text('${currency['title'] ?? AppLocalizations.of(context).unnamed} (${currency['code'] ?? AppLocalizations.of(context).noCode})'),
+              child: Text('${currency['title'] ?? appL10n().unnamed} (${currency['code'] ?? appL10n().noCode})'),
             )),
           ],
           onChanged: (value) {
@@ -751,7 +752,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
   }
 
   Widget _buildPriceListFilter() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -801,22 +802,22 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(AppLocalizations.of(context).itemTypeLabel),
+        Text(appL10n().itemTypeLabel),
         const SizedBox(height: 4),
         DropdownButtonFormField<String?>(
           initialValue: _selectedItemTypes.isNotEmpty ? _selectedItemTypes.first : null,
           items: [
             DropdownMenuItem<String?>(
               value: null,
-              child: Text(AppLocalizations.of(context).allTypes),
+              child: Text(appL10n().allTypes),
             ),
             DropdownMenuItem<String>(
-              value: AppLocalizations.of(context).product,
-              child: Text(AppLocalizations.of(context).product),
+              value: appL10n().product,
+              child: Text(appL10n().product),
             ),
             DropdownMenuItem<String>(
-              value: AppLocalizations.of(context).serviceType,
-              child: Text(AppLocalizations.of(context).serviceType),
+              value: appL10n().serviceType,
+              child: Text(appL10n().serviceType),
             ),
           ],
           onChanged: (value) {
@@ -837,8 +838,8 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
     return Column(
       children: [
         CheckboxListTile(
-          title: Text(AppLocalizations.of(context).productsWithInventoryOnly),
-          subtitle: Text(AppLocalizations.of(context).productsWithInventoryOnlySubtitle),
+          title: Text(appL10n().productsWithInventoryOnly),
+          subtitle: Text(appL10n().productsWithInventoryOnlySubtitle),
           value: _onlyProductsWithInventory,
           onChanged: (value) {
             setState(() => _onlyProductsWithInventory = value ?? false);
@@ -846,8 +847,8 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
           controlAffinity: ListTileControlAffinity.leading,
         ),
         CheckboxListTile(
-          title: Text(AppLocalizations.of(context).productsWithBasePriceOnly),
-          subtitle: Text(AppLocalizations.of(context).productsWithBasePriceOnlySubtitle),
+          title: Text(appL10n().productsWithBasePriceOnly),
+          subtitle: Text(appL10n().productsWithBasePriceOnlySubtitle),
           value: _onlyProductsWithBasePrice,
           onChanged: (value) {
             setState(() => _onlyProductsWithBasePrice = value ?? true);
@@ -860,7 +861,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
 
   Widget _buildPreviewSection({required bool isCompact}) {
     if (_previewResponse == null) return const SizedBox.shrink();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
 
     return Column(
@@ -1017,7 +1018,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
                             (it) => Padding(
                               padding: const EdgeInsets.only(bottom: 2),
                               child: Text(
-                                '${it.priceListName ?? it.priceListId.toString()} · ${it.tierName}: '
+                                '${it.priceListName ?? it.priceListId.toString()} · ${it.tierName}: ' +
                                 '${formatWithThousands(it.currentPrice)} → ${formatWithThousands(it.newPrice)}',
                                 style: const TextStyle(fontSize: 11),
                                 maxLines: 2,
@@ -1128,7 +1129,7 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
           }
         }
         if (messages.isNotEmpty) {
-          return AppLocalizations.of(context).bulkPricePleaseFixTheFollowingP0('${messages.join('\n- ')}');
+          return appL10n().bulkPricePleaseFixTheFollowingP0('${messages.join('\n- ')}');
         }
       }
       return apiError?.message ?? t.operationFailed;
@@ -1153,29 +1154,29 @@ class _BulkPriceUpdateDialogState extends State<BulkPriceUpdateDialog> {
   String? _bulkPriceFieldLabel(String? field) {
     switch (field) {
       case 'update_type':
-        return AppLocalizations.of(context).bulkPriceChangeType;
+        return appL10n().bulkPriceChangeType;
       case 'direction':
-        return AppLocalizations.of(context).bulkPriceChangeDirection;
+        return appL10n().bulkPriceChangeDirection;
       case 'target':
-        return AppLocalizations.of(context).changeTarget;
+        return appL10n().changeTarget;
       case 'value':
-        return AppLocalizations.of(context).changeAmount;
+        return appL10n().changeAmount;
       case 'product_ids':
-        return AppLocalizations.of(context).bulkPriceSelectedProducts;
+        return appL10n().bulkPriceSelectedProducts;
       case 'category_ids':
-        return AppLocalizations.of(context).category;
+        return appL10n().category;
       case 'currency_ids':
-        return AppLocalizations.of(context).loanFacilitySummaryCurrency;
+        return appL10n().loanFacilitySummaryCurrency;
       case 'price_list_ids':
-        return AppLocalizations.of(context).bulkPriceUpdatePreviewListChanges;
+        return appL10n().bulkPriceUpdatePreviewListChanges;
       case 'item_types':
-        return AppLocalizations.of(context).itemTypeLabel;
+        return appL10n().itemTypeLabel;
       case 'only_products_with_inventory':
-        return AppLocalizations.of(context).productsWithInventoryOnly;
+        return appL10n().productsWithInventoryOnly;
       case 'only_products_with_base_price':
-        return AppLocalizations.of(context).productsWithBasePriceOnly;
+        return appL10n().productsWithBasePriceOnly;
       case 'update_scope':
-        return AppLocalizations.of(context).bulkPriceUpdateApplyScopeTitle;
+        return appL10n().bulkPriceUpdateApplyScopeTitle;
     }
     return null;
   }

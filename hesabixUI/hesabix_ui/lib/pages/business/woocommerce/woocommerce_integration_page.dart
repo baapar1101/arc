@@ -6,6 +6,7 @@ import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
 import '../../../core/date_utils.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/woocommerce_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -779,7 +780,7 @@ class _WoocommerceIntegrationPageState extends State<WoocommerceIntegrationPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canWooCommerceView()) {
       return Scaffold(
         appBar: AppBar(

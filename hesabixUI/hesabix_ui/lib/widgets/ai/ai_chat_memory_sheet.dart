@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart' show SnackBarHelper;
@@ -111,7 +112,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
         setState(() => _loading = false);
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).aiMemoryLoadFailed(
+          message: appL10n().aiMemoryLoadFailed(
             ErrorExtractor.forContext(e, context),
           ),
           isError: true,
@@ -133,12 +134,12 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
           '';
       _instructionsCtrl.text = instructions;
       _updatedAt = data['updated_at'] as String?;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiMemorySaved);
+      SnackBarHelper.show(context, message: appL10n().aiMemorySaved);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).aiMemoryError(
+        message: appL10n().aiMemoryError(
           ErrorExtractor.forContext(e, context),
         ),
         isError: true,
@@ -149,7 +150,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
   }
 
   Future<void> _clearAll() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -172,12 +173,12 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
         _items = [];
         _updatedAt = null;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiMemoryCleared);
+      SnackBarHelper.show(context, message: appL10n().aiMemoryCleared);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).aiMemoryError(
+        message: appL10n().aiMemoryError(
           ErrorExtractor.forContext(e, context),
         ),
         isError: true,
@@ -188,7 +189,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
   }
 
   Future<void> _editItem(_LearnedItem item) async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final ctrl = TextEditingController(text: item.content);
     final saved = await showDialog<String>(
       context: context,
@@ -231,12 +232,12 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
               it,
         ];
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiMemoryItemUpdated);
+      SnackBarHelper.show(context, message: appL10n().aiMemoryItemUpdated);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).aiMemoryError(
+        message: appL10n().aiMemoryError(
           ErrorExtractor.forContext(e, context),
         ),
         isError: true,
@@ -245,7 +246,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
   }
 
   Future<void> _deleteItem(_LearnedItem item) async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -266,12 +267,12 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
       );
       if (!mounted) return;
       setState(() => _items = _items.where((e) => e.id != item.id).toList());
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiMemoryDeleted);
+      SnackBarHelper.show(context, message: appL10n().aiMemoryDeleted);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).aiMemoryError(
+        message: appL10n().aiMemoryError(
           ErrorExtractor.forContext(e, context),
         ),
         isError: true,
@@ -282,7 +283,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final scheme = theme.colorScheme;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final overLimit = _charCount > _maxChars;
@@ -534,7 +535,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
   }
 
   String _sourceLabel(String source) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     switch (source) {
       case 'auto':
         return l10n.aiMemorySourceAuto;
@@ -556,7 +557,7 @@ class _AIChatMemorySheetState extends State<_AIChatMemorySheet> {
   String _formatUpdatedAt(String iso) {
     try {
       final dt = DateTime.parse(iso).toLocal();
-      return '${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')} '
+      return '${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')} ' +
           '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     } catch (_) {
       return iso;
@@ -646,12 +647,12 @@ class _MemoryItemCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: AppLocalizations.of(context).edit,
+                tooltip: appL10n().edit,
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined, size: 20),
               ),
               IconButton(
-                tooltip: AppLocalizations.of(context).delete,
+                tooltip: appL10n().delete,
                 onPressed: onDelete,
                 icon: const Icon(Icons.delete_outline, size: 20),
               ),

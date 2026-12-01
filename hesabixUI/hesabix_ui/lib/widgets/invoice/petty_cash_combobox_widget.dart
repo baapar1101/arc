@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/petty_cash_service.dart';
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -101,9 +102,9 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
       if (selected.name.isNotEmpty) {
         return currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name;
       }
-      return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash);
+      return (widget.hintText ?? appL10n().docDlgSearchAndSelectPettyCash);
     }
-    return (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash);
+    return (widget.hintText ?? appL10n().docDlgSearchAndSelectPettyCash);
   }
 
   void _syncDenseDisplayText() {
@@ -190,7 +191,7 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
         final balanceValue = balance is num ? balance.toDouble() : (balance != null ? double.tryParse(balance.toString()) : null);
         return PettyCashOption(
           '${m['id']}',
-          (m['name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown),
+          (m['name']?.toString() ?? appL10n().taxVatUnknown),
           currencyId: currencyId is int ? currencyId : int.tryParse('${currencyId ?? ''}'),
           balance: balanceValue,
         );
@@ -227,7 +228,7 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
       SnackBarHelper.showError(
       context,
       message:
-          AppLocalizations.of(context).pettyCmbErrorLoadingPettyCashFundsP0('${ErrorExtractor.forContext(e, context)}'),
+          appL10n().pettyCmbErrorLoadingPettyCashFundsP0('${ErrorExtractor.forContext(e, context)}'),
     );
     }
   }
@@ -261,8 +262,8 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
         builder: (context, setModalState) {
           _setModalState = setModalState;
           return _PettyCashPickerBottomSheet(
-            label: (widget.label ?? AppLocalizations.of(context).xferPgPettyCash),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash),
+            label: (widget.label ?? appL10n().xferPgPettyCash),
+            hintText: (widget.hintText ?? appL10n().docDlgSearchAndSelectPettyCash),
             items: _items,
             searchController: _searchController,
             isLoading: _isLoading,
@@ -292,8 +293,8 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
     final text = (widget.selectedPettyCashId != null && widget.selectedPettyCashId!.isNotEmpty)
         ? (selected.name.isNotEmpty
             ? (currencyText.isNotEmpty ? '${selected.name} - $currencyText' : selected.name)
-            : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash))
-        : (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash);
+            : (widget.hintText ?? appL10n().docDlgSearchAndSelectPettyCash))
+        : (widget.hintText ?? appL10n().docDlgSearchAndSelectPettyCash);
 
     if (widget.dense) {
       return TextFormField(
@@ -303,14 +304,14 @@ class _PettyCashComboboxWidgetState extends State<PettyCashComboboxWidget> {
         validator: widget.isRequired
             ? (_) {
                 if (widget.selectedPettyCashId == null || widget.selectedPettyCashId!.isEmpty) {
-                  return AppLocalizations.of(context).detSelSelectingP0IsRequired('${(widget.label ?? AppLocalizations.of(context).xferPgPettyCash)}');
+                  return appL10n().detSelSelectingP0IsRequired('${(widget.label ?? appL10n().xferPgPettyCash)}');
                 }
                 return null;
               }
             : null,
         decoration: InputDecoration(
-          labelText: (widget.label ?? AppLocalizations.of(context).xferPgPettyCash),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).docDlgSearchAndSelectPettyCash),
+          labelText: (widget.label ?? appL10n().xferPgPettyCash),
+          hintText: (widget.hintText ?? appL10n().docDlgSearchAndSelectPettyCash),
           isDense: true,
           contentPadding: const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12),
           suffixIconConstraints: const BoxConstraints(maxHeight: 44, maxWidth: 48),
@@ -398,13 +399,13 @@ class _PettyCashPickerBottomSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(label, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(label ?? '', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               const Spacer(),
               if (onAddNew != null)
                 IconButton(
                   onPressed: onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: AppLocalizations.of(context).pettyCmbAddPettyCash,
+                  tooltip: appL10n().pettyCmbAddPettyCash,
                   color: colorScheme.primary,
                 ),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
@@ -453,7 +454,7 @@ class _PettyCashPickerBottomSheet extends StatelessWidget {
                             Icon(Icons.wallet, size: 48, color: colorScheme.onSurface.withValues(alpha: 0.5)),
                             const SizedBox(height: 16),
                             Text(
-                              hasSearched ? AppLocalizations.of(context).pettyCmbNoPettyCashFundMatchedThese : AppLocalizations.of(context).pettyCmbNoPettyCashFundsAreRecorded,
+                              hasSearched ? appL10n().pettyCmbNoPettyCashFundMatchedThese : appL10n().pettyCmbNoPettyCashFundsAreRecorded,
                               style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),
                             ),
                           ],

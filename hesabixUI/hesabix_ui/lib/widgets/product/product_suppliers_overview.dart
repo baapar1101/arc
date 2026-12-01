@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/person_social_platforms.dart';
@@ -22,7 +23,7 @@ class ProductSuppliersOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final suppliers = productSuppliersOf(product);
     final compact = ResponsiveHelper.isMobile(context);
     final title = t.productSuppliersTitle;
@@ -88,7 +89,7 @@ class _SupplierOverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final preferred = row['is_preferred'] == true;
     final name = productSupplierRowName(row);
     final personName = row['person_name']?.toString().trim() ?? '';
@@ -193,7 +194,7 @@ class _SupplierOverviewCard extends StatelessWidget {
               children: social.map((s) {
                 final key = s['platform_key']?.toString() ?? '';
                 final value = s['value']?.toString().trim() ?? '';
-                final label = personSocialPlatformLabel(AppLocalizations.of(context), key, customLabel: s['custom_label']?.toString());
+                final label = personSocialPlatformLabel(appL10n(), key, customLabel: s['custom_label']?.toString());
                 return _ContactChip(
                   icon: Icons.chat_bubble_outline,
                   label: '$label: $value',

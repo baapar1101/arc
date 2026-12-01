@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// فهرست بلوک‌های خروجی Spec برای ناوبری سریع در پیش‌نمایش.
 class HScriptOutlinePanel extends StatelessWidget {
@@ -25,19 +26,19 @@ class HScriptOutlinePanel extends StatelessWidget {
       case 'kpi':
         return 'KPI · $short';
       case 'chart':
-        return AppLocalizations.of(context).hsOutChartP0('${short}');
+        return appL10n().hsOutChartP0('${short}');
       case 'table':
-        return AppLocalizations.of(context).hsOutTableP0('${short}');
+        return appL10n().hsOutTableP0('${short}');
       case 'title':
-        return AppLocalizations.of(context).hsOutTitleP0('${short}');
+        return appL10n().hsOutTitleP0('${short}');
       case 'card':
-        return AppLocalizations.of(context).hsOutCardP0('${short}');
+        return appL10n().hsOutCardP0('${short}');
       case 'section':
-        return AppLocalizations.of(context).hsOutSectionP0('${short}');
+        return appL10n().hsOutSectionP0('${short}');
       case 'row_break':
-        return AppLocalizations.of(context).hsOutRowBreak;
+        return appL10n().hsOutRowBreak;
       case 'page_break':
-        return AppLocalizations.of(context).hsOutNewPage;
+        return appL10n().hsOutNewPage;
       default:
         return '$type · $short';
     }
@@ -71,7 +72,7 @@ class HScriptOutlinePanel extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(12),
         child: Text(
-          AppLocalizations.of(context).hsOutAfterARunTheReportStructure,
+          appL10n().hsOutAfterARunTheReportStructure,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
       );

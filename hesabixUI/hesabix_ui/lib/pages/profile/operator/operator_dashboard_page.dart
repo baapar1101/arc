@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -69,18 +70,18 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).opDashSupportDashboard),
+        title: Text(appL10n().opDashSupportDashboard),
         actions: [
           IconButton(onPressed: _load, icon: Icon(Icons.refresh)),
           TextButton.icon(
             onPressed: () => context.go('/user/profile/operator'),
             icon: const Icon(Icons.inbox_outlined),
-            label: Text(AppLocalizations.of(context).opDashInbox),
+            label: Text(appL10n().opDashInbox),
           ),
           TextButton.icon(
             onPressed: () => context.push('/user/profile/operator/mcp-connections'),
             icon: const Icon(Icons.smart_toy_outlined),
-            label: Text(AppLocalizations.of(context).aSupportMcpConnectionsPageSupportMcp),
+            label: Text(appL10n().aSupportMcpConnectionsPageSupportMcp),
           ),
           const SizedBox(width: 8),
         ],
@@ -94,7 +95,7 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                     children: [
                       Text(_error!),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -105,13 +106,13 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                     children: [
                       _buildStats(theme),
                       const SizedBox(height: 20),
-                      Text(AppLocalizations.of(context).opDashActivityInTheLast7Days, style: theme.textTheme.titleMedium),
+                      Text(appL10n().opDashActivityInTheLast7Days, style: theme.textTheme.titleMedium),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          _legendDot(theme.colorScheme.primary, AppLocalizations.of(context).inserted),
+                          _legendDot(theme.colorScheme.primary, appL10n().inserted),
                           const SizedBox(width: 16),
-                          _legendDot(SemanticColorResolver.positive(context), AppLocalizations.of(context).resolved),
+                          _legendDot(SemanticColorResolver.positive(context), appL10n().resolved),
                         ],
                       ),
                       SizedBox(height: 8),
@@ -125,9 +126,9 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                       const SizedBox(height: 24),
                       Row(
                         children: [
-                          Text(AppLocalizations.of(context).opDashSlaOverdueTickets, style: theme.textTheme.titleMedium),
+                          Text(appL10n().opDashSlaOverdueTickets, style: theme.textTheme.titleMedium),
                           const Spacer(),
-                          TextButton(onPressed: () => _openInbox(OperatorInboxView.overdue), child: Text(AppLocalizations.of(context).profileDashboardViewAllAnnouncements)),
+                          TextButton(onPressed: () => _openInbox(OperatorInboxView.overdue), child: Text(appL10n().profileDashboardViewAllAnnouncements)),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -139,7 +140,7 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
                               children: [
                                 Icon(Icons.check_circle_outline, color: SemanticColorResolver.positive(context)),
                                 const SizedBox(width: 12),
-                                Expanded(child: Text(AppLocalizations.of(context).opDashNoOverdueTicketsGreat)),
+                                Expanded(child: Text(appL10n().opDashNoOverdueTicketsGreat)),
                               ],
                             ),
                           ),
@@ -172,11 +173,11 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage> {
           spacing: 12,
           runSpacing: 12,
           children: [
-            _statCard(AppLocalizations.of(context).open, '${s['open_count'] ?? 0}', Icons.inbox_outlined, theme.colorScheme.primary, () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
-            _statCard(AppLocalizations.of(context).opDashMe, '${s['my_open_count'] ?? 0}', Icons.person_outline, theme.colorScheme.secondary, () => _openInbox(OperatorInboxView.mine), width: w.clamp(120, 200)),
-            _statCard(AppLocalizations.of(context).opDashUnread, '${s['unread_count'] ?? 0}', Icons.mark_email_unread_outlined, theme.colorScheme.tertiary, () => _openInbox(OperatorInboxView.unread), width: w.clamp(120, 200)),
-            _statCard(AppLocalizations.of(context).opDashSlaOverdue, '${s['overdue_count'] ?? 0}', Icons.warning_amber_outlined, theme.colorScheme.error, () => _openInbox(OperatorInboxView.overdue), width: w.clamp(120, 200)),
-            _statCard(AppLocalizations.of(context).opDashResolvedToday, '${s['resolved_today_count'] ?? 0}', Icons.check_circle_outline, SemanticColorResolver.positive(context), () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
+            _statCard(appL10n().open, '${s['open_count'] ?? 0}', Icons.inbox_outlined, theme.colorScheme.primary, () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
+            _statCard(appL10n().opDashMe, '${s['my_open_count'] ?? 0}', Icons.person_outline, theme.colorScheme.secondary, () => _openInbox(OperatorInboxView.mine), width: w.clamp(120, 200)),
+            _statCard(appL10n().opDashUnread, '${s['unread_count'] ?? 0}', Icons.mark_email_unread_outlined, theme.colorScheme.tertiary, () => _openInbox(OperatorInboxView.unread), width: w.clamp(120, 200)),
+            _statCard(appL10n().opDashSlaOverdue, '${s['overdue_count'] ?? 0}', Icons.warning_amber_outlined, theme.colorScheme.error, () => _openInbox(OperatorInboxView.overdue), width: w.clamp(120, 200)),
+            _statCard(appL10n().opDashResolvedToday, '${s['resolved_today_count'] ?? 0}', Icons.check_circle_outline, SemanticColorResolver.positive(context), () => _openInbox(OperatorInboxView.all), width: w.clamp(120, 200)),
           ],
         );
       },

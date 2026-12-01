@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_system_settings_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'admin_compact_scaffold.dart';
@@ -102,12 +103,12 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
         BytesExportService.showFeedback(
           context,
           result,
-          successOverride: AppLocalizations.of(context).aDatabaseBackupPageBackupDownloaded,
+          successOverride: appL10n().aDatabaseBackupPageBackupDownloaded,
         );
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: ErrorExtractor.extractErrorMessage(e, t),
@@ -126,7 +127,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
   Future<void> _sendToEmail() async {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageEnterAnEmailAddress);
+      SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageEnterAnEmailAddress);
       return;
     }
     setState(() {
@@ -138,15 +139,15 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).aDatabaseBackupPageBackupSentToP0('${email}'),
+          message: appL10n().aDatabaseBackupPageBackupSentToP0('${email}'),
         );
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
-          message: '${AppLocalizations.of(context).personDlgSendFailed}: ${ErrorExtractor.extractErrorMessage(e, t)}',
+          message: '${appL10n().personDlgSendFailed}: ${ErrorExtractor.extractErrorMessage(e, t)}',
         );
       }
     } finally {
@@ -180,12 +181,12 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
           });
         } else {
           if (mounted) {
-            SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageFileMustBeSqlOrSql);
+            SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageFileMustBeSqlOrSql);
           }
         }
       } else {
         if (mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageCouldNotReadTheFile);
+          SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageCouldNotReadTheFile);
         }
       }
     }
@@ -201,10 +202,10 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
         _restoreJobTimer?.cancel();
         _restoreJobTimer = null;
         if (state == 'succeeded') {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aDatabaseBackupPageRestoreCompleted);
+          SnackBarHelper.showSuccess(context, message: appL10n().aDatabaseBackupPageRestoreCompleted);
         } else {
-          final err = status['error'] as String? ?? AppLocalizations.of(context).errorUnknown;
-          SnackBarHelper.showError(context, message: '${AppLocalizations.of(context).aDatabaseBackupPageRestoreFailed}: $err');
+          final err = status['error'] as String? ?? appL10n().errorUnknown;
+          SnackBarHelper.showError(context, message: '${appL10n().aDatabaseBackupPageRestoreFailed}: $err');
         }
       }
     }).catchError((_) {
@@ -217,11 +218,11 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
     final filename = _restoreFilename;
     final confirmation = _restoreConfirmationController.text.trim();
     if (bytes == null || bytes.isEmpty || filename == null || filename.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageChooseABackupFileFirst);
+      SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageChooseABackupFileFirst);
       return;
     }
     if (confirmation != 'بازیابی' && confirmation != 'RESTORE') {
-      setState(() => _restorePhraseError = AppLocalizations.of(context).aDatabaseBackupPageTypeOrRestoreToConfirm);
+      setState(() => _restorePhraseError = appL10n().aDatabaseBackupPageTypeOrRestoreToConfirm);
       return;
     }
     setState(() => _restorePhraseError = null);
@@ -239,18 +240,18 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       if (mounted) {
         setState(() {
           _restoreJobId = jobId;
-          _restoreJobStatus = {'state': 'queued', 'message': AppLocalizations.of(context).aDatabaseBackupPageQueued};
+          _restoreJobStatus = {'state': 'queued', 'message': appL10n().aDatabaseBackupPageQueued};
           _restoreJobTimer = Timer.periodic(const Duration(seconds: 2), (_) => _pollRestoreJob());
         });
         _pollRestoreJob();
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aDatabaseBackupPageRestoreStartedInTheBackground);
+        SnackBarHelper.showSuccess(context, message: appL10n().aDatabaseBackupPageRestoreStartedInTheBackground);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
-          message: '${AppLocalizations.of(context).aDatabaseBackupPageCouldNotStartRestore}: ${ErrorExtractor.extractErrorMessage(e, t)}',
+          message: '${appL10n().aDatabaseBackupPageCouldNotStartRestore}: ${ErrorExtractor.extractErrorMessage(e, t)}',
         );
       }
     } finally {
@@ -266,7 +267,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
   Future<void> _sendToFtp() async {
     final configId = _selectedFtpConfigId;
     if (configId == null || configId.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).aDatabaseBackupPageChooseAnFtpServer);
+      SnackBarHelper.showError(context, message: appL10n().aDatabaseBackupPageChooseAnFtpServer);
       return;
     }
     setState(() {
@@ -281,15 +282,15 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).aDatabaseBackupPageBackupUploadedToFtp,
+          message: appL10n().aDatabaseBackupPageBackupUploadedToFtp,
         );
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
-          message: '${AppLocalizations.of(context).aDatabaseBackupPageFtpUploadFailed}: ${ErrorExtractor.extractErrorMessage(e, t)}',
+          message: '${appL10n().aDatabaseBackupPageFtpUploadFailed}: ${ErrorExtractor.extractErrorMessage(e, t)}',
         );
       }
     } finally {
@@ -308,7 +309,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
     final hub = context.settingsHub;
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsDatabaseBackup,
+      title: appL10n().settingsDatabaseBackup,
       body: SingleChildScrollView(
         padding: hub.pagePadding,
         child: Column(
@@ -345,12 +346,12 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).aDatabaseBackupPageFullDatabaseBackup,
+                    appL10n().aDatabaseBackupPageFullDatabaseBackup,
                     style: hub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    AppLocalizations.of(context).aDatabaseBackupPageBackUpThePostgresqlDatabaseThen,
+                    appL10n().aDatabaseBackupPageBackUpThePostgresqlDatabaseThen,
                     style: hub.cardSubtitleStyle(
                       theme.textTheme,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -379,7 +380,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.settings_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).settings,
+                  appL10n().settings,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
@@ -388,8 +389,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
             SwitchListTile(
               value: _compress,
               onChanged: (v) => setState(() => _compress = v),
-              title: Text(AppLocalizations.of(context).aDatabaseBackupPageCompressGzip),
-              subtitle: Text(AppLocalizations.of(context).aDatabaseBackupPageSmallerBackupFile),
+              title: Text(appL10n().aDatabaseBackupPageCompressGzip),
+              subtitle: Text(appL10n().aDatabaseBackupPageSmallerBackupFile),
             ),
           ],
         ),
@@ -411,14 +412,14 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.download, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).aDatabaseBackupPageDirectDownload,
+                  appL10n().aDatabaseBackupPageDirectDownload,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).aDatabaseBackupPageTheBackupFileIsSavedOn,
+              appL10n().aDatabaseBackupPageTheBackupFileIsSavedOn,
               style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -437,8 +438,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                       )
                     : const Icon(Icons.download),
                 label: Text(_loadingAction == 'download'
-                    ? AppLocalizations.of(context).aDatabaseBackupPageCreating
-                    : AppLocalizations.of(context).aDatabaseBackupPageDownloadBackup),
+                    ? appL10n().aDatabaseBackupPageCreating
+                    : appL10n().aDatabaseBackupPageDownloadBackup),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -467,21 +468,21 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.email_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).aDatabaseBackupPageEmailTheBackup,
+                  appL10n().aDatabaseBackupPageEmailTheBackup,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).aDatabaseBackupPageTheBackupIsEmailedToYou,
+              appL10n().aDatabaseBackupPageTheBackupIsEmailedToYou,
               style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _emailController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).workflowFieldDescEmail,
+                labelText: appL10n().workflowFieldDescEmail,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -505,8 +506,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                       )
                     : const Icon(Icons.send),
                 label: Text(_loadingAction == 'email'
-                    ? AppLocalizations.of(context).aiStatusSending
-                    : AppLocalizations.of(context).aDatabaseBackupPageEmailTheBackup),
+                    ? appL10n().aiStatusSending
+                    : appL10n().aDatabaseBackupPageEmailTheBackup),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -535,14 +536,14 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.cloud_upload_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).aDatabaseBackupPageUploadToFtp,
+                  appL10n().aDatabaseBackupPageUploadToFtp,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).aDatabaseBackupPageTheBackupIsUploadedToFtp,
+              appL10n().aDatabaseBackupPageTheBackupIsUploadedToFtp,
               style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -561,7 +562,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context).aDatabaseBackupPageNoFtpConfigurationCreateOneIn,
+                        appL10n().aDatabaseBackupPageNoFtpConfigurationCreateOneIn,
                       ),
                     ),
                   ],
@@ -571,7 +572,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
               DropdownButtonFormField<String>(
                 value: _selectedFtpConfigId,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).adminStorageFtpServerTitle,
+                  labelText: appL10n().adminStorageFtpServerTitle,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -600,8 +601,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                         )
                       : const Icon(Icons.cloud_upload),
                   label: Text(_loadingAction == 'ftp'
-                      ? AppLocalizations.of(context).aDatabaseBackupPageUploading
-                      : AppLocalizations.of(context).aDatabaseBackupPageUploadToFtp),
+                      ? appL10n().aDatabaseBackupPageUploading
+                      : appL10n().aDatabaseBackupPageUploadToFtp),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -634,7 +635,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 Icon(Icons.restore, color: theme.colorScheme.error),
                 const SizedBox(width: 12),
                 Text(
-                  AppLocalizations.of(context).aDatabaseBackupPageRestoreDatabase,
+                  appL10n().aDatabaseBackupPageRestoreDatabase,
                   style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.error),
                 ),
               ],
@@ -647,7 +648,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                AppLocalizations.of(context).aDatabaseBackupPageRestoreDeletesCurrentDataAndReplaces,
+                appL10n().aDatabaseBackupPageRestoreDeletesCurrentDataAndReplaces,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
               ),
             ),
@@ -655,7 +656,7 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
             OutlinedButton.icon(
               onPressed: _isLoading ? null : _pickRestoreFile,
               icon: const Icon(Icons.upload_file),
-              label: Text(_restoreFilename ?? AppLocalizations.of(context).aDatabaseBackupPageChooseABackupFileSqlOr),
+              label: Text(_restoreFilename ?? appL10n().aDatabaseBackupPageChooseABackupFileSqlOr),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -665,8 +666,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
             TextField(
               controller: _restoreConfirmationController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).aDatabaseBackupPageTypeOrRestoreToConfirm2,
-                hintText: AppLocalizations.of(context).businessesHubRestore,
+                labelText: appL10n().aDatabaseBackupPageTypeOrRestoreToConfirm2,
+                hintText: appL10n().businessesHubRestore,
                 errorText: _restorePhraseError,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 prefixIcon: const Icon(Icons.warning_amber),
@@ -698,8 +699,8 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
                       )
                     : const Icon(Icons.restore),
                 label: Text(_loadingAction == 'restore'
-                    ? AppLocalizations.of(context).aiStatusSending
-                    : AppLocalizations.of(context).jobStartingRestore),
+                    ? appL10n().aiStatusSending
+                    : appL10n().jobStartingRestore),
               ),
             ),
           ],
@@ -747,10 +748,10 @@ class _DatabaseBackupPageState extends State<DatabaseBackupPage> {
               const SizedBox(width: 8),
               Text(
                 state == 'succeeded'
-                    ? AppLocalizations.of(context).aDatabaseBackupPageRestoreSucceeded
+                    ? appL10n().aDatabaseBackupPageRestoreSucceeded
                     : state == 'failed'
-                        ? AppLocalizations.of(context).aDatabaseBackupPageRestoreFailed2
-                        : AppLocalizations.of(context).businessesHubRestoring,
+                        ? appL10n().aDatabaseBackupPageRestoreFailed2
+                        : appL10n().businessesHubRestoring,
                 style: theme.textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.bold),
               ),
             ],

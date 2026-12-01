@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/warehouse_service.dart';
 import '../../models/warehouse_model.dart';
 import '../../utils/responsive_helper.dart';
@@ -145,16 +146,16 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
         child: OutlinedButton.icon(
           onPressed: () => _load(retry: true),
           icon: const Icon(Icons.refresh, size: 18),
-          label: Text(AppLocalizations.of(context).whCmbWarehouseLoadFailedRetry),
+          label: Text(appL10n().whCmbWarehouseLoadFailedRetry),
         ),
       );
     }
     // ساخت لیست آیتم‌ها
-    final List<DropdownMenuItem<int?>> menuItems = [
+    final menuItems = <DropdownMenuItem<int?>>[
       if (!widget.isRequired)
-        const DropdownMenuItem<int?>(
+        DropdownMenuItem<int?>(
           value: null,
-          child: Text(AppLocalizations.of(context).whCmbNoWarehouse, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(appL10n().whCmbNoWarehouse, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ..._items.map((w) {
         final title = (w.code.isNotEmpty) ? '${w.code} - ${w.name}' : w.name;
@@ -181,8 +182,8 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
           decoration: InputDecoration(
             isDense: useDense,
             contentPadding: contentPadding,
-            labelText: (widget.label ?? AppLocalizations.of(context).advancedProductionColWarehouse),
-            hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSelectWarehouse),
+            labelText: (widget.label ?? appL10n().advancedProductionColWarehouse),
+            hintText: (widget.hintText ?? appL10n().workflowConfigSelectWarehouse),
             border: const OutlineInputBorder(),
         suffixIcon: _selectedValue != null && !widget.isRequired
             ? IconButton(
@@ -194,7 +195,7 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
                   });
                   widget.onChanged(null);
                 },
-                tooltip: AppLocalizations.of(context).clear,
+                tooltip: appL10n().clear,
               )
             : null,
       ),
@@ -206,7 +207,7 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Text(
-                AppLocalizations.of(context).whCmbNoWarehouse,
+                appL10n().whCmbNoWarehouse,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
@@ -238,7 +239,7 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
         widget.onChanged(value);
       },
       validator: widget.isRequired
-          ? (value) => value == null ? AppLocalizations.of(context).detSelP0IsRequired('${(widget.label ?? AppLocalizations.of(context).advancedProductionColWarehouse)}') : null
+          ? (value) => value == null ? appL10n().detSelP0IsRequired('${(widget.label ?? appL10n().advancedProductionColWarehouse)}') : null
           : null,
         ),
       ),

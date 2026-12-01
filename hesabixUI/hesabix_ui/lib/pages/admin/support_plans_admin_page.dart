@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/currency_service.dart';
@@ -196,7 +197,7 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
         await _service.createPlan(payload);
       }
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).saved);
+        SnackBarHelper.showSuccess(context, message: appL10n().saved);
         await _load();
       }
     } catch (e) {
@@ -222,7 +223,7 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
     try {
       await _service.deletePlan(plan['id'] as int);
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aiSubagentStatusCompleted);
+        SnackBarHelper.showSuccess(context, message: appL10n().aiSubagentStatusCompleted);
         await _load();
       }
     } catch (e) {
@@ -235,16 +236,16 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsSupportPlans,
-      subtitle: AppLocalizations.of(context).aSupportPlansAdminPagePaidSupportPackages,
+      title: appL10n().settingsSupportPlans,
+      subtitle: appL10n().aSupportPlansAdminPagePaidSupportPackages,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).workflowRefresh,
+          tooltip: appL10n().workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(
-          tooltip: AppLocalizations.of(context).newInstallmentPlan,
+          tooltip: appL10n().newInstallmentPlan,
           onPressed: () => _showForm(),
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -262,24 +263,24 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
                     return Card(
                       child: ListTile(
                         title: Text(
-                          '${p['name']} (${p['period_months']} ${AppLocalizations.of(context).productCommercialInsightsBucketMonth})',
+                          '${p['name']} (${p['period_months']} ${appL10n().productCommercialInsightsBucketMonth})',
                           style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
                         ),
                         subtitle: Text(
-                          '${p['code']} · ${formatWithThousands(p['price'], decimalPlaces: 0)} · '
-                          '${p['is_active'] == true ? AppLocalizations.of(context).isActive : AppLocalizations.of(context).authChannelUnavailable}'
-                          '${p['is_free'] == true ? ' · ${AppLocalizations.of(context).free}' : ''}',
+                          '${p['code']} · ${formatWithThousands(p['price'], decimalPlaces: 0)} · ' +
+                          '${p['is_active'] == true ? appL10n().isActive : appL10n().authChannelUnavailable}' +
+                          '${p['is_free'] == true ? ' · ${appL10n().free}' : ''}',
                           style: context.settingsHub.cardSubtitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                         trailing: Wrap(
                           children: [
                             IconButton(
-                              tooltip: AppLocalizations.of(context).reportTemplateEdit,
+                              tooltip: appL10n().reportTemplateEdit,
                               icon: const Icon(Icons.edit, size: 18),
                               onPressed: () => _showForm(initial: p),
                             ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                              tooltip: appL10n().reportTemplateDelete,
                               icon: const Icon(Icons.delete_outline, size: 18),
                               onPressed: () => _delete(p),
                             ),

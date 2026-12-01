@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'ai_chat_design.dart';
 
@@ -49,35 +50,35 @@ class AIChatSuggestion {
 }
 
 /// پیشنهادهای شروع گفتگو — هم‌راستا با کلیدهای insight در API.
-const List<AIChatSuggestion> kDefaultAIChatSuggestions = [
+List<AIChatSuggestion> defaultAIChatSuggestions() => [
   AIChatSuggestion(
-    label: AppLocalizations.of(context).aiSugTodayStatusSummary,
-    prompt: AppLocalizations.of(context).aiSugUsingLiveDataAndToolsSummarize,
+    label: appL10n().aiSugTodayStatusSummary,
+    prompt: appL10n().aiSugUsingLiveDataAndToolsSummarize,
     icon: Icons.dashboard_outlined,
   ),
   AIChatSuggestion(
-    label: AppLocalizations.of(context).aiSugStockAlert,
-    prompt: AppLocalizations.of(context).aiSugListLowStockProductsWithGet,
+    label: appL10n().aiSugStockAlert,
+    prompt: appL10n().aiSugListLowStockProductsWithGet,
     icon: Icons.inventory_2_outlined,
   ),
   AIChatSuggestion(
-    label: AppLocalizations.of(context).aiSugInvoiceEntryGuide,
-    prompt: AppLocalizations.of(context).aiSugExplainStepByStepHowTo,
+    label: appL10n().aiSugInvoiceEntryGuide,
+    prompt: appL10n().aiSugExplainStepByStepHowTo,
     icon: Icons.receipt_long_outlined,
   ),
   AIChatSuggestion(
-    label: AppLocalizations.of(context).aiSugFollowUpDebtors,
-    prompt: AppLocalizations.of(context).aiSugShowTheMainDebtorsWithGet,
+    label: appL10n().aiSugFollowUpDebtors,
+    prompt: appL10n().aiSugShowTheMainDebtorsWithGet,
     icon: Icons.people_outline_rounded,
   ),
   AIChatSuggestion(
-    label: AppLocalizations.of(context).aiSugProfitAndLossReport,
-    prompt: AppLocalizations.of(context).aiSugReadTheCurrentPeriodPAnd,
+    label: appL10n().aiSugProfitAndLossReport,
+    prompt: appL10n().aiSugReadTheCurrentPeriodPAnd,
     icon: Icons.pie_chart_outline_rounded,
   ),
   AIChatSuggestion(
-    label: AppLocalizations.of(context).aiSugAccountingHelp,
-    prompt: AppLocalizations.of(context).aiSugHelpMePostAJournalPick,
+    label: appL10n().aiSugAccountingHelp,
+    prompt: appL10n().aiSugHelpMePostAJournalPick,
     icon: Icons.account_balance_outlined,
   ),
 ];
@@ -87,12 +88,12 @@ class AIChatSuggestionChips extends StatelessWidget {
   final ValueChanged<AIChatSuggestion> onSelected;
   final bool enabled;
 
-  const AIChatSuggestionChips({
+  AIChatSuggestionChips({
     super.key,
-    this.suggestions = kDefaultAIChatSuggestions,
+    List<AIChatSuggestion>? suggestions,
     required this.onSelected,
     this.enabled = true,
-  });
+  }) : suggestions = suggestions ?? defaultAIChatSuggestions();
 
   @override
   Widget build(BuildContext context) {

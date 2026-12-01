@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 
@@ -26,7 +27,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (properties.isEmpty) {
       return [
         Text(
-          AppLocalizations.of(context).inqDefNoInputFieldsAreDefinedFor,
+          appL10n().inqDefNoInputFieldsAreDefinedFor,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -57,7 +58,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
           inputFormatters: _getInputFormatters(fieldName, fieldType),
           validator: (value) {
             if (isRequired && (value == null || value.trim().isEmpty)) {
-              return AppLocalizations.of(context).walletPayoutsAdminFormRequired;
+              return appL10n().walletPayoutsAdminFormRequired;
             }
             return _validateField(value, fieldName, fieldSchema);
           },
@@ -153,7 +154,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (fieldName.contains('national_code')) {
       final cleaned = value.replaceAll(RegExp(r'[^\d]'), '');
       if (cleaned.length != 10) {
-        return AppLocalizations.of(context).nationalIdInvalidLength;
+        return appL10n().nationalIdInvalidLength;
       }
     }
 
@@ -161,7 +162,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (fieldName.contains('card')) {
       final cleaned = value.replaceAll(RegExp(r'[^\d]'), '');
       if (cleaned.length != 16) {
-        return AppLocalizations.of(context).zohalValCardNumberMustBe16Digits;
+        return appL10n().zohalValCardNumberMustBe16Digits;
       }
     }
 
@@ -169,7 +170,7 @@ class DefaultInquiryWidget extends ZohalInquiryFormWidget {
     if (fieldName.contains('mobile') || fieldName.contains('phone')) {
       final cleaned = value.replaceAll(RegExp(r'[^\d]'), '');
       if (!RegExp(r'^09\d{9}$').hasMatch(cleaned)) {
-        return AppLocalizations.of(context).inqDefMobileNumberIsNotValid;
+        return appL10n().inqDefMobileNumberIsNotValid;
       }
     }
 

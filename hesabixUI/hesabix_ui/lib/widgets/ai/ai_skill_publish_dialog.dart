@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -110,7 +111,7 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
         priceAmount: price,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aiSkPubSkillSubmittedForReview);
+      SnackBarHelper.show(context, message: appL10n().aiSkPubSkillSubmittedForReview);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -131,7 +132,7 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
     final publisherEarning = _isFree ? 0.0 : price * _publisherSharePercent / 100;
 
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).aiSkPubPublishToMarketplace),
+      title: Text(appL10n().aiSkPubPublishToMarketplace),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -141,41 +142,41 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
             children: [
               TextFormField(
                 controller: _titleCtrl,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).aiSkPubDisplayTitle),
-                validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
+                decoration: InputDecoration(labelText: appL10n().aiSkPubDisplayTitle),
+                validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().aiVoiceAdminRequired : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _shortCtrl,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).aiSkPubShortDescription),
+                decoration: InputDecoration(labelText: appL10n().aiSkPubShortDescription),
                 maxLines: 2,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _longCtrl,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).workflowMarketplaceLongDescription),
+                decoration: InputDecoration(labelText: appL10n().workflowMarketplaceLongDescription),
                 maxLines: 4,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _tagsCtrl,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).aiSkPubTagsCommaSeparated),
+                decoration: InputDecoration(labelText: appL10n().aiSkPubTagsCommaSeparated),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _versionCtrl,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).oaVersion),
+                decoration: InputDecoration(labelText: appL10n().oaVersion),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _changelogCtrl,
-                decoration: InputDecoration(labelText: AppLocalizations.of(context).aiSkPubReleaseNotes),
+                decoration: InputDecoration(labelText: appL10n().aiSkPubReleaseNotes),
                 maxLines: 2,
               ),
               const Divider(height: 24),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).free),
+                title: Text(appL10n().free),
                 value: _isFree,
                 onChanged: _busy
                     ? null
@@ -188,7 +189,7 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
                 TextFormField(
                   controller: _priceCtrl,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).price,
+                    labelText: appL10n().price,
                     suffixText: _currencySymbol,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -196,14 +197,14 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
                   validator: (v) {
                     if (_isFree) return null;
                     final p = double.tryParse((v ?? '').trim().replaceAll(',', ''));
-                    if (p == null || p <= 0) return AppLocalizations.of(context).aiSkPubInvalidPrice;
+                    if (p == null || p <= 0) return appL10n().aiSkPubInvalidPrice;
                     return null;
                   },
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  AppLocalizations.of(context).aiSkPubYourShareP0P1P2('${publisherEarning.toStringAsFixed(0)}', '${_currencySymbol}', '${_publisherSharePercent}'),
+                  appL10n().aiSkPubYourShareP0P1P2('${publisherEarning.toStringAsFixed(0)}', '${_currencySymbol}', '${_publisherSharePercent}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
                 ),
               ],
@@ -214,13 +215,13 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(AppLocalizations.of(context).rptTplSubmitForReview),
+              : Text(appL10n().rptTplSubmitForReview),
         ),
       ],
     );

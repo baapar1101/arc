@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../theme/tokens/extensions.dart';
 import 'admin_compact_scaffold.dart';
@@ -24,15 +25,15 @@ class AIAdminHubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final hub = context.settingsHub;
     final tabs = [
-      AppLocalizations.of(context).settings,
-      AppLocalizations.of(context).aAiAdminHubPageKeys,
-      AppLocalizations.of(context).aAiAdminHubPageModels,
-      AppLocalizations.of(context).aiVoicePickTts,
-      AppLocalizations.of(context).storageFilesPlans,
-      AppLocalizations.of(context).aAiAdminHubPagePrompts,
-      AppLocalizations.of(context).aAiAdminHubPageSkills,
-      AppLocalizations.of(context).aAiAdminHubPageMarketplace,
-      AppLocalizations.of(context).aAiAdminHubPageEvaluation,
+      appL10n().settings,
+      appL10n().aAiAdminHubPageKeys,
+      appL10n().aAiAdminHubPageModels,
+      appL10n().aiVoicePickTts,
+      appL10n().storageFilesPlans,
+      appL10n().aAiAdminHubPagePrompts,
+      appL10n().aAiAdminHubPageSkills,
+      appL10n().aAiAdminHubPageMarketplace,
+      appL10n().aAiAdminHubPageEvaluation,
     ];
     final index = initialIndex.clamp(0, tabs.length - 1);
     return DefaultTabController(
@@ -40,8 +41,8 @@ class AIAdminHubPage extends StatelessWidget {
       length: tabs.length,
       initialIndex: index,
       child: AdminCompactScaffold(
-        title: AppLocalizations.of(context).aiMenu,
-        subtitle: AppLocalizations.of(context).aAiAdminHubPageApiKeysLiveOnlyOnThe,
+        title: appL10n().aiMenu,
+        subtitle: appL10n().aAiAdminHubPageApiKeysLiveOnlyOnThe,
         body: Column(
           children: [
             Padding(

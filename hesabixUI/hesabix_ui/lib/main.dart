@@ -13,6 +13,7 @@ import 'pages/profile/notification_templates_admin_page.dart';
 import 'pages/profile/notification_event_types_admin_page.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'config/brand_config.dart';
 
 import 'pages/login_page.dart';
@@ -899,7 +900,7 @@ class _MyAppState extends State<MyApp> {
             builder: (context, state) {
               return Builder(
                 builder: (context) {
-                  final t = AppLocalizations.of(context);
+                  final t = appL10n();
                   final phase = _initProgress.phase;
                   final localizedMessage = _initStatusMessage(t, phase);
 
@@ -1147,7 +1148,7 @@ class _MyAppState extends State<MyApp> {
             if (businessId == null) {
               return Scaffold(
                 body: Center(
-                  child: Text(AppLocalizations.of(context).invalidBusinessId),
+                  child: Text(appL10n().invalidBusinessId),
                 ),
               );
             }
@@ -1834,7 +1835,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     return AdminSystemReportPage(
                       title: t.systemReportStorageUsageTitle,
                       subtitle: t.systemReportStorageUsageDescription,
@@ -1850,7 +1851,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     return AdminSystemReportPage(
                       title: t.systemReportInactiveBusinessesTitle,
                       subtitle: t.systemReportInactiveBusinessesDescription,
@@ -1866,7 +1867,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     return AdminSystemReportPage(
                       title: t.systemReportFailedLoginsTitle,
                       subtitle: t.systemReportFailedLoginsDescription,
@@ -1882,7 +1883,7 @@ class _MyAppState extends State<MyApp> {
                         !(_authStore!.isSuperAdmin || _authStore!.hasAppPermission('system_settings'))) {
                       return PermissionGuard.buildAccessDeniedPage();
                     }
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     return AdminSystemReportPage(
                       title: t.systemReportSupportRevenueTitle,
                       subtitle: t.systemReportSupportRevenueDescription,
@@ -2734,7 +2735,7 @@ class _MyAppState extends State<MyApp> {
                               );
                               if (_authStore == null ||
                                   !_authStore!.isMultiCurrency) {
-                                final t = AppLocalizations.of(context);
+                                final t = appL10n();
                                 return hesabixNoTransitionPage(
                                   state,
                                   AdvancedAccountingPluginGate(
@@ -5359,7 +5360,7 @@ class _MyAppState extends State<MyApp> {
                               );
                               Widget child;
                               if (!_authStore!.isMultiCurrency) {
-                                final t = AppLocalizations.of(context);
+                                final t = appL10n();
                                 child = Scaffold(
                                   appBar: AppBar(
                                     title: Text(t.fxPerPeriodEndRevaluation),

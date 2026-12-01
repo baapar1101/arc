@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
 import '../../widgets/permission/permission_widgets.dart';
@@ -140,7 +141,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.authStore.canReadSection('product_attributes')) {
       return const AccessDeniedPage();
     }
@@ -186,8 +187,8 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
       columns: [
         TextColumn('title', t.title, width: ColumnWidth.large, formatter: (e) => e.title),
         TextColumn('description', t.description, width: ColumnWidth.extraLarge, formatter: (e) => e.description ?? '-'),
-        TextColumn('data_type', AppLocalizations.of(context).categoryType, width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
-        TextColumn('options', AppLocalizations.of(context).prodAttrTypeValues, width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
+        TextColumn('data_type', appL10n().categoryType, width: ColumnWidth.medium, formatter: (e) => _formatDataType(e.dataType)),
+        TextColumn('options', appL10n().prodAttrTypeValues, width: ColumnWidth.large, formatter: (e) => _formatOptions(e.options)),
         DateColumn('created_at', t.createdAt, formatter: (e) => _formatDateFromItem(e, context, isUpdated: false)),
         DateColumn('updated_at', t.updatedAt, formatter: (e) => _formatDateFromItem(e, context, isUpdated: true)),
         ActionColumn('actions', t.actions, actions: [
@@ -234,15 +235,15 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
   static String _formatDataType(String dataType) {
     switch (dataType) {
       case 'text':
-        return AppLocalizations.of(context).workflowConfigFieldBody;
+        return appL10n().workflowConfigFieldBody;
       case 'number':
-        return AppLocalizations.of(context).productTaxPiece;
+        return appL10n().productTaxPiece;
       case 'date':
-        return AppLocalizations.of(context).dateLabel;
+        return appL10n().dateLabel;
       case 'select':
-        return AppLocalizations.of(context).crmNotesVisibilityShortShared;
+        return appL10n().crmNotesVisibilityShortShared;
       case 'boolean':
-        return AppLocalizations.of(context).prodAttrYesNo;
+        return appL10n().prodAttrYesNo;
       default:
         return dataType;
     }
@@ -256,7 +257,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
   }
 
   void _openForm({ProductAttributeItem? editing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final titleCtrl = TextEditingController(text: editing?.title ?? '');
     final descCtrl = TextEditingController(text: editing?.description ?? '');
     
@@ -296,13 +297,13 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                   // نوع داده
                   DropdownButtonFormField<String>(
                     value: selectedDataType,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).prodAttrDataType),
+                    decoration: InputDecoration(labelText: appL10n().prodAttrDataType),
                     items: [
-                      DropdownMenuItem(value: 'text', child: Text(AppLocalizations.of(context).workflowConfigFieldBody)),
-                      DropdownMenuItem(value: 'number', child: Text(AppLocalizations.of(context).productTaxPiece)),
-                      DropdownMenuItem(value: 'date', child: Text(AppLocalizations.of(context).dateLabel)),
-                      DropdownMenuItem(value: 'select', child: Text(AppLocalizations.of(context).crmNotesVisibilityShortShared)),
-                      DropdownMenuItem(value: 'boolean', child: Text(AppLocalizations.of(context).prodAttrYesNo)),
+                      DropdownMenuItem(value: 'text', child: Text(appL10n().workflowConfigFieldBody)),
+                      DropdownMenuItem(value: 'number', child: Text(appL10n().productTaxPiece)),
+                      DropdownMenuItem(value: 'date', child: Text(appL10n().dateLabel)),
+                      DropdownMenuItem(value: 'select', child: Text(appL10n().crmNotesVisibilityShortShared)),
+                      DropdownMenuItem(value: 'boolean', child: Text(appL10n().prodAttrYesNo)),
                     ],
                     onChanged: (value) {
                       setState(() {
@@ -318,7 +319,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                   // گزینه‌های select
                   if (selectedDataType == 'select') ...[
                     const SizedBox(height: 12),
-                    Text(AppLocalizations.of(context).prodAttrOptions, style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(appL10n().prodAttrOptions, style: TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ...optionControllers.asMap().entries.map((entry) {
                       final index = entry.key;
@@ -331,7 +332,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                               child: TextField(
                                 controller: controller,
                                 decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(context).prodAttrOptionP0('${index + 1}'),
+                                  labelText: appL10n().prodAttrOptionP0('${index + 1}'),
                                   border: const OutlineInputBorder(),
                                 ),
                               ),
@@ -353,7 +354,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                     }),
                     TextButton.icon(
                       icon: const Icon(Icons.add),
-                      label: Text(AppLocalizations.of(context).prodAttrAddOption),
+                      label: Text(appL10n().prodAttrAddOption),
                       onPressed: () {
                         setState(() {
                           optionControllers.add(TextEditingController());
@@ -371,7 +372,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
               onPressed: () {
                 // اعتبارسنجی
                 if (titleCtrl.text.trim().isEmpty) {
-                  SnackBarHelper.show(context, message: AppLocalizations.of(context).prodAttrPleaseEnterATitle);
+                  SnackBarHelper.show(context, message: appL10n().prodAttrPleaseEnterATitle);
                   return;
                 }
                 if (selectedDataType == 'select') {
@@ -380,7 +381,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                       .where((text) => text.isNotEmpty)
                       .toList();
                   if (validOptions.isEmpty) {
-                    SnackBarHelper.show(context, message: AppLocalizations.of(context).prodAttrEnterAtLeastOneOptionFor);
+                    SnackBarHelper.show(context, message: appL10n().prodAttrEnterAtLeastOneOptionFor);
                     return;
                   }
                 }
@@ -435,13 +436,13 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
           _refreshTable();
           SnackBarHelper.show(
             context,
-            message: editing == null ? AppLocalizations.of(context).prodAttrAttributeAdded : AppLocalizations.of(context).prodAttrAttributeUpdated,
+            message: editing == null ? appL10n().prodAttrAttributeAdded : appL10n().prodAttrAttributeUpdated,
             isError: false,
           );
         }
       } on DioException catch (e) {
         if (!mounted) return;
-        String errorMessage = AppLocalizations.of(context).prodAttrErrorSavingAttribute;
+        String errorMessage = appL10n().prodAttrErrorSavingAttribute;
         final response = e.response;
         if (response != null && response.data is Map) {
           final data = response.data as Map<String, dynamic>;
@@ -458,7 +459,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
         SnackBarHelper.showError(
         context,
         message:
-            AppLocalizations.of(context).prodAttrErrorSavingAttributeP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().prodAttrErrorSavingAttributeP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -468,7 +469,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
   }
 
   void _confirmDelete(ProductAttributeItem item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -485,13 +486,13 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
                 _refreshTable();
                 SnackBarHelper.show(
                   context,
-                  message: AppLocalizations.of(context).prodAttrAttributeDeleted,
+                  message: appL10n().prodAttrAttributeDeleted,
                   isError: false,
                 );
               }
             } on DioException catch (e) {
               if (!mounted) return;
-              String errorMessage = AppLocalizations.of(context).prodAttrErrorDeletingAttribute;
+              String errorMessage = appL10n().prodAttrErrorDeletingAttribute;
               final response = e.response;
               if (response != null && response.data is Map) {
                 final data = response.data as Map<String, dynamic>;
@@ -508,7 +509,7 @@ class _ProductAttributesPageState extends State<ProductAttributesPage> {
               SnackBarHelper.showError(
               context,
               message:
-                  AppLocalizations.of(context).prodAttrErrorDeletingAttributeP0('${ErrorExtractor.forContext(e, context)}'),
+                  appL10n().prodAttrErrorDeletingAttributeP0('${ErrorExtractor.forContext(e, context)}'),
             );
             }
           }, style: TextButton.styleFrom(foregroundColor: SemanticColorResolver.negative(context)), child: Text(t.delete)),

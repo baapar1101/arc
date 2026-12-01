@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_field_labels.dart';
@@ -23,7 +24,7 @@ class EnamadInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqEnamEnterTheWebsiteAddressToCheck,
+        appL10n().inqEnamEnterTheWebsiteAddressToCheck,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -39,7 +40,7 @@ class EnamadInquiryWidget extends ZohalInquiryFormWidget {
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.url,
-        validator: (v) => ZohalValidators.validateUrl(v, AppLocalizations.of(context)),
+        validator: (v) => ZohalValidators.validateUrl(v, appL10n()),
         onChanged: (value) {
           // تبدیل خودکار به lowercase و حذف http/https اگر کاربر وارد کرده
           final cleaned = value.trim().toLowerCase();

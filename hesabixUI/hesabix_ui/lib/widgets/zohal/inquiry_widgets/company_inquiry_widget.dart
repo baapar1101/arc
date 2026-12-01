@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -23,7 +24,7 @@ class CompanyInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqCoEnterTheCompanyNationalId,
+        appL10n().inqCoEnterTheCompanyNationalId,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -32,11 +33,11 @@ class CompanyInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalIdController,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).zohalFldCompanyNationalId,
+          labelText: appL10n().zohalFldCompanyNationalId,
           hintText: '1400XXXXXX40',
           prefixIcon: const Icon(Icons.business),
           border: const OutlineInputBorder(),
-          helperText: AppLocalizations.of(context).inqCo11DigitCompanyNationalId,
+          helperText: appL10n().inqCo11DigitCompanyNationalId,
         ),
         keyboardType: TextInputType.number,
         maxLength: 11,
@@ -46,11 +47,11 @@ class CompanyInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return AppLocalizations.of(context).zohalValCompanyNationalIdIsRequired;
+            return appL10n().zohalValCompanyNationalIdIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length < 10 || cleaned.length > 11) {
-            return AppLocalizations.of(context).inqCoCompanyNationalIdMustBe10;
+            return appL10n().inqCoCompanyNationalIdMustBe10;
           }
           return null;
         },

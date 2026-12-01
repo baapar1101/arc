@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/person_group_model.dart';
 import '../../models/person_model.dart';
@@ -38,16 +39,16 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
 
   static const List<String> _prefixChoices = [
     '',
-    AppLocalizations.of(context).pgrpFormMr,
-    AppLocalizations.of(context).pgrpFormMs,
-    AppLocalizations.of(context).company,
-    AppLocalizations.of(context).pgrpFormDr,
-    AppLocalizations.of(context).pgrpFormEng,
-    AppLocalizations.of(context).institute,
-    AppLocalizations.of(context).pgrpFormOffice,
-    AppLocalizations.of(context).crmLdROrganization,
-    AppLocalizations.of(context).pgrpFormFoundation,
-    AppLocalizations.of(context).pgrpFormAssociation,
+    'آقای',
+    'خانم',
+    'شرکت',
+    'دکتر',
+    'مهندس',
+    'موسسه',
+    'اداره',
+    'سازمان',
+    'بنیاد',
+    'انجمن',
   ];
 
   final Map<String, TextEditingController> _textDefaults = {
@@ -214,7 +215,7 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}')),
+            content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}')),
           ),
         );
       }
@@ -223,9 +224,36 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
     }
   }
 
+
+  String _personPrefixLabel(String e, AppLocalizations t) {
+    switch (e) {
+      case 'آقای':
+        return t.pgrpFormMr;
+      case 'خانم':
+        return t.pgrpFormMs;
+      case 'شرکت':
+        return t.company;
+      case 'دکتر':
+        return t.pgrpFormDr;
+      case 'مهندس':
+        return t.pgrpFormEng;
+      case 'موسسه':
+        return t.institute;
+      case 'اداره':
+        return t.pgrpFormOffice;
+      case 'سازمان':
+        return t.crmLdROrganization;
+      case 'بنیاد':
+        return t.pgrpFormFoundation;
+      case 'انجمن':
+        return t.pgrpFormAssociation;
+      default:
+        return e;
+    }
+  }
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isEdit = widget.group != null;
     return AlertDialog(
       title: Text(isEdit ? '${t.edit} ${t.personGroup}' : '${t.addPerson} (${t.personGroup})'),
@@ -240,44 +268,44 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(labelText: '${t.personGroup} *'),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).aiVoiceAdminRequired : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().aiVoiceAdminRequired : null,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _codeController,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).pgrpFormGroupCodeOptional),
+                  decoration: InputDecoration(labelText: appL10n().pgrpFormGroupCodeOptional),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _descriptionController,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).reportTemplateFieldDescription),
+                  decoration: InputDecoration(labelText: appL10n().reportTemplateFieldDescription),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _sortOrderController,
-                  decoration: InputDecoration(labelText: AppLocalizations.of(context).categorySortOrderLabel),
+                  decoration: InputDecoration(labelText: appL10n().categorySortOrderLabel),
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
                 SwitchListTile(
-                  title: Text(AppLocalizations.of(context).isActive),
+                  title: Text(appL10n().isActive),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                 ),
                 const Divider(),
-                Text(AppLocalizations.of(context).pgrpFormDefaultValuesForNewPeople, style: Theme.of(context).textTheme.titleSmall),
+                Text(appL10n().pgrpFormDefaultValuesForNewPeople, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
-                Text(AppLocalizations.of(context).workflowFieldPersonTypesList, style: Theme.of(context).textTheme.bodySmall),
+                Text(appL10n().workflowFieldPersonTypesList, style: Theme.of(context).textTheme.bodySmall),
                 Wrap(
                   spacing: 4,
                   runSpacing: 4,
                   children: PersonType.values.map((pt) {
                     final sel = _personTypes.contains(pt);
                     return FilterChip(
-                      label: Text(pt.localizedName(AppLocalizations.of(context))),
+                      label: Text(pt.localizedName(appL10n())),
                       selected: sel,
                       onSelected: (v) {
                         setState(() {
@@ -306,7 +334,7 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
                   value: _namePrefixSelection.isEmpty ? '' : _namePrefixSelection,
                   decoration: InputDecoration(labelText: t.personNamePrefix),
                   items: _prefixChoices
-                      .map((p) => DropdownMenuItem(value: p, child: Text(p.isEmpty ? t.personNamePrefixNone : p)))
+                      .map((p) => DropdownMenuItem(value: p, child: Text(p.isEmpty ? t.personNamePrefixNone : _personPrefixLabel(p, t))))
                       .toList(),
                   onChanged: (v) => setState(() => _namePrefixSelection = v ?? ''),
                 ),
@@ -366,7 +394,7 @@ class _PersonGroupFormDialogState extends State<PersonGroupFormDialog> {
                   onChanged: (v) => setState(() => _commissionPostInInvoiceDocument = v ?? false),
                 ),
                 SwitchListTile(
-                  title: Text(AppLocalizations.of(context).pgrpFormCreditCheckEnabledDefault),
+                  title: Text(appL10n().pgrpFormCreditCheckEnabledDefault),
                   value: _creditCheckEnabled ?? false,
                   onChanged: (v) => setState(() => _creditCheckEnabled = v),
                 ),

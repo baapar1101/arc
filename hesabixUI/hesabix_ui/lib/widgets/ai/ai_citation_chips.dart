@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/business_nav.dart';
 import '../../models/ai_stream_event.dart';
@@ -56,12 +57,12 @@ class AICitationSource {
     if (rawId == null || rawId.isEmpty) return null;
     final kind = (entity ?? type ?? source ?? '').toLowerCase();
     bool hit(List<String> keys) => keys.any(kind.contains);
-    if (hit(['invoice', AppLocalizations.of(context).invoice])) return 'invoice/$rawId/edit';
-    if (hit(['person', 'customer', AppLocalizations.of(context).personTypeCustomer])) {
+    if (hit(['invoice', appL10n().invoice])) return 'invoice/$rawId/edit';
+    if (hit(['person', 'customer', appL10n().personTypeCustomer])) {
       return 'crm/customer-360/$rawId';
     }
-    if (hit(['lead', AppLocalizations.of(context).crmEntLeftLead])) return 'crm/leads/$rawId';
-    if (hit(['deal', AppLocalizations.of(context).crmEntLeftOpportunity])) return 'crm/deals/$rawId';
+    if (hit(['lead', appL10n().crmEntLeftLead])) return 'crm/leads/$rawId';
+    if (hit(['deal', appL10n().crmEntLeftOpportunity])) return 'crm/deals/$rawId';
     if (hit(const ['workflow'])) return 'workflows/$rawId/edit';
     if (hit(const ['warehouse'])) return 'warehouse-docs/$rawId';
     return null;
@@ -110,7 +111,7 @@ class AICitationChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final sources = extractCitationSourcesFromResults(functionResults);
     final warning = ungroundedNumericWarning(assistantContent, sources);
     if (sources.isEmpty && warning == null) return const SizedBox.shrink();

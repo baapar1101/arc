@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -59,51 +60,51 @@ class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
     final fileCount = storage['files'];
     final cards = [
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesReadyToSend,
+        appL10n().aAdminOperationsPagesReadyToSend,
         '${outbox['retry_due_now'] ?? '—'}',
         route: superAdmin ? '/user/profile/system-settings/notification-outbox' : null,
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesPendingNotifications,
+        appL10n().aAdminOperationsPagesPendingNotifications,
         '${outbox['pending'] ?? '—'}',
         route: superAdmin ? '/user/profile/system-settings/notification-outbox' : null,
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesFailedSignIns24h,
+        appL10n().aAdminOperationsPagesFailedSignIns24h,
         '${auth['failed_logins'] ?? '—'}',
         route: '/user/profile/system-settings/reports-failed-logins',
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesStoredFiles,
+        appL10n().aAdminOperationsPagesStoredFiles,
         '${_bytes(storage['bytes'])}${fileCount == null ? '' : ' · $fileCount'}',
         route: '/user/profile/system-settings/reports-storage',
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesSupportRevenue30Days,
+        appL10n().aAdminOperationsPagesSupportRevenue30Days,
         '${support['revenue'] ?? '—'}',
         route: '/user/profile/system-settings/reports-support-revenue',
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesQuietBusinesses90Days,
+        appL10n().aAdminOperationsPagesQuietBusinesses90Days,
         '${businesses['inactive_90d'] ?? '—'}',
         route: '/user/profile/system-settings/reports-inactive-businesses',
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesActiveWorkflowCronJobs,
+        appL10n().aAdminOperationsPagesActiveWorkflowCronJobs,
         '${jobs['workflow_cron'] ?? '—'}',
         route: '/user/profile/system-settings/schedules',
       ),
       _Stat(
-        AppLocalizations.of(context).aAdminOperationsPagesScheduledAiEvaluation,
+        appL10n().aAdminOperationsPagesScheduledAiEvaluation,
         jobs['ai_eval_enabled'] == true
-            ? AppLocalizations.of(context).light
-            : AppLocalizations.of(context).basalamReportsOverviewStateOff,
+            ? appL10n().light
+            : appL10n().basalamReportsOverviewStateOff,
         route: '/user/profile/system-settings/ai-eval',
       ),
     ];
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).systemAdminOpsHomeTitle,
-      subtitle: AppLocalizations.of(context).aAdminOperationsPagesQueueSignInStorageAndSchedules,
+      title: appL10n().systemAdminOpsHomeTitle,
+      subtitle: appL10n().aAdminOperationsPagesQueueSignInStorageAndSchedules,
       actions: [
         IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
       ],
@@ -117,38 +118,38 @@ class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
             for (final card in cards) _statTile(context, card),
             SizedBox(height: hub.listTitleGap),
             Text(
-              AppLocalizations.of(context).authContinue,
+              appL10n().authContinue,
               style: hub.listTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
             ),
             _statTile(
               context,
               _Stat(
-                AppLocalizations.of(context).systemAdminAuditTitle,
-                AppLocalizations.of(context).aAdminOperationsPagesConfigurationBackupGiftsRefundsAndThe,
+                appL10n().systemAdminAuditTitle,
+                appL10n().aAdminOperationsPagesConfigurationBackupGiftsRefundsAndThe,
                 route: '/user/profile/system-settings/audit-log',
               ),
             ),
             _statTile(
               context,
               _Stat(
-                AppLocalizations.of(context).aAdminOperationsPagesWallets,
-                AppLocalizations.of(context).aAdminOperationsPagesBalancesAndRefunds,
+                appL10n().aAdminOperationsPagesWallets,
+                appL10n().aAdminOperationsPagesBalancesAndRefunds,
                 route: '/user/profile/system-settings/wallets',
               ),
             ),
             _statTile(
               context,
               _Stat(
-                AppLocalizations.of(context).systemAdminHscriptTitle,
-                AppLocalizations.of(context).aAdminOperationsPagesCustomReportAudit,
+                appL10n().systemAdminHscriptTitle,
+                appL10n().aAdminOperationsPagesCustomReportAudit,
                 route: '/user/profile/system-settings/hscript-runs',
               ),
             ),
             _statTile(
               context,
               _Stat(
-                AppLocalizations.of(context).systemAdminLicensesTitle,
-                AppLocalizations.of(context).aAdminOperationsPagesNext30DaysAndOverdueActive,
+                appL10n().systemAdminLicensesTitle,
+                appL10n().aAdminOperationsPagesNext30DaysAndOverdueActive,
                 route: '/user/profile/system-settings/license-expiry',
               ),
             ),
@@ -200,8 +201,8 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).systemAdminAuditTitle,
-      subtitle: AppLocalizations.of(context).aAdminOperationsPagesConfigurationBackupGiftsRefundsScriptsAnd,
+      title: appL10n().systemAdminAuditTitle,
+      subtitle: appL10n().aAdminOperationsPagesConfigurationBackupGiftsRefundsScriptsAnd,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -260,8 +261,8 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).systemAdminSchedulesTitle,
-      subtitle: AppLocalizations.of(context).systemAdminSchedulesDescription,
+      title: appL10n().systemAdminSchedulesTitle,
+      subtitle: appL10n().systemAdminSchedulesDescription,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -273,15 +274,15 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
             _statTile(
               context,
               _Stat(
-                AppLocalizations.of(context).aAdminOperationsPagesAiEvaluation,
+                appL10n().aAdminOperationsPagesAiEvaluation,
                 ai['enabled'] == true
                     ? '${ai['cron_expression'] ?? '—'} · ${ai['timezone'] ?? ''}'
-                    : AppLocalizations.of(context).basalamReportsOverviewStateOff,
+                    : appL10n().basalamReportsOverviewStateOff,
                 route: '/user/profile/system-settings/ai-eval',
               ),
             ),
             Text(
-              AppLocalizations.of(context).aAdminOperationsPagesScheduledWorkflows,
+              appL10n().aAdminOperationsPagesScheduledWorkflows,
               style: context.settingsHub.listTitleStyle(
                 Theme.of(context).textTheme,
                 color: Theme.of(context).colorScheme.onSurface,
@@ -290,7 +291,7 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
             _recordList(
               context,
               workflows,
-              titleOf: (item) => AppLocalizations.of(context).aAdminOperationsPagesP0BusinessP1('${item['name'] ?? 'ورک‌فلو'}', '${item['business_id']}'),
+              titleOf: (item) => appL10n().aAdminOperationsPagesP0BusinessP1('${item['name'] ?? 'ورک‌فلو'}', '${item['business_id']}'),
               subtitleOf: (item) => '${item['cron'] ?? '—'} · ${item['timezone'] ?? ''}',
               shrink: true,
             ),
@@ -348,7 +349,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text(AppLocalizations.of(context).aAdminOperationsPagesRefundBusinessP0('${businessId}')),
+              title: Text(appL10n().aAdminOperationsPagesRefundBusinessP0('${businessId}')),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -356,17 +357,17 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
                     controller: txController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).aAdminOperationsPagesTransactionId,
+                      labelText: appL10n().aAdminOperationsPagesTransactionId,
                     ),
                   ),
                   TextField(
                     controller: reasonController,
-                    decoration: InputDecoration(labelText: AppLocalizations.of(context).reportsBasalamColumnReason),
+                    decoration: InputDecoration(labelText: appL10n().reportsBasalamColumnReason),
                   ),
                   TextField(
                     controller: confirmController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).aAdminOperationsPagesTypeOrRefund,
+                      labelText: appL10n().aAdminOperationsPagesTypeOrRefund,
                       errorText: phraseError.isEmpty ? null : phraseError,
                     ),
                   ),
@@ -375,7 +376,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(AppLocalizations.of(context).cancel),
+                  child: Text(appL10n().cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -383,19 +384,19 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
                     final txId = int.tryParse(txController.text.trim());
                     if (txId == null || txId <= 0) {
                       setLocal(() {
-                        phraseError = AppLocalizations.of(context).aAdminOperationsPagesInvalidTransactionId;
+                        phraseError = appL10n().aAdminOperationsPagesInvalidTransactionId;
                       });
                       return;
                     }
                     if (phrase != 'استرداد' && phrase != 'REFUND') {
                       setLocal(() {
-                        phraseError = AppLocalizations.of(context).aAdminOperationsPagesConfirmationMustBeOrRefund;
+                        phraseError = appL10n().aAdminOperationsPagesConfirmationMustBeOrRefund;
                       });
                       return;
                     }
                     Navigator.pop(dialogContext, true);
                   },
-                  child: Text(AppLocalizations.of(context).submit),
+                  child: Text(appL10n().submit),
                 ),
               ],
             );
@@ -419,7 +420,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).aAdminOperationsPagesRefundRecorded,
+        message: appL10n().aAdminOperationsPagesRefundRecorded,
       );
       await _load();
     } catch (e) {
@@ -435,8 +436,8 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aAdminOperationsPagesWallets,
-      subtitle: AppLocalizations.of(context).systemAdminWalletsDescription,
+      title: appL10n().aAdminOperationsPagesWallets,
+      subtitle: appL10n().systemAdminWalletsDescription,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -450,14 +451,14 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
             return ListTile(
               dense: true,
               title: Text(
-                '${item['business_name'] ?? AppLocalizations.of(context).aAdminOperationsPagesBusiness} · ${item['business_id']}',
+                '${item['business_name'] ?? appL10n().aAdminOperationsPagesBusiness} · ${item['business_id']}',
                 style: context.settingsHub.cardTitleStyle(
                   Theme.of(context).textTheme,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               subtitle: Text(
-                AppLocalizations.of(context).aAdminOperationsPagesAvailableP0PendingP1P2('${item['available_balance']}', '${item['pending_balance']}', '${item['status']}'),
+                appL10n().aAdminOperationsPagesAvailableP0PendingP1P2('${item['available_balance']}', '${item['pending_balance']}', '${item['status']}'),
                 style: context.settingsHub.cardSubtitleStyle(
                   Theme.of(context).textTheme,
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -466,7 +467,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
               trailing: ApiClient.getAuthStore()?.isSuperAdmin == true
                   ? TextButton(
                       onPressed: () => _refund(item),
-                      child: Text(AppLocalizations.of(context).walletTypeRefund),
+                      child: Text(appL10n().walletTypeRefund),
                     )
                   : null,
             );
@@ -518,8 +519,8 @@ class _AdminHscriptRunsPageState extends State<AdminHscriptRunsPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).systemAdminHscriptTitle,
-      subtitle: AppLocalizations.of(context).monAllBusinesses,
+      title: appL10n().systemAdminHscriptTitle,
+      subtitle: appL10n().monAllBusinesses,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -528,7 +529,7 @@ class _AdminHscriptRunsPageState extends State<AdminHscriptRunsPage> {
         child: _recordList(
           context,
           _items,
-          titleOf: (item) => AppLocalizations.of(context).aAdminOperationsPagesBusinessP0ReportP1P2('${item['business_id']}', '${item['report_id']}', '${item['status']}'),
+          titleOf: (item) => appL10n().aAdminOperationsPagesBusinessP0ReportP1P2('${item['business_id']}', '${item['report_id']}', '${item['status']}'),
           subtitleOf: (item) =>
               '${item['created_at'] ?? ''} · ${item['duration_ms'] ?? '—'} ms · ${item['error_message'] ?? ''}',
         ),
@@ -578,8 +579,8 @@ class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aAdminOperationsPagesPluginLicenseExpiry,
-      subtitle: AppLocalizations.of(context).aAdminOperationsPagesNext30DaysRecentlyExpiredAnd,
+      title: appL10n().aAdminOperationsPagesPluginLicenseExpiry,
+      subtitle: appL10n().aAdminOperationsPagesNext30DaysRecentlyExpiredAnd,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -590,8 +591,8 @@ class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
           _items,
           titleOf: (item) => '${item['plugin_name'] ?? item['plugin_code']} · ${item['business_name']}',
           subtitleOf: (item) =>
-              '${item['status']} · ${item['ends_at'] ?? '—'}'
-              '${item['expired'] == true ? AppLocalizations.of(context).aAdminOperationsPagesExpired : ''}',
+              '${item['status']} · ${item['ends_at'] ?? '—'}' +
+              '${item['expired'] == true ? appL10n().aAdminOperationsPagesExpired : ''}',
         ),
       ),
     );
@@ -674,7 +675,7 @@ class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
       title: widget.title,
       subtitle: widget.subtitle,
       backFallback: '/user/profile/system-settings/reports',
-      actions: [IconButton(onPressed: _load, tooltip: AppLocalizations.of(context).workflowRefresh, icon: const Icon(Icons.refresh, size: 20))],
+      actions: [IconButton(onPressed: _load, tooltip: appL10n().workflowRefresh, icon: const Icon(Icons.refresh, size: 20))],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
@@ -706,7 +707,7 @@ class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 8),
                   child: Text(
-                    AppLocalizations.of(context).aAdminOperationsPagesP0OfP1('${group.rows.length}', '${group.total}'),
+                    appL10n().aAdminOperationsPagesP0OfP1('${group.rows.length}', '${group.total}'),
                     style: context.settingsHub.cardSubtitleStyle(
                       Theme.of(context).textTheme,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -774,7 +775,7 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
     if (expected.isEmpty || typed != expected) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).aAdminOperationsPagesTypeTheServerConfirmationPhraseExactly,
+        message: appL10n().aAdminOperationsPagesTypeTheServerConfirmationPhraseExactly,
       );
       return;
     }
@@ -786,7 +787,7 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
         adminNote: _note.text.trim(),
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: '${AppLocalizations.of(context).aAdminOperationsPagesAbandoned}: ${result['abandoned_count'] ?? result}');
+      SnackBarHelper.showSuccess(context, message: '${appL10n().aAdminOperationsPagesAbandoned}: ${result['abandoned_count'] ?? result}');
       _phrase.clear();
       await _load();
     } catch (e) {
@@ -803,8 +804,8 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
     final retry = _summary['retry_queue'] as Map? ?? {};
     final pending = _summary['pending'] as Map? ?? {};
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).systemAdminOutboxTitle,
-      subtitle: AppLocalizations.of(context).aAdminOperationsPagesSuperAdminOnlyAbandonRequiresThe,
+      title: appL10n().systemAdminOutboxTitle,
+      subtitle: appL10n().aAdminOperationsPagesSuperAdminOnlyAbandonRequiresThe,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -815,14 +816,14 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
           children: [
             _statTile(
               context,
-              _Stat(AppLocalizations.of(context).aAdminOperationsPagesReadyToRetry, '${retry['failed_due_now'] ?? '—'}'),
+              _Stat(appL10n().aAdminOperationsPagesReadyToRetry, '${retry['failed_due_now'] ?? '—'}'),
             ),
             _statTile(
               context,
-              _Stat(AppLocalizations.of(context).pending, '${pending['all_channels'] ?? '—'}'),
+              _Stat(appL10n().pending, '${pending['all_channels'] ?? '—'}'),
             ),
             Text(
-              AppLocalizations.of(context).aAdminOperationsPagesServerConfirmationPhraseP0('${phrase}'),
+              appL10n().aAdminOperationsPagesServerConfirmationPhraseP0('${phrase}'),
               style: context.settingsHub.cardSubtitleStyle(
                 Theme.of(context).textTheme,
                 color: Theme.of(context).colorScheme.error,
@@ -832,21 +833,21 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
             TextField(
               controller: _phrase,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).bizListConfirmationPhrase,
+                labelText: appL10n().bizListConfirmationPhrase,
                 isDense: true,
               ),
             ),
             TextField(
               controller: _eventKey,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).aAdminOperationsPagesEventKeyOptional,
+                labelText: appL10n().aAdminOperationsPagesEventKeyOptional,
                 isDense: true,
               ),
             ),
             TextField(
               controller: _note,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).loanFacilityFieldNotes,
+                labelText: appL10n().loanFacilityFieldNotes,
                 isDense: true,
               ),
             ),
@@ -855,8 +856,8 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
               onPressed: _running ? null : _abandon,
               child: Text(
                 _running
-                    ? AppLocalizations.of(context).aiSubagentStatusRunning
-                    : AppLocalizations.of(context).aAdminOperationsPagesAbandonMatchingRows,
+                    ? appL10n().aiSubagentStatusRunning
+                    : appL10n().aAdminOperationsPagesAbandonMatchingRows,
               ),
             ),
           ],
@@ -887,7 +888,7 @@ class _AiOpsMetricsBannerState extends State<AiOpsMetricsBanner> {
       final data = await _ops().aiOpsMetrics();
       if (!mounted) return;
       setState(() {
-        _text = AppLocalizations.of(context).aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors('${data['reasoning_language_mismatch'] ?? 0}', '${data['tool_error'] ?? 0}');
+        _text = appL10n().aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors('${data['reasoning_language_mismatch'] ?? 0}', '${data['tool_error'] ?? 0}');
       });
     } catch (e) {
       if (!mounted) return;
@@ -898,9 +899,9 @@ class _AiOpsMetricsBannerState extends State<AiOpsMetricsBanner> {
   @override
   Widget build(BuildContext context) {
     final value = _text.isEmpty
-        ? AppLocalizations.of(context).aAdminOperationsPagesLoading
+        ? appL10n().aAdminOperationsPagesLoading
         : _text;
-    return _statTile(context, _Stat(AppLocalizations.of(context).aAdminOperationsPagesThisProcess, value));
+    return _statTile(context, _Stat(appL10n().aAdminOperationsPagesThisProcess, value));
   }
 }
 
@@ -937,7 +938,7 @@ Widget _recordList(
   if (items.isEmpty) {
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: Text(AppLocalizations.of(context).aAdminOperationsPagesNothingToShow),
+      child: Text(appL10n().aAdminOperationsPagesNothingToShow),
     );
   }
   final list = ListView.separated(
@@ -987,7 +988,7 @@ String _auditSubtitle(BuildContext context, Map<String, dynamic> item) {
       ? fields.map((e) => '$e').where((e) => e.isNotEmpty).join(', ')
       : '';
   final keyChanged = meta['api_key_changed'] == true
-      ? AppLocalizations.of(context).aAdminOperationsPagesKeyChanged
+      ? appL10n().aAdminOperationsPagesKeyChanged
       : '';
   final extra = [names, keyChanged].where((part) => part.isNotEmpty).join(' · ');
   if (extra.isEmpty) return base;
@@ -995,7 +996,7 @@ String _auditSubtitle(BuildContext context, Map<String, dynamic> item) {
 }
 
 String _auditActionLabel(BuildContext context, String action) {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   return switch (action) {
     'system_configuration.update' => t.adminAuditSystemConfigurationUpdate,
     'database.backup' => t.adminAuditDatabaseBackup,
@@ -1012,7 +1013,7 @@ String _auditActionLabel(BuildContext context, String action) {
 }
 
 String _reportLabel(BuildContext context, String key) {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   String one(String part) => switch (part) {
         'revenue' => t.adminRptRevenue,
         'paid_count' => t.adminRptPaidCount,

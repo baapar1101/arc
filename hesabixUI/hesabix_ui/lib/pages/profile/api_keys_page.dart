@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
@@ -45,7 +46,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message:
@@ -84,7 +85,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
         }
       } catch (e) {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
           context,
           message:
@@ -96,7 +97,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
   }
 
   Future<void> _showApiKeyDialog(String apiKey) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -193,12 +194,12 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
         
         _loadApiKeys();
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showSuccess(context, message: t.apiKeyUpdatedSuccessfully);
         }
       } catch (e) {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
           context,
           message:
@@ -210,7 +211,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
   }
 
   Future<void> _deleteApiKey(Map<String, dynamic> apiKey) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final keyName = apiKey['name'] ?? t.apiKeyWithoutName;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -223,7 +224,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
             Expanded(child: Text(t.apiKeyDeleteTitle)),
           ],
         ),
-        content: Text(AppLocalizations.of(context).apiKeyDeleteApiKeyP0('${keyName}')),
+        content: Text(appL10n().apiKeyDeleteApiKeyP0('${keyName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -243,12 +244,12 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
         await _apiKeyService.deleteApiKey(apiKey['id'] as int);
         _loadApiKeys();
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showSuccess(context, message: t.apiKeyDeletedSuccessfully);
         }
       } catch (e) {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
           context,
           message:
@@ -274,7 +275,7 @@ class _ApiKeysPageState extends State<ApiKeysPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final filteredKeys = _filteredApiKeys;
     
     return Scaffold(
@@ -403,7 +404,7 @@ class _ApiKeyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isActive = apiKey['is_active'] == true;
     final name = apiKey['name'] as String? ?? t.apiKeyWithoutName;
     final created = _parseDate(apiKey['created_at'] as String?);
@@ -575,7 +576,7 @@ class _CreateApiKeyDialogState extends State<_CreateApiKeyDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final now = DateTime.now();
     final maxDate = DateTime(now.year + 10, 12, 31);
 
@@ -776,7 +777,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final now = DateTime.now();
     final maxDate = DateTime(now.year + 10, 12, 31);
 
@@ -827,7 +828,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       TextFormField(
                         controller: _nameController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).apiKeyNameLabel,
+                          labelText: appL10n().apiKeyNameLabel,
                           prefixIcon: const Icon(Icons.label_outline),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -841,7 +842,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       TextFormField(
                         controller: _scopesController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).apiKeyScopeLabel,
+                          labelText: appL10n().apiKeyScopeLabel,
                           prefixIcon: const Icon(Icons.security_outlined),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -856,8 +857,8 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       TextFormField(
                         controller: _ipWhitelistController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).apiKeyIPsLabel,
-                          hintText: AppLocalizations.of(context).apiKeyCommaSeparated,
+                          labelText: appL10n().apiKeyIPsLabel,
+                          hintText: appL10n().apiKeyCommaSeparated,
                           prefixIcon: const Icon(Icons.network_check_outlined),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -901,7 +902,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+                    child: Text(appL10n().aiVoiceAdminCancel),
                   ),
                   const SizedBox(width: 12),
                   FilledButton.icon(
@@ -914,7 +915,7 @@ class _EditApiKeyDialogState extends State<_EditApiKeyDialog> {
                       });
                     },
                     icon: const Icon(Icons.save_outlined),
-                    label: Text(AppLocalizations.of(context).save),
+                    label: Text(appL10n().save),
                   ),
                 ],
               ),
@@ -997,7 +998,7 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
       initialDate: initialDate,
       firstDate: firstDate,
       lastDate: lastDate,
-      helpText: widget.labelText ?? AppLocalizations.of(context).datePickerSelectDate,
+      helpText: widget.labelText ?? appL10n().datePickerSelectDate,
     );
 
     if (selectedDate != null) {
@@ -1012,7 +1013,7 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
     final selectedTime = await showTimePicker(
       context: context,
       initialTime: _selectedTime ?? TimeOfDay.now(),
-      helpText: AppLocalizations.of(context).timePickerSelectTime,
+      helpText: appL10n().timePickerSelectTime,
     );
 
     if (selectedTime != null) {
@@ -1071,7 +1072,7 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.labelText ?? AppLocalizations.of(context).dateTimeLabel,
+          widget.labelText ?? appL10n().dateTimeLabel,
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -1084,7 +1085,7 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
                 onTap: _selectDate,
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).dateLabel,
+                    hintText: appL10n().dateLabel,
                     prefixIcon: const Icon(Icons.calendar_today_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1092,7 +1093,7 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
                     filled: true,
                     fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.5),
                   ),
-                  child: Text(dateDisplay.isEmpty ? AppLocalizations.of(context).dateLabel : dateDisplay),
+                  child: Text(dateDisplay.isEmpty ? appL10n().dateLabel : dateDisplay),
                 ),
               ),
             ),
@@ -1102,7 +1103,7 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
                 onTap: _selectTime,
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    hintText: AppLocalizations.of(context).timeLabel,
+                    hintText: appL10n().timeLabel,
                     prefixIcon: const Icon(Icons.access_time_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -1110,14 +1111,14 @@ class _DateTimeInputFieldState extends State<_DateTimeInputField> {
                     filled: true,
                     fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.5),
                   ),
-                  child: Text(timeDisplay.isEmpty ? AppLocalizations.of(context).timeLabel : timeDisplay),
+                  child: Text(timeDisplay.isEmpty ? appL10n().timeLabel : timeDisplay),
                 ),
               ),
             ),
             if (_selectedDate != null || _selectedTime != null)
               IconButton(
                 icon: const Icon(Icons.clear),
-                tooltip: AppLocalizations.of(context).clearButton,
+                tooltip: appL10n().clearButton,
                 onPressed: _clearDateTime,
               ),
           ],

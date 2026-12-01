@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -46,8 +47,8 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).bizListBusinesses,
-      subtitle: AppLocalizations.of(context).bizListListAndManageSystemBusinesses,
+      title: appL10n().bizListBusinesses,
+      subtitle: appL10n().bizListListAndManageSystemBusinesses,
       body: DataTableWidget<Map<String, dynamic>>(
         config: DataTableConfig<Map<String, dynamic>>(
           endpoint: '/api/v1/admin/businesses/list',
@@ -55,32 +56,32 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
           columns: [
             TextColumn(
               'id',
-              AppLocalizations.of(context).workflowFieldPersonId,
+              appL10n().workflowFieldPersonId,
               width: ColumnWidth.small,
               sortable: true,
             ),
             TextColumn(
               'name',
-              AppLocalizations.of(context).barcodeBindingBusinessName,
+              appL10n().barcodeBindingBusinessName,
               width: ColumnWidth.large,
               sortable: true,
               searchable: true,
             ),
             TextColumn(
               'business_type',
-              AppLocalizations.of(context).aBusinessesListPageBusinessType,
+              appL10n().aBusinessesListPageBusinessType,
               width: ColumnWidth.medium,
               sortable: true,
             ),
             TextColumn(
               'business_field',
-              AppLocalizations.of(context).businessField,
+              appL10n().businessField,
               width: ColumnWidth.medium,
               sortable: true,
             ),
             CustomColumn(
               'owner',
-              AppLocalizations.of(context).owner,
+              appL10n().owner,
               width: ColumnWidth.large,
               builder: (item, index) {
                 final owner = item['owner'] as Map<String, dynamic>?;
@@ -88,7 +89,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Text(
-                      AppLocalizations.of(context).bizListUnknown,
+                      appL10n().bizListUnknown,
                       style: const TextStyle(color: Colors.grey),
                     ),
                   );
@@ -156,28 +157,28 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
             ),
             TextColumn(
               'phone',
-              AppLocalizations.of(context).userPhone,
+              appL10n().userPhone,
               width: ColumnWidth.medium,
               searchable: true,
               formatter: (item) => item['phone'] as String? ?? '-',
             ),
             TextColumn(
               'mobile',
-              AppLocalizations.of(context).mobile,
+              appL10n().mobile,
               width: ColumnWidth.medium,
               searchable: true,
               formatter: (item) => item['mobile'] as String? ?? '-',
             ),
             TextColumn(
               'national_id',
-              AppLocalizations.of(context).personNationalId,
+              appL10n().personNationalId,
               width: ColumnWidth.medium,
               searchable: true,
               formatter: (item) => item['national_id'] as String? ?? '-',
             ),
             TextColumn(
               'province',
-              AppLocalizations.of(context).province,
+              appL10n().province,
               width: ColumnWidth.medium,
               sortable: true,
               formatter: (item) {
@@ -190,7 +191,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
             ),
             CustomColumn(
               'status',
-              AppLocalizations.of(context).loanFacilitySummaryStatus,
+              appL10n().loanFacilitySummaryStatus,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final isDeleted = item['is_deleted'] as bool? ?? false;
@@ -206,7 +207,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        AppLocalizations.of(context).bizListDeleting,
+                        appL10n().bizListDeleting,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 12,
@@ -226,7 +227,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      AppLocalizations.of(context).bizListActive,
+                      appL10n().bizListActive,
                       style: TextStyle(
                         color: SemanticColorResolver.positive(context),
                         fontSize: 12,
@@ -239,7 +240,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
             ),
             DateColumn(
               'created_at',
-              AppLocalizations.of(context).ticketCreatedAt,
+              appL10n().ticketCreatedAt,
               width: ColumnWidth.medium,
               sortable: true,
               showTime: false,
@@ -257,7 +258,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
           enableGlobalSearch: true,
           showRefreshButton: true,
           showBackButton: false,
-          emptyStateMessage: AppLocalizations.of(context).profileDashboardNoBusinesses,
+          emptyStateMessage: appL10n().profileDashboardNoBusinesses,
           tableId: 'admin_businesses',
           onRowTap: (item) {
             // جلوگیری از ورود به کسب و کار حذف شده
@@ -266,7 +267,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    AppLocalizations.of(context).bizListThisBusinessIsDeletedYouCan,
+                    appL10n().bizListThisBusinessIsDeletedYouCan,
                   ),
                   backgroundColor: SemanticColorResolver.warning(context),
                 ),
@@ -306,7 +307,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final businessName = widget.business['name'] as String? ?? AppLocalizations.of(context).taxVatUnknown;
+    final businessName = widget.business['name'] as String? ?? appL10n().taxVatUnknown;
     final isDeleted = widget.business['is_deleted'] as bool? ?? false;
     final isDeletionPending = widget.business['is_deletion_pending'] as bool? ?? false;
     final businessId = widget.business['id'] as int?;
@@ -344,7 +345,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                AppLocalizations.of(context).bizListDeleting,
+                                appL10n().bizListDeleting,
                                 style: TextStyle(
                                   color: SemanticColorResolver.warning(context),
                                   fontSize: 11,
@@ -370,7 +371,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
                               ),
                             )
                           : Icon(Icons.restore, size: 18),
-                      label: Text(_isRestoring ? AppLocalizations.of(context).bizListRestoring : AppLocalizations.of(context).bizListRestore),
+                      label: Text(_isRestoring ? appL10n().bizListRestoring : appL10n().bizListRestore),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: SemanticColorResolver.positive(context),
                         foregroundColor: Colors.white,
@@ -395,9 +396,9 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
                       labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                       unselectedLabelStyle: const TextStyle(fontSize: 12),
                       tabs: [
-                        Tab(text: AppLocalizations.of(context).bizListBusinessInfo),
-                        Tab(text: AppLocalizations.of(context).bizListWallet),
-                        Tab(text: AppLocalizations.of(context).bizListPoliciesAndPackages),
+                        Tab(text: appL10n().bizListBusinessInfo),
+                        Tab(text: appL10n().bizListWallet),
+                        Tab(text: appL10n().bizListPoliciesAndPackages),
                       ],
                     ),
                     Expanded(
@@ -426,19 +427,19 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
     final confirmed = await showDialog<bool>(
       context: pageContext,
       builder: (dialogContext) => AlertDialog(
-        title: Text(AppLocalizations.of(context).bizListRestoreBusiness),
+        title: Text(appL10n().bizListRestoreBusiness),
         content: Text(
-          AppLocalizations.of(context).bizListRestoreBusinessP0('${widget.business['name']}'),
+          appL10n().bizListRestoreBusinessP0('${widget.business['name']}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(AppLocalizations.of(context).bizListCancel),
+            child: Text(appL10n().bizListCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.positive(dialogContext)),
-            child: Text(AppLocalizations.of(context).bizListRestore),
+            child: Text(appL10n().bizListRestore),
           ),
         ],
       ),
@@ -456,7 +457,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
       if (!pageContext.mounted) return;
       ScaffoldMessenger.of(pageContext).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).bizListBusinessRestored),
+          content: Text(appL10n().bizListBusinessRestored),
           backgroundColor: SemanticColorResolver.positive(context),
         ),
       );
@@ -490,64 +491,64 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSectionTitle(theme, AppLocalizations.of(context).aBusinessesListPageBasics),
+          _buildSectionTitle(theme, appL10n().aBusinessesListPageBasics),
           _buildInfoCard(
             theme,
             [
-              _buildInfoRow(theme, AppLocalizations.of(context).workflowFieldPersonId, widget.business['id']?.toString() ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).barcodeBindingBusinessName, widget.business['name'] ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).aBusinessesListPageBusinessType, widget.business['business_type'] ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).businessField, widget.business['business_field'] ?? '-'),
+              _buildInfoRow(theme, appL10n().workflowFieldPersonId, widget.business['id']?.toString() ?? '-'),
+              _buildInfoRow(theme, appL10n().barcodeBindingBusinessName, widget.business['name'] ?? '-'),
+              _buildInfoRow(theme, appL10n().aBusinessesListPageBusinessType, widget.business['business_type'] ?? '-'),
+              _buildInfoRow(theme, appL10n().businessField, widget.business['business_field'] ?? '-'),
             ],
           ),
           const SizedBox(height: 16),
           
           if (owner != null) ...[
-            _buildSectionTitle(theme, AppLocalizations.of(context).aBusinessesListPageOwner),
+            _buildSectionTitle(theme, appL10n().aBusinessesListPageOwner),
             _buildInfoCard(
               theme,
               [
-                _buildInfoRow(theme, AppLocalizations.of(context).aBusinessesListPageFullName, owner['full_name'] ?? '-'),
-                _buildInfoRow(theme, AppLocalizations.of(context).email, owner['email'] ?? '-'),
-                _buildInfoRow(theme, AppLocalizations.of(context).mobile, _cleanMobileNumber(owner['mobile'])),
+                _buildInfoRow(theme, appL10n().aBusinessesListPageFullName, owner['full_name'] ?? '-'),
+                _buildInfoRow(theme, appL10n().email, owner['email'] ?? '-'),
+                _buildInfoRow(theme, appL10n().mobile, _cleanMobileNumber(owner['mobile'])),
               ],
             ),
             const SizedBox(height: 16),
           ],
           
-          _buildSectionTitle(theme, AppLocalizations.of(context).businessContactInfo),
+          _buildSectionTitle(theme, appL10n().businessContactInfo),
           _buildInfoCard(
             theme,
             [
-              _buildInfoRow(theme, AppLocalizations.of(context).userPhone, widget.business['phone'] ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).mobile, widget.business['mobile'] ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).address, widget.business['address'] ?? '-'),
+              _buildInfoRow(theme, appL10n().userPhone, widget.business['phone'] ?? '-'),
+              _buildInfoRow(theme, appL10n().mobile, widget.business['mobile'] ?? '-'),
+              _buildInfoRow(theme, appL10n().address, widget.business['address'] ?? '-'),
               if (widget.business['province'] != null || widget.business['city'] != null)
                 _buildInfoRow(
                   theme,
-                  AppLocalizations.of(context).aBusinessesListPageLocation,
+                  appL10n().aBusinessesListPageLocation,
                   '${widget.business['province'] ?? ''}${widget.business['province'] != null && widget.business['city'] != null ? '، ' : ''}${widget.business['city'] ?? ''}',
                 ),
-              _buildInfoRow(theme, AppLocalizations.of(context).postalCode, widget.business['postal_code'] ?? '-'),
+              _buildInfoRow(theme, appL10n().postalCode, widget.business['postal_code'] ?? '-'),
             ],
           ),
           const SizedBox(height: 16),
           
-          _buildSectionTitle(theme, AppLocalizations.of(context).aBusinessesListPageRegistration),
+          _buildSectionTitle(theme, appL10n().aBusinessesListPageRegistration),
           _buildInfoCard(
             theme,
             [
-              _buildInfoRow(theme, AppLocalizations.of(context).personNationalId, widget.business['national_id'] ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).registrationNumber, widget.business['registration_number'] ?? '-'),
-              _buildInfoRow(theme, AppLocalizations.of(context).economicId, widget.business['economic_id'] ?? '-'),
+              _buildInfoRow(theme, appL10n().personNationalId, widget.business['national_id'] ?? '-'),
+              _buildInfoRow(theme, appL10n().registrationNumber, widget.business['registration_number'] ?? '-'),
+              _buildInfoRow(theme, appL10n().economicId, widget.business['economic_id'] ?? '-'),
               _buildInfoRow(
                 theme,
-                AppLocalizations.of(context).ticketCreatedAt,
+                appL10n().ticketCreatedAt,
                 date_formatters.DateFormatters.formatServerDateTime(widget.business['created_at']),
               ),
               _buildInfoRow(
                 theme,
-                AppLocalizations.of(context).ticketUpdatedAt,
+                appL10n().ticketUpdatedAt,
                 date_formatters.DateFormatters.formatServerDateTime(widget.business['updated_at']),
               ),
             ],
@@ -555,20 +556,20 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
           const SizedBox(height: 16),
           
           if (defaultCurrency != null || currencies.isNotEmpty) ...[
-            _buildSectionTitle(theme, AppLocalizations.of(context).aBusinessesListPageCurrencies),
+            _buildSectionTitle(theme, appL10n().aBusinessesListPageCurrencies),
             _buildInfoCard(
               theme,
               [
                 if (defaultCurrency != null)
                   _buildInfoRow(
                     theme,
-                    AppLocalizations.of(context).defaultCurrency,
+                    appL10n().defaultCurrency,
                     '${defaultCurrency['title']} (${defaultCurrency['symbol']})',
                   ),
                 if (currencies.isNotEmpty)
                   _buildInfoRow(
                     theme,
-                    AppLocalizations.of(context).aBusinessesListPageActiveCurrencies,
+                    appL10n().aBusinessesListPageActiveCurrencies,
                     currencies
                         .map((c) => '${c['title']} (${c['symbol']})')
                         .join('، '),
@@ -718,7 +719,7 @@ class _WalletTabState extends State<_WalletTab> {
       // استفاده از parseFormattedDouble برای تبدیل مقدار فرمت‌شده به عدد
       final amount = parseFormattedDouble(_amountController.text);
       if (amount == null || amount <= 0) {
-        throw Exception(AppLocalizations.of(context).aBusinessesListPageAmountIsInvalid);
+        throw Exception(appL10n().aBusinessesListPageAmountIsInvalid);
       }
 
       await BusinessApiService.addGiftBalanceAdmin(
@@ -741,7 +742,7 @@ class _WalletTabState extends State<_WalletTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).bizListGiftBalanceAdded),
+            content: Text(appL10n().bizListGiftBalanceAdded),
             backgroundColor: SemanticColorResolver.positive(context),
           ),
         );
@@ -777,7 +778,7 @@ class _WalletTabState extends State<_WalletTab> {
             Icon(Icons.error_outline, size: 48, color: SemanticColorResolver.negative(context)),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).bizListErrorLoadingWalletInfo,
+              appL10n().bizListErrorLoadingWalletInfo,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -790,7 +791,7 @@ class _WalletTabState extends State<_WalletTab> {
             ElevatedButton.icon(
               onPressed: _loadWalletData,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).bizListRetry),
+              label: Text(appL10n().bizListRetry),
             ),
           ],
         ),
@@ -804,13 +805,13 @@ class _WalletTabState extends State<_WalletTab> {
         children: [
           // نمایش اطلاعات کیف‌پول
           if (_walletData != null) ...[
-            _buildSectionTitle(theme, AppLocalizations.of(context).aBusinessesListPageWallet),
+            _buildSectionTitle(theme, appL10n().aBusinessesListPageWallet),
             _buildWalletInfoCard(theme, _walletData!),
             const SizedBox(height: 24),
           ],
 
           // فرم افزودن موجودی هدیه
-          _buildSectionTitle(theme, AppLocalizations.of(context).bizListAddGiftBalance),
+          _buildSectionTitle(theme, appL10n().bizListAddGiftBalance),
           _buildGiftForm(theme),
         ],
       ),
@@ -842,7 +843,7 @@ class _WalletTabState extends State<_WalletTab> {
           children: [
             _buildInfoRow(
               theme,
-              AppLocalizations.of(context).aBusinessesListPageAvailable,
+              appL10n().aBusinessesListPageAvailable,
               _formatCurrency(availableBalance, currencyCode),
               SemanticColorResolver.positive(context),
               FontWeight.bold,
@@ -850,19 +851,19 @@ class _WalletTabState extends State<_WalletTab> {
             const Divider(height: 24),
             _buildInfoRow(
               theme,
-              AppLocalizations.of(context).aBusinessesListPagePending,
+              appL10n().aBusinessesListPagePending,
               _formatCurrency(pendingBalance, currencyCode),
               SemanticColorResolver.warning(context),
             ),
             const Divider(height: 24),
             _buildInfoRow(
               theme,
-              AppLocalizations.of(context).loanFacilitySummaryStatus,
-              status == 'active' ? AppLocalizations.of(context).isActive : AppLocalizations.of(context).woocommerceOrderStatusOnHold,
+              appL10n().loanFacilitySummaryStatus,
+              status == 'active' ? appL10n().isActive : appL10n().woocommerceOrderStatusOnHold,
               status == 'active' ? SemanticColorResolver.positive(context) : SemanticColorResolver.negative(context),
             ),
             const Divider(height: 24),
-            _buildInfoRow(theme, AppLocalizations.of(context).kardexBaseCurrency, currencyCode),
+            _buildInfoRow(theme, appL10n().kardexBaseCurrency, currencyCode),
           ],
         ),
       ),
@@ -918,8 +919,8 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _amountController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizListAmount,
-                  hintText: AppLocalizations.of(context).bizListForExample1000000,
+                  labelText: appL10n().bizListAmount,
+                  hintText: appL10n().bizListForExample1000000,
                   prefixIcon: const Icon(Icons.attach_money),
                   border: const OutlineInputBorder(),
                 ),
@@ -931,11 +932,11 @@ class _WalletTabState extends State<_WalletTab> {
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return AppLocalizations.of(context).invTxAmountIsRequired;
+                    return appL10n().invTxAmountIsRequired;
                   }
                   final amount = parseFormattedDouble(value);
                   if (amount == null || amount <= 0) {
-                    return AppLocalizations.of(context).aBusinessesListPageAmountMustBeGreaterThanZero;
+                    return appL10n().aBusinessesListPageAmountMustBeGreaterThanZero;
                   }
                   return null;
                 },
@@ -944,8 +945,8 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _descriptionController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizListDescription,
-                  hintText: AppLocalizations.of(context).bizListOptional,
+                  labelText: appL10n().bizListDescription,
+                  hintText: appL10n().bizListOptional,
                   prefixIcon: const Icon(Icons.description),
                   border: const OutlineInputBorder(),
                 ),
@@ -955,8 +956,8 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _reasonController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizListReason,
-                  hintText: AppLocalizations.of(context).bizListOptional,
+                  labelText: appL10n().bizListReason,
+                  hintText: appL10n().bizListOptional,
                   prefixIcon: const Icon(Icons.info_outline),
                   border: const OutlineInputBorder(),
                 ),
@@ -966,15 +967,15 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _giftConfirmController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).bizListConfirmationPhrase,
-                  hintText: AppLocalizations.of(context).bizListToCreditTypeGiftOrGift,
+                  labelText: appL10n().bizListConfirmationPhrase,
+                  hintText: appL10n().bizListToCreditTypeGiftOrGift,
                   prefixIcon: const Icon(Icons.verified_user_outlined),
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   final text = (value ?? '').trim();
                   if (text != 'هدیه' && text != 'GIFT') {
-                    return AppLocalizations.of(context).aBusinessesListPageTypeOrGift;
+                    return appL10n().aBusinessesListPageTypeOrGift;
                   }
                   return null;
                 },
@@ -1013,8 +1014,8 @@ class _WalletTabState extends State<_WalletTab> {
                       )
                     : const Icon(Icons.card_giftcard),
                 label: Text(_isLoading
-                    ? AppLocalizations.of(context).bizListAdding
-                    : AppLocalizations.of(context).bizListAddGiftBalance),
+                    ? appL10n().bizListAdding
+                    : appL10n().bizListAddGiftBalance),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: theme.colorScheme.primary,
@@ -1079,7 +1080,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
 
   Future<void> _assignPlan() async {
     if (_selectedPlanId == null) {
-      _showSnack(AppLocalizations.of(context).aBusinessesListPageChooseAPlan);
+      _showSnack(appL10n().aBusinessesListPageChooseAPlan);
       return;
     }
     setState(() => _assigningPlan = true);
@@ -1088,11 +1089,11 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
         widget.businessId,
         {'plan_id': _selectedPlanId, 'auto_renew': false},
       );
-      _showSnack(AppLocalizations.of(context).aBusinessesListPagePlanApplied);
+      _showSnack(appL10n().aBusinessesListPagePlanApplied);
     } catch (e) {
       if (!mounted) return;
       _showSnack(
-        '${AppLocalizations.of(context).aBusinessesListPageCouldNotApplyThePlan}: ${ErrorExtractor.forContext(e, context)}',
+        '${appL10n().aBusinessesListPageCouldNotApplyThePlan}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) {
@@ -1106,11 +1107,11 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
     try {
       await _service.deleteBusinessPolicyAdmin(widget.businessId, policyId);
       await _loadData();
-      _showSnack(AppLocalizations.of(context).aBusinessesListPagePolicyDeleted);
+      _showSnack(appL10n().aBusinessesListPagePolicyDeleted);
     } catch (e) {
       if (mounted) {
         _showSnack(
-          '${AppLocalizations.of(context).aBusinessesListPageCouldNotDeleteThePolicy}: ${ErrorExtractor.forContext(e, context)}',
+          '${appL10n().aBusinessesListPageCouldNotDeleteThePolicy}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     } finally {
@@ -1137,8 +1138,8 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
         return StatefulBuilder(
           builder: (context, setInnerState) => AlertDialog(
             title: Text(initial == null
-                ? AppLocalizations.of(context).bizListNewPolicy
-                : AppLocalizations.of(context).bizListEditPolicy),
+                ? appL10n().bizListNewPolicy
+                : appL10n().bizListEditPolicy),
             content: SizedBox(
               width: 480,
               child: Form(
@@ -1149,26 +1150,26 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     children: [
                       TextFormField(
                         controller: titleCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).bizListTitle),
-                        validator: (v) => (v == null || v.isEmpty) ? AppLocalizations.of(context).bizListTitleIsRequired : null,
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().bizListTitle),
+                        validator: (v) => (v == null || v.isEmpty) ? appL10n().bizListTitleIsRequired : null,
                       ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         initialValue: policyType,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).bizListPolicyType),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().bizListPolicyType),
                         items: [
-                          DropdownMenuItem(value: 'free', child: Text(AppLocalizations.of(context).bizListFree)),
-                          DropdownMenuItem(value: 'subscription', child: Text(AppLocalizations.of(context).bizListSubscription)),
-                          DropdownMenuItem(value: 'per_document', child: Text(AppLocalizations.of(context).bizListPerDocument)),
-                          DropdownMenuItem(value: 'volume', child: Text(AppLocalizations.of(context).bizListVolume)),
-                          DropdownMenuItem(value: 'hybrid', child: Text(AppLocalizations.of(context).bizListCombined)),
+                          DropdownMenuItem(value: 'free', child: Text(appL10n().bizListFree)),
+                          DropdownMenuItem(value: 'subscription', child: Text(appL10n().bizListSubscription)),
+                          DropdownMenuItem(value: 'per_document', child: Text(appL10n().bizListPerDocument)),
+                          DropdownMenuItem(value: 'volume', child: Text(appL10n().bizListVolume)),
+                          DropdownMenuItem(value: 'hybrid', child: Text(appL10n().bizListCombined)),
                         ],
                         onChanged: (v) => setInnerState(() => policyType = v ?? policyType),
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: priorityCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: AppLocalizations.of(context).bizListPriority),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().bizListPriority),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         validator: (v) => (v == null || v.isEmpty) ? AppLocalizations.of(pageContext).aBusinessesListPagePriorityIsRequired : null,
@@ -1176,7 +1177,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(AppLocalizations.of(context).bizListActive),
+                        title: Text(appL10n().bizListActive),
                         value: isActive,
                         onChanged: (v) => setInnerState(() => isActive = v),
                       ),
@@ -1184,7 +1185,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                         controller: configCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: AppLocalizations.of(context).bizListConfigurationJson,
+                          labelText: appL10n().bizListConfigurationJson,
                           alignLabelWithHint: true,
                         ),
                         maxLines: 8,
@@ -1206,7 +1207,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(AppLocalizations.of(context).bizListCancel),
+                child: Text(appL10n().bizListCancel),
               ),
               FilledButton(
                 onPressed: () async {
@@ -1237,7 +1238,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     }
                   }
                 },
-                child: Text(AppLocalizations.of(context).bizListSave),
+                child: Text(appL10n().bizListSave),
               ),
             ],
           ),
@@ -1263,7 +1264,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
             ElevatedButton.icon(
               onPressed: _loadData,
               icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).bizListRetry),
+              label: Text(appL10n().bizListRetry),
             ),
           ],
         ),
@@ -1285,7 +1286,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).bizListBusinessSubscriptionPackage,
+                          appL10n().bizListBusinessSubscriptionPackage,
                           style: context.settingsHub.cardTitleStyle(
                             Theme.of(context).textTheme,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -1294,7 +1295,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.refresh, size: 20),
-                        tooltip: AppLocalizations.of(context).bizListRefreshPlans,
+                        tooltip: appL10n().bizListRefreshPlans,
                         onPressed: _loadData,
                       ),
                     ],
@@ -1305,14 +1306,14 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                         .map(
                           (plan) => DropdownMenuItem<int>(
                             value: plan['id'] as int?,
-                            child: Text('${plan['name']} (${plan['period_months']} ${AppLocalizations.of(context).productCommercialInsightsBucketMonth})'),
+                            child: Text('${plan['name']} (${plan['period_months']} ${appL10n().productCommercialInsightsBucketMonth})'),
                           ),
                         )
                         .toList(),
                     onChanged: (v) => setState(() => _selectedPlanId = v),
                     decoration: InputDecoration(
                       isDense: true,
-                      labelText: AppLocalizations.of(context).bizListSelectPackage,
+                      labelText: appL10n().bizListSelectPackage,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -1321,8 +1322,8 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     onPressed: _assigningPlan ? null : _assignPlan,
                     icon: const Icon(Icons.check_circle_outline, size: 18),
                     label: Text(_assigningPlan
-                        ? AppLocalizations.of(context).bizListApplying
-                        : AppLocalizations.of(context).bizListApplyPackage),
+                        ? appL10n().bizListApplying
+                        : appL10n().bizListApplyPackage),
                   ),
                 ],
               ),
@@ -1339,7 +1340,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          AppLocalizations.of(context).bizListActivePolicies,
+                          appL10n().bizListActivePolicies,
                           style: context.settingsHub.cardTitleStyle(
                             Theme.of(context).textTheme,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -1349,14 +1350,14 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                       FilledButton.icon(
                         onPressed: () => _openPolicyDialog(),
                         icon: const Icon(Icons.add, size: 18),
-                        label: Text(AppLocalizations.of(context).bizListNewPolicy),
+                        label: Text(appL10n().bizListNewPolicy),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   if (_policies.isEmpty)
                     Text(
-                      AppLocalizations.of(context).bizListNoPolicyIsRecorded,
+                      appL10n().bizListNoPolicyIsRecorded,
                       textAlign: TextAlign.center,
                       style: context.settingsHub.cardSubtitleStyle(
                         Theme.of(context).textTheme,
@@ -1366,29 +1367,29 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                   else
                     ..._policies.map((policy) {
                       final status = policy['is_active'] == true
-                          ? AppLocalizations.of(context).isActive
-                          : AppLocalizations.of(context).authChannelUnavailable;
+                          ? appL10n().isActive
+                          : appL10n().authChannelUnavailable;
                       return Card(
                         margin: const EdgeInsets.only(bottom: 6),
                         child: ListTile(
                           dense: true,
                           title: Text(policy['title'] as String? ?? '-'),
                           subtitle: Text(
-                            '${AppLocalizations.of(context).categoryType}: ${policy['policy_type']} · ${AppLocalizations.of(context).priority}: ${policy['priority']} · ${AppLocalizations.of(context).loanFacilitySummaryStatus}: $status',
+                            '${appL10n().categoryType}: ${policy['policy_type']} · ${appL10n().priority}: ${policy['priority']} · ${appL10n().loanFacilitySummaryStatus}: $status',
                           ),
                           trailing: Wrap(
                             spacing: 4,
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.edit, size: 18),
-                                tooltip: AppLocalizations.of(context).bizListEdit,
+                                tooltip: appL10n().bizListEdit,
                                 onPressed: () => _openPolicyDialog(initial: policy),
                               ),
                               IconButton(
                                 icon: const Icon(Icons.delete_outline, size: 18),
                                 tooltip: _deleting
-                                    ? AppLocalizations.of(context).bizListDeleting2
-                                    : AppLocalizations.of(context).bizListDelete,
+                                    ? appL10n().bizListDeleting2
+                                    : appL10n().bizListDelete,
                                 onPressed: _deleting ? null : () => _deletePolicy(policy['id'] as int),
                               ),
                             ],

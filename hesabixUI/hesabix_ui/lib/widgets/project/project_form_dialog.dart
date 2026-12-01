@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -122,7 +123,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
         // اگر نه خودکار و نه دستی، خطا
         setState(() => _isLoading = false);
         if (mounted) {
-          SnackBarHelper.showError(context, message: AppLocalizations.of(context).projFormPleaseEnterTheProjectCode);
+          SnackBarHelper.showError(context, message: appL10n().projFormPleaseEnterTheProjectCode);
         }
         return;
       }
@@ -167,7 +168,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
         );
         
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).projFormProjectCreated);
+        SnackBarHelper.showSuccess(context, message: appL10n().projFormProjectCreated);
       } else {
         // ویرایش پروژه
         await _projectService.updateProject(
@@ -176,7 +177,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
         );
         
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).projFormProjectUpdated);
+        SnackBarHelper.showSuccess(context, message: appL10n().projFormProjectUpdated);
       }
 
       if (widget.onSuccess != null) {
@@ -189,7 +190,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -229,7 +230,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    isEditing ? AppLocalizations.of(context).projFormEditProject : AppLocalizations.of(context).projFormAddProject,
+                    isEditing ? appL10n().projFormEditProject : appL10n().projFormAddProject,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                       fontWeight: FontWeight.bold,
@@ -262,14 +263,14 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                               controller: _codeController,
                               enabled: !_autoGenerateCode,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).projFormProjectCode,
-                                hintText: AppLocalizations.of(context).bizInfoAutomatic,
+                                labelText: appL10n().projFormProjectCode,
+                                hintText: appL10n().bizInfoAutomatic,
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.tag),
                               ),
                               validator: (value) {
                                 if (!_autoGenerateCode && (value == null || value.trim().isEmpty)) {
-                                  return AppLocalizations.of(context).projFormProjectCodeIsRequired;
+                                  return appL10n().projFormProjectCodeIsRequired;
                                 }
                                 return null;
                               },
@@ -279,7 +280,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                           SizedBox(
                             width: 150,
                             child: CheckboxListTile(
-                              title: Text(AppLocalizations.of(context).bizInfoAutomatic, style: TextStyle(fontSize: 12)),
+                              title: Text(appL10n().bizInfoAutomatic, style: TextStyle(fontSize: 12)),
                               value: _autoGenerateCode,
                               onChanged: (value) {
                                 setState(() {
@@ -301,14 +302,14 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       TextFormField(
                         controller: _nameController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).projFormProjectName,
-                          hintText: AppLocalizations.of(context).projFormExampleSoftwareDevelopmentProject,
+                          labelText: appL10n().projFormProjectName,
+                          hintText: appL10n().projFormExampleSoftwareDevelopmentProject,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.business_center),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return AppLocalizations.of(context).projFormProjectNameIsRequired;
+                            return appL10n().projFormProjectNameIsRequired;
                           }
                           return null;
                         },
@@ -320,8 +321,8 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       TextFormField(
                         controller: _descriptionController,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
-                          hintText: AppLocalizations.of(context).projFormAdditionalProjectDescription,
+                          labelText: appL10n().reportTemplateFieldDescription,
+                          hintText: appL10n().projFormAdditionalProjectDescription,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.description),
                         ),
@@ -334,15 +335,15 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       DropdownButtonFormField<String>(
                         value: _status,
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).projFormProjectStatus,
+                          labelText: appL10n().projFormProjectStatus,
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.flag),
                         ),
                         items: [
-                          DropdownMenuItem(value: 'active', child: Text(AppLocalizations.of(context).isActive)),
-                          DropdownMenuItem(value: 'completed', child: Text(AppLocalizations.of(context).woocommerceOrderStatusCompleted)),
-                          DropdownMenuItem(value: 'on_hold', child: Text(AppLocalizations.of(context).woocommerceOrderStatusOnHold)),
-                          DropdownMenuItem(value: 'cancelled', child: Text(AppLocalizations.of(context).statusCanceled)),
+                          DropdownMenuItem(value: 'active', child: Text(appL10n().isActive)),
+                          DropdownMenuItem(value: 'completed', child: Text(appL10n().woocommerceOrderStatusCompleted)),
+                          DropdownMenuItem(value: 'on_hold', child: Text(appL10n().woocommerceOrderStatusOnHold)),
+                          DropdownMenuItem(value: 'cancelled', child: Text(appL10n().statusCanceled)),
                         ],
                         onChanged: (value) {
                           if (value != null) {
@@ -360,7 +361,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                           Expanded(
                             child: DateInputField(
                               calendarController: widget.calendarController,
-                              labelText: AppLocalizations.of(context).fiscalStartDate,
+                              labelText: appL10n().fiscalStartDate,
                               value: _startDate,
                               onChanged: (date) {
                                 setState(() {
@@ -373,7 +374,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                           Expanded(
                             child: DateInputField(
                               calendarController: widget.calendarController,
-                              labelText: AppLocalizations.of(context).fiscalEndDate,
+                              labelText: appL10n().fiscalEndDate,
                               value: _endDate,
                               onChanged: (date) {
                                 setState(() {
@@ -394,7 +395,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             child: TextFormField(
                               controller: _budgetController,
                               decoration: InputDecoration(
-                                labelText: AppLocalizations.of(context).procBudgets,
+                                labelText: appL10n().procBudgets,
                                 hintText: '0',
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.attach_money),
@@ -432,8 +433,8 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             _selectedPerson = person;
                           });
                         },
-                        label: AppLocalizations.of(context).projCustomerSupplier,
-                        hintText: AppLocalizations.of(context).projFormSearchAndSelectACustomerOr,
+                        label: appL10n().projCustomerSupplier,
+                        hintText: appL10n().projFormSearchAndSelectACustomerOr,
                         isRequired: false,
                       ),
                       const SizedBox(height: 16),
@@ -444,8 +445,8 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                       
                       // فعال/غیرفعال
                       SwitchListTile(
-                        title: Text(AppLocalizations.of(context).projFormProjectIsActive),
-                        subtitle: Text(AppLocalizations.of(context).projFormInactiveProjectsAreHiddenFromLists),
+                        title: Text(appL10n().projFormProjectIsActive),
+                        subtitle: Text(appL10n().projFormInactiveProjectsAreHiddenFromLists),
                         value: _isActive,
                         onChanged: (value) {
                           setState(() {
@@ -475,7 +476,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                 children: [
                   TextButton(
                     onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                    child: Text(AppLocalizations.of(context).cancel),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
@@ -487,7 +488,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save),
-                    label: Text(isEditing ? AppLocalizations.of(context).saveChanges : AppLocalizations.of(context).projFormCreateProject),
+                    label: Text(isEditing ? appL10n().saveChanges : appL10n().projFormCreateProject),
                   ),
                 ],
               ),

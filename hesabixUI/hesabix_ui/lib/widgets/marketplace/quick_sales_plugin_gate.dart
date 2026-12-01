@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/business_nav.dart';
 import '../../core/business_panel_ui_store.dart';
@@ -112,7 +113,7 @@ class _QuickSalesPluginGateState extends State<QuickSalesPluginGate>
     if (_active == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(title: Text(t.quickSalesMenu)),
       body: Center(

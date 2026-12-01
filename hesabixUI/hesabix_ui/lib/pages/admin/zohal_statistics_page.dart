@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/zohal_service.dart';
 import '../../utils/error_extractor.dart';
@@ -63,13 +64,13 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).settingsZohalStatistics,
-      subtitle: AppLocalizations.of(context).aZohalStatisticsPageInquiryServiceUsage,
+      title: appL10n().settingsZohalStatistics,
+      subtitle: appL10n().aZohalStatisticsPageInquiryServiceUsage,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: _load,
-          tooltip: AppLocalizations.of(context).reload,
+          tooltip: appL10n().reload,
         ),
       ],
       body: _loading
@@ -86,13 +87,13 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
                 )
               : _statistics == null
-                  ? Center(child: Text(AppLocalizations.of(context).productCommercialInsightsNoData, style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant)))
+                  ? Center(child: Text(appL10n().productCommercialInsightsNoData, style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant)))
                   : SingleChildScrollView(
                       padding: context.settingsHub.pagePadding,
                       child: Column(
@@ -106,7 +107,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).aZohalStatisticsPageSummary,
+                                    appL10n().aZohalStatisticsPageSummary,
                                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 16),
@@ -115,7 +116,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                       Expanded(
                                         child: _buildStatCard(
                                           theme,
-                                          AppLocalizations.of(context).aWalletPayoutsAdminPageAllRequests,
+                                          appL10n().aWalletPayoutsAdminPageAllRequests,
                                           (_statistics!['total_requests'] ?? 0).toString(),
                                           Icons.request_quote,
                                           theme.colorScheme.primary,
@@ -125,7 +126,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                       Expanded(
                                         child: _buildStatCard(
                                           theme,
-                                          AppLocalizations.of(context).statusSucceeded,
+                                          appL10n().statusSucceeded,
                                           (_statistics!['successful_requests'] ?? 0).toString(),
                                           Icons.check_circle,
                                           SemanticColorResolver.positive(context),
@@ -135,7 +136,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                       Expanded(
                                         child: _buildStatCard(
                                           theme,
-                                          AppLocalizations.of(context).statusFailed,
+                                          appL10n().statusFailed,
                                           (_statistics!['failed_requests'] ?? 0).toString(),
                                           Icons.cancel,
                                           SemanticColorResolver.negative(context),
@@ -146,7 +147,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                   const SizedBox(height: 16),
                                   _buildStatCard(
                                     theme,
-                                    AppLocalizations.of(context).aZohalStatisticsPageTotalRevenue,
+                                    appL10n().aZohalStatisticsPageTotalRevenue,
                                     '${formatWithThousands((_statistics!['total_revenue'] ?? 0).toDouble())}',
                                     Icons.attach_money,
                                     theme.colorScheme.primary,
@@ -165,7 +166,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).aZohalStatisticsPageByService,
+                                    appL10n().aZohalStatisticsPageByService,
                                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 16),
@@ -173,7 +174,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                     return ListTile(
                                       leading: const Icon(Icons.search),
                                       title: Text(service['service_name'] ?? ''),
-                                      subtitle: Text('${service['request_count'] ?? 0} ${AppLocalizations.of(context).aZohalStatisticsPageRequests}'),
+                                      subtitle: Text('${service['request_count'] ?? 0} ${appL10n().aZohalStatisticsPageRequests}'),
                                       trailing: Text(
                                         '${formatWithThousands((service['revenue'] ?? 0).toDouble())}',
                                         style: theme.textTheme.bodyLarge?.copyWith(
@@ -196,7 +197,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(context).aZohalStatisticsPageByBusiness,
+                                    appL10n().aZohalStatisticsPageByBusiness,
                                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 16),
@@ -204,7 +205,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                     return ListTile(
                                       leading: const Icon(Icons.business),
                                       title: Text(business['business_name'] ?? ''),
-                                      subtitle: Text('${business['request_count'] ?? 0} ${AppLocalizations.of(context).aZohalStatisticsPageRequests}'),
+                                      subtitle: Text('${business['request_count'] ?? 0} ${appL10n().aZohalStatisticsPageRequests}'),
                                       trailing: Text(
                                         '${formatWithThousands((business['revenue'] ?? 0).toDouble())}',
                                         style: theme.textTheme.bodyLarge?.copyWith(

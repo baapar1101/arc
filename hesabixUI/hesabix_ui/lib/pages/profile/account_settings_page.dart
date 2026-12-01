@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/auth_store.dart';
 import 'android_update_settings_page.dart';
@@ -22,7 +23,7 @@ class AccountSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -253,7 +254,7 @@ class _SettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final width = MediaQuery.of(context).size.width;
     final isDesktop = width > 800;
     final isMobile = width <= 600;

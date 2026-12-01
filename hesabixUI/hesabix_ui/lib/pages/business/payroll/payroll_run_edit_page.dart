@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -219,14 +220,14 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
     if (_selectedEmployeeIds.isEmpty) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).payrollSelectEmployees,
+        message: appL10n().payrollSelectEmployees,
       );
       return;
     }
     if (_runDate == null) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).required,
+        message: appL10n().required,
       );
       return;
     }
@@ -254,7 +255,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
           result = await _svc.finalizeRun(businessId: widget.businessId, runId: runId);
         }
         if (!mounted) return;
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+        SnackBarHelper.show(context, message: appL10n().saved);
         context.go(context.businessPanelUrl(widget.businessId, 'payroll/$runId'));
         return;
       }
@@ -272,7 +273,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
       }
 
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+      SnackBarHelper.show(context, message: appL10n().saved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -288,7 +289,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
     try {
       await _svc.finalizeRun(businessId: widget.businessId, runId: widget.runId!);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).payrollRunFinalized);
+      SnackBarHelper.show(context, message: appL10n().payrollRunFinalized);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -304,7 +305,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
     try {
       await _svc.approveRun(businessId: widget.businessId, runId: widget.runId!);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).payrollRunApproved);
+      SnackBarHelper.showSuccess(context, message: appL10n().payrollRunApproved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -316,7 +317,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
 
   Future<void> _rejectRun() async {
     if (widget.runId == null || !_canApprove) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final reasonCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -358,7 +359,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
 
   Future<void> _postAccounting() async {
     if (widget.runId == null || !_canPost) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -397,7 +398,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
         paymentAccountId: accountId,
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).payrollPaymentPosted);
+      SnackBarHelper.showSuccess(context, message: appL10n().payrollPaymentPosted);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -421,7 +422,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: AppLocalizations.of(context).payrollPayslipSaved,
+        successOverride: appL10n().payrollPayslipSaved,
       );
     } catch (e) {
       if (!mounted) return;
@@ -433,7 +434,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
 
   Future<void> _copyRun() async {
     if (widget.runId == null || !_canOperate) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final openPeriods = _periods.where((p) => p['status'] != 'closed').toList();
     int? targetPeriodId = _periodId;
     if (openPeriods.isNotEmpty) {
@@ -488,7 +489,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
 
   Future<void> _deleteRun() async {
     if (widget.runId == null || !_isDraft) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await PayrollUi.showConfirmDialog(
       context: context,
       title: t.delete,
@@ -510,7 +511,7 @@ class _PayrollRunEditPageState extends State<PayrollRunEditPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final status = _run?['status'] as String?;
     return Scaffold(
       appBar: AppBar(
@@ -906,7 +907,7 @@ class _TotalsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return PayrollUi.sectionCard(
       context: context,
       title: t.payrollGrossTotal,

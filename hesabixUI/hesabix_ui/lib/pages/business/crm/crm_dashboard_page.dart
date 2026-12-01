@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -81,7 +82,7 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return CallbackShortcuts(
@@ -93,16 +94,16 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
         autofocus: true,
         child: Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).crmDashCrmDashboard),
+        title: Text(appL10n().crmDashCrmDashboard),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
-            tooltip: AppLocalizations.of(context).crmDashCrmSearchCtrlK,
+            tooltip: appL10n().crmDashCrmSearchCtrlK,
             icon: const Icon(Icons.manage_search),
             onPressed: _openSearch,
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).crmDashChatWithTheAiAssistant,
+            tooltip: appL10n().crmDashChatWithTheAiAssistant,
             icon: const Icon(Icons.smart_toy_outlined),
             onPressed: () async {
               final calendarController = await CalendarController.load();
@@ -129,7 +130,7 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                       TextButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(AppLocalizations.of(context).loanFacilityRetry),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -175,31 +176,31 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                         final p1 = rowPair(
                           _SummaryCard(
                             icon: Icons.contact_phone,
-                            title: AppLocalizations.of(context).crmMenuLeads,
+                            title: appL10n().crmMenuLeads,
                             value: '${_summary?['total_leads'] ?? 0}',
-                            subtitle: AppLocalizations.of(context).crmDashP0Converted('${_summary?['converted_leads'] ?? 0}'),
+                            subtitle: appL10n().crmDashP0Converted('${_summary?['converted_leads'] ?? 0}'),
                             onTap: () => context.go('/business/${widget.businessId}/crm/leads'),
                           ),
                           _SummaryCard(
                             icon: Icons.trending_up,
-                            title: AppLocalizations.of(context).oaLinkDeal,
+                            title: appL10n().oaLinkDeal,
                             value: '${_summary?['total_deals'] ?? 0}',
-                            subtitle: AppLocalizations.of(context).crmDashP0Closed('${_summary?['closed_deals'] ?? 0}'),
+                            subtitle: appL10n().crmDashP0Closed('${_summary?['closed_deals'] ?? 0}'),
                             onTap: () => context.go('/business/${widget.businessId}/crm/deals'),
                           ),
                         );
                         final p2 = rowPair(
                           _SummaryCard(
                             icon: Icons.percent,
-                            title: AppLocalizations.of(context).crmDashConversionRate,
+                            title: appL10n().crmDashConversionRate,
                             value: '${_summary?['conversion_rate'] ?? 0}%',
-                            subtitle: AppLocalizations.of(context).crmDashLeadToCustomer,
+                            subtitle: appL10n().crmDashLeadToCustomer,
                           ),
                           _SummaryCard(
                             icon: Icons.account_balance_wallet,
-                            title: AppLocalizations.of(context).crmDashTotalOpportunityAmount,
+                            title: appL10n().crmDashTotalOpportunityAmount,
                             value: NumberFormat('#,##0').format(((_summary?['total_deals_amount'] as num?) ?? 0).toDouble()),
-                            subtitle: AppLocalizations.of(context).taxCurrencyRial,
+                            subtitle: appL10n().taxCurrencyRial,
                             onTap: () => context.go('/business/${widget.businessId}/crm/deals'),
                           ),
                         );
@@ -207,16 +208,16 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                         final quickLinks = rowPair(
                           _SummaryCard(
                             icon: Icons.task_alt,
-                            title: AppLocalizations.of(context).crmMenuTasks,
-                            value: AppLocalizations.of(context).crmDashOpen,
-                            subtitle: AppLocalizations.of(context).crmDashMyTasksAndFollowUps,
+                            title: appL10n().crmMenuTasks,
+                            value: appL10n().crmDashOpen,
+                            subtitle: appL10n().crmDashMyTasksAndFollowUps,
                             onTap: () => context.go('/business/${widget.businessId}/crm/tasks'),
                           ),
                           _SummaryCard(
                             icon: Icons.person_search,
-                            title: AppLocalizations.of(context).crmMenuCustomer360,
-                            value: AppLocalizations.of(context).crmDashOpen,
-                            subtitle: AppLocalizations.of(context).crmDashCustomer360,
+                            title: appL10n().crmMenuCustomer360,
+                            value: appL10n().crmDashOpen,
+                            subtitle: appL10n().crmDashCustomer360,
                             onTap: () => context.go('/business/${widget.businessId}/crm/customer-360'),
                           ),
                         );
@@ -225,12 +226,12 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              AppLocalizations.of(context).crmDashMyDay,
+                              appL10n().crmDashMyDay,
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              AppLocalizations.of(context).crmDashFollowUpsWorkQueueAndQuick,
+                              appL10n().crmDashFollowUpsWorkQueueAndQuick,
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
@@ -299,12 +300,12 @@ class _FollowUpsCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    AppLocalizations.of(context).crmDashUpcomingFollowUps,
+                    appL10n().crmDashUpcomingFollowUps,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 Text(
-                  AppLocalizations.of(context).crmDashP0Items('${total}'),
+                  appL10n().crmDashP0Items('${total}'),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -313,7 +314,7 @@ class _FollowUpsCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).crmDashLeadsAndSalesOpportunitiesWithFollow,
+              appL10n().crmDashLeadsAndSalesOpportunitiesWithFollow,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -332,7 +333,7 @@ class _FollowUpsCard extends StatelessWidget {
                   title: Text(m['name']?.toString() ?? '-', overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     [
-                      AppLocalizations.of(context).crmEntLeftLead,
+                      appL10n().crmEntLeftLead,
                       if ((m['person_name']?.toString() ?? '').trim().isNotEmpty) m['person_name'],
                       dateStr,
                     ].join(' • '),
@@ -361,14 +362,14 @@ class _FollowUpsCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: () => context.go('/business/$businessId/crm/leads'),
                     icon: const Icon(Icons.list),
-                    label: Text(AppLocalizations.of(context).profileDashboardViewAllAnnouncements),
+                    label: Text(appL10n().profileDashboardViewAllAnnouncements),
                   ),
                 ),
             ] else
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  AppLocalizations.of(context).crmDashNoFollowUpIsScheduledFor,
+                  appL10n().crmDashNoFollowUpIsScheduledFor,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -460,12 +461,12 @@ class _WorkQueueCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(AppLocalizations.of(context).crmDashMyWorkQueue, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(appL10n().crmDashMyWorkQueue, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(AppLocalizations.of(context).crmDashP0OverdueTasks('${overdue}')),
+            Text(appL10n().crmDashP0OverdueTasks('${overdue}')),
             const SizedBox(height: 8),
             if (actions.isEmpty)
-              Text(AppLocalizations.of(context).crmDashThereIsNoOverdueActionIn)
+              Text(appL10n().crmDashThereIsNoOverdueActionIn)
             else
               for (final raw in actions.take(5))
                 if (raw is Map)
@@ -504,12 +505,12 @@ class _StaleDealsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(AppLocalizations.of(context).crmDashStaleOpportunities, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(appL10n().crmDashStaleOpportunities, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(AppLocalizations.of(context).crmDashMoreThanP0DaysInThe('${days}')),
+            Text(appL10n().crmDashMoreThanP0DaysInThe('${days}')),
             const SizedBox(height: 8),
             if (items.isEmpty)
-              Text(AppLocalizations.of(context).crmDashNoOpenOpportunityHasPassedThis)
+              Text(appL10n().crmDashNoOpenOpportunityHasPassedThis)
             else
               for (final raw in items.take(8))
                 if (raw is Map)

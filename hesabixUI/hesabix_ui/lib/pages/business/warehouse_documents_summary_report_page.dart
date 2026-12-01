@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -67,7 +68,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
       persistTableFiltersPageId: ListFilterPageIds.warehouseDocumentsSummaryReportTable,
       reportModuleKey: 'warehouse_documents_summary',
       reportSubtype: 'list',
-      title: AppLocalizations.of(context).reportsWarehouseDocumentsSummaryTitle,
+      title: appL10n().reportsWarehouseDocumentsSummaryTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -79,13 +80,13 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
       columns: [
         TextColumn(
           'code',
-          AppLocalizations.of(context).warehouseDocumentCode,
+          appL10n().warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          AppLocalizations.of(context).dateLabel,
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -95,29 +96,29 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
         ),
         TextColumn(
           'doc_type',
-          AppLocalizations.of(context).warehouseDocumentType,
+          appL10n().warehouseDocumentType,
           width: ColumnWidth.medium,
           formatter: (row) {
             final type = (row as Map<String, dynamic>)['doc_type']?.toString() ?? '';
             final typeNames = {
-              'receipt': AppLocalizations.of(context).login,
-              'issue': AppLocalizations.of(context).logout,
-              'transfer': AppLocalizations.of(context).transfers,
-              'adjustment': AppLocalizations.of(context).docTypeAdjustment,
-              'production_in': AppLocalizations.of(context).docTypeProductionIn,
-              'production_out': AppLocalizations.of(context).docTypeProductionOut,
+              'receipt': appL10n().login,
+              'issue': appL10n().logout,
+              'transfer': appL10n().transfers,
+              'adjustment': appL10n().docTypeAdjustment,
+              'production_in': appL10n().docTypeProductionIn,
+              'production_out': appL10n().docTypeProductionOut,
             };
             return typeNames[type] ?? type;
           },
         ),
         NumberColumn(
           'items_count',
-          AppLocalizations.of(context).qsPageItemCount,
+          appL10n().qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'total_quantity',
-          AppLocalizations.of(context).whSumTotalQuantity,
+          appL10n().whSumTotalQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['total_quantity']),
         ),
       ],
@@ -130,13 +131,13 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).reportsWarehouseDocumentsSummaryTitle),
+        title: Text(appL10n().reportsWarehouseDocumentsSummaryTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -164,7 +165,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateFrom,
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -178,7 +179,7 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).dateTo,
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -200,8 +201,8 @@ class _WarehouseDocumentsSummaryReportPageState extends State<WarehouseDocuments
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
-                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                 ],

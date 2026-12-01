@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
@@ -111,14 +112,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     final raw = _businessIdController.text.trim();
     if (raw.isEmpty) {
       setState(() {
-        _error = AppLocalizations.of(context).aDocumentMonetizationPageEnterABusinessId;
+        _error = appL10n().aDocumentMonetizationPageEnterABusinessId;
       });
       return;
     }
     final id = int.tryParse(raw);
     if (id == null) {
       setState(() {
-        _error = AppLocalizations.of(context).aDocumentMonetizationPageInvalidBusinessId;
+        _error = appL10n().aDocumentMonetizationPageInvalidBusinessId;
       });
       return;
     }
@@ -154,7 +155,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setInnerState) => AlertDialog(
-          title: Text(initial == null ? AppLocalizations.of(context).monNewPlan : AppLocalizations.of(context).monEditPlan),
+          title: Text(initial == null ? appL10n().monNewPlan : appL10n().monEditPlan),
           content: SizedBox(
             width: 420,
             child: Form(
@@ -165,47 +166,47 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   children: [
                     TextFormField(
                       controller: nameCtrl,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPlanName),
-                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).monNameIsRequired : null,
+                      decoration: InputDecoration(labelText: appL10n().monPlanName),
+                      validator: (v) => v == null || v.isEmpty ? appL10n().monNameIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: codeCtrl,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPlanCode),
+                      decoration: InputDecoration(labelText: appL10n().monPlanCode),
                       enabled: initial == null,
-                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).codeRequired : null,
+                      validator: (v) => v == null || v.isEmpty ? appL10n().codeRequired : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: periodCtrl,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monDurationMonths),
+                      decoration: InputDecoration(labelText: appL10n().monDurationMonths),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       validator: (v) {
-                        if (v == null || v.isEmpty) return AppLocalizations.of(context).aDocumentMonetizationPageTermIsRequired;
+                        if (v == null || v.isEmpty) return appL10n().aDocumentMonetizationPageTermIsRequired;
                         final val = int.tryParse(v);
-                        if (val == null || val <= 0) return AppLocalizations.of(context).aDocumentMonetizationPageInvalidTerm;
+                        if (val == null || val <= 0) return appL10n().aDocumentMonetizationPageInvalidTerm;
                         return null;
                       },
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: priceCtrl,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPriceP0('${_walletCurrencyLabel}')),
+                      decoration: InputDecoration(labelText: appL10n().monPriceP0('${_walletCurrencyLabel}')),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).aDocumentMonetizationPagePriceIsRequired : null,
+                      validator: (v) => v == null || v.isEmpty ? appL10n().aDocumentMonetizationPagePriceIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     InputDecorator(
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).monBaseCurrency,
+                        labelText: appL10n().monBaseCurrency,
                         prefixIcon: Icon(Icons.currency_exchange),
                       ),
                       child: Text(_walletCurrencyLabel),
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile(
-                      title: Text(AppLocalizations.of(context).monActive),
+                      title: Text(appL10n().monActive),
                       value: isActive,
                       onChanged: (v) => setInnerState(() => isActive = v),
                     ),
@@ -217,7 +218,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).monCancel),
+              child: Text(appL10n().monCancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -246,7 +247,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   );
                 }
               },
-              child: Text(AppLocalizations.of(context).monSave),
+              child: Text(appL10n().monSave),
             ),
           ],
           ),
@@ -270,7 +271,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setInnerState) => AlertDialog(
-          title: Text(initial == null ? AppLocalizations.of(context).monNewPolicy : AppLocalizations.of(context).monEditPolicy),
+          title: Text(initial == null ? appL10n().monNewPolicy : appL10n().monEditPolicy),
           content: SizedBox(
             width: 480,
             child: Form(
@@ -281,33 +282,33 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   children: [
                     TextFormField(
                       controller: titleCtrl,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monTitle),
-                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).monTitleIsRequired : null,
+                      decoration: InputDecoration(labelText: appL10n().monTitle),
+                      validator: (v) => v == null || v.isEmpty ? appL10n().monTitleIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: policyType,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPolicyType),
+                      decoration: InputDecoration(labelText: appL10n().monPolicyType),
                       items: [
-                        DropdownMenuItem(value: 'free', child: Text(AppLocalizations.of(context).monFree)),
-                        DropdownMenuItem(value: 'subscription', child: Text(AppLocalizations.of(context).monSubscription)),
-                        DropdownMenuItem(value: 'per_document', child: Text(AppLocalizations.of(context).monPerDocument)),
-                        DropdownMenuItem(value: 'volume', child: Text(AppLocalizations.of(context).monVolumePeriodic)),
-                        DropdownMenuItem(value: 'hybrid', child: Text(AppLocalizations.of(context).monCombined)),
+                        DropdownMenuItem(value: 'free', child: Text(appL10n().monFree)),
+                        DropdownMenuItem(value: 'subscription', child: Text(appL10n().monSubscription)),
+                        DropdownMenuItem(value: 'per_document', child: Text(appL10n().monPerDocument)),
+                        DropdownMenuItem(value: 'volume', child: Text(appL10n().monVolumePeriodic)),
+                        DropdownMenuItem(value: 'hybrid', child: Text(appL10n().monCombined)),
                       ],
                       onChanged: (v) => setInnerState(() => policyType = v ?? policyType),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: priorityCtrl,
-                      decoration: InputDecoration(labelText: AppLocalizations.of(context).monPriority),
+                      decoration: InputDecoration(labelText: appL10n().monPriority),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      validator: (v) => v == null || v.isEmpty ? AppLocalizations.of(context).aBusinessesListPagePriorityIsRequired : null,
+                      validator: (v) => v == null || v.isEmpty ? appL10n().aBusinessesListPagePriorityIsRequired : null,
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile(
-                      title: Text(AppLocalizations.of(context).monActive),
+                      title: Text(appL10n().monActive),
                       value: isActive,
                       onChanged: (v) => setInnerState(() => isActive = v),
                     ),
@@ -315,17 +316,17 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     TextFormField(
                       controller: configCtrl,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).monConfigurationJson,
+                        labelText: appL10n().monConfigurationJson,
                         alignLabelWithHint: true,
                       ),
                       maxLines: 8,
                       validator: (v) {
-                        if (v == null || v.isEmpty) return AppLocalizations.of(context).aBusinessesListPageConfigurationIsRequired;
+                        if (v == null || v.isEmpty) return appL10n().aBusinessesListPageConfigurationIsRequired;
                         try {
                           jsonDecode(v);
                           return null;
                         } catch (_) {
-                          return AppLocalizations.of(context).aBusinessesListPageInvalidJson;
+                          return appL10n().aBusinessesListPageInvalidJson;
                         }
                       },
                     ),
@@ -337,13 +338,13 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).monCancel),
+              child: Text(appL10n().monCancel),
             ),
             FilledButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
                 if (_selectedBusinessId == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).monSelectABusinessFirst)));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().monSelectABusinessFirst)));
                   return;
                 }
                 try {
@@ -370,7 +371,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   );
                 }
               },
-              child: Text(AppLocalizations.of(context).monSave),
+              child: Text(appL10n().monSave),
             ),
           ],
           ),
@@ -392,8 +393,8 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).monDocumentMonetization,
-      subtitle: AppLocalizations.of(context).monDocumentCostScenarioAndPolicy,
+      title: appL10n().monDocumentMonetization,
+      subtitle: appL10n().monDocumentCostScenarioAndPolicy,
       body: _loadingPlans && _plans.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -437,7 +438,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           ? FloatingActionButton.extended(
               onPressed: () => _showPolicyDialog(),
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).monNewPolicy),
+              label: Text(appL10n().monNewPolicy),
             )
           : null,
     );
@@ -459,12 +460,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).monDefaultPoliciesForNewBusinesses,
+                        appL10n().monDefaultPoliciesForNewBusinesses,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        AppLocalizations.of(context).monThesePoliciesAreAppliedAutomaticallyTo,
+                        appL10n().monThesePoliciesAreAppliedAutomaticallyTo,
                         style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -472,7 +473,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),
-                  tooltip: AppLocalizations.of(context).monPoliciesAreCheckedInPriorityOrder,
+                  tooltip: appL10n().monPoliciesAreCheckedInPriorityOrder,
                   onPressed: () {},
                 ),
               ],
@@ -481,7 +482,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             if (_loadingDefaultPolicies)
               const Center(child: CircularProgressIndicator())
             else if (_defaultPolicies.isEmpty)
-              Text(AppLocalizations.of(context).monNoDefaultPolicyIsDefined)
+              Text(appL10n().monNoDefaultPolicyIsDefined)
             else
               ..._defaultPolicies.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -497,7 +498,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   icon: _savingDefaultPolicies
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.save),
-                  label: Text(AppLocalizations.of(context).monSaveChanges),
+                  label: Text(appL10n().monSaveChanges),
                 ),
               ],
             ),
@@ -518,23 +519,23 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     IconData typeIcon = Icons.policy;
     switch (policyType) {
       case 'free':
-        typeLabel = AppLocalizations.of(context).free;
+        typeLabel = appL10n().free;
         typeIcon = Icons.check_circle_outline;
         break;
       case 'subscription':
-        typeLabel = AppLocalizations.of(context).policyTypeSubscription;
+        typeLabel = appL10n().policyTypeSubscription;
         typeIcon = Icons.all_inclusive;
         break;
       case 'volume':
-        typeLabel = AppLocalizations.of(context).policyTypeVolume;
+        typeLabel = appL10n().policyTypeVolume;
         typeIcon = Icons.analytics;
         break;
       case 'per_document':
-        typeLabel = AppLocalizations.of(context).chargeTypePerDocument;
+        typeLabel = appL10n().chargeTypePerDocument;
         typeIcon = Icons.receipt;
         break;
       case 'hybrid':
-        typeLabel = AppLocalizations.of(context).policyTypeHybrid;
+        typeLabel = appL10n().policyTypeHybrid;
         typeIcon = Icons.merge_type;
         break;
     }
@@ -544,7 +545,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       child: ExpansionTile(
         leading: Icon(typeIcon),
         title: Text(title),
-        subtitle: Text(AppLocalizations.of(context).monTypeP0PriorityP1('${typeLabel}', '${priority}')),
+        subtitle: Text(appL10n().monTypeP0PriorityP1('${typeLabel}', '${priority}')),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -574,8 +575,8 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     Expanded(
                       child: TextField(
                         decoration: InputDecoration(
-                          labelText: AppLocalizations.of(context).monPriority,
-                          helperText: AppLocalizations.of(context).monLowerNumberHigherPriority,
+                          labelText: appL10n().monPriority,
+                          helperText: appL10n().monLowerNumberHigherPriority,
                         ),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -593,7 +594,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     const SizedBox(width: 16),
                     Expanded(
                       child: TextField(
-                        decoration: InputDecoration(labelText: AppLocalizations.of(context).monTitle),
+                        decoration: InputDecoration(labelText: appL10n().monTitle),
                         controller: TextEditingController(text: title),
                         onChanged: (value) {
                           setState(() {
@@ -616,7 +617,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppLocalizations.of(context).monSettings,
+                          appL10n().monSettings,
                           style: theme.textTheme.labelMedium,
                         ),
                         const SizedBox(height: 8),
@@ -646,7 +647,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(AppLocalizations.of(context).monEditSettingsP0('${policy['title']}')),
+          title: Text(appL10n().monEditSettingsP0('${policy['title']}')),
           content: SizedBox(
             width: 500,
             child: SingleChildScrollView(
@@ -660,7 +661,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).monClose),
+              child: Text(appL10n().monClose),
             ),
           ],
         );
@@ -697,7 +698,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           if (policyType == 'per_document') ...[
             TextFormField(
               controller: controllers['fee_amount'],
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).monCostPerDocument),
+              decoration: InputDecoration(labelText: appL10n().monCostPerDocument),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -710,7 +711,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAutoDeductFromWallet),
+              title: Text(appL10n().monAutoDeductFromWallet),
               value: controllers['auto_charge_wallet']!.text == 'true',
               onChanged: (value) {
                 controllers['auto_charge_wallet']!.text = value.toString();
@@ -724,7 +725,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: controllers['cascade']!.text == 'true',
               onChanged: (value) {
                 controllers['cascade']!.text = value.toString();
@@ -739,7 +740,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['description'],
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).monNoteOptional),
+              decoration: InputDecoration(labelText: appL10n().monNoteOptional),
               onChanged: (_) {
                 final newConfig = {
                   'fee_amount': double.tryParse(controllers['fee_amount']!.text) ?? 0,
@@ -752,12 +753,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
           ] else if (policyType == 'volume') ...[
             DropdownButtonFormField<String>(
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).monPeriod),
+              decoration: InputDecoration(labelText: appL10n().monPeriod),
               initialValue: controllers['cycle']!.text,
               items: [
-                DropdownMenuItem(value: 'weekly', child: Text(AppLocalizations.of(context).monWeekly)),
-                DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).monMonthly)),
-                DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).monYearly)),
+                DropdownMenuItem(value: 'weekly', child: Text(appL10n().monWeekly)),
+                DropdownMenuItem(value: 'monthly', child: Text(appL10n().monMonthly)),
+                DropdownMenuItem(value: 'yearly', child: Text(appL10n().monYearly)),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -775,7 +776,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['tier_amount'],
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).monAmountPerStep),
+              decoration: InputDecoration(labelText: appL10n().monAmountPerStep),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -790,7 +791,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['price_per_tier'],
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).monPricePerStep),
+              decoration: InputDecoration(labelText: appL10n().monPricePerStep),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -805,7 +806,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             TextFormField(
               controller: controllers['free_threshold_amount'],
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).monFreeThreshold),
+              decoration: InputDecoration(labelText: appL10n().monFreeThreshold),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) {
                 final newConfig = {
@@ -819,7 +820,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: controllers['cascade']!.text == 'true',
               onChanged: (value) {
                 controllers['cascade']!.text = value.toString();
@@ -835,7 +836,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
           ] else if (policyType == 'subscription') ...[
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: controllers['cascade']!.text == 'true',
               onChanged: (value) {
                 controllers['cascade']!.text = value.toString();
@@ -843,7 +844,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               },
             ),
           ] else ...[
-            Text(AppLocalizations.of(context).monThisPolicyTypeHasNoExtra),
+            Text(appL10n().monThisPolicyTypeHasNoExtra),
           ],
         ],
       ),
@@ -867,12 +868,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
         _savingDefaultPolicies = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).monDefaultPoliciesSavedSuccessfully)),
+        SnackBar(content: Text(appL10n().monDefaultPoliciesSavedSuccessfully)),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = AppLocalizations.of(context).docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}');
+        _error = appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}');
         _savingDefaultPolicies = false;
       });
     }
@@ -894,12 +895,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).monApplyPolicyToExistingBusinesses,
+                        appL10n().monApplyPolicyToExistingBusinesses,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        AppLocalizations.of(context).monBulkApplyDifferentPoliciesToExisting,
+                        appL10n().monBulkApplyDifferentPoliciesToExisting,
                         style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -907,7 +908,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),
-                  tooltip: AppLocalizations.of(context).monYouCanBulkApplyDifferentPolicies,
+                  tooltip: appL10n().monYouCanBulkApplyDifferentPolicies,
                   onPressed: () {},
                 ),
               ],
@@ -915,16 +916,16 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monPolicyType,
+                labelText: appL10n().monPolicyType,
                 prefixIcon: Icon(Icons.policy),
               ),
               initialValue: _selectedBulkPolicyType,
               items: [
-                DropdownMenuItem(value: 'free', child: Text(AppLocalizations.of(context).monFree)),
-                DropdownMenuItem(value: 'subscription', child: Text(AppLocalizations.of(context).monUnlimitedPackage)),
-                DropdownMenuItem(value: 'volume', child: Text(AppLocalizations.of(context).monVolume)),
-                DropdownMenuItem(value: 'per_document', child: Text(AppLocalizations.of(context).monSingleDocument)),
-                DropdownMenuItem(value: 'hybrid', child: Text(AppLocalizations.of(context).monCombined)),
+                DropdownMenuItem(value: 'free', child: Text(appL10n().monFree)),
+                DropdownMenuItem(value: 'subscription', child: Text(appL10n().monUnlimitedPackage)),
+                DropdownMenuItem(value: 'volume', child: Text(appL10n().monVolume)),
+                DropdownMenuItem(value: 'per_document', child: Text(appL10n().monSingleDocument)),
+                DropdownMenuItem(value: 'hybrid', child: Text(appL10n().monCombined)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -937,7 +938,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               TextField(
                 controller: _bulkPolicyTitleController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).monPolicyTitle,
+                  labelText: appL10n().monPolicyTitle,
                   prefixIcon: Icon(Icons.title),
                 ),
               ),
@@ -945,8 +946,8 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               TextField(
                 controller: _bulkPolicyPriorityController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).monPriority,
-                  helperText: AppLocalizations.of(context).monLowerNumberHigherPriority,
+                  labelText: appL10n().monPriority,
+                  helperText: appL10n().monLowerNumberHigherPriority,
                   prefixIcon: Icon(Icons.sort),
                 ),
                 keyboardType: TextInputType.number,
@@ -966,7 +967,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                       groupValue: _bulkPolicyApplyToAll,
                       // ignore: deprecated_member_use
                       onChanged: (v) => setState(() => _bulkPolicyApplyToAll = v ?? true),
-                      title: Text(AppLocalizations.of(context).monAllBusinesses),
+                      title: Text(appL10n().monAllBusinesses),
                     ),
                   ),
                   Expanded(
@@ -976,7 +977,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                       groupValue: _bulkPolicyApplyToAll,
                       // ignore: deprecated_member_use
                       onChanged: (v) => setState(() => _bulkPolicyApplyToAll = v ?? false),
-                      title: Text(AppLocalizations.of(context).monIdList),
+                      title: Text(appL10n().monIdList),
                     ),
                   ),
                 ],
@@ -991,7 +992,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     controller: _bulkPolicyBusinessIdsController,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).monBusinessIdsSeparateWithCommasOr,
+                      labelText: appL10n().monBusinessIdsSeparateWithCommasOr,
                       prefixIcon: Icon(Icons.list_alt_outlined),
                     ),
                   ),
@@ -1001,7 +1002,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               FilledButton.icon(
                 onPressed: _applyingBulkPolicyToExisting ? null : _applyBulkPolicyToExisting,
                 icon: const Icon(Icons.playlist_add_check),
-                label: Text(AppLocalizations.of(context).monApplyPolicy),
+                label: Text(appL10n().monApplyPolicy),
               ),
               if (_applyingBulkPolicyToExisting) ...[
                 const SizedBox(height: 12),
@@ -1031,7 +1032,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
         return Column(
           children: [
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
@@ -1043,7 +1044,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkPerDocFeeController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monCostPerDocumentP0('${_walletCurrencyLabel}'),
+                labelText: appL10n().monCostPerDocumentP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.price_change_outlined),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1051,19 +1052,19 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             const SizedBox(height: 12),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAutoDeductFromWallet),
+              title: Text(appL10n().monAutoDeductFromWallet),
               value: _bulkPolicyAutoCharge,
               onChanged: (value) => setState(() => _bulkPolicyAutoCharge = value),
             ),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
             TextField(
               controller: _bulkPerDocDescriptionController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monNoteOptional,
+                labelText: appL10n().monNoteOptional,
                 prefixIcon: Icon(Icons.notes_outlined),
               ),
             ),
@@ -1074,14 +1075,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           children: [
             DropdownButtonFormField<String>(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monPeriod,
+                labelText: appL10n().monPeriod,
                 prefixIcon: Icon(Icons.calendar_today),
               ),
               initialValue: _bulkVolumeCycle,
               items: [
-                DropdownMenuItem(value: 'weekly', child: Text(AppLocalizations.of(context).monWeekly)),
-                DropdownMenuItem(value: 'monthly', child: Text(AppLocalizations.of(context).monMonthly)),
-                DropdownMenuItem(value: 'yearly', child: Text(AppLocalizations.of(context).monYearly)),
+                DropdownMenuItem(value: 'weekly', child: Text(appL10n().monWeekly)),
+                DropdownMenuItem(value: 'monthly', child: Text(appL10n().monMonthly)),
+                DropdownMenuItem(value: 'yearly', child: Text(appL10n().monYearly)),
               ],
               onChanged: (value) => setState(() => _bulkVolumeCycle = value),
             ),
@@ -1089,7 +1090,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkVolumeTierAmountController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monAmountPerStepP0('${_walletCurrencyLabel}'),
+                labelText: appL10n().monAmountPerStepP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.analytics),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1099,7 +1100,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkVolumePricePerTierController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monPricePerStepP0('${_walletCurrencyLabel}'),
+                labelText: appL10n().monPricePerStepP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.attach_money),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1109,7 +1110,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             TextField(
               controller: _bulkVolumeFreeThresholdController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).monFreeThresholdP0('${_walletCurrencyLabel}'),
+                labelText: appL10n().monFreeThresholdP0('${_walletCurrencyLabel}'),
                 prefixIcon: const Icon(Icons.free_breakfast),
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1117,7 +1118,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             ),
             const SizedBox(height: 12),
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
@@ -1127,7 +1128,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
         return Column(
           children: [
             SwitchListTile(
-              title: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade),
+              title: Text(appL10n().monAllowLaterPoliciesToContinueCascade),
               value: _bulkPolicyCascade,
               onChanged: (value) => setState(() => _bulkPolicyCascade = value),
             ),
@@ -1140,19 +1141,19 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
 
   Future<void> _applyBulkPolicyToExisting() async {
     if (_selectedBulkPolicyType == null) {
-      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageSelectAPolicyType);
+      _showSnack(appL10n().aDocumentMonetizationPageSelectAPolicyType);
       return;
     }
 
     final title = _bulkPolicyTitleController.text.trim();
     if (title.isEmpty) {
-      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageEnterAPolicyTitle);
+      _showSnack(appL10n().aDocumentMonetizationPageEnterAPolicyTitle);
       return;
     }
 
     final priority = int.tryParse(_bulkPolicyPriorityController.text.trim());
     if (priority == null || priority < 0) {
-      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageEnterAValidPriority);
+      _showSnack(appL10n().aDocumentMonetizationPageEnterAValidPriority);
       return;
     }
 
@@ -1161,7 +1162,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     if (_selectedBulkPolicyType == 'per_document') {
       final fee = double.tryParse(_bulkPerDocFeeController.text.replaceAll(',', '').trim());
       if (fee == null || fee <= 0) {
-        _showSnack(AppLocalizations.of(context).loanFacilityValidationAmountInvalid);
+        _showSnack(appL10n().loanFacilityValidationAmountInvalid);
         return;
       }
       config = {
@@ -1178,7 +1179,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       final pricePerTier = double.tryParse(_bulkVolumePricePerTierController.text.replaceAll(',', '').trim());
       final freeThreshold = double.tryParse(_bulkVolumeFreeThresholdController.text.replaceAll(',', '').trim());
       if (tierAmount == null || tierAmount <= 0 || pricePerTier == null || pricePerTier <= 0) {
-        _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageEnterValidValues);
+        _showSnack(appL10n().aDocumentMonetizationPageEnterValidValues);
         return;
       }
       config = {
@@ -1198,7 +1199,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     List<int> targetIds = <int>[];
     try {
       if (_bulkPolicyApplyToAll) {
-        _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePreparingTheBusinessList);
+        _showSnack(appL10n().aDocumentMonetizationPagePreparingTheBusinessList);
         targetIds = await _fetchAllBusinessIds();
       } else {
         targetIds = _parseBusinessIds(_bulkPolicyBusinessIdsController.text);
@@ -1206,14 +1207,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     } catch (e) {
       if (mounted) {
         _showSnack(
-          AppLocalizations.of(context).aDocumentMonetizationPageCouldNotLoadBusinessesP0('${ErrorExtractor.forContext(e, context)}'),
+          appL10n().aDocumentMonetizationPageCouldNotLoadBusinessesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
       return;
     }
 
     if (targetIds.isEmpty) {
-      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageNoBusinessWasSelected);
+      _showSnack(appL10n().aDocumentMonetizationPageNoBusinessWasSelected);
       return;
     }
 
@@ -1228,7 +1229,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicyToExisting = true;
       _bulkPolicyProgress = 0;
-      _bulkPolicyStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingToP0Businesses('${targetIds.length}');
+      _bulkPolicyStatus = appL10n().aDocumentMonetizationPageApplyingToP0Businesses('${targetIds.length}');
     });
 
     int success = 0;
@@ -1245,7 +1246,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       if (!mounted) return;
       setState(() {
         _bulkPolicyProgress = (i + 1) / targetIds.length;
-        _bulkPolicyStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingP0OfP1OkP2('${i + 1}', '${targetIds.length}', '${success}', '${failed}');
+        _bulkPolicyStatus = appL10n().aDocumentMonetizationPageApplyingP0OfP1OkP2('${i + 1}', '${targetIds.length}', '${success}', '${failed}');
       });
     }
 
@@ -1253,9 +1254,9 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicyToExisting = false;
       _bulkPolicyProgress = 0;
-      _bulkPolicyStatus = AppLocalizations.of(context).aDocumentMonetizationPageOkP0FailedP1('${success}', '${failed}');
+      _bulkPolicyStatus = appL10n().aDocumentMonetizationPageOkP0FailedP1('${success}', '${failed}');
     });
-    _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePolicyAppliedOkP0FailedP1('${success}', '${failed}'));
+    _showSnack(appL10n().aDocumentMonetizationPagePolicyAppliedOkP0FailedP1('${success}', '${failed}'));
   }
 
   Widget _buildSingleDocumentPolicyCard(ThemeData theme) {
@@ -1274,12 +1275,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).monPerDocumentPostingCost,
+                        appL10n().monPerDocumentPostingCost,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        AppLocalizations.of(context).monSetABaseRateForPosting,
+                        appL10n().monSetABaseRateForPosting,
                         style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -1287,7 +1288,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),
-                  tooltip: AppLocalizations.of(context).monUseThisToBulkCreateThe,
+                  tooltip: appL10n().monUseThisToBulkCreateThe,
                   onPressed: () {},
                 ),
               ],
@@ -1302,7 +1303,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: TextField(
                     controller: _singleDocPriceController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).monCostPerDocumentP0('${_walletCurrencyLabel}'),
+                      labelText: appL10n().monCostPerDocumentP0('${_walletCurrencyLabel}'),
                       prefixIcon: Icon(Icons.price_change_outlined),
                     ),
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1313,7 +1314,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   width: 220,
                   child: InputDecorator(
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).monBaseCurrency,
+                      labelText: appL10n().monBaseCurrency,
                       prefixIcon: Icon(Icons.currency_exchange),
                     ),
                     child: Text(_walletCurrencyLabel),
@@ -1324,7 +1325,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: TextField(
                     controller: _singleDocDescriptionController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).monPolicyNoteOptional,
+                      labelText: appL10n().monPolicyNoteOptional,
                       prefixIcon: Icon(Icons.notes_outlined),
                     ),
                   ),
@@ -1336,12 +1337,12 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               spacing: 12,
               children: [
                 FilterChip(
-                  label: Text(AppLocalizations.of(context).monAutoDeductFromWallet),
+                  label: Text(appL10n().monAutoDeductFromWallet),
                   selected: _singleDocAutoCharge,
                   onSelected: (v) => setState(() => _singleDocAutoCharge = v),
                 ),
                 FilterChip(
-                  label: Text(AppLocalizations.of(context).monAllowLaterPoliciesToContinueCascade2),
+                  label: Text(appL10n().monAllowLaterPoliciesToContinueCascade2),
                   selected: _singleDocCascade,
                   onSelected: (v) => setState(() => _singleDocCascade = v),
                 ),
@@ -1357,7 +1358,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     groupValue: _applyToAllBusinesses,
                     // ignore: deprecated_member_use
                     onChanged: (v) => setState(() => _applyToAllBusinesses = v ?? true),
-                    title: Text(AppLocalizations.of(context).monAllBusinesses2),
+                    title: Text(appL10n().monAllBusinesses2),
                   ),
                 ),
                 Expanded(
@@ -1367,7 +1368,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                     groupValue: _applyToAllBusinesses,
                     // ignore: deprecated_member_use
                     onChanged: (v) => setState(() => _applyToAllBusinesses = v ?? false),
-                    title: Text(AppLocalizations.of(context).monCustomIds),
+                    title: Text(appL10n().monCustomIds),
                   ),
                 ),
               ],
@@ -1382,7 +1383,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   controller: _targetBusinessIdsController,
                   maxLines: 3,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).monBusinessIdsSeparateWithCommasOr,
+                    labelText: appL10n().monBusinessIdsSeparateWithCommasOr,
                     prefixIcon: Icon(Icons.list_alt_outlined),
                   ),
                 ),
@@ -1395,7 +1396,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: ElevatedButton.icon(
                     onPressed: _applyingBulkPolicy ? null : _applySingleDocumentPolicy,
                     icon: const Icon(Icons.playlist_add_check),
-                    label: Text(AppLocalizations.of(context).monApplyPolicy),
+                    label: Text(appL10n().monApplyPolicy),
                   ),
                 ),
               ],
@@ -1421,13 +1422,13 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     final rawPrice = _singleDocPriceController.text.replaceAll(',', '').trim();
     final price = double.tryParse(rawPrice);
     if (price == null || price <= 0) {
-      _showSnack(AppLocalizations.of(context).loanFacilityValidationAmountInvalid);
+      _showSnack(appL10n().loanFacilityValidationAmountInvalid);
       return;
     }
     List<int> targetIds = <int>[];
     try {
       if (_applyToAllBusinesses) {
-        _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePreparingTheBusinessList);
+        _showSnack(appL10n().aDocumentMonetizationPagePreparingTheBusinessList);
         targetIds = await _fetchAllBusinessIds();
       } else {
         targetIds = _parseBusinessIds(_targetBusinessIdsController.text);
@@ -1435,14 +1436,14 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     } catch (e) {
       if (mounted) {
         _showSnack(
-          AppLocalizations.of(context).aDocumentMonetizationPageCouldNotLoadBusinessesP0('${ErrorExtractor.forContext(e, context)}'),
+          appL10n().aDocumentMonetizationPageCouldNotLoadBusinessesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
       return;
     }
 
     if (targetIds.isEmpty) {
-      _showSnack(AppLocalizations.of(context).aDocumentMonetizationPageNoBusinessWasSelected);
+      _showSnack(appL10n().aDocumentMonetizationPageNoBusinessWasSelected);
       return;
     }
 
@@ -1457,7 +1458,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     }
 
     final payload = <String, dynamic>{
-      'title': AppLocalizations.of(context).monPerDocumentPostingCost,
+      'title': appL10n().monPerDocumentPostingCost,
       'policy_type': 'per_document',
       'priority': 120,
       'is_active': true,
@@ -1467,7 +1468,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicy = true;
       _bulkProgress = 0;
-      _bulkStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingToP0Businesses('${targetIds.length}');
+      _bulkStatus = appL10n().aDocumentMonetizationPageApplyingToP0Businesses('${targetIds.length}');
     });
 
     int success = 0;
@@ -1484,7 +1485,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
       if (!mounted) return;
       setState(() {
         _bulkProgress = (i + 1) / targetIds.length;
-        _bulkStatus = AppLocalizations.of(context).aDocumentMonetizationPageApplyingP0OfP1('${i + 1}', '${targetIds.length}');
+        _bulkStatus = appL10n().aDocumentMonetizationPageApplyingP0OfP1('${i + 1}', '${targetIds.length}');
       });
     }
 
@@ -1492,9 +1493,9 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
     setState(() {
       _applyingBulkPolicy = false;
       _bulkProgress = 0;
-      _bulkStatus = AppLocalizations.of(context).aDocumentMonetizationPageOkP0FailedP1('${success}', '${failed}');
+      _bulkStatus = appL10n().aDocumentMonetizationPageOkP0FailedP1('${success}', '${failed}');
     });
-    _showSnack(AppLocalizations.of(context).aDocumentMonetizationPagePolicyAppliedOkP0FailedP1('${success}', '${failed}'));
+    _showSnack(appL10n().aDocumentMonetizationPagePolicyAppliedOkP0FailedP1('${success}', '${failed}'));
   }
 
   Future<List<int>> _fetchAllBusinessIds() async {
@@ -1550,13 +1551,13 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppLocalizations.of(context).monUnlimitedDocumentSubscriptionPlans,
+                  appL10n().monUnlimitedDocumentSubscriptionPlans,
                   style: theme.textTheme.titleMedium,
                 ),
                 TextButton.icon(
                   onPressed: () => _showPlanDialog(),
                   icon: const Icon(Icons.add),
-                  label: Text(AppLocalizations.of(context).monNewPlan),
+                  label: Text(appL10n().monNewPlan),
                 ),
               ],
             ),
@@ -1564,7 +1565,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             if (_loadingPlans)
               const Center(child: CircularProgressIndicator())
             else if (_plans.isEmpty)
-              Text(AppLocalizations.of(context).monNoPlanIsRecorded)
+              Text(appL10n().monNoPlanIsRecorded)
             else
               Column(
                 children: _plans
@@ -1573,7 +1574,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                         contentPadding: EdgeInsets.zero,
                         title: Text(plan['name'] as String? ?? '-'),
                         subtitle: Text(
-                          AppLocalizations.of(context).monDurationP0MonthsPriceP1P2('${plan['period_months']}', '${plan['price']}', '${plan['currency_code'] ?? _walletCurrencyCode ?? ''}'),
+                          appL10n().monDurationP0MonthsPriceP1P2('${plan['period_months']}', '${plan['price']}', '${plan['currency_code'] ?? _walletCurrencyCode ?? ''}'),
                         ),
                         trailing: Wrap(
                           spacing: 8,
@@ -1581,7 +1582,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                             IconButton(
                               icon: const Icon(Icons.edit),
                               onPressed: () => _showPlanDialog(initial: plan),
-                              tooltip: AppLocalizations.of(context).monEdit,
+                              tooltip: appL10n().monEdit,
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete_forever),
@@ -1589,16 +1590,16 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                 final confirmed = await showDialog<bool>(
                                   context: context,
                                   builder: (context) => AlertDialog(
-                                    title: Text(AppLocalizations.of(context).monDeletePlan),
-                                    content: Text(AppLocalizations.of(context).monDeleteThisPlan),
+                                    title: Text(appL10n().monDeletePlan),
+                                    content: Text(appL10n().monDeleteThisPlan),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(context, false),
-                                        child: Text(AppLocalizations.of(context).monCancel),
+                                        child: Text(appL10n().monCancel),
                                       ),
                                       FilledButton(
                                         onPressed: () => Navigator.pop(context, true),
-                                        child: Text(AppLocalizations.of(context).monDelete),
+                                        child: Text(appL10n().monDelete),
                                       ),
                                     ],
                                   ),
@@ -1609,7 +1610,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                   _loadInitial();
                                 }
                               },
-                              tooltip: AppLocalizations.of(context).monDelete,
+                              tooltip: appL10n().monDelete,
                             ),
                           ],
                         ),
@@ -1631,7 +1632,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).monActivePoliciesForTheBusiness,
+              appL10n().monActivePoliciesForTheBusiness,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
@@ -1641,7 +1642,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                   child: TextField(
                     controller: _businessIdController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).monBusinessId,
+                      labelText: appL10n().monBusinessId,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear),
@@ -1661,7 +1662,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                 FilledButton.icon(
                   onPressed: _loadPolicies,
                   icon: const Icon(Icons.search),
-                  label: Text(AppLocalizations.of(context).monLoad),
+                  label: Text(appL10n().monLoad),
                 ),
               ],
             ),
@@ -1669,9 +1670,9 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
             if (_loadingPolicies)
               const Center(child: CircularProgressIndicator())
             else if (_selectedBusinessId == null)
-              Text(AppLocalizations.of(context).monEnterABusinessIdToView)
+              Text(appL10n().monEnterABusinessIdToView)
             else if (_policies.isEmpty)
-              Text(AppLocalizations.of(context).monNoPolicyIsDefinedForThis)
+              Text(appL10n().monNoPolicyIsDefinedForThis)
             else
               Column(
                 children: _policies
@@ -1680,7 +1681,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         child: ListTile(
                           title: Text(policy['title'] as String? ?? '-'),
-                          subtitle: Text(AppLocalizations.of(context).monTypeP0PriorityP1('${policy['policy_type']}', '${policy['priority']}')),
+                          subtitle: Text(appL10n().monTypeP0PriorityP1('${policy['policy_type']}', '${policy['priority']}')),
                           leading: Icon(
                             policy['is_active'] == true ? Icons.verified : Icons.pause_circle_outline,
                             color: policy['is_active'] == true ? theme.colorScheme.primary : theme.colorScheme.outline,
@@ -1698,7 +1699,7 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                   final pretty = _service.prettyJson(policy['config'] as Map<String, dynamic>? ?? {});
                                   Clipboard.setData(ClipboardData(text: pretty));
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(AppLocalizations.of(context).monConfigurationCopiedToClipboard)),
+                                    SnackBar(content: Text(appL10n().monConfigurationCopiedToClipboard)),
                                   );
                                 },
                               ),
@@ -1708,11 +1709,11 @@ class _DocumentMonetizationAdminPageState extends State<DocumentMonetizationAdmi
                                   final confirmed = await showDialog<bool>(
                                     context: context,
                                     builder: (context) => AlertDialog(
-                                      title: Text(AppLocalizations.of(context).monDeletePolicy),
-                                      content: Text(AppLocalizations.of(context).monDeleteP0('${policy['title']}')),
+                                      title: Text(appL10n().monDeletePolicy),
+                                      content: Text(appL10n().monDeleteP0('${policy['title']}')),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).monCancel)),
-                                        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.of(context).monDelete)),
+                                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appL10n().monCancel)),
+                                        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(appL10n().monDelete)),
                                       ],
                                     ),
                                   );

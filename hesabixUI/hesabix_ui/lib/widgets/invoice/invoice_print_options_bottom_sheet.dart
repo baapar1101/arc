@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/constants/invoice_print_paper.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// نتیجهٔ تأیید در برگهٔ پایین تنظیمات چاپ فاکتور (هم‌تراز با پارامترهای query در API PDF).
 class InvoicePrintOptionsResult {
@@ -120,7 +121,7 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -148,19 +149,19 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               DropdownButtonFormField<String?>(
                 value: _paperSize,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).labelPdfPaperSize,
+                  labelText: appL10n().labelPdfPaperSize,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text(AppLocalizations.of(context).reportTemplateDefaultBadge),
+                    child: Text(appL10n().reportTemplateDefaultBadge),
                   ),
                   ...kInvoicePrintPaperOptions.map(
                     (o) => DropdownMenuItem<String?>(
                       value: o.value,
-                      child: Text(o.localizedLabel(AppLocalizations.of(context))),
+                      child: Text(o.localizedLabel(appL10n())),
                     ),
                   ),
                 ],
@@ -170,14 +171,14 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               DropdownButtonFormField<String>(
                 value: _orientation,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).invLeftPrintOrientation,
+                  labelText: appL10n().invLeftPrintOrientation,
                   border: const OutlineInputBorder(),
                   isDense: true,
-                  helperText: _isReceipt ? AppLocalizations.of(context).invLeftReceiptPrintersAlwaysPrintPortrait : null,
+                  helperText: _isReceipt ? appL10n().invLeftReceiptPrintersAlwaysPrintPortrait : null,
                 ),
                 items: [
-                  DropdownMenuItem(value: 'portrait', child: Text(AppLocalizations.of(context).invLeftPortrait)),
-                  DropdownMenuItem(value: 'landscape', child: Text(AppLocalizations.of(context).labelPdfLandscape)),
+                  DropdownMenuItem(value: 'portrait', child: Text(appL10n().invLeftPortrait)),
+                  DropdownMenuItem(value: 'landscape', child: Text(appL10n().labelPdfLandscape)),
                 ],
                 onChanged: _isReceipt
                     ? null
@@ -186,8 +187,8 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(AppLocalizations.of(context).invLeftShowStampAndSignature),
-                subtitle: Text(AppLocalizations.of(context).invLeftWhenOffStampAndSignatureAre),
+                title: Text(appL10n().invLeftShowStampAndSignature),
+                subtitle: Text(appL10n().invLeftWhenOffStampAndSignatureAre),
                 value: _showStamp,
                 onChanged: (v) => setState(() => _showStamp = v),
               ),
@@ -195,8 +196,8 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
                 const SizedBox(height: 4),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(AppLocalizations.of(context).invLeftQrForOnlineViewValidation),
-                  subtitle: Text(AppLocalizations.of(context).invPrnWhenEnabledAQrCodeIs),
+                  title: Text(appL10n().invLeftQrForOnlineViewValidation),
+                  subtitle: Text(appL10n().invPrnWhenEnabledAQrCodeIs),
                   value: _showShareQr,
                   onChanged: (v) => setState(() => _showShareQr = v),
                 ),

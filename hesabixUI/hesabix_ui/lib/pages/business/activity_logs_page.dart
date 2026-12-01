@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -101,24 +102,24 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
   String _getCategoryLabel(String? category) {
     if (category == null) return '';
     final labels = {
-      'accounting': AppLocalizations.of(context).accounting,
-      'warehouse': AppLocalizations.of(context).advancedProductionColWarehouse,
-      'product': AppLocalizations.of(context).product,
-      'person': AppLocalizations.of(context).person,
-      'business': AppLocalizations.of(context).business,
-      'user': AppLocalizations.of(context).user,
-      'settings': AppLocalizations.of(context).settings,
-      'invoice': AppLocalizations.of(context).invoice,
-      'document': AppLocalizations.of(context).document,
-      'workflow': AppLocalizations.of(context).payrollWorkflowSettings,
-      'marketplace': AppLocalizations.of(context).aBusinessActivityLogsAdminMarketplace,
-      'storage': AppLocalizations.of(context).aBusinessActivityLogsAdminStorage,
-      'payment': AppLocalizations.of(context).installmentsTablePaid,
-      'wallet': AppLocalizations.of(context).wallet,
-      'warranty': AppLocalizations.of(context).warranty,
-      'ai': AppLocalizations.of(context).aiMenu,
-      'support': AppLocalizations.of(context).support,
-      'other': AppLocalizations.of(context).other,
+      'accounting': appL10n().accounting,
+      'warehouse': appL10n().advancedProductionColWarehouse,
+      'product': appL10n().product,
+      'person': appL10n().person,
+      'business': appL10n().business,
+      'user': appL10n().user,
+      'settings': appL10n().settings,
+      'invoice': appL10n().invoice,
+      'document': appL10n().document,
+      'workflow': appL10n().payrollWorkflowSettings,
+      'marketplace': appL10n().aBusinessActivityLogsAdminMarketplace,
+      'storage': appL10n().aBusinessActivityLogsAdminStorage,
+      'payment': appL10n().installmentsTablePaid,
+      'wallet': appL10n().wallet,
+      'warranty': appL10n().warranty,
+      'ai': appL10n().aiMenu,
+      'support': appL10n().support,
+      'other': appL10n().other,
     };
     return labels[category] ?? category;
   }
@@ -126,23 +127,23 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
   String _getActionLabel(String? action) {
     if (action == null) return '';
     final labels = {
-      'create': AppLocalizations.of(context).create,
-      'update': AppLocalizations.of(context).reportTemplateEdit,
-      'delete': AppLocalizations.of(context).reportTemplateDelete,
-      'post': AppLocalizations.of(context).submit,
-      'cancel': AppLocalizations.of(context).aiVoiceAdminCancel,
-      'approve': AppLocalizations.of(context).reportTemplateSetDefaultTitle,
-      'reject': AppLocalizations.of(context).firewallActionDeny,
-      'export': AppLocalizations.of(context).export,
-      'import': AppLocalizations.of(context).movementIn,
-      'login': AppLocalizations.of(context).login,
-      'logout': AppLocalizations.of(context).logout,
-      'logout_all': AppLocalizations.of(context).aBusinessActivityLogsAdminSignOutEverywhere,
-      'login_failed': AppLocalizations.of(context).aBusinessActivityLogsAdminFailedSignIn,
-      'password_change': AppLocalizations.of(context).aBusinessActivityLogsAdminPasswordChange,
-      'execute': AppLocalizations.of(context).execute,
-      'execute_failed': AppLocalizations.of(context).aBusinessActivityLogsAdminRunFailed,
-      'restart_service': AppLocalizations.of(context).serviceLogsRestart,
+      'create': appL10n().create,
+      'update': appL10n().reportTemplateEdit,
+      'delete': appL10n().reportTemplateDelete,
+      'post': appL10n().submit,
+      'cancel': appL10n().aiVoiceAdminCancel,
+      'approve': appL10n().reportTemplateSetDefaultTitle,
+      'reject': appL10n().firewallActionDeny,
+      'export': appL10n().export,
+      'import': appL10n().movementIn,
+      'login': appL10n().login,
+      'logout': appL10n().logout,
+      'logout_all': appL10n().aBusinessActivityLogsAdminSignOutEverywhere,
+      'login_failed': appL10n().aBusinessActivityLogsAdminFailedSignIn,
+      'password_change': appL10n().aBusinessActivityLogsAdminPasswordChange,
+      'execute': appL10n().execute,
+      'execute_failed': appL10n().aBusinessActivityLogsAdminRunFailed,
+      'restart_service': appL10n().serviceLogsRestart,
     };
     return labels[action] ?? action;
   }
@@ -179,7 +180,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
       persistTableFiltersPageId: ListFilterPageIds.activityLogsTable,
       reportModuleKey: 'activity_logs',
       reportSubtype: 'list',
-      title: AppLocalizations.of(context).reportsActivityLogsTitle,
+      title: appL10n().reportsActivityLogsTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -193,7 +194,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
       columns: [
         DateColumn(
           'created_at',
-          AppLocalizations.of(context).dateTimeLabel,
+          appL10n().dateTimeLabel,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -202,16 +203,16 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'user_name',
-          AppLocalizations.of(context).user,
+          appL10n().user,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
-            return m['user_name']?.toString() ?? AppLocalizations.of(context).taxVatUnknown;
+            return m['user_name']?.toString() ?? appL10n().taxVatUnknown;
           },
         ),
         TextColumn(
           'category',
-          AppLocalizations.of(context).aBusinessActivityLogsAdminCategory,
+          appL10n().aBusinessActivityLogsAdminCategory,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -220,7 +221,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'action',
-          AppLocalizations.of(context).aBusinessActivityLogsAdminAction,
+          appL10n().aBusinessActivityLogsAdminAction,
           width: ColumnWidth.small,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -229,7 +230,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -238,7 +239,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'entity_info',
-          AppLocalizations.of(context).actLogRelatedEntity,
+          appL10n().actLogRelatedEntity,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -260,14 +261,14 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: businessSubpageBackLeading(context, widget.businessId),
-        title: Text(AppLocalizations.of(context).reportsActivityLogsTitle),
+        title: Text(appL10n().reportsActivityLogsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -291,7 +292,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                       Icon(Icons.filter_list, color: cs.primary),
                       const SizedBox(width: 8),
                       Text(
-                        AppLocalizations.of(context).filters,
+                        appL10n().filters,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -306,7 +307,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                       SizedBox(
                         width: 160,
                         child: DateInputField(
-                          labelText: AppLocalizations.of(context).dateFrom,
+                          labelText: appL10n().dateFrom,
                           value: _startDate,
                           calendarController: widget.calendarController,
                           onChanged: (date) {
@@ -320,7 +321,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                       SizedBox(
                         width: 160,
                         child: DateInputField(
-                          labelText: AppLocalizations.of(context).dateTo,
+                          labelText: appL10n().dateTo,
                           value: _endDate,
                           calendarController: widget.calendarController,
                           onChanged: (date) {
@@ -336,14 +337,14 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                         child: DropdownButtonFormField<String>(
                           value: _selectedCategory,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminCategory,
+                            labelText: appL10n().aBusinessActivityLogsAdminCategory,
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
                             DropdownMenuItem<String>(
                               value: null,
-                              child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                              child: Text(appL10n().expiryReportAllStatuses),
                             ),
                             ..._categories.map((cat) => DropdownMenuItem<String>(
                               value: cat,
@@ -363,14 +364,14 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                         child: DropdownButtonFormField<String>(
                           value: _selectedEntityType,
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).woocommerceControlColumnEntityType,
+                            labelText: appL10n().woocommerceControlColumnEntityType,
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
                             DropdownMenuItem<String>(
                               value: null,
-                              child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                              child: Text(appL10n().expiryReportAllStatuses),
                             ),
                             ..._entityTypes.map((type) => DropdownMenuItem<String>(
                               value: type,
@@ -396,7 +397,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                           _refreshData();
                         },
                         icon: const Icon(Icons.clear),
-                        label: Text(AppLocalizations.of(context).woocommerceClearOrderFilters),
+                        label: Text(appL10n().woocommerceClearOrderFilters),
                       ),
                     ],
                   ),

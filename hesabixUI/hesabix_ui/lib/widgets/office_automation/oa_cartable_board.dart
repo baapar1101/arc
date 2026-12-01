@@ -1,6 +1,7 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/office_automation_service.dart';
 import 'oa_ui.dart';
@@ -25,7 +26,7 @@ class OaCartableBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return ListView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 88),
@@ -100,7 +101,7 @@ class _Column extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     return SizedBox(
       width: 300,
@@ -180,7 +181,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final subject = '${row['subject'] ?? ''}';
     final number = '${row['secretariat_number'] ?? ''}';
@@ -264,7 +265,7 @@ class _OaCartablePreviewState extends State<OaCartablePreview> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final letter = widget.letter;
     final open = widget.referralStatus == 'pending' || widget.referralStatus == 'seen';
     final body = Column(

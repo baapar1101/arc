@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -122,7 +123,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
       final res = await widget.apiClient.get('/business/${widget.businessId}/fiscal-years/current');
       final data = (res.data is Map) ? (res.data['data'] as dynamic) : null;
       if (data == null) {
-        throw Exception(AppLocalizations.of(context).documentCurrentFiscalYearMissing);
+        throw Exception(appL10n().documentCurrentFiscalYearMissing);
       }
       final id = data['id'] as int?;
       final title = data['title'] as String?;
@@ -165,7 +166,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
   }
 
   String? _validateBeforeSave() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loadingFiscalYear) return t.documentLoadingFiscalYear;
     if (_currentFiscalYearId == null) return t.documentCurrentFiscalYearMissing;
     if (_fiscalYearError != null) return t.documentFiscalYearLoadError;
@@ -226,8 +227,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             account = Account(
               id: line.accountId,
               businessId: widget.businessId,
-              code: AppLocalizations.of(context).error,
-              name: AppLocalizations.of(context).crmNotesErrorLoading,
+              code: appL10n().error,
+              name: appL10n().crmNotesErrorLoading,
               accountType: 'asset',
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),
@@ -288,11 +289,11 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
     final res = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).stPageLeaveWithoutSaving),
-        content: Text(AppLocalizations.of(context).docFormYouHaveUnsavedChangesDoYou),
+        title: Text(appL10n().stPageLeaveWithoutSaving),
+        content: Text(appL10n().docFormYouHaveUnsavedChangesDoYou),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.of(context).docFormContinueEditing)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.of(context).logout)),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appL10n().docFormContinueEditing)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(appL10n().logout)),
         ],
       ),
     );
@@ -333,12 +334,12 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
         _dirty = false;
         Navigator.of(context).pop(true); // بازگشت با موفقیت
         SnackBarHelper.showSuccess(context, message: widget.document == null
-                ? AppLocalizations.of(context).docFormDocumentCreated
-                : AppLocalizations.of(context).rpDocumentUpdatedSuccessfully);
+                ? appL10n().docFormDocumentCreated
+                : appL10n().rpDocumentUpdatedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -482,7 +483,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              isEditMode ? AppLocalizations.of(context).docFormEditAccountingDocument : AppLocalizations.of(context).docFormCreateAccountingDocument,
+              isEditMode ? appL10n().docFormEditAccountingDocument : appL10n().docFormCreateAccountingDocument,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onPrimaryContainer,
@@ -509,7 +510,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).docDlgDocumentInfo,
+              appL10n().docDlgDocumentInfo,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -526,8 +527,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               scope: FrequentDescriptionScope.document,
               controller: _descriptionController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).docFormDocumentDescription,
-                hintText: AppLocalizations.of(context).docFormGeneralDescriptionForThisDocument,
+                labelText: appL10n().docFormDocumentDescription,
+                hintText: appL10n().docFormGeneralDescriptionForThisDocument,
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -553,9 +554,9 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           const SizedBox(width: 8),
           Expanded(
             child: _loadingFiscalYear
-                ? Text(AppLocalizations.of(context).documentLoadingFiscalYear)
+                ? Text(appL10n().documentLoadingFiscalYear)
                 : Text(
-                    AppLocalizations.of(context).docFormCurrentFiscalYearP0DocumentsCan('${title}'),
+                    appL10n().docFormCurrentFiscalYearP0DocumentsCan('${title}'),
                     style: theme.textTheme.bodySmall,
                   ),
           ),
@@ -576,10 +577,10 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
           child: TextFormField(
             controller: _codeController,
             decoration: InputDecoration(
-              labelText: AppLocalizations.of(context).docDetailsDocumentNumber,
-              hintText: AppLocalizations.of(context).bizInfoAutomatic,
+              labelText: appL10n().docDetailsDocumentNumber,
+              hintText: appL10n().bizInfoAutomatic,
               border: OutlineInputBorder(),
-              helperText: AppLocalizations.of(context).docFormOptionalGeneratedAutomaticallyIfLeftEmpty,
+              helperText: appL10n().docFormOptionalGeneratedAutomaticallyIfLeftEmpty,
             ),
           ),
         ),
@@ -593,8 +594,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               setState(() => _documentDate = date);
               _markDirty();
             },
-            labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-            hintText: AppLocalizations.of(context).selectDate,
+            labelText: appL10n().yearEndSplitBasisDocumentDate,
+            hintText: appL10n().selectDate,
           ),
         ),
         const SizedBox(width: 16),
@@ -607,8 +608,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               setState(() => _currencyId = value);
               _markDirty();
             },
-            label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
-            hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+            label: appL10n().loanFacilitySummaryCurrency,
+            hintText: appL10n().loanFacilityFieldCurrencyHint,
           ),
         ),
         const SizedBox(width: 16),
@@ -623,14 +624,14 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               _markDirty();
             },
             allowNull: true,
-            labelText: AppLocalizations.of(context).documentProject,
+            labelText: appL10n().documentProject,
           ),
         ),
         const SizedBox(width: 16),
         Expanded(
           flex: 1,
           child: CheckboxListTile(
-            title: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
+            title: Text(appL10n().reportTemplateStatusDraft),
             value: _isProforma,
             onChanged: (value) {
               setState(() => _isProforma = value ?? false);
@@ -650,10 +651,10 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
         TextFormField(
           controller: _codeController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).docDetailsDocumentNumber,
-            hintText: AppLocalizations.of(context).bizInfoAutomatic,
+            labelText: appL10n().docDetailsDocumentNumber,
+            hintText: appL10n().bizInfoAutomatic,
             border: OutlineInputBorder(),
-            helperText: AppLocalizations.of(context).docFormOptionalGeneratedAutomaticallyIfLeftEmpty,
+            helperText: appL10n().docFormOptionalGeneratedAutomaticallyIfLeftEmpty,
           ),
         ),
         const SizedBox(height: 12),
@@ -664,8 +665,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             setState(() => _documentDate = date);
             _markDirty();
           },
-          labelText: AppLocalizations.of(context).yearEndSplitBasisDocumentDate,
-          hintText: AppLocalizations.of(context).selectDate,
+          labelText: appL10n().yearEndSplitBasisDocumentDate,
+          hintText: appL10n().selectDate,
         ),
         const SizedBox(height: 12),
         CurrencyPickerWidget(
@@ -675,8 +676,8 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             setState(() => _currencyId = value);
             _markDirty();
           },
-          label: AppLocalizations.of(context).loanFacilitySummaryCurrency,
-          hintText: AppLocalizations.of(context).loanFacilityFieldCurrencyHint,
+          label: appL10n().loanFacilitySummaryCurrency,
+          hintText: appL10n().loanFacilityFieldCurrencyHint,
         ),
         const SizedBox(height: 12),
         ProjectSelectorWidget(
@@ -688,11 +689,11 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
             _markDirty();
           },
           allowNull: true,
-          labelText: AppLocalizations.of(context).documentProject,
+          labelText: appL10n().documentProject,
         ),
         const SizedBox(height: 6),
         CheckboxListTile(
-          title: Text(AppLocalizations.of(context).reportTemplateStatusDraft),
+          title: Text(appL10n().reportTemplateStatusDraft),
           value: _isProforma,
           onChanged: (value) {
             setState(() => _isProforma = value ?? false);
@@ -729,7 +730,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ),
           const SizedBox(width: 12),
@@ -749,7 +750,7 @@ class _DocumentFormDialogState extends State<DocumentFormDialog> {
                     ),
                   )
                 : const Icon(Icons.save),
-              label: Text(_isSaving ? AppLocalizations.of(context).saving : AppLocalizations.of(context).docFormSaveDocument),
+              label: Text(_isSaving ? appL10n().saving : appL10n().docFormSaveDocument),
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,

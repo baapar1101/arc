@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'invoice_form_layout.dart';
 
 enum CommissionType {
-  percentage(AppLocalizations.of(context).percentage),
-  amount(AppLocalizations.of(context).qsAmount);
-
-  const CommissionType(this.label);
-  final String? label;
+  percentage,
+  amount;
 }
 
 class CommissionTypeSelector extends StatefulWidget {
@@ -84,8 +82,8 @@ class _CommissionTypeSelectorState extends State<CommissionTypeSelector> {
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: (widget.label ?? AppLocalizations.of(context).invInfoCommissionType),
-          hintText: (widget.hintText ?? AppLocalizations.of(context).commTypSelectCommissionType),
+          labelText: (widget.label ?? appL10n().invInfoCommissionType),
+          hintText: (widget.hintText ?? appL10n().commTypSelectCommissionType),
           prefixIcon: widget.compact
               ? null
               : (_selectedType != null
@@ -116,7 +114,9 @@ class _CommissionTypeSelectorState extends State<CommissionTypeSelector> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  type.label,
+                  type == CommissionType.percentage
+                      ? appL10n().percentage
+                      : appL10n().qsAmount,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -126,7 +126,7 @@ class _CommissionTypeSelectorState extends State<CommissionTypeSelector> {
       }).toList(),
       validator: (value) {
         if (widget.isRequired && value == null) {
-          return AppLocalizations.of(context).commTypPleaseSelectACommissionType;
+          return appL10n().commTypPleaseSelectACommissionType;
         }
         return null;
       },

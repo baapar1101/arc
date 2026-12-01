@@ -17,6 +17,7 @@ import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -131,12 +132,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               if (match != null) {
                 final year = int.tryParse(match.group(1) ?? '');
                 if (year != null) {
-                  _newFiscalYearTitleController.text = AppLocalizations.of(context).yeCloseFiscalYearP0('${year + 1}');
+                  _newFiscalYearTitleController.text = appL10n().yeCloseFiscalYearP0('${year + 1}');
                 } else {
-                  _newFiscalYearTitleController.text = AppLocalizations.of(context).yeCloseNewFiscalYear;
+                  _newFiscalYearTitleController.text = appL10n().yeCloseNewFiscalYear;
                 }
               } else {
-                _newFiscalYearTitleController.text = AppLocalizations.of(context).yeCloseNewFiscalYear;
+                _newFiscalYearTitleController.text = appL10n().yeCloseNewFiscalYear;
               }
             }
           } else {
@@ -149,14 +150,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       if (mounted) {
         setState(() {
           _error =
-              AppLocalizations.of(context).yeCloseErrorLoadingTheCurrentFiscalYear('${ErrorExtractor.forContext(e, context)}');
+              appL10n().yeCloseErrorLoadingTheCurrentFiscalYear('${ErrorExtractor.forContext(e, context)}');
         });
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
           action: SnackBarAction(
-            label: AppLocalizations.of(context).loanFacilityRetry,
+            label: appL10n().loanFacilityRetry,
             onPressed: _loadCurrentFiscalYear,
           ),
         );
@@ -170,7 +171,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       final response = await personService.getPersons(
         businessId: widget.businessId,
         filters: {
-          'person_types': [AppLocalizations.of(context).personTypeShareholder],
+          'person_types': [appL10n().personTypeShareholder],
         },
         limit: 1000,
       );
@@ -284,16 +285,16 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       if (mounted) {
         setState(() {
           _error =
-              AppLocalizations.of(context).yeCloseErrorLoadingPreviewP0('${ErrorExtractor.forContext(e, context)}');
+              appL10n().yeCloseErrorLoadingPreviewP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).yeCloseErrorLoadingPreviewP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().yeCloseErrorLoadingPreviewP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
           action: SnackBarAction(
-            label: AppLocalizations.of(context).loanFacilityRetry,
+            label: appL10n().loanFacilityRetry,
             onPressed: _loadPreview,
           ),
         );
@@ -304,7 +305,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
   Future<void> _closeFiscalYear() async {
     if (_currentFiscalYearId == null) return;
     if (_newFiscalYearTitleController.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).yeClosePleaseEnterATitleForThe);
+      SnackBarHelper.showError(context, message: appL10n().yeClosePleaseEnterATitleForThe);
       return;
     }
 
@@ -313,8 +314,8 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     final netProfitLoss = _previewData?['summary']?['net_profit_loss'] as double? ?? 0.0;
     final isProfit = netProfitLoss >= 0;
     final profitLossText = isProfit 
-        ? AppLocalizations.of(context).yeCloseNetProfitP0('${formatWithThousands(netProfitLoss.abs())}')
-        : AppLocalizations.of(context).yeCloseNetLossP0('${formatWithThousands(netProfitLoss.abs())}');
+        ? appL10n().yeCloseNetProfitP0('${formatWithThousands(netProfitLoss.abs())}')
+        : appL10n().yeCloseNetLossP0('${formatWithThousands(netProfitLoss.abs())}');
 
     // تأیید از کاربر
     final confirmed = await showDialog<bool>(
@@ -324,7 +325,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           children: [
             Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
             SizedBox(width: 8),
-            Expanded(child: Text(AppLocalizations.of(context).yeCloseConfirmYearEndClosing)),
+            Expanded(child: Text(appL10n().yeCloseConfirmYearEndClosing)),
           ],
         ),
         content: SingleChildScrollView(
@@ -334,7 +335,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             children: [
               if (currentFiscalYearTitle.isNotEmpty) ...[
                 Text(
-                  AppLocalizations.of(context).yeCloseCurrentFiscalYearP0('${currentFiscalYearTitle}'),
+                  appL10n().yeCloseCurrentFiscalYearP0('${currentFiscalYearTitle}'),
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 12),
@@ -345,12 +346,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               )),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context).yeCloseAreYouSureYouWantTo,
+                appL10n().yeCloseAreYouSureYouWantTo,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
-                '${AppLocalizations.of(context).yeCloseThisWill}${AppLocalizations.of(context).yeCloseCloseIncomeAndExpenseAccounts}${AppLocalizations.of(context).yeCloseTransferProfitLossToRetainedEarnings}${AppLocalizations.of(context).yeCloseCreateTheNewFiscalYear}\n${AppLocalizations.of(context).yeCloseWarningThisCannotBeUndone}',
+                '${appL10n().yeCloseThisWill}${appL10n().yeCloseCloseIncomeAndExpenseAccounts}${appL10n().yeCloseTransferProfitLossToRetainedEarnings}${appL10n().yeCloseCreateTheNewFiscalYear}\n${appL10n().yeCloseWarningThisCannotBeUndone}',
                 style: TextStyle(fontSize: 14),
               ),
             ],
@@ -359,12 +360,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppLocalizations.of(context).aiVoiceAdminCancel),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop(true),
             icon: const Icon(Icons.check_circle),
-            label: Text(AppLocalizations.of(context).yeCloseConfirmAndClose),
+            label: Text(appL10n().yeCloseConfirmAndClose),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
@@ -473,7 +474,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 children: [
                   Icon(Icons.check_circle, color: SemanticColorResolver.positive(context), size: 28),
                   SizedBox(width: 8),
-                  Expanded(child: Text(AppLocalizations.of(context).yeCloseYearEndClosingCompleted)),
+                  Expanded(child: Text(appL10n().yeCloseYearEndClosingCompleted)),
                 ],
               ),
               content: SingleChildScrollView(
@@ -494,7 +495,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              AppLocalizations.of(context).yeCloseTheFiscalYearWasClosedAnd,
+                              appL10n().yeCloseTheFiscalYearWasClosedAnd,
                               style: TextStyle(fontSize: 14),
                             ),
                           ),
@@ -503,11 +504,11 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     ),
                     const SizedBox(height: 16),
                     if (documentCode.isNotEmpty) ...[
-                      _buildInfoRow(AppLocalizations.of(context).yeCloseClosingDocumentCode, documentCode, Icons.receipt_long),
+                      _buildInfoRow(appL10n().yeCloseClosingDocumentCode, documentCode, Icons.receipt_long),
                       const SizedBox(height: 12),
                     ],
                     if (newFiscalYearTitle.isNotEmpty) ...[
-                      _buildInfoRow(AppLocalizations.of(context).yeCloseNewFiscalYear, newFiscalYearTitle, Icons.calendar_today),
+                      _buildInfoRow(appL10n().yeCloseNewFiscalYear, newFiscalYearTitle, Icons.calendar_today),
                       const SizedBox(height: 12),
                     ],
                     if (openingBalanceCreated) ...[
@@ -524,7 +525,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                AppLocalizations.of(context).yeCloseTheOpeningBalanceOfTheNew,
+                                appL10n().yeCloseTheOpeningBalanceOfTheNew,
                                 style: TextStyle(fontSize: 13),
                               ),
                             ),
@@ -583,7 +584,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              AppLocalizations.of(context).yeCloseYouCanOpenTheNewFiscal,
+                              appL10n().yeCloseYouCanOpenTheNewFiscal,
                               style: TextStyle(fontSize: 12),
                             ),
                           ),
@@ -597,7 +598,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 FilledButton.icon(
                   onPressed: () => Navigator.of(dialogContext).pop(true),
                   icon: const Icon(Icons.arrow_back),
-                  label: Text(AppLocalizations.of(context).undo),
+                  label: Text(appL10n().undo),
                 ),
               ],
             ),
@@ -611,7 +612,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       if (mounted) {
         setState(() {
           _error =
-              AppLocalizations.of(context).yeCloseErrorClosingTheFiscalYearP0('${ErrorExtractor.forContext(e, context)}');
+              appL10n().yeCloseErrorClosingTheFiscalYearP0('${ErrorExtractor.forContext(e, context)}');
           _closing = false;
         });
         
@@ -623,7 +624,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               children: [
                 Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error, size: 28),
                 const SizedBox(width: 8),
-                Expanded(child: Text(AppLocalizations.of(context).yeCloseErrorClosingTheFiscalYear)),
+                Expanded(child: Text(appL10n().yeCloseErrorClosingTheFiscalYear)),
               ],
             ),
             content: SingleChildScrollView(
@@ -632,7 +633,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).yeCloseClosingTheFiscalYearFailed,
+                    appL10n().yeCloseClosingTheFiscalYearFailed,
                     style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 12),
@@ -664,7 +665,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            '${AppLocalizations.of(context).yeClosePleaseCheck}${AppLocalizations.of(context).yeCloseInternetConnection}${AppLocalizations.of(context).yeCloseRequiredPermissions}${AppLocalizations.of(context).yeCloseThatACurrentFiscalYearExists}${AppLocalizations.of(context).yeCloseThatTheRequiredAccountsExist}',
+                            '${appL10n().yeClosePleaseCheck}${appL10n().yeCloseInternetConnection}${appL10n().yeCloseRequiredPermissions}${appL10n().yeCloseThatACurrentFiscalYearExists}${appL10n().yeCloseThatTheRequiredAccountsExist}',
                             style: TextStyle(fontSize: 12),
                           ),
                         ),
@@ -677,7 +678,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(AppLocalizations.of(context).close),
+                child: Text(appL10n().close),
               ),
               FilledButton(
                 onPressed: () {
@@ -685,7 +686,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   // تلاش مجدد
                   _closeFiscalYear();
                 },
-                child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                child: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -738,7 +739,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     
     return Scaffold(
         appBar: AppBar(
-          title: Text(AppLocalizations.of(context).yearEndClosing),
+          title: Text(appL10n().yearEndClosing),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: _loading
@@ -750,11 +751,11 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                       children: [
                         Icon(Icons.error_outline, size: 64, color: colorScheme.error),
                         SizedBox(height: 16),
-                        Text(_error ?? AppLocalizations.of(context).error),
+                        Text(_error ?? appL10n().error),
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: _loadPreview,
-                          child: Text(AppLocalizations.of(context).loanFacilityRetry),
+                          child: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -766,7 +767,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           children: [
                             Icon(Icons.info_outline, size: 64, color: colorScheme.primary),
                             const SizedBox(height: 16),
-                            Text(AppLocalizations.of(context).documentCurrentFiscalYearMissing),
+                            Text(appL10n().documentCurrentFiscalYearMissing),
                           ],
                         ),
                       )
@@ -793,7 +794,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                               // لیست حساب‌های درآمد
                               if ((_previewData!['revenue_accounts'] as List?)?.isNotEmpty == true)
                                 _buildAccountsList(
-                                  AppLocalizations.of(context).yeCloseIncomeAccounts,
+                                  appL10n().yeCloseIncomeAccounts,
                                   _previewData!['revenue_accounts'],
                                   SemanticColorResolver.positive(context),
                                 ),
@@ -804,7 +805,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                               // لیست حساب‌های هزینه
                               if ((_previewData!['expense_accounts'] as List?)?.isNotEmpty == true)
                                 _buildAccountsList(
-                                  AppLocalizations.of(context).yeCloseExpenseAccounts,
+                                  appL10n().yeCloseExpenseAccounts,
                                   _previewData!['expense_accounts'],
                                   SemanticColorResolver.negative(context),
                                 ),
@@ -825,7 +826,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                                       SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
-                                          AppLocalizations.of(context).yeCloseBeforeClosingTheSystemAutomaticallyBacks,
+                                          appL10n().yeCloseBeforeClosingTheSystemAutomaticallyBacks,
                                           style: TextStyle(
                                             color: SemanticColorResolver.warning(context),
                                           ),
@@ -852,7 +853,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                                       child: CircularProgressIndicator(strokeWidth: 2),
                                     )
                                   : const Icon(Icons.check_circle),
-                              label: Text(_closing ? AppLocalizations.of(context).yeCloseClosing : AppLocalizations.of(context).yearEndClosing),
+                              label: Text(_closing ? appL10n().yeCloseClosing : appL10n().yearEndClosing),
                               style: FilledButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 16),
                               ),
@@ -891,7 +892,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
 
   Widget _buildSplitYearOptionsCard() {
     final cal = _calendarController;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (cal == null || _previewData == null) {
       return const SizedBox.shrink();
     }
@@ -1079,7 +1080,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               ],
             ),
             const SizedBox(height: 8),
-            Text(AppLocalizations.of(context).yeCloseFromP0ToP1('${startDateFormatted}', '${endDateFormatted}')),
+            Text(appL10n().yeCloseFromP0ToP1('${startDateFormatted}', '${endDateFormatted}')),
           ],
         ),
       ),
@@ -1098,7 +1099,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).yeCloseProfitAndLossSummary,
+              appL10n().yeCloseProfitAndLossSummary,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1107,7 +1108,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppLocalizations.of(context).yeCloseTotalIncome),
+                Text(appL10n().yeCloseTotalIncome),
                 Text(
                   formatWithThousands(summary['total_revenue'] as double? ?? 0.0),
                   style: TextStyle(fontWeight: FontWeight.bold, color: SemanticColorResolver.positive(context)),
@@ -1118,7 +1119,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppLocalizations.of(context).yeCloseTotalExpenses),
+                Text(appL10n().yeCloseTotalExpenses),
                 Text(
                   formatWithThousands(summary['total_expense'] as double? ?? 0.0),
                   style: TextStyle(fontWeight: FontWeight.bold, color: SemanticColorResolver.negative(context)),
@@ -1130,7 +1131,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isProfit ? AppLocalizations.of(context).yeCloseNetProfit : AppLocalizations.of(context).yeCloseNetLoss,
+                  isProfit ? appL10n().yeCloseNetProfit : appL10n().yeCloseNetLoss,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1168,7 +1169,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppLocalizations.of(context).yeCloseOpeningBalance),
+                Text(appL10n().yeCloseOpeningBalance),
                 Text(formatWithThousands(
                   retainedEarnings['opening_balance'] as double? ?? 0.0,
                 )),
@@ -1178,7 +1179,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(AppLocalizations.of(context).yeCloseCurrentYearProfitLoss),
+                Text(appL10n().yeCloseCurrentYearProfitLoss),
                 Text(
                   formatWithThousands(
                     retainedEarnings['current_year_profit_loss'] as double? ?? 0.0,
@@ -1196,7 +1197,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppLocalizations.of(context).yeCloseClosingBalance,
+                  appL10n().yeCloseClosingBalance,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1240,7 +1241,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               final account = accounts[index] as Map<String, dynamic>;
               return ListTile(
                 title: Text(account['account_name'] ?? ''),
-                subtitle: Text(AppLocalizations.of(context).rpCodeP0('${account['account_code'] ?? ''}')),
+                subtitle: Text(appL10n().rpCodeP0('${account['account_code'] ?? ''}')),
                 trailing: Text(
                   formatWithThousands(
                     account['closing_balance'] as double? ?? 0.0,
@@ -1303,14 +1304,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).tax,
+              appL10n().tax,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).yeCloseNetProfitBeforeTaxP0Irr('${formatWithThousands(netProfit)}'),
+              appL10n().yeCloseNetProfitBeforeTaxP0Irr('${formatWithThousands(netProfit)}'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -1330,7 +1331,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                Text(AppLocalizations.of(context).percent),
+                Text(appL10n().percent),
                 const SizedBox(width: 24),
                 Radio<bool>(
                   value: false,
@@ -1346,7 +1347,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                Text(AppLocalizations.of(context).loanFacilityAmount),
+                Text(appL10n().loanFacilityAmount),
               ],
             ),
             const SizedBox(height: 12),
@@ -1354,7 +1355,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               TextField(
                 controller: _taxPercentageController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).yeCloseTaxPercent,
+                  labelText: appL10n().yeCloseTaxPercent,
                   hintText: '0',
                   border: OutlineInputBorder(),
                   suffixText: '%',
@@ -1366,17 +1367,17 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               TextField(
                 controller: _taxAmountController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).workflowFieldTaxAmount,
+                  labelText: appL10n().workflowFieldTaxAmount,
                   hintText: '0',
                   border: OutlineInputBorder(),
-                  suffixText: AppLocalizations.of(context).taxCurrencyRial,
+                  suffixText: appL10n().taxCurrencyRial,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (_) => setState(() {}),
               ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).yeCloseNetProfitAfterTaxP0Irr('${formatWithThousands(netProfitAfterTax)}'),
+              appL10n().yeCloseNetProfitAfterTaxP0Irr('${formatWithThousands(netProfitAfterTax)}'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.primary,
@@ -1401,14 +1402,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).yeCloseProfitDistribution,
+              appL10n().yeCloseProfitDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).yeCloseNetProfitAfterTaxP0Irr2('${formatWithThousands(netProfitAfterTax)}'),
+              appL10n().yeCloseNetProfitAfterTaxP0Irr2('${formatWithThousands(netProfitAfterTax)}'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -1429,7 +1430,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                Text(AppLocalizations.of(context).percent),
+                Text(appL10n().percent),
                 const SizedBox(width: 24),
                 Radio<bool>(
                   value: false,
@@ -1446,7 +1447,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                Text(AppLocalizations.of(context).loanFacilityAmount),
+                Text(appL10n().loanFacilityAmount),
               ],
             ),
             const SizedBox(height: 12),
@@ -1454,7 +1455,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               TextField(
                 controller: _profitDistributionPercentageController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).yeCloseDistributionPercent,
+                  labelText: appL10n().yeCloseDistributionPercent,
                   hintText: '0',
                   border: OutlineInputBorder(),
                   suffixText: '%',
@@ -1469,10 +1470,10 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               TextField(
                 controller: _profitDistributionAmountController,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).yeCloseDistributionAmount,
+                  labelText: appL10n().yeCloseDistributionAmount,
                   hintText: '0',
                   border: OutlineInputBorder(),
-                  suffixText: AppLocalizations.of(context).taxCurrencyRial,
+                  suffixText: appL10n().taxCurrencyRial,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (_) {
@@ -1482,7 +1483,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               ),
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).yeCloseRetainedEarningsP0Irr('${formatWithThousands(retainedAmount)}'),
+              appL10n().yeCloseRetainedEarningsP0Irr('${formatWithThousands(retainedAmount)}'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.primary,
@@ -1502,7 +1503,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).yeCloseShareholders,
+              appL10n().yeCloseShareholders,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1533,7 +1534,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).yeCloseP0Shares('${shareholder.shareCount ?? 0}'),
+                          appL10n().yeCloseP0Shares('${shareholder.shareCount ?? 0}'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: (shareholder.shareCount ?? 0) == 0 
@@ -1548,14 +1549,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          AppLocalizations.of(context).yeCloseOwnershipP0('${sharePercentage.toStringAsFixed(1)}'),
+                          appL10n().yeCloseOwnershipP0('${sharePercentage.toStringAsFixed(1)}'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                         ),
                         Text(
-                          AppLocalizations.of(context).yeCloseProfitP0('${formatWithThousands(profit)}'),
+                          appL10n().yeCloseProfitP0('${formatWithThousands(profit)}'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.primary,
@@ -1581,7 +1582,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).yeClosePostingSettings,
+              appL10n().yeClosePostingSettings,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1595,12 +1596,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   _selectedShareholderProfitAccount = account;
                 });
               },
-              label: AppLocalizations.of(context).yeCloseShareholderProfitLossAccount,
-              hintText: AppLocalizations.of(context).workflowConfigSelectAccount,
+              label: appL10n().yeCloseShareholderProfitLossAccount,
+              hintText: appL10n().workflowConfigSelectAccount,
             ),
             const SizedBox(height: 16),
             CheckboxListTile(
-              title: Text(AppLocalizations.of(context).yeCloseAutoIssuePersonBalancingDocument),
+              title: Text(appL10n().yeCloseAutoIssuePersonBalancingDocument),
               value: _autoIssuePersonBalanceDocument,
               onChanged: (value) {
                 setState(() {
@@ -1622,7 +1623,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).yeCloseNewFiscalYearDetails,
+              appL10n().yeCloseNewFiscalYearDetails,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1634,7 +1635,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   Expanded(
                     child: DateInputField(
                       value: _newFiscalYearStartDate,
-                      labelText: AppLocalizations.of(context).fiscalStartDate,
+                      labelText: appL10n().fiscalStartDate,
                       firstDate: _previewData?['fiscal_year']?['end_date'] != null
                           ? DateTime.tryParse(_previewData!['fiscal_year']['end_date'].toString())
                           : null,
@@ -1657,7 +1658,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   Expanded(
                     child: DateInputField(
                       value: _newFiscalYearEndDate,
-                      labelText: AppLocalizations.of(context).fiscalEndDate,
+                      labelText: appL10n().fiscalEndDate,
                       firstDate: _newFiscalYearStartDate,
                       calendarController: _calendarController!,
                       onChanged: (date) {
@@ -1674,8 +1675,8 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             TextField(
               controller: _newFiscalYearTitleController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).fiscalYearTitleLabel,
-                hintText: AppLocalizations.of(context).yeCloseFiscalYearEnding140611,
+                labelText: appL10n().fiscalYearTitleLabel,
+                hintText: appL10n().yeCloseFiscalYearEnding140611,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -1683,13 +1684,13 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             DropdownButtonFormField<String>(
               value: _inventoryValuationMethod,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).yeCloseInventoryValuationMethod,
+                labelText: appL10n().yeCloseInventoryValuationMethod,
                 border: OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(value: 'FIFO', child: Text('FIFO')),
                 DropdownMenuItem(value: 'LIFO', child: Text('LIFO')),
-                DropdownMenuItem(value: 'WeightedAverage', child: Text(AppLocalizations.of(context).advancedProductionCostingAverage)),
+                DropdownMenuItem(value: 'WeightedAverage', child: Text(appL10n().advancedProductionCostingAverage)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -1699,7 +1700,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              AppLocalizations.of(context).yeCloseIfYouAreNotFamiliarWith,
+              appL10n().yeCloseIfYouAreNotFamiliarWith,
               style: TextStyle(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1719,7 +1720,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context).yeCloseBasicSettings,
+              appL10n().yeCloseBasicSettings,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1728,16 +1729,16 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             TextField(
               controller: _retainedEarningsFromPreviousYearsController,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).yeCloseRetainedEarningsPriorYears,
+                labelText: appL10n().yeCloseRetainedEarningsPriorYears,
                 hintText: '0',
                 border: OutlineInputBorder(),
-                suffixText: AppLocalizations.of(context).taxCurrencyRial,
+                suffixText: appL10n().taxCurrencyRial,
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
             const SizedBox(height: 16),
             CheckboxListTile(
-              title: Text(AppLocalizations.of(context).yeCloseAutomaticallyCreateTheNewYearOpening),
+              title: Text(appL10n().yeCloseAutomaticallyCreateTheNewYearOpening),
               value: _autoCreateOpeningBalance,
               onChanged: (value) {
                 setState(() {

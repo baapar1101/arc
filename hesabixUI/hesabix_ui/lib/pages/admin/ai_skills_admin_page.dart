@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -50,7 +51,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
       final res = await _api.post<Map<String, dynamic>>('/api/v1/admin/ai/skills/seed-official');
       final created = res.data?['data']?['created'] ?? 0;
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiSkillsAdminPageP0OfficialSkillsAdded('${created}'));
+      SnackBarHelper.show(context, message: appL10n().aAiSkillsAdminPageP0OfficialSkillsAdded('${created}'));
       await _load();
     } catch (e) {
       if (mounted) {
@@ -66,7 +67,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
     try {
       await _api.post('/api/v1/admin/ai/skills/packages/$packageId/approve');
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiSkillsAdminPageSkillApprovedAndPublished);
+      SnackBarHelper.show(context, message: appL10n().aAiSkillsAdminPageSkillApprovedAndPublished);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -82,18 +83,18 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).aAiSkillsAdminPageRejectSkill),
+        title: Text(appL10n().aAiSkillsAdminPageRejectSkill),
         content: TextField(
           controller: reasonCtrl,
           decoration: InputDecoration(
             isDense: true,
-            labelText: AppLocalizations.of(context).aAiSkillsAdminPageReasonOptional,
+            labelText: appL10n().aAiSkillsAdminPageReasonOptional,
           ),
           maxLines: 3,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).firewallActionDeny)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().firewallActionDeny)),
         ],
       ),
     );
@@ -105,7 +106,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
         data: {'reason': reasonCtrl.text.trim()},
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).aAiSkillsAdminPageSkillRejected);
+      SnackBarHelper.show(context, message: appL10n().aAiSkillsAdminPageSkillRejected);
       await _load();
     } catch (e) {
       if (mounted) {
@@ -121,16 +122,16 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(AppLocalizations.of(context).aAiSkillsAdminPageSkillReview),
+        title: Text(appL10n().aAiSkillsAdminPageSkillReview),
         actions: [
           IconButton(
             onPressed: _busy ? null : _seedOfficial,
-            tooltip: AppLocalizations.of(context).aAiSkillsAdminPageAddOfficialSkills,
+            tooltip: appL10n().aAiSkillsAdminPageAddOfficialSkills,
             icon: const Icon(Icons.cloud_download_outlined, size: 20),
           ),
           IconButton(
             onPressed: _busy ? null : _load,
-            tooltip: AppLocalizations.of(context).workflowRefresh,
+            tooltip: appL10n().workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
           ),
         ],
@@ -138,7 +139,7 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _items.isEmpty
-              ? Center(child: Text(AppLocalizations.of(context).aAiSkillsAdminPageNoSkillsWaitingForReview))
+              ? Center(child: Text(appL10n().aAiSkillsAdminPageNoSkillsWaitingForReview))
               : ListView.separated(
                   padding: context.settingsHub.pagePadding,
                   itemCount: _items.length,
@@ -167,10 +168,10 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
                         children: [
                           Text(item['description']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
                           if (item['price_amount'] != null)
-                            Text('${AppLocalizations.of(context).price}: ${item['price_amount']}'),
+                            Text('${appL10n().price}: ${item['price_amount']}'),
                           if (moderation != null)
                             Text(
-                              '${AppLocalizations.of(context).aAiSkillsAdminPageReview}: ${moderation['decision']} (${AppLocalizations.of(context).aAiSkillsAdminPageSpam}: ${moderation['spam_score']})',
+                              '${appL10n().aAiSkillsAdminPageReview}: ${moderation['decision']} (${appL10n().aAiSkillsAdminPageSpam}: ${moderation['spam_score']})',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                         ],
@@ -182,12 +183,12 @@ class _AISkillsAdminPageState extends State<AISkillsAdminPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  tooltip: AppLocalizations.of(context).businessConfirmation,
+                                  tooltip: appL10n().businessConfirmation,
                                   icon: Icon(Icons.check_circle_outline, color: SemanticColorResolver.positive(context)),
                                   onPressed: _busy ? null : () => _approve(packageId),
                                 ),
                                 IconButton(
-                                  tooltip: AppLocalizations.of(context).firewallActionDeny,
+                                  tooltip: appL10n().firewallActionDeny,
                                   icon: Icon(Icons.cancel_outlined, color: SemanticColorResolver.negative(context)),
                                   onPressed: _busy ? null : () => _reject(packageId),
                                 ),

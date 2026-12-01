@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -147,15 +148,15 @@ class _BusinessActivityLogsAdminPageState
     final selected = await showDialog<Map<String, dynamic>?>(
       context: context,
       builder: (ctx) => _SearchPickerDialog(
-        title: AppLocalizations.of(context).aBusinessActivityLogsAdminChooseABusiness,
-        searchHint: AppLocalizations.of(context).aBusinessActivityLogsAdminSearchBusinessName,
+        title: appL10n().aBusinessActivityLogsAdminChooseABusiness,
+        searchHint: appL10n().aBusinessActivityLogsAdminSearchBusinessName,
         fetcher: (q) => _service.searchBusinesses(query: q),
         itemTitle: (item) => (item['name'] ?? '').toString(),
         itemSubtitle: (item) {
           final type = item['business_type']?.toString();
           return type == null || type.isEmpty
-              ? AppLocalizations.of(context).basalamReferenceP0('${item['id']}')
-              : AppLocalizations.of(context).aBusinessActivityLogsAdminP0IdP1('${type}', '${item['id']}');
+              ? appL10n().basalamReferenceP0('${item['id']}')
+              : appL10n().aBusinessActivityLogsAdminP0IdP1('${type}', '${item['id']}');
         },
       ),
     );
@@ -174,9 +175,9 @@ class _BusinessActivityLogsAdminPageState
       context: context,
       builder: (ctx) => _SearchPickerDialog(
         title: businessId == null
-            ? AppLocalizations.of(context).aBusinessActivityLogsAdminChooseAUserAllUsers
-            : AppLocalizations.of(context).aBusinessActivityLogsAdminChooseABusinessMember,
-        searchHint: AppLocalizations.of(context).aBusinessActivityLogsAdminNameEmailOrMobile,
+            ? appL10n().aBusinessActivityLogsAdminChooseAUserAllUsers
+            : appL10n().aBusinessActivityLogsAdminChooseABusinessMember,
+        searchHint: appL10n().aBusinessActivityLogsAdminNameEmailOrMobile,
         fetcher: (q) =>
             _service.searchUsers(query: q, businessId: businessId),
         itemTitle: (item) => (item['full_name'] ?? '').toString(),
@@ -186,7 +187,7 @@ class _BusinessActivityLogsAdminPageState
           final parts = <String>[];
           if (email != null && email.isNotEmpty) parts.add(email);
           if (mobile != null && mobile.isNotEmpty) parts.add(mobile);
-          return parts.isEmpty ? AppLocalizations.of(context).basalamReferenceP0('${item['id']}') : parts.join(' • ');
+          return parts.isEmpty ? appL10n().basalamReferenceP0('${item['id']}') : parts.join(' • ');
         },
       ),
     );
@@ -208,7 +209,7 @@ class _BusinessActivityLogsAdminPageState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).aBusinessActivityLogsAdminCouldNotLoadDetailsP0('${e}'))),
+        SnackBar(content: Text(appL10n().aBusinessActivityLogsAdminCouldNotLoadDetailsP0('${e}'))),
       );
     }
   }
@@ -218,24 +219,24 @@ class _BusinessActivityLogsAdminPageState
   String _categoryLabel(String? c) {
     if (c == null) return '';
     final m = {
-      'accounting': AppLocalizations.of(context).accounting,
-      'warehouse': AppLocalizations.of(context).advancedProductionColWarehouse,
-      'product': AppLocalizations.of(context).product,
-      'person': AppLocalizations.of(context).person,
-      'business': AppLocalizations.of(context).business,
-      'user': AppLocalizations.of(context).user,
-      'settings': AppLocalizations.of(context).settings,
-      'invoice': AppLocalizations.of(context).invoice,
-      'document': AppLocalizations.of(context).document,
-      'workflow': AppLocalizations.of(context).payrollWorkflowSettings,
-      'marketplace': AppLocalizations.of(context).aBusinessActivityLogsAdminMarketplace,
-      'storage': AppLocalizations.of(context).aBusinessActivityLogsAdminStorage,
-      'payment': AppLocalizations.of(context).installmentsTablePaid,
-      'wallet': AppLocalizations.of(context).wallet,
-      'warranty': AppLocalizations.of(context).warranty,
-      'ai': AppLocalizations.of(context).aiMenu,
-      'support': AppLocalizations.of(context).support,
-      'other': AppLocalizations.of(context).other,
+      'accounting': appL10n().accounting,
+      'warehouse': appL10n().advancedProductionColWarehouse,
+      'product': appL10n().product,
+      'person': appL10n().person,
+      'business': appL10n().business,
+      'user': appL10n().user,
+      'settings': appL10n().settings,
+      'invoice': appL10n().invoice,
+      'document': appL10n().document,
+      'workflow': appL10n().payrollWorkflowSettings,
+      'marketplace': appL10n().aBusinessActivityLogsAdminMarketplace,
+      'storage': appL10n().aBusinessActivityLogsAdminStorage,
+      'payment': appL10n().installmentsTablePaid,
+      'wallet': appL10n().wallet,
+      'warranty': appL10n().warranty,
+      'ai': appL10n().aiMenu,
+      'support': appL10n().support,
+      'other': appL10n().other,
     };
     return m[c] ?? c;
   }
@@ -243,23 +244,23 @@ class _BusinessActivityLogsAdminPageState
   String _actionLabel(String? a) {
     if (a == null) return '';
     final m = {
-      'create': AppLocalizations.of(context).create,
-      'update': AppLocalizations.of(context).reportTemplateEdit,
-      'delete': AppLocalizations.of(context).reportTemplateDelete,
-      'post': AppLocalizations.of(context).submit,
-      'cancel': AppLocalizations.of(context).aiVoiceAdminCancel,
-      'approve': AppLocalizations.of(context).reportTemplateSetDefaultTitle,
-      'reject': AppLocalizations.of(context).firewallActionDeny,
-      'export': AppLocalizations.of(context).export,
-      'import': AppLocalizations.of(context).movementIn,
-      'login': AppLocalizations.of(context).login,
-      'logout': AppLocalizations.of(context).logout,
-      'logout_all': AppLocalizations.of(context).aBusinessActivityLogsAdminSignOutEverywhere,
-      'login_failed': AppLocalizations.of(context).aBusinessActivityLogsAdminFailedSignIn,
-      'password_change': AppLocalizations.of(context).aBusinessActivityLogsAdminPasswordChange,
-      'execute': AppLocalizations.of(context).execute,
-      'execute_failed': AppLocalizations.of(context).aBusinessActivityLogsAdminRunFailed,
-      'restart_service': AppLocalizations.of(context).serviceLogsRestart,
+      'create': appL10n().create,
+      'update': appL10n().reportTemplateEdit,
+      'delete': appL10n().reportTemplateDelete,
+      'post': appL10n().submit,
+      'cancel': appL10n().aiVoiceAdminCancel,
+      'approve': appL10n().reportTemplateSetDefaultTitle,
+      'reject': appL10n().firewallActionDeny,
+      'export': appL10n().export,
+      'import': appL10n().movementIn,
+      'login': appL10n().login,
+      'logout': appL10n().logout,
+      'logout_all': appL10n().aBusinessActivityLogsAdminSignOutEverywhere,
+      'login_failed': appL10n().aBusinessActivityLogsAdminFailedSignIn,
+      'password_change': appL10n().aBusinessActivityLogsAdminPasswordChange,
+      'execute': appL10n().execute,
+      'execute_failed': appL10n().aBusinessActivityLogsAdminRunFailed,
+      'restart_service': appL10n().serviceLogsRestart,
     };
     return m[a] ?? a;
   }
@@ -302,8 +303,8 @@ class _BusinessActivityLogsAdminPageState
   DataTableConfig<Map<String, dynamic>> _buildTableConfig() {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/admin/activity-logs/table',
-      title: AppLocalizations.of(context).settingsBusinessActivityLogs,
-      subtitle: AppLocalizations.of(context).aBusinessActivityLogsAdminUserActivityAcrossBusinesses,
+      title: appL10n().settingsBusinessActivityLogs,
+      subtitle: appL10n().aBusinessActivityLogsAdminUserActivityAcrossBusinesses,
       httpMethod: 'POST',
       // صفحه‌بندی سمت سرور
       showPagination: true,
@@ -329,7 +330,7 @@ class _BusinessActivityLogsAdminPageState
       columns: [
         DateColumn(
           'created_at',
-          AppLocalizations.of(context).dateTimeLabel,
+          appL10n().dateTimeLabel,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -338,7 +339,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'business_name',
-          AppLocalizations.of(context).business,
+          appL10n().business,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -349,7 +350,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'user_name',
-          AppLocalizations.of(context).user,
+          appL10n().user,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -359,12 +360,12 @@ class _BusinessActivityLogsAdminPageState
             if (name != null && name.isNotEmpty) return name;
             if (email != null && email.isNotEmpty) return email;
             if (mobile != null && mobile.isNotEmpty) return mobile;
-            return AppLocalizations.of(context).taxVatUnknown;
+            return appL10n().taxVatUnknown;
           },
         ),
         CustomColumn(
           'category',
-          AppLocalizations.of(context).aBusinessActivityLogsAdminCategory,
+          appL10n().aBusinessActivityLogsAdminCategory,
           width: ColumnWidth.small,
           builder: (item, _) {
             final m = item as Map<String, dynamic>;
@@ -391,7 +392,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'action',
-          AppLocalizations.of(context).aBusinessActivityLogsAdminAction,
+          appL10n().aBusinessActivityLogsAdminAction,
           width: ColumnWidth.small,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -400,7 +401,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'description',
-          AppLocalizations.of(context).reportTemplateFieldDescription,
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -409,7 +410,7 @@ class _BusinessActivityLogsAdminPageState
         ),
         TextColumn(
           'entity_info',
-          AppLocalizations.of(context).aBusinessActivityLogsAdminEntity,
+          appL10n().aBusinessActivityLogsAdminEntity,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -428,7 +429,7 @@ class _BusinessActivityLogsAdminPageState
           actions: [
             DataTableAction(
               icon: Icons.info_outline,
-              label: AppLocalizations.of(context).crmNoteTabDetails,
+              label: appL10n().crmNoteTabDetails,
               onTap: (item) {
                 final m = item as Map<String, dynamic>;
                 final id = m['id'];
@@ -449,12 +450,12 @@ class _BusinessActivityLogsAdminPageState
     final calendar = _calendarController;
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aBusinessActivityLogsAdminBusinessActivityLogs,
-      subtitle: AppLocalizations.of(context).aBusinessActivityLogsAdminEventsRecordedInBusinesses,
+      title: appL10n().aBusinessActivityLogsAdminBusinessActivityLogs,
+      subtitle: appL10n().aBusinessActivityLogsAdminEventsRecordedInBusinesses,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
-          tooltip: AppLocalizations.of(context).pluginMarketplaceRefresh,
+          tooltip: appL10n().pluginMarketplaceRefresh,
           onPressed: _refreshTable,
         ),
       ],
@@ -496,7 +497,7 @@ class _BusinessActivityLogsAdminPageState
                 Icon(Icons.filter_list, color: cs.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).filters,
+                  appL10n().filters,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -505,7 +506,7 @@ class _BusinessActivityLogsAdminPageState
                 TextButton.icon(
                   onPressed: _clearAllFilters,
                   icon: const Icon(Icons.clear_all, size: 18),
-                  label: Text(AppLocalizations.of(context).woocommerceClearOrderFilters),
+                  label: Text(appL10n().woocommerceClearOrderFilters),
                 ),
               ],
             ),
@@ -517,7 +518,7 @@ class _BusinessActivityLogsAdminPageState
                 SizedBox(
                   width: 170,
                   child: DateInputField(
-                    labelText: AppLocalizations.of(context).dateFrom,
+                    labelText: appL10n().dateFrom,
                     value: _startDate,
                     calendarController: calendar,
                     onChanged: (d) => setState(() => _startDate = d),
@@ -526,14 +527,14 @@ class _BusinessActivityLogsAdminPageState
                 SizedBox(
                   width: 170,
                   child: DateInputField(
-                    labelText: AppLocalizations.of(context).dateTo,
+                    labelText: appL10n().dateTo,
                     value: _endDate,
                     calendarController: calendar,
                     onChanged: (d) => setState(() => _endDate = d),
                   ),
                 ),
                 _PickerField(
-                  label: AppLocalizations.of(context).business,
+                  label: appL10n().business,
                   icon: Icons.business_outlined,
                   selectedLabel: _selectedBusiness?['name']?.toString(),
                   onTap: _pickBusiness,
@@ -545,7 +546,7 @@ class _BusinessActivityLogsAdminPageState
                           }),
                 ),
                 _PickerField(
-                  label: AppLocalizations.of(context).user,
+                  label: appL10n().user,
                   icon: Icons.person_outline,
                   selectedLabel: _selectedUser?['full_name']?.toString(),
                   onTap: _pickUser,
@@ -559,7 +560,7 @@ class _BusinessActivityLogsAdminPageState
                     value: _selectedCategory,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminCategory,
+                      labelText: appL10n().aBusinessActivityLogsAdminCategory,
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -567,7 +568,7 @@ class _BusinessActivityLogsAdminPageState
                     items: [
                       DropdownMenuItem<String>(
                         value: null,
-                        child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                        child: Text(appL10n().expiryReportAllStatuses),
                       ),
                       ..._categoryOptions.map(
                         (c) => DropdownMenuItem<String>(
@@ -585,7 +586,7 @@ class _BusinessActivityLogsAdminPageState
                     value: _selectedAction,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminAction,
+                      labelText: appL10n().aBusinessActivityLogsAdminAction,
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -593,7 +594,7 @@ class _BusinessActivityLogsAdminPageState
                     items: [
                       DropdownMenuItem<String>(
                         value: null,
-                        child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                        child: Text(appL10n().expiryReportAllStatuses),
                       ),
                       ..._actionOptions.map(
                         (a) => DropdownMenuItem<String>(
@@ -611,7 +612,7 @@ class _BusinessActivityLogsAdminPageState
                     value: _selectedEntityType,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).woocommerceControlColumnEntityType,
+                      labelText: appL10n().woocommerceControlColumnEntityType,
                       border: OutlineInputBorder(),
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -619,7 +620,7 @@ class _BusinessActivityLogsAdminPageState
                     items: [
                       DropdownMenuItem<String>(
                         value: null,
-                        child: Text(AppLocalizations.of(context).expiryReportAllStatuses),
+                        child: Text(appL10n().expiryReportAllStatuses),
                       ),
                       ..._entityTypeOptions.map(
                         (t) => DropdownMenuItem<String>(
@@ -636,7 +637,7 @@ class _BusinessActivityLogsAdminPageState
                   child: TextField(
                     controller: _searchCtrl,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).aBusinessActivityLogsAdminSearchDescriptions,
+                      labelText: appL10n().aBusinessActivityLogsAdminSearchDescriptions,
                       prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: _searchCtrl.text.isEmpty
                           ? null
@@ -706,7 +707,7 @@ class _PickerField extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           ),
           child: Text(
-            hasValue ? selectedLabel! : AppLocalizations.of(context).expiryReportAllStatuses,
+            hasValue ? selectedLabel! : appL10n().expiryReportAllStatuses,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: TextStyle(
@@ -851,12 +852,12 @@ class _SearchPickerDialogState extends State<_SearchPickerDialog> {
     if (_error != null) {
       return Padding(
         padding: const EdgeInsets.all(16),
-        child: Text(AppLocalizations.of(context).docDlgErrorP0('${_error}'),
+        child: Text(appL10n().docDlgErrorP0('${_error}'),
             style: TextStyle(color: SemanticColorResolver.negative(context))),
       );
     }
     if (_items.isEmpty) {
-      return Center(child: Text(AppLocalizations.of(context).businessesHubNoSearchResults));
+      return Center(child: Text(appL10n().businessesHubNoSearchResults));
     }
     return ListView.separated(
       itemCount: _items.length,
@@ -898,7 +899,7 @@ class _LogDetailDialog extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).aBusinessActivityLogsAdminLogP0('${log['id'] ?? ''}'),
+                      appL10n().aBusinessActivityLogsAdminLogP0('${log['id'] ?? ''}'),
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -919,24 +920,24 @@ class _LogDetailDialog extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _kv(AppLocalizations.of(context).reportTemplateFieldDescription, log['description']?.toString()),
-                    _kv(AppLocalizations.of(context).business,
+                    _kv(appL10n().reportTemplateFieldDescription, log['description']?.toString()),
+                    _kv(appL10n().business,
                         '${log['business_name'] ?? '-'} (#${log['business_id'] ?? '-'})'),
-                    _kv(AppLocalizations.of(context).user,
+                    _kv(appL10n().user,
                         '${log['user_name'] ?? '-'} (#${log['user_id'] ?? '-'})'),
-                    _kv(AppLocalizations.of(context).procCategory, log['category']?.toString()),
-                    _kv(AppLocalizations.of(context).woocommerceControlColumnAction, log['action']?.toString()),
+                    _kv(appL10n().procCategory, log['category']?.toString()),
+                    _kv(appL10n().woocommerceControlColumnAction, log['action']?.toString()),
                     _kv(
-                      AppLocalizations.of(context).aBusinessActivityLogsAdminEntity,
+                      appL10n().aBusinessActivityLogsAdminEntity,
                       log['entity_type'] == null
                           ? null
                           : '${log['entity_type']} #${log['entity_id'] ?? '-'}',
                     ),
-                    _kv(AppLocalizations.of(context).dateLabel, log['created_at']?.toString()),
+                    _kv(appL10n().dateLabel, log['created_at']?.toString()),
                     const SizedBox(height: 8),
-                    _jsonBlock(AppLocalizations.of(context).aBusinessActivityLogsAdminBefore, log['before_data']),
-                    _jsonBlock(AppLocalizations.of(context).aBusinessActivityLogsAdminAfter, log['after_data']),
-                    _jsonBlock(AppLocalizations.of(context).workflowConfigFieldExtraInfo, log['extra_info']),
+                    _jsonBlock(appL10n().aBusinessActivityLogsAdminBefore, log['before_data']),
+                    _jsonBlock(appL10n().aBusinessActivityLogsAdminAfter, log['after_data']),
+                    _jsonBlock(appL10n().workflowConfigFieldExtraInfo, log['extra_info']),
                   ],
                 ),
               ),

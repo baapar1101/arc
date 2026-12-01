@@ -9,6 +9,7 @@ import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
 import '../../core/hesabix_back.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/ai_mcp_connections_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -122,11 +123,11 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   Future<void> _copyUrl(String url) async {
     await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aiMcpUrlCopied);
+    SnackBarHelper.showSuccess(context, message: appL10n().aiMcpUrlCopied);
   }
 
   Future<void> _revoke(AiMcpConnection item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -158,7 +159,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   }
 
   Future<void> _revokeAll() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -190,7 +191,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   }
 
   Future<void> _edit(AiMcpConnection item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (item.status == 'revoked' || item.status == 'expired') {
       SnackBarHelper.showInfo(context, message: t.aiMcpCannotEditRevoked);
       return;
@@ -211,7 +212,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = _data;
     final pluginActive = data?.plugin['is_active'] == true;
     final pluginReason = (data?.plugin['reason'] ?? '').toString();
@@ -308,7 +309,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   }
 
   Widget _connectionCard(AiMcpConnection item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lastUsed = item.lastUsedAt == null || item.lastUsedAt!.isEmpty
         ? t.aiMcpNeverUsed
         : t.aiMcpLastUsed(_formatWhen(item.lastUsedAt));
@@ -464,7 +465,7 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
       );
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final added = _selected.difference(_original);
     final writeNewlyOn = _enableWrites && !_originalWrites;
     final denyAll = !_keepsUnrestricted && _selected.isEmpty;
@@ -515,7 +516,7 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text(t.aiMcpPermissionsTitle),
       content: SizedBox(

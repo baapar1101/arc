@@ -1,4 +1,5 @@
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:data_table_2/data_table_2.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -135,13 +136,13 @@ class DataTableUtils {
   static String getSearchOperatorLabel(String operator) {
     switch (operator) {
       case '*':
-        return AppLocalizations.of(context).contains;
+        return appL10n().contains;
       case '*?':
-        return AppLocalizations.of(context).startsWith;
+        return appL10n().startsWith;
       case '?*':
-        return AppLocalizations.of(context).endsWith;
+        return appL10n().endsWith;
       case '=':
-        return AppLocalizations.of(context).exactMatch;
+        return appL10n().exactMatch;
       default:
         return operator;
     }
@@ -170,17 +171,17 @@ class DataTableUtils {
 
   /// Get default empty state message
   static String getDefaultEmptyMessage() {
-    return AppLocalizations.of(context).noDataFound;
+    return appL10n().noDataFound;
   }
 
   /// Get default loading message
   static String getDefaultLoadingMessage() {
-    return AppLocalizations.of(context).loading;
+    return appL10n().loading;
   }
 
   /// Get default error message
   static String getDefaultErrorMessage() {
-    return AppLocalizations.of(context).dataLoadingError;
+    return appL10n().dataLoadingError;
   }
 
   /// Create filter item for date range

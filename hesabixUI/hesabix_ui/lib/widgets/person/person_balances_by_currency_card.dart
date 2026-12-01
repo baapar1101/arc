@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/currency_display_utils.dart';
 import 'package:hesabix_ui/widgets/multi_currency_gate.dart';
 
@@ -54,10 +55,10 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
       for (final raw in balances) {
         final b = Map<String, dynamic>.from(raw as Map);
         if (b['is_base_currency'] == true) {
-          return (b['currency_symbol'] ?? b['currency_code'] ?? AppLocalizations.of(context).taxCurrencyRial).toString();
+          return (b['currency_symbol'] ?? b['currency_code'] ?? appL10n().taxCurrencyRial).toString();
         }
       }
-      return AppLocalizations.of(context).taxCurrencyRial;
+      return appL10n().taxCurrencyRial;
     }();
 
     return Padding(
@@ -79,7 +80,7 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).pBalBalanceByCurrency,
+                      appL10n().pBalBalanceByCurrency,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -95,7 +96,7 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
                 final dp = (b['decimal_places'] as num?)?.toInt() ?? 2;
                 final st = (b['status'] ?? '').toString();
                 final isBase = b['is_base_currency'] == true;
-                final l10n = AppLocalizations.of(context);
+                final l10n = appL10n();
                 final line = formatPersonCurrencyBalanceLine(
                   balance: bal,
                   currencyUnit: unit,
@@ -128,7 +129,7 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          isBase ? AppLocalizations.of(context).invLeftBase : code,
+                          isBase ? appL10n().invLeftBase : code,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -152,12 +153,12 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
               }),
               const Divider(height: 18),
               Text(
-                '${AppLocalizations.of(context).personDlgBalance}: ${formatPersonNetBalanceDisplay(balance: totalBase, l10n: AppLocalizations.of(context), status: payload?['status']?.toString(), unit: baseUnit)}',
+                '${appL10n().personDlgBalance}: ${formatPersonNetBalanceDisplay(balance: totalBase, l10n: appL10n(), status: payload?['status']?.toString(), unit: baseUnit)}',
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 2),
               Text(
-                AppLocalizations.of(context).pBalTheBaseCurrencyEquivalentIsCalculated,
+                appL10n().pBalTheBaseCurrencyEquivalentIsCalculated,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

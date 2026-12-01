@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/account_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/models/product_model.dart';
@@ -124,7 +125,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         case 'check':
           final service = CheckService();
           final checkData = await service.getById(widget.selectedDetailId!);
-          _controller.text = AppLocalizations.of(context).chkDetCheckNoP0('${checkData['check_number'] ?? widget.selectedDetailId}');
+          _controller.text = appL10n().chkDetCheckNoP0('${checkData['check_number'] ?? widget.selectedDetailId}');
           break;
 
         default:
@@ -140,7 +141,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
   }
 
   String _resolvedLabel(BuildContext context) {
-    return widget.label.isEmpty ? AppLocalizations.of(context).detSelDetail : widget.label;
+    return widget.label.isEmpty ? appL10n().detSelDetail : widget.label;
   }
 
   @override
@@ -151,7 +152,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         enabled: false,
         decoration: InputDecoration(
           labelText: _resolvedLabel(context),
-          hintText: AppLocalizations.of(context).detSelSelectAnAccountFirst,
+          hintText: appL10n().detSelSelectAnAccountFirst,
           border: const OutlineInputBorder(),
           suffixIcon: const Icon(Icons.lock),
         ),
@@ -163,7 +164,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
       readOnly: true,
       decoration: InputDecoration(
         labelText: '${_resolvedLabel(context)} (${_getDetailTypeLabel()})',
-        hintText: AppLocalizations.of(context).productTaxSelectP0('${_getDetailTypeLabel()}'),
+        hintText: appL10n().productTaxSelectP0('${_getDetailTypeLabel()}'),
         border: const OutlineInputBorder(),
         suffixIcon: _isLoading
             ? const SizedBox(
@@ -179,7 +180,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return AppLocalizations.of(context).detSelP0IsRequired('${_getDetailTypeLabel()}');
+                return appL10n().detSelP0IsRequired('${_getDetailTypeLabel()}');
               }
               return null;
             }
@@ -211,7 +212,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         break;
       default:
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).detSelSelectingP0IsRequired('${_getDetailTypeLabel()}'));
+          SnackBarHelper.show(context, message: appL10n().detSelSelectingP0IsRequired('${_getDetailTypeLabel()}'));
         }
     }
   }
@@ -255,7 +256,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).detSelErrorLoadingPeopleP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().detSelErrorLoadingPeopleP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -302,7 +303,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).detSelErrorLoadingItemsP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().detSelErrorLoadingItemsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -352,7 +353,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).detSelErrorLoadingBankAccountsP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().detSelErrorLoadingBankAccountsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -402,7 +403,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).detSelErrorLoadingCashBoxesP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().detSelErrorLoadingCashBoxesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -452,7 +453,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).detSelErrorLoadingPettyCashAccountsP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().detSelErrorLoadingPettyCashAccountsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -489,7 +490,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
 
       if (selected != null) {
         setState(() {
-          _controller.text = AppLocalizations.of(context).chkDetCheckNoP0('${selected['check_number'] ?? selected['id']}');
+          _controller.text = appL10n().chkDetCheckNoP0('${selected['check_number'] ?? selected['id']}');
         });
         
         widget.onChanged({
@@ -502,7 +503,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              AppLocalizations.of(context).detSelErrorLoadingChecksP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().detSelErrorLoadingChecksP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -516,19 +517,19 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
   String _getDetailTypeLabel() {
     switch (widget.detailType) {
       case 'person':
-        return AppLocalizations.of(context).person;
+        return appL10n().person;
       case 'product':
-        return AppLocalizations.of(context).product;
+        return appL10n().product;
       case 'bank_account':
-        return AppLocalizations.of(context).loanFacilityBankAccount;
+        return appL10n().loanFacilityBankAccount;
       case 'cash_register':
-        return AppLocalizations.of(context).cashBox;
+        return appL10n().cashBox;
       case 'petty_cash':
-        return AppLocalizations.of(context).fixedAssetsCounterpartyPetty;
+        return appL10n().fixedAssetsCounterpartyPetty;
       case 'check':
-        return AppLocalizations.of(context).checks;
+        return appL10n().checks;
       default:
-        return AppLocalizations.of(context).docDlgDetail;
+        return appL10n().docDlgDetail;
     }
   }
 }
@@ -577,13 +578,13 @@ class _PersonSelectionDialogState extends State<_PersonSelectionDialog> {
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context).invTxSelectPerson,
+              appL10n().invTxSelectPerson,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).searchInNameEmail,
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -597,7 +598,7 @@ class _PersonSelectionDialogState extends State<_PersonSelectionDialog> {
                   final person = _filteredPersons[index];
                   return ListTile(
                     title: Text(person.aliasName),
-                    subtitle: Text(AppLocalizations.of(context).rpCodeP0('${person.code ?? "-"}')),
+                    subtitle: Text(appL10n().rpCodeP0('${person.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, person),
                   );
                 },
@@ -605,7 +606,7 @@ class _PersonSelectionDialogState extends State<_PersonSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -657,13 +658,13 @@ class _ProductSelectionDialogState extends State<_ProductSelectionDialog> {
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context).distributionSelectProduct,
+              appL10n().distributionSelectProduct,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).searchInNameEmail,
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -677,7 +678,7 @@ class _ProductSelectionDialogState extends State<_ProductSelectionDialog> {
                   final product = _filteredProducts[index];
                   return ListTile(
                     title: Text(product.name),
-                    subtitle: Text(AppLocalizations.of(context).rpCodeP0('${product.code ?? "-"}')),
+                    subtitle: Text(appL10n().rpCodeP0('${product.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, product),
                   );
                 },
@@ -685,7 +686,7 @@ class _ProductSelectionDialogState extends State<_ProductSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -737,13 +738,13 @@ class _BankAccountSelectionDialogState extends State<_BankAccountSelectionDialog
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context).walletSelectBankAccountHint,
+              appL10n().walletSelectBankAccountHint,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).searchInNameEmail,
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -757,7 +758,7 @@ class _BankAccountSelectionDialogState extends State<_BankAccountSelectionDialog
                   final account = _filteredAccounts[index];
                   return ListTile(
                     title: Text(account.name),
-                    subtitle: Text(AppLocalizations.of(context).detSelAccountNumberP0('${account.accountNumber ?? "-"}')),
+                    subtitle: Text(appL10n().detSelAccountNumberP0('${account.accountNumber ?? "-"}')),
                     onTap: () => Navigator.pop(context, account),
                   );
                 },
@@ -765,7 +766,7 @@ class _BankAccountSelectionDialogState extends State<_BankAccountSelectionDialog
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -817,13 +818,13 @@ class _CashRegisterSelectionDialogState extends State<_CashRegisterSelectionDial
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context).quickSalesPayCashRegisterHint,
+              appL10n().quickSalesPayCashRegisterHint,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).searchInNameEmail,
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -837,7 +838,7 @@ class _CashRegisterSelectionDialogState extends State<_CashRegisterSelectionDial
                   final register = _filteredRegisters[index];
                   return ListTile(
                     title: Text(register.name),
-                    subtitle: Text(AppLocalizations.of(context).rpCodeP0('${register.code ?? "-"}')),
+                    subtitle: Text(appL10n().rpCodeP0('${register.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, register),
                   );
                 },
@@ -845,7 +846,7 @@ class _CashRegisterSelectionDialogState extends State<_CashRegisterSelectionDial
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -897,13 +898,13 @@ class _PettyCashSelectionDialogState extends State<_PettyCashSelectionDialog> {
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context).detSelSelectPettyCash,
+              appL10n().detSelSelectPettyCash,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).searchInNameEmail,
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -917,7 +918,7 @@ class _PettyCashSelectionDialogState extends State<_PettyCashSelectionDialog> {
                   final cash = _filteredCashes[index];
                   return ListTile(
                     title: Text(cash.name),
-                    subtitle: Text(AppLocalizations.of(context).rpCodeP0('${cash.code ?? "-"}')),
+                    subtitle: Text(appL10n().rpCodeP0('${cash.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, cash),
                   );
                 },
@@ -925,7 +926,7 @@ class _PettyCashSelectionDialogState extends State<_PettyCashSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -978,13 +979,13 @@ class _CheckSelectionDialogState extends State<_CheckSelectionDialog> {
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context).expIncFSelectCheck,
+              appL10n().expIncFSelectCheck,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).detSelSearchByCheckNumber,
+                labelText: appL10n().detSelSearchByCheckNumber,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -997,8 +998,8 @@ class _CheckSelectionDialogState extends State<_CheckSelectionDialog> {
                 itemBuilder: (context, index) {
                   final check = _filteredChecks[index];
                   return ListTile(
-                    title: Text(AppLocalizations.of(context).chkDetCheckNoP0('${check['check_number'] ?? check['id']}')),
-                    subtitle: Text(AppLocalizations.of(context).docDetailsAmountP0('${check['amount'] ?? "-"}')),
+                    title: Text(appL10n().chkDetCheckNoP0('${check['check_number'] ?? check['id']}')),
+                    subtitle: Text(appL10n().docDetailsAmountP0('${check['amount'] ?? "-"}')),
                     onTap: () => Navigator.pop(context, check),
                   );
                 },
@@ -1006,7 +1007,7 @@ class _CheckSelectionDialogState extends State<_CheckSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context).cancel),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),

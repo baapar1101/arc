@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/petty_cash.dart';
 import '../../services/petty_cash_service.dart';
 import 'currency_picker_widget.dart';
@@ -70,7 +71,7 @@ class _PettyCashFormDialogState extends State<PettyCashFormDialog> {
 		if (!_formKey.currentState!.validate()) return;
 
 		if (_currencyId == null) {
-			final t = AppLocalizations.of(context);
+			final t = appL10n();
    SnackBarHelper.showError(context, message: t.currency);
 			return;
 		}
@@ -95,17 +96,17 @@ class _PettyCashFormDialogState extends State<PettyCashFormDialog> {
 			if (mounted) {
 				Navigator.of(context).pop(true); // Return true to indicate success
 				widget.onSuccess?.call();
-				final t = AppLocalizations.of(context);
+				final t = appL10n();
 				SnackBarHelper.showSuccess(
 					context,
 					message: widget.pettyCash == null
-						? (AppLocalizations.of(context).pettyCashCreatedSuccessfully)
-						: (AppLocalizations.of(context).petty_cash_fPettyCashUpdatedSuccessfully),
+						? (appL10n().pettyCashCreatedSuccessfully)
+						: (appL10n().petty_cash_fPettyCashUpdatedSuccessfully),
 				);
 			}
 		} catch (e) {
 			if (mounted) {
-				final t = AppLocalizations.of(context);
+				final t = appL10n();
     SnackBarHelper.showError(
 		context,
 		message: '${t.error}: ${ErrorExtractor.forContext(e, context)}',
@@ -120,7 +121,7 @@ class _PettyCashFormDialogState extends State<PettyCashFormDialog> {
 
 	@override
 	Widget build(BuildContext context) {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final isEditing = widget.pettyCash != null;
 
 		return Dialog(
@@ -135,7 +136,7 @@ class _PettyCashFormDialogState extends State<PettyCashFormDialog> {
 								Icon(isEditing ? Icons.edit : Icons.add, color: Theme.of(context).primaryColor),
 								const SizedBox(width: 8),
 								Text(
-									isEditing ? (AppLocalizations.of(context).editPettyCash) : (AppLocalizations.of(context).addPettyCash),
+									isEditing ? (appL10n().editPettyCash) : (appL10n().addPettyCash),
 									style: Theme.of(context).textTheme.headlineSmall,
 								),
 								const Spacer(),

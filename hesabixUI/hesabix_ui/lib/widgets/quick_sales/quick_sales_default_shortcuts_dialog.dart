@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/quick_sales_service.dart';
@@ -99,7 +100,7 @@ class _QuickSalesDefaultShortcutsDialogState
           SnackBarHelper.show(
             context,
             message:
-                AppLocalizations.of(context).qsDefSectionP0HasTheSameShortcut('${platform == 'web' ? AppLocalizations.of(context).qsDockWeb : AppLocalizations.of(context).qsDockWindows}'),
+                appL10n().qsDefSectionP0HasTheSameShortcut('${platform == 'web' ? appL10n().qsDockWeb : appL10n().qsDockWindows}'),
             isError: true,
           );
           return;
@@ -149,7 +150,7 @@ class _QuickSalesDefaultShortcutsDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).qsDefBusinessDefaultShortcuts),
+      title: Text(appL10n().qsDefBusinessDefaultShortcuts),
       content: SizedBox(
         width: 650,
         height: 500,
@@ -158,7 +159,7 @@ class _QuickSalesDefaultShortcutsDialogState
             : _rows.isEmpty
             ? Center(
                 child: Text(
-                  AppLocalizations.of(context).qsDefNoSharedButtonIsDefinedYet,
+                  appL10n().qsDefNoSharedButtonIsDefinedYet,
                   textAlign: TextAlign.center,
                 ),
               )
@@ -166,7 +167,7 @@ class _QuickSalesDefaultShortcutsDialogState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    AppLocalizations.of(context).qsDefTheseShortcutsAreTheDefaultFor,
+                    appL10n().qsDefTheseShortcutsAreTheDefaultFor,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
@@ -175,12 +176,12 @@ class _QuickSalesDefaultShortcutsDialogState
                       ButtonSegment(
                         value: 'windows',
                         icon: Icon(Icons.desktop_windows_outlined),
-                        label: Text(AppLocalizations.of(context).qsDockWindows),
+                        label: Text(appL10n().qsDockWindows),
                       ),
                       ButtonSegment(
                         value: 'web',
                         icon: Icon(Icons.language_outlined),
-                        label: Text(AppLocalizations.of(context).qsDockWeb),
+                        label: Text(appL10n().qsDockWeb),
                       ),
                     ],
                     selected: {_platform},
@@ -191,8 +192,8 @@ class _QuickSalesDefaultShortcutsDialogState
                   const SizedBox(height: 8),
                   Text(
                     _platform == 'web'
-                        ? AppLocalizations.of(context).qsDefOnTheWebUseCtrlOr
-                        : AppLocalizations.of(context).qsDefOnWindowsYouCanUseF1,
+                        ? appL10n().qsDefOnTheWebUseCtrlOr
+                        : appL10n().qsDefOnWindowsYouCanUseF1,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
@@ -253,7 +254,7 @@ class _QuickSalesDefaultShortcutsDialogState
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         FilledButton.icon(
           onPressed: _saving || _loading || _rows.isEmpty ? null : _save,
@@ -264,7 +265,7 @@ class _QuickSalesDefaultShortcutsDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: Text(AppLocalizations.of(context).qsDefSaveAll),
+          label: Text(appL10n().qsDefSaveAll),
         ),
       ],
     );
@@ -358,11 +359,11 @@ class _QuickSalesShortcutRecorderFieldState
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
           labelText: widget.compact
-              ? AppLocalizations.of(context).qsDefShortcut
-              : AppLocalizations.of(context).qsDefShortcutKeyP0('${isWeb ? AppLocalizations.of(context).qsDockWeb : AppLocalizations.of(context).qsDockWindows}'),
+              ? appL10n().qsDefShortcut
+              : appL10n().qsDefShortcutKeyP0('${isWeb ? appL10n().qsDockWeb : appL10n().qsDockWindows}'),
           hintText: _manualEntry
-              ? (isWeb ? AppLocalizations.of(context).qsDockForExampleAlt1 : AppLocalizations.of(context).qsDockForExampleF12OrAltR)
-              : AppLocalizations.of(context).qsDockClickHereAndPressTheKeys,
+              ? (isWeb ? appL10n().qsDockForExampleAlt1 : appL10n().qsDockForExampleF12OrAltR)
+              : appL10n().qsDockClickHereAndPressTheKeys,
           border: const OutlineInputBorder(),
           prefixIcon: Icon(
             isWeb ? Icons.language_outlined : Icons.keyboard_outlined,
@@ -372,7 +373,7 @@ class _QuickSalesShortcutRecorderFieldState
             children: [
               if (widget.controller.text.isNotEmpty)
                 IconButton(
-                  tooltip: AppLocalizations.of(context).qsDockClearShortcut,
+                  tooltip: appL10n().qsDockClearShortcut,
                   onPressed: widget.enabled
                       ? () => setState(widget.controller.clear)
                       : null,
@@ -387,7 +388,7 @@ class _QuickSalesShortcutRecorderFieldState
                         });
                       }
                     : null,
-                child: Text(_manualEntry ? AppLocalizations.of(context).qsDockCaptureKey : AppLocalizations.of(context).oaCustomParty),
+                child: Text(_manualEntry ? appL10n().qsDockCaptureKey : appL10n().oaCustomParty),
               ),
             ],
           ),

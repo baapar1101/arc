@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
 import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
@@ -55,19 +56,19 @@ class OperatorTicketListItem extends StatelessWidget {
     }
     final semantics = SemanticColorResolver.of(context);
     switch (status.name.toLowerCase()) {
-      case AppLocalizations.of(context).open:
+      case 'باز':
       case 'open':
         return semantics.info;
-      case AppLocalizations.of(context).inProgress:
+      case 'در حال پیگیری':
       case 'in progress':
         return theme.colorScheme.tertiary;
-      case AppLocalizations.of(context).waitingForUser:
+      case 'در انتظار کاربر':
       case 'waiting':
         return semantics.warning;
-      case AppLocalizations.of(context).closed:
+      case 'بسته':
       case 'closed':
         return theme.colorScheme.outline;
-      case AppLocalizations.of(context).resolved:
+      case 'حل شده':
       case 'resolved':
         return semantics.positive;
       default:
@@ -83,15 +84,15 @@ class OperatorTicketListItem extends StatelessWidget {
     }
     final semantics = SemanticColorResolver.of(context);
     switch (priority.name.toLowerCase()) {
-      case AppLocalizations.of(context).low:
+      case 'کم':
       case 'low':
         return semantics.positive;
-      case AppLocalizations.of(context).medium:
+      case 'متوسط':
       case 'medium':
         return semantics.warning;
-      case AppLocalizations.of(context).high:
+      case 'بالا':
       case 'high':
-      case AppLocalizations.of(context).urgent:
+      case 'فوری':
       case 'urgent':
         return semantics.negative;
       default:
@@ -102,7 +103,7 @@ class OperatorTicketListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final colors = SupportSemanticColors.of(context);
     final ticket = _ticket;
     final id = row['id'];
@@ -124,13 +125,13 @@ class OperatorTicketListItem extends StatelessWidget {
             : null);
     final planTooltip = () {
       if (sub == null) {
-        return row['is_priority_subscriber'] == true ? AppLocalizations.of(context).opTliPrioritySubscriber : null;
+        return row['is_priority_subscriber'] == true ? appL10n().opTliPrioritySubscriber : null;
       }
       final parts = <String>[sub.planName, sub.statusLabel];
       if (sub.endsAt != null) {
         final isJalali = calendarController?.isJalali ?? true;
         parts.add(
-          AppLocalizations.of(context).aiSubUntilP0('${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}'),
+          appL10n().aiSubUntilP0('${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}'),
         );
       }
       return parts.join(' · ');
@@ -193,7 +194,7 @@ class OperatorTicketListItem extends StatelessWidget {
                         if (sub != null || row['is_priority_subscriber'] == true) ...[
                           const SizedBox(width: 4),
                           Tooltip(
-                            message: planTooltip ?? AppLocalizations.of(context).opTliPrioritySubscriber,
+                            message: planTooltip ?? appL10n().opTliPrioritySubscriber,
                             child: Icon(
                               Icons.workspace_premium_rounded,
                               size: 14,
@@ -326,9 +327,9 @@ class _CompactSlaIcon extends StatelessWidget {
 
     final colors = SupportSemanticColors.of(context);
     final (color, label, icon) = switch (slaStatus) {
-      'breached' => (colors.slaBreached, AppLocalizations.of(context).opTliSlaBreach, Icons.error_outline),
-      'warning' => (colors.slaWarning, AppLocalizations.of(context).opTliNearSla, Icons.schedule),
-      _ => (colors.slaOk, AppLocalizations.of(context).opTliWithinSla, Icons.check_circle_outline),
+      'breached' => (colors.slaBreached, appL10n().opTliSlaBreach, Icons.error_outline),
+      'warning' => (colors.slaWarning, appL10n().opTliNearSla, Icons.schedule),
+      _ => (colors.slaOk, appL10n().opTliWithinSla, Icons.check_circle_outline),
     };
 
     return Tooltip(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -56,7 +57,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
         SnackBarHelper.show(
         context,
         message:
-            AppLocalizations.of(context).priceListErrorLoadingListsP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().priceListErrorLoadingListsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -69,7 +70,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Column(
       children: [
@@ -83,7 +84,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).priceListSearchPriceLists,
+                    labelText: appL10n().priceListSearchPriceLists,
                     prefixIcon: Icon(Icons.search),
                     border: OutlineInputBorder(),
                   ),
@@ -126,7 +127,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                   IconButton(
                     onPressed: _loadPriceLists,
                     icon: const Icon(Icons.refresh),
-                    tooltip: AppLocalizations.of(context).whLocRefresh,
+                    tooltip: appL10n().whLocRefresh,
                   ),
                   ElevatedButton.icon(
                     onPressed: () async {
@@ -136,7 +137,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                       }
                     },
                     icon: const Icon(Icons.add),
-                    label: Text(AppLocalizations.of(context).priceListCreatePriceList),
+                    label: Text(appL10n().priceListCreatePriceList),
                   ),
                 ],
               ),
@@ -161,8 +162,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
                           const SizedBox(height: 16),
                           Text(
                             _searchController.text.trim().isNotEmpty
-                                ? AppLocalizations.of(context).priceListNoPriceListsFound
-                                : AppLocalizations.of(context).priceListThereAreNoPriceLists,
+                                ? appL10n().priceListNoPriceListsFound
+                                : appL10n().priceListThereAreNoPriceLists,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   color: Colors.grey[600],
                                 ),
@@ -170,7 +171,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                           if (_searchController.text.trim().isEmpty) ...[
                             const SizedBox(height: 8),
                             Text(
-                              AppLocalizations.of(context).priceListCreateANewPriceListTo,
+                              appL10n().priceListCreateANewPriceListTo,
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: Colors.grey[500],
                                   ),
@@ -203,7 +204,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    priceList['name']?.toString() ?? AppLocalizations.of(context).apiKeyWithoutName,
+                                    priceList['name']?.toString() ?? appL10n().apiKeyWithoutName,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w500,
                                       color: isActive ? null : Colors.grey,
@@ -218,7 +219,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
-                                      AppLocalizations.of(context).authChannelUnavailable,
+                                      appL10n().authChannelUnavailable,
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey[600],
@@ -228,7 +229,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                               ],
                             ),
                             subtitle: Text(
-                              AppLocalizations.of(context).priceListCreatedP0('${DateFormatters.formatServerDate(priceList['created_at_formatted'])}'),
+                              appL10n().priceListCreatedP0('${DateFormatters.formatServerDate(priceList['created_at_formatted'])}'),
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -236,12 +237,12 @@ class _PriceListsPageState extends State<PriceListsPage> {
                                 IconButton(
                                   icon: Icon(Icons.edit),
                                   onPressed: () => _openEditDialog(context, priceList),
-                                  tooltip: AppLocalizations.of(context).reportTemplateEdit,
+                                  tooltip: appL10n().reportTemplateEdit,
                                 ),
                                 IconButton(
                                   icon: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
                                   onPressed: () => _deletePriceList(context, priceList),
-                                  tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                                  tooltip: appL10n().reportTemplateDelete,
                                 ),
                               ],
                             ),
@@ -262,7 +263,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).priceListCreatePriceList),
+        title: Text(appL10n().priceListCreatePriceList),
         content: SizedBox(
           width: 400,
           child: Form(
@@ -272,10 +273,10 @@ class _PriceListsPageState extends State<PriceListsPage> {
               children: [
                 TextFormField(
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).priceListPriceListName,
+                    labelText: appL10n().priceListPriceListName,
                     border: OutlineInputBorder(),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).priceListPriceListNameIsRequired : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().priceListPriceListNameIsRequired : null,
                   onChanged: (v) => name = v,
                 ),
               ],
@@ -285,7 +286,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -297,17 +298,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
                 );
                 if (!ctx.mounted) return;
                 Navigator.of(ctx).pop(true);
-                SnackBarHelper.show(ctx, message: AppLocalizations.of(context).priceListPriceListCreated);
+                SnackBarHelper.show(ctx, message: appL10n().priceListPriceListCreated);
               } catch (e) {
                 if (!ctx.mounted) return;
                 SnackBarHelper.show(
                 ctx,
                 message:
-                    AppLocalizations.of(context).priceListErrorCreatingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
+                    appL10n().priceListErrorCreatingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
               }
             },
-            child: Text(AppLocalizations.of(context).create),
+            child: Text(appL10n().create),
           ),
         ],
       ),
@@ -323,7 +324,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).priceListEditPriceList),
+        title: Text(appL10n().priceListEditPriceList),
         content: SizedBox(
           width: 400,
           child: Form(
@@ -334,16 +335,16 @@ class _PriceListsPageState extends State<PriceListsPage> {
                 TextFormField(
                   initialValue: name,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).priceListPriceListName,
+                    labelText: appL10n().priceListPriceListName,
                     border: OutlineInputBorder(),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(context).priceListPriceListNameIsRequired : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().priceListPriceListNameIsRequired : null,
                   onChanged: (v) => name = v,
                 ),
                 const SizedBox(height: 16),
                 CheckboxListTile(
-                  title: Text(AppLocalizations.of(context).isActive),
-                  subtitle: Text(AppLocalizations.of(context).priceListPriceListIsAvailable),
+                  title: Text(appL10n().isActive),
+                  subtitle: Text(appL10n().priceListPriceListIsAvailable),
                   value: isActive,
                   onChanged: (value) => setState(() => isActive = value ?? false),
                   controlAffinity: ListTileControlAffinity.leading,
@@ -355,7 +356,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -371,17 +372,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
                 );
                 if (!ctx.mounted) return;
                 Navigator.of(ctx).pop(true);
-                SnackBarHelper.show(ctx, message: AppLocalizations.of(context).priceListPriceListUpdated);
+                SnackBarHelper.show(ctx, message: appL10n().priceListPriceListUpdated);
               } catch (e) {
                 if (!ctx.mounted) return;
                 SnackBarHelper.show(
                 ctx,
                 message:
-                    AppLocalizations.of(context).priceListErrorEditingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
+                    appL10n().priceListErrorEditingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
               }
             },
-            child: Text(AppLocalizations.of(context).save),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -393,18 +394,18 @@ class _PriceListsPageState extends State<PriceListsPage> {
   }
 
   Future<void> _deletePriceList(BuildContext context, Map<String, dynamic> priceList) async {
-    final priceListName = priceList['name']?.toString() ?? AppLocalizations.of(context).apiKeyWithoutName;
+    final priceListName = priceList['name']?.toString() ?? appL10n().apiKeyWithoutName;
     final priceListId = priceList['id'] as int;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).priceListDeletePriceList),
+        title: Text(appL10n().priceListDeletePriceList),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(AppLocalizations.of(context).priceListDeletePriceListP0('${priceListName}')),
+            Text(appL10n().priceListDeletePriceListP0('${priceListName}')),
             SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -419,7 +420,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).priceListAllPricesInThisListWill,
+                      appL10n().priceListAllPricesInThisListWill,
                       style: TextStyle(
                         color: SemanticColorResolver.negative(context),
                         fontSize: 14,
@@ -434,12 +435,12 @@ class _PriceListsPageState extends State<PriceListsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: Text(AppLocalizations.of(context).reportTemplateDelete),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -456,17 +457,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
         
         if (!ctx.mounted) return;
         if (success) {
-          SnackBarHelper.show(ctx, message: AppLocalizations.of(context).priceListPriceListP0WasDeleted('${priceListName}'));
+          SnackBarHelper.show(ctx, message: appL10n().priceListPriceListP0WasDeleted('${priceListName}'));
           _loadPriceLists(); // Refresh the list
         } else {
-          SnackBarHelper.show(ctx, message: AppLocalizations.of(context).priceListErrorDeletingPriceList);
+          SnackBarHelper.show(ctx, message: appL10n().priceListErrorDeletingPriceList);
         }
       } catch (e) {
         if (!ctx.mounted) return;
         SnackBarHelper.show(
         ctx,
         message:
-            AppLocalizations.of(context).priceListErrorDeletingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
+            appL10n().priceListErrorDeletingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
       );
       }
     }

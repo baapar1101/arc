@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -120,7 +121,7 @@ class _InventoryValuationReportPageState
           ListFilterPageIds.inventoryValuationReportTable,
       reportModuleKey: 'inventory_valuation',
       reportSubtype: 'list',
-      title: AppLocalizations.of(context).reportsInventoryValuationTitle,
+      title: appL10n().reportsInventoryValuationTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -133,21 +134,21 @@ class _InventoryValuationReportPageState
       columns: [
         TextColumn(
           'product_code',
-          AppLocalizations.of(context).workflowFieldProductCode,
+          appL10n().workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) =>
               (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          AppLocalizations.of(context).workflowFieldProductName,
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) =>
               (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          AppLocalizations.of(context).advancedProductionColWarehouse,
+          appL10n().advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) =>
               (row as Map<String, dynamic>)['warehouse_name']?.toString() ??
@@ -155,26 +156,26 @@ class _InventoryValuationReportPageState
         ),
         NumberColumn(
           'quantity',
-          AppLocalizations.of(context).inventory,
+          appL10n().inventory,
           formatter: (row) =>
               _formatNumber((row as Map<String, dynamic>)['quantity']),
         ),
         TextColumn(
           'unit',
-          AppLocalizations.of(context).productCommercialInsightsUnitShortLabel,
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) =>
               (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         NumberColumn(
           'cost_price',
-          AppLocalizations.of(context).invValCostPriceBase,
+          appL10n().invValCostPriceBase,
           formatter: (row) =>
               _formatNumber((row as Map<String, dynamic>)['cost_price']),
         ),
         NumberColumn(
           'value',
-          AppLocalizations.of(context).invValValueBase,
+          appL10n().invValValueBase,
           formatter: (row) =>
               _formatNumber((row as Map<String, dynamic>)['value']),
         ),
@@ -188,13 +189,13 @@ class _InventoryValuationReportPageState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).reportsInventoryValuationTitle),
+        title: Text(appL10n().reportsInventoryValuationTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -222,7 +223,7 @@ class _InventoryValuationReportPageState
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: AppLocalizations.of(context).expiryReportAsOf,
+                      labelText: appL10n().expiryReportAsOf,
                       value: _asOfDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -244,8 +245,8 @@ class _InventoryValuationReportPageState
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).advancedProductionColWarehouse,
-                      hintText: AppLocalizations.of(context).invStockAllWarehouses,
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -260,18 +261,18 @@ class _InventoryValuationReportPageState
                         });
                         _refreshData();
                       },
-                      label: AppLocalizations.of(context).category,
+                      label: appL10n().category,
                     ),
                   ),
                   Tooltip(
                     message:
-                        AppLocalizations.of(context).invValInventoryValuationIsAlwaysInThe,
+                        appL10n().invValInventoryValuationIsAlwaysInThe,
                     child: Chip(
                       avatar: const Icon(
                         Icons.account_balance_wallet_outlined,
                         size: 18,
                       ),
-                      label: Text(AppLocalizations.of(context).invValAmountsBusinessBaseCurrency),
+                      label: Text(appL10n().invValAmountsBusinessBaseCurrency),
                       visualDensity: VisualDensity.compact,
                     ),
                   ),

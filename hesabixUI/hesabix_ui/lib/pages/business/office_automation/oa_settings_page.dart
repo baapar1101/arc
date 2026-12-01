@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/office_automation_service.dart';
@@ -118,14 +119,14 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
           'default_format_id': _defaultFormatId,
         },
       );
-      if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).save);
+      if (mounted) SnackBarHelper.showSuccess(context, message: appL10n().save);
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
     }
   }
 
   Future<void> _editFormat({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = TextEditingController(text: '${existing?['name'] ?? ''}');
     final footer = TextEditingController(text: '${existing?['footer_text'] ?? ''}');
     var paper = (existing?['paper_size'] ?? 'a4').toString();
@@ -240,7 +241,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
   }
 
   Future<void> _editTemplate({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = TextEditingController(text: '${existing?['name'] ?? ''}');
     final subject = TextEditingController(text: '${existing?['subject'] ?? ''}');
     final body = TextEditingController(text: '${existing?['body'] ?? ''}');
@@ -337,7 +338,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.oaSettings),
@@ -617,7 +618,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
   }
 
   Future<void> _editSignature({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final title = TextEditingController(text: '${existing?['title'] ?? t.oaSignature}');
     var isDefault = existing?['is_default'] == true;
     String? fileId = existing?['image_file_id']?.toString();
@@ -666,7 +667,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
   }
 
   Future<void> _editSignPath({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = TextEditingController(text: '${existing?['name'] ?? ''}');
     var kind = (existing?['letter_kind'] as String?) ?? 'outgoing';
     var requireBefore = existing?['require_before_register'] == true;
@@ -742,7 +743,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
   }
 
   Future<void> _editRule({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = TextEditingController(text: '${existing?['name'] ?? ''}');
     final needle = TextEditingController(text: '${(existing?['conditions'] as Map?)?['subject_contains'] ?? ''}');
     var markSeen = (existing?['actions'] as Map?)?['mark_seen'] == true;
@@ -788,7 +789,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
   }
 
   Future<void> _importEceDialog() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final xml = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -825,7 +826,7 @@ class _OaSettingsPageState extends State<OaSettingsPage> with SingleTickerProvid
           alignment: AlignmentDirectional.centerEnd,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: Text(AppLocalizations.of(context).add)),
+            child: FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: Text(appL10n().add)),
           ),
         ),
         Expanded(

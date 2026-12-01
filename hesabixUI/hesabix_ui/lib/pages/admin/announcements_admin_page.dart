@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/announcements_service.dart';
 import '../../utils/date_formatters.dart';
@@ -225,16 +226,16 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aAnnouncementsAdminPageAnnouncements,
-      subtitle: AppLocalizations.of(context).aAnnouncementsAdminPageSystemWideAnnouncements,
+      title: appL10n().aAnnouncementsAdminPageAnnouncements,
+      subtitle: appL10n().aAnnouncementsAdminPageSystemWideAnnouncements,
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context).workflowRefresh,
+          tooltip: appL10n().workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(
-          tooltip: AppLocalizations.of(context).aAnnouncementsAdminPageNewAnnouncement,
+          tooltip: appL10n().aAnnouncementsAdminPageNewAnnouncement,
           onPressed: () => _openForm(),
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -249,11 +250,11 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                       Icon(Icons.error, size: 40, color: Theme.of(context).colorScheme.error),
                       const SizedBox(height: 8),
                       Text(
-                        '${AppLocalizations.of(context).crmNotesErrorLoading}\n$_error',
+                        '${appL10n().crmNotesErrorLoading}\n$_error',
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
-                      FilledButton(onPressed: _load, child: Text(AppLocalizations.of(context).loanFacilityRetry)),
+                      FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -261,7 +262,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                   children: [
                     Expanded(
                       child: _items.isEmpty
-                  ? Center(child: Text(AppLocalizations.of(context).aAnnouncementsAdminPageNothingHereYet))
+                  ? Center(child: Text(appL10n().aAnnouncementsAdminPageNothingHereYet))
                   : ListView.separated(
                     itemCount: _items.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
@@ -293,12 +294,12 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                           spacing: 8,
                           children: [
                             IconButton(
-                              tooltip: AppLocalizations.of(context).reportTemplateEdit,
+                              tooltip: appL10n().reportTemplateEdit,
                               icon: const Icon(Icons.edit),
                               onPressed: () => _openForm(initial: it),
                             ),
                             IconButton(
-                              tooltip: isActive ? AppLocalizations.of(context).aiChatStop : AppLocalizations.of(context).reportTemplatePublish,
+                              tooltip: isActive ? appL10n().aiChatStop : appL10n().reportTemplatePublish,
                               icon: Icon(isActive ? Icons.pause : Icons.publish),
                               onPressed: () async {
                                 final annId = (id is int) ? id : int.tryParse('$id');
@@ -308,7 +309,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                               },
                             ),
                             IconButton(
-                              tooltip: AppLocalizations.of(context).reportTemplateDelete,
+                              tooltip: appL10n().reportTemplateDelete,
                               icon: const Icon(Icons.delete),
                               onPressed: () async {
                                 final annId = (id is int) ? id : int.tryParse('$id');
@@ -316,11 +317,11 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
                                 final ok = await showDialog<bool>(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
-                                    title: Text(AppLocalizations.of(context).aAnnouncementsAdminPageDeleteAnnouncement),
-                                    content: Text(AppLocalizations.of(context).aAnnouncementsAdminPageDeleteThisAnnouncement),
+                                    title: Text(appL10n().aAnnouncementsAdminPageDeleteAnnouncement),
+                                    content: Text(appL10n().aAnnouncementsAdminPageDeleteThisAnnouncement),
                                     actions: [
-                                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-                                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).reportTemplateDelete)),
+                                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+                                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
                                     ],
                                   ),
                                 );
@@ -339,7 +340,7 @@ class _AnnouncementsAdminPageState extends State<AnnouncementsAdminPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${AppLocalizations.of(context).page} $_page ${AppLocalizations.of(context).ofText} $_totalPages'),
+              Text('${appL10n().page} $_page ${appL10n().ofText} $_totalPages'),
               Row(
                 children: [
                   IconButton(

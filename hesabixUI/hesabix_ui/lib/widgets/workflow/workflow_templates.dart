@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../l10n/app_localizations.dart';
 
 /// کلاس برای مدیریت Workflow Templates
@@ -89,7 +90,7 @@ class WorkflowTemplates {
             {
               'id': 'action_1',
               'type': 'action',
-              'label': AppLocalizations.of(context).workflowSendEmailActionName,
+              'label': appL10n().workflowSendEmailActionName,
               'key': 'send_email',
               'position': {'x': 100, 'y': 250},
               'config': {
@@ -149,7 +150,7 @@ class WorkflowTemplates {
               'config': {
                 'action_type': 'create_notification',
                 'event_key': 'inventory.low',
-                'title': AppLocalizations.of(context).workflowTemplateInventoryLowName,
+                'title': appL10n().workflowTemplateInventoryLowName,
                 'message': 'موجودی محصول \$trigger_1.product_name به \$trigger_1.current_quantity رسیده است.',
                 'channels': ['inapp', 'email'],
                 'priority': 'high',
@@ -213,7 +214,7 @@ class WorkflowTemplates {
             {
               'id': 'trigger_1',
               'type': 'trigger',
-              'label': AppLocalizations.of(context).aiToolCreatePerson,
+              'label': appL10n().aiToolCreatePerson,
               'key': 'person.created',
               'position': {'x': 100, 'y': 100},
               'config': {
@@ -253,7 +254,7 @@ class WorkflowTemplates {
             {
               'id': 'trigger_1',
               'type': 'trigger',
-              'label': AppLocalizations.of(context).crmLdNewLead,
+              'label': appL10n().crmLdNewLead,
               'key': 'crm.lead.created',
               'position': {'x': 100, 'y': 100},
               'config': {
@@ -436,43 +437,43 @@ class WorkflowTemplates {
     ];
   }
 
-  static const Map<String, String> _fallbackNames = {
-    'invoice_sales_notification': AppLocalizations.of(context).workflowTemplateInvoiceSalesName,
-    'inventory_low_alert': AppLocalizations.of(context).workflowTemplateInventoryLowName,
-    'receipt_payment_log': AppLocalizations.of(context).workflowTemplateReceiptPaymentName,
-    'person_welcome': AppLocalizations.of(context).workflowTemplatePersonWelcomeName,
-    'crm_new_lead_notify': AppLocalizations.of(context).workflowTemplateCrmNewLeadNotifyName,
-    'crm_deal_won_log': AppLocalizations.of(context).workflowTemplateCrmDealWonLogName,
-    'receipt_payment_updated_notify': AppLocalizations.of(context).workflowTemplateReceiptUpdatedNotifyName,
+  static Map<String, String> get _fallbackNames => {
+    'invoice_sales_notification': appL10n().workflowTemplateInvoiceSalesName,
+    'inventory_low_alert': appL10n().workflowTemplateInventoryLowName,
+    'receipt_payment_log': appL10n().workflowTemplateReceiptPaymentName,
+    'person_welcome': appL10n().workflowTemplatePersonWelcomeName,
+    'crm_new_lead_notify': appL10n().workflowTemplateCrmNewLeadNotifyName,
+    'crm_deal_won_log': appL10n().workflowTemplateCrmDealWonLogName,
+    'receipt_payment_updated_notify': appL10n().workflowTemplateReceiptUpdatedNotifyName,
     'invoice_amount_branch': 'فاکتور فروش: شاخه مبلغ',
   };
-  static const Map<String, String> _fallbackDescs = {
-    'invoice_sales_notification': AppLocalizations.of(context).workflowTemplateInvoiceSalesDesc,
-    'inventory_low_alert': AppLocalizations.of(context).workflowTemplateInventoryLowDesc,
-    'receipt_payment_log': AppLocalizations.of(context).workflowTemplateReceiptPaymentDesc,
-    'person_welcome': AppLocalizations.of(context).workflowTemplatePersonWelcomeDesc,
-    'crm_new_lead_notify': AppLocalizations.of(context).workflowTemplateCrmNewLeadNotifyDesc,
-    'crm_deal_won_log': AppLocalizations.of(context).workflowTemplateCrmDealWonLogDesc,
+  static Map<String, String> get _fallbackDescs => {
+    'invoice_sales_notification': appL10n().workflowTemplateInvoiceSalesDesc,
+    'inventory_low_alert': appL10n().workflowTemplateInventoryLowDesc,
+    'receipt_payment_log': appL10n().workflowTemplateReceiptPaymentDesc,
+    'person_welcome': appL10n().workflowTemplatePersonWelcomeDesc,
+    'crm_new_lead_notify': appL10n().workflowTemplateCrmNewLeadNotifyDesc,
+    'crm_deal_won_log': appL10n().workflowTemplateCrmDealWonLogDesc,
     'receipt_payment_updated_notify': 'بعد از ویرایش دریافت/پرداخت اعلان درون‌برنامه',
     'invoice_amount_branch': 'با شرط ساده: مبلغ بالا یا پایین',
   };
-  static const Map<String, String> _fallbackCategories = {
-    'invoice_sales_notification': AppLocalizations.of(context).invoice,
-    'inventory_low_alert': AppLocalizations.of(context).inventory,
-    'receipt_payment_log': AppLocalizations.of(context).workflowCategoryFinancial,
-    'person_welcome': AppLocalizations.of(context).people,
+  static Map<String, String> get _fallbackCategories => {
+    'invoice_sales_notification': appL10n().invoice,
+    'inventory_low_alert': appL10n().inventory,
+    'receipt_payment_log': appL10n().workflowCategoryFinancial,
+    'person_welcome': appL10n().people,
     'crm_new_lead_notify': 'CRM',
     'crm_deal_won_log': 'CRM',
-    'receipt_payment_updated_notify': AppLocalizations.of(context).workflowCategoryFinancial,
-    'invoice_amount_branch': AppLocalizations.of(context).invoice,
+    'receipt_payment_updated_notify': appL10n().workflowCategoryFinancial,
+    'invoice_amount_branch': appL10n().invoice,
   };
 
   /// دریافت لیست templateهای موجود (fallback - ترجیحاً getLocalizedTemplates استفاده شود)
   static List<WorkflowTemplate> getTemplates() {
     return _buildTemplates(
-      (id) => _fallbackNames[id] ?? AppLocalizations.of(context).workflowTemplateDefault,
+      (id) => _fallbackNames[id] ?? appL10n().workflowTemplateDefault,
       (id) => _fallbackDescs[id] ?? '',
-      (id) => _fallbackCategories[id] ?? AppLocalizations.of(context).workflowTemplateDefault,
+      (id) => _fallbackCategories[id] ?? appL10n().workflowTemplateDefault,
     );
   }
 

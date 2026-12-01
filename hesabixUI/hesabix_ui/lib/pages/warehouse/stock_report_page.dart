@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/warehouse_service.dart';
 import '../../widgets/invoice/product_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
@@ -54,7 +55,7 @@ class _StockReportPageState extends State<StockReportPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
+        SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
       );
     } finally {
       if (mounted) {
@@ -67,12 +68,12 @@ class _StockReportPageState extends State<StockReportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).reportsInventoryStockTitle),
+        title: Text(appL10n().reportsInventoryStockTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadReport,
-            tooltip: AppLocalizations.of(context).refresh,
+            tooltip: appL10n().refresh,
           ),
         ],
       ),
@@ -87,7 +88,7 @@ class _StockReportPageState extends State<StockReportPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).filters,
+                    appL10n().filters,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
@@ -96,7 +97,7 @@ class _StockReportPageState extends State<StockReportPage> {
                       Expanded(
                         child: TextFormField(
                           decoration: InputDecoration(
-                            labelText: AppLocalizations.of(context).expiryReportAsOf,
+                            labelText: appL10n().expiryReportAsOf,
                             border: OutlineInputBorder(),
                           ),
                           readOnly: true,
@@ -124,7 +125,7 @@ class _StockReportPageState extends State<StockReportPage> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: CheckboxListTile(
-                          title: Text(AppLocalizations.of(context).showZeroStock),
+                          title: Text(appL10n().showZeroStock),
                           value: _includeZero,
                           onChanged: (value) {
                             setState(() => _includeZero = value ?? false);
@@ -148,7 +149,7 @@ class _StockReportPageState extends State<StockReportPage> {
                               _selectedWarehouseIds = id != null ? [id] : null;
                             });
                           },
-                          label: AppLocalizations.of(context).stkRptWarehouseFilterOptional,
+                          label: appL10n().stkRptWarehouseFilterOptional,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -165,7 +166,7 @@ class _StockReportPageState extends State<StockReportPage> {
                                   : null;
                             });
                           },
-                          label: AppLocalizations.of(context).stkRptProductFilterOptional,
+                          label: appL10n().stkRptProductFilterOptional,
                         ),
                       ),
                     ],
@@ -175,7 +176,7 @@ class _StockReportPageState extends State<StockReportPage> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       icon: const Icon(Icons.search),
-                      label: Text(AppLocalizations.of(context).searchInNameEmail),
+                      label: Text(appL10n().searchInNameEmail),
                       onPressed: _loadReport,
                     ),
                   ),
@@ -188,17 +189,17 @@ class _StockReportPageState extends State<StockReportPage> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _items.isEmpty
-                    ? Center(child: Text(AppLocalizations.of(context).businessesHubNoSearchResults))
+                    ? Center(child: Text(appL10n().businessesHubNoSearchResults))
                     : SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
                           columns: [
-                            DataColumn(label: Text(AppLocalizations.of(context).workflowFieldProductCode)),
-                            DataColumn(label: Text(AppLocalizations.of(context).workflowFieldProductName)),
-                            DataColumn(label: Text(AppLocalizations.of(context).warehouseCode)),
-                            DataColumn(label: Text(AppLocalizations.of(context).warehouseName)),
-                            DataColumn(label: Text(AppLocalizations.of(context).inventory)),
-                            DataColumn(label: Text(AppLocalizations.of(context).productCommercialInsightsUnitShortLabel)),
+                            DataColumn(label: Text(appL10n().workflowFieldProductCode)),
+                            DataColumn(label: Text(appL10n().workflowFieldProductName)),
+                            DataColumn(label: Text(appL10n().warehouseCode)),
+                            DataColumn(label: Text(appL10n().warehouseName)),
+                            DataColumn(label: Text(appL10n().inventory)),
+                            DataColumn(label: Text(appL10n().productCommercialInsightsUnitShortLabel)),
                           ],
                           rows: _items.map<DataRow>((item) {
                             return DataRow(

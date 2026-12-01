@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../models/warehouse_model.dart';
 import '../../services/warehouse_service.dart';
@@ -164,7 +165,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       }
 
       if (mounted) {
-        final msg = widget.warehouse == null ? AppLocalizations.of(context).whFrmTheWarehouseWasCreated : AppLocalizations.of(context).whFrmTheWarehouseWasUpdated;
+        final msg = widget.warehouse == null ? appL10n().whFrmTheWarehouseWasCreated : appL10n().whFrmTheWarehouseWasUpdated;
         // SnackBarHelper با navigatorKey/overlay کار می‌کند و روی دیالوگ/باتم‌شیت هم نمایش داده می‌شود.
         SnackBarHelper.showSuccess(context, message: msg);
         Navigator.of(context).pop(true);
@@ -173,16 +174,16 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
     } catch (e) {
       if (mounted) {
         final errorStr = e.toString();
-        if (errorStr.contains('DUPLICATE_WAREHOUSE_CODE') || errorStr.contains(AppLocalizations.of(context).whFrmDuplicate)) {
+        if (errorStr.contains('DUPLICATE_WAREHOUSE_CODE') || errorStr.contains(appL10n().whFrmDuplicate)) {
           setState(() {
-            _errorMessage = AppLocalizations.of(context).whFrmThatWarehouseCodeIsAlreadyUsed;
+            _errorMessage = appL10n().whFrmThatWarehouseCodeIsAlreadyUsed;
           });
         } else {
           setState(() {
-            _errorMessage = AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.userMessage(e)}');
+            _errorMessage = appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e)}');
           });
         }
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) {
@@ -260,7 +261,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  isEditing ? AppLocalizations.of(context).whFrmEditWarehouse : AppLocalizations.of(context).addWarehouse,
+                  isEditing ? appL10n().whFrmEditWarehouse : appL10n().addWarehouse,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: theme.colorScheme.onPrimary,
                     fontWeight: FontWeight.bold,
@@ -340,7 +341,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
             children: [
               TextButton(
                 onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               const SizedBox(width: 12),
               FilledButton(
@@ -351,7 +352,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(AppLocalizations.of(context).save),
+                    : Text(appL10n().save),
               ),
             ],
           ),
@@ -371,7 +372,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppLocalizations.of(context).warehouseCode,
+                  appL10n().warehouseCode,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -389,8 +390,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                             }
                           });
                         },
-                  title: Text(AppLocalizations.of(context).whFrmGenerateCodeAutomatically),
-                  subtitle: Text(AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically),
+                  title: Text(appL10n().whFrmGenerateCodeAutomatically),
+                  subtitle: Text(appL10n().crmActTheCodeIsGeneratedAutomatically),
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
@@ -403,8 +404,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               controller: _codeController,
               enabled: !_autoGenerateCode || widget.warehouse != null,
               decoration: InputDecoration(
-                labelText: AppLocalizations.of(context).code,
-                hintText: _autoGenerateCode ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).whFrmEnterTheWarehouseCode,
+                labelText: appL10n().code,
+                hintText: _autoGenerateCode ? appL10n().crmActTheCodeIsGeneratedAutomatically : appL10n().whFrmEnterTheWarehouseCode,
                 prefixIcon: const Icon(Icons.qr_code),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -418,7 +419,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
               ],
               validator: (value) {
                 if (!_autoGenerateCode && (value == null || value.trim().isEmpty)) {
-                  return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseCode;
+                  return appL10n().whFrmPleaseEnterTheWarehouseCode;
                 }
                 return null;
               },
@@ -432,7 +433,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).warehouseCode,
+          appL10n().warehouseCode,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -454,8 +455,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                           }
                         });
                       },
-                title: Text(AppLocalizations.of(context).whFrmGenerateCodeAutomatically),
-                subtitle: Text(AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically),
+                title: Text(appL10n().whFrmGenerateCodeAutomatically),
+                subtitle: Text(appL10n().crmActTheCodeIsGeneratedAutomatically),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
@@ -467,8 +468,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
           controller: _codeController,
           enabled: !_autoGenerateCode || widget.warehouse != null,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).code,
-            hintText: _autoGenerateCode ? AppLocalizations.of(context).crmActTheCodeIsGeneratedAutomatically : AppLocalizations.of(context).whFrmEnterTheWarehouseCode,
+            labelText: appL10n().code,
+            hintText: _autoGenerateCode ? appL10n().crmActTheCodeIsGeneratedAutomatically : appL10n().whFrmEnterTheWarehouseCode,
             prefixIcon: const Icon(Icons.qr_code),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -482,7 +483,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
           ],
           validator: (value) {
             if (!_autoGenerateCode && (value == null || value.trim().isEmpty)) {
-              return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseCode;
+              return appL10n().whFrmPleaseEnterTheWarehouseCode;
             }
             return null;
           },
@@ -497,7 +498,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).adminStorageFormSectionBasic,
+            appL10n().adminStorageFormSectionBasic,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -510,7 +511,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).whFrmWarehouseName,
+                    labelText: appL10n().whFrmWarehouseName,
                     prefixIcon: const Icon(Icons.warehouse),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -518,7 +519,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseName;
+                      return appL10n().whFrmPleaseEnterTheWarehouseName;
                     }
                     return null;
                   },
@@ -529,7 +530,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _descriptionController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
+                    labelText: appL10n().reportTemplateFieldDescription,
                     prefixIcon: const Icon(Icons.description),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -548,7 +549,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).adminStorageFormSectionBasic,
+          appL10n().adminStorageFormSectionBasic,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -557,7 +558,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _nameController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).whFrmWarehouseName,
+            labelText: appL10n().whFrmWarehouseName,
             prefixIcon: const Icon(Icons.warehouse),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -565,7 +566,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return AppLocalizations.of(context).whFrmPleaseEnterTheWarehouseName;
+              return appL10n().whFrmPleaseEnterTheWarehouseName;
             }
             return null;
           },
@@ -574,7 +575,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _descriptionController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).reportTemplateFieldDescription,
+            labelText: appL10n().reportTemplateFieldDescription,
             prefixIcon: const Icon(Icons.description),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -592,7 +593,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context).businessContactInfo,
+            appL10n().businessContactInfo,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -605,7 +606,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _warehouseKeeperController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).whFrmWarehouseKeeper,
+                    labelText: appL10n().whFrmWarehouseKeeper,
                     prefixIcon: const Icon(Icons.person),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -618,7 +619,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _phoneController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).userPhone,
+                    labelText: appL10n().userPhone,
                     prefixIcon: const Icon(Icons.phone),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -642,7 +643,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _addressController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).address,
+                    labelText: appL10n().address,
                     prefixIcon: const Icon(Icons.location_on),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -656,7 +657,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 child: TextFormField(
                   controller: _postalCodeController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context).postalCode,
+                    labelText: appL10n().postalCode,
                     prefixIcon: const Icon(Icons.markunread_mailbox),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -679,7 +680,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).businessContactInfo,
+          appL10n().businessContactInfo,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -688,7 +689,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _warehouseKeeperController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).whFrmWarehouseKeeper,
+            labelText: appL10n().whFrmWarehouseKeeper,
             prefixIcon: const Icon(Icons.person),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -699,7 +700,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _phoneController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).userPhone,
+            labelText: appL10n().userPhone,
             prefixIcon: const Icon(Icons.phone),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -714,7 +715,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _addressController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).address,
+            labelText: appL10n().address,
             prefixIcon: const Icon(Icons.location_on),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -726,7 +727,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
         TextFormField(
           controller: _postalCodeController,
           decoration: InputDecoration(
-            labelText: AppLocalizations.of(context).postalCode,
+            labelText: appL10n().postalCode,
             prefixIcon: const Icon(Icons.markunread_mailbox),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -747,7 +748,7 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context).settings,
+          appL10n().settings,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -766,8 +767,8 @@ class _WarehouseFormDialogState extends State<WarehouseFormDialog> {
                 _isDefault = value ?? false;
               });
             },
-            title: Text(AppLocalizations.of(context).prInvDefaultWarehouse),
-            subtitle: Text(AppLocalizations.of(context).whFrmThisWarehouseWillBeTheDefault),
+            title: Text(appL10n().prInvDefaultWarehouse),
+            subtitle: Text(appL10n().whFrmThisWarehouseWillBeTheDefault),
             controlAffinity: ListTileControlAffinity.leading,
           ),
         ),

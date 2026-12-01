@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/business_nav.dart';
@@ -63,7 +64,7 @@ class _ReportsPageState extends State<ReportsPage> {
     if (id == null || id.isEmpty) return;
     if (!_marketplacePluginsResolved) return;
     if (!mounted) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final sections = _buildData(context, t: t);
     if (!sections.any((s) => s.id == id)) return;
     if (_selectedSectionId == id) return;
@@ -246,7 +247,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('reports')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -389,7 +390,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   Widget _buildSearchBar(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final catalog = context.reportsCatalog;
     final hasText = _searchController.text.trim().isNotEmpty;
     return SizedBox(
@@ -430,7 +431,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   Widget _buildSearchResultsHeader(BuildContext context, {required int count}) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final catalog = context.reportsCatalog;
     final textTheme = Theme.of(context).textTheme;
     return Row(
@@ -515,7 +516,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   Widget _buildSectionTile(BuildContext context, _ReportSection section) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final catalog = context.reportsCatalog;
     final textTheme = Theme.of(context).textTheme;
     final width = MediaQuery.of(context).size.width;
@@ -566,7 +567,7 @@ class _ReportsPageState extends State<ReportsPage> {
     String? subtitleOverride,
   }) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final catalog = context.reportsCatalog;
     final textTheme = Theme.of(context).textTheme;
     final canOpen = _canOpen(item);
@@ -641,7 +642,7 @@ class _ReportsPageState extends State<ReportsPage> {
     bool wrapInCard = true,
   }) {
     final cs = Theme.of(context).colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final catalog = context.reportsCatalog;
     final textTheme = Theme.of(context).textTheme;
     final canOpen = _canOpen(item);
@@ -714,7 +715,7 @@ class _ReportsPageState extends State<ReportsPage> {
   }
 
   void _openReport(BuildContext context, _ReportLink item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canOpen(item)) return _showAccessDenied(context, t);
     _recordRecent(item.key);
     final prefix = '/business/${widget.businessId}/';
@@ -730,7 +731,7 @@ class _ReportsPageState extends State<ReportsPage> {
     BuildContext context,
     List<_ReportSection> sections,
   ) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final catalog = context.reportsCatalog;
     final textTheme = Theme.of(context).textTheme;
@@ -777,7 +778,7 @@ class _ReportsPageState extends State<ReportsPage> {
     List<_ReportSection> sections, {
     required bool isSearching,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final catalog = context.reportsCatalog;
     return Column(
@@ -830,7 +831,7 @@ class _ReportsPageState extends State<ReportsPage> {
       return <Widget>[
         _buildDesktopSectionHeader(
           context,
-          title: AppLocalizations.of(context).reports,
+          title: appL10n().reports,
           icon: Icons.assessment,
           count: sorted.length,
         ),
@@ -851,7 +852,7 @@ class _ReportsPageState extends State<ReportsPage> {
       return <Widget>[
         _buildEmptyState(
           context,
-          message: AppLocalizations.of(context).reportsSearchNoResults,
+          message: appL10n().reportsSearchNoResults,
         ),
       ];
     }
@@ -883,7 +884,7 @@ class _ReportsPageState extends State<ReportsPage> {
     required IconData icon,
     required int count,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final catalog = context.reportsCatalog;
     final textTheme = Theme.of(context).textTheme;
@@ -951,7 +952,7 @@ class _ReportsPageState extends State<ReportsPage> {
     required String query,
   }) {
     final q = _normalizeQuery(query);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return items.where((e) {
       final hay = <String>[
         e.title,
@@ -1039,7 +1040,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsKardexSubtitle,
             icon: Icons.view_kanban,
             route: '/business/$b/reports/kardex',
-            keywords: [AppLocalizations.of(context).rptLeftKardex, 'kardex', AppLocalizations.of(context).rptLeftDetail, AppLocalizations.of(context).rptLeftTransaction],
+            keywords: [appL10n().rptLeftKardex, 'kardex', appL10n().rptLeftDetail, appL10n().rptLeftTransaction],
             permissionSection: 'reports',
           ),
           _ReportLink(
@@ -1064,7 +1065,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsInstallmentsSubtitle,
             icon: Icons.payments_outlined,
             route: '/business/$b/installments-report',
-            keywords: [AppLocalizations.of(context).loanFacilityScheduleSection, AppLocalizations.of(context).distributionChequeDueDate],
+            keywords: [appL10n().loanFacilityScheduleSection, appL10n().distributionChequeDueDate],
             permissionSection: 'invoices',
           ),
           _ReportLink(
@@ -1073,7 +1074,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsDebtorsSubtitle,
             icon: Icons.trending_down,
             route: '/business/$b/reports/debtors',
-            keywords: [AppLocalizations.of(context).debit, 'debtors'],
+            keywords: [appL10n().debit, 'debtors'],
             permissionSection: 'people',
           ),
           _ReportLink(
@@ -1082,7 +1083,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsCreditorsSubtitle,
             icon: Icons.trending_up,
             route: '/business/$b/reports/creditors',
-            keywords: [AppLocalizations.of(context).credit, 'creditors'],
+            keywords: [appL10n().credit, 'creditors'],
             permissionSection: 'people',
           ),
           _ReportLink(
@@ -1122,17 +1123,17 @@ class _ReportsPageState extends State<ReportsPage> {
             icon: Icons.receipt_long,
             route: '/business/$b/reports/people-transactions',
             keywords: [
-              AppLocalizations.of(context).rptLeftTransaction,
-              AppLocalizations.of(context).repairShopReceived,
-              AppLocalizations.of(context).installmentsTablePaid,
-              AppLocalizations.of(context).rptLeftSubsidiary,
-              AppLocalizations.of(context).rptLeftFullSubsidiary,
-              AppLocalizations.of(context).fixedAssetsCounterparty,
-              AppLocalizations.of(context).docDlgAccountCard,
-              AppLocalizations.of(context).rptLeftPurchaseDetail,
-              AppLocalizations.of(context).rptLeftSalesDetail,
-              AppLocalizations.of(context).rptLeftSupplier,
-              AppLocalizations.of(context).personTypeCustomer,
+              appL10n().rptLeftTransaction,
+              appL10n().repairShopReceived,
+              appL10n().installmentsTablePaid,
+              appL10n().rptLeftSubsidiary,
+              appL10n().rptLeftFullSubsidiary,
+              appL10n().fixedAssetsCounterparty,
+              appL10n().docDlgAccountCard,
+              appL10n().rptLeftPurchaseDetail,
+              appL10n().rptLeftSalesDetail,
+              appL10n().rptLeftSupplier,
+              appL10n().personTypeCustomer,
             ],
             permissionSection: 'people_transactions',
           ),
@@ -1149,7 +1150,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsDistributionDashboardSubtitle,
             icon: Icons.analytics_outlined,
             route: '/business/$b/reports/distribution-dashboard',
-            keywords: [AppLocalizations.of(context).rptLeftVisit, AppLocalizations.of(context).aNotificationEventTypesAdminDistribution, AppLocalizations.of(context).distributionTabReturns, 'distribution'],
+            keywords: [appL10n().rptLeftVisit, appL10n().aNotificationEventTypesAdminDistribution, appL10n().distributionTabReturns, 'distribution'],
             permissionSection: 'distribution',
             marketplacePluginCode: 'distribution',
           ),
@@ -1166,7 +1167,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsItemMovementsSubtitle,
             icon: Icons.sync_alt,
             route: '/business/$b/reports/item-movements',
-            keywords: [AppLocalizations.of(context).reportsItemMovementsTitle, 'movements'],
+            keywords: [appL10n().reportsItemMovementsTitle, 'movements'],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1175,7 +1176,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsInventoryKardexSubtitle,
             icon: Icons.storage,
             route: '/business/$b/reports/inventory-kardex',
-            keywords: [AppLocalizations.of(context).rptLeftKardex2, AppLocalizations.of(context).advancedProductionColWarehouse, 'fifo', 'lifo'],
+            keywords: [appL10n().rptLeftKardex2, appL10n().advancedProductionColWarehouse, 'fifo', 'lifo'],
             permissionSection: 'warehouses',
           ),
           _ReportLink(
@@ -1184,7 +1185,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsInventoryStockSubtitle,
             icon: Icons.inventory_2_outlined,
             route: '/business/$b/reports/inventory-stock',
-            keywords: [AppLocalizations.of(context).inventory, AppLocalizations.of(context).advancedProductionColWarehouse],
+            keywords: [appL10n().inventory, appL10n().advancedProductionColWarehouse],
             permissionSection: 'warehouses',
           ),
           _ReportLink(
@@ -1193,7 +1194,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsStockCountSubtitle,
             icon: Icons.inventory,
             route: '/business/$b/reports/stock-count',
-            keywords: [AppLocalizations.of(context).rptLeftStockCount, AppLocalizations.of(context).docTypeAdjustment],
+            keywords: [appL10n().rptLeftStockCount, appL10n().docTypeAdjustment],
             permissionSection: 'warehouse_transfers',
           ),
           _ReportLink(
@@ -1202,7 +1203,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsSalesByProductSubtitle,
             icon: Icons.shopping_cart_checkout,
             route: '/business/$b/reports/sales-by-product',
-            keywords: [AppLocalizations.of(context).sales, AppLocalizations.of(context).product],
+            keywords: [appL10n().sales, appL10n().product],
             permissionSection: 'invoices',
           ),
         ],
@@ -1218,7 +1219,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsWarehouseDocumentsSummarySubtitle,
             icon: Icons.summarize,
             route: '/business/$b/reports/warehouse-documents-summary',
-            keywords: [AppLocalizations.of(context).rptLeftTransfer, AppLocalizations.of(context).aZohalStatisticsPageSummary],
+            keywords: [appL10n().rptLeftTransfer, appL10n().aZohalStatisticsPageSummary],
             permissionSection: 'warehouse_transfers',
           ),
           _ReportLink(
@@ -1227,7 +1228,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsSlowMovingItemsSubtitle,
             icon: Icons.trending_down,
             route: '/business/$b/reports/slow-moving-items',
-            keywords: [AppLocalizations.of(context).rptLeftSlowMoving, AppLocalizations.of(context).rptLeftNonMoving],
+            keywords: [appL10n().rptLeftSlowMoving, appL10n().rptLeftNonMoving],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1236,7 +1237,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsCriticalStockSubtitle,
             icon: Icons.warning_amber,
             route: '/business/$b/reports/critical-stock',
-            keywords: [AppLocalizations.of(context).notificationCenterLevelCritical, AppLocalizations.of(context).rptLeftShortage],
+            keywords: [appL10n().notificationCenterLevelCritical, appL10n().rptLeftShortage],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1245,7 +1246,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsExpiryStockSubtitle,
             icon: Icons.event_busy,
             route: '/business/$b/reports/expiry-stock',
-            keywords: [AppLocalizations.of(context).personShareExpiry, AppLocalizations.of(context).rptLeftLot, AppLocalizations.of(context).expiryColManufacturing, AppLocalizations.of(context).rptLeftPerishable, 'expiry', 'lot'],
+            keywords: [appL10n().personShareExpiry, appL10n().rptLeftLot, appL10n().expiryColManufacturing, appL10n().rptLeftPerishable, 'expiry', 'lot'],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1254,7 +1255,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsInterWarehouseTransfersSubtitle,
             icon: Icons.swap_horiz,
             route: '/business/$b/reports/inter-warehouse-transfers',
-            keywords: [AppLocalizations.of(context).transfers, AppLocalizations.of(context).rptLeftInterWarehouse],
+            keywords: [appL10n().transfers, appL10n().rptLeftInterWarehouse],
             permissionSection: 'warehouse_transfers',
           ),
           _ReportLink(
@@ -1263,7 +1264,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsAdjustmentDocumentsSubtitle,
             icon: Icons.tune,
             route: '/business/$b/reports/adjustment-documents',
-            keywords: [AppLocalizations.of(context).docTypeAdjustment, AppLocalizations.of(context).rpDifference],
+            keywords: [appL10n().docTypeAdjustment, appL10n().rpDifference],
             permissionSection: 'warehouse_transfers',
           ),
           _ReportLink(
@@ -1272,7 +1273,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsWarehousePerformanceSubtitle,
             icon: Icons.analytics,
             route: '/business/$b/reports/warehouse-performance',
-            keywords: [AppLocalizations.of(context).workflowPerformance, AppLocalizations.of(context).advancedProductionColWarehouse],
+            keywords: [appL10n().workflowPerformance, appL10n().advancedProductionColWarehouse],
             permissionSection: 'warehouses',
           ),
           _ReportLink(
@@ -1281,7 +1282,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsProductMovementHistorySubtitle,
             icon: Icons.history,
             route: '/business/$b/reports/product-movement-history',
-            keywords: [AppLocalizations.of(context).history, AppLocalizations.of(context).rptLeftItemMovement],
+            keywords: [appL10n().history, appL10n().rptLeftItemMovement],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1290,7 +1291,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsInventoryValuationSubtitle,
             icon: Icons.attach_money,
             route: '/business/$b/reports/inventory-valuation',
-            keywords: [AppLocalizations.of(context).rptLeftValue, AppLocalizations.of(context).rptLeftIrr],
+            keywords: [appL10n().rptLeftValue, appL10n().rptLeftIrr],
             permissionSection: 'warehouses',
           ),
           _ReportLink(
@@ -1299,7 +1300,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsPendingDocumentsSubtitle,
             icon: Icons.pending_actions,
             route: '/business/$b/reports/pending-documents',
-            keywords: ['draft', AppLocalizations.of(context).pending],
+            keywords: ['draft', appL10n().pending],
             permissionSection: 'warehouse_transfers',
           ),
           _ReportLink(
@@ -1308,7 +1309,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsInventoryTurnoverSubtitle,
             icon: Icons.autorenew,
             route: '/business/$b/reports/inventory-turnover',
-            keywords: [AppLocalizations.of(context).rptLeftInventoryTurnover, 'turnover'],
+            keywords: [appL10n().rptLeftInventoryTurnover, 'turnover'],
             permissionSection: 'warehouses',
           ),
         ],
@@ -1324,7 +1325,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsBankAccountsTurnoverSubtitle,
             icon: Icons.account_balance,
             route: '/business/$b/reports/bank-accounts-turnover',
-            keywords: [AppLocalizations.of(context).accountTypeBank, AppLocalizations.of(context).rptLeftTurnover],
+            keywords: [appL10n().accountTypeBank, appL10n().rptLeftTurnover],
             permissionSection: 'bank_accounts',
           ),
           _ReportLink(
@@ -1333,7 +1334,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsCashPettyTurnoverSubtitle,
             icon: Icons.savings,
             route: '/business/$b/reports/cash-petty-turnover',
-            keywords: [AppLocalizations.of(context).cashBox, AppLocalizations.of(context).fixedAssetsCounterpartyPetty],
+            keywords: [appL10n().cashBox, appL10n().fixedAssetsCounterpartyPetty],
             permissionSection: 'cash',
           ),
           _ReportLink(
@@ -1342,7 +1343,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsChecksSubtitle,
             icon: Icons.payments_outlined,
             route: '/business/$b/checks',
-            keywords: [AppLocalizations.of(context).checks, 'checks'],
+            keywords: [appL10n().checks, 'checks'],
             permissionSection: 'checks',
           ),
         ],
@@ -1358,7 +1359,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsDailySalesSubtitle,
             icon: Icons.today,
             route: '/business/$b/reports/daily-sales',
-            keywords: [AppLocalizations.of(context).sales, AppLocalizations.of(context).systemReportGranularityDay],
+            keywords: [appL10n().sales, appL10n().systemReportGranularityDay],
             permissionSection: 'invoices',
           ),
           _ReportLink(
@@ -1367,7 +1368,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsMonthlySalesSubtitle,
             icon: Icons.calendar_month,
             route: '/business/$b/reports/monthly-sales',
-            keywords: [AppLocalizations.of(context).sales, AppLocalizations.of(context).systemReportGranularityMonth],
+            keywords: [appL10n().sales, appL10n().systemReportGranularityMonth],
             permissionSection: 'invoices',
           ),
           _ReportLink(
@@ -1376,7 +1377,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsTopCustomersSubtitle,
             icon: Icons.emoji_events_outlined,
             route: '/business/$b/reports/top-customers',
-            keywords: [AppLocalizations.of(context).reportsTopCustomersTitle, AppLocalizations.of(context).rptLeftRank],
+            keywords: [appL10n().reportsTopCustomersTitle, appL10n().rptLeftRank],
             permissionSection: 'invoices',
           ),
         ],
@@ -1392,7 +1393,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsDailyPurchasesSubtitle,
             icon: Icons.today,
             route: '/business/$b/reports/daily-purchases',
-            keywords: [AppLocalizations.of(context).buy, AppLocalizations.of(context).systemReportGranularityDay],
+            keywords: [appL10n().buy, appL10n().systemReportGranularityDay],
             permissionSection: 'accounting_documents',
           ),
           _ReportLink(
@@ -1401,7 +1402,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsTopSuppliersSubtitle,
             icon: Icons.handshake,
             route: '/business/$b/reports/top-suppliers',
-            keywords: [AppLocalizations.of(context).rptLeftSupplier, AppLocalizations.of(context).rptLeftTop],
+            keywords: [appL10n().rptLeftSupplier, appL10n().rptLeftTop],
             permissionSection: 'accounting_documents',
           ),
         ],
@@ -1417,7 +1418,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsMaterialsConsumptionSubtitle,
             icon: Icons.dataset_outlined,
             route: '/business/$b/reports/materials-consumption',
-            keywords: [AppLocalizations.of(context).advancedProductionReportConsumption, AppLocalizations.of(context).bomMaterials],
+            keywords: [appL10n().advancedProductionReportConsumption, appL10n().bomMaterials],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1426,7 +1427,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsProductionSubtitle,
             icon: Icons.precision_manufacturing_outlined,
             route: '/business/$b/reports/production',
-            keywords: [AppLocalizations.of(context).invoiceTypeProduction, AppLocalizations.of(context).invoiceTypeWaste],
+            keywords: [appL10n().invoiceTypeProduction, appL10n().invoiceTypeWaste],
             permissionSection: 'products',
           ),
           _ReportLink(
@@ -1435,7 +1436,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.advancedProductionMenu,
             icon: Icons.list_alt_outlined,
             route: '/business/$b/advanced-production?report=orders',
-            keywords: [AppLocalizations.of(context).rptLeftProductionOrder, 'advanced production'],
+            keywords: [appL10n().rptLeftProductionOrder, 'advanced production'],
             permissionSection: 'advanced_production',
             marketplacePluginCode: 'advanced_production',
           ),
@@ -1445,7 +1446,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.advancedProductionMenu,
             icon: Icons.running_with_errors_outlined,
             route: '/business/$b/advanced-production?report=overdue',
-            keywords: [AppLocalizations.of(context).rptLeftOverdue, 'overdue'],
+            keywords: [appL10n().rptLeftOverdue, 'overdue'],
             permissionSection: 'advanced_production',
             marketplacePluginCode: 'advanced_production',
           ),
@@ -1455,7 +1456,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.advancedProductionValuationNote,
             icon: Icons.price_change_outlined,
             route: '/business/$b/advanced-production?report=order_costing',
-            keywords: [AppLocalizations.of(context).rptLeftCost, 'cost'],
+            keywords: [appL10n().rptLeftCost, 'cost'],
             permissionSection: 'advanced_production',
             marketplacePluginCode: 'advanced_production',
           ),
@@ -1465,7 +1466,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.advancedProductionMenu,
             icon: Icons.inventory_outlined,
             route: '/business/$b/advanced-production?report=material_shortage',
-            keywords: [AppLocalizations.of(context).advancedProductionReportShortage, 'shortage'],
+            keywords: [appL10n().advancedProductionReportShortage, 'shortage'],
             permissionSection: 'advanced_production',
             marketplacePluginCode: 'advanced_production',
           ),
@@ -1475,7 +1476,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.advancedProductionMenu,
             icon: Icons.compare_arrows,
             route: '/business/$b/advanced-production?report=material_variance',
-            keywords: [AppLocalizations.of(context).rptLeftVariance, 'variance'],
+            keywords: [appL10n().rptLeftVariance, 'variance'],
             permissionSection: 'advanced_production',
             marketplacePluginCode: 'advanced_production',
           ),
@@ -1492,7 +1493,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsTrialBalanceSubtitle,
             icon: Icons.grid_on,
             route: '/business/$b/reports/trial-balance',
-            keywords: [AppLocalizations.of(context).alignment, AppLocalizations.of(context).aSystemScriptsPageDryRun],
+            keywords: [appL10n().alignment, appL10n().aSystemScriptsPageDryRun],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1502,7 +1503,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsBalanceSheetSubtitle,
             icon: Icons.account_balance,
             route: '/business/$b/reports/balance-sheet',
-            keywords: [AppLocalizations.of(context).reportsBalanceSheetTitle, AppLocalizations.of(context).rptLeftFinancialPosition, AppLocalizations.of(context).rptLeftAsset, AppLocalizations.of(context).rptLeftLiability],
+            keywords: [appL10n().reportsBalanceSheetTitle, appL10n().rptLeftFinancialPosition, appL10n().rptLeftAsset, appL10n().rptLeftLiability],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1512,7 +1513,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsFinancialPackageSubtitle,
             icon: Icons.folder_special_outlined,
             route: '/business/$b/reports/financial-package',
-            keywords: [AppLocalizations.of(context).closed, AppLocalizations.of(context).rptLeftFinancialReport, AppLocalizations.of(context).alignment, AppLocalizations.of(context).reportsProfitLossSection],
+            keywords: [appL10n().closed, appL10n().rptLeftFinancialReport, appL10n().alignment, appL10n().reportsProfitLossSection],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1522,7 +1523,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsGeneralLedgerSubtitle,
             icon: Icons.menu_book_outlined,
             route: '/business/$b/reports/general-ledger',
-            keywords: [AppLocalizations.of(context).reportsGeneralLedgerTitle, 'ledger'],
+            keywords: [appL10n().reportsGeneralLedgerTitle, 'ledger'],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1532,7 +1533,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsJournalLedgerSubtitle,
             icon: Icons.book_outlined,
             route: '/business/$b/reports/journal-ledger',
-            keywords: [AppLocalizations.of(context).reportsJournalLedgerTitle, 'journal'],
+            keywords: [appL10n().reportsJournalLedgerTitle, 'journal'],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1542,7 +1543,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsAccountsReviewSubtitle,
             icon: Icons.account_tree,
             route: '/business/$b/reports/accounts-review',
-            keywords: [AppLocalizations.of(context).rptLeftAccountReview, AppLocalizations.of(context).rptLeftTree],
+            keywords: [appL10n().rptLeftAccountReview, appL10n().rptLeftTree],
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
           _ReportLink(
@@ -1578,7 +1579,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsPnlPeriodSubtitle,
             icon: Icons.show_chart,
             route: '/business/$b/reports/pnl-period',
-            keywords: [AppLocalizations.of(context).reportsProfitLossSection, AppLocalizations.of(context).systemReportPeriodColumn],
+            keywords: [appL10n().reportsProfitLossSection, appL10n().systemReportPeriodColumn],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1588,7 +1589,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsPnlCumulativeSubtitle,
             icon: Icons.query_stats,
             route: '/business/$b/reports/pnl-cumulative',
-            keywords: [AppLocalizations.of(context).reportsProfitLossSection, AppLocalizations.of(context).rptLeftCumulative],
+            keywords: [appL10n().reportsProfitLossSection, appL10n().rptLeftCumulative],
             permissionSection: 'accounting_documents',
             marketplacePluginCode: kAdvancedAccountingPluginCode,
           ),
@@ -1605,7 +1606,7 @@ class _ReportsPageState extends State<ReportsPage> {
             subtitle: t.reportsActivityLogsSubtitle,
             icon: Icons.history,
             route: '/business/$b/reports/activity-logs',
-            keywords: [AppLocalizations.of(context).workflowLogs, AppLocalizations.of(context).rptLeftActivity, AppLocalizations.of(context).system],
+            keywords: [appL10n().workflowLogs, appL10n().rptLeftActivity, appL10n().system],
             permissionSection: 'settings',
             permissionAction: 'read',
           ),
@@ -1626,7 +1627,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.reportsBasalamOverviewSubtitle,
               icon: Icons.insights_outlined,
               route: '/business/$b/reports/basalam/overview',
-              keywords: [AppLocalizations.of(context).basalamIntegrationMenuTitle, 'basalam', AppLocalizations.of(context).rptLeftWebhook, 'webhook', 'dlq'],
+              keywords: [appL10n().basalamIntegrationMenuTitle, 'basalam', appL10n().rptLeftWebhook, 'webhook', 'dlq'],
               permissionSection: 'reports',
               permissionSection2: 'basalam',
               marketplacePluginCode: 'basalam_connector',
@@ -1637,7 +1638,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.reportsBasalamSyncedInvoicesSubtitle,
               icon: Icons.receipt_long_outlined,
               route: '/business/$b/reports/basalam/synced-invoices',
-              keywords: [AppLocalizations.of(context).basalamIntegrationMenuTitle, AppLocalizations.of(context).invoice, AppLocalizations.of(context).rptLeftOrder, 'sync'],
+              keywords: [appL10n().basalamIntegrationMenuTitle, appL10n().invoice, appL10n().rptLeftOrder, 'sync'],
               permissionSection: 'reports',
               permissionSection2: 'basalam',
               marketplacePluginCode: 'basalam_connector',
@@ -1648,7 +1649,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.reportsBasalamDeadLetterSubtitle,
               icon: Icons.error_outline,
               route: '/business/$b/reports/basalam/dead-letter',
-              keywords: [AppLocalizations.of(context).basalamIntegrationMenuTitle, 'dlq', AppLocalizations.of(context).rptLeftQueue, AppLocalizations.of(context).error],
+              keywords: [appL10n().basalamIntegrationMenuTitle, 'dlq', appL10n().rptLeftQueue, appL10n().error],
               permissionSection: 'reports',
               permissionSection2: 'basalam',
               marketplacePluginCode: 'basalam_connector',
@@ -1659,7 +1660,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.reportsBasalamProductConflictsSubtitle,
               icon: Icons.warning_amber_outlined,
               route: '/business/$b/reports/basalam/product-conflicts',
-              keywords: [AppLocalizations.of(context).basalamIntegrationMenuTitle, AppLocalizations.of(context).rptLeftConflict, AppLocalizations.of(context).workflowConfigProduct, 'conflict'],
+              keywords: [appL10n().basalamIntegrationMenuTitle, appL10n().rptLeftConflict, appL10n().workflowConfigProduct, 'conflict'],
               permissionSection: 'reports',
               permissionSection2: 'basalam',
               marketplacePluginCode: 'basalam_connector',
@@ -1682,7 +1683,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportRegisterSubtitle,
               icon: Icons.inventory_2_outlined,
               route: '/business/$b/reports/fixed-assets?kind=register',
-              keywords: [AppLocalizations.of(context).rptLeftAssets, AppLocalizations.of(context).rptLeftLedger, AppLocalizations.of(context).rptLeftFixedAsset, 'nbv', 'register'],
+              keywords: [appL10n().rptLeftAssets, appL10n().rptLeftLedger, appL10n().rptLeftFixedAsset, 'nbv', 'register'],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1692,7 +1693,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportClassSummarySubtitle,
               icon: Icons.account_tree_outlined,
               route: '/business/$b/reports/fixed-assets?kind=class_summary',
-              keywords: [AppLocalizations.of(context).rptLeftTurnover, AppLocalizations.of(context).fixedAssetsClass, AppLocalizations.of(context).rptLeftDisclosure, AppLocalizations.of(context).rptLeftStandard11, 'rollforward'],
+              keywords: [appL10n().rptLeftTurnover, appL10n().fixedAssetsClass, appL10n().rptLeftDisclosure, appL10n().rptLeftStandard11, 'rollforward'],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1702,7 +1703,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportDepreciationSubtitle,
               icon: Icons.calculate_outlined,
               route: '/business/$b/reports/fixed-assets?kind=depreciation',
-              keywords: [AppLocalizations.of(context).fixedAssetsDepreciationTab, AppLocalizations.of(context).systemReportGranularityMonth, AppLocalizations.of(context).rptLeftArticle149],
+              keywords: [appL10n().fixedAssetsDepreciationTab, appL10n().systemReportGranularityMonth, appL10n().rptLeftArticle149],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1712,7 +1713,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportAcquisitionsSubtitle,
               icon: Icons.add_box_outlined,
               route: '/business/$b/reports/fixed-assets?kind=acquisitions',
-              keywords: [AppLocalizations.of(context).fixedAssetsSectionAcquisition, AppLocalizations.of(context).rptLeftCapitalPurchase, AppLocalizations.of(context).fixedAssetsKindOpening],
+              keywords: [appL10n().fixedAssetsSectionAcquisition, appL10n().rptLeftCapitalPurchase, appL10n().fixedAssetsKindOpening],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1722,7 +1723,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportDisposalsSubtitle,
               icon: Icons.output_outlined,
               route: '/business/$b/reports/fixed-assets?kind=disposals',
-              keywords: [AppLocalizations.of(context).logout, AppLocalizations.of(context).rptLeftWriteOff, AppLocalizations.of(context).rptLeftAssetSale, AppLocalizations.of(context).rptLeftDisposalGain],
+              keywords: [appL10n().logout, appL10n().rptLeftWriteOff, appL10n().rptLeftAssetSale, appL10n().rptLeftDisposalGain],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1732,7 +1733,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportIdleSubtitle,
               icon: Icons.pause_circle_outline,
               route: '/business/$b/reports/fixed-assets?kind=idle',
-              keywords: [AppLocalizations.of(context).fixedAssetsStatusIdle, 'idle', AppLocalizations.of(context).rptLeftArticle149],
+              keywords: [appL10n().fixedAssetsStatusIdle, 'idle', appL10n().rptLeftArticle149],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1742,7 +1743,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportLocationsSubtitle,
               icon: Icons.place_outlined,
               route: '/business/$b/reports/fixed-assets?kind=locations',
-              keywords: [AppLocalizations.of(context).rptLeftLocation, AppLocalizations.of(context).fixedAssetsCustodian, AppLocalizations.of(context).rptLeftAssetTracking],
+              keywords: [appL10n().rptLeftLocation, appL10n().fixedAssetsCustodian, appL10n().rptLeftAssetTracking],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),
@@ -1752,7 +1753,7 @@ class _ReportsPageState extends State<ReportsPage> {
               subtitle: t.fixedAssetsReportExpendituresSubtitle,
               icon: Icons.build_outlined,
               route: '/business/$b/reports/fixed-assets?kind=expenditures',
-              keywords: [AppLocalizations.of(context).rptLeftRepair, AppLocalizations.of(context).fixedAssetsReportExpenditures, AppLocalizations.of(context).rptLeftOverhaul],
+              keywords: [appL10n().rptLeftRepair, appL10n().fixedAssetsReportExpenditures, appL10n().rptLeftOverhaul],
               permissionSection: 'fixed_assets',
               marketplacePluginCode: 'fixed_assets',
             ),

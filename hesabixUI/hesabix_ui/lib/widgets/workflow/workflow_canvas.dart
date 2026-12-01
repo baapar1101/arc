@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/error_extractor.dart';
 import 'package:flutter/services.dart';
@@ -180,22 +181,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                 sourceOutputId = await showDialog<String>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: Text(AppLocalizations.of(context).wfCanvConditionBranch),
+                    title: Text(appL10n().wfCanvConditionBranch),
                     content: Text(
-                      AppLocalizations.of(context).wfCanvThisConnectionAttachesToTheTrue,
+                      appL10n().wfCanvThisConnectionAttachesToTheTrue,
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(AppLocalizations.of(context).cancel),
+                        child: Text(appL10n().cancel),
                       ),
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop('false'),
-                        child: Text(AppLocalizations.of(context).wfCanvFalse),
+                        child: Text(appL10n().wfCanvFalse),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.of(ctx).pop('true'),
-                        child: Text(AppLocalizations.of(context).wfCanvTrue),
+                        child: Text(appL10n().wfCanvTrue),
                       ),
                     ],
                   ),
@@ -209,23 +210,23 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                 sourceOutputId = await showDialog<String>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: Text(AppLocalizations.of(context).wfCanvLoopOutput),
+                    title: Text(appL10n().wfCanvLoopOutput),
                     content: Text(
-                      AppLocalizations.of(context).wfCanvEachIterationNodesInsideTheLoop
-                      AppLocalizations.of(context).wfCanvAfterFinishNodesThatRunAfter,
+                      appL10n().wfCanvEachIterationNodesInsideTheLoop +
+                      appL10n().wfCanvAfterFinishNodesThatRunAfter,
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: Text(AppLocalizations.of(context).cancel),
+                        child: Text(appL10n().cancel),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.of(ctx).pop('each'),
-                        child: Text(AppLocalizations.of(context).wfCanvEachIteration),
+                        child: Text(appL10n().wfCanvEachIteration),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.of(ctx).pop('done'),
-                        child: Text(AppLocalizations.of(context).wfCanvAfterFinish),
+                        child: Text(appL10n().wfCanvAfterFinish),
                       ),
                     ],
                   ),
@@ -358,7 +359,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                             final position = WorkflowConstants.getNodeCenter(validPosition);
                             await widget.onNodeLongPress!.call(node, position);
                           } catch (e) {
-                            debugPrint(AppLocalizations.of(context).wfCanvErrorInOnlongpressP0('${e}'));
+                            debugPrint(appL10n().wfCanvErrorInOnlongpressP0('${e}'));
                           }
                         }
                       },
@@ -391,22 +392,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                             sourceOutputId = await showDialog<String>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                title: Text(AppLocalizations.of(context).wfCanvConditionBranch),
+                                title: Text(appL10n().wfCanvConditionBranch),
                                 content: Text(
-                                  AppLocalizations.of(context).wfCanvThisConnectionAttachesToTheTrue,
+                                  appL10n().wfCanvThisConnectionAttachesToTheTrue,
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.of(ctx).pop(),
-                                    child: Text(AppLocalizations.of(context).cancel),
+                                    child: Text(appL10n().cancel),
                                   ),
                                   TextButton(
                                     onPressed: () => Navigator.of(ctx).pop('false'),
-                                    child: Text(AppLocalizations.of(context).wfCanvFalse),
+                                    child: Text(appL10n().wfCanvFalse),
                                   ),
                                   FilledButton(
                                     onPressed: () => Navigator.of(ctx).pop('true'),
-                                    child: Text(AppLocalizations.of(context).wfCanvTrue),
+                                    child: Text(appL10n().wfCanvTrue),
                                   ),
                                 ],
                               ),
@@ -430,13 +431,13 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
                             setState(() {}); // Force rebuild
                           }
                         } catch (e) {
-                          debugPrint(AppLocalizations.of(context).wfCanvErrorInOnconnectiondragupdateP0('${e}'));
+                          debugPrint(appL10n().wfCanvErrorInOnconnectiondragupdateP0('${e}'));
                         }
                       },
                       onConnectionDragEnd: _handleConnectionDragEnd,
                   );
                 } catch (e, stackTrace) {
-                  debugPrint(AppLocalizations.of(context).wfCanvErrorBuildingWidgetForNodeP0('${node.id}', '${e}'));
+                  debugPrint(appL10n().wfCanvErrorBuildingWidgetForNodeP0('${node.id}', '${e}'));
                   // برگرداندن یک placeholder widget برای جلوگیری از crash
                   return SizedBox(
                     key: ValueKey('error_${node.id}'),
@@ -451,7 +452,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
       ),
     );
     } catch (e, stackTrace) {
-      debugPrint(AppLocalizations.of(context).wfCanvErrorBuildingWorkflowcanvasP0('${e}'));
+      debugPrint(appL10n().wfCanvErrorBuildingWorkflowcanvasP0('${e}'));
       debugPrint('StackTrace: $stackTrace');
       // برگرداندن یک widget خطا برای جلوگیری از صفحه سفید
       return Center(
@@ -461,14 +462,14 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
             Icon(Icons.error_outline, size: 48, color: SemanticColorResolver.negative(context)),
             const SizedBox(height: 16),
             Text(
-              '${AppLocalizations.of(context).workflowErrorDisplay}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().workflowErrorDisplay}: ${ErrorExtractor.forContext(e, context)}',
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () {
                 setState(() {});
               },
-              child: Text(AppLocalizations.of(context).retry),
+              child: Text(appL10n().retry),
             ),
           ],
         ),
@@ -510,7 +511,7 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
         }
       }
     } catch (e) {
-      debugPrint(AppLocalizations.of(context).wfCanvErrorInFindnodeatpositionP0('${e}'));
+      debugPrint(appL10n().wfCanvErrorInFindnodeatpositionP0('${e}'));
     }
     return null;
   }
@@ -533,22 +534,22 @@ class _WorkflowCanvasState extends State<WorkflowCanvas> with SingleTickerProvid
         sourceOutputId = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(AppLocalizations.of(context).wfCanvConditionBranch),
+            title: Text(appL10n().wfCanvConditionBranch),
             content: Text(
-              AppLocalizations.of(context).wfCanvThisConnectionAttachesToTheTrue,
+              appL10n().wfCanvThisConnectionAttachesToTheTrue,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(AppLocalizations.of(context).cancel),
+                child: Text(appL10n().cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop('false'),
-                child: Text(AppLocalizations.of(context).wfCanvFalse),
+                child: Text(appL10n().wfCanvFalse),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop('true'),
-                child: Text(AppLocalizations.of(context).wfCanvTrue),
+                child: Text(appL10n().wfCanvTrue),
               ),
             ],
           ),

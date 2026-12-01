@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
@@ -210,12 +211,12 @@ class _PersonsPageState extends State<PersonsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     // بررسی دسترسی خواندن
     if (!widget.authStore.canReadSection('people')) {
       return AccessDeniedPage(
-        message: AppLocalizations.of(context).persPgYouDoNotHavePermissionTo,
+        message: appL10n().persPgYouDoNotHavePermissionTo,
       );
     }
 
@@ -476,7 +477,7 @@ class _PersonsPageState extends State<PersonsPage> {
         ),
         CustomColumn(
           'balance',
-          AppLocalizations.of(context).alignment,
+          appL10n().alignment,
           width: ColumnWidth.medium,
           sortable: true,
           formatter: (person) {
@@ -502,12 +503,12 @@ class _PersonsPageState extends State<PersonsPage> {
             final showFx = widget.authStore.isMultiCurrency && fxCodes.isNotEmpty;
             final baseLabel = widget.authStore.currentBusiness?.defaultCurrency?.symbol
                     ?? widget.authStore.currentBusiness?.defaultCurrency?.code
-                    ?? AppLocalizations.of(context).taxCurrencyRial;
+                    ?? appL10n().taxCurrencyRial;
             
             return Tooltip(
               message: showFx
-                  ? AppLocalizations.of(context).persPgBaseEquivalentBalanceP0ActiveIn('${baseLabel}', '${fxCodes.join(' · ')}')
-                  : AppLocalizations.of(context).persPgBalanceInP0('${baseLabel}'),
+                  ? appL10n().persPgBaseEquivalentBalanceP0ActiveIn('${baseLabel}', '${fxCodes.join(' · ')}')
+                  : appL10n().persPgBalanceInP0('${baseLabel}'),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -531,7 +532,7 @@ class _PersonsPageState extends State<PersonsPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
-                        AppLocalizations.of(context).persPgMultiCurrencyP0('${fxCodes.join(' · ')}'),
+                        appL10n().persPgMultiCurrencyP0('${fxCodes.join(' · ')}'),
                         style: TextStyle(
                           fontSize: 11,
                           color: Theme.of(context).colorScheme.primary,
@@ -549,20 +550,20 @@ class _PersonsPageState extends State<PersonsPage> {
         ),
         CustomColumn(
           'status',
-          AppLocalizations.of(context).status,
+          appL10n().status,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: AppLocalizations.of(context).credit, label: AppLocalizations.of(context).credit),
-            FilterOption(value: AppLocalizations.of(context).debit, label: AppLocalizations.of(context).debit),
-            FilterOption(value: 'بالانس', label: AppLocalizations.of(context).personStatusSettled),
-            FilterOption(value: AppLocalizations.of(context).crm360NoTransaction, label: AppLocalizations.of(context).personStatusNoTransaction),
+            FilterOption(value: appL10n().credit, label: appL10n().credit),
+            FilterOption(value: appL10n().debit, label: appL10n().debit),
+            FilterOption(value: 'بالانس', label: appL10n().personStatusSettled),
+            FilterOption(value: appL10n().crm360NoTransaction, label: appL10n().personStatusNoTransaction),
           ],
-          formatter: (person) => personBalanceStatusLabel(person.status, AppLocalizations.of(context)).isEmpty
+          formatter: (person) => personBalanceStatusLabel(person.status, appL10n()).isEmpty
               ? '-'
-              : personBalanceStatusLabel(person.status, AppLocalizations.of(context)),
+              : personBalanceStatusLabel(person.status, appL10n()),
           builder: (person, index) {
-            final l10n = AppLocalizations.of(context);
+            final l10n = appL10n();
             final status = personBalanceStatusLabel(person.status, l10n);
             final raw = status.isEmpty ? '-' : status;
             Color statusColor;
@@ -606,7 +607,7 @@ class _PersonsPageState extends State<PersonsPage> {
           actions: [
             DataTableAction(
               icon: Icons.view_kanban,
-              label: AppLocalizations.of(context).rptLeftKardex,
+              label: appL10n().rptLeftKardex,
               onTap: (person) {
                 if (person is Person && person.id != null) {
                   context.go(
@@ -690,10 +691,10 @@ class _PersonsPageState extends State<PersonsPage> {
         ),
         if (widget.authStore.canDeleteSection('people'))
           Tooltip(
-            message: AppLocalizations.of(context).deletePerson,
+            message: appL10n().deletePerson,
             child: IconButton(
               onPressed: () async {
-                final t = AppLocalizations.of(context);
+                final t = appL10n();
                 try {
                   final state = _personsTableKey.currentState as dynamic;
                   final items = (state?.getSelectedItems() as List<dynamic>?) ?? const <dynamic>[];
@@ -742,7 +743,7 @@ class _PersonsPageState extends State<PersonsPage> {
                   );
                 } catch (e) {
                   if (mounted) {
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     SnackBarHelper.showError(
                         context,
                         message: '${t.error}: ${ErrorExtractor.forContext(e, context)}',
@@ -835,13 +836,13 @@ class _PersonsPageState extends State<PersonsPage> {
   }
 
   void _deletePerson(Person person) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.deletePerson),
-        content: Text(AppLocalizations.of(context).persPgDeletePersonP0('${person.displayName}')),
+        content: Text(appL10n().persPgDeletePersonP0('${person.displayName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -866,7 +867,7 @@ class _PersonsPageState extends State<PersonsPage> {
       if (mounted) {
         SnackBarHelper.showSuccess(
           context,
-          message: AppLocalizations.of(context).personDeletedSuccessfully,
+          message: appL10n().personDeletedSuccessfully,
         );
         // DataTableWidget will automatically refresh
       }
@@ -874,7 +875,7 @@ class _PersonsPageState extends State<PersonsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).persPgErrorDeletingPersonP0('${ErrorExtractor.forContext(e, context)}'),
+          message: appL10n().persPgErrorDeletingPersonP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }

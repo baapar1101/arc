@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,7 +44,7 @@ report.card("وضعیت", "آماده", subtitle="پیش‌نمایش", span=4)
 report.row_break()
 top_rows = rows.top(10, by="total_debit")
 report.bar_chart(top_rows, x="code", y="total_debit", title="بیشترین بدهکار", span=6)
-report.table(rows.limit(15), columns=["code", "document_date", "total_debit", "total_credit"], formats={"total_debit": "currency", "total_credit": "currency"}, title="آخرین فاکتورها", span=6)
+report.table(rows.limit(15), columns=["code", "document_date", "total_debit", "total_credit"], formats={"total_debit": "currency", "total_credit": "currency"}, title="آخرین فاکتورها", span=6) +
 ''';
 
 /// استودیوی طراحی و اجرای گزارش HScript.
@@ -97,7 +98,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _titleCtrl.text.isNotEmpty) return;
-      _titleCtrl.text = AppLocalizations.of(context).hsLeftNewReport;
+      _titleCtrl.text = appL10n().hsLeftNewReport;
     });
     _service = HScriptReportService(ApiClient());
     _jobs = JobService(apiClient: ApiClient());
@@ -174,9 +175,9 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       final decoded = jsonDecode(raw);
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
-      throw FormatException(AppLocalizations.of(context).hsLeftParamsMustBeAnObject);
+      throw FormatException(appL10n().hsLeftParamsMustBeAnObject);
     } catch (e) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftParameterJsonIsInvalid);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftParameterJsonIsInvalid);
       return null;
     }
   }
@@ -240,15 +241,15 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       final ok = res['ok'] == true;
       setState(() {
         _running = false;
-        _validateMsg = ok ? AppLocalizations.of(context).hsLeftScriptSyntaxIsValid : null;
+        _validateMsg = ok ? appL10n().hsLeftScriptSyntaxIsValid : null;
         _error = ok
             ? null
             : (res['error'] is Map
                 ? Map<String, dynamic>.from(res['error'] as Map)
-                : {'message': AppLocalizations.of(context).hsLeftSyntaxError});
+                : {'message': appL10n().hsLeftSyntaxError});
       });
       if (ok) {
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftTheScriptIsValid);
+        SnackBarHelper.show(context, message: appL10n().hsLeftTheScriptIsValid);
         await _refreshParamSchema();
       }
     } catch (e) {
@@ -265,7 +266,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       _running = true;
       _error = null;
       _validateMsg = null;
-      _jobStatusMsg = _useAsync ? AppLocalizations.of(context).hsLeftQueued : null;
+      _jobStatusMsg = _useAsync ? appL10n().hsLeftQueued : null;
     });
     try {
       final res = await _service.runAdhoc(
@@ -279,14 +280,14 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
       if (res['async'] == true && res['job_id'] != null) {
         final jobId = res['job_id'].toString();
-        setState(() => _jobStatusMsg = AppLocalizations.of(context).hsLeftRunningInTheBackground);
+        setState(() => _jobStatusMsg = appL10n().hsLeftRunningInTheBackground);
         final poll = await _jobs.pollUntilComplete(
           jobId,
           interval: const Duration(milliseconds: 800),
           timeout: const Duration(minutes: 10),
           onProgress: (p, msg) {
             if (!mounted) return;
-            setState(() => _jobStatusMsg = msg ?? AppLocalizations.of(context).hsLeftProgressP0('${p}'));
+            setState(() => _jobStatusMsg = msg ?? appL10n().hsLeftProgressP0('${p}'));
           },
         );
         if (!mounted) return;
@@ -294,7 +295,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           setState(() {
             _running = false;
             _jobStatusMsg = null;
-            _error = {'code': 'JOB_FAILED', 'message': poll.errorMessage ?? AppLocalizations.of(context).hsLeftBackgroundRunFailed};
+            _error = {'code': 'JOB_FAILED', 'message': poll.errorMessage ?? appL10n().hsLeftBackgroundRunFailed};
             _spec = null;
           });
           return;
@@ -326,7 +327,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       } else {
         _error = res['error'] is Map
             ? Map<String, dynamic>.from(res['error'] as Map)
-            : {'message': AppLocalizations.of(context).aBusinessActivityLogsAdminRunFailed};
+            : {'message': appL10n().aBusinessActivityLogsAdminRunFailed};
         _spec = null;
         _stats = res['stats'] is Map ? Map<String, dynamic>.from(res['stats'] as Map) : null;
       }
@@ -349,7 +350,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       );
       final docs = ctxData['docs'];
       if (docs is List && docs.isNotEmpty) {
-        final buf = StringBuffer('\n\n# ${AppLocalizations.of(context).hsAiRecoveredDocs}\n');
+        final buf = StringBuffer('\n\n# ${appL10n().hsAiRecoveredDocs}\n');
         for (final d in docs.take(4)) {
           if (d is! Map) continue;
           buf.writeln('## ${d['title'] ?? d['doc_id']}');
@@ -362,18 +363,18 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
     final current = _codeCtrl.text.trim();
     final prompt = StringBuffer()
-      ..writeln(BrandConfig.rebrand(AppLocalizations.of(context).hsAiHelpIntro))
-      ..writeln(AppLocalizations.of(context).hsAiUserRequestP0(result.intent))
+      ..writeln(BrandConfig.rebrand(appL10n().hsAiHelpIntro))
+      ..writeln(appL10n().hsAiUserRequestP0(result.intent))
       ..writeln()
-      ..writeln(AppLocalizations.of(context).hsAiRules)
-      ..writeln(AppLocalizations.of(context).hsAiRuleSafe)
-      ..writeln(AppLocalizations.of(context).hsAiRuleSources)
-      ..writeln(AppLocalizations.of(context).hsAiRuleParams)
-      ..writeln(AppLocalizations.of(context).hsAiRuleFence)
+      ..writeln(appL10n().hsAiRules)
+      ..writeln(appL10n().hsAiRuleSafe)
+      ..writeln(appL10n().hsAiRuleSources)
+      ..writeln(appL10n().hsAiRuleParams)
+      ..writeln(appL10n().hsAiRuleFence)
       ..writeln();
     if (current.isNotEmpty) {
       prompt
-        ..writeln(AppLocalizations.of(context).hsLeftCurrentScript)
+        ..writeln(appL10n().hsLeftCurrentScript)
         ..writeln('```hscript')
         ..writeln(current)
         ..writeln('```');
@@ -393,7 +394,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         if (!mounted) return;
         setState(() => _codeCtrl.text = code);
         _refreshParamSchema();
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftTheAiScriptWasAppliedTo);
+        SnackBarHelper.show(context, message: appL10n().hsLeftTheAiScriptWasAppliedTo);
       },
     );
   }
@@ -403,13 +404,13 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     final extracted = HScriptCodeExtract.extract(data?.text);
     if (!mounted) return;
     if (extracted == null || extracted.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftNoValidScriptWasFoundOn);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftNoValidScriptWasFoundOn);
       return;
     }
     setState(() => _codeCtrl.text = extracted);
     await _refreshParamSchema();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftTheClipboardScriptWasApplied);
+    SnackBarHelper.show(context, message: appL10n().hsLeftTheClipboardScriptWasApplied);
   }
 
   Future<void> _openRecipes() async {
@@ -423,11 +424,11 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: Text(AppLocalizations.of(context).hsLeftApplyRecipe),
-                content: Text(AppLocalizations.of(context).hsLeftReplaceTheCurrentScriptWithThe),
+                title: Text(appL10n().hsLeftApplyRecipe),
+                content: Text(appL10n().hsLeftReplaceTheCurrentScriptWithThe),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).hsLeftReplace)),
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().hsLeftReplace)),
                 ],
               ),
             ) ==
@@ -436,12 +437,12 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     setState(() => _codeCtrl.text = code);
     await _refreshParamSchema();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftRecipeApplied);
+    SnackBarHelper.show(context, message: appL10n().hsLeftRecipeApplied);
   }
 
   Future<void> _openVersions() async {
     if (_reportId == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftSaveTheReportFirst);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftSaveTheReportFirst);
       return;
     }
     final restored = await showHScriptVersionsSheet(
@@ -458,12 +459,12 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     });
     await _refreshParamSchema();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftVersionRestored);
+    SnackBarHelper.show(context, message: appL10n().hsLeftVersionRestored);
   }
 
   Future<void> _showRuns() async {
     if (_reportId == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftSaveTheReportFirst);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftSaveTheReportFirst);
       return;
     }
     try {
@@ -480,7 +481,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           if (runs.isEmpty) {
             return Padding(
               padding: EdgeInsets.all(24),
-              child: Text(AppLocalizations.of(context).hsLeftNoRunIsRecordedYet),
+              child: Text(appL10n().hsLeftNoRunIsRecordedYet),
             );
           }
           return ListView.separated(
@@ -495,10 +496,10 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                   ok ? Icons.check_circle_outline : Icons.error_outline,
                   color: ok ? cs.primary : cs.error,
                 ),
-                title: Text(ok ? AppLocalizations.of(context).statusSucceeded : (r['error_message']?.toString() ?? AppLocalizations.of(context).statusFailed)),
+                title: Text(ok ? appL10n().statusSucceeded : (r['error_message']?.toString() ?? appL10n().statusFailed)),
                 subtitle: Text(
-                  '${r['created_at'] ?? ''} · ${r['duration_ms'] ?? '—'}ms'
-                  '${r['is_preview'] == true ? AppLocalizations.of(context).hsPreviewSuffix : ''}',
+                  '${r['created_at'] ?? ''} · ${r['duration_ms'] ?? '—'}ms' +
+                  '${r['is_preview'] == true ? appL10n().hsPreviewSuffix : ''}',
                 ),
               );
             },
@@ -513,18 +514,18 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
   Future<void> _openSchedule() async {
     if (_reportId == null) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftSaveAndPublishTheReportFirst);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftSaveAndPublishTheReportFirst);
       return;
     }
     if (_status != 'published') {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftOnlyAPublishedReportCanBe);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftOnlyAPublishedReportCanBe);
       return;
     }
     await showHScriptSchedulesSheet(
       context: context,
       businessId: widget.businessId,
       reportId: _reportId!,
-      reportTitle: _titleCtrl.text.trim().isEmpty ? AppLocalizations.of(context).firewallTabReports : _titleCtrl.text.trim(),
+      reportTitle: _titleCtrl.text.trim().isEmpty ? appL10n().firewallTabReports : _titleCtrl.text.trim(),
       service: _service,
     );
   }
@@ -534,11 +535,11 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).hsLeftArchiveReport),
-        content: Text(AppLocalizations.of(context).hsLeftArchiveThisReportYouCanOpen),
+        title: Text(appL10n().hsLeftArchiveReport),
+        content: Text(appL10n().hsLeftArchiveThisReportYouCanOpen),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).oaArchive)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().oaArchive)),
         ],
       ),
     );
@@ -550,7 +551,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       );
       if (!mounted) return;
       setState(() => _status = archived['status']?.toString() ?? 'archived');
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportArchived);
+      SnackBarHelper.show(context, message: appL10n().hsLeftReportArchived);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -568,7 +569,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       if (_reportId == null) {
         final created = await _service.createReport(
           businessId: widget.businessId,
-          title: _titleCtrl.text.trim().isEmpty ? AppLocalizations.of(context).hsLeftUntitledReport : _titleCtrl.text.trim(),
+          title: _titleCtrl.text.trim().isEmpty ? appL10n().hsLeftUntitledReport : _titleCtrl.text.trim(),
           sourceCode: _codeCtrl.text,
           defaultParams: params,
         );
@@ -578,7 +579,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           _status = created['status']?.toString() ?? 'draft';
           _running = false;
         });
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportSaved);
+        SnackBarHelper.show(context, message: appL10n().hsLeftReportSaved);
       } else {
         final updated = await _service.updateReport(
           businessId: widget.businessId,
@@ -592,7 +593,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
           _status = updated['status']?.toString() ?? _status;
           _running = false;
         });
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftChangesSaved);
+        SnackBarHelper.show(context, message: appL10n().hsLeftChangesSaved);
       }
     } catch (e) {
       if (!mounted) return;
@@ -619,7 +620,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
         _status = published['status']?.toString() ?? 'published';
         _running = false;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).hsLeftReportPublished);
+      SnackBarHelper.show(context, message: appL10n().hsLeftReportPublished);
     } catch (e) {
       if (!mounted) return;
       setState(() => _running = false);
@@ -629,7 +630,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
   Future<void> _exportPdf() async {
     if (!_canExport) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftYouDoNotHavePdfExport);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftYouDoNotHavePdfExport);
       return;
     }
     final params = _parseParams();
@@ -658,7 +659,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: AppLocalizations.of(context).hsLeftPdfIsReady,
+        successOverride: appL10n().hsLeftPdfIsReady,
       );
     } catch (e) {
       if (!mounted) return;
@@ -669,7 +670,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
 
   Future<void> _exportExcel() async {
     if (!_canExport) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).hsLeftYouDoNotHaveExcelExport);
+      SnackBarHelper.showError(context, message: appL10n().hsLeftYouDoNotHaveExcelExport);
       return;
     }
     final params = _parseParams();
@@ -698,7 +699,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: AppLocalizations.of(context).hsLeftExcelIsReady,
+        successOverride: appL10n().hsLeftExcelIsReady,
       );
     } catch (e) {
       if (!mounted) return;
@@ -717,7 +718,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
     return Scaffold(
       appBar: AppBar(
         leading: businessSubpageBackLeading(context, widget.businessId),
-        title: Text(_reportId == null ? AppLocalizations.of(context).hsLeftHscriptStudio : AppLocalizations.of(context).hsLeftEditHscriptReport),
+        title: Text(_reportId == null ? appL10n().hsLeftHscriptStudio : appL10n().hsLeftEditHscriptReport),
         actions: [
           if (_status.isNotEmpty)
             Padding(
@@ -725,38 +726,38 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
               child: Chip(label: Text(_statusLabel(_status)), visualDensity: VisualDensity.compact),
             ),
           IconButton(
-            tooltip: AppLocalizations.of(context).hsLeftRecipes,
+            tooltip: appL10n().hsLeftRecipes,
             onPressed: _running ? null : _openRecipes,
             icon: const Icon(Icons.dashboard_customize_outlined),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).hsLeftBuildWithAi,
+            tooltip: appL10n().hsLeftBuildWithAi,
             onPressed: _running ? null : _openAiAssist,
             icon: const Icon(Icons.auto_awesome),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).hsLeftValidate,
+            tooltip: appL10n().hsLeftValidate,
             onPressed: _running ? null : _validate,
             icon: const Icon(Icons.rule),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).hsLeftRunPreview,
+            tooltip: appL10n().hsLeftRunPreview,
             onPressed: _running ? null : _run,
             icon: const Icon(Icons.play_arrow),
           ),
           IconButton(
-            tooltip: AppLocalizations.of(context).save,
+            tooltip: appL10n().save,
             onPressed: _running ? null : _save,
             icon: const Icon(Icons.save_outlined),
           ),
           if (_canPublish)
             IconButton(
-              tooltip: AppLocalizations.of(context).reportTemplatePublish,
+              tooltip: appL10n().reportTemplatePublish,
               onPressed: _running ? null : _publish,
               icon: const Icon(Icons.publish_outlined),
             ),
           PopupMenuButton<String>(
-            tooltip: AppLocalizations.of(context).loanFacilityLoadMore,
+            tooltip: appL10n().loanFacilityLoadMore,
             onSelected: (v) {
               switch (v) {
                 case 'async':
@@ -783,25 +784,25 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
               CheckedPopupMenuItem(
                 value: 'async',
                 checked: _useAsync,
-                child: Text(AppLocalizations.of(context).hsLeftBackgroundRun),
+                child: Text(appL10n().hsLeftBackgroundRun),
               ),
               CheckedPopupMenuItem(
                 value: 'outline',
                 checked: _showOutline,
-                child: Text(AppLocalizations.of(context).hsLeftShowOutputStructure),
+                child: Text(appL10n().hsLeftShowOutputStructure),
               ),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'clipboard', child: Text(AppLocalizations.of(context).hsLeftApplyFromClipboard)),
-              PopupMenuItem(value: 'versions', child: Text(AppLocalizations.of(context).hsLeftVersionHistory)),
-              PopupMenuItem(value: 'runs', child: Text(AppLocalizations.of(context).hsLeftRunHistory)),
+              PopupMenuItem(value: 'clipboard', child: Text(appL10n().hsLeftApplyFromClipboard)),
+              PopupMenuItem(value: 'versions', child: Text(appL10n().hsLeftVersionHistory)),
+              PopupMenuItem(value: 'runs', child: Text(appL10n().hsLeftRunHistory)),
               if (_canSchedule && _reportId != null && _status == 'published')
-                PopupMenuItem(value: 'schedule', child: Text(AppLocalizations.of(context).hsLeftDeliverySchedule)),
+                PopupMenuItem(value: 'schedule', child: Text(appL10n().hsLeftDeliverySchedule)),
               if (_canPublish && _reportId != null && _status != 'archived')
-                PopupMenuItem(value: 'archive', child: Text(AppLocalizations.of(context).oaArchive)),
+                PopupMenuItem(value: 'archive', child: Text(appL10n().oaArchive)),
               if (_canExport) ...[
                 const PopupMenuDivider(),
-                PopupMenuItem(value: 'pdf', child: Text(AppLocalizations.of(context).exportToPdf)),
-                PopupMenuItem(value: 'excel', child: Text(AppLocalizations.of(context).hsLeftExcelExport)),
+                PopupMenuItem(value: 'pdf', child: Text(appL10n().exportToPdf)),
+                PopupMenuItem(value: 'excel', child: Text(appL10n().hsLeftExcelExport)),
               ],
             ],
           ),
@@ -819,7 +820,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                   child: TextField(
                     controller: _titleCtrl,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).hsLeftReportTitle,
+                      labelText: appL10n().hsLeftReportTitle,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -845,7 +846,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: Text(
-                      '${AppLocalizations.of(context).hsLeftStepsP0GatewayP1P2Ms('${_stats!['steps'] ?? '—'}', '${_stats!['gateway_calls'] ?? '—'}', '${(_stats!['duration_ms'] ?? '—')}')}${_useAsync ? ' · ${AppLocalizations.of(context).hsLeftBackgroundRun}' : ''}',
+                      '${appL10n().hsLeftStepsP0GatewayP1P2Ms('${_stats!['steps'] ?? '—'}', '${_stats!['gateway_calls'] ?? '—'}', '${(_stats!['duration_ms'] ?? '—')}')}${_useAsync ? ' · ${appL10n().hsLeftBackgroundRun}' : ''}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ),
@@ -863,8 +864,8 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
                           child: Column(
                             children: [
                               TabBar(tabs: [
-                                Tab(text: AppLocalizations.of(context).hsLeftCodeAndParameters),
-                                Tab(text: AppLocalizations.of(context).reportTemplatePreview),
+                                Tab(text: appL10n().hsLeftCodeAndParameters),
+                                Tab(text: appL10n().reportTemplatePreview),
                               ]),
                               Expanded(
                                 child: TabBarView(
@@ -892,17 +893,17 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
             flex: 7,
             child: HScriptCodeEditor(
               controller: _codeCtrl,
-              label: AppLocalizations.of(context).hsLeftHscriptScript,
+              label: appL10n().hsLeftHscriptScript,
             ),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Text(AppLocalizations.of(context).hsLeftParameters, style: Theme.of(context).textTheme.titleSmall),
+              Text(appL10n().hsLeftParameters, style: Theme.of(context).textTheme.titleSmall),
               const Spacer(),
               SegmentedButton<bool>(
                 segments: [
-                  ButtonSegment(value: false, label: Text(AppLocalizations.of(context).hsLeftForm), icon: Icon(Icons.tune, size: 16)),
+                  ButtonSegment(value: false, label: Text(appL10n().hsLeftForm), icon: Icon(Icons.tune, size: 16)),
                   ButtonSegment(value: true, label: Text('JSON'), icon: Icon(Icons.data_object, size: 16)),
                 ],
                 selected: {_paramsAsJson},
@@ -990,7 +991,7 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                child: Text(AppLocalizations.of(context).hsLeftOutputStructure, style: Theme.of(context).textTheme.titleSmall),
+                child: Text(appL10n().hsLeftOutputStructure, style: Theme.of(context).textTheme.titleSmall),
               ),
               Expanded(child: HScriptOutlinePanel(spec: _spec)),
             ],
@@ -1005,11 +1006,11 @@ class _HScriptStudioPageState extends State<HScriptStudioPage> {
   String _statusLabel(String s) {
     switch (s) {
       case 'published':
-        return AppLocalizations.of(context).barcodeLabelFilterPublished;
+        return appL10n().barcodeLabelFilterPublished;
       case 'archived':
-        return AppLocalizations.of(context).oaArchive;
+        return appL10n().oaArchive;
       default:
-        return AppLocalizations.of(context).reportTemplateStatusDraft;
+        return appL10n().reportTemplateStatusDraft;
     }
   }
 }
@@ -1099,7 +1100,7 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).hsLeftBuildFixWithAi),
+      title: Text(appL10n().hsLeftBuildFixWithAi),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -1110,7 +1111,7 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
               controller: _intentCtrl,
               maxLines: 5,
               decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).hsLeftEGTopDebtorsReportWith,
+                hintText: appL10n().hsLeftEGTopDebtorsReportWith,
                 border: OutlineInputBorder(),
               ),
               autofocus: true,
@@ -1119,7 +1120,7 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Text(AppLocalizations.of(context).hsLeftModel, style: Theme.of(context).textTheme.labelLarge),
+                Text(appL10n().hsLeftModel, style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Align(
@@ -1146,8 +1147,8 @@ class _HScriptAiAssistDialogState extends State<_HScriptAiAssistDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.of(context).cancel)),
-        FilledButton(onPressed: _submit, child: Text(AppLocalizations.of(context).authContinue)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().cancel)),
+        FilledButton(onPressed: _submit, child: Text(appL10n().authContinue)),
       ],
     );
   }

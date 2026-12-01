@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/procurement_api.dart';
 
@@ -72,7 +73,7 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(title: Text(t.publicProcurementSupplierResponse)),
       body: _loading
@@ -92,7 +93,7 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   }
 
   Widget _bid(Map<String, dynamic> view) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lines = (view['lines'] as List? ?? []).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -119,7 +120,7 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   }
 
   Future<void> _submitBid(List<Map<String, dynamic>> lines) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (lines.isEmpty || lines.any((line) => (_prices[line['id']]?.text.trim().isEmpty ?? true))) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.publicProcurementPriceRequired)));
       return;
@@ -146,7 +147,7 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   }
 
   Widget _ack(Map<String, dynamic> view) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lines = (view['lines'] as List? ?? []).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
     final acknowledged = view['acknowledged_at'];
     return ListView(
@@ -178,7 +179,7 @@ class _PublicProcurementPageState extends State<PublicProcurementPage> {
   }
 
   Widget _invoice(Map<String, dynamic> view) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lines = (view['lines'] as List? ?? []).whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
     return ListView(
       padding: const EdgeInsets.all(16),

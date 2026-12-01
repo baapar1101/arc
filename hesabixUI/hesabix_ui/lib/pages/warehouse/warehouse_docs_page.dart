@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/warehouse_service.dart';
 import '../../services/invoice_service.dart';
@@ -94,7 +95,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context).whDocOnlyDraftAndPostedTransfersCan),
+          content: Text(appL10n().whDocOnlyDraftAndPostedTransfersCan),
           backgroundColor: SemanticColorResolver.warning(context),
         ),
       );
@@ -121,7 +122,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context).whDocErrorLoadingTransferP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().whDocErrorLoadingTransferP0('${ErrorExtractor.forContext(e, context)}'),
             ),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
@@ -166,13 +167,13 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       );
       if (initialLines.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).whDocsThisInvoiceHasNoProducts)),
+          SnackBar(content: Text(appL10n().whDocsThisInvoiceHasNoProducts)),
         );
         return;
       }
       if (!quantities.hasAnyRemaining) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).whDocsAllItemsOnThisInvoiceHave)),
+          SnackBar(content: Text(appL10n().whDocsAllItemsOnThisInvoiceHave)),
         );
         return;
       }
@@ -196,7 +197,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).whDocsErrorLoadingInvoiceP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().whDocsErrorLoadingInvoiceP0('${ErrorExtractor.forContext(e, context)}'),
           ),
         ),
       );
@@ -215,12 +216,12 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       case 'issue':
       case 'production_out':
         final w = d.warehouseNameFrom ?? d.warehouseNameTo;
-        if (w != null && w.isNotEmpty) return AppLocalizations.of(context).whDocsOutP0('${w}');
+        if (w != null && w.isNotEmpty) return appL10n().whDocsOutP0('${w}');
         return '—';
       case 'receipt':
       case 'production_in':
         final w = d.warehouseNameTo ?? d.warehouseNameFrom;
-        if (w != null && w.isNotEmpty) return AppLocalizations.of(context).whDocsInP0('${w}');
+        if (w != null && w.isNotEmpty) return appL10n().whDocsInP0('${w}');
         return '—';
       default:
         final parts = <String>[];
@@ -246,9 +247,9 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       parts.add(d.sourceDocumentCode!);
     }
     if (d.sourceInvoicePartyName != null && d.sourceInvoicePartyName!.isNotEmpty) {
-      parts.add(AppLocalizations.of(context).chkDetPartyP0('${d.sourceInvoicePartyName}'));
+      parts.add(appL10n().chkDetPartyP0('${d.sourceInvoicePartyName}'));
     }
-    return parts.isEmpty ? AppLocalizations.of(context).invoice : parts.join(' · ');
+    return parts.isEmpty ? appL10n().invoice : parts.join(' · ');
   }
 
   String _getDocTypeLabel(String docType, AppLocalizations t) {
@@ -302,7 +303,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppLocalizations.of(context).whDocPageCouldNotDownloadPdfP0('${ErrorExtractor.forContext(e, context)}'),
+            appL10n().whDocPageCouldNotDownloadPdfP0('${ErrorExtractor.forContext(e, context)}'),
           ),
         ),
       );
@@ -318,7 +319,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.deleteWarehouseDocument),
-        content: Text(AppLocalizations.of(context).whDocsDeleteWarehouseNoteP0('${doc.code}')),
+        content: Text(appL10n().whDocsDeleteWarehouseNoteP0('${doc.code}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -365,7 +366,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
     final drafts = selectedItems.whereType<WarehouseDocument>().where((doc) => doc.id != null && doc.status == 'draft').toList();
     if (drafts.isEmpty) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).whDocsNoDraftWarehouseNotesWereSelected)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().whDocsNoDraftWarehouseNotesWereSelected)));
       }
       return;
     }
@@ -374,7 +375,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(t.deleteWarehouseDocument),
-        content: Text(AppLocalizations.of(context).whDocsDeleteP0DraftWarehouseNotes('${drafts.length}')),
+        content: Text(appL10n().whDocsDeleteP0DraftWarehouseNotes('${drafts.length}')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.delete)),
@@ -390,9 +391,9 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
       final deleted = result['deleted_count'] ?? 0;
       final skipped = (result['skipped'] as List<dynamic>? ?? const []).length;
       final errors = (result['errors'] as List<dynamic>? ?? const []).length;
-      final buffer = StringBuffer(AppLocalizations.of(context).whDocsP0WarehouseNotesDeleted('${deleted}'));
-      if (skipped > 0) buffer.write(AppLocalizations.of(context).whDocsP0ItemsWereNotDeletedBecause('${skipped}'));
-      if (errors > 0) buffer.write(AppLocalizations.of(context).whDocsP0Errors('${errors}'));
+      final buffer = StringBuffer(appL10n().whDocsP0WarehouseNotesDeleted('${deleted}'));
+      if (skipped > 0) buffer.write(appL10n().whDocsP0ItemsWereNotDeletedBecause('${skipped}'));
+      if (errors > 0) buffer.write(appL10n().whDocsP0Errors('${errors}'));
       SnackBarHelper.show(context, message: buffer.toString());
       _refreshTable();
     } catch (e) {
@@ -407,7 +408,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     if (_calendarController == null) {
       return const Scaffold(
@@ -484,7 +485,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
               ),
               DataTableAction(
                 icon: Icons.edit,
-                label: AppLocalizations.of(context).reportTemplateEdit,
+                label: appL10n().reportTemplateEdit,
                 onTap: (item) {
                   if (item is WarehouseDocument && item.id != null) {
                     _editDocument(item);
@@ -521,13 +522,13 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
                     } catch (e) {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(AppLocalizations.of(context).docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
+                        SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
                       );
                     }
                   } else {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppLocalizations.of(context).whDocsThisActionIsOnlyAvailableFor)),
+                      SnackBar(content: Text(appL10n().whDocsThisActionIsOnlyAvailableFor)),
                     );
                   }
                 },
@@ -544,7 +545,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
                   if (item.status != 'draft') {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppLocalizations.of(context).whDocsOnlyDraftWarehouseNotesCanBe)),
+                      SnackBar(content: Text(appL10n().whDocsOnlyDraftWarehouseNotesCanBe)),
                     );
                     return;
                   }
@@ -575,7 +576,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
             ),
             TextColumn(
               'movement_summary',
-              AppLocalizations.of(context).whDocsWarehousePath,
+              appL10n().whDocsWarehousePath,
               sortable: false,
               searchable: false,
               formatter: (item) => _warehouseMovementSummary(item as WarehouseDocument),
@@ -583,7 +584,7 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
             ),
             TextColumn(
               'source_type',
-              AppLocalizations.of(context).whDocsOrigin,
+              appL10n().whDocsOrigin,
               formatter: (item) {
                 final d = item as WarehouseDocument;
                 return d.sourceTypeLabelFa ?? d.sourceType ?? '—';
@@ -591,14 +592,14 @@ class _WarehouseDocsPageState extends State<WarehouseDocsPage> {
               width: ColumnWidth.small,
               filterType: ColumnFilterType.multiSelect,
               filterOptions: [
-                FilterOption(value: 'manual', label: AppLocalizations.of(context).manual),
-                FilterOption(value: 'invoice', label: AppLocalizations.of(context).invoice),
+                FilterOption(value: 'manual', label: appL10n().manual),
+                FilterOption(value: 'invoice', label: appL10n().invoice),
                 FilterOption(value: 'api', label: 'API'),
               ],
             ),
             TextColumn(
               'invoice_related',
-              AppLocalizations.of(context).whDocsInvoiceParty,
+              appL10n().whDocsInvoiceParty,
               sortable: false,
               searchable: false,
               formatter: (item) => _invoiceRelatedSummary(item as WarehouseDocument),

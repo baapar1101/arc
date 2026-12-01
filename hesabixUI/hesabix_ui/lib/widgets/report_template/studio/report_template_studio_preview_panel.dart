@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../utils/web/web_utils.dart' as web_utils;
 import '../embedded_html_iframe.dart';
@@ -162,7 +163,7 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      compact ? AppLocalizations.of(context).stPrevPreviewP0('${paperLabel}') : AppLocalizations.of(context).mobileLauncherLivePreview,
+                      compact ? appL10n().stPrevPreviewP0('${paperLabel}') : appL10n().mobileLauncherLivePreview,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -174,8 +175,8 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                     Flexible(
                       child: Text(
                         effectiveMedia['type'] == 'roll'
-                            ? AppLocalizations.of(context).stPrevP0AutomaticHeight('${paperLabel}')
-                            : '$paperLabel · ${effectiveMedia['orientation'] == 'landscape' ? AppLocalizations.of(context).landscape : AppLocalizations.of(context).portrait}',
+                            ? appL10n().stPrevP0AutomaticHeight('${paperLabel}')
+                            : '$paperLabel · ${effectiveMedia['orientation'] == 'landscape' ? appL10n().landscape : appL10n().portrait}',
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
@@ -185,13 +186,13 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                   if (onRefresh != null)
                     button(
                       icon: Icons.refresh,
-                      tooltip: AppLocalizations.of(context).stPrevRefreshPreview,
+                      tooltip: appL10n().stPrevRefreshPreview,
                       onPressed: loading ? null : onRefresh,
                     ),
                   if (html != null && html!.isNotEmpty)
                     button(
                       icon: Icons.code_outlined,
-                      tooltip: AppLocalizations.of(context).stPrevQuickPreview,
+                      tooltip: appL10n().stPrevQuickPreview,
                       onPressed: onShowHtml,
                       color: !showPdf
                           ? Theme.of(context).colorScheme.primary
@@ -201,8 +202,8 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                     button(
                       icon: Icons.picture_as_pdf,
                       tooltip: pdfBytes == null
-                          ? AppLocalizations.of(context).stPrevBuildPrintPreview
-                          : AppLocalizations.of(context).stPrevPrintPreview,
+                          ? appL10n().stPrevBuildPrintPreview
+                          : appL10n().stPrevPrintPreview,
                       onPressed: loading ? null : onGeneratePdf,
                       color: showPdf
                           ? Theme.of(context).colorScheme.primary
@@ -214,7 +215,7 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
                       pdfBytes!.isNotEmpty)
                     button(
                       icon: Icons.open_in_new,
-                      tooltip: AppLocalizations.of(context).stPrevOpenInANewTab,
+                      tooltip: appL10n().stPrevOpenInANewTab,
                       onPressed: () {
                         final url = web_utils.createObjectUrlFromBytes(
                           pdfBytes!,
@@ -283,7 +284,7 @@ class ReportTemplateStudioPreviewPanel extends StatelessWidget {
               else if (!loading)
                 Center(
                   child: Text(
-                    AppLocalizations.of(context).stPrevPreparingPreview,
+                    appL10n().stPrevPreparingPreview,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

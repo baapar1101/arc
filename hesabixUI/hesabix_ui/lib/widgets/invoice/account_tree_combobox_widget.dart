@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/account_model.dart';
 import '../../models/account_tree_node.dart';
 import '../../services/account_service.dart';
@@ -102,8 +103,8 @@ class _AccountTreeComboboxWidgetState extends State<AccountTreeComboboxWidget> {
       controller: _searchController,
       textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
-        labelText: (widget.label ?? AppLocalizations.of(context).ledgerAccount),
-        hintText: (widget.hintText ?? AppLocalizations.of(context).workflowConfigSelectAccount),
+        labelText: (widget.label ?? appL10n().ledgerAccount),
+        hintText: (widget.hintText ?? appL10n().workflowConfigSelectAccount),
         isDense: widget.dense,
         contentPadding: widget.dense
             ? const EdgeInsetsDirectional.only(start: 12, top: 10, bottom: 10, end: 12)
@@ -127,7 +128,7 @@ class _AccountTreeComboboxWidgetState extends State<AccountTreeComboboxWidget> {
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return AppLocalizations.of(context).detSelP0IsRequired('${(widget.label ?? AppLocalizations.of(context).ledgerAccount)}');
+                return appL10n().detSelP0IsRequired('${(widget.label ?? appL10n().ledgerAccount)}');
               }
               return null;
             }
@@ -353,7 +354,7 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).acctTreeSelectAccountTree,
+                      appL10n().acctTreeSelectAccountTree,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -362,7 +363,7 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -376,8 +377,8 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context).searchInNameEmail,
-                      hintText: AppLocalizations.of(context).acctTreeAccountNameOrCode,
+                      labelText: appL10n().searchInNameEmail,
+                      hintText: appL10n().acctTreeAccountNameOrCode,
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                     ),
@@ -389,13 +390,13 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                       TextButton.icon(
                         onPressed: () => _expandAll(_filterTree(widget.accountTree)),
                         icon: const Icon(Icons.unfold_more, size: 18),
-                        label: Text(AppLocalizations.of(context).expandAllCategories),
+                        label: Text(appL10n().expandAllCategories),
                       ),
                       const SizedBox(width: 8),
                       TextButton.icon(
                         onPressed: _collapseAll,
                         icon: const Icon(Icons.unfold_less, size: 18),
-                        label: Text(AppLocalizations.of(context).collapseAllCategories),
+                        label: Text(appL10n().collapseAllCategories),
                       ),
                     ],
                   ),
@@ -415,7 +416,7 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                   if (filteredTree.isEmpty) {
                     return Center(
                       child: Text(
-                        queryEmpty ? AppLocalizations.of(context).acctRevNoAccountsFound : AppLocalizations.of(context).businessesHubNoSearchResults,
+                        queryEmpty ? appL10n().acctRevNoAccountsFound : appL10n().businessesHubNoSearchResults,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -440,8 +441,8 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                 children: [
                   Text(
                     widget.allowPersonControlParents
-                        ? AppLocalizations.of(context).acctTreeLeafAccountsAndPersonPartnerCurrent
-                        : AppLocalizations.of(context).acctTreeOnlyLeafAccountsCanBeSelected,
+                        ? appL10n().acctTreeLeafAccountsAndPersonPartnerCurrent
+                        : appL10n().acctTreeOnlyLeafAccountsCanBeSelected,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
@@ -451,14 +452,14 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: Text(AppLocalizations.of(context).cancel),
+                        child: Text(appL10n().cancel),
                       ),
                       const SizedBox(width: 8),
                       FilledButton(
                         onPressed: () {
                           widget.onAccountSelected(null);
                         },
-                        child: Text(AppLocalizations.of(context).clear),
+                        child: Text(appL10n().clear),
                       ),
                     ],
                   ),
@@ -606,7 +607,7 @@ class _TreeNodeWidget extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    AppLocalizations.of(context).rpCodeP0('${node.code}'),
+                    appL10n().rpCodeP0('${node.code}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_system_settings_service.dart';
 import '../../utils/error_extractor.dart';
@@ -71,10 +72,10 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         setState(() {
           _error =
-              '${AppLocalizations.of(context).errorLoadingSettings}: ${ErrorExtractor.forContext(e, context)}';
+              '${appL10n().errorLoadingSettings}: ${ErrorExtractor.forContext(e, context)}';
         });
         SnackBarHelper.showError(
         context,
@@ -123,15 +124,15 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
       final result = await _service.updateRedisConfiguration(data);
       
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final connectionStatus = result['connection_status']?.toString() ?? 'unknown';
         
         if (connectionStatus == 'connected') {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aRedisSettingsPageSettingsSavedAndTheConnectionWorks);
+          SnackBarHelper.showSuccess(context, message: appL10n().aRedisSettingsPageSettingsSavedAndTheConnectionWorks);
         } else if (connectionStatus == 'connection_failed') {
-          SnackBarHelper.showWarning(context, message: AppLocalizations.of(context).aRedisSettingsPageSettingsWereSavedButTheConnection);
+          SnackBarHelper.showWarning(context, message: appL10n().aRedisSettingsPageSettingsWereSavedButTheConnection);
         } else {
-          SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).advancedProductionSaved);
+          SnackBarHelper.showSuccess(context, message: appL10n().advancedProductionSaved);
         }
 
         // به‌روزرسانی _hasPassword
@@ -148,12 +149,12 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
       if (mounted) {
         setState(() {
           _error =
-              '${AppLocalizations.of(context).errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}';
+              '${appL10n().errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}';
         });
         SnackBarHelper.showError(
         context,
         message:
-            '${AppLocalizations.of(context).errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -183,14 +184,14 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
         if (connected) {
           SnackBarHelper.showSuccess(
             context,
-            message: AppLocalizations.of(context).aAiProviderCredentialsAdminConnected + '\n'
-            '${AppLocalizations.of(context).oaVersion}: ${result['redis_version'] ?? AppLocalizations.of(context).taxVatUnknown}\n'
-            '${AppLocalizations.of(context).aAiPromptsAdminPageMemory}: ${result['used_memory'] ?? AppLocalizations.of(context).taxVatUnknown}',
+            message: appL10n().aAiProviderCredentialsAdminConnected + '\n' +
+            '${appL10n().oaVersion}: ${result['redis_version'] ?? appL10n().taxVatUnknown}\n' +
+            '${appL10n().aAiPromptsAdminPageMemory}: ${result['used_memory'] ?? appL10n().taxVatUnknown}',
           );
         } else {
           SnackBarHelper.showError(
             context,
-            message: '${AppLocalizations.of(context).aRedisSettingsPageConnectionFailed}: ${result['message'] ?? AppLocalizations.of(context).errorUnknown}',
+            message: '${appL10n().aRedisSettingsPageConnectionFailed}: ${result['message'] ?? appL10n().errorUnknown}',
           );
         }
       }
@@ -198,11 +199,11 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
       if (mounted) {
         setState(() {
           _error =
-              '${AppLocalizations.of(context).aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}';
+              '${appL10n().aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}';
         });
         SnackBarHelper.showError(
         context,
-        message: '${AppLocalizations.of(context).aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}',
+        message: '${appL10n().aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -217,23 +218,23 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (_isLoadingData) {
       return AdminCompactScaffold(
-        title: AppLocalizations.of(context).aRedisSettingsPageRedis,
+        title: appL10n().aRedisSettingsPageRedis,
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return AdminCompactScaffold(
-      title: AppLocalizations.of(context).aRedisSettingsPageRedis,
-      subtitle: AppLocalizations.of(context).aRedisSettingsPageCacheAndBackgroundQueue,
+      title: appL10n().aRedisSettingsPageRedis,
+      subtitle: appL10n().aRedisSettingsPageCacheAndBackgroundQueue,
       actions: [
         if (!_isLoading)
           IconButton(
             icon: const Icon(Icons.refresh, size: 20),
-            tooltip: AppLocalizations.of(context).reload,
+            tooltip: appL10n().reload,
             onPressed: _loadConfiguration,
           ),
       ],
@@ -251,30 +252,30 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                 // Card برای تنظیمات اصلی
                 _buildSectionCard(
                   theme,
-                  AppLocalizations.of(context).basalamHubSettingsPromoTitle,
+                  appL10n().basalamHubSettingsPromoTitle,
                   Icons.settings_outlined,
                   [
                     _buildSwitchField(
-                      label: AppLocalizations.of(context).isActive,
+                      label: appL10n().isActive,
                       value: _enabled,
                       onChanged: (value) => setState(() => _enabled = value),
-                      description: AppLocalizations.of(context).aRedisSettingsPageUseRedisForCache,
+                      description: appL10n().aRedisSettingsPageUseRedisForCache,
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: AppLocalizations.of(context).aRedisSettingsPageHost,
+                      label: appL10n().aRedisSettingsPageHost,
                       controller: _hostController,
                       enabled: _enabled,
                       validator: (value) {
                         if (_enabled && (value == null || value.trim().isEmpty)) {
-                          return AppLocalizations.of(context).aRedisSettingsPageHostIsRequired;
+                          return appL10n().aRedisSettingsPageHostIsRequired;
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: AppLocalizations.of(context).ftpPort,
+                      label: appL10n().ftpPort,
                       controller: _portController,
                       enabled: _enabled,
                       keyboardType: TextInputType.number,
@@ -283,7 +284,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                         if (_enabled) {
                           final port = int.tryParse(value ?? '');
                           if (port == null || port < 1 || port > 65535) {
-                            return AppLocalizations.of(context).aRedisSettingsPagePortMustBeBetween1And;
+                            return appL10n().aRedisSettingsPagePortMustBeBetween1And;
                           }
                         }
                         return null;
@@ -291,7 +292,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                     ),
                     const SizedBox(height: 16),
                     _buildTextField(
-                      label: AppLocalizations.of(context).aRedisSettingsPageDatabaseNumber,
+                      label: appL10n().aRedisSettingsPageDatabaseNumber,
                       controller: _dbController,
                       enabled: _enabled,
                       keyboardType: TextInputType.number,
@@ -300,7 +301,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                         if (_enabled) {
                           final db = int.tryParse(value ?? '');
                           if (db == null || db < 0 || db > 15) {
-                            return AppLocalizations.of(context).aRedisSettingsPageDatabaseNumberMustBeBetween0;
+                            return appL10n().aRedisSettingsPageDatabaseNumberMustBeBetween0;
                           }
                         }
                         return null;
@@ -308,15 +309,15 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                     ),
                     const SizedBox(height: 16),
                     _buildPasswordField(
-                      label: AppLocalizations.of(context).password,
+                      label: appL10n().password,
                       controller: _passwordController,
                       enabled: _enabled,
                       visible: _passwordVisible,
                       hasPassword: _hasPassword,
                       onToggleVisibility: () => setState(() => _passwordVisible = !_passwordVisible),
                       description: _hasPassword 
-                        ? AppLocalizations.of(context).aRedisSettingsPageAPasswordIsSavedEnterA
-                        : AppLocalizations.of(context).aRedisSettingsPageRedisPasswordOptional,
+                        ? appL10n().aRedisSettingsPageAPasswordIsSavedEnterA
+                        : appL10n().aRedisSettingsPageRedisPasswordOptional,
                     ),
                   ],
                 ),
@@ -351,12 +352,12 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppLocalizations.of(context).aRedisSettingsPageRedisCache,
+                    appL10n().aRedisSettingsPageRedisCache,
                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    AppLocalizations.of(context).aRedisSettingsPageHoldsCacheSoTheDatabaseDoes,
+                    appL10n().aRedisSettingsPageHoldsCacheSoTheDatabaseDoes,
                     style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -500,7 +501,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
               icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
               onPressed: enabled ? onToggleVisibility : null,
             ),
-            hintText: hasPassword ? AppLocalizations.of(context).aRedisSettingsPageAPasswordIsAlreadySaved : AppLocalizations.of(context).aRedisSettingsPagePasswordOptional,
+            hintText: hasPassword ? appL10n().aRedisSettingsPageAPasswordIsAlreadySaved : appL10n().aRedisSettingsPagePasswordOptional,
           ),
         ),
         if (description != null) ...[
@@ -547,7 +548,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  connected ? AppLocalizations.of(context).woocommerceConnectionTestSuccess : AppLocalizations.of(context).connectionFailed,
+                  connected ? appL10n().woocommerceConnectionTestSuccess : appL10n().connectionFailed,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: connected 
@@ -565,14 +566,14 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
             if (connected && version != null) ...[
               const SizedBox(height: 8),
               Text(
-                '${AppLocalizations.of(context).aRedisSettingsPageRedisVersion}: $version',
+                '${appL10n().aRedisSettingsPageRedisVersion}: $version',
                 style: theme.textTheme.bodySmall,
               ),
             ],
             if (connected && memory != null) ...[
               const SizedBox(height: 4),
               Text(
-                '${AppLocalizations.of(context).aRedisSettingsPageMemoryUsed}: $memory',
+                '${appL10n().aRedisSettingsPageMemoryUsed}: $memory',
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -589,7 +590,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    testPassed ? AppLocalizations.of(context).aRedisSettingsPageReadAndWriteTestPassed : AppLocalizations.of(context).aRedisSettingsPageReadAndWriteTestFailed,
+                    testPassed ? appL10n().aRedisSettingsPageReadAndWriteTestPassed : appL10n().aRedisSettingsPageReadAndWriteTestFailed,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: testPassed 
                         ? theme.colorScheme.primary 
@@ -618,7 +619,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.network_check),
-            label: Text(AppLocalizations.of(context).testConnection),
+            label: Text(appL10n().testConnection),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -642,7 +643,7 @@ class _RedisSettingsPageState extends State<RedisSettingsPage> {
                   ),
                 )
               : const Icon(Icons.save),
-            label: Text(AppLocalizations.of(context).repairShopSaveSettings),
+            label: Text(appL10n().repairShopSaveSettings),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(

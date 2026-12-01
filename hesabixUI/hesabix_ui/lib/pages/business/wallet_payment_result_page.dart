@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../services/wallet_service.dart';
 import '../../core/api_client.dart';
@@ -94,13 +95,13 @@ class _WalletPaymentResultPageState extends State<WalletPaymentResultPage> {
       }
       
       if (!found) {
-        setState(() => _error = AppLocalizations.of(context).walPayTransactionNotFoundItMayNot);
+        setState(() => _error = appL10n().walPayTransactionNotFoundItMayNot);
       }
     } catch (e) {
       if (mounted) {
         setState(
           () => _error =
-              AppLocalizations.of(context).walPayErrorCheckingStatusP0('${ErrorExtractor.forContext(e, context)}'),
+              appL10n().walPayErrorCheckingStatusP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -121,7 +122,7 @@ class _WalletPaymentResultPageState extends State<WalletPaymentResultPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final qp = GoRouterState.of(context).uri.queryParameters;
     final status = (qp['status'] ?? '').toLowerCase();
     final txId = qp['tx_id'];

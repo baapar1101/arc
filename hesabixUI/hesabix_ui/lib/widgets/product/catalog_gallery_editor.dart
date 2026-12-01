@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../config/app_config.dart';
 import '../../core/api_client.dart';
@@ -36,7 +37,7 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
 
   Future<void> _pickAndUpload() async {
     if (widget.fileIds.length >= widget.maxImages) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).catGalAtMostP0ImagesAreAllowed('${widget.maxImages}'));
+      SnackBarHelper.showError(context, message: appL10n().catGalAtMostP0ImagesAreAllowed('${widget.maxImages}'));
       return;
     }
     final result = await FilePicker.platform.pickFiles(
@@ -94,14 +95,14 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
       children: [
         Row(
           children: [
-            Text(AppLocalizations.of(context).catGalImageGallery, style: theme.textTheme.titleSmall),
+            Text(appL10n().catGalImageGallery, style: theme.textTheme.titleSmall),
             const Spacer(),
             Text('${widget.fileIds.length}/${widget.maxImages}', style: theme.textTheme.bodySmall),
           ],
         ),
         const SizedBox(height: 8),
         Text(
-          AppLocalizations.of(context).catGalExtraImagesForTheCatalogDetails,
+          appL10n().catGalExtraImagesForTheCatalogDetails,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
@@ -124,7 +125,7 @@ class _CatalogGalleryEditorState extends State<CatalogGalleryEditor> {
               icon: _uploading
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.add_photo_alternate_outlined),
-              label: Text(AppLocalizations.of(context).addImage),
+              label: Text(appL10n().addImage),
             ),
           ],
         ),

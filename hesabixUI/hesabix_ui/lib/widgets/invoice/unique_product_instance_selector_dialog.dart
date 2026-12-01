@@ -7,6 +7,7 @@ import '../../utils/attribute_formatter.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 
@@ -194,7 +195,7 @@ class _UniqueProductInstanceSelectorDialogState
         !_selectedIds.contains(instanceId)) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).quickSalesExpiredInstanceBlocked,
+        message: appL10n().quickSalesExpiredInstanceBlocked,
       );
       return;
     }
@@ -208,7 +209,7 @@ class _UniqueProductInstanceSelectorDialogState
         } else {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).uniqueInstanceMaxCount(widget.requiredQuantity),
+            message: appL10n().uniqueInstanceMaxCount(widget.requiredQuantity),
           );
         }
       }
@@ -217,14 +218,14 @@ class _UniqueProductInstanceSelectorDialogState
 
   void _confirmSelection() {
     if (_selectedIds.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).uniqueInstanceMinOne);
+      SnackBarHelper.show(context, message: appL10n().uniqueInstanceMinOne);
       return;
     }
 
     if (_selectedIds.length != widget.requiredQuantity) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).uniqueInstanceSelectExact(
+        message: appL10n().uniqueInstanceSelectExact(
           widget.requiredQuantity,
           _selectedIds.length,
         ),
@@ -275,8 +276,8 @@ class _UniqueProductInstanceSelectorDialogState
                       children: [
                         Text(
                           widget.forReturn
-                              ? AppLocalizations.of(context).uniqueInstanceReturnTitle
-                              : AppLocalizations.of(context).uniqueInstanceSelectTitle,
+                              ? appL10n().uniqueInstanceReturnTitle
+                              : appL10n().uniqueInstanceSelectTitle,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
@@ -286,7 +287,7 @@ class _UniqueProductInstanceSelectorDialogState
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         Text(
-                          AppLocalizations.of(context).uniqueInstanceNeedCount(widget.requiredQuantity),
+                          appL10n().uniqueInstanceNeedCount(widget.requiredQuantity),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: Colors.grey[600],
                               ),
@@ -297,7 +298,7 @@ class _UniqueProductInstanceSelectorDialogState
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.of(context).pop(),
-                    tooltip: AppLocalizations.of(context).close,
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -312,7 +313,7 @@ class _UniqueProductInstanceSelectorDialogState
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context).uniqueInstanceSearchHint,
+                        labelText: appL10n().uniqueInstanceSearchHint,
                         prefixIcon: const Icon(Icons.search),
                         border: const OutlineInputBorder(),
                       ),
@@ -348,17 +349,17 @@ class _UniqueProductInstanceSelectorDialogState
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text('${AppLocalizations.of(context).error}: $_error'),
+                                  Text('${appL10n().error}: $_error'),
                                   const SizedBox(height: 16),
                                   ElevatedButton(
                                     onPressed: _loadData,
-                                    child: Text(AppLocalizations.of(context).retry),
+                                    child: Text(appL10n().retry),
                                   ),
                                 ],
                               ),
                             )
                           : _filteredInstances.isEmpty
-                              ? Center(child: Text(AppLocalizations.of(context).uniqueInstanceNotFound))
+                              ? Center(child: Text(appL10n().uniqueInstanceNotFound))
                               : ListView.builder(
                               itemCount: _filteredInstances.length,
                               itemBuilder: (context, index) {
@@ -393,7 +394,7 @@ class _UniqueProductInstanceSelectorDialogState
                                         ? (value) => _toggleSelection(instId)
                                         : null,
                                     title: Text(
-                                      AppLocalizations.of(context).uniqueSerialPrefix(serial),
+                                      appL10n().uniqueSerialPrefix(serial),
                                       style: TextStyle(
                                         fontWeight: isSelected
                                             ? FontWeight.bold
@@ -406,20 +407,20 @@ class _UniqueProductInstanceSelectorDialogState
                                         if (barcode != null && barcode.isNotEmpty)
                                           Padding(
                                             padding: const EdgeInsets.only(top: 4),
-                                            child: Text(AppLocalizations.of(context).uniqueBarcodePrefix(barcode)),
+                                            child: Text(appL10n().uniqueBarcodePrefix(barcode)),
                                           ),
                                         if (inst['manufacturing_date'] != null)
                                           Padding(
                                             padding: const EdgeInsets.only(top: 4),
-                                            child: Text('${AppLocalizations.of(context).expiryColManufacturing}: ${inst['manufacturing_date']}'),
+                                            child: Text('${appL10n().expiryColManufacturing}: ${inst['manufacturing_date']}'),
                                           ),
                                         if (inst['expiry_date'] != null)
                                           Padding(
                                             padding: const EdgeInsets.only(top: 4),
                                             child: Text(
                                               inst['is_expired'] == true
-                                                  ? '${AppLocalizations.of(context).expiryColExpiry}: ${inst['expiry_date']} (${AppLocalizations.of(context).expiryStatusExpired})'
-                                                  : '${AppLocalizations.of(context).expiryColExpiry}: ${inst['expiry_date']}',
+                                                  ? '${appL10n().expiryColExpiry}: ${inst['expiry_date']} (${appL10n().expiryStatusExpired})'
+                                                  : '${appL10n().expiryColExpiry}: ${inst['expiry_date']}',
                                               style: inst['is_expired'] == true
                                                   ? TextStyle(color: Theme.of(context).colorScheme.error)
                                                   : null,
@@ -428,7 +429,7 @@ class _UniqueProductInstanceSelectorDialogState
                                         if (warehouseName != null)
                                           Padding(
                                             padding: const EdgeInsets.only(top: 4),
-                                            child: Text(AppLocalizations.of(context).uniqueWarehousePrefix(warehouseName)),
+                                            child: Text(appL10n().uniqueWarehousePrefix(warehouseName)),
                                           ),
                                         if (formattedAttrs != null &&
                                             formattedAttrs.isNotEmpty)
@@ -478,7 +479,7 @@ class _UniqueProductInstanceSelectorDialogState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppLocalizations.of(context).uniqueInstanceSelectedOf(
+                        appL10n().uniqueInstanceSelectedOf(
                           _selectedIds.length,
                           widget.requiredQuantity,
                         ),
@@ -488,7 +489,7 @@ class _UniqueProductInstanceSelectorDialogState
                       ),
                       if (_selectedIds.length != widget.requiredQuantity)
                         Text(
-                          AppLocalizations.of(context).uniqueInstanceNeedMore(
+                          appL10n().uniqueInstanceNeedMore(
                             widget.requiredQuantity - _selectedIds.length,
                           ),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -501,12 +502,12 @@ class _UniqueProductInstanceSelectorDialogState
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: Text(AppLocalizations.of(context).cancel),
+                        child: Text(appL10n().cancel),
                       ),
                       const SizedBox(width: 8),
                       FilledButton(
                         onPressed: _confirmSelection,
-                        child: Text(AppLocalizations.of(context).confirm),
+                        child: Text(appL10n().confirm),
                       ),
                     ],
                   ),

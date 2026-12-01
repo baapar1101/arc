@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -26,7 +27,7 @@ class BouncedChequeWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        AppLocalizations.of(context).inqBncEnterTheNationalIdAndNationality,
+        appL10n().inqBncEnterTheNationalIdAndNationality,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -43,7 +44,7 @@ class BouncedChequeWidget extends ZohalInquiryFormWidget {
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.nationalCode(),
-        validator: (v) => ZohalValidators.validateNationalCode(v, AppLocalizations.of(context)),
+        validator: (v) => ZohalValidators.validateNationalCode(v, appL10n()),
       ),
       const SizedBox(height: 16),
       DropdownButtonFormField<String>(
@@ -55,8 +56,8 @@ class BouncedChequeWidget extends ZohalInquiryFormWidget {
           border: const OutlineInputBorder(),
         ),
         items: [
-          DropdownMenuItem(value: '1', child: Text(AppLocalizations.of(context).inqBncIranian)),
-          DropdownMenuItem(value: '2', child: Text(AppLocalizations.of(context).inqBncNonIranian)),
+          DropdownMenuItem(value: '1', child: Text(appL10n().inqBncIranian)),
+          DropdownMenuItem(value: '2', child: Text(appL10n().inqBncNonIranian)),
         ],
         onChanged: (value) {
           if (value != null) {
@@ -65,7 +66,7 @@ class BouncedChequeWidget extends ZohalInquiryFormWidget {
         },
         validator: (value) {
           if (value == null || value.isEmpty) {
-            return AppLocalizations.of(context).zohalValNationalityTypeIsRequired;
+            return appL10n().zohalValNationalityTypeIsRequired;
           }
           return null;
         },
