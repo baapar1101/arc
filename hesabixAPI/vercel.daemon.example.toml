@@ -1,0 +1,9 @@
+# Example only: DO NOT rename or activate until isolated stores, billing,
+# security configuration, and the exact worker target have been verified.
+# Root directory: hesabixAPI. The existing HTTP preview remains fail-closed.
+# A production deployment of an isolated project is required for Daemons.
+[daemons.arc-rq]
+root = "."
+entrypoint = "Dockerfile.vercel"
+command = ["python", "arc_rq_daemon.py"]
+instances.iad1 = 1
