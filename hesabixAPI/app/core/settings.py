@@ -115,6 +115,9 @@ class Settings(BaseSettings):
 	tax_system_retry_max_attempts: int = 3  # حداکثر تعداد تلاش برای retry
 	tax_system_retry_initial_delay_seconds: float = 2.0  # تاخیر اولیه retry (ثانیه)
 
+	# Private Blob cutover guard; never silently write ephemeral files in managed deployments.
+	arc_private_blob_required: bool = False
+
 	# Redis Cache; managed URLs take precedence over legacy DB configuration.
 	arc_cache_redis_url: SecretStr | None = None
 	arc_queue_redis_url: SecretStr | None = None
