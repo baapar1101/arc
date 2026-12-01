@@ -1,0 +1,76 @@
+name: Validate ARC production release workflow
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/deploy-web-dist-vercel.yml'
+      - '.github/workflows/validate-arc-release-workflow.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify-release-workflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout candidate workflow
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Checkout known stable distribution
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1c4203e5fce7a1ad76596a5fa9636d0f493a11e2
+          fetch-depth: 0
+          path: distribution
+          persist-credentials: false
+      - name: Validate workflow contract and execute preflight without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/arc-release-validation
+          /tmp/arc-release-validation/bin/pip install 'PyYAML==6.0.2'
+          /tmp/arc-release-validation/bin/python - <<'PY'
+          import os, re, subprocess, tempfile
+          from pathlib import Path
+          import yaml
+
+          workflow = yaml.safe_load(Path("candidate/.github/workflows/deploy-web-dist-vercel.yml").read_text())
+          triggers = workflow.get("on", workflow.get(True))
+          assert set(triggers) == {"workflow_dispatch"}, triggers
+          assert triggers["workflow_dispatch"]["inputs"]["backend_verified"]["default"] is False
+          assert workflow["permissions"] == {"contents": "read"}
+          assert workflow["env"]["VERCEL_ORG_ID"] == "team_OFpaSntE2Rg4LnPFmGom2g8l"
+          assert workflow["env"]["VERCEL_PROJECT_ID"] == "prj_DfA2Ti0kG9dLUbYAMyOJW3ELXsq8"
+          assert workflow["env"]["PRODUCTION_URL"] == "https://arc-crm-three.vercel.app"
+          jobs = workflow["jobs"]
+          for name in ("verify-distribution", "deploy-production"):
+              assert jobs[name]["if"] == "github.ref == 'refs/heads/master' && inputs.backend_verified == true"
+          deploy = jobs["deploy-production"]
+          assert deploy["needs"] == "verify-distribution"
+          assert deploy["environment"] == "arc-production"
+          assert deploy["steps"][0]["env"]["VERCEL_TOKEN"] == '${{ secrets.ARC_VERCEL_TOKEN }}'
+          for job in jobs.values():
+              for step in job["steps"]:
+                  if "run" not in step:
+                      continue
+                  script = step["run"]
+                  subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+                  for block in re.findall(r"python3 - <<'PY'\n(.*?)\nPY(?:\n|$)", script, re.S):
+                      compile(block, step["name"], "exec")
+
+          verify = next(s["run"] for s in jobs["verify-distribution"]["steps"] if s.get("id") == "verify")
+          source = "d47308dbaed0579384de5cba6b7322cf6fa91787"
+          dist = "1c4203e5fce7a1ad76596a5fa9636d0f493a11e2"
+          with tempfile.TemporaryDirectory() as tmp:
+              out = Path(tmp) / "output"
+              env = {**os.environ, "DIST_SHA": dist, "SOURCE_SHA": source, "GITHUB_SHA": source, "GITHUB_OUTPUT": str(out)}
+              subprocess.run(["bash", "-c", verify], cwd="distribution", env=env, check=True)
+              assert out.read_text().strip() == "build=2026-11-25T18:08:55Z-8474d40e-d47308db"
+              for invalid in ({"SOURCE_SHA": "0" * 40}, {"DIST_SHA": source}, {"DIST_SHA": "not-a-sha"}):
+                  result = subprocess.run(["bash", "-c", verify], cwd="distribution", env={**env, **invalid})
+                  assert result.returncode != 0, invalid
+          print("Release workflow contract, embedded script syntax, approved distribution and negative preflight cases verified; no deployment credentials used.")
+          PY
