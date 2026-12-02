@@ -33,7 +33,7 @@ def store():
         schema_translate_map={None: schema}), expire_on_commit=False)
     with engine.begin() as conn:
         conn.execute(sa.text(f"CREATE SCHEMA {schema}"))
-        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections", "api_keys"):
+        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections", "api_keys", "business_permissions", "users", "businesses"):
             conn.execute(sa.text(f"CREATE TABLE {schema}.{table} (LIKE public.{table} INCLUDING ALL)"))
     pbx = SimpleNamespace(id=101, business_id=201)
     def command(i, *, business=201, pbx_id=101, status="pending", expires=60, payload=None):
@@ -44,7 +44,7 @@ def store():
                                 created_at=datetime.utcnow(),
                                 expires_at=datetime.utcnow() + timedelta(seconds=expires))
     try:
-        yield SimpleNamespace(factory=factory, pbx=pbx, command=command)
+        yield SimpleNamespace(factory=factory, pbx=pbx, command=command, engine=engine, schema=schema)
     finally:
         with engine.begin() as conn:
             conn.execute(sa.text(f"DROP SCHEMA {schema} CASCADE"))
@@ -314,3 +314,128 @@ def test_fresh_gateway_credential_generations_reject_revocation_and_rotation(sto
         monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:True)
         monkeypatch.setattr(credentials,"_user_can_access_business",lambda *args:False)
         assert not credentials.validate_credentials(db,obs,fence,client,connector)
+
+
+def test_transactional_revocation_notifications_and_listener(store):
+    import asyncio
+    import psycopg2
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.telephony import TelephonyPbxConnection, TelephonyCall
+    from adapters.db.repositories.api_key_repo import ApiKeyRepository
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_revocation_events import (
+        install_rehearsal_notifications, AuthorizationWakeup, NotificationPump,
+    )
+
+    with store.engine.begin() as conn:
+        install_rehearsal_notifications(conn, store.schema)
+    with store.factory.begin() as db:
+        db.add_all([
+            ApiKey(id=91,user_id=1,key_type="session",key_hash=hash_api_key("ci-key")),
+            TelephonyPbxConnection(id=101,business_id=201,name="synthetic",
+                connector_token_hash=hash_api_key("ci-connector"),is_active=True),
+            TelephonyCall(id=301,business_id=201,pbx_id=101,asterisk_uniqueid="ci-call",
+                direction="outbound",status="answered",assigned_user_id=1),
+        ])
+
+    class Coordinator:
+        def __init__(self):
+            self.checks = 0
+            self.closed = False
+            self.authorized = True
+
+        async def tick(self):
+            self.checks += 1
+            with store.factory() as db:
+                self.authorized = (db.get(ApiKey,91).revoked_at is None
+                    and db.get(TelephonyPbxConnection,101).connector_token_hash == hash_api_key("ci-connector")
+                    and db.get(TelephonyCall,301).status == "answered")
+
+        async def close(self):
+            self.closed = True
+
+    async def scenario():
+        args, kwargs = store.engine.dialect.create_connect_args(store.engine.url)
+        connection = psycopg2.connect(*args, **kwargs)
+        connection.autocommit = True
+        coordinator = Coordinator()
+        pump = NotificationPump(connection, AuthorizationWakeup([coordinator]))
+        pump.start()
+        worker = asyncio.create_task(pump.run())
+
+        async def wait_for_check(expected):
+            for _ in range(200):
+                if coordinator.checks >= expected:
+                    return
+                if worker.done():
+                    await worker
+                    raise AssertionError("Listener stopped")
+                await asyncio.sleep(0.01)
+            raise AssertionError("Expected committed wakeup")
+
+        try:
+            await wait_for_check(1)
+            assert coordinator.authorized
+            # Rollback must not deliver a notification.
+            with store.factory() as db:
+                db.get(ApiKey,91).revoked_at = datetime.utcnow()
+                db.flush()
+                await asyncio.sleep(0.1)
+                assert coordinator.checks == 1
+                db.rollback()
+            # Heartbeat/usage updates must not emit notifications either.
+            with store.factory.begin() as db:
+                db.get(ApiKey,91).last_used_at = datetime.utcnow()
+            await asyncio.sleep(0.2)
+            assert coordinator.checks == 1
+            assert coordinator.authorized
+
+            # Exercise the real existing session-revocation repository.
+            with store.factory() as db:
+                assert ApiKeyRepository(db).revoke_session(91,1)
+            await wait_for_check(2)
+            assert not coordinator.authorized
+
+            with store.factory.begin() as db:
+                db.get(ApiKey,91).revoked_at = None
+            await wait_for_check(3)
+            assert coordinator.authorized
+
+            with store.factory.begin() as db:
+                db.get(TelephonyPbxConnection,101).connector_token_hash = hash_api_key("rotated")
+            await wait_for_check(4)
+            assert not coordinator.authorized
+
+            with store.factory.begin() as db:
+                db.get(TelephonyPbxConnection,101).connector_token_hash = hash_api_key("ci-connector")
+                db.get(TelephonyCall,301).status = "completed"
+            await wait_for_check(5)
+            assert not coordinator.authorized
+        finally:
+            pump.stop()
+            await asyncio.wait_for(worker,timeout=5)
+        assert coordinator.closed and connection.closed
+    asyncio.run(scenario())
+
+
+def test_revocation_wakeup_failure_closes_all_coordinators():
+    import asyncio
+    from app.services.telephony.gateway_revocation_events import AuthorizationWakeup
+
+    class Coordinator:
+        def __init__(self, fail=False):
+            self.fail = fail
+            self.closed = False
+        async def tick(self):
+            if self.fail:
+                raise RuntimeError("synthetic renewal failure")
+        async def close(self):
+            self.closed = True
+
+    async def scenario():
+        first, second = Coordinator(True), Coordinator()
+        wakeup = AuthorizationWakeup([first,second])
+        with pytest.raises(RuntimeError):
+            await wakeup.revalidate()
+        assert first.closed and second.closed
+    asyncio.run(scenario())
