@@ -136,17 +136,23 @@ class MediaGateway:
             started = time.monotonic()
             items = list(self._bindings.values())
             if any(deadline <= started for _, deadline in items):
+                self._state = "failed"
                 return False
             if not items:
                 # Also check command-side connectivity when no socket is bound.
-                return bool(await self._io(self.redis.ping()))
+                if not await self._io(self.redis.ping()):
+                    self._state = "failed"
+                    return False
+                return True
             async with self.redis.pipeline(transaction=False) as pipe:
                 for binding, _ in items:
                     pipe.eval(_RENEW, 1, binding.lease.key, binding.lease.owner, self.ttl_ms)
                 results = await self._io(pipe.execute())
             if len(results) != len(items) or any(result != 1 for result in results):
+                self._state = "failed"
                 return False
             if any(deadline <= time.monotonic() for _, deadline in items):
+                self._state = "failed"
                 return False
             for binding, _ in items:
                 self._bindings[binding.lease.key] = (binding, started + self.ttl_ms / 1000)
