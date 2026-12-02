@@ -671,3 +671,17 @@ unsafe/partial DBs and hot sidecars are refused, not repaired. Turnover startup
 now rejects uncertain commands/bridges after quarantine under the exclusive
 journal lock. No automatic clearing, state changes or command replay. Tests
 check byte-identical snapshots, active-owner refusal and unsafe paths.
+
+Intermittent continuous real-PBX drain regression: Actions 46979358749 failed
+at the post-detach transition after previous successful runs. One concrete
+race in the protocol is server revocation crossing a client remove of the
+same exact member. Both permanently subtract the same identity; the adapter
+now accepts that revoke, keeps pending remove until exact idempotent ACK if
+other members survive, and drains when the final member is gone. Server ACKs
+an already retired exact identity only when no current member occupies its
+session; control budget and tombstones remain unchanged. A pending renewal,
+unconfirmed add, mismatched ACK or generic disconnect remains fail-closed.
+Unit tests cover terminal and survivor races, wrong ACK and uncertain add.
+The Asterisk harness records per-generation success and count-only failure
+state to distinguish further races. The intermittent failure's exact cause
+was not established by the old log; requalification is required.

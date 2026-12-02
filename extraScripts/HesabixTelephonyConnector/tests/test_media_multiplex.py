@@ -155,6 +155,55 @@ class MultiplexAdapterTests(unittest.TestCase):
                 event(adapter,"session.renewed",new)
         self.assertFalse(adapter.ready)
 
+    def test_exact_revoke_crossing_terminal_remove_drains(self):
+        one=member()
+        adapter=MultiplexSessionAdapter([one])
+        ready(adapter,one)
+        adapter.request("remove",one)
+        event(adapter,"session.revoked",one)
+        self.assertTrue(adapter.drained)
+        self.assertFalse(adapter.ready)
+        self.assertIsNone(adapter.from_audio(one,one.audio_connection,b"\x00\x00"))
+
+    def test_exact_revoke_crossing_remove_preserves_survivor_and_waits_for_ack(self):
+        one,two=member(),member()
+        adapter=MultiplexSessionAdapter([one,two])
+        ready(adapter,one,two)
+        adapter.request("remove",one)
+        event(adapter,"session.revoked",one)
+        self.assertTrue(adapter.update_pending)
+        self.assertFalse(adapter.drained)
+        self.assertTrue(adapter.ready)
+        self.assertIsNone(adapter.from_audio(one,one.audio_connection,b"\x00\x00"))
+        self.assertIsNotNone(adapter.from_audio(two,two.audio_connection,b"\x00\x00"))
+        event(adapter,"session.removed",one)
+        self.assertFalse(adapter.update_pending)
+        self.assertTrue(adapter.ready)
+        self.assertIsNotNone(adapter.from_audio(two,two.audio_connection,b"\x00\x00"))
+        with self.assertRaises(ValueError):
+            adapter.request("add",one,ticket="a"*43)
+
+    def test_wrong_remove_ack_after_revoke_fails_closed(self):
+        one,two=member(),member()
+        adapter=MultiplexSessionAdapter([one,two])
+        ready(adapter,one,two)
+        adapter.request("remove",one)
+        event(adapter,"session.revoked",one)
+        with self.assertRaises(ValueError):
+            event(adapter,"session.removed",two)
+        self.assertFalse(adapter.ready)
+        self.assertFalse(adapter.drained)
+
+    def test_last_revoke_with_unconfirmed_add_is_ambiguous(self):
+        one,two=member(),member()
+        adapter=MultiplexSessionAdapter([one])
+        ready(adapter,one)
+        adapter.request("add",two,ticket="a"*43)
+        with self.assertRaises(ValueError):
+            event(adapter,"session.revoked",one)
+        self.assertFalse(adapter.drained)
+        self.assertFalse(adapter.ready)
+
     def test_revoke_other_member_during_pending_add(self):
         one,two,three=member(),member(),member()
         adapter=MultiplexSessionAdapter([one,two])

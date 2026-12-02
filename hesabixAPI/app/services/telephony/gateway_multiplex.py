@@ -178,6 +178,12 @@ async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False,
                             retired.add((sid,existing.bridge_id))
                             event = {"type":"session.removed","session_id":sid,
                                      "bridge_id":existing.bridge_id}
+                        elif existing is None and (sid,control["bridge_id"]) in retired:
+                            # Exact revoke/remove crossing: an idempotent ACK
+                            # changes no grant, fence, or live membership.
+                            # It still consumes the normal control budget.
+                            event = {"type":"session.removed","session_id":sid,
+                                     "bridge_id":control["bridge_id"]}
                     else:
                         action = "add" if kind=="session.add" else "renew"
                         grant = await store.consume_update(control["ticket"],binding.lease,action=action)

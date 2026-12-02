@@ -259,8 +259,13 @@ class MultiplexSessionAdapter:
             self._active.pop(sid)
             self._retired.add((sid,generation))
             if self._pending and self._pending[1].session_id==sid:
-                # A revoke racing a pending update makes the result ambiguous.
-                raise ValueError
+                action,member=self._pending
+                # An exact revoke and remove have the same terminal effect.
+                # If peers survive, keep the outstanding control until the
+                # server acknowledges the already-retired exact identity.
+                # A renew or add race is still ambiguous and fails closed.
+                if action!="remove" or member is not current:
+                    raise ValueError
         else:
             if not self._pending:
                 raise ValueError
@@ -269,8 +274,12 @@ class MultiplexSessionAdapter:
             if kind!=expected or (sid,generation)!=(member.session_id,member.generation):
                 raise ValueError
             if action=="remove":
-                self._active.pop(sid)
-                self._retired.add((sid,generation))
+                current=self._active.get(sid)
+                if current is member:
+                    self._active.pop(sid)
+                    self._retired.add((sid,generation))
+                elif current is not None or (sid,generation) not in self._retired:
+                    raise ValueError
             else:
                 if time.monotonic()>=member.expires_at:
                     raise ValueError
@@ -282,8 +291,11 @@ class MultiplexSessionAdapter:
             self._pending=None
             self._deadline=None
         if not self._active:
-            # Only a validated terminal removal/revocation may mark a
-            # clean drain. disconnect() by itself never sets this flag.
+            # A pending addition may have been accepted but not observed.
+            # Do not allow turnover on that ambiguous outcome. A matching
+            # remove/revoke only subtracts authority and is safe to drain.
+            if self._pending and self._pending[0]!="remove":
+                raise ValueError
             self.drained = True
             self.disconnect()
 

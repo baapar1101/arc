@@ -287,9 +287,22 @@ async def scenario():
                     # Deliberate physical detach; no direct coordinator.end.
                     conn=audio_server.connection_identity(obs.audio_uuid)
                     assert conn is not None and audio_server.shutdown_exact(obs.audio_uuid,conn)
-                    await until(lambda:runtime.handle_for(host) is None
-                        and not runtime._tunnels and not runtime.client_router._bindings
-                        and not observer._active and unified._generations==i,seconds=8)
+                    try:
+                        await until(lambda:runtime.handle_for(host) is None
+                            and not runtime._tunnels and not runtime.client_router._bindings
+                            and not observer._active and unified._generations==i,seconds=8)
+                    except AssertionError:
+                        print("ARC_TURNOVER_TRANSITION_FAILED "+json.dumps({
+                            "call_index":i,"expected_generation":i,
+                            "actual_generation":unified._generations,
+                            "runtime_ready":runtime.ready,"connector_failed":unified.failed,
+                            "listener_alive":audio_thread.is_alive(),
+                            "current_handle":runtime.handle_for(host) is not None,
+                            "tunnels":len(runtime._tunnels),
+                            "client_bindings":len(runtime.client_router._bindings),
+                            "active_evidence":len(observer._active)}),flush=True)
+                        raise
+                    print("ARC_TURNOVER_GENERATION_OK "+str(i),flush=True)
                     assert not await redis.exists(handle.fence.key)
                     assert not unified.reserve(obs.session_id,obs.audio_uuid)
                     await hub.unregister_client(obs.session_id,websocket=links[i].websocket)
