@@ -108,6 +108,7 @@ class NotificationPump:
         self._started = False
         self._running = False
         self._signal = asyncio.Event()
+        self._ready = asyncio.Event()
         self._local_changed = False
 
     def start(self):
@@ -120,6 +121,13 @@ class NotificationPump:
         except BaseException:
             self.connection.close()
             raise
+
+    @property
+    def ready(self):
+        return self._ready.is_set() and not self._stop and not self.connection.closed
+
+    async def wait_ready(self):
+        await self._ready.wait()
 
     def local_changed(self):
         """Nonblocking same-loop signal from an explicitly attached MediaHub."""
@@ -144,6 +152,7 @@ class NotificationPump:
             registered = True
             # Reconcile the subscription establishment window.
             await self.wakeup.revalidate()
+            self._ready.set()
             while not self._stop:
                 if not self.connection.notifies:
                     await self._signal.wait()
@@ -168,6 +177,7 @@ class NotificationPump:
             if registered:
                 loop.remove_reader(fd)
             self._stop = True
+            self._ready.clear()
             try:
                 # Also on normal shutdown; no grant remains owned by this host.
                 await self.wakeup.fail_closed()
