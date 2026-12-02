@@ -94,6 +94,10 @@ class MediaGateway:
         key = ownership_key(business_id, pbx_id, kind, session_id)
         async with self._lock:
             self._require_ready()
+            # Remove locally expired handles before admitting another binding.
+            for old_key, (_, deadline) in list(self._bindings.items()):
+                if time.monotonic() >= deadline:
+                    self._bindings.pop(old_key, None)
             if key in self._bindings or len(self._bindings) >= 64:
                 return None
             owner = self.node_id + ":" + uuid.uuid4().hex
@@ -141,8 +145,13 @@ class MediaGateway:
             target = await self._io(self.redis.get(target_key))
             if target is None:
                 return False
-            if isinstance(target, bytes):
-                target = target.decode("ascii")
+            try:
+                if isinstance(target, bytes):
+                    target = target.decode("ascii")
+                _owner(target)
+            except (ValueError, UnicodeError):
+                self._invalidate()
+                raise GatewayUnavailable("Invalid media owner in Redis") from None
             packet = MediaPacket(business_id, pbx_id, session_id, direction,
                                  binding.lease.owner, _owner(target), kind, payload)
             raw = packet.encode()
