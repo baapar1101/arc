@@ -129,24 +129,33 @@ class BridgeLifecycleCoordinator:
                 role = await authorize(handle.fence)
             if role not in ("client", "tunnel") or not self.current(handle):
                 return None
+            if not await self._valid(handle) or not self.current(handle):
+                await self._remove(handle)
+                return None
             return await self.store.issue(handle.fence, role=role)
 
     async def tick(self):
-        async with self._lock:
-            if self._closed:
-                return
-            for handle, _ in list(self._handles.values()):
-                if not self.current(handle) or not await self._valid(handle) or not self.current(handle):
-                    await self._remove(handle)
-                    continue
-                started = time.monotonic()
-                if not await self.store.renew(handle.fence, ttl_ms=self.ttl_ms):
-                    self._handles.pop(handle.fence.key, None)
-                    continue
-                if not self.current(handle):
-                    await self._remove(handle)
-                    continue
-                self._handles[handle.fence.key] = (handle, started + self.ttl_ms / 1000)
+        try:
+            async with self._lock:
+                if self._closed:
+                    return
+                for handle, _ in list(self._handles.values()):
+                    if not self.current(handle) or not await self._valid(handle) or not self.current(handle):
+                        await self._remove(handle)
+                        continue
+                    started = time.monotonic()
+                    if not await self.store.renew(handle.fence, ttl_ms=self.ttl_ms):
+                        self._handles.pop(handle.fence.key, None)
+                        continue
+                    if not self.current(handle):
+                        await self._remove(handle)
+                        continue
+                    self._handles[handle.fence.key] = (handle, started + self.ttl_ms / 1000)
+        except BaseException:
+            # Release the lifecycle lock before closing. A failed renewal may
+            # have committed remotely; do not keep a locally ready generation.
+            await self.close()
+            raise
 
     async def end(self, handle):
         async with self._lock:
