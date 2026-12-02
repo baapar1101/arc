@@ -20,6 +20,8 @@ from app.core.date_input import format_user_date, parse_user_date
 from app.core.datetime_utils import utc_now
 from app.core.digipay_plugin_dependency import PLUGIN_CODE, ensure_digipay_plugin_active
 from app.core.i18n import get_translator
+from app.core.plugin_license import QUICK_SALES_PLUGIN_CODE
+from app.core.quick_sales_plugin_dependency import ensure_quick_sales_plugin_active
 from app.core.responses import ApiError
 from app.services.ai.encryption import decrypt_api_key, encrypt_api_key
 from app.services.digipay_client import (
@@ -367,6 +369,10 @@ def create_ticket(
 	calendar_type: str = "jalali",
 ) -> Dict[str, Any]:
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
+	source = str(payload.get("source") or QUICK_SALES_PLUGIN_CODE)
+	if source.strip().lower() == QUICK_SALES_PLUGIN_CODE:
+		ensure_quick_sales_plugin_active(db, business_id)
+		source = QUICK_SALES_PLUGIN_CODE
 	row = ensure_settings_row(db, business_id)
 	if not row.person_id:
 		row.person_id = ensure_digipay_person(db, business_id, locale=locale).id
@@ -402,7 +408,7 @@ def create_ticket(
 		amount=amount,
 		cell_number=mobile,
 		status="pending",
-		source=str(payload.get("source") or "quick_sales"),
+		source=source,
 		invoice_id=int(payload["invoice_id"]) if payload.get("invoice_id") else None,
 		basket_json=basket,
 		extra_info={"callback_url": callback_url},
@@ -606,6 +612,10 @@ def record_manual_purchase(
 ) -> Dict[str, Any]:
 	"""ثبت خرید QR/پوز خارج از UPG؛ فقط سند حسابداری بعدی را آماده می‌کند."""
 	ensure_digipay_plugin_active(db, business_id, locale=locale)
+	source = str(payload.get("source") or "manual")
+	if source.strip().lower() == QUICK_SALES_PLUGIN_CODE:
+		ensure_quick_sales_plugin_active(db, business_id)
+		source = QUICK_SALES_PLUGIN_CODE
 	row = ensure_settings_row(db, business_id)
 	if not row.person_id:
 		row.person_id = ensure_digipay_person(db, business_id, locale=locale).id
@@ -621,7 +631,7 @@ def record_manual_purchase(
 		cell_number=str(payload.get("cell_number") or "") or None,
 		tracking_code=str(payload.get("tracking_code") or "") or None,
 		status="delivered",
-		source=str(payload.get("source") or "manual"),
+		source=source,
 		invoice_id=int(payload["invoice_id"]) if payload.get("invoice_id") else None,
 		delivered_at=utc_now(),
 		verified_at=utc_now(),
@@ -680,7 +690,7 @@ def refund_purchase(
 	)
 	if not purchase:
 		raise ApiError("DIGIPAY_PURCHASE_NOT_FOUND", _msg(locale, "DIGIPAY_PURCHASE_NOT_FOUND", "خرید دیجی‌پی یافت نشد.", "DigiPay purchase was not found."), http_status=404)
-	if purchase.source in {"manual", "qr", "pos"} and not purchase.ticket:
+	if purchase.source in {"manual", "qr", "pos", QUICK_SALES_PLUGIN_CODE} and not purchase.ticket:
 		raise ApiError(
 			"DIGIPAY_REFUND_IN_PERSON_UNSUPPORTED",
 			_msg(locale, "DIGIPAY_REFUND_IN_PERSON_UNSUPPORTED", "عودت خرید حضوری QR/پوز از API پشتیبانی نمی‌شود.", "In-person QR/POS refunds are not supported via the API."),

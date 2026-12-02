@@ -4,13 +4,14 @@ API endpoints برای مدیریت بازار افزونه‌ها (Admin)
 
 from __future__ import annotations
 
-from typing import Dict, Any, Optional
+from typing import Annotated, Dict, Any, Optional
 
 from fastapi import APIRouter, Depends, Body, Query, Request
 from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
+from app.core.plugin_license import QUICK_SALES_PLUGIN_CODE, get_marketplace_plugin_by_id
 from app.core.responses import success_response, ApiError
 from app.services.marketplace_service import (
 	create_plugin,
@@ -20,12 +21,26 @@ from app.services.marketplace_service import (
 	update_plugin_plan,
 	delete_plugin_plan,
 	list_all_plugins,
+	resolve_marketplace_recipient,
 	check_and_update_expired_licenses,
 	sync_default_marketplace_plugins,
 )
 
 
 router = APIRouter(prefix="/admin/marketplace", tags=["admin-marketplace"])
+
+
+@router.get("/revenue-recipient")
+def get_revenue_recipient(
+	request: Request,
+	code: str,
+	db: Annotated[Session, Depends(get_db)],
+	ctx: Annotated[AuthContext, Depends(get_current_user)],
+) -> dict:
+	if not ctx.has_app_permission("system_settings"):
+		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	business = resolve_marketplace_recipient(db, code)
+	return success_response({"code": business.id, "name": business.name}, request)
 
 
 @router.post(
@@ -60,6 +75,13 @@ def update_plugin_endpoint(
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
 		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+	if not ctx.is_superadmin():
+		plugin = get_marketplace_plugin_by_id(db, plugin_id)
+		if (
+			getattr(plugin, "code", None) == QUICK_SALES_PLUGIN_CODE
+			or str(payload.get("code") or "").strip() == QUICK_SALES_PLUGIN_CODE
+		):
+			raise ApiError("FORBIDDEN", "ویرایش افزونه فروش سریع به مدیر کل سیستم محدود است.", http_status=403)
 	
 	data = update_plugin(db, plugin_id, payload)
 	return success_response(data, request, "افزونه با موفقیت به‌روزرسانی شد")

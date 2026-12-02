@@ -98,6 +98,24 @@ abstract class AppLocalizations {
     Locale('fa'),
   ];
 
+  /// No description provided for @quickSalesPluginLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate the Quick Sales plugin for this business to use it.'**
+  String get quickSalesPluginLocked;
+
+  /// No description provided for @quickSalesViewInMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'View in the plugin marketplace'**
+  String get quickSalesViewInMarketplace;
+
+  /// No description provided for @quickSalesLicenseStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Sales access could not be checked. Try again.'**
+  String get quickSalesLicenseStatusError;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

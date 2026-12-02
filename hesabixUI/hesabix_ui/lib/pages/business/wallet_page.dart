@@ -77,6 +77,10 @@ class _WalletPageState extends State<WalletPage> {
         return 'افزایش اعتبار توسط مدیر پلتفرم';
       case 'admin_debit':
         return 'کاهش اعتبار توسط مدیر پلتفرم';
+      case 'marketplace_plugin_revenue':
+        return Localizations.localeOf(context).languageCode == 'en'
+            ? 'Marketplace plugin revenue'
+            : 'واریز فروش افزونه';
       default:
         return l.unknown;
     }

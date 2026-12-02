@@ -23,6 +23,7 @@ import '../../widgets/business_subpage_back_leading.dart';
 import '../../widgets/marketplace/plugin_marketplace_utils.dart';
 import '../../widgets/marketplace/plugin_purchase_confirm_dialog.dart';
 import '../../widgets/marketplace/plugin_wallet_banner.dart';
+import '../../widgets/marketplace/quick_sales_plugin_gate.dart' show quickSalesPluginCode;
 import '../../widgets/wallet/wallet_top_up_dialog.dart';
 
 class PluginMarketplacePage extends StatefulWidget {
@@ -30,12 +31,14 @@ class PluginMarketplacePage extends StatefulWidget {
   final AuthStore authStore;
   /// مسیر نسبی بازگشت پس از خرید (مثلاً tax-workspace) از query پارامتر returnTo
   final String? returnToPath;
+  final String? focusedPluginCode;
 
   const PluginMarketplacePage({
     super.key,
     required this.businessId,
     required this.authStore,
     this.returnToPath,
+    this.focusedPluginCode,
   });
 
   @override
@@ -57,6 +60,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   List<Map<String, dynamic>> _businessPlugins = const [];
   String? _categoryFilter;
   int _hiddenNoPlansCount = 0;
+  bool _focusedPluginOpened = false;
 
   @override
   void initState() {
@@ -92,8 +96,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
       final businessPlugins = await _marketplace.listBusinessPlugins(businessId: widget.businessId);
       var hidden = 0;
       for (final p in items) {
-        final plans = (p['plans'] as List?) ?? const [];
-        if (plans.isEmpty) hidden++;
+        if (!_canShowInCatalog(p)) hidden++;
       }
       if (!mounted) return;
       setState(() {
@@ -103,6 +106,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
         _hiddenNoPlansCount = hidden;
         _error = null;
       });
+      _openFocusedPlugin();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -124,10 +128,34 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
       widget.authStore.hasBusinessPermission('marketplace', 'view');
 
   List<Map<String, dynamic>> get _visiblePlugins {
-    return _plugins.where((p) {
-      final plans = (p['plans'] as List?) ?? const [];
-      return plans.isNotEmpty;
-    }).toList();
+    return _plugins.where(_canShowInCatalog).toList();
+  }
+
+  bool _canShowInCatalog(Map<String, dynamic> plugin) {
+    final plans = (plugin['plans'] as List?) ?? const [];
+    return plans.isNotEmpty || plugin['code'] == quickSalesPluginCode;
+  }
+
+  void _openFocusedPlugin() {
+    final code = widget.focusedPluginCode;
+    if (code == null || _focusedPluginOpened) return;
+    final plugin = _visiblePlugins.firstWhere(
+      (item) => item['code'] == code,
+      orElse: () => code == quickSalesPluginCode
+          ? {
+              'code': code,
+              'name': AppLocalizations.of(context).quickSalesMenu,
+              'purchasable': false,
+            }
+          : const {},
+    );
+    if (plugin.isEmpty) return;
+    _focusedPluginOpened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        _openPluginDetail(plugin);
+      }
+    });
   }
 
   Map<String, dynamic> _catalogOrLicensePlugin(Map<String, dynamic> license) {
@@ -246,9 +274,9 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
       if (!mounted) return;
       final status = (res['status'] ?? '').toString();
       if (status == 'paid') {
-        await _showPurchaseSuccess(pluginId: pluginId);
         BusinessPanelUiStore.instance.requestBusinessPluginsReload();
-        await _load();
+        await _showPurchaseSuccess(pluginId: pluginId);
+        if (mounted) await _load();
       } else if (status == 'insufficient_funds') {
         await _showInsufficientFunds(res);
       } else {
@@ -320,6 +348,8 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     final code = plugin?['code']?.toString();
     final setupRoute = code != null ? pluginSetupRouteByCode[code] : null;
     final hasReturn = widget.returnToPath != null && widget.returnToPath!.trim().isNotEmpty;
+    final canPopToPlugin = code == widget.focusedPluginCode &&
+        widget.focusedPluginCode != null && context.canPop();
 
     if (!mounted) return;
     await showGlassDialog<void>(
@@ -329,11 +359,15 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
         title: Text(t.pluginMarketplacePurchaseSuccess),
         content: Text(t.pluginMarketplacePaymentFromWallet),
         actions: [
-          if (hasReturn)
+          if (hasReturn || canPopToPlugin)
             TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
-                context.go(context.businessPanelUrl(widget.businessId, widget.returnToPath!.trim()));
+                if (canPopToPlugin) {
+                  context.pop();
+                } else {
+                  context.go(context.businessPanelUrl(widget.businessId, widget.returnToPath!.trim()));
+                }
               },
               child: Text(t.pluginMarketplaceReturnToPrevious),
             ),
@@ -366,7 +400,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     final pluginName = (plugin['name'] ?? '-') as String;
     final period = plan['period']?.toString();
     final price = (plan['price'] ?? 0).toDouble();
-    final currencySymbol = currencySymbolFromPlan(plan, _walletCurrency);
+    final currencySymbol = currencySymbolFromPlan(plan, _walletCurrency, t);
 
     final confirmed = await PluginPurchaseConfirmDialog.show(
       context,
@@ -432,7 +466,9 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     return Scaffold(
       appBar: AppBar(
         title: Text(t.pluginMarketplace),
-        leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
+        leading: widget.focusedPluginCode != null && context.canPop()
+            ? BackButton(onPressed: () => context.pop())
+            : hesabixBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
           tabs: [

@@ -57,6 +57,7 @@ from app.services.invoice_profit_costing import (
     inventory_line_unit_cost_main_base,
     stamp_sales_return_in_layer_costs,
 )
+from app.services.warehouse_ownership_service import validate_invoice_warehouse_ownership
 import jdatetime
 import io
 import csv
@@ -1780,6 +1781,20 @@ def collect_stock_shortages(
                     "shortage_quantity": float(req - avail),
                 }
             )
+    variant_ids = {row["variant_id"] for row in shortages if row["variant_id"] is not None}
+    if variant_ids:
+        from adapters.db.models.product_variant import ProductVariant
+
+        titles = {
+            int(row.id): row.display_title or row.code
+            for row in db.query(ProductVariant).filter(
+                ProductVariant.business_id == business_id,
+                ProductVariant.id.in_(variant_ids),
+            )
+        }
+        for row in shortages:
+            if row["variant_id"] is not None:
+                row["variant_title"] = titles.get(row["variant_id"])
     return shortages
 
 
@@ -7182,6 +7197,7 @@ def create_invoice(
         ln["extra_info"] = info
     from app.services.fixed_asset_service import prepare_invoice_capital_lines
 
+    validate_invoice_warehouse_ownership(db, business_id, header_extra, lines_input)
     prepare_invoice_capital_lines(db, business_id, invoice_type, lines_input)
     _apply_invoice_missing_line_warehouse_policy(
         db,
@@ -8892,8 +8908,14 @@ def update_invoice(
     from app.services.sepidar_native_service import assert_document_editable
     assert_document_editable(document)
 
-    if document.document_type == INVOICE_SALES and (document.extra_info or {}).get("source") == "woocommerce":
-        document = db.query(Document).filter_by(id=document_id).with_for_update().populate_existing().first()
+    is_purchase = document.document_type == INVOICE_PURCHASE
+    if is_purchase or (
+        document.document_type == INVOICE_SALES and (document.extra_info or {}).get("source") == "woocommerce"
+    ):
+        # Purchase receipt posting takes the same source lock before writing stock or GRNI.
+        document = db.query(Document).filter_by(id=document_id).with_for_update(
+            key_share=is_purchase,
+        ).populate_existing().first()
         if document is None or document.document_type not in SUPPORTED_INVOICE_TYPES:
             raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
 
@@ -8969,6 +8991,10 @@ def update_invoice(
     from app.services.woo_proforma_service import prepare_woo_proforma_finalization
 
     data = prepare_woo_proforma_finalization(db, document, data, inv_type)
+    business_id = int(document.business_id)
+    validate_invoice_warehouse_ownership(
+        db, business_id, data.get("extra_info"), data.get("lines") or []
+    )
     preserve_issue = _woo_posted_issue_update(db, document, data, inv_type)
     if preserve_issue and isinstance(data.get("description"), str):
         document.description = data["description"]
@@ -9307,6 +9333,8 @@ def update_invoice(
         existing_invoice_id=int(document.id),
     )
     _doc_ex_work = dict(document.extra_info or {})
+    # A full rewrite can inherit a legacy header or derive new references from production data.
+    validate_invoice_warehouse_ownership(db, business_id, _doc_ex_work, lines_input)
     _apply_invoice_missing_line_warehouse_policy(
         db,
         int(document.business_id),
@@ -10232,7 +10260,10 @@ def delete_invoice(db: Session, document_id: int, *, commit: bool = True) -> boo
     """
     logger.info(f"[DELETE_INVOICE] ===== Starting delete process for invoice {document_id} =====")
     try:
-        document = db.query(Document).filter(Document.id == document_id).first()
+        document_query = db.query(Document).filter(Document.id == document_id)
+        document = document_query.first()
+        if document is not None and document.document_type == INVOICE_PURCHASE:
+            document = document_query.with_for_update(key_share=True).populate_existing().first()
         if not document:
             logger.error(f"[DELETE_INVOICE] Invoice {document_id} not found")
             raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)

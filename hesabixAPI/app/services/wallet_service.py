@@ -7,6 +7,7 @@ import structlog
 
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import select, and_
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 
 from adapters.db.models.wallet import WalletAccount, WalletTransaction, WalletPayout, WalletSetting
@@ -36,42 +37,34 @@ def _ensure_wallet_account(db: Session, business_id: int) -> WalletAccount:
 	).scalars().first()
 	if obj:
 		return obj
-	obj = WalletAccount(
-		business_id=int(business_id),
-		available_balance=Decimal("0"),
-		pending_balance=Decimal("0"),
-		status="active",
+	db.execute(
+		insert(WalletAccount).values(
+			business_id=int(business_id),
+			available_balance=Decimal("0"),
+			pending_balance=Decimal("0"),
+			status="active",
+		).on_conflict_do_nothing(index_elements=[WalletAccount.business_id])
 	)
-	db.add(obj)
-	db.flush()
-	return obj
+	return db.execute(
+		select(WalletAccount).where(WalletAccount.business_id == int(business_id))
+	).scalar_one()
 
 
 def _get_wallet_account_for_update(db: Session, business_id: int) -> WalletAccount:
 	"""
 	قفل ردیفی روی حساب کیف‌پول برای جلوگیری از رقابت در به‌روزرسانی مانده‌ها
 	"""
-	acc = (
+	query = (
 		db.query(WalletAccount)
 		.filter(WalletAccount.business_id == int(business_id))
+		.populate_existing()
 		.with_for_update()
-		.first()
 	)
+	acc = query.first()
 	if acc:
 		return acc
-	# اگر وجود ندارد، ایجاد سپس تلاش مجدد برای قفل
-	acc = _ensure_wallet_account(db, business_id)
-	db.flush()
-	try:
-		acc = (
-			db.query(WalletAccount)
-			.filter(WalletAccount.business_id == int(business_id))
-			.with_for_update()
-			.first()
-		) or acc
-	except Exception:
-		pass
-	return acc
+	_ensure_wallet_account(db, business_id)
+	return query.one()
 
 
 def charge_wallet_for_service(
@@ -1681,6 +1674,7 @@ def check_document_has_wallet_transactions(db: Session, document_id: int) -> Dic
 		"document_volume_charge",     # درآمدزایی حجمی اسناد
 		"zohal_service_charge",     # کسر سرویس زحل
 		"plugin_purchase",          # خرید افزونه (یکپارچگی کیف پول)
+		"marketplace_plugin_revenue",
 		"refund",                   # بازگشت وجه
 		"fee",                      # کارمزد
 		"chargeback",               # برگشت تراکنش

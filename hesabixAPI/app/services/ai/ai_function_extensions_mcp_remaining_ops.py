@@ -1,7 +1,7 @@
 """MCP tools for wallet top-up, members, HScript CRUD, report templates, FX auto-sync, tax identity, marketplace, workflows."""
 from __future__ import annotations
 
-from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_commit, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid
+from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_can, mcp_commit, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid
 
 EMPTY = mcp_schema({})
 TOPUP = mcp_schema(
@@ -374,6 +374,7 @@ def purchase_marketplace_plugin_handler(args, context):
             business_id=mcp_bid(context),
             user_id=mcp_uid(context),
             payload={"plugin_id": args["plugin_id"], "plan_id": args["plan_id"], "quantity": args.get("quantity") or 1},
+            user_can_buy=mcp_can(context, "marketplace", "buy"),
         )
     )
 
@@ -388,6 +389,7 @@ def start_marketplace_plugin_trial_handler(args, context):
             business_id=mcp_bid(context),
             plugin_id=int(args["plugin_id"]),
             user_id=mcp_uid(context),
+            user_can_buy=mcp_can(context, "marketplace", "buy"),
         )
     )
 

@@ -189,6 +189,7 @@ import 'pages/business/distribution/distribution_main_page.dart';
 import 'widgets/marketplace/distribution_plugin_gate.dart';
 import 'widgets/marketplace/payroll_plugin_gate.dart';
 import 'widgets/marketplace/procurement_plugin_gate.dart';
+import 'widgets/marketplace/quick_sales_plugin_gate.dart';
 import 'widgets/marketplace/advanced_production_plugin_gate.dart';
 import 'widgets/marketplace/office_automation_plugin_gate.dart';
 import 'widgets/marketplace/fixed_assets_plugin_gate.dart';
@@ -1379,23 +1380,17 @@ class _MyAppState extends State<MyApp> {
                     final homePath = MobileLauncherPrefs.launcherHomePath(
                       businessId,
                     );
-                    registerRoutePage(
-                      () => QuickSalesPage(
+                    Widget buildQuickSales() => QuickSalesPluginGate(
+                      businessId: businessId,
+                      child: QuickSalesPage(
                         businessId: businessId,
                         authStore: _authStore!,
                         calendarController: _calendarController!,
                         mobileLauncherHomePath: homePath,
                       ),
                     );
-                    return hesabixNoTransitionPage(
-                      state,
-                      QuickSalesPage(
-                        businessId: businessId,
-                        authStore: _authStore!,
-                        calendarController: _calendarController!,
-                        mobileLauncherHomePath: homePath,
-                      ),
-                    );
+                    registerRoutePage(buildQuickSales);
+                    return hesabixNoTransitionPage(state, buildQuickSales());
                   },
                 ),
               ],
@@ -5444,9 +5439,12 @@ class _MyAppState extends State<MyApp> {
                               }
                               return hesabixNoTransitionPage(
                                 state,
-                                QuickSalesSettingsPage(
+                                QuickSalesPluginGate(
                                   businessId: businessId,
-                                  authStore: _authStore!,
+                                  child: QuickSalesSettingsPage(
+                                    businessId: businessId,
+                                    authStore: _authStore!,
+                                  ),
                                 ),
                               );
                             },
@@ -5468,10 +5466,13 @@ class _MyAppState extends State<MyApp> {
                               }
                               return hesabixNoTransitionPage(
                                 state,
-                                QuickSalesPage(
+                                QuickSalesPluginGate(
                                   businessId: businessId,
-                                  authStore: _authStore!,
-                                  calendarController: _calendarController!,
+                                  child: QuickSalesPage(
+                                    businessId: businessId,
+                                    authStore: _authStore!,
+                                    calendarController: _calendarController!,
+                                  ),
                                 ),
                               );
                             },
@@ -6486,9 +6487,12 @@ class _MyAppState extends State<MyApp> {
                               );
                               return hesabixNoTransitionPage(
                                 state,
-                                QuickSalesStockDiscrepanciesPage(
+                                QuickSalesPluginGate(
                                   businessId: businessId,
-                                  calendarController: _calendarController!,
+                                  child: QuickSalesStockDiscrepanciesPage(
+                                    businessId: businessId,
+                                    calendarController: _calendarController!,
+                                  ),
                                 ),
                               );
                             },
@@ -6784,6 +6788,8 @@ class _MyAppState extends State<MyApp> {
                                   businessId: businessId,
                                   authStore: _authStore!,
                                   returnToPath: returnTo,
+                                  focusedPluginCode:
+                                      state.uri.queryParameters['plugin'],
                                 ),
                               );
                             },

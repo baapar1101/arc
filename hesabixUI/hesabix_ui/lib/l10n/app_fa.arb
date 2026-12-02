@@ -1,4 +1,7 @@
 {
+  "quickSalesPluginLocked": "برای استفاده از فروش سریع، افزونه را برای این کسب‌وکار فعال کنید.",
+  "quickSalesViewInMarketplace": "مشاهده در بازار افزونه‌ها",
+  "quickSalesLicenseStatusError": "وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره تلاش کنید.",
   "printTemplatePublished": "قالب چاپ (منتشرشده)",
   "noCustomTemplate": "— بدون قالب سفارشی —",
   "reload": "بارگذاری مجدد",

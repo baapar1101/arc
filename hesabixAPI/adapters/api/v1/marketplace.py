@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
-from app.core.permissions import require_business_access_dep
+from app.core.permissions import has_business_permission_for_business, require_business_access_dep
 from app.core.responses import success_response
 from app.services.marketplace_service import (
 	list_plugins,
@@ -49,7 +49,10 @@ def purchase_plugin_endpoint(
 	db: Session = Depends(get_db),
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-	result = purchase_plugin(db, business_id=int(business_id), user_id=ctx.get_user_id(), payload=payload)
+	result = purchase_plugin(
+		db, business_id=business_id, user_id=ctx.get_user_id(), payload=payload,
+		user_can_buy=has_business_permission_for_business(ctx, db, business_id, "marketplace", "buy"),
+	)
 	return success_response(result, request)
 
 
@@ -180,6 +183,7 @@ def start_trial_plugin_endpoint(
 		business_id=int(business_id),
 		plugin_id=int(plugin_id),
 		user_id=ctx.get_user_id(),
+		user_can_buy=has_business_permission_for_business(ctx, db, business_id, "marketplace", "buy"),
 	)
 	return success_response(result, request, "دوره trial با موفقیت شروع شد")
 

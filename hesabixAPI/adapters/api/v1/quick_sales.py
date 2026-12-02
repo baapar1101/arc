@@ -5,13 +5,15 @@ import logging
 import os
 import re
 from datetime import date, datetime
-from typing import Any, Dict
+from typing import Annotated, Any, Dict
 
-from fastapi import APIRouter, Body, Depends, Request, Response
+from fastapi import APIRouter, Body, Depends, Query, Request, Response
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from adapters.db.models.person import PersonType
 from adapters.db.models.document import Document
+from adapters.db.models.person import PersonType
+from adapters.db.models.product_instance import ProductInstance
 from adapters.db.models.quick_sales_settings import QuickSalesSetting
 from adapters.db.session import get_db
 from app.core.auth_dependency import AuthContext, get_current_user
@@ -22,6 +24,7 @@ from app.core.permissions import (
     require_invoice_type_permission_from_payload_dep,
     user_can_change_invoice_unit_price,
 )
+from app.core.quick_sales_plugin_dependency import require_quick_sales_plugin_active
 from app.core.responses import ApiError, success_response
 from app.services.quick_sale_invoice_job_service import (
     enqueue_quick_sale_invoice,
@@ -37,13 +40,14 @@ from app.services.quick_sales_service import (
     get_or_create_anonymous_customer,
     get_quick_sales_customer_balance,
     get_quick_sales_settings,
-    list_quick_sales_payment_default_shortcuts,
     list_quick_sales_payment_buttons,
+    list_quick_sales_payment_default_shortcuts,
     list_quick_sales_pinned_products,
+    lookup_quick_sale_variant_token,
     reorder_quick_sales_payment_buttons,
-    set_quick_sales_payment_default_shortcuts,
     set_quick_sales_payment_button_shortcut,
     set_quick_sales_payment_button_shortcuts,
+    set_quick_sales_payment_default_shortcuts,
     set_quick_sales_pinned_products,
     update_quick_sales_payment_button,
     update_quick_sales_settings,
@@ -52,7 +56,52 @@ from app.services.quick_sales_service import (
 logger = logging.getLogger(__name__)
 
 
-router = APIRouter(prefix="/businesses/{business_id}/quick-sales", tags=["quick-sales"])
+router = APIRouter(
+    prefix="/businesses/{business_id}/quick-sales",
+    tags=["quick-sales"],
+    dependencies=[Depends(require_quick_sales_plugin_active)],
+)
+
+
+@router.get("/variant-lookup", summary="تطبیق دقیق کد یا بارکد در فروش سریع")
+def quick_sale_variant_lookup(
+    request: Request,
+    business_id: int,
+    token: Annotated[str, Query(min_length=1, max_length=128)],
+    _: Annotated[None, Depends(require_business_permission_dep("products", "view"))],
+    ctx: Annotated[AuthContext, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    include_products: bool = False,
+) -> dict:
+    matches = lookup_quick_sale_variant_token(
+        db, business_id, token, include_products=include_products
+    )
+    if (matches or include_products) and ctx.has_business_permission("inventory", "read"):
+        from adapters.api.v1.product_instances import _instance_search_payload
+
+        code = token.strip()
+        serials = (
+            db.query(ProductInstance)
+            .filter(
+                ProductInstance.business_id == business_id,
+                or_(ProductInstance.barcode == code, ProductInstance.serial_number == code),
+            )
+            .order_by(ProductInstance.id)
+            .all()
+        )
+        for serial in serials:
+            data = _instance_search_payload(serial)
+            matches.append(
+                {
+                    "id": data["product_id"],
+                    "name": data["product_name"],
+                    "serial": data["serial_number"],
+                    "instance_id": data["id"],
+                    "instance_warehouse_id": data["warehouse_id"],
+                    "instance_expired": data["is_expired"],
+                }
+            )
+    return success_response(matches, request)
 
 
 def _anonymous_customer_data(customer) -> dict:
@@ -115,6 +164,17 @@ def enqueue_quick_sale_invoice_endpoint(
 	if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", request_id):
 		raise ApiError("QUICK_SALE_REQUEST_ID_REQUIRED", "شناسه یکتای درخواست فروش سریع نامعتبر است", http_status=400)
 	job_payload["extra_info"] = extra
+
+	correction_token = job_payload.get("_quick_sale_stock_correction_token")
+	if correction_token:
+		from app.services.quick_sale_stock_correction_service import retry_corrected_quick_sale
+
+		job = retry_corrected_quick_sale(
+			db, business_id=business_id, user_id=ctx.get_user_id(),
+			token=str(correction_token), payload=job_payload,
+		)
+		response.status_code = 202 if job.status in {"queued", "processing"} else 200
+		return success_response(serialize_quick_sale_job(job), request, message="QUICK_SALE_INVOICE_QUEUED")
 
 	requested_override = job_payload.pop("stock_override", None)
 	if requested_override is not None:
@@ -575,11 +635,11 @@ def create_stock_correction_endpoint(
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
-    request_token = str(payload.get("request_token") or "").strip()
-    if not request_token:
+    failed_request_id = str(payload.get("failed_request_id") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", failed_request_id):
         raise ApiError(
             "STOCK_CORRECTION_REQUEST_TOKEN_REQUIRED",
-            "شناسه درخواست اصلاح موجودی الزامی است",
+            "شناسه درخواست فروش دارای کسری الزامی است",
             http_status=400,
         )
     if payload.get("confirm_unexplained_physical_surplus") is not True:
@@ -590,19 +650,18 @@ def create_stock_correction_endpoint(
         )
     if not _can(ctx, db, business_id, "goods_expense_income", "add"):
         raise ApiError("FORBIDDEN", "مجوز ایجاد کالای درآمدشده را ندارید", http_status=403)
-    from app.services.inventory_discrepancy_service import create_goods_income_correction
+    from app.services.quick_sale_stock_correction_service import correct_failed_quick_sale
 
-    result = create_goods_income_correction(
+    result = correct_failed_quick_sale(
         db,
         business_id=business_id,
         user_id=ctx.get_user_id(),
+        failed_request_id=failed_request_id,
         document_date=_body_date(payload.get("document_date")),
-        lines=list(payload.get("lines") or []),
-        description=str(payload.get("description") or "اصلاح کسری کشف‌شده در فروش سریع"),
+        lines=payload.get("lines"),
         user_can_allocate=_can(ctx, db, business_id, "goods_expense_income", "allocate"),
         user_can_post=_can(ctx, db, business_id, "goods_expense_income", "post"),
         user_can_change_unit_cost=_can(ctx, db, business_id, "goods_expense_income", "change_unit_cost"),
-        request_token=request_token,
     )
     db.commit()
     return success_response(result, request, message="QUICK_SALES_STOCK_CORRECTED")

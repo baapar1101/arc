@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 5
 JOB_LEASE = timedelta(minutes=10)
+STOCK_SHORTAGE_CODES = frozenset({"INSUFFICIENT_STOCK", "VARIANT_INSUFFICIENT_STOCK"})
 
 
 def find_quick_sale_invoice(db: Session, business_id: int, request_id: str) -> Optional[Document]:
@@ -256,7 +257,7 @@ def _error_data(exc: Exception) -> tuple[str, str, bool, Optional[dict[str, Any]
 		message = str(getattr(exc, "message", None) or getattr(exc, "detail", None) or code)
 		status_code = int(getattr(exc, "status_code", 400) or 400)
 		details = None
-		if code == "INSUFFICIENT_STOCK":
+		if code in STOCK_SHORTAGE_CODES:
 			raw_details = getattr(exc, "details", None)
 			raw_shortages = raw_details.get("shortages") if isinstance(raw_details, dict) else None
 			if isinstance(raw_shortages, list):
@@ -264,6 +265,8 @@ def _error_data(exc: Exception) -> tuple[str, str, bool, Optional[dict[str, Any]
 					"product_id",
 					"product_name",
 					"product_code",
+					"variant_id",
+					"variant_title",
 					"warehouse_id",
 					"warehouse_name",
 					"inventory_mode",

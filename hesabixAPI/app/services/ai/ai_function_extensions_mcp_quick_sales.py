@@ -8,6 +8,7 @@ from app.services.ai.ai_mcp_tool_util import (
     mcp_can,
     mcp_db,
     mcp_jsonable,
+    mcp_require_quick_sales,
     mcp_run,
     mcp_schema,
     mcp_uid,
@@ -178,6 +179,7 @@ CREATE_STOCK_CORRECTION_SCHEMA = mcp_schema(
 
 
 def enqueue_quick_sale_handler(args, context):
+    mcp_require_quick_sales(context)
     import re
 
     from app.core.permissions import user_can_change_invoice_unit_price
@@ -248,6 +250,7 @@ def enqueue_quick_sale_handler(args, context):
 
 
 def get_quick_sale_job_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sale_invoice_job_service import get_quick_sale_invoice_job, serialize_quick_sale_job
 
     job = mcp_run(
@@ -263,6 +266,7 @@ def get_quick_sale_job_handler(args, context):
 
 
 def update_quick_sales_settings_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import update_quick_sales_settings
 
     payload = {k: v for k, v in args.items() if k in _SETTING_KEYS}
@@ -272,12 +276,14 @@ def update_quick_sales_settings_handler(args, context):
 
 
 def list_quick_sales_payment_buttons_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import list_quick_sales_payment_buttons
 
     return {"items": mcp_jsonable(mcp_run(list_quick_sales_payment_buttons, mcp_db(context), mcp_bid(context), mcp_uid(context)))}
 
 
 def create_quick_sales_payment_button_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import create_quick_sales_payment_button
 
     return mcp_jsonable(
@@ -293,6 +299,7 @@ def create_quick_sales_payment_button_handler(args, context):
 
 
 def update_quick_sales_payment_button_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import update_quick_sales_payment_button
 
     payload = {k: v for k, v in args.items() if k != "button_id"}
@@ -310,6 +317,7 @@ def update_quick_sales_payment_button_handler(args, context):
 
 
 def delete_quick_sales_payment_button_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import delete_quick_sales_payment_button
 
     mcp_run(
@@ -324,6 +332,7 @@ def delete_quick_sales_payment_button_handler(args, context):
 
 
 def reorder_quick_sales_payment_buttons_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.quick_sales_service import reorder_quick_sales_payment_buttons
 
     return mcp_jsonable(
@@ -339,12 +348,14 @@ def reorder_quick_sales_payment_buttons_handler(args, context):
 
 
 def list_quick_sales_stock_discrepancies_handler(args, context):
+    mcp_require_quick_sales(context)
     from app.services.inventory_discrepancy_service import list_cases
 
     return mcp_jsonable(mcp_run(list_cases, mcp_db(context), mcp_bid(context), args.get("status")))
 
 
 def create_quick_sales_stock_correction_handler(args, context):
+    mcp_require_quick_sales(context)
     from datetime import date
 
     from app.core.business_calendar import business_today
