@@ -33,7 +33,7 @@ def store():
         schema_translate_map={None: schema}), expire_on_commit=False)
     with engine.begin() as conn:
         conn.execute(sa.text(f"CREATE SCHEMA {schema}"))
-        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections"):
+        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections", "api_keys"):
             conn.execute(sa.text(f"CREATE TABLE {schema}.{table} (LIKE public.{table} INCLUDING ALL)"))
     pbx = SimpleNamespace(id=101, business_id=201)
     def command(i, *, business=201, pbx_id=101, status="pending", expires=60, payload=None):
@@ -237,3 +237,80 @@ def test_gateway_issuer_requires_current_scoped_binding(store, monkeypatch):
         assert not auth.validate_lifecycle_binding(db,ctx,observation,fence)
         with pytest.raises(ApiError):
             auth.require_live_call_binding(db,fence)
+
+
+def test_fresh_gateway_credential_generations_reject_revocation_and_rotation(store, monkeypatch):
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.telephony import TelephonyCall, TelephonyPbxConnection, TelephonySoftphoneSession
+    from adapters.db.models.user import User
+    from app.core.security import hash_api_key
+    from app.services.telephony import gateway_authorization as auth
+    from app.services.telephony import gateway_credentials as credentials
+    from app.services.telephony.gateway_lifecycle import BridgeObservation
+
+    obs = BridgeObservation(201,101,str(uuid.uuid4()),301,1,str(uuid.uuid4()),str(uuid.uuid4()))
+    fence = obs.new_fence()
+    now = datetime.utcnow()
+    with store.factory.begin() as db:
+        db.add_all([
+            ApiKey(id=91,user_id=1,key_type="session",key_hash=hash_api_key("ci-key")),
+            TelephonyPbxConnection(id=101,business_id=201,name="synthetic",
+                connector_token_hash=hash_api_key("ci-connector"),is_active=True),
+            TelephonyCall(id=301,business_id=201,pbx_id=101,asterisk_uniqueid="ci-call",
+                direction="outbound",status="answered",assigned_user_id=1),
+            TelephonySoftphoneSession(id=1,session_id=obs.session_id,business_id=201,
+                pbx_id=101,user_id=1,extension="100",mode="relay",state="in_call",
+                call_id=301,media_ticket_hash=hash_api_key("ci-ticket"),
+                expires_at=now+timedelta(minutes=2)),
+        ])
+    monkeypatch.setattr(auth,"is_business_member",lambda db,business,user: (business,user)==(201,1))
+    monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
+    monkeypatch.setattr(auth.telephony_service,"check_telephony_plugin_active",lambda db,business: business==201)
+    monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:True)
+    monkeypatch.setattr(auth,"require_call_in_scope",lambda *args:None)
+    monkeypatch.setattr(credentials,"_user_can_access_business",lambda db,user,business: (user,business)==(1,201))
+    monkeypatch.setattr(credentials,"AuthContext",lambda **kwargs: SimpleNamespace(get_user_id=lambda:1))
+    with store.factory() as db:
+        original_get = db.get
+        def get(model,identity,**kwargs):
+            if model is User:
+                return SimpleNamespace(is_active=identity==1)
+            return original_get(model,identity,**kwargs)
+        monkeypatch.setattr(db,"get",get)
+        ctx = SimpleNamespace(api_key_id=91,get_user_id=lambda:1)
+        client = credentials.capture_client(db,ctx,obs,api_key="ci-key",media_ticket="ci-ticket")
+        connector = credentials.capture_connector(db,obs,connector_token="ci-connector")
+        assert client.key_hash not in repr(client)
+        assert connector.token_hash not in repr(connector)
+        assert credentials.validate_credentials(db,obs,fence,client,connector)
+        with pytest.raises(ApiError):
+            credentials.capture_client(db,ctx,obs,api_key="wrong",media_ticket="ci-ticket")
+        db.rollback()
+
+        for model, identity, attr, changed in (
+            (ApiKey,91,"revoked_at",now),
+            (ApiKey,91,"expires_at",now-timedelta(seconds=1)),
+            (ApiKey,91,"key_hash",hash_api_key("replacement")),
+            (ApiKey,91,"key_type","personal"),
+            (ApiKey,91,"key_type","mcp"),
+            (TelephonySoftphoneSession,1,"media_ticket_hash",hash_api_key("replacement-ticket")),
+            (TelephonySoftphoneSession,1,"state","ended"),
+            (TelephonyPbxConnection,101,"connector_token_hash",hash_api_key("replacement-connector")),
+            (TelephonyPbxConnection,101,"is_active",False),
+            (TelephonyCall,301,"status","completed"),
+        ):
+            with store.factory.begin() as writer:
+                row = writer.get(model,identity)
+                previous = getattr(row,attr)
+                setattr(row,attr,changed)
+            assert not credentials.validate_credentials(db,obs,fence,client,connector), attr
+            db.rollback()
+            with store.factory.begin() as writer:
+                setattr(writer.get(model,identity),attr,previous)
+            assert credentials.validate_credentials(db,obs,fence,client,connector), attr
+            db.rollback()
+        monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:False)
+        assert not credentials.validate_credentials(db,obs,fence,client,connector)
+        monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:True)
+        monkeypatch.setattr(credentials,"_user_can_access_business",lambda *args:False)
+        assert not credentials.validate_credentials(db,obs,fence,client,connector)
