@@ -87,6 +87,33 @@ class GatewaySupervisor:
             self.dropped += 1
         return None
 
+    def take_for(self, binding):
+        """Select one exact socket's delivery without consuming other sockets' frames."""
+        if not self.is_current(binding):
+            return None
+        retained = deque(maxlen=self.queue_limit)
+        selected = None
+        now = time.monotonic()
+        while self._queue:
+            arrived, delivery = self._queue.popleft()
+            if now - arrived > self.max_age or not self.is_current(delivery.binding):
+                self.dropped += 1
+            elif selected is None and delivery.binding is binding:
+                selected = delivery
+            else:
+                retained.append((arrived, delivery))
+        self._queue = retained
+        return selected
+
+    async def revalidate(self, delivery):
+        self._require_ready()
+        if (not self.is_current(delivery.binding)
+                or time.monotonic() - delivery.received_at > self.max_age):
+            return False
+        result = await self.gateway.revalidate(delivery)
+        return (result and self.is_current(delivery.binding)
+                and time.monotonic() - delivery.received_at <= self.max_age)
+
     async def _run(self):
         next_renew = time.monotonic() + self.renew_interval
         try:
