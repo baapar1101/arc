@@ -43,6 +43,8 @@ class AmiSnapshotClient:
         self.buffer = b""
 
     def send(self, fields):
+        if fields.get("Action") not in ("Login", "Status"):
+            raise SnapshotError("Only read-only snapshot actions allowed")
         if any("\r" in str(v) or "\n" in str(v) for v in fields.values()):
             raise SnapshotError("Invalid AMI configuration")
         self.sock.settimeout(self.remaining())
@@ -149,7 +151,10 @@ def reconcile(uncertain, snapshot):
 
 
 def main():
-    from main import load_dotenv
+    try:
+        from main import load_dotenv
+    except ImportError:
+        from app.main import load_dotenv
     for candidate in (os.environ.get("HESABIX_PBX_ENV"), "/opt/HesabixTelephonyConnector/.env",
                       str(Path(__file__).resolve().parents[1] / ".env")):
         if candidate:
@@ -158,8 +163,10 @@ def main():
         path = journal_path(os.environ.get("HESABIX_COMMAND_STATE_DIR", "/var/lib/hesabix-telephony-connector"),
                             os.environ["HESABIX_API_URL"], os.environ["HESABIX_BUSINESS_ID"], os.environ["HESABIX_PBX_ID"])
         uncertain = read_uncertain(path)
-        with socket.create_connection((os.environ.get("AMI_HOST", "127.0.0.1"),
-                                       int(os.environ.get("AMI_PORT", "5038"))), timeout=5) as sock:
+        host = os.environ.get("AMI_HOST", "127.0.0.1")
+        if host not in ("127.0.0.1", "::1", "localhost"):
+            raise SnapshotError("Local AMI connection required")
+        with socket.create_connection((host, int(os.environ.get("AMI_PORT", "5038"))), timeout=5) as sock:
             client = AmiSnapshotClient(sock)
             client.login(os.environ["AMI_USER"], os.environ["AMI_SECRET"])
             snapshot = client.status()
