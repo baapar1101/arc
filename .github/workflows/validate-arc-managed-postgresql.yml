@@ -201,6 +201,41 @@ jobs:
           ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
           ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
         run: python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -q
+      - name: Verify integrated media revocation with PostgreSQL and Redis TLS
+        working-directory: hesabixAPI
+        shell: bash
+        env:
+          ARC_TELEPHONY_COMMAND_CI: '1'
+          ARC_MEDIA_COMBINED_CI: '1'
+          ARC_REDIS_TLS_CI: '1'
+          ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+          ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+          ARC_CACHE_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16379/0
+          ARC_QUEUE_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16380/0
+          ARC_MEDIA_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16381/0
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cleanup() {
+            docker rm -fv arc-combined-media >/dev/null 2>&1 || true
+            rm -rf "$work"
+          }
+          trap cleanup EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=ARC Combined CI CA' -keyout "$work/ca.key" -out "$work/ca.crt" >/dev/null 2>&1
+          openssl req -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' -keyout "$work/server.key" -out "$work/server.csr" >/dev/null 2>&1
+          printf 'subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > "$work/ext"
+          openssl x509 -req -in "$work/server.csr" -CA "$work/ca.crt" -CAkey "$work/ca.key" -CAcreateserial -days 1 -extfile "$work/ext" -out "$work/server.crt" >/dev/null 2>&1
+          rm -f "$work/ca.key"
+          chmod 755 "$work"
+          # Disposable synthetic credentials and certificates only.
+          chmod 644 "$work/server.key" "$work/server.crt" "$work/ca.crt"
+          export ARC_REDIS_SSL_ROOT_CERT="$work/ca.crt"
+          docker run -d --name arc-combined-media -p 127.0.0.1:16381:6379 \
+            -v "$work:/tls:ro" redis:7-alpine redis-server --port 0 --tls-port 6379 \
+            --tls-cert-file /tls/server.crt --tls-key-file /tls/server.key \
+            --tls-ca-cert-file /tls/ca.crt --tls-auth-clients no \
+            --requirepass local-ci-only --maxmemory-policy noeviction --save '' --appendonly no
+          python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -k test_combined_runtime_revocation -q
       - name: Check final revision and application schema
         working-directory: hesabixAPI
         run: |
