@@ -1,0 +1,175 @@
+"""Single-generation, dependency-injected media runtime for isolated rehearsal.
+
+Not mounted by ARC business API, not an automatic production startup service.
+All hosts, credentials and direct LISTEN connection come from trusted callers.
+"""
+from __future__ import annotations
+
+import asyncio
+
+from app.services.telephony.distributed_gateway import GatewayUnavailable
+from app.services.telephony.gateway_revocation_events import AuthorizationWakeup, NotificationPump
+from app.services.telephony.gateway_websocket import serve_rehearsal_socket
+
+
+class IntegratedMediaRuntime:
+    def __init__(self, *, supervisor, store, hub, hosts, listener_connection):
+        self.hosts = tuple(hosts)
+        if not 1 <= len(self.hosts) <= 4 or len({id(h) for h in self.hosts}) != len(self.hosts):
+            raise ValueError("One to four distinct trusted lifecycle hosts required")
+        if any(h.hub is not hub or h.coordinator.store is not store for h in self.hosts):
+            raise ValueError("Hosts must share runtime hub and authorization store")
+        if supervisor.gateway.redis is not store.redis:
+            raise ValueError("Gateway and grants must share the same Redis client")
+        self.supervisor = supervisor
+        self.store = store
+        self.hub = hub
+        self.pump = NotificationPump(listener_connection,
+            AuthorizationWakeup([host.coordinator for host in self.hosts]))
+        self._callback = self.pump.local_changed
+        self._attached = False
+        self._state = "new"
+        self._transition = asyncio.Lock()
+        self._workers = []
+        self._monitor = None
+        self._shutdown_task = None
+        self._handles = {}
+        self._sockets = set()
+        self._cleanup_errors = 0
+
+    @property
+    def ready(self):
+        return (self._state == "running" and self.supervisor.ready and self.pump.ready
+                and bool(self._workers) and all(not task.done() for task in self._workers))
+
+    def health(self):
+        # No identities, credentials, URLs, or raw exception strings.
+        return {"mode":"isolated-media-rehearsal", "ready":self.ready,
+                "state":self._state, "active_bridges":sum(
+                    host.coordinator.current(handle) for host,handle in self._handles.values()),
+                "active_sockets":len(self._sockets),
+                "cleanup_errors":self._cleanup_errors, "production_ready":False}
+
+    async def start(self):
+        try:
+            async with self._transition:
+                if self._state != "new":
+                    raise GatewayUnavailable("Runtime cannot restart")
+                self._state = "starting"
+                # Direct autocommit LISTEN must be established before activation.
+                # Caller supplies a preconnected listener with bounded setup.
+                self.pump.start()
+                self._workers.append(asyncio.create_task(self.pump.run(), name="arc-media-revocation"))
+                waiter = asyncio.create_task(self.pump.wait_ready())
+                try:
+                    done,_ = await asyncio.wait({waiter,self._workers[0]},timeout=3,
+                                               return_when=asyncio.FIRST_COMPLETED)
+                    if waiter not in done or not self.pump.ready or self._workers[0].done():
+                        raise GatewayUnavailable("Authorization listener not ready")
+                finally:
+                    waiter.cancel()
+                    await asyncio.gather(waiter,return_exceptions=True)
+                self.hub.attach_authorization_wakeup(self._callback)
+                self._attached = True
+                await self.supervisor.start()
+                for host in self.hosts:
+                    handle = await host.activate()
+                    if handle is None:
+                        raise GatewayUnavailable("Bridge activation not validated")
+                    self._handles[handle.fence.value] = (host,handle)
+                    self._workers.append(asyncio.create_task(
+                        host.coordinator.run(),name="arc-media-lifecycle"))
+                self._workers.append(asyncio.create_task(self.supervisor.wait_closed(),
+                                                        name="arc-media-gateway-watch"))
+                if self._state != "starting" or not self.pump.ready or not self.supervisor.ready:
+                    raise GatewayUnavailable("Runtime stopped during startup")
+                self._state = "running"
+                self._monitor = asyncio.create_task(self._watch(),name="arc-media-runtime-watch")
+                if not self.ready:
+                    raise GatewayUnavailable("Runtime worker exited during startup")
+        except BaseException:
+            await self.close()
+            raise
+
+    async def _watch(self):
+        # Any worker exit is unexpected while the runtime is running.
+        await asyncio.wait(self._workers,return_when=asyncio.FIRST_COMPLETED)
+        if self._state == "running":
+            self._request_stop()
+
+    def _current(self, fence_value):
+        item = self._handles.get(fence_value)
+        return bool(self.ready and item and item[0].coordinator.current(item[1]))
+
+    async def issue(self, handle, *, authorize):
+        """Trusted issuer callback only; no public ticket-issuance endpoint."""
+        item = self._handles.get(handle.fence.value)
+        if not self._current(handle.fence.value) or not item or item[1] is not handle:
+            return None
+        token = await item[0].coordinator.issue(handle,authorize=authorize)
+        return token if self._current(handle.fence.value) else None
+
+    async def _authorize(self, grant):
+        return (self._current(grant.fence_value) and await self.store.authorize(grant)
+                and self._current(grant.fence_value))
+
+    async def _consume(self, token):
+        if not self.ready:
+            return None
+        grant = await self.store.consume(token)
+        if grant is None or not await self._authorize(grant):
+            return None
+        return grant
+
+    async def serve(self, websocket):
+        if not self.ready or len(self._sockets) >= 8:
+            await websocket.close(code=1013)
+            return
+        task = asyncio.current_task()
+        self._sockets.add(task)
+        try:
+            await serve_rehearsal_socket(websocket,self.supervisor,self._consume,
+                                         authorize=self._authorize)
+        finally:
+            self._sockets.discard(task)
+
+    def _request_stop(self):
+        if self._shutdown_task is None:
+            self._state = "stopping"
+            self._shutdown_task = asyncio.create_task(self._shutdown(),name="arc-media-runtime-stop")
+        return self._shutdown_task
+
+    async def close(self):
+        # Caller cancellation must not cancel the owned cleanup task.
+        await asyncio.shield(self._request_stop())
+
+    async def _shutdown(self):
+        async with self._transition:
+            if self._attached:
+                self.hub.detach_authorization_wakeup(self._callback)
+                self._attached = False
+            self.pump.stop()
+            for task in list(self._sockets):
+                task.cancel()
+            results = await asyncio.gather(
+                self.supervisor.close(), *(host.close() for host in self.hosts),
+                return_exceptions=True)
+            self._cleanup_errors += sum(isinstance(result,BaseException) for result in results)
+            # Listener and coordinator loops have been asked to stop. Collect
+            # their exceptions and cancel those that missed the grace window.
+            if self._workers:
+                _,pending = await asyncio.wait(self._workers,timeout=5)
+                for task in pending:
+                    task.cancel()
+                results = await asyncio.gather(*self._workers,return_exceptions=True)
+                self._cleanup_errors += sum(isinstance(r,BaseException) and
+                    not isinstance(r,asyncio.CancelledError) for r in results)
+            if self._monitor is not None:
+                self._monitor.cancel()
+                await asyncio.gather(self._monitor,return_exceptions=True)
+            if self._sockets:
+                await asyncio.gather(*list(self._sockets),return_exceptions=True)
+            if not self.pump.connection.closed:
+                self.pump.connection.close()
+            self._handles.clear()
+            self._state = "failed" if self._cleanup_errors else "closed"
