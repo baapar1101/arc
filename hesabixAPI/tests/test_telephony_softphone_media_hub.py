@@ -30,3 +30,44 @@ def test_media_hub_health_shape():
 	assert "pcm_ws_v1" in h["supported_profiles"]
 	assert h["clients"] == 0
 	assert h["tunnels"] == 0
+
+
+def test_authenticated_media_scope_and_socket_replacement():
+    import asyncio
+    from app.services.telephony.media_hub import SoftphoneClientLink
+
+    class Socket:
+        async def close(self, **kwargs):
+            pass
+
+        async def send_json(self, payload):
+            pass
+
+    async def scenario():
+        hub = TelephonyMediaHub()
+        old, new, unrelated, old_tunnel, new_tunnel = [Socket() for _ in range(5)]
+        first = await hub.register_tunnel(business_id=1, pbx_id=10, websocket=old_tunnel)
+        await hub.register_client(SoftphoneClientLink("session-a", 1, 10, 101, "100", old))
+        await hub.register_client(SoftphoneClientLink("session-b", 2, 20, 201, "200", unrelated))
+        assert hub.owns_client_socket("session-a", old)
+        assert not hub.owns_client_socket("session-b", old)
+        assert hub.tunnel_owns_session(1, 10, "session-a")
+        assert not hub.tunnel_owns_session(1, 10, "session-b")
+        assert not hub.tunnel_owns_session(2, 10, "session-a")
+        assert hub.owns_tunnel_socket(1, 10, first.tunnel_id, old_tunnel)
+        replacement = await hub.register_tunnel(business_id=1, pbx_id=10, websocket=new_tunnel)
+        assert not hub.owns_tunnel_socket(1, 10, first.tunnel_id, old_tunnel)
+        await hub.unregister_tunnel(10, first.tunnel_id)
+        assert hub.owns_tunnel_socket(1, 10, replacement.tunnel_id, new_tunnel)
+        await hub.register_client(SoftphoneClientLink("session-a", 1, 10, 101, "100", new))
+        assert not hub.owns_client_socket("session-a", old)
+        assert await hub.unregister_client("session-a", websocket=old) is None
+        assert hub.owns_client_socket("session-a", new)
+        bridge = await hub.ensure_bridge_active(session_id="session-a", bridge_id="bridge-a")
+        assert bridge is not None
+        assert hub.tunnel_owns_bridge(1, 10, "bridge-a")
+        assert not hub.tunnel_owns_bridge(2, 20, "bridge-a")
+        assert await hub.ensure_bridge_active(session_id="session-b", bridge_id="bridge-a") is None
+        assert hub.tunnel_owns_bridge(1, 10, "bridge-a")
+
+    asyncio.run(scenario())
