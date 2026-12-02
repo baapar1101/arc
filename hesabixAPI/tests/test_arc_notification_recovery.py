@@ -31,8 +31,10 @@ def store(monkeypatch):
             conn.execute(sa.text(f"CREATE TABLE {schema}.{table} (LIKE public.{table} INCLUDING ALL)"))
         # Copied PostgreSQL SERIAL defaults can refer to the public sequence.
         # Replace it with a private synthetic sequence before using the ORM.
-        conn.execute(sa.text(f"CREATE SEQUENCE {schema}.attempt_id"))
-        conn.execute(sa.text(f"ALTER TABLE {schema}.notification_delivery_attempts ALTER COLUMN id SET DEFAULT nextval('{schema}.attempt_id')"))
+        identity = conn.scalar(sa.text("SELECT is_identity FROM information_schema.columns WHERE table_schema = :schema AND table_name = 'notification_delivery_attempts' AND column_name = 'id'"), {"schema": schema})
+        if identity != "YES":
+            conn.execute(sa.text(f"CREATE SEQUENCE {schema}.attempt_id"))
+            conn.execute(sa.text(f"ALTER TABLE {schema}.notification_delivery_attempts ALTER COLUMN id SET DEFAULT nextval('{schema}.attempt_id')"))
     with factory.begin() as db:
         db.add(NotificationOutbox(id=1, user_id=123, channel="email",
             event_key="ci.synthetic", payload={"message": "synthetic"},
