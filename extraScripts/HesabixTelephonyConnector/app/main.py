@@ -573,6 +573,7 @@ def main() -> int:
 		expected_call_id: Any = None,
 	) -> None:
 		chans: Set[str] = set()
+		detach_target = None
 		for raw in channels or []:
 			chans.update(_local_channel_mates(str(raw or "")))
 		chans.update(_local_channel_mates(extra_channel))
@@ -588,6 +589,11 @@ def main() -> int:
 					raise RuntimeError("Stale hangup generation")
 				LOG.warning("Stale bridge stop rejected")
 				return
+			if (strict and session_id and type(expected_call_id) is int
+					and expected_call_id > 0 and current_call == expected_call_id
+					and current_audio and (not as_uuid or as_uuid == current_audio)
+					and as_uuid_to_session.get(current_audio) == session_id):
+				detach_target = (session_id, current_audio, expected_call_id)
 			if session_id:
 				cancelled_sessions[session_id] = time.time() + 120.0
 				hangup_initiated.add(session_id)
@@ -620,14 +626,27 @@ def main() -> int:
 				LOG.debug("AMI hangup failed channel=%s", ch)
 		if as_uuid:
 			audio_server.hangup(as_uuid)
+		removed = False
 		with media_lock:
-			if session_id:
+			if session_id and session_to_as_uuid.get(session_id, "") == as_uuid:
 				session_channels.pop(session_id, None)
 				session_to_as_uuid.pop(session_id, None)
 				session_to_bridge_id.pop(session_id, None)
 				session_to_call_id.pop(session_id, None)
-			if as_uuid:
+				removed = True
+			if as_uuid and as_uuid_to_session.get(as_uuid) == session_id:
 				as_uuid_to_session.pop(as_uuid, None)
+		if removed and detach_target and not audio_server.has_connection(detach_target[1]):
+			# Best-effort local media observation only; never an AMI ACK.
+			client = tunnel_ref.get("client")
+			if client:
+				try:
+					client.send_json({
+						"type": "bridge.media_detached", "session_id": detach_target[0],
+						"audiosocket_uuid": detach_target[1], "call_id": detach_target[2],
+					})
+				except Exception:
+					LOG.warning("Media-detach observation not delivered")
 		if strict and failed:
 			raise RuntimeError("Hangup dispatch uncertain")
 
