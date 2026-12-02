@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import socket
 import struct
 import threading
@@ -50,6 +51,9 @@ class AudioSocketServer:
 		on_hangup: Optional[Callable[[str], None]] = None,
 		on_connect: Optional[Callable[[str], None]] = None,
 		admit: Optional[Callable[[str], bool]] = None,
+		on_pcm_exact=None,
+		on_hangup_exact=None,
+		on_connect_exact=None,
 	) -> None:
 		self.host = host
 		self.port = port
@@ -57,6 +61,14 @@ class AudioSocketServer:
 		self.on_hangup = on_hangup
 		self.on_connect = on_connect
 		self.admit = admit
+		self._exact_mode = any(cb is not None for cb in
+			(on_pcm_exact, on_hangup_exact, on_connect_exact))
+		if self._exact_mode and any(cb is not None for cb in
+			(on_pcm, on_hangup, on_connect)):
+			raise ValueError("Cannot mix legacy and exact AudioSocket callbacks")
+		self.on_pcm_exact = on_pcm_exact
+		self.on_hangup_exact = on_hangup_exact
+		self.on_connect_exact = on_connect_exact
 		self._sock: Optional[socket.socket] = None
 		self._thread: Optional[threading.Thread] = None
 		self._stop = threading.Event()
@@ -93,7 +105,51 @@ class AudioSocketServer:
 		if self._thread:
 			self._thread.join(timeout=3)
 
+	def connection_identity(self, as_uuid):
+		"""Trusted host only: exact registered socket, never a UUID-derived token."""
+		with self._lock:
+			return self._conns.get(as_uuid)
+
+	def is_connection_current(self, as_uuid, connection):
+		with self._lock:
+			return (not self._stop.is_set() and connection is not None
+				and self._conns.get(as_uuid) is connection)
+
+	def send_pcm_exact(self, as_uuid, connection, pcm):
+		"""One nonblocking POSIX write, with identity held through the write.
+		A partial frame poisons the stream: shut down only that exact socket.
+		No writable wait, retry, or fallback to UUID-only addressing.
+		"""
+		if (not self._exact_mode or not isinstance(pcm, bytes)
+				or not 0 < len(pcm) <= 4096 or len(pcm) % 2):
+			return False
+		frame = bytes([AS_PCM]) + struct.pack(">H", len(pcm)) + pcm
+		with self._lock:
+			if (self._stop.is_set() or connection is None
+					or self._conns.get(as_uuid) is not connection):
+				return False
+			try:
+				fd = connection.fileno()
+				# settimeout(30) in the handler uses a nonblocking POSIX fd.
+				# Bypass Python socket.send's timeout/poll wrapper on the owner loop.
+				if not hasattr(os, "get_blocking") or os.get_blocking(fd):
+					return False
+				if os.write(fd, frame) == len(frame):
+					return True
+			except BlockingIOError:
+				return False
+			except OSError:
+				pass
+			# The handler owns unregister/close. Interrupt reads immediately.
+			try:
+				connection.shutdown(socket.SHUT_RDWR)
+			except OSError:
+				pass
+			return False
+
 	def send_pcm(self, as_uuid: str, pcm: bytes) -> bool:
+		if self._exact_mode:
+			return False
 		with self._lock:
 			conn = self._conns.get(as_uuid)
 		if not conn:
@@ -106,6 +162,8 @@ class AudioSocketServer:
 			return False
 
 	def hangup(self, as_uuid: str) -> None:
+		if self._exact_mode:
+			return
 		with self._lock:
 			conn = self._conns.pop(as_uuid, None)
 		if not conn:
@@ -162,6 +220,8 @@ class AudioSocketServer:
 				self._conns[as_uuid] = conn
 				registered = True
 			LOG.info("AudioSocket connected uuid=%s from=%s", as_uuid, addr)
+			if self.on_connect_exact:
+				self.on_connect_exact(as_uuid, conn)
 			if self.on_connect:
 				try:
 					self.on_connect(as_uuid)
@@ -173,6 +233,8 @@ class AudioSocketServer:
 					with self._lock:
 						if self._conns.get(as_uuid) is not conn:
 							break
+					if self.on_pcm_exact:
+						self.on_pcm_exact(as_uuid, conn, payload)
 					if self.on_pcm:
 						self.on_pcm(as_uuid, payload)
 				elif ftype in (AS_HANGUP, AS_ERROR):
@@ -188,6 +250,11 @@ class AudioSocketServer:
 				conn.close()
 			except Exception:
 				pass
+			if owned and self.on_hangup_exact:
+				try:
+					self.on_hangup_exact(as_uuid, conn)
+				except Exception:
+					LOG.exception("AudioSocket exact hangup callback failed")
 			if owned and self.on_hangup:
 				try:
 					self.on_hangup(as_uuid)
