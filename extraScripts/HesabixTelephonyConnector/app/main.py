@@ -35,12 +35,14 @@ LOG = logging.getLogger("hesabix.telephony.connector")
 
 try:
 	from ami_response_tracker import Action, AmiResponseTracker
+	from bridge_journal import BridgeJournal
 	from command_journal import CommandJournal
 	from media_audiosocket import AudioSocketServer
 	from media_tunnel import MediaTunnelClient
 except ImportError:
 	# وقتی به‌صورت پکیج از parent اجرا شود
 	from app.ami_response_tracker import Action, AmiResponseTracker
+	from app.bridge_journal import BridgeJournal
 	from app.command_journal import CommandJournal  # type: ignore
 	from app.media_audiosocket import AudioSocketServer  # type: ignore
 	from app.media_tunnel import MediaTunnelClient  # type: ignore
@@ -432,6 +434,16 @@ def main() -> int:
 	except Exception:
 		LOG.error("Persistent command journal unavailable; connector refused to start")
 		return 1
+	bridge_journal = None
+	if os.environ.get("ARC_BRIDGE_JOURNAL_ENABLED") == "1":
+		try:
+			bridge_journal = BridgeJournal(journal.db.execute("PRAGMA database_list").fetchone()[2])
+			if bridge_journal.uncertain_count():
+				LOG.warning("Unresolved bridge identities require reconciliation: %d", bridge_journal.uncertain_count())
+		except Exception:
+			LOG.error("Persistent bridge journal unavailable; connector refused to start")
+			journal.close()
+			return 1
 	tracker = AmiResponseTracker(journal)
 	if journal.uncertain_count():
 		LOG.warning("Uncertain command dispatches require operator reconciliation: %d", journal.uncertain_count())
@@ -473,6 +485,27 @@ def main() -> int:
 	hangup_initiated: Set[str] = set()
 	media_lock = threading.Lock()
 	tunnel_ref: Dict[str, Any] = {"client": None}
+
+	def _prepare_bridge(session_id, as_uuid, *, call_id=None, bridge_id=None):
+		with media_lock:
+			if bridge_journal is not None:
+				try:
+					if not bridge_journal.prepare(session_id, as_uuid, call_id=call_id, bridge_id=bridge_id):
+						return False
+				except Exception:
+					LOG.warning("Bridge identity could not be persisted")
+					return False
+			as_uuid_to_session[as_uuid] = session_id
+			session_to_as_uuid[session_id] = as_uuid
+			if bridge_id:
+				session_to_bridge_id[session_id] = bridge_id
+			if call_id is not None:
+				session_to_call_id[session_id] = call_id
+			return True
+
+	def _admit_audio(as_uuid):
+		with media_lock:
+			return as_uuid in as_uuid_to_session
 
 	def _remember_channel(session_id: str, channel: Optional[str] = None, uniqueid: Optional[str] = None) -> None:
 		if not session_id:
@@ -556,6 +589,13 @@ def main() -> int:
 				if mapped:
 					chans.update(session_channels.get(mapped, set()))
 					session_id = session_id or mapped
+		if bridge_journal is not None and session_id:
+			with media_lock:
+				current = session_to_as_uuid.get(session_id)
+				if not current or (as_uuid and current != as_uuid):
+					raise RuntimeError("Unverified bridge hangup target")
+				if not bridge_journal.terminate(session_id, current, uncertain=True):
+					raise RuntimeError("Bridge state could not be quarantined")
 		LOG.info("hangup session=%s uuid=%s channels=%s", session_id, as_uuid, sorted(chans))
 		if strict and not chans and not as_uuid:
 			raise RuntimeError("No identifiable hangup target")
@@ -586,6 +626,10 @@ def main() -> int:
 		if not client or not session_id:
 			return
 		with media_lock:
+			if session_to_as_uuid.get(session_id) != as_uuid:
+				return
+			if bridge_journal is not None and not bridge_journal.activate(session_id, as_uuid):
+				return
 			bridge_id = session_to_bridge_id.get(session_id)
 			if call_id is None:
 				call_id = session_to_call_id.get(session_id)
@@ -617,9 +661,13 @@ def main() -> int:
 	def on_as_hangup(as_uuid: str) -> None:
 		with media_lock:
 			session_id = as_uuid_to_session.pop(as_uuid, None)
-			if session_id:
+			if session_id and session_to_as_uuid.get(session_id) == as_uuid:
+				if bridge_journal is not None:
+					bridge_journal.terminate(session_id, as_uuid, uncertain=True)
 				session_to_as_uuid.pop(session_id, None)
 				session_to_bridge_id.pop(session_id, None)
+			else:
+				session_id = None
 		if session_id and session_id in hangup_initiated:
 			hangup_initiated.discard(session_id)
 			return
@@ -640,11 +688,9 @@ def main() -> int:
 			as_uuid = str(payload.get("audiosocket_uuid") or "")
 			bridge_id = str(payload.get("bridge_id") or "")
 			if session_id and as_uuid:
-				with media_lock:
-					as_uuid_to_session[as_uuid] = session_id
-					session_to_as_uuid[session_id] = as_uuid
-					if bridge_id:
-						session_to_bridge_id[session_id] = bridge_id
+				if not _prepare_bridge(session_id, as_uuid, call_id=payload.get("call_id"), bridge_id=bridge_id):
+					LOG.warning("Bridge start rejected; identity unresolved")
+					return
 				# اگر AudioSocket از قبل وصل است (نادر)، فوری active کن؛ وگرنه بعد از TCP connect
 				if audio_server.has_connection(as_uuid):
 					_notify_bridge_active(session_id, as_uuid, call_id=payload.get("call_id"))
@@ -687,6 +733,7 @@ def main() -> int:
 		on_pcm=on_as_pcm,
 		on_hangup=on_as_hangup,
 		on_connect=on_as_connect,
+		admit=_admit_audio if bridge_journal is not None else None,
 	)
 	try:
 		audio_server.start()
@@ -768,10 +815,12 @@ def main() -> int:
 								accepted, reason = False, "session_cancelled"
 								LOG.info("skip softphone_bridge_out; session cancelled %s", session_id)
 							else:
+								if session_id and not _prepare_bridge(session_id, as_uuid, call_id=cmd.get("call_id")):
+									raise RuntimeError("Bridge identity unresolved")
+								if bridge_journal is not None and not session_id:
+									raise RuntimeError("Bridge session required")
 								with media_lock:
 									if session_id:
-										as_uuid_to_session[as_uuid] = session_id
-										session_to_as_uuid[session_id] = as_uuid
 										action_to_session[as_uuid] = session_id
 										if cmd.get("call_id") is not None:
 											session_to_call_id[session_id] = cmd.get("call_id")
@@ -810,10 +859,12 @@ def main() -> int:
 								accepted, reason = False, "session_cancelled"
 								LOG.info("skip softphone_bridge_in; session cancelled %s", session_id)
 							else:
+								if session_id and not _prepare_bridge(session_id, as_uuid, call_id=cmd.get("call_id")):
+									raise RuntimeError("Bridge identity unresolved")
+								if bridge_journal is not None and not session_id:
+									raise RuntimeError("Bridge session required")
 								with media_lock:
 									if session_id:
-										as_uuid_to_session[as_uuid] = session_id
-										session_to_as_uuid[session_id] = as_uuid
 										action_to_session[as_uuid] = session_id
 								if channel:
 									_remember_channel(session_id, str(channel))
@@ -942,6 +993,8 @@ def main() -> int:
 				client.stop()
 			audio_server.stop()
 			ami.close()
+			if bridge_journal is not None:
+				bridge_journal.close()
 			journal.close()
 	return 0
 
