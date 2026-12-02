@@ -516,6 +516,37 @@ class TelephonyMediaHub:
 		)
 		return bridge
 
+	async def detach_media(
+		self, session_id: str, *, business_id: int, pbx_id: int,
+		call_id: int, audio_uuid: str, tunnel_id: str, tunnel_socket: Any,
+	) -> bool:
+		"""Forget an exact local media generation, without issuing a PBX command."""
+		async with self._lock:
+			if not self.owns_tunnel_socket(business_id, pbx_id, tunnel_id, tunnel_socket):
+				return False
+			link = self._clients.get(session_id)
+			bridge_id = self._bridges_by_session.get(session_id)
+			bridge = self._bridges.get(bridge_id) if bridge_id else None
+			if not link or not bridge or (link.business_id, link.pbx_id) != (business_id, pbx_id):
+				return False
+			if (bridge.business_id, bridge.pbx_id, bridge.call_id, bridge.audiosocket_uuid) != (
+				business_id, pbx_id, call_id, audio_uuid
+			):
+				return False
+			self._bridges.pop(bridge_id, None)
+			self._bridges_by_session.pop(session_id, None)
+			link.bridge_id = None
+			# Preserve call identity; local media removal is not PBX termination.
+			bridge.state = "ended"
+			client_socket = link.websocket
+		try:
+			await client_socket.send_json({
+				"type": "bridge.media_detached", "bridge_id": bridge_id, "call_id": call_id,
+			})
+		except Exception:
+			LOG.warning("Local media-detach notification not delivered")
+		return True
+
 	async def stop_bridge(
 		self,
 		session_id: str,
