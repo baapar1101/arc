@@ -319,3 +319,14 @@ is a trusted in-process enrollment method, limited to four distinct hosts over
 the runtime lifetime; no public bridge-creation or AMI integration is provided.
 Read-only discovery failures do not extend existing authorization. A rejected
 addition is not retried. Legacy and manual plans remain unchanged.
+
+Private AMI integration candidate: backend gateway_ami_observer.py provides a
+single-use loopback AMI reader with Login as its only outbound AMI action and
+an in-process PreparedBridge registry. A trusted launcher must supply the
+credential-bound host, independently current MediaHub capture, and exact AMI
+ActionID/Uniqueid. OriginateResponse success is additional evidence, not an
+authorization grant. Exact Hangup or AMI disconnect revokes the enrolled
+handles without sending PBX commands. No Linkedid/channel-name fallback,
+reconnect, production mount, or live PBX credential provisioning is enabled.
+This is not yet wired to main.py command dispatch or actual Asterisk; CI uses
+a disposable AMI-protocol TCP peer, Redis TLS and synthetic capture objects.

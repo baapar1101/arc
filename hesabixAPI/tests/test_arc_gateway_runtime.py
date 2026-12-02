@@ -604,3 +604,97 @@ def test_private_update_issuer_exact_tunnel_and_action():
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_private_ami_observer_exact_originate_hangup_and_disconnect():
+    from dataclasses import replace
+    from app.services.telephony.gateway_ami_observer import (
+        AmiLifecycleObserver, PreparedBridge, run_ami_observer)
+
+    class CaptureHub(Hub):
+        def __init__(self):
+            self.captures = {}
+        def active_bridge_capture_is_current(self,capture):
+            return self.captures.get(capture[0].session_id) is capture
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = BridgeGrantStore(redis),CaptureHub(),Listener()
+        initial,first,second = Host(hub,store),Host(hub,store),Host(hub,store)
+        for host in (first,second):
+            host.observation = replace(host.observation,business_id=initial.observation.business_id)
+            host.capture = (host.observation,object(),object(),object())
+            hub.captures[host.observation.session_id] = host.capture
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[initial],listener_connection=listener)
+        observer = AmiLifecycleObserver(runtime,business_id=initial.observation.business_id,pbx_id=1)
+        connected = asyncio.Future()
+        disconnected = asyncio.Event()
+        async def fake_ami(reader,writer):
+            try:
+                writer.write(b"Asterisk Call Manager/9.0.0\r\n")
+                await writer.drain()
+                login = (await reader.readuntil(b"\r\n\r\n")).decode()
+                fields = dict(line.split(": ",1) for line in login.strip().split("\r\n"))
+                assert fields["Action"]=="Login" and fields["Username"]=="ci-read-only"
+                assert fields["Secret"]=="disposable-ci-only"
+                writer.write(("Response: Success\r\nActionID: "+fields["ActionID"]+
+                    "\r\nMessage: Authentication accepted\r\n\r\n").encode())
+                await writer.drain()
+                connected.set_result(writer)
+                assert await reader.read()==b""
+            finally:
+                writer.close()
+                await writer.wait_closed()
+                disconnected.set()
+
+        task = server = None
+        try:
+            await runtime.start()
+            assert observer.prepare(PreparedBridge(first,"action-1","uid-1"))
+            assert observer.prepare(PreparedBridge(second,"action-2","uid-2"))
+            assert not observer.prepare(PreparedBridge(first,"action-1","uid-3"))
+            server = await asyncio.start_server(fake_ami,"127.0.0.1",0)
+            task = asyncio.create_task(run_ami_observer(observer,
+                port=server.sockets[0].getsockname()[1],username="ci-read-only",
+                secret="disposable-ci-only"))
+            writer = await asyncio.wait_for(connected,3)
+            async def send(**fields):
+                writer.write(("".join(k+": "+v+"\r\n" for k,v in fields.items())+"\r\n").encode())
+                await writer.drain()
+            await send(Event="OriginateResponse",Response="Success",ActionID="action-1",Uniqueid="wrong")
+            await send(Event="BridgeEnter",Uniqueid="uid-1",Linkedid="uid-1")
+            await asyncio.sleep(0.05)
+            assert runtime.handle_for(first) is None
+            await send(Event="OriginateResponse",Response="Success",ActionID="action-1",Uniqueid="uid-1")
+            await wait_until(lambda: runtime.handle_for(first) is not None)
+            handle1 = runtime.handle_for(first)
+            await send(Event="OriginateResponse",Response="Success",ActionID="action-2",Uniqueid="uid-2")
+            await wait_until(lambda: runtime.handle_for(second) is not None)
+            handle2 = runtime.handle_for(second)
+            assert runtime.health()["active_bridges"]==3
+            await send(Event="Hangup",Uniqueid="other",Linkedid="uid-1")
+            await asyncio.sleep(0.05)
+            assert runtime.handle_for(first) is handle1
+            await send(Event="Hangup",Uniqueid="uid-1")
+            await wait_until(lambda: runtime.handle_for(first) is None)
+            assert runtime.handle_for(second) is handle2
+            await send(Event="OriginateResponse",Response="Success",ActionID="action-1",Uniqueid="uid-1")
+            await asyncio.sleep(0.05)
+            assert runtime.handle_for(first) is None
+            writer.close()
+            await writer.wait_closed()
+            await asyncio.wait_for(task,3)
+            assert runtime.handle_for(second) is None
+            assert runtime.handle_for(initial) is not None and runtime.ready
+            await asyncio.wait_for(disconnected.wait(),3)
+        finally:
+            if task:
+                task.cancel()
+                await asyncio.gather(task,return_exceptions=True)
+            if server:
+                server.close()
+                await server.wait_closed()
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())
