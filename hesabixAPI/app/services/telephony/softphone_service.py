@@ -625,9 +625,13 @@ def enqueue_dtmf(
 	call_id: int,
 	digit: str,
 	session_id: Optional[str] = None,
+	*,
+	request_id: Optional[str] = None,
 ) -> Dict[str, Any]:
+	from app.services.telephony.command_identity import reserve_command_identity
+
 	digit = (digit or "").strip()
-	if not digit or len(digit) > 8:
+	if not digit or len(digit) > 8 or any(ch not in "0123456789*#ABCD" for ch in digit):
 		raise ApiError("INVALID_DTMF", "INVALID_DTMF", http_status=400)
 	call = (
 		db.query(TelephonyCall)
@@ -636,10 +640,28 @@ def enqueue_dtmf(
 	)
 	if not call:
 		raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
+	session = _get_user_session(db, business_id, user_id, session_id) if session_id else None
+	if session is not None:
+		if session.pbx_id != call.pbx_id or session.call_id != call.id:
+			raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
+	elif call.assigned_user_id != user_id:
+		raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
+	command_id, existing = reserve_command_identity(
+		db, business_id=business_id, pbx_id=call.pbx_id, user_id=user_id,
+		request_id=request_id, command_type="softphone_dtmf", call_id=call.id,
+		intent={"digit": digit, "session_id": session_id},
+	)
+	if existing is not None:
+		db.commit()
+		return {"accepted": True, "command_id": command_id}
+	if call.ended_at is not None or call.status in ("completed", "missed", "busy", "failed", "cancelled"):
+		raise ApiError("CALL_ENDED", "CALL_ENDED", http_status=409)
+	if session is not None and (session.state not in ACTIVE_SESSION_STATES or session.expires_at <= _now()):
+		raise ApiError("SOFTPHONE_INVALID_SESSION", "SOFTPHONE_INVALID_SESSION", http_status=409)
 	cmd = TelephonyCommand(
 		business_id=business_id,
 		pbx_id=call.pbx_id,
-		command_id=str(uuid.uuid4()),
+		command_id=command_id,
 		command_type="softphone_dtmf",
 		payload={
 			"type": "softphone_dtmf",
