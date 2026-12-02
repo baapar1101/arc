@@ -73,7 +73,7 @@ jobs:
               finally:
                   client.close()
           PY
-          python -m pytest --noconftest tests/test_arc_managed_redis.py tests/test_arc_media_ownership.py tests/test_arc_media_routing.py tests/test_arc_media_gateway.py tests/test_arc_gateway_supervisor.py tests/test_arc_gateway_websocket.py tests/test_arc_gateway_grants.py tests/test_arc_gateway_lifecycle.py tests/test_arc_gateway_runtime.py -q
+          python -m pytest --noconftest tests/test_arc_managed_redis.py tests/test_arc_media_ownership.py tests/test_arc_media_routing.py tests/test_arc_media_gateway.py tests/test_arc_gateway_supervisor.py tests/test_arc_gateway_websocket.py tests/test_arc_gateway_grants.py tests/test_arc_gateway_lifecycle.py tests/test_arc_gateway_runtime.py tests/test_arc_gateway_multiplex.py -q
           python -m pytest --noconftest tests/test_arc_gateway_multibridge.py -q -s | tee "$RUNNER_TEMP/arc-media-multibridge.log"
 
       - name: Upload synthetic multi-bridge measurements
