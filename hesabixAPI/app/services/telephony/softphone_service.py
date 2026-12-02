@@ -547,22 +547,25 @@ def enqueue_answer_inbound(
 	payload = payload or {}
 	require_media_edge_process()
 	session_id = str(payload.get("session_id") or "").strip()
-	row = _get_user_session(db, business_id, user_id, session_id) if session_id else None
-	if row is None:
-		# آخرین سشن فعال
-		row = (
-			db.query(TelephonySoftphoneSession)
-			.filter(
-				TelephonySoftphoneSession.business_id == business_id,
-				TelephonySoftphoneSession.user_id == user_id,
-				TelephonySoftphoneSession.state.in_(ACTIVE_SESSION_STATES),
-			)
-			.order_by(TelephonySoftphoneSession.id.desc())
-			.first()
-		)
+	# Lock the exact session before the call. Concurrent answers must
+	# observe the first committed state, not queue a second AMI redirect.
+	query = db.query(TelephonySoftphoneSession).filter(
+		TelephonySoftphoneSession.business_id == business_id,
+		TelephonySoftphoneSession.user_id == user_id,
+	)
+	if session_id:
+		query = query.filter(TelephonySoftphoneSession.session_id == session_id)
+	else:
+		query = query.filter(TelephonySoftphoneSession.state.in_(("registered","ringing")))
+	row = query.order_by(TelephonySoftphoneSession.id.desc()).populate_existing().with_for_update().first()
 	if not row:
 		raise ApiError("SOFTPHONE_NO_SESSION", "SOFTPHONE_NO_SESSION", http_status=409)
-	if not media_hub.get_client(row.session_id):
+	if (row.mode != "relay" or row.state not in ("registered","ringing")
+			or row.ended_at is not None or row.expires_at <= _now()
+			or (row.state=="ringing" and row.call_id not in (None,call_id))):
+		raise ApiError("SOFTPHONE_INVALID_SESSION","SOFTPHONE_INVALID_SESSION",http_status=409)
+	link = media_hub.get_client(row.session_id)
+	if not link or (link.business_id,link.pbx_id,link.user_id)!=(business_id,row.pbx_id,user_id):
 		raise ApiError(
 			"SOFTPHONE_WS_REQUIRED",
 			"SOFTPHONE_WS_REQUIRED",
@@ -571,14 +574,24 @@ def enqueue_answer_inbound(
 
 	call = (
 		db.query(TelephonyCall)
-		.filter(TelephonyCall.id == call_id, TelephonyCall.business_id == business_id)
-		.first()
+		.filter(TelephonyCall.id == call_id, TelephonyCall.business_id == business_id,
+			TelephonyCall.pbx_id == row.pbx_id)
+		.populate_existing().with_for_update().first()
 	)
-	if not call:
+	if (not call or (call.assigned_user_id != user_id and
+			(call.assigned_user_id is not None or not call.extension or call.extension!=row.extension))):
 		raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
+	if call.direction!="inbound" or call.status!="ringing" or call.ended_at is not None:
+		raise ApiError("SOFTPHONE_CALL_NOT_RINGING","SOFTPHONE_CALL_NOT_RINGING",http_status=409)
+	pbx = db.get(TelephonyPbxConnection,row.pbx_id,populate_existing=True)
+	if not pbx or not pbx.is_active or pbx.business_id!=business_id or not media_hub.tunnel_online(row.pbx_id):
+		raise ApiError("SOFTPHONE_TUNNEL_OFFLINE","SOFTPHONE_TUNNEL_OFFLINE",http_status=503)
+	registry = media_hub.credential_registry
+	if registry is not None and not registry.applies(business_id,row.pbx_id):
+		raise ApiError("CALL_NOT_FOUND","CALL_NOT_FOUND",http_status=404)
 
 	as_uuid = str(uuid.uuid4())
-	soft = softphone_settings_from_pbx(db.get(TelephonyPbxConnection, row.pbx_id))
+	soft = softphone_settings_from_pbx(pbx)
 	cmd = TelephonyCommand(
 		business_id=business_id,
 		pbx_id=row.pbx_id,
@@ -605,6 +618,7 @@ def enqueue_answer_inbound(
 	row.state = "in_call"
 	row.call_id = call.id
 	row.updated_at = _now()
+	call.assigned_user_id = user_id
 	call.status = "answered"
 	if not call.answered_at:
 		call.answered_at = _now()

@@ -760,6 +760,7 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
     hub = TelephonyMediaHub()
     monkeypatch.setattr(importlib.import_module("app.services.telephony.media_hub"),"media_hub",hub)
     monkeypatch.setattr(ws,"media_hub",hub)
+    monkeypatch.setattr(ws.soft_svc,"media_hub",hub)
     monkeypatch.setattr(ws,"_db",store.factory)
     redis = await ready_client()
     grants = TunnelSessionStore(redis)
@@ -810,6 +811,27 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
             tunnel_in,_ = await connect("/ws/telephony/connector/media",connector_auth)
             client_in,_ = await connect("/ws/telephony/softphone",client_auth)
             assert sid in registry._clients and registry._connector is not None
+            import httpx
+            path="/api/v1/telephony/business/201/softphone/edge-status"
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
+                    base_url="https://127.0.0.1") as client:
+                headers={"Authorization":"ApiKey ci-key"}
+                result=await client.get(path,params={"session_id":sid},headers=headers)
+                assert result.status_code==200 and result.headers["cache-control"]=="no-store"
+                data_status=result.json()["data"]
+                assert data_status["node_id"]==hub.node_id and data_status["ws_client_connected"]
+                assert data_status["connector_authenticated"] and not data_status["mutating_control_enabled"]
+                assert (await client.get(path,headers={"Authorization":"ApiKey invalid"})).status_code==403
+                assert (await client.get(path.replace("/201/","/202/"),headers=headers)).status_code==404
+                assert (await client.get(path,params={"session_id":str(uuid.uuid4())},headers=headers)).status_code==403
+                assert (await client.post(path.replace("edge-status","calls"),headers=headers,json={})).status_code==404
+            # Existing outbound call may not be answered as inbound.
+            with store.factory() as db:
+                with pytest.raises(ApiError) as exc:
+                    ws.soft_svc.enqueue_answer_inbound(db,201,1,301,{"session_id":sid})
+                assert exc.value.status_code==409
+                db.rollback()
+                assert db.query(TelephonyCommand).count()==0
             # Auth registers the session; trusted call control has now bound it.
             with store.factory.begin() as db:
                 db.get(TelephonySoftphoneSession,1).state = "in_call"
@@ -838,6 +860,9 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 db.get(ApiKey,91).revoked_at = datetime.utcnow()
             await until(lambda:sid not in runtime.client_router._bindings)
             assert not await redis.exists(handle.fence.key)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
+                    base_url="https://127.0.0.1") as client:
+                assert (await client.get(path,params={"session_id":sid},headers=headers)).status_code==403
             peer.send(json.dumps(data).encode("ascii"))
             await asyncio.sleep(.05)
             assert not runtime._handles or not runtime._current(handle.fence.value)

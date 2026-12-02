@@ -48,7 +48,9 @@ def build_private_multiplex_app(runtime, *, credential_registry=None):
                 or runtime.client_router is None
                 or runtime.client_router.scope!=credential_registry.scope):
             raise ValueError("Private authenticated routes require the exact scoped global MediaHub")
+        from app.services.telephony.gateway_control_status import build_edge_status_route
         auth_routes = [
+            build_edge_status_route(runtime,credential_registry),
             WebSocketRoute("/ws/telephony/softphone",softphone_client_ws),
             WebSocketRoute("/ws/telephony/connector/media",connector_media_tunnel_ws),
         ]

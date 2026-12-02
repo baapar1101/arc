@@ -144,3 +144,22 @@ Do not substitute GET commands/poll, which changes command state. This probe
 is explicit (--preflight), not repeated on health checks. AMI action privileges,
 actual API/WSS ingress, the shared control-plane MediaHub and command routing
 are not proven by successful Login/Ping or this single HTTP endpoint.
+
+## Same-process control-plane qualification
+
+The private authenticated edge now exposes exactly one additional read-only
+route, GET /api/v1/telephony/business/{business_id}/softphone/edge-status.
+Use a session ApiKey, optionally a canonical session_id query parameter.
+Fresh PostgreSQL permission/license/scope checks run in a bounded single
+worker; the owner loop reports exact registered client identity and connector
+readiness from the same MediaHub, with no-store. No generic API router,
+internal snapshot, mutating REST or public proxy is mounted. The response
+explicitly reports mutating_control_enabled=false and production_ready=false.
+Wrong business, other sessions and revoked keys are rejected. The ordinary
+inbound answer service also locks the session and call, requires the same PBX,
+registered/ringing relay session, assigned user (or unassigned exact extension),
+and a live ringing inbound call. This narrows unassigned queue-answer behavior;
+queue authorization needs an explicit policy before exposing it. Existing nginx
+snippets are for the legacy full API edge and MUST NOT be applied to this
+private app. Next gate is scoped write routes, actual frontend/API origin
+selection and a dedicated TLS ingress allowlist; no deployed route changes.
