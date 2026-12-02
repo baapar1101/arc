@@ -84,7 +84,7 @@ class CommandJournal:
         return "execute"
 
     def complete(self, command_id, *, accepted, reason):
-        if type(accepted) is not bool or reason not in ("submitted_to_ami", "unsupported_or_invalid", "session_cancelled"):
+        if type(accepted) is not bool or reason not in ("submitted_to_ami", "unsupported_or_invalid", "session_cancelled", "ami_confirmed", "ami_rejected"):
             raise ValueError("Invalid local dispatch result")
         with self.db:
             cursor = self.db.execute("""UPDATE command_journal SET state='completed', accepted=?, reason=?, updated_at=?
