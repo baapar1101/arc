@@ -621,3 +621,17 @@ adds six successive real TLS WSS tunnels with bidirectional TCP PCM on the
 same listener/thread and backend host recycling, plus unit checks for terminal
 ACK versus disconnect. Existing mode remains single-generation; launcher,
 AMI evidence and registry are not switched to turnover yet. No live deployment.
+
+Long-lived evidence qualification: explicit recycle=True in the dispatcher
+sink, AMI observer and credential registry raises lifetime identity capacity
+to 64 while pending/active media evidence and prepared credentials stay
+bounded by four. Observer opt-in requires host recycling. First-sight
+replay guards in the delayed join or opt-in direct relay preserve action,
+Uniqueid, audio UUID and full evidence identity even after denial/retirement.
+No TTL-based eviction of these tombstones. Registry also rejects old audio
+or observed bridge IDs even with a changed call tuple. Existing default
+launcher remains limited to four lifetime identities; these switches are not
+enabled in the packaged staging service. Unrelated AMI Hangup tombstones
+still fail closed at 4096. Connector and real Redis CI add eight sequential
+confirmations with retirement and replay checks. Full staged continuous
+call lifecycle and generation exhaustion/reconciliation remain release gates.

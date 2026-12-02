@@ -8,12 +8,17 @@ import asyncio
 
 
 class CredentialHostRegistry:
-    def __init__(self, *, hub, store, session_factory, business_id, pbx_id):
+    def __init__(self, *, hub, store, session_factory, business_id, pbx_id, recycle=False):
         if any(type(v) is not int or v<1 for v in (business_id,pbx_id)):
             raise ValueError("Invalid credential scope")
         self.hub,self.store,self.session_factory = hub,store,session_factory
         self.scope = (business_id,pbx_id)
         self._loop = asyncio.get_running_loop()
+        if type(recycle) is not bool:
+            raise ValueError("Invalid credential recycling policy")
+        self._limit = 64 if recycle else 4
+        self._seen_audio = set()
+        self._seen_bridges = set()
         self._prepared = {}
         self._seen = set()
         self._closed = False
@@ -110,7 +115,8 @@ class CredentialHostRegistry:
         self._owner()
         obs = capture[0]
         key = self._key(obs)
-        if (self._closed or len(self._seen)>=4 or key in self._seen
+        if (self._closed or len(self._seen)>=self._limit or len(self._prepared)>=4 or key in self._seen
+                or obs.audio_uuid in self._seen_audio or obs.bridge_id in self._seen_bridges
                 or key[:2]!=self.scope
                 or not isinstance(client,ClientCredential)
                 or not isinstance(connector,ConnectorCredential)
@@ -118,6 +124,8 @@ class CredentialHostRegistry:
                 or not self.hub.active_bridge_capture_is_current(capture)):
             return False
         self._seen.add(key)
+        self._seen_audio.add(obs.audio_uuid)
+        self._seen_bridges.add(obs.bridge_id)
         self._prepared[key] = CredentialBoundLifecycle(
             self.hub,capture,client,connector,self.store,self.session_factory)
         return True
@@ -126,7 +134,8 @@ class CredentialHostRegistry:
         """Bounded retry only against the socket owners present at first sight."""
         self._owner()
         key = tuple(evidence[k] for k in ("business_id","pbx_id","session_id","call_id","audio_uuid"))
-        if not self.applies(*key[:2]) or key in self._seen:
+        if (not self.applies(*key[:2]) or key in self._seen or key[-1] in self._seen_audio
+                or len(self._seen)>=self._limit):
             return None
         pins = self.hub.capture_evidence_links(*key)
         if pins is None:

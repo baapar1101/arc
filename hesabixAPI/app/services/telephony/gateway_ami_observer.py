@@ -34,9 +34,14 @@ class PreparedBridge:
 
 class AmiLifecycleObserver:
     """Single PBX, single authenticated event stream, one owner event loop."""
-    def __init__(self,runtime, *, business_id,pbx_id):
+    def __init__(self,runtime, *, business_id,pbx_id, recycle=False):
         if any(type(v) is not int or v<1 for v in (business_id,pbx_id)):
             raise ValueError("Invalid AMI scope")
+        if type(recycle) is not bool or (recycle and not runtime._recycle_hosts):
+            raise ValueError("Evidence recycling requires host recycling")
+        self._recycle = recycle
+        self._limit = 64 if recycle else 4
+        self._seen_audio = set()
         self.runtime = runtime
         self.scope = (business_id,pbx_id)
         self._loop = asyncio.get_running_loop()
@@ -55,7 +60,8 @@ class AmiLifecycleObserver:
         """In-process only, never from untrusted event fields or HTTP."""
         self._owner()
         if (self._closed or not isinstance(prepared,PreparedBridge)
-                or len(self._seen)>=4 or prepared.action_id in self._seen
+                or len(self._seen)>=self._limit or len(self._active)+len(self._prepared)>=4
+                or prepared.action_id in self._seen
                 or prepared.unique_id in self._seen_uids
                 or prepared.unique_id.lower() in ("<null>","null","(null)")
                 or any(p.unique_id==prepared.unique_id for p in self._prepared.values())
@@ -63,13 +69,14 @@ class AmiLifecycleObserver:
             return False
         host = prepared.host
         obs = host.capture[0]
-        if (host.hub is not self.runtime.hub
+        if (obs.audio_uuid in self._seen_audio or host.hub is not self.runtime.hub
                 or host.coordinator.store is not self.runtime.store
                 or (obs.business_id,obs.pbx_id)!=self.scope
                 or not host.hub.active_bridge_capture_is_current(host.capture)):
             return False
         self._seen.add(prepared.action_id)
         self._seen_uids.add(prepared.unique_id)
+        self._seen_audio.add(obs.audio_uuid)
         self._prepared[prepared.action_id] = prepared
         return True
 
@@ -101,9 +108,17 @@ class AmiLifecycleObserver:
                     return True
         return False
 
+    async def reap_inactive(self):
+        self._owner()
+        if self._recycle:
+            for aid,(prepared,handle) in tuple(self._active.items()):
+                if not prepared.host.coordinator.current(handle):
+                    await self._retire(aid)
+
     async def accept_confirmed(self,prepared):
         """Trusted local dispatcher confirmation, not a public event endpoint."""
         self._owner()
+        await self.reap_inactive()
         if not self.prepare(prepared):
             return False
         self._prepared.pop(prepared.action_id,None)
@@ -229,7 +244,7 @@ async def run_dispatch_evidence(observer,sock,resolve_host, *, begin_join=None):
     observer._running = True
     accepted = {}
     pending = {}
-    seen_actions,seen_uids,seen_keys = set(),set(),set()
+    seen_actions,seen_uids,seen_keys,seen_audio = set(),set(),set(),set()
     receive = None
     try:
         if (sock.family!=socket.AF_UNIX
@@ -300,22 +315,31 @@ async def run_dispatch_evidence(observer,sock,resolve_host, *, begin_join=None):
                     if aid in observer._active:
                         await observer._retire(aid)
                 continue
-            if aid in accepted or aid in observer._seen or len(observer._seen)>=4:
+            await observer.reap_inactive()
+            for retired in tuple(accepted):
+                if retired not in observer._active:
+                    accepted.pop(retired,None)
+            if aid in accepted or aid in observer._seen or len(observer._seen)>=observer._limit:
                 continue
-            if begin_join is not None:
+            if begin_join is not None or observer._recycle:
                 uid = data["unique_id"]
                 key = tuple(data[k] for k in ("business_id","pbx_id","session_id","call_id","audio_uuid"))
                 # First sight consumes identity even on timeout/denial.
-                if (len(seen_actions)>=4 or aid in seen_actions or uid in seen_uids
-                        or key in seen_keys or uid.lower() in ("<null>","null","(null)")):
+                if (len(seen_actions)>=observer._limit or aid in seen_actions or uid in seen_uids
+                        or key in seen_keys or data["audio_uuid"] in seen_audio
+                        or uid.lower() in ("<null>","null","(null)")):
                     continue
                 seen_actions.add(aid)
                 seen_uids.add(uid)
                 seen_keys.add(key)
-                attempt = begin_join(identity)
-                if attempt is not None:
-                    pending[aid] = (identity,attempt,observer._loop.time()+1.0)
-                continue
+                seen_audio.add(data["audio_uuid"])
+                if len(pending)+len(observer._active)+len(observer._prepared)>=4:
+                    continue
+                if begin_join is not None:
+                    attempt = begin_join(identity)
+                    if attempt is not None:
+                        pending[aid] = (identity,attempt,observer._loop.time()+1.0)
+                    continue
             host = resolve_host(identity)
             if host is None:
                 continue

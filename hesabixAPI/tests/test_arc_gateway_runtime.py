@@ -1428,3 +1428,75 @@ def test_unified_turnover_keeps_listener_and_uses_fresh_tunnels():
             tls.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_recycled_dispatcher_admits_sequential_hosts_and_consumes_replayed_evidence():
+    import json
+    from dataclasses import replace
+    from app.services.telephony.gateway_ami_observer import AmiLifecycleObserver,run_dispatch_evidence
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+
+    class CaptureHub(Hub):
+        def active_bridge_capture_is_current(self,capture):
+            return True
+
+    async def scenario():
+        redis=await ready_client()
+        hub,store,listener=CaptureHub(),TunnelSessionStore(redis),Listener()
+        runtime=IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,recycle_hosts=True)
+        observer=AmiLifecycleObserver(runtime,business_id=1,pbx_id=1,recycle=True)
+        local,peer=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        hosts={}
+        relay=None
+        def send(data):
+            peer.send(json.dumps(data).encode("ascii"))
+        def candidate(i):
+            host=Host(hub,store)
+            host.observation=replace(host.observation,business_id=1,pbx_id=1,call_id=i+1)
+            host.capture=(host.observation,object(),object(),object())
+            o=host.observation
+            hosts[o.audio_uuid]=host
+            return host,dict(type="confirmed",business_id=1,pbx_id=1,session_id=o.session_id,
+                audio_uuid=o.audio_uuid,call_id=o.call_id,command_id="cmd-%d"%i,
+                action_id="action-%d"%i,unique_id="leg-%d"%i)
+        try:
+            await runtime.start()
+            relay=asyncio.create_task(run_dispatch_evidence(observer,local,
+                lambda data:hosts.get(data["audio_uuid"])))
+            retired=[]
+            for i in range(8):
+                host,body=candidate(i)
+                send(body)
+                await wait_until(lambda:runtime.handle_for(host) is not None)
+                h=runtime.handle_for(host)
+                assert len(observer._active)==1 and await redis.exists(h.fence.key)
+                send(dict(body,type="detached"))
+                await wait_until(lambda:runtime.handle_for(host) is None)
+                assert not await redis.exists(h.fence.key)
+                assert not observer._active and runtime.ready
+                retired.append(body)
+            send(retired[0])
+            send(dict(retired[0],action_id="fresh-action",unique_id="fresh-leg"))
+            host,body=candidate(8)
+            send(dict(body,unique_id=retired[0]["unique_id"]))
+            await asyncio.sleep(.1)
+            assert not observer._active and runtime.handle_for(host) is None
+            assert len(observer._seen)==8
+            send(body)
+            await wait_until(lambda:runtime.handle_for(host) is not None)
+            h=runtime.handle_for(host)
+            peer.close()
+            await asyncio.wait_for(relay,3)
+            assert not await redis.exists(h.fence.key)
+            assert runtime.ready
+        finally:
+            peer.close()
+            if relay:
+                relay.cancel()
+                await asyncio.gather(relay,return_exceptions=True)
+            else:
+                local.close()
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())

@@ -247,6 +247,48 @@ class CorrelationTests(unittest.TestCase):
             sink.close()
             peer.close()
 
+    def test_recycling_evidence_keeps_tombstones_across_sequential_calls(self):
+        import json
+        import uuid
+        from ami_dispatch_evidence import DispatchEvidenceSink
+        local,peer=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        peer.settimeout(.1)
+        identities={}
+        sink=DispatchEvidenceSink(local,business_id=1,pbx_id=2,
+            lookup=lambda audio,active:identities.get(audio),recycle=True)
+        self.tracker.on_confirmed=sink.confirmed
+        def confirm(audio,uid,cid):
+            self.assertEqual(self.journal.claim({"command_id":cid}),"execute")
+            action=Action("Originate",original_id=audio)
+            self.assertTrue(self.tracker.register(cid,[action]))
+            self.event(action)
+            self.tracker.observe({"Event":"OriginateResponse","Response":"Success",
+                "ActionID":action.action_id,"Uniqueid":uid})
+            sink.flush()
+        try:
+            used=[]
+            for i in range(8):
+                audio,sid=str(uuid.uuid4()),str(uuid.uuid4())
+                identities[audio]=(sid,i+1)
+                confirm(audio,"leg-%d"%i,"turn-%d"%i)
+                body=json.loads(peer.recv(2048))
+                self.assertEqual(body["audio_uuid"],audio)
+                sink.audio_detached(audio)
+                self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="detached"))
+                used.append(audio)
+                self.assertFalse(sink._active)
+                self.assertFalse(sink._pending)
+            confirm(used[0],"new-leg","replay-audio")
+            audio=str(uuid.uuid4())
+            identities[audio]=(str(uuid.uuid4()),99)
+            confirm(audio,"leg-0","replay-leg")
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            self.assertEqual(len(sink._seen),8)
+        finally:
+            sink.close()
+            peer.close()
+
     def test_immediate_rejection(self):
         action, = self.register("Redirect")
         self.event(action, response="Error")

@@ -28,13 +28,16 @@ def _serialized(method):
 
 
 class DispatchEvidenceSink:
-    def __init__(self,sock,*,business_id,pbx_id,lookup):
+    def __init__(self,sock,*,business_id,pbx_id,lookup,recycle=False):
         if (sock.family!=socket.AF_UNIX or sock.getsockopt(socket.SOL_SOCKET,socket.SO_TYPE)!=socket.SOCK_SEQPACKET
                 or any(type(v) is not int or v<1 for v in (business_id,pbx_id))
                 or not callable(lookup)):
             raise ValueError("Private inherited evidence socket required")
         sock.getpeername()
         sock.setblocking(False)
+        if type(recycle) is not bool:
+            raise ValueError("Invalid evidence recycling policy")
+        self._limit = 64 if recycle else 4
         self.sock = sock
         self.scope = (business_id,pbx_id)
         self.lookup = lookup
@@ -71,13 +74,14 @@ class DispatchEvidenceSink:
     @_serialized
     def claim_inbound(self,command):
         """One use of an exact, recently observed inbound dialplan leg."""
-        if self._closed or len(self._spent_inbound)>=4:
+        if self._closed or len(self._spent_inbound)>=self._limit:
             return None
         try:
             uid,channel = command["uniqueid"],command["channel"]
             sid,audio = _uuid(command["session_id"]),_uuid(command["audiosocket_uuid"])
             call = command["call_id"]
             if (not self._header(uid) or not self._header(channel)
+                    or uid.lower() in ("<null>","null","(null)")
                     or type(call) is not int or call<1):
                 return None
         except (KeyError,ValueError,TypeError,AttributeError):
@@ -104,7 +108,7 @@ class DispatchEvidenceSink:
     @_serialized
     def confirmed(self,command_id,actions):
         # Called only after a successful durable journal transition.
-        if self._closed or len(self._seen)>=4:
+        if self._closed or len(self._seen)>=self._limit:
             return
         inbound = self._intents.pop(command_id,None)
         leg = None
@@ -147,6 +151,10 @@ class DispatchEvidenceSink:
         self._seen.add(action.action_id)
         self._seen_uids.add(uid)
         self._seen_audio.add(audio)
+        # A fifth concurrent confirmation is spent, not queued for later
+        # admission. Never revive it after another call terminates.
+        if len(self._pending)+len(self._active)>=4:
+            return
         body = {"type":"confirmed","business_id":self.scope[0],"pbx_id":self.scope[1],
             "command_id":command_id,"action_id":action.action_id,"unique_id":uid,
             "session_id":session,"audio_uuid":audio,"call_id":call}
