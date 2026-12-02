@@ -795,6 +795,7 @@ def control_call(
 			call_id=call_id,
 			target=payload.get("target"),
 			session_id=str(payload.get("session_id") or "") or None,
+			request_id=payload.get("request_id"),
 		),
 		request,
 	)
@@ -1130,7 +1131,7 @@ def softphone_dtmf(
 	digit = str((payload or {}).get("digit") or "")
 	session_id = (payload or {}).get("session_id")
 	return _resp(
-		soft_svc.enqueue_dtmf(db, business_id, ctx.get_user_id(), call_id, digit, session_id=session_id),
+		soft_svc.enqueue_dtmf(db, business_id, ctx.get_user_id(), call_id, digit, session_id=session_id, request_id=(payload or {}).get("request_id")),
 		request,
 	)
 
