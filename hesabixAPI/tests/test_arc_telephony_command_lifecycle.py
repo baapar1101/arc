@@ -33,7 +33,8 @@ def store():
         schema_translate_map={None: schema}), expire_on_commit=False)
     with engine.begin() as conn:
         conn.execute(sa.text(f"CREATE SCHEMA {schema}"))
-        conn.execute(sa.text(f"CREATE TABLE {schema}.telephony_commands (LIKE public.telephony_commands INCLUDING ALL)"))
+        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections"):
+            conn.execute(sa.text(f"CREATE TABLE {schema}.{table} (LIKE public.{table} INCLUDING ALL)"))
     pbx = SimpleNamespace(id=101, business_id=201)
     def command(i, *, business=201, pbx_id=101, status="pending", expires=60, payload=None):
         return TelephonyCommand(id=i, business_id=business, pbx_id=pbx_id,
@@ -168,3 +169,62 @@ def test_read_hangup_status_requires_command_creator_call_and_pbx_scope(store, m
         for cid in ("ci-2","ci-3","ci-4","missing"):
             with pytest.raises(ApiError):
                 command_status.read_hangup_status(db,ctx,201,301,cid)
+
+
+def test_gateway_issuer_requires_current_scoped_binding(store, monkeypatch):
+    from dataclasses import replace
+    from adapters.db.models.telephony import TelephonyCall, TelephonyPbxConnection, TelephonySoftphoneSession
+    from adapters.db.models.user import User
+    from app.core.security import hash_api_key
+    from app.services.telephony import gateway_authorization as auth
+    from app.services.telephony.gateway_grants import BridgeFence
+
+    fence = BridgeFence(201,101,str(uuid.uuid4()),301,1,str(uuid.uuid4()))
+    now = datetime.utcnow()
+    with store.factory.begin() as db:
+        db.add_all([
+            TelephonyPbxConnection(id=101,business_id=201,name="synthetic",
+                connector_token_hash=hash_api_key("ci-connector"),is_active=True),
+            TelephonyCall(id=301,business_id=201,pbx_id=101,asterisk_uniqueid="ci-call",
+                direction="outbound",status="answered",assigned_user_id=1),
+            TelephonySoftphoneSession(id=1,session_id=fence.session_id,business_id=201,
+                pbx_id=101,user_id=1,extension="100",mode="relay",state="in_call",
+                call_id=301,media_ticket_hash=hash_api_key("ci-ticket"),
+                expires_at=now+timedelta(minutes=2)),
+        ])
+    monkeypatch.setattr(auth,"is_business_member",lambda db,business,user: (business,user)==(201,1))
+    monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
+    monkeypatch.setattr(auth.telephony_service,"check_telephony_plugin_active",lambda db,business: business==201)
+    monkeypatch.setattr(auth,"has_telephony_perm",lambda ctx,db,business,action: action=="softphone")
+    monkeypatch.setattr(auth,"require_call_in_scope",lambda db,ctx,business,call: None)
+    ctx = SimpleNamespace(get_user_id=lambda:1)
+    with store.factory() as db:
+        original_get = db.get
+        def get(model,identity,**kwargs):
+            if model is User:
+                return SimpleNamespace(is_active=identity==1)
+            return original_get(model,identity,**kwargs)
+        monkeypatch.setattr(db,"get",get)
+        assert auth.require_client_issuer(db,ctx,fence,media_ticket="ci-ticket")=="client"
+        assert auth.require_connector_issuer(db,fence,connector_token="ci-connector")=="tunnel"
+        for wrong in (replace(fence,business_id=202),replace(fence,pbx_id=102),
+                      replace(fence,user_id=2),replace(fence,call_id=302),
+                      replace(fence,session_id=str(uuid.uuid4()))):
+            with pytest.raises(ApiError):
+                auth.require_live_call_binding(db,wrong)
+        with pytest.raises(ApiError):
+            auth.require_client_issuer(db,ctx,fence,media_ticket="wrong")
+        with pytest.raises(ApiError):
+            auth.require_connector_issuer(db,fence,connector_token="wrong")
+        with pytest.raises(ApiError):
+            auth.require_client_issuer(db,SimpleNamespace(get_user_id=lambda:2),
+                                       fence,media_ticket="ci-ticket")
+        monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:False)
+        with pytest.raises(ApiError):
+            auth.require_client_issuer(db,ctx,fence,media_ticket="ci-ticket")
+        call = db.get(TelephonyCall,301)
+        call.status = "completed"
+        call.ended_at = now
+        db.commit()
+        with pytest.raises(ApiError):
+            auth.require_live_call_binding(db,fence)
