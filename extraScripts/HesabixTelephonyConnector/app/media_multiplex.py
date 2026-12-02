@@ -115,6 +115,10 @@ class MultiplexSessionAdapter:
     def ready(self):
         return self.check_deadline() and self._state == "ready"
 
+    @property
+    def update_pending(self):
+        return self._pending is not None
+
     def disconnect(self):
         self._state = "closed"
         self._deadline = None
