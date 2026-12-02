@@ -445,3 +445,19 @@ The existing 64-control-attempt lifetime limit per tunnel is unchanged; a
 single-call five-minute run is within the nominal renewal budget, but multi-hour
 calls or four simultaneous long calls require a separately tested rollover
 policy. No automatic tunnel restart or production deployment is introduced.
+
+Long-duration renewal policy supersedes the earlier combined 64-control cap:
+server and Connector both enforce 64 lifetime membership attempts (add/remove)
+per tunnel, and an eight-control burst with eight controls/second sustained
+monotonic token-bucket rate for all controls. A renew attempt spends rate
+credit, not a lifetime membership slot. Denied server controls count too;
+rate or membership budget violation closes the server tunnel. Renewal still
+requires a fresh one-use Redis ticket bound to the current tunnel lease,
+identical live session/fence and strictly later deadline, with no revival of
+expired or retired authority. Memory for retired identities remains bounded
+by initial members plus successful adds. No wire format change, no increased
+active-member limit and no reconnect on ambiguous acknowledgements.
+Integration CI exercises 70 additional paced renewals with the actual
+Connector adapter and real disposable TLS Redis, replay denial and successful
+removal afterwards. This validates the former control cap boundary, not hours
+of real PBX traffic. Deploy both ends together for the new policy.

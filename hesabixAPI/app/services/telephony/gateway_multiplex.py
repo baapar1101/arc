@@ -17,6 +17,32 @@ MAGIC = b"AMX2"
 HEADER = 36
 
 
+class ControlBudget:
+    """Constant-space lifetime membership budget and rolling control rate.
+
+    Renewal cannot introduce a new identity, so it spends rate credit only.
+    All received validly shaped controls, including denied ones, spend rate
+    credit. Add/remove attempts also spend the bounded tombstone budget.
+    """
+    def __init__(self):
+        self.membership_attempts = 0
+        self._credit = 8.0
+        self._at = time.monotonic()
+
+    def take(self, action):
+        if action not in ("add","remove","renew"):
+            return False
+        now = time.monotonic()
+        self._credit = min(8.0,self._credit+max(0.0,now-self._at)*8.0)
+        self._at = now
+        if self._credit<1 or (action!="renew" and self.membership_attempts>=64):
+            return False
+        self._credit -= 1
+        if action!="renew":
+            self.membership_attempts += 1
+        return True
+
+
 def pack_frame(session_id, bridge_id, pcm):
     if not isinstance(pcm, bytes) or not 0 < len(pcm) <= MAX_PCM_BYTES or len(pcm) % 2:
         raise ValueError("Invalid PCM")
@@ -86,7 +112,7 @@ async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False,
             return
         active = {g.session_id: g for g in grants}
         retired = set()  # bounded tombstones: no same-generation rejoin
-        updates = 0
+        budget = ControlBudget()
         business, pbx = grants[0].business_id, grants[0].pbx_id
         for grant in grants:
             if not await store.authorize(grant):
@@ -139,11 +165,10 @@ async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False,
                     except ValueError:
                         close_code = 1008
                         return
-                    updates += 1
-                    if updates > 64:
+                    kind = control["type"]
+                    if not budget.take(kind.split(".",1)[1]):
                         close_code = 1008
                         return
-                    kind = control["type"]
                     event = {"type":"session.denied"}
                     if kind=="session.remove":
                         sid = control["session_id"]

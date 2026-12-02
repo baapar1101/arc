@@ -18,6 +18,32 @@ MAX_PCM = 4096
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}\Z")
 
 
+class ControlBudget:
+    """Constant-space lifetime membership budget and rolling control rate.
+
+    Renewal cannot introduce a new identity, so it spends rate credit only.
+    All received validly shaped controls, including denied ones, spend rate
+    credit. Add/remove attempts also spend the bounded tombstone budget.
+    """
+    def __init__(self):
+        self.membership_attempts = 0
+        self._credit = 8.0
+        self._at = time.monotonic()
+
+    def take(self, action):
+        if action not in ("add","remove","renew"):
+            return False
+        now = time.monotonic()
+        self._credit = min(8.0,self._credit+max(0.0,now-self._at)*8.0)
+        self._at = now
+        if self._credit<1 or (action!="renew" and self.membership_attempts>=64):
+            return False
+        self._credit -= 1
+        if action!="renew":
+            self.membership_attempts += 1
+        return True
+
+
 def canonical(value):
     if not isinstance(value, str) or str(uuid.UUID(value)) != value:
         raise ValueError("Invalid UUID")
@@ -101,7 +127,7 @@ class MultiplexSessionAdapter:
         self._active = {}
         self._retired = set()
         self._pending = None
-        self._updates = 0
+        self._budget = ControlBudget()
         self._tunnel_id = None
         self._state = "awaiting_ready"
         self._deadline = time.monotonic()+3
@@ -144,7 +170,7 @@ class MultiplexSessionAdapter:
                 and time.monotonic()<member.expires_at and not removing)
 
     def request(self, action, member, *, ticket=None):
-        if not self.ready or self._pending is not None or self._updates>=64:
+        if not self.ready or self._pending is not None:
             raise ValueError("Control unavailable")
         if not isinstance(member,LocalMember):
             raise ValueError("Invalid member")
@@ -172,9 +198,10 @@ class MultiplexSessionAdapter:
             if not isinstance(ticket,str) or not TOKEN.fullmatch(ticket):
                 raise ValueError("Invalid update ticket")
             payload={"type":"session."+action,"ticket":ticket}
+        if not self._budget.take(action):
+            raise ValueError("Control budget exhausted")
         self._pending = (action,member)
         self._deadline = time.monotonic()+3
-        self._updates += 1
         return json.dumps(payload,separators=(",",":"))
 
     def observe(self, raw):

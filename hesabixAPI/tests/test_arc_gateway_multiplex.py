@@ -392,6 +392,35 @@ def test_connector_adapter_interoperates_with_dynamic_gateway():
                 old.audio_connection,time.monotonic()+45)
             await update("renew",members[1],await store.issue_update(fences[1],binding.lease,action="renew"))
             assert adapter.from_audio(old,old.audio_connection,b"\x01\x00") is None
+            # Exercise the actual server, real single-use Redis update tickets
+            # and actual Connector state machine beyond the former 64-control
+            # lifetime cap. Pace below the rolling limit; no clock mocking.
+            original_connection = members[1].audio_connection
+            original_generation = members[1].generation
+            for n in range(70):
+                await asyncio.sleep(.16)
+                assert await store.renew(fences[1],ttl_ms=120000)
+                old = members[1]
+                members[1] = LocalMember(old.session_id,old.generation,old.audio_uuid,
+                    old.audio_connection,time.monotonic()+45)
+                token = await store.issue_update(fences[1],binding.lease,action="renew")
+                assert token
+                await update("renew",members[1],token)
+                assert adapter.contains(members[1])
+                assert not adapter.contains(old)
+                if n%10==0:
+                    await exchange(0)
+                    await exchange(1)
+            assert members[1].audio_connection is original_connection
+            assert members[1].generation==original_generation and second.is_current(binding)
+            # A consumed ticket remains unusable even when renewals are not
+            # counted against the membership lifetime budget.
+            current = members[1]
+            candidate = LocalMember(current.session_id,current.generation,current.audio_uuid,
+                current.audio_connection,time.monotonic()+46)
+            await update("renew",candidate,token)
+            assert adapter.contains(current) and not adapter.contains(candidate)
+            assert adapter._budget.membership_attempts==1
             await update("remove",members[0])
             assert adapter.from_audio(members[0],members[0].audio_connection,b"\x01\x00") is None
             await exchange(1)
@@ -555,3 +584,26 @@ def test_connector_transport_real_wss_no_restart():
             await a.aclose()
             await b.aclose()
     asyncio.run(scenario())
+
+
+def test_control_budget_keeps_membership_limit_and_bounds_all_control_rates():
+    from unittest.mock import patch
+    from app.services.telephony.gateway_multiplex import ControlBudget
+    with patch("app.services.telephony.gateway_multiplex.time.monotonic") as clock:
+        clock.return_value = 100
+        budget = ControlBudget()
+        for _ in range(8):
+            assert budget.take("renew")
+        assert not budget.take("renew")
+        assert not budget.take("add")
+        for n in range(64):
+            clock.return_value += .25
+            assert budget.take("add" if n%2 else "remove")
+        clock.return_value += .25
+        assert not budget.take("add")
+        assert not budget.take("remove")
+        for n in range(1000):
+            clock.return_value += .25
+            assert budget.take("renew")
+        assert budget.membership_attempts==64
+        assert not budget.take("unknown")

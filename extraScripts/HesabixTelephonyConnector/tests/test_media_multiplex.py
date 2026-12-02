@@ -105,6 +105,26 @@ class MultiplexAdapterTests(unittest.TestCase):
         event(adapter,"session.revoked",newer)
         self.assertFalse(adapter.ready)
 
+    def test_renewal_budget_is_independent_of_membership_and_rate_limited(self):
+        from media_multiplex import ControlBudget
+        with patch("media_multiplex.time.monotonic") as clock:
+            clock.return_value=100
+            budget=ControlBudget()
+            for _ in range(8):
+                self.assertTrue(budget.take("renew"))
+            self.assertFalse(budget.take("renew"))
+            self.assertFalse(budget.take("remove"))
+            for n in range(64):
+                clock.return_value+=.25
+                self.assertTrue(budget.take("add" if n%2 else "remove"))
+            clock.return_value+=.25
+            self.assertFalse(budget.take("add"))
+            self.assertFalse(budget.take("remove"))
+            for _ in range(1000):
+                clock.return_value+=.25
+                self.assertTrue(budget.take("renew"))
+            self.assertEqual(budget.membership_attempts,64)
+
     def test_mismatch_and_ambiguous_timeout_close(self):
         first=member()
         adapter=MultiplexSessionAdapter([first])
