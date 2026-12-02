@@ -11,8 +11,13 @@ from dataclasses import dataclass, field
 import time
 import uuid
 
-from app.services.telephony.distributed_ownership import MediaLease, ownership_key, _RENEW, _RELEASE
+from app.services.telephony.distributed_ownership import MediaLease, ownership_key, bridge_fence_key, _RENEW, _RELEASE
 from app.services.telephony.distributed_routing import MediaPacket, node_channel, _keys, _owner, _PUBLISH
+
+
+_PUBLISH_FENCED = """
+if redis.call('GET', KEYS[3]) ~= ARGV[5] then return -1 end
+""" + _PUBLISH
 
 
 @dataclass(frozen=True, eq=False)
@@ -170,7 +175,7 @@ class MediaGateway:
                 _RELEASE, 1, binding.lease.key, binding.lease.owner)))
 
     async def publish(self, binding, *, business_id, pbx_id, session_id,
-                      direction, kind, payload, bridge_id=None):
+                      direction, kind, payload, bridge_id=None, fence_value=None):
         source_key, target_key = _keys(business_id, pbx_id, session_id, direction)
         async with self._lock:
             self._require_ready()
@@ -191,8 +196,17 @@ class MediaGateway:
             raw = packet.encode()
             if not self.is_current(binding):
                 return False
-            count = await self._io(self.redis.eval(_PUBLISH, 2, source_key, target_key,
-                binding.lease.owner, target, node_channel(target.split(":")[0]), raw))
+            if fence_value is not None:
+                if bridge_id is None:
+                    return False
+                # Same Redis primary: check both socket leases and the exact
+                # bridge authority in the same operation that publishes.
+                count = await self._io(self.redis.eval(_PUBLISH_FENCED, 3,
+                    source_key, target_key, bridge_fence_key(business_id, pbx_id, session_id),
+                    binding.lease.owner, target, node_channel(target.split(":")[0]), raw, fence_value))
+            else:
+                count = await self._io(self.redis.eval(_PUBLISH, 2, source_key, target_key,
+                    binding.lease.owner, target, node_channel(target.split(":")[0]), raw))
             return count > 0
 
     async def receive(self):
@@ -223,7 +237,7 @@ class MediaGateway:
                 return None
             return Delivery(binding, packet)
 
-    async def revalidate(self, delivery):
+    async def revalidate(self, delivery, *, fence_value=None):
         """Recheck both lease generations immediately before a consumer write."""
         async with self._lock:
             self._require_ready()
@@ -232,9 +246,16 @@ class MediaGateway:
             if (not self.is_current(binding) or binding.lease.key != target_key
                     or binding.lease.owner != packet.target_owner):
                 return False
-            owners = await self._io(self.redis.mget([source_key, target_key]))
+            keys = [source_key, target_key]
+            expected = [packet.source_owner, packet.target_owner]
+            if fence_value is not None:
+                if packet.bridge_id is None:
+                    return False
+                keys.append(bridge_fence_key(packet.business_id, packet.pbx_id, packet.session_id))
+                expected.append(fence_value)
+            owners = await self._io(self.redis.mget(keys))
             owners = [v.decode("ascii") if isinstance(v, bytes) else v for v in owners]
-            return owners == [packet.source_owner, packet.target_owner] and self.is_current(binding)
+            return owners == expected and self.is_current(binding)
 
     async def close(self):
         """Stop admission first; best-effort bounded compare-and-delete."""
