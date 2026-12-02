@@ -36,6 +36,7 @@ class IntegratedMediaRuntime:
         self._handles = {}
         self._sockets = set()
         self._cleanup_errors = 0
+        self._failed = False
 
     @property
     def ready(self):
@@ -51,11 +52,13 @@ class IntegratedMediaRuntime:
                 "cleanup_errors":self._cleanup_errors, "production_ready":False}
 
     async def start(self):
+        owns_start = False
         try:
             async with self._transition:
                 if self._state != "new":
                     raise GatewayUnavailable("Runtime cannot restart")
                 self._state = "starting"
+                owns_start = True
                 # Direct autocommit LISTEN must be established before activation.
                 # Caller supplies a preconnected listener with bounded setup.
                 self.pump.start()
@@ -88,13 +91,16 @@ class IntegratedMediaRuntime:
                 if not self.ready:
                     raise GatewayUnavailable("Runtime worker exited during startup")
         except BaseException:
-            await self.close()
+            if owns_start:
+                self._failed = True
+                await self.close()
             raise
 
     async def _watch(self):
         # Any worker exit is unexpected while the runtime is running.
         await asyncio.wait(self._workers,return_when=asyncio.FIRST_COMPLETED)
         if self._state == "running":
+            self._failed = True
             self._request_stop()
 
     def _current(self, fence_value):
@@ -172,4 +178,38 @@ class IntegratedMediaRuntime:
             if not self.pump.connection.closed:
                 self.pump.connection.close()
             self._handles.clear()
-            self._state = "failed" if self._cleanup_errors else "closed"
+            self._state = "failed" if self._failed or self._cleanup_errors else "closed"
+
+
+def build_rehearsal_app(runtime):
+    """Explicit factory for a private test host; no global or business API mount.
+
+    The supplied runtime contains trusted pre-established observations. This
+    factory has no issuer, credential upload, or publicly accessible default.
+    The deployer must enforce network access restrictions separately.
+    """
+    from contextlib import asynccontextmanager
+    from starlette.applications import Starlette
+    from starlette.responses import JSONResponse
+    from starlette.routing import Route, WebSocketRoute
+
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            await runtime.start()
+            yield
+        finally:
+            await runtime.close()
+
+    async def health(request):
+        result = runtime.health()
+        return JSONResponse(result,status_code=200 if result["ready"] else 503,
+                            headers={"Cache-Control":"no-store"})
+
+    async def socket(websocket):
+        await runtime.serve(websocket)
+
+    return Starlette(lifespan=lifespan, routes=[
+        Route("/healthz",health,methods=["GET"]),
+        WebSocketRoute("/media/rehearsal",socket),
+    ])
