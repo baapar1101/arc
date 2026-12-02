@@ -48,6 +48,13 @@ jobs:
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 768m --cpus 2 arc-asterisk-e2e:local \
             2>&1 | tee "$RUNNER_TEMP/arc-asterisk-e2e.log"
+      - name: Run continuous real PBX call lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 768m --cpus 2 -e ARC_REAL_ASTERISK_TURNOVER=1 arc-asterisk-e2e:local \
+            2>&1 | tee "$RUNNER_TEMP/arc-asterisk-turnover.log"
       - name: Upload real Asterisk rehearsal log
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,5 +65,6 @@ jobs:
             ${{ runner.temp }}/arc-real-asterisk.log
             ${{ runner.temp }}/arc-asterisk-e2e-build.log
             ${{ runner.temp }}/arc-asterisk-e2e.log
+            ${{ runner.temp }}/arc-asterisk-turnover.log
           if-no-files-found: ignore
           retention-days: 7

@@ -39,6 +39,7 @@ from tests.test_arc_gateway_same_pbx import LocalSocket, until
 
 
 async def scenario():
+    turnover = os.getenv("ARC_REAL_ASTERISK_TURNOVER","0")=="1"
     redis = await ready_client()
     store,hub,listener = TunnelSessionStore(redis),TelephonyMediaHub(),Listener()
     hosts = [Host(hub,store),Host(hub,store)]
@@ -48,7 +49,7 @@ async def scenario():
     control = LocalSocket()
     await hub.register_tunnel(business_id=scope[0],pbx_id=scope[1],websocket=control)
     links = []
-    for i,host in enumerate(hosts):
+    async def attach_host(i,host):
         host.observation = replace(host.observation,business_id=scope[0],
             pbx_id=scope[1],call_id=100+i,user_id=200+i)
         obs = host.observation
@@ -61,9 +62,11 @@ async def scenario():
         assert host.capture
         host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
         host.validate = host.coordinator.validate
+    for i,host in enumerate(hosts):
+        await attach_host(i,host)
     runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
         store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,
-        distributed_client_scope=scope)
+        distributed_client_scope=scope,recycle_hosts=turnover)
     tls = socket.socket()
     tls.bind(("127.0.0.1",0))
     tls.listen(16)
@@ -74,14 +77,14 @@ async def scenario():
     server_task = asyncio.create_task(server.serve(sockets=[tls]))
     unified = None
     local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
-    observer = AmiLifecycleObserver(runtime,business_id=scope[0],pbx_id=scope[1])
+    observer = AmiLifecycleObserver(runtime,business_id=scope[0],pbx_id=scope[1],recycle=turnover)
     by_audio = {h.observation.audio_uuid:h for h in hosts}
     def lookup(audio,require_active):
         host = by_audio.get(audio)
         if host is None or (require_active and (unified is None or not unified.has_connection(audio))):
             return None
         return host.observation.session_id,host.observation.call_id
-    evidence = DispatchEvidenceSink(peer,business_id=scope[0],pbx_id=scope[1],lookup=lookup)
+    evidence = DispatchEvidenceSink(peer,business_id=scope[0],pbx_id=scope[1],lookup=lookup,recycle=turnover)
     ami = AmiClient("127.0.0.1",5038,"arc-ci","arc-loopback-disposable")
     stopped = threading.Event()
     events = queue.Queue(maxsize=2048)
@@ -169,8 +172,10 @@ async def scenario():
                 url="wss://127.0.0.1:%d/media/multiplex"%tls.getsockname()[1],
                 ca_file=os.environ["ARC_REDIS_SSL_ROOT_CERT"],port=9092,
                 business_id=scope[0],pbx_id=scope[1],on_connect=lambda _:None,
-                on_hangup=evidence.audio_detached)
+                on_hangup=evidence.audio_detached,allow_turnover=turnover)
             await asyncio.to_thread(unified.start)
+            audio_server = unified._bridge.server
+            audio_thread = unified._thread
             await asyncio.to_thread(ami.connect)
             reader = threading.Thread(target=listen,daemon=True)
             reader.start()
@@ -231,6 +236,74 @@ async def scenario():
             assert unified._bridge.server.shutdown_exact(o2.audio_uuid,conn)
             await until(lambda:not runtime._tunnels and not runtime.client_router._bindings,seconds=8)
             assert not any(await asyncio.gather(redis.exists(h1.fence.key),redis.exists(h2.fence.key)))
+            if turnover:
+                # Exercise real AMI, journal, evidence socket and PCM after
+                # the original two-member tunnel has completely drained.
+                await until(lambda:unified._generations==1 and not observer._active,seconds=8)
+                assert not unified.failed
+                tunnel_ids = {tunnel_id}
+                await hub.unregister_client(o1.session_id,websocket=links[0].websocket)
+                await hub.unregister_client(o2.session_id,websocket=links[1].websocket)
+                for i in range(2,8):
+                    host=Host(hub,store)
+                    hosts.append(host)
+                    await attach_host(i,host)
+                    obs=host.observation
+                    by_audio[obs.audio_uuid]=host
+                    assert unified.reserve(obs.session_id,obs.audio_uuid)
+                    cid="e2e-turnover-%d"%i
+                    assert journal.claim({"command_id":cid})=="execute"
+                    ami.begin_capture()
+                    if i%2==0:
+                        ami.originate_to_application("Local/100@arc-ci-echo/n","AudioSocket",
+                            obs.audio_uuid+",127.0.0.1:9092",timeout_ms=10000,action_id=obs.audio_uuid)
+                        assert tracker.register(cid,ami.end_capture())
+                    else:
+                        # Do not include the preparatory Local originate in
+                        # the captured Setvar/Redirect dispatch.
+                        ami.end_capture()
+                        ami.originate_to_application("Local/500@arc-ci-inbound/n","Echo","",timeout_ms=10000)
+                        ring=await asyncio.wait_for(rings.get(),5)
+                        cmd=dict(command_id=cid,session_id=obs.session_id,audiosocket_uuid=obs.audio_uuid,
+                            call_id=obs.call_id,uniqueid=ring["Uniqueid"],channel=ring["Channel"])
+                        intent=evidence.claim_inbound(cmd)
+                        assert intent
+                        ami.begin_capture()
+                        ami.set_var(cmd["channel"],"HSX_UUID",obs.audio_uuid,action_id=obs.audio_uuid)
+                        ami.redirect(cmd["channel"],"s",context="hesabix-softphone-relay",action_id=obs.audio_uuid)
+                        actions=ami.end_capture()
+                        assert evidence.register_inbound(cid,actions,intent)
+                        assert tracker.register(cid,actions)
+                    handle=await joined(i)
+                    assert journal.outcome(cid)==(True,"ami_confirmed")
+                    tid=next(iter(runtime._tunnels))
+                    assert tid not in tunnel_ids
+                    tunnel_ids.add(tid)
+                    beat=asyncio.create_task(keepalive(i))
+                    beats.append(beat)
+                    samples.append(await echo(i,1200+i*100))
+                    beat.cancel()
+                    await asyncio.gather(beat,return_exceptions=True)
+                    # Deliberate physical detach; no direct coordinator.end.
+                    conn=audio_server.connection_identity(obs.audio_uuid)
+                    assert conn is not None and audio_server.shutdown_exact(obs.audio_uuid,conn)
+                    await until(lambda:runtime.handle_for(host) is None
+                        and not runtime._tunnels and not runtime.client_router._bindings
+                        and not observer._active and unified._generations==i,seconds=8)
+                    assert not await redis.exists(handle.fence.key)
+                    assert not unified.reserve(obs.session_id,obs.audio_uuid)
+                    await hub.unregister_client(obs.session_id,websocket=links[i].websocket)
+                    assert unified._bridge.server is audio_server and unified._thread is audio_thread
+                    assert audio_thread.is_alive() and runtime.ready and not unified.failed
+                    assert not evidence._pending and not evidence._active
+                    assert control.frames.empty()
+                assert len(tunnel_ids)==7 and runtime.health()["lifetime_admissions"]==8
+                assert len(evidence._seen)==8 and len(observer._seen)==8
+                print("ARC_REAL_ASTERISK_TURNOVER "+json.dumps({
+                    "real_calls":8,"tunnel_generations":7,"same_audio_listener":True,
+                    "same_ami_connection":not stopped.is_set(),"journal_confirmations":8,
+                    "old_uuid_rejected":True,"legacy_pcm_frames":0,
+                    "postgresql_validator":"synthetic","production_pbx_verified":False}),flush=True)
             print("ARC_REAL_ASTERISK_E2E "+json.dumps({"outbound_ami_confirmed":True,
                 "inbound_redirect_confirmed":True,"real_echo_through_redis_wss":True,
                 "dynamic_join_same_tunnel":True,"selective_detach":True,

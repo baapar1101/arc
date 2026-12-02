@@ -635,3 +635,18 @@ enabled in the packaged staging service. Unrelated AMI Hangup tombstones
 still fail closed at 4096. Connector and real Redis CI add eight sequential
 confirmations with retirement and replay checks. Full staged continuous
 call lifecycle and generation exhaustion/reconciliation remain release gates.
+
+Continuous real-PBX lifecycle qualification: the existing isolated Asterisk
+E2E is retained unchanged in default single-generation mode. A second CI
+invocation explicitly enables ARC_REAL_ASTERISK_TURNOVER=1 and connects the
+64-identity experimental Dispatcher, Observer, Runtime and Unified Connector.
+After two overlapping real calls it tests six additional alternating outbound
+and inbound calls on the same Asterisk, AMI session, AudioSocket listener and
+Connector thread, each with fresh TLS WSS membership and journal confirmation.
+Physical socket detach must revoke the exact Redis fence and drain the tunnel
+before the next generation; no coordinator shortcut, legacy PCM or reuse of
+the old UUID. Expected total eight calls and seven distinct tunnel generations.
+Database validator and Softphone socket are still synthetic in this container;
+real PostgreSQL authentication is tested in separate combined CI. Neither the
+production launcher nor service staging opt-in is changed here. Metrics only
+emit after all assertions succeed.
