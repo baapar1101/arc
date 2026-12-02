@@ -105,12 +105,12 @@ class GatewaySupervisor:
         self._queue = retained
         return selected
 
-    async def revalidate(self, delivery):
+    async def revalidate(self, delivery, *, fence_value=None):
         self._require_ready()
         if (not self.is_current(delivery.binding)
                 or time.monotonic() - delivery.received_at > self.max_age):
             return False
-        result = await self.gateway.revalidate(delivery)
+        result = await self.gateway.revalidate(delivery, fence_value=fence_value)
         return (result and self.is_current(delivery.binding)
                 and time.monotonic() - delivery.received_at <= self.max_age)
 
