@@ -1,9 +1,11 @@
-"""Static multi-session synthetic tunnel. Not mounted in live API or container.
+"""Multi-session synthetic tunnel. Not mounted in live API or container.
 
 The trusted host authenticates a single-use bundle; each member is separately
-fenced. No dynamically added sessions, call control, or legacy HSXM support.
+fenced. Dynamic mode is explicitly enabled by the trusted host.
+No call control or legacy HSXM support.
 """
 import asyncio
+import json
 import time
 import uuid
 
@@ -31,7 +33,34 @@ def unpack_frame(raw):
     return str(uuid.UUID(bytes=raw[4:20])), str(uuid.UUID(bytes=raw[20:36])), raw[36:]
 
 
-async def serve_multiplex_tunnel(websocket, supervisor, store):
+def parse_control(raw):
+    """Strict bounded JSON; never echo the bearer ticket."""
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("Duplicate control field")
+        return result
+    if not isinstance(raw,str) or len(raw)>512:
+        raise ValueError("Invalid control")
+    try:
+        data = json.loads(raw,object_pairs_hook=unique)
+        if not isinstance(data,dict):
+            raise ValueError
+        kind = data.get("type")
+        if kind in ("session.add","session.renew") and set(data)=={"type","ticket"}:
+            token = data["ticket"]
+            if isinstance(token,str) and len(token)==43 and token.isascii():
+                return data
+        if kind=="session.remove" and set(data)=={"type","session_id","bridge_id"}:
+            if all(isinstance(data[key],str) and str(uuid.UUID(data[key]))==data[key]
+                   for key in ("session_id","bridge_id")):
+                return data
+    except (TypeError,ValueError,AttributeError,RecursionError):
+        pass
+    raise ValueError("Invalid control")
+
+
+async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False):
     binding = reader = None
     disconnected = False
     close_code = 1011
@@ -55,6 +84,8 @@ async def serve_multiplex_tunnel(websocket, supervisor, store):
             close_code = 1008
             return
         active = {g.session_id: g for g in grants}
+        retired = set()  # bounded tombstones: no same-generation rejoin
+        updates = 0
         business, pbx = grants[0].business_id, grants[0].pbx_id
         for grant in grants:
             if not await store.authorize(grant):
@@ -72,7 +103,7 @@ async def serve_multiplex_tunnel(websocket, supervisor, store):
                 close_code = 1008
                 return
         async with asyncio.timeout(0.25):
-            await websocket.send_json({"type":"ready","protocol":"arc-media-multiplex-v2",
+            await websocket.send_json({"type":"ready","protocol":"arc-media-multiplex-v3" if dynamic else "arc-media-multiplex-v2",
                 "sessions":[{"session_id":g.session_id,"bridge_id":g.bridge_id} for g in grants]})
         reader = asyncio.create_task(websocket.receive())
         next_check = time.monotonic()
@@ -81,6 +112,7 @@ async def serve_multiplex_tunnel(websocket, supervisor, store):
                 for sid, grant in list(active.items()):
                     if not grant.valid() or not await store.authorize(grant):
                         active.pop(sid)
+                        retired.add((sid,grant.bridge_id))
                         async with asyncio.timeout(0.25):
                             await websocket.send_json({"type":"session.revoked",
                                 "session_id":sid,"bridge_id":grant.bridge_id})
@@ -95,6 +127,56 @@ async def serve_multiplex_tunnel(websocket, supervisor, store):
                 if frame.get("type") == "websocket.disconnect":
                     disconnected = True
                     return
+                if dynamic and frame.get("type")=="websocket.receive" and frame.get("text") is not None:
+                    try:
+                        if frame.get("bytes") is not None:
+                            raise ValueError
+                        control = parse_control(frame["text"])
+                    except ValueError:
+                        close_code = 1008
+                        return
+                    updates += 1
+                    if updates > 64:
+                        close_code = 1008
+                        return
+                    kind = control["type"]
+                    event = {"type":"session.denied"}
+                    if kind=="session.remove":
+                        sid = control["session_id"]
+                        existing = active.get(sid)
+                        if existing and existing.bridge_id == control["bridge_id"]:
+                            active.pop(sid)
+                            retired.add((sid,existing.bridge_id))
+                            event = {"type":"session.removed","session_id":sid,
+                                     "bridge_id":existing.bridge_id}
+                    else:
+                        action = "add" if kind=="session.add" else "renew"
+                        grant = await store.consume_update(control["ticket"],binding.lease,action=action)
+                        if not supervisor.is_current(binding):
+                            return
+                        if (isinstance(grant,SocketGrant) and grant.role=="tunnel"
+                                and grant.fence_value and grant.valid()
+                                and (grant.business_id,grant.pbx_id)==(business,pbx)
+                                and (grant.session_id,grant.bridge_id) not in retired):
+                            existing = active.get(grant.session_id)
+                            allowed = (action=="add" and existing is None and len(active)<4
+                                or action=="renew" and existing is not None and existing.valid()
+                                and existing.fence_value==grant.fence_value
+                                and grant.expires_at>existing.expires_at)
+                            if allowed and await store.authorize(grant) and supervisor.is_current(binding):
+                                if action=="renew" and not existing.valid():
+                                    allowed = False
+                                if allowed:
+                                    active[grant.session_id] = grant
+                                    event = {"type":"session.added" if action=="add" else "session.renewed",
+                                             "session_id":grant.session_id,"bridge_id":grant.bridge_id}
+                    async with asyncio.timeout(0.25):
+                        await websocket.send_json(event)
+                    if not active:
+                        close_code = 1008
+                        return
+                    reader = asyncio.create_task(websocket.receive())
+                    continue
                 try:
                     if frame.get("type") != "websocket.receive" or frame.get("text") is not None:
                         raise ValueError
