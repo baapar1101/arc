@@ -285,6 +285,24 @@ class TelephonyMediaHub:
 			)
 		return link
 
+	def owns_client_socket(self, session_id: str, websocket: Any) -> bool:
+		link = self._clients.get(session_id)
+		return link is not None and link.websocket is websocket
+
+	def owns_tunnel_socket(self, business_id: int, pbx_id: int, tunnel_id: str, websocket: Any) -> bool:
+		link = self._tunnels_by_pbx.get(pbx_id)
+		return bool(link and link.business_id == business_id and link.tunnel_id == tunnel_id
+			and link.websocket is websocket)
+
+	def tunnel_owns_session(self, business_id: int, pbx_id: int, session_id: str) -> bool:
+		link = self._clients.get(session_id)
+		return bool(link and link.business_id == business_id and link.pbx_id == pbx_id)
+
+	def tunnel_owns_bridge(self, business_id: int, pbx_id: int, bridge_id: str) -> bool:
+		bridge = self._bridges.get(bridge_id)
+		return bool(bridge and bridge.business_id == business_id and bridge.pbx_id == pbx_id
+			and self._bridges_by_session.get(bridge.session_id) == bridge_id)
+
 	def get_client(self, session_id: str) -> Optional[SoftphoneClientLink]:
 		return self._clients.get(session_id)
 
