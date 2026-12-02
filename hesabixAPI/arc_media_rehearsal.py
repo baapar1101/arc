@@ -65,7 +65,7 @@ def _read_config(env):
                       dbname="arc_media_rehearsal", user=unquote(url.username),
                       password=unquote(url.password), sslmode="verify-full",
                       sslrootcert=db_ca, connect_timeout=3,
-                      options="-c statement_timeout=750 -c lock_timeout=250")
+                      options="-c default_transaction_read_only=on -c statement_timeout=750 -c lock_timeout=250")
         return kwargs, settings, token
     except Exception:
         raise ValueError("Invalid isolated media rehearsal configuration") from None
@@ -81,6 +81,9 @@ def _connect(kwargs):
             cursor.execute("SELECT current_database()")
             if cursor.fetchone() != ("arc_media_rehearsal",):
                 raise ValueError("Unexpected database")
+            cursor.execute("SHOW transaction_read_only")
+            if cursor.fetchone() != ("on",):
+                raise ValueError("Read-only connection required")
         return connection
     except BaseException:
         connection.close()
