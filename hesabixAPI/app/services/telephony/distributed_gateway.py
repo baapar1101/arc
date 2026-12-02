@@ -7,7 +7,7 @@ check the exact local binding immediately before delivery. No PBX operations.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import time
 import uuid
 
@@ -25,6 +25,7 @@ class Binding:
 class Delivery:
     binding: Binding
     packet: MediaPacket
+    received_at: float = field(default_factory=time.monotonic)
 
 
 class GatewayUnavailable(RuntimeError):
