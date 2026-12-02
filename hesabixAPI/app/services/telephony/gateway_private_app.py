@@ -33,17 +33,39 @@ class PrivateTLS:
         await self.app(scope, receive, send)
 
 
-def build_private_multiplex_app(runtime):
+def build_private_multiplex_app(runtime, *, credential_registry=None):
     if not isinstance(runtime.store, TunnelSessionStore):
         raise ValueError("Dynamic session store required")
+
+    auth_routes = []
+    if credential_registry is not None:
+        from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
+        from app.services.telephony.media_hub import media_hub
+        from adapters.api.v1.telephony_softphone_ws import softphone_client_ws,connector_media_tunnel_ws
+        if (not isinstance(credential_registry,CredentialHostRegistry)
+                or credential_registry.hub is not runtime.hub or runtime.hub is not media_hub
+                or credential_registry.store is not runtime.store
+                or runtime.client_router is None
+                or runtime.client_router.scope!=credential_registry.scope):
+            raise ValueError("Private authenticated routes require the exact scoped global MediaHub")
+        auth_routes = [
+            WebSocketRoute("/ws/telephony/softphone",softphone_client_ws),
+            WebSocketRoute("/ws/telephony/connector/media",connector_media_tunnel_ws),
+        ]
 
     @asynccontextmanager
     async def lifespan(app):
         try:
+            if credential_registry is not None:
+                credential_registry.attach()
             await runtime.start()
             yield
         finally:
-            await runtime.close()
+            try:
+                await runtime.close()
+            finally:
+                if credential_registry is not None:
+                    credential_registry.close()
 
     async def health(request):
         return JSONResponse(runtime.health(),status_code=200 if runtime.ready else 503,
@@ -61,5 +83,8 @@ def build_private_multiplex_app(runtime):
         build_discovery_route(runtime),
         build_update_issuer_route(runtime),
         WebSocketRoute("/media/multiplex", multiplex),
-        WebSocketRoute("/media/rehearsal", client),
+        # Never mount the synthetic client-ticket endpoint in the authenticated
+        # private host. Existing isolated rehearsal tests retain it.
+        *([WebSocketRoute("/media/rehearsal", client)] if credential_registry is None else []),
+        *auth_routes,
     ]))

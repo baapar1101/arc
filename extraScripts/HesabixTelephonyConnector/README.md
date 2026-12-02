@@ -559,3 +559,18 @@ media path, dynamic second-call admission on the same tunnel, physical socket
 loss, survivor audio and fence/lease cleanup. DB validation and Softphone
 socket are test doubles; no real login/UI or WAN/production capacity claim.
 ARC_REAL_ASTERISK_E2E metrics are emitted only after assertions pass.
+
+Persistent edge preparation: real Asterisk distributed E2E passed at commit
+41e31d59 (Actions 46973053186), including dynamic second member and selective
+physical detach. The private launcher now supports an explicitly supplied
+CredentialHostRegistry, matching runtime client scope, and verified CA file.
+It attaches the registry within ASGI lifespan, uses existing real Softphone
+and Connector authentication handlers on the same global MediaHub, denies
+out-of-scope authentication while the private registry is attached, excludes
+the synthetic /media/rehearsal route, and derives the child unified WSS/control
+URLs from the actual bound loopback TLS port. No external/public mount is
+added. The launcher validates cert/key before startup and preserves the child
+FD until spawn settles on cancellation. This is opt-in code, not a runnable
+production service yet: the real DB-backed route integration, bounded evidence
+join, trusted direct LISTEN/Redis configuration, ingress, worker lifecycle and
+operator runbook need additional validation. No deployed services changed.

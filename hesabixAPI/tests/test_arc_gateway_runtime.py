@@ -1210,3 +1210,33 @@ def test_client_lease_recovery_is_independent_bounded_and_freshly_authorized():
                 1,key1,foreign)
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_private_launcher_rejects_unscoped_registry_before_spawn():
+    """Invalid scope/CA fails before opening sockets or importing real routes."""
+    from app.services.telephony.gateway_private_launcher import run_private_launcher
+    from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from pathlib import Path
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = TunnelSessionStore(redis),Hub(),Listener()
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True)
+        registry = CredentialHostRegistry(hub=hub,store=store,session_factory=lambda:None,
+            business_id=1,pbx_id=2)
+        try:
+            with pytest.raises(ValueError,match="exact credential registry"):
+                await run_private_launcher(runtime,business_id=1,pbx_id=2,
+                    resolve_host=None,connector_entry=str(Path(__file__).resolve()),
+                    connector_env={"HESABIX_BUSINESS_ID":"1","HESABIX_PBX_ID":"2"},
+                    cert_file=os.environ["ARC_MEDIA_WSS_CERT"],key_file=os.environ["ARC_MEDIA_WSS_KEY"],
+                    port=0,stop=asyncio.Event(),credential_registry=registry,
+                    unified_ca_file=os.environ["ARC_REDIS_SSL_ROOT_CERT"])
+            assert not runtime.ready and not registry._attached
+        finally:
+            registry.close()
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())

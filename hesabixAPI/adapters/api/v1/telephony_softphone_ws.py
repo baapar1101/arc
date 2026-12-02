@@ -110,7 +110,9 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		if row.user_id != user_id or row.business_id != business_id_i:
 			await close_ws_safe(websocket, 4403)
 			return
-		if registry is not None and registry.applies(business_id_i,row.pbx_id):
+		if registry is not None:
+			if not registry.applies(business_id_i,row.pbx_id):
+				raise RuntimeError("Private media scope denied")
 			from app.services.telephony.gateway_credentials import snapshot_client_handshake
 			snapshot = snapshot_client_handshake(db,row,api_key=api_key,media_ticket=media_ticket)
 		soft_svc.mark_session_state(db, session_id, "registered")
@@ -307,7 +309,9 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 	db = _db()
 	try:
 		pbx = tel_svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
-		if registry is not None and registry.applies(business_id,pbx_id):
+		if registry is not None:
+			if not registry.applies(business_id,pbx_id):
+				raise RuntimeError("Private media scope denied")
 			from app.services.telephony.gateway_credentials import snapshot_connector_handshake
 			snapshot = snapshot_connector_handshake(db,pbx,connector_token=token)
 		tel_svc.connector_heartbeat(db, pbx, {"status": "ok", "media_tunnel": True})

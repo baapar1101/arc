@@ -11,6 +11,7 @@ from contextlib import nullcontext
 import os
 from pathlib import Path
 import socket
+import ssl
 import sys
 
 from app.services.telephony.gateway_ami_observer import AmiLifecycleObserver,run_dispatch_evidence
@@ -19,7 +20,8 @@ from app.services.telephony.gateway_private_app import build_private_multiplex_a
 
 async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
                                connector_entry, connector_env, cert_file,key_file,
-                               port, stop, on_ready=None):
+                               port, stop, on_ready=None, credential_registry=None,
+                               unified_ca_file=None):
     """Own one HTTPS/WSS server, one child and one inherited evidence socket.
 
     Return True only for explicit stop with confirmed cleanup. Any unexpected
@@ -33,7 +35,8 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
             or type(port) is not int or not 0<=port<=65535
             or not isinstance(connector_env,dict)
             or any(not isinstance(k,str) or not isinstance(v,str) for k,v in connector_env.items())
-            or not isinstance(stop,asyncio.Event) or not callable(resolve_host)
+            or not isinstance(stop,asyncio.Event)
+            or (credential_registry is None and not callable(resolve_host))
             or connector_env.get("ARC_MULTIPLEX_REHEARSAL","0")!="0"
             or "ARC_AMI_EVIDENCE_FD" in connector_env):
         raise ValueError("Explicit local launcher configuration required")
@@ -41,13 +44,41 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
            (("HESABIX_BUSINESS_ID",business_id),("HESABIX_PBX_ID",pbx_id))):
         raise ValueError("Connector scope mismatch")
 
+    # Unified mode is explicitly scoped to the same hub, store and owner
+    # loop. No arbitrary externally supplied authentication resolver.
+    unified = credential_registry is not None
+    if unified:
+        from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
+        if (not isinstance(credential_registry,CredentialHostRegistry)
+                or credential_registry.hub is not runtime.hub
+                or credential_registry.store is not runtime.store
+                or credential_registry.scope!=(business_id,pbx_id)
+                or runtime.client_router is None
+                or runtime.client_router.scope!=(business_id,pbx_id)
+                or resolve_host is not None):
+            raise ValueError("Unified launcher requires exact credential registry and client scope")
+        ca = Path(unified_ca_file or "")
+        if (not ca.is_absolute() or not ca.is_file()
+                or any(k in connector_env for k in ("ARC_UNIFIED_MULTIPLEX_URL",
+                    "ARC_UNIFIED_MULTIPLEX_CA","ARC_UNIFIED_MULTIPLEX"))
+                or connector_env.get("AUDIOSOCKET_HOST","127.0.0.1")!="127.0.0.1"
+                or connector_env.get("MEDIA_TUNNEL_ENABLED","1")=="0"
+                or connector_env.get("HESABIX_MEDIA_INSECURE_SSL")=="1"):
+            raise ValueError("Unified launcher requires verified local configuration")
+        ssl.create_default_context(cafile=str(ca))
+        resolve_host = credential_registry.resolve
+    elif unified_ca_file is not None:
+        raise ValueError("Unexpected unified CA")
+    # Validate cert/key before starting workers or spawning a child.
+    ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(str(cert),str(key))
+
     class OwnedServer(uvicorn.Server):
         def install_signal_handlers(self):
             pass
         def capture_signals(self):
             return nullcontext()
 
-    app = build_private_multiplex_app(runtime)
+    app = build_private_multiplex_app(runtime,credential_registry=credential_registry)
     observer = AmiLifecycleObserver(runtime,business_id=business_id,pbx_id=pbx_id)
     listener = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
     local = child_socket = None
@@ -61,12 +92,14 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
         finally:
             if server is not None:
                 server.should_exit = True
-            if child_socket is not None:
-                child_socket.close()
+            # Preserve the inherited descriptor until shielded spawn settles.
+            # Closing it early risks FD reuse while the child is being created.
             if spawn_task is not None and child is None:
                 result = await asyncio.gather(spawn_task,return_exceptions=True)
                 if not isinstance(result[0],BaseException):
                     child = result[0]
+            if child_socket is not None:
+                child_socket.close()
             if child is not None and child.returncode is None:
                 try:
                     child.terminate()
@@ -119,6 +152,10 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
         relay_task = asyncio.create_task(run_dispatch_evidence(observer,local,resolve_host))
         env = dict(connector_env,ARC_BRIDGE_JOURNAL_ENABLED="1",
                    ARC_MULTIPLEX_REHEARSAL="0",ARC_AMI_EVIDENCE_FD=str(child_socket.fileno()))
+        if unified:
+            env.update(ARC_UNIFIED_MULTIPLEX="1",ARC_UNIFIED_MULTIPLEX_CA=str(ca),
+                ARC_UNIFIED_MULTIPLEX_URL="wss://127.0.0.1:%d/media/multiplex"%bound_port,
+                HESABIX_MEDIA_WS_URL="wss://127.0.0.1:%d/ws/telephony/connector/media"%bound_port)
         # Explicit child environment; never inherit the parent's DB/Redis secrets.
         spawn_task = asyncio.create_task(asyncio.create_subprocess_exec(
             sys.executable,str(entry),env=env,cwd=str(entry.parent),
