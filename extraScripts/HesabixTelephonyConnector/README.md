@@ -199,3 +199,10 @@ python3 /opt/HesabixTelephonyConnector/app/pbx_reconciliation.py
 این ابزار از پیکربندی موجود استفاده می‌کند، SQLite را فقط‌خواندنی باز می‌کند و روی اتصال مستقل AMI محلی، Login و Status را می‌فرستد. فهرست باید ActionID یکسان و StatusComplete با تعداد Items منطبق داشته باشد. فقط HSX_UUID و HSX_SID برای تطبیق استفاده می‌شوند؛ شماره تماس و متن خام AMI در خروجی درج نمی‌شوند.
 
 نتیجه ممکن است matching_channels_observed (هویت کامل مشاهده شد)، identity_conflict_or_partial (تعارض یا هویت ناقص)، یا no_matching_channel_observed (هویت مشاهده نشد) باشد. هیچ‌کدام وضعیت uncertain را تغییر نمی‌دهند. Snapshot لحظه‌ای است و ممکن است متغیرهای کانال به‌ویژه در تماس‌های ورودی کامل نباشند. نبود تطبیق، اثبات پایان تماس نیست. عملیات Hangup، Originate، Setvar، بازسازی رسانه و رفع قرنطینه خودکار انجام نمی‌شوند. ابزار تنها اتصال loopback را می‌پذیرد. مهلت کل خواندن AMI ۱۵ ثانیه است. دسترسی و رفتار نسخه واقعی Asterisk هنوز باید در PBX آزمایشی تأیید شود.
+
+
+### بررسی کانال‌های مرتبط (Linkedid)
+
+گزارش فقط‌خواندنی PBX اکنون Uniqueid و Linkedid هر کانال را نیز هنگام دریافت Status بررسی می‌کند. فقط تطبیق دقیق HSX_UUID و HSX_SID مبنای شناسایی گروه است. کانال‌های بدون متغیر HSX که Linkedid مشترک دارند در شمار کانال‌های مرتبط لحاظ می‌شوند؛ این ارتباط مجوز قطع یا کنترل آن‌ها نیست.
+
+فیلد group_observation یکی از related_live_legs_observed، group_identity_conflict، channel_identity_incomplete یا group_not_observed است. گزارش تعداد کانال‌های مرتبط و گروه‌ها را بدون انتشار Uniqueid/Linkedid خام نشان می‌دهد. نبود کانال، حتی در Snapshot کامل، اثبات پایان تمام تماس نیست. هنگام انتقال تماس ممکن است Linkedid تغییر کند و فیلتر رویدادهای AMI یا نسخه PBX شواهد را ناقص کند. pbx_termination_verified همچنان false باقی می‌ماند؛ رفع قرنطینه و پایان خودکار تماس فعال نشده‌اند. برای تأیید نهایی باید آزمون واقعی PBX شامل تماس چندکاناله، انتقال، قطع تک‌کانال، Restart و رویدادهای ناقص انجام شود.
