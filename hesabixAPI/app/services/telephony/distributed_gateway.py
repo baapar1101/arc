@@ -55,13 +55,15 @@ class MediaGateway:
         self.ttl_ms = ttl_ms
         self.io_timeout = io_timeout
         self._lock = asyncio.Lock()
+        self._receive_lock = asyncio.Lock()
         self._bindings = {}  # key -> (exact binding, conservative local deadline)
         self._sub = None
         self._state = "new"
 
     def _invalidate(self):
         self._state = "failed"
-        self._bindings.clear()
+        # Preserve known lease identities for compare-delete at shutdown.
+        # is_current() rejects all of them immediately.
 
     def _require_ready(self):
         if self._state != "ready":
@@ -112,6 +114,7 @@ class MediaGateway:
                 return None
             binding = Binding(MediaLease(key, owner), connection)
             self._bindings[key] = (binding, started + self.ttl_ms / 1000)
+            self._require_ready()  # subscription failure may race the SET reply
             return binding
 
     async def renew(self, binding):
@@ -126,7 +129,8 @@ class MediaGateway:
                 return False
             # Do not extend a locally expired generation even if Redis replied late.
             if not self.is_current(binding):
-                self._bindings.pop(lease.key, None)
+                if self.ready:
+                    self._bindings.pop(lease.key, None)
                 return False
             self._bindings[lease.key] = (binding, started + self.ttl_ms / 1000)
             return True
@@ -149,12 +153,12 @@ class MediaGateway:
                 if not await self._io(self.redis.ping()):
                     self._state = "failed"
                     return False
-                return True
+                return self.ready
             async with self.redis.pipeline(transaction=False) as pipe:
                 for binding, _ in items:
                     pipe.eval(_RENEW, 1, binding.lease.key, binding.lease.owner, self.ttl_ms)
                 results = await self._io(pipe.execute())
-            if len(results) != len(items) or any(result != 1 for result in results):
+            if not self.ready or len(results) != len(items) or any(result != 1 for result in results):
                 self._state = "failed"
                 return False
             if any(deadline <= time.monotonic() for _, deadline in items):
@@ -207,35 +211,41 @@ class MediaGateway:
             else:
                 count = await self._io(self.redis.eval(_PUBLISH, 2, source_key, target_key,
                     binding.lease.owner, target, node_channel(target.split(":")[0]), raw))
-            return count > 0
+            return count > 0 and self.is_current(binding)
 
     async def receive(self):
         """Pump one bounded message. Return a validated binding, not a socket write."""
-        async with self._lock:
+        # Pub/Sub owns its connection. Idle reads must not block publication,
+        # admission or renewal. Only one poll may access the subscription.
+        async with self._receive_lock:
             self._require_ready()
             message = await self._io(self._sub.get_message(timeout=0.1))
+            self._require_ready()
+            received_at = time.monotonic()
             if message is None:
                 return None
             if message.get("type") != "message" or message.get("channel") not in (self.channel, self.channel.encode()):
                 # A second subscription ACK may indicate a disconnected stream.
                 self._invalidate()
                 raise GatewayUnavailable("Unexpected media subscription event")
-            try:
-                packet = MediaPacket.decode(message.get("data"))
-                source_key, target_key = packet.keys()
-            except ValueError:
-                return None
-            item = self._bindings.get(target_key)
-            if not item:
-                return None
-            binding = item[0]
-            if not self.is_current(binding) or packet.target_owner != binding.lease.owner:
-                return None
-            owners = await self._io(self.redis.mget([source_key, target_key]))
-            owners = [v.decode("ascii") if isinstance(v, bytes) else v for v in owners]
-            if owners != [packet.source_owner, packet.target_owner] or not self.is_current(binding):
-                return None
-            return Delivery(binding, packet)
+            async with self._lock:
+                self._require_ready()
+                try:
+                    packet = MediaPacket.decode(message.get("data"))
+                    source_key, target_key = packet.keys()
+                except ValueError:
+                    return None
+                item = self._bindings.get(target_key)
+                if not item:
+                    return None
+                binding = item[0]
+                if not self.is_current(binding) or packet.target_owner != binding.lease.owner:
+                    return None
+                owners = await self._io(self.redis.mget([source_key, target_key]))
+                owners = [v.decode("ascii") if isinstance(v, bytes) else v for v in owners]
+                if owners != [packet.source_owner, packet.target_owner] or not self.is_current(binding):
+                    return None
+                return Delivery(binding, packet, received_at)
 
     async def revalidate(self, delivery, *, fence_value=None):
         """Recheck both lease generations immediately before a consumer write."""
@@ -259,7 +269,9 @@ class MediaGateway:
 
     async def close(self):
         """Stop admission first; best-effort bounded compare-and-delete."""
-        async with self._lock:
+        # Lock order matches receive(): subscription, then ownership.
+        # Never close a Pub/Sub connection while another task is reading it.
+        async with self._receive_lock, self._lock:
             bindings = [item[0] for item in self._bindings.values()]
             self._bindings.clear()
             self._state = "closed"
