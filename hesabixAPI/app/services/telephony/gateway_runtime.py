@@ -15,9 +15,9 @@ from app.services.telephony.gateway_websocket import serve_rehearsal_socket
 
 
 class IntegratedMediaRuntime:
-    def __init__(self, *, supervisor, store, hub, hosts, listener_connection):
+    def __init__(self, *, supervisor, store, hub, hosts, listener_connection, allow_empty=False):
         self.hosts = tuple(hosts)
-        if not 1 <= len(self.hosts) <= 4 or len({id(h) for h in self.hosts}) != len(self.hosts):
+        if not (0 if allow_empty is True else 1) <= len(self.hosts) <= 4 or len({id(h) for h in self.hosts}) != len(self.hosts):
             raise ValueError("One to four distinct trusted lifecycle hosts required")
         if any(h.hub is not hub or h.coordinator.store is not store for h in self.hosts):
             raise ValueError("Hosts must share runtime hub and authorization store")
@@ -27,7 +27,7 @@ class IntegratedMediaRuntime:
         self.store = store
         self.hub = hub
         self.pump = NotificationPump(listener_connection,
-            AuthorizationWakeup([host.coordinator for host in self.hosts]))
+            AuthorizationWakeup([host.coordinator for host in self.hosts],allow_empty=allow_empty))
         self._callback = self.pump.local_changed
         self._attached = False
         self._state = "new"

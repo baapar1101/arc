@@ -1,0 +1,147 @@
+"""Explicit private TLS rehearsal launcher; not a production service entrypoint.
+
+The trusted caller owns creation of the Redis client, direct LISTEN connection,
+MediaHub and independently authenticated host resolver. No PBX credentials
+are inferred from evidence; no process is spawned by importing this module.
+"""
+from __future__ import annotations
+
+import asyncio
+from contextlib import nullcontext
+import os
+from pathlib import Path
+import socket
+import sys
+
+from app.services.telephony.gateway_ami_observer import AmiLifecycleObserver,run_dispatch_evidence
+from app.services.telephony.gateway_private_app import build_private_multiplex_app
+
+
+async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
+                               connector_entry, connector_env, cert_file,key_file,
+                               port, stop, on_ready=None):
+    """Own one HTTPS/WSS server, one child and one inherited evidence socket.
+
+    Return True only for explicit stop with confirmed cleanup. Any unexpected
+    worker or child exit stops the whole rehearsal. Never auto-restart.
+    on_ready reports the listening port, not authentication or media readiness.
+    """
+    import uvicorn
+
+    entry,cert,key = map(Path,(connector_entry,cert_file,key_file))
+    if (any(not p.is_absolute() or not p.is_file() for p in (entry,cert,key))
+            or type(port) is not int or not 0<=port<=65535
+            or not isinstance(connector_env,dict)
+            or any(not isinstance(k,str) or not isinstance(v,str) for k,v in connector_env.items())
+            or not isinstance(stop,asyncio.Event) or not callable(resolve_host)
+            or connector_env.get("ARC_MULTIPLEX_REHEARSAL","0")!="0"
+            or "ARC_AMI_EVIDENCE_FD" in connector_env):
+        raise ValueError("Explicit local launcher configuration required")
+    if any(connector_env.get(k)!=str(v) for k,v in
+           (("HESABIX_BUSINESS_ID",business_id),("HESABIX_PBX_ID",pbx_id))):
+        raise ValueError("Connector scope mismatch")
+
+    class OwnedServer(uvicorn.Server):
+        def install_signal_handlers(self):
+            pass
+        def capture_signals(self):
+            return nullcontext()
+
+    app = build_private_multiplex_app(runtime)
+    observer = AmiLifecycleObserver(runtime,business_id=business_id,pbx_id=pbx_id)
+    listener = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
+    local = child_socket = None
+    server = server_task = relay_task = spawn_task = child = child_wait = stop_task = None
+    clean = False
+    async def cleanup():
+        nonlocal child
+        # Revoke first, before waiting for a cooperative child to exit.
+        try:
+            await runtime.close()
+        finally:
+            if server is not None:
+                server.should_exit = True
+            if child_socket is not None:
+                child_socket.close()
+            if spawn_task is not None and child is None:
+                result = await asyncio.gather(spawn_task,return_exceptions=True)
+                if not isinstance(result[0],BaseException):
+                    child = result[0]
+            if child is not None and child.returncode is None:
+                try:
+                    child.terminate()
+                except ProcessLookupError:
+                    pass
+                try:
+                    await asyncio.wait_for(child.wait(),3)
+                except asyncio.TimeoutError:
+                    try:
+                        child.kill()
+                    except ProcessLookupError:
+                        pass
+                    await child.wait()
+            for task in (relay_task,child_wait,stop_task):
+                if task is not None and not task.done():
+                    task.cancel()
+            await asyncio.gather(*(t for t in (relay_task,child_wait,stop_task) if t is not None),
+                                 return_exceptions=True)
+            if local is not None:
+                local.close()
+            if server_task is not None:
+                try:
+                    await asyncio.wait_for(asyncio.shield(server_task),5)
+                except asyncio.TimeoutError:
+                    server_task.cancel()
+                    await asyncio.gather(server_task,return_exceptions=True)
+                    raise RuntimeError("Private TLS shutdown not confirmed")
+                finally:
+                    listener.close()
+            else:
+                listener.close()
+
+    try:
+        listener.bind(("127.0.0.1",port))
+        listener.listen(16)
+        bound_port = listener.getsockname()[1]
+        server = OwnedServer(uvicorn.Config(app,host="127.0.0.1",port=bound_port,
+            ssl_certfile=str(cert),ssl_keyfile=str(key),lifespan="on",proxy_headers=False,
+            access_log=False,log_level="error",ws="websockets",ws_max_size=4132,
+            ws_max_queue=8,ws_per_message_deflate=False,timeout_graceful_shutdown=2))
+        server_task = asyncio.create_task(server.serve(sockets=[listener]))
+        async with asyncio.timeout(5):
+            while not server.started:
+                if server_task.done() or stop.is_set():
+                    return False
+                await asyncio.sleep(0.01)
+        if not runtime.ready:
+            return False
+        local,child_socket = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        relay_task = asyncio.create_task(run_dispatch_evidence(observer,local,resolve_host))
+        env = dict(connector_env,ARC_BRIDGE_JOURNAL_ENABLED="1",
+                   ARC_MULTIPLEX_REHEARSAL="0",ARC_AMI_EVIDENCE_FD=str(child_socket.fileno()))
+        # Explicit child environment; never inherit the parent's DB/Redis secrets.
+        spawn_task = asyncio.create_task(asyncio.create_subprocess_exec(
+            sys.executable,str(entry),env=env,cwd=str(entry.parent),
+            pass_fds=(child_socket.fileno(),),stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.DEVNULL))
+        child = await asyncio.shield(spawn_task)
+        child_socket.close()
+        child_wait = asyncio.create_task(child.wait())
+        stop_task = asyncio.create_task(stop.wait())
+        if on_ready is not None:
+            on_ready(bound_port)
+        while runtime.ready:
+            done,_ = await asyncio.wait({server_task,relay_task,child_wait,stop_task},timeout=0.05,
+                                         return_when=asyncio.FIRST_COMPLETED)
+            if done:
+                clean = (done=={stop_task} and runtime.ready and not relay_task.done()
+                         and child.returncode is None and not server_task.done())
+                break
+    finally:
+        cleanup_task = asyncio.create_task(cleanup())
+        try:
+            await asyncio.shield(cleanup_task)
+        except asyncio.CancelledError:
+            await cleanup_task
+            raise
+    return clean and runtime.health()["cleanup_errors"]==0

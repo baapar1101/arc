@@ -346,3 +346,19 @@ paths remain unsupported by this evidence mode. The trusted launcher's
 credential resolver and actual PBX/Multiplex co-location are still required;
 no service starts this receiver or passes an FD by default. Legacy command
 execution and media remain unchanged with the opt-in disabled.
+
+Trusted launcher rehearsal: gateway_private_launcher.run_private_launcher owns
+one loopback TLS server and one Connector subprocess (explicit environment,
+no inherited parent environment), creates the private UNIX evidence socketpair,
+and stops/revokes the runtime on child, relay or gateway failure. Explicit stop
+terminates the child with a three-second grace period, then kills and reaps it.
+IntegratedMediaRuntime(..., allow_empty=True) permits private startup with no
+initial bridges. CredentialHostRegistry accepts independently authenticated
+ClientCredential/ConnectorCredential snapshots and a current MediaHub capture,
+consumes them once, and constructs a credential-bound lifecycle host. It does
+not authenticate requests or acquire credentials from dispatcher evidence.
+The caller still must supply live authenticated capture provisioning, direct
+PostgreSQL LISTEN and Redis clients, certificates and a trusted entrypoint.
+The normal Connector child uses legacy media; co-locating Multiplex audio and
+command execution in the same real PBX path remains a separate integration
+gate. No default service or Vercel production deployment is changed.

@@ -766,3 +766,74 @@ def test_dispatch_evidence_socketpair_enrolls_only_exact_trusted_capture():
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_trusted_private_launcher_empty_runtime_child_evidence_and_shutdown():
+    import json
+    import sys
+    from dataclasses import replace
+    from pathlib import Path
+    import tempfile
+    import httpx
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_private_launcher import run_private_launcher
+
+    class CaptureHub(Hub):
+        def active_bridge_capture_is_current(self,capture):
+            return True
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = TunnelSessionStore(redis),CaptureHub(),Listener()
+        host = Host(hub,store)
+        host.capture = (host.observation,object(),object(),object())
+        obs = host.observation
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True)
+        stop,ready = asyncio.Event(),asyncio.Queue()
+        task = None
+        with tempfile.TemporaryDirectory() as directory:
+            entry = Path(directory)/"child.py"
+            pidfile = Path(directory)/"pid"
+            evidence = {"type":"confirmed","business_id":obs.business_id,"pbx_id":obs.pbx_id,
+                "command_id":"ci-launcher","action_id":"arc-ci","unique_id":"ci-1",
+                "session_id":obs.session_id,"audio_uuid":obs.audio_uuid,"call_id":obs.call_id}
+            entry.write_text("import os,socket,time\nfrom pathlib import Path\n"
+                "assert 'CI_PARENT_ONLY' not in os.environ\n"
+                "Path("+repr(str(pidfile))+").write_text(str(os.getpid()))\n"
+                "s=socket.socket(fileno=int(os.environ['ARC_AMI_EVIDENCE_FD']))\n"
+                "s.send("+repr(json.dumps(evidence).encode("ascii"))+")\n"
+                "while True: time.sleep(.1)\n")
+            def resolve(data):
+                assert runtime.ready
+                return host if data==evidence else None
+            try:
+                task = asyncio.create_task(run_private_launcher(runtime,
+                    business_id=obs.business_id,pbx_id=obs.pbx_id,resolve_host=resolve,
+                    connector_entry=str(entry),connector_env={
+                        "HESABIX_BUSINESS_ID":str(obs.business_id),"HESABIX_PBX_ID":str(obs.pbx_id)},
+                    cert_file=os.environ["ARC_MEDIA_WSS_CERT"],key_file=os.environ["ARC_MEDIA_WSS_KEY"],
+                    port=0,stop=stop,on_ready=ready.put_nowait))
+                port = await asyncio.wait_for(ready.get(),5)
+                await wait_until(lambda: runtime.handle_for(host) is not None)
+                import ssl
+                async with httpx.AsyncClient(verify=ssl.create_default_context(
+                        cafile=os.environ["ARC_REDIS_SSL_ROOT_CERT"]),trust_env=False) as client:
+                    response = await client.get("https://127.0.0.1:%d/healthz"%port)
+                    assert response.status_code==200 and response.json()["active_bridges"]==1
+                pid = int(pidfile.read_text())
+                stop.set()
+                assert await asyncio.wait_for(task,10) is True
+                assert not runtime.ready and runtime.handle_for(host) is None
+                assert listener.closed and not runtime.supervisor.gateway._bindings
+                with pytest.raises(ProcessLookupError):
+                    os.kill(pid,0)
+            finally:
+                stop.set()
+                if task:
+                    await asyncio.gather(task,return_exceptions=True)
+                await runtime.close()
+                await redis.aclose()
+    from unittest.mock import patch
+    with patch.dict(os.environ,{"CI_PARENT_ONLY":"not-for-child"}):
+        asyncio.run(scenario())

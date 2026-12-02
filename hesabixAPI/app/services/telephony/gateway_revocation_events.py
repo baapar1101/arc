@@ -68,9 +68,9 @@ def install_rehearsal_notifications(conn, schema):
 
 class AuthorizationWakeup:
     """Revalidate a small explicitly registered set, never trust an event as proof."""
-    def __init__(self, coordinators):
+    def __init__(self, coordinators, *, allow_empty=False):
         self.coordinators = tuple(coordinators)
-        if not 1 <= len(self.coordinators) <= 4:
+        if not (0 if allow_empty is True else 1) <= len(self.coordinators) <= 4:
             raise ValueError("Invalid rehearsal coordinator count")
 
     def add_coordinator(self, coordinator):
