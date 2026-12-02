@@ -119,3 +119,52 @@ def test_request_uuid_is_idempotent_and_intent_bound(store):
         x, _ = reserve_command_identity(db, **{**args, "request_id": None})
         y, _ = reserve_command_identity(db, **{**args, "request_id": None})
         assert x != y
+
+
+@pytest.mark.parametrize("status,reason,expired,ended,expected,confirmed", [
+    ("pending",None,False,False,"pending",False),
+    ("pending",None,True,False,"expired",False),
+    ("sent",None,True,False,"delivery_uncertain",False),
+    ("sent",None,False,False,"sent",False),
+    ("acked","submitted_to_ami",False,False,"acked",False),
+    ("acked","ami_confirmed",False,False,"acked",True),
+    ("acked","ami_confirmed",False,True,"acked",True),
+    ("failed","ami_rejected",False,False,"failed",False),
+])
+def test_hangup_observations_do_not_claim_pbx_termination(status, reason, expired, ended, expected, confirmed):
+    from app.services.telephony.command_status import describe_hangup
+    now = datetime.utcnow()
+    command = SimpleNamespace(command_id="ci-1", status=status,
+        expires_at=now + timedelta(seconds=-1 if expired else 10),
+        result_payload={"dispatch_state":reason})
+    call = SimpleNamespace(id=301, status="completed" if ended else "answered",
+                           ended_at=now if ended else None)
+    result = describe_hangup(command, call, now=now)
+    assert result["dispatch_status"] == expected
+    assert result["ami_confirmed"] is confirmed
+    assert result["call_end_recorded"] is ended
+    assert result["pbx_termination_verified"] is False
+    assert command.status == status
+
+
+def test_read_hangup_status_requires_command_creator_call_and_pbx_scope(store, monkeypatch):
+    from app.services.telephony import command_status
+    now = datetime.utcnow()
+    call = SimpleNamespace(id=301, pbx_id=101, ended_at=None, status="answered")
+    monkeypatch.setattr(command_status, "require_call_in_scope", lambda *args: call)
+    ctx = SimpleNamespace(get_user_id=lambda: 1)
+    with store.factory.begin() as db:
+        row = store.command(1, status="acked")
+        row.result_payload = {"dispatch_state":"ami_confirmed","secret":"not exposed"}
+        db.add_all([row,store.command(2,business=202),store.command(3,pbx_id=102)])
+        foreign = store.command(4)
+        foreign.created_by_user_id = 2
+        db.add(foreign)
+    with store.factory() as db:
+        result = command_status.read_hangup_status(db,ctx,201,301,"ci-1")
+        assert result["ami_confirmed"] is True
+        assert result["pbx_termination_verified"] is False
+        assert "secret" not in result
+        for cid in ("ci-2","ci-3","ci-4","missing"):
+            with pytest.raises(ApiError):
+                command_status.read_hangup_status(db,ctx,201,301,cid)
