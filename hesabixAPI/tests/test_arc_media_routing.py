@@ -112,3 +112,20 @@ def test_real_bidirectional_media_and_replaced_owners():
     finally:
         first.close()
         second.close()
+
+
+def test_bridge_generation_v2_and_duplicate_field_rejection():
+    original = packet()
+    assert MediaPacket.decode(original.encode()).bridge_id is None
+    scoped = replace(original, bridge_id=str(uuid.uuid4()))
+    assert json.loads(scoped.encode())["v"] == 2
+    assert MediaPacket.decode(scoped.encode()) == scoped
+    for bad in (None,"bad",""):
+        raw = json.loads(scoped.encode())
+        raw["bridge_id"] = bad
+        with pytest.raises(ValueError):
+            MediaPacket.decode(json.dumps(raw))
+    with pytest.raises(ValueError):
+        MediaPacket.decode(scoped.encode()[:-1] + ',"bridge_id":"duplicate"}')
+    with pytest.raises(ValueError):
+        MediaPacket.decode(original.encode()[:-1] + ',"v":1}')
