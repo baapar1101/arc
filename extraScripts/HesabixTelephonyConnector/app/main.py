@@ -570,17 +570,27 @@ def main() -> int:
 		channels: Optional[List[Any]] = None,
 		extra_channel: str = "",
 		strict: bool = False,
+		expected_call_id: Any = None,
 	) -> None:
-		now = time.time()
-		if session_id:
-			cancelled_sessions[session_id] = now + 120.0
-			hangup_initiated.add(session_id)
 		chans: Set[str] = set()
 		for raw in channels or []:
 			chans.update(_local_channel_mates(str(raw or "")))
 		chans.update(_local_channel_mates(extra_channel))
 		with media_lock:
+			current_audio = session_to_as_uuid.get(session_id) if session_id else None
+			current_call = session_to_call_id.get(session_id) if session_id else None
+			mapped_session = as_uuid_to_session.get(as_uuid) if as_uuid else None
+			if ((session_id and as_uuid and current_audio and current_audio != as_uuid)
+					or (session_id and mapped_session and mapped_session != session_id)
+					or (expected_call_id is not None and current_call is not None
+						and str(current_call) != str(expected_call_id))):
+				if strict:
+					raise RuntimeError("Stale hangup generation")
+				LOG.warning("Stale bridge stop rejected")
+				return
 			if session_id:
+				cancelled_sessions[session_id] = time.time() + 120.0
+				hangup_initiated.add(session_id)
 				chans.update(session_channels.get(session_id, set()))
 			if not as_uuid and session_id:
 				as_uuid = session_to_as_uuid.get(session_id, "") or ""
@@ -903,6 +913,7 @@ def main() -> int:
 								channels=raw_channels,
 								extra_channel=str(cmd.get("channel") or ""),
 								strict=True,
+								expected_call_id=cmd.get("call_id"),
 							)
 						elif ctype == "transfer":
 							channel = cmd.get("channel")
