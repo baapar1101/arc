@@ -121,6 +121,7 @@ class Settings(BaseSettings):
 	# Redis Cache; managed URLs take precedence over legacy DB configuration.
 	arc_cache_redis_url: SecretStr | None = None
 	arc_queue_redis_url: SecretStr | None = None
+	arc_media_redis_url: SecretStr | None = None  # isolated media control store, not cache or RQ
 	arc_redis_ssl_root_cert: str = "/etc/ssl/certs/ca-certificates.crt"
 	redis_enabled: bool = False
 	redis_host: str = "localhost"
