@@ -262,3 +262,10 @@ explicitly mount the isolated issuer route and supply the live credential-bound
 runtime with TunnelBundleStore. The existing business API and rehearsal app do
 not mount this route automatically. The plan must still supply authorized
 member identities and local deadlines; no automatic discovery is implemented.
+
+The backend provides an explicit `build_private_multiplex_app(runtime)` factory
+in `gateway_private_app.py`: HTTPS issuer, WSS Multiplex V3 and private client
+rehearsal endpoint share a single credential-bound runtime and Redis store.
+Run only on 127.0.0.1 with a verified TLS certificate and proxy headers disabled;
+no production mount or automatic host provisioning. The ordinary rehearsal
+factory remains unchanged. The runtime tracks multiplex sockets for shutdown.

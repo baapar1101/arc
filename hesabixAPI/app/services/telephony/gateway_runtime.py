@@ -189,6 +189,36 @@ class IntegratedMediaRuntime:
         finally:
             self._sockets.discard(task)
 
+    async def serve_multiplex(self, websocket):
+        from app.services.telephony.gateway_grants import TunnelSessionStore
+        from app.services.telephony.gateway_multiplex import serve_multiplex_tunnel
+        if (not self.ready or len(self._sockets) >= 8
+                or not isinstance(self.store, TunnelSessionStore)):
+            await websocket.close(code=1013)
+            return
+        task = asyncio.current_task()
+        self._sockets.add(task)
+        runtime = self
+
+        class ScopedStore:
+            async def consume_bundle(self, token):
+                grants = await runtime.store.consume_bundle(token)
+                if not grants or not all(runtime._current(g.fence_value) for g in grants):
+                    return None
+                return grants
+
+            async def consume_update(self, token, lease, *, action):
+                grant = await runtime.store.consume_update(token, lease, action=action)
+                return grant if grant and runtime._current(grant.fence_value) else None
+
+            async def authorize(self, grant):
+                return await runtime._authorize(grant)
+
+        try:
+            await serve_multiplex_tunnel(websocket, self.supervisor, ScopedStore(), dynamic=True)
+        finally:
+            self._sockets.discard(task)
+
     def _request_stop(self):
         if self._shutdown_task is None:
             self._state = "stopping"

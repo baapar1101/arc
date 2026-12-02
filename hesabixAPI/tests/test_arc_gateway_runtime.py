@@ -284,3 +284,137 @@ def test_private_connector_bundle_issuer_rejects_stale_scope_and_replay():
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
+    import json
+    import struct
+    import sys
+    from dataclasses import replace
+    from pathlib import Path
+    from unittest.mock import patch
+
+    import httpx
+    import uvicorn
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_private_app import build_private_multiplex_app
+
+    connector = Path(__file__).resolve().parents[2] / "extraScripts/HesabixTelephonyConnector/app"
+    sys.path.insert(0, str(connector))
+    try:
+        from media_multiplex_runtime import parse_plan, run_bundle
+        from media_multiplex_issuer import acquire_ticket
+    finally:
+        sys.path.remove(str(connector))
+
+    async def scenario():
+        redis = await ready_client()
+        store, hub, listener = TunnelSessionStore(redis), Hub(), Listener()
+        first, second = Host(hub, store), Host(hub, store)
+        second.observation = replace(second.observation, business_id=first.observation.business_id)
+        secret = "hsx_tel_disposable_gateway_ci"
+        for host in (first, second):
+            host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
+            host.validate = host.coordinator.validate
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[first,second],listener_connection=listener)
+        peers, audio = [], []
+        server_task = connector_task = None
+        server = None
+        sock = socket.socket()
+        sock.bind(("127.0.0.1",0))
+        sock.listen(16)
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1",0))
+            audio_port = probe.getsockname()[1]
+
+        def frame(kind, data):
+            return bytes([kind]) + struct.pack(">H",len(data)) + data
+
+        try:
+            app = build_private_multiplex_app(runtime)
+            # Neither forwarded headers nor a plaintext scope bypass the gate.
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,
+                client=("192.0.2.10",1234)),base_url="https://127.0.0.1") as http:
+                assert (await http.get("/healthz",headers={"X-Forwarded-For":"127.0.0.1"})).status_code == 403
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                    base_url="http://127.0.0.1") as http:
+                assert (await http.get("/healthz")).status_code == 403
+            server = uvicorn.Server(uvicorn.Config(app,host="127.0.0.1",
+                port=sock.getsockname()[1],ssl_certfile=os.environ["ARC_MEDIA_WSS_CERT"],
+                ssl_keyfile=os.environ["ARC_MEDIA_WSS_KEY"],lifespan="on",
+                proxy_headers=False,access_log=False,log_level="error",ws="websockets",
+                ws_max_size=4132,ws_max_queue=8,ws_per_message_deflate=False))
+            server_task = asyncio.create_task(server.serve(sockets=[sock]))
+            await wait_until(lambda: server.started and runtime.ready)
+            handles = [runtime.handle_for(host) for host in (first,second)]
+            assert all(handles)
+            async def client_role(fence):
+                return "client"
+            for handle in handles:
+                token = await runtime.issue(handle, authorize=client_role)
+                assert token
+                peer = Peer(runtime, token)
+                peers.append(peer)
+                assert (await peer.connect())["type"] == "websocket.send"
+            plan = parse_plan(json.dumps({
+                "url":"wss://127.0.0.1:%d/media/multiplex" % sock.getsockname()[1],
+                "ca_file":os.environ["ARC_REDIS_SSL_ROOT_CERT"],"audio_port":audio_port,
+                "bundle_token":None,
+                "members":[{"session_id":h.fence.session_id,"generation":h.fence.bridge_id,
+                    "audio_uuid":h.observation.audio_uuid,"ttl_seconds":20} for h in handles]
+            }).encode("ascii"))
+            listener_ready = asyncio.Event()
+            with patch.dict(os.environ, {"HESABIX_CONNECTOR_TOKEN":secret}):
+                connector_task = asyncio.create_task(run_bundle(plan,
+                    listener_ready=listener_ready,acquire_ticket=acquire_ticket))
+                await asyncio.wait_for(listener_ready.wait(),3)
+                for grant in plan.members:
+                    reader, writer = await asyncio.open_connection("127.0.0.1",audio_port)
+                    audio.append((reader,writer))
+                    writer.write(frame(1,uuid.UUID(grant.audio_uuid).bytes))
+                    await writer.drain()
+
+                # Media transmission itself proves the real HTTPS issuer,
+                # consumed Redis ticket and actual WSS route worked.
+                for i,(reader,writer) in enumerate(audio):
+                    pcm = bytes([i+1,0])*160
+                    async def send_audio():
+                        while True:
+                            writer.write(frame(16,pcm))
+                            await writer.drain()
+                            await asyncio.sleep(0.03)
+                    sender = asyncio.create_task(send_audio())
+                    try:
+                        message = await peers[i].receive()
+                        assert message["bytes"] == pcm
+                    finally:
+                        sender.cancel()
+                        await asyncio.gather(sender,return_exceptions=True)
+                    reply = bytes([i+10,0])*160
+                    await peers[i].incoming.put({"type":"websocket.receive","bytes":reply})
+                    assert await asyncio.wait_for(reader.readexactly(3+len(reply)),3) == frame(16,reply)
+                    assert not peers[1-i].outgoing.qsize() or i == 1
+                audio[0][1].close()
+                await audio[0][1].wait_closed()
+                assert await asyncio.wait_for(connector_task,5) is False
+            await runtime.close()
+            assert not runtime.ready and not runtime.supervisor.gateway._bindings
+        finally:
+            for _,writer in audio:
+                writer.close()
+                await asyncio.gather(writer.wait_closed(),return_exceptions=True)
+            if connector_task:
+                connector_task.cancel()
+                await asyncio.gather(connector_task,return_exceptions=True)
+            for peer in peers:
+                await peer.dispose()
+            if server:
+                server.should_exit = True
+            if server_task:
+                await asyncio.wait_for(server_task,5)
+            await runtime.close()
+            sock.close()
+            await redis.aclose()
+    asyncio.run(scenario())
