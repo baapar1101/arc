@@ -11,7 +11,7 @@ import uuid
 APP = Path(__file__).resolve().parents[1] / "app"
 sys.path.insert(0, str(APP))
 from bridge_journal import BridgeJournal
-from pbx_reconciliation import AmiSnapshotClient, SnapshotError, read_uncertain, reconcile, journal_path
+from pbx_reconciliation import AmiSnapshotClient, SnapshotError, read_uncertain, reconcile, journal_path, ChannelIdentity, reconcile_channel_groups
 
 
 class SnapshotTests(unittest.TestCase):
@@ -63,6 +63,59 @@ class SnapshotTests(unittest.TestCase):
         finally:
             client_sock.close()
             worker.join(3)
+
+    def test_detailed_status_preserves_channel_and_group_identity(self):
+        a, b = socket.socketpair()
+        try:
+            c = AmiSnapshotClient(a, timeout=2)
+            c.send = lambda fields: b.sendall((
+                "Response: Success\r\nActionID: " + fields["ActionID"] + "\r\n\r\n"
+                "Event: Status\r\nActionID: " + fields["ActionID"] + "\r\n"
+                "Uniqueid: synthetic.1\r\nLinkedid: synthetic.0\r\n"
+                "Variable: HSX_UUID=" + self.audio + "\r\n"
+                "Variable: HSX_SID=" + self.sid + "\r\n\r\n"
+                "Event: StatusComplete\r\nActionID: " + fields["ActionID"] + "\r\nItems: 1\r\n\r\n"
+            ).encode())
+            self.assertEqual(c.status(detailed=True), [
+                ChannelIdentity(self.audio,self.sid,"synthetic.1","synthetic.0")
+            ])
+        finally:
+            a.close()
+            b.close()
+
+    def test_group_report_includes_untagged_related_legs(self):
+        records = [(self.audio,self.sid,123,self.bridge)]
+        rows = [
+            ChannelIdentity(self.audio,self.sid,"id1","group1"),
+            ChannelIdentity(None,None,"id2","group1"),
+            ChannelIdentity(None,None,"id3","unrelated"),
+        ]
+        report, = reconcile_channel_groups(records,rows)
+        self.assertEqual(report["group_observation"], "related_live_legs_observed")
+        self.assertEqual(report["related_channels_observed"], 2)
+        self.assertEqual(report["matching_channels"], 1)
+        self.assertTrue(report["channel_identity_complete"])
+        self.assertFalse(report["pbx_termination_verified"])
+        self.assertNotIn("group1",json.dumps(report))
+        self.assertNotIn("id2",json.dumps(report))
+
+    def test_group_report_rejects_ambiguity_and_incomplete_identity(self):
+        records = [(self.audio,self.sid,123,self.bridge)]
+        seed = ChannelIdentity(self.audio,self.sid,"id1","group1")
+        for rows, expected in (
+            ([seed,ChannelIdentity(str(uuid.uuid4()),None,"id2","group1")],"group_identity_conflict"),
+            ([seed,ChannelIdentity(self.audio,self.sid,"id2","group2")],"group_identity_conflict"),
+            ([seed,ChannelIdentity(None,None,"id1","group1")],"channel_identity_incomplete"),
+            ([seed,ChannelIdentity(None,None,None,"group1")],"channel_identity_incomplete"),
+            ([ChannelIdentity(self.audio,self.sid,"id1",None)],"channel_identity_incomplete"),
+            ([],"group_not_observed"),
+            ([ChannelIdentity(None,None,"id2","group1")],"group_not_observed"),
+        ):
+            with self.subTest(expected=expected,rows=rows):
+                result, = reconcile_channel_groups(records,rows)
+                self.assertEqual(result["group_observation"],expected)
+                self.assertFalse(result["pbx_termination_verified"])
+                self.assertEqual(result["state"],"uncertain")
 
     def test_mismatched_count_fails_closed(self):
         a, b = socket.socketpair()
