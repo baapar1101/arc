@@ -167,3 +167,39 @@ def test_immediate_shutdown_has_no_orphan_worker():
             await supervisor.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_final_delivery_rejects_replaced_source_and_preserves_other_queue():
+    async def scenario():
+        a,b = await ready_client(),await ready_client()
+        first = MediaGateway(a)
+        second = GatewaySupervisor(MediaGateway(b),max_age=0.5)
+        tenant = uuid.uuid4().int % (2**30)+1
+        sid1,sid2,bridge = [str(uuid.uuid4()) for _ in range(3)]
+        try:
+            await first.start()
+            await second.start()
+            source = await first.bind(tenant,1,"tunnel",object())
+            one = await second.bind(tenant,1,"client",object(),sid1)
+            two = await second.bind(tenant,1,"client",object(),sid2)
+            assert source and one and two
+            for sid in (sid1,sid2):
+                assert await first.publish(source,business_id=tenant,pbx_id=1,session_id=sid,
+                    direction="tunnel_to_client",kind="pcm",payload=b"\x01\x00",bridge_id=bridge)
+            await eventually(lambda: len(second._queue) == 2)
+            delivery = second.take_for(two)
+            assert delivery and delivery.binding is two
+            assert len(second._queue) == 1
+            assert await second.revalidate(delivery)
+            assert await first.unbind(source)
+            replacement = await first.bind(tenant,1,"tunnel",object())
+            assert replacement
+            old = second.take_for(one)
+            assert old and old.binding is one
+            assert not await second.revalidate(old)
+        finally:
+            await second.close()
+            await first.close()
+            await a.aclose()
+            await b.aclose()
+    asyncio.run(scenario())
