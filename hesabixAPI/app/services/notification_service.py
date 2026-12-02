@@ -75,8 +75,9 @@ class NotificationService:
 			success=success,
 			error_message=error_message,
 		)
+		# The calling send branch commits the attempt and outbox outcome together.
 		self.db.add(attempt)
-		self.db.commit()
+		self.db.flush()
 
 	def _render_template(self, template_text: str, context: Dict[str, Any]) -> str:
 		"""
@@ -143,6 +144,8 @@ class NotificationService:
 			True اگر ناتیفیکیشن با موفقیت ارسال شد، False در غیر این صورت
 		"""
 		if reuse_outbox is not None:
+			if reuse_outbox.status != "retrying":
+				return False
 			if reuse_outbox.retry_count >= OUTBOX_MAX_RETRY_COUNT:
 				reuse_outbox.status = "abandoned"
 				reuse_outbox.error_message = "max_retries_exceeded"
@@ -258,6 +261,8 @@ class NotificationService:
 				self._log_attempt(outbox_id=outbox.id, channel=channel, success=ok, error_message=None if ok else "telegram_send_failed")
 				if ok:
 					outbox.status = "sent"
+					outbox.error_message = None
+					outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 					sent = True
@@ -267,6 +272,11 @@ class NotificationService:
 					outbox.status = "failed"
 					outbox.retry_count = outbox.retry_count + 1
 					outbox.next_attempt_at = datetime.utcnow() + timedelta(minutes=5)
+					if reuse_outbox is not None:
+						# Provider False may include timeouts after acceptance.
+						outbox.status = "review_required"
+						outbox.error_message = "retry_delivery_unconfirmed"
+						outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 			elif channel == "bale":
@@ -298,6 +308,8 @@ class NotificationService:
 				self._log_attempt(outbox_id=outbox.id, channel=channel, success=ok, error_message=None if ok else "bale_send_failed")
 				if ok:
 					outbox.status = "sent"
+					outbox.error_message = None
+					outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 					sent = True
@@ -307,6 +319,11 @@ class NotificationService:
 					outbox.status = "failed"
 					outbox.retry_count = outbox.retry_count + 1
 					outbox.next_attempt_at = datetime.utcnow() + timedelta(minutes=5)
+					if reuse_outbox is not None:
+						# Provider False may include timeouts after acceptance.
+						outbox.status = "review_required"
+						outbox.error_message = "retry_delivery_unconfirmed"
+						outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 			elif channel == "email":
@@ -323,6 +340,8 @@ class NotificationService:
 				self._log_attempt(outbox_id=outbox.id, channel=channel, success=ok, error_message=None if ok else "email_send_failed")
 				if ok:
 					outbox.status = "sent"
+					outbox.error_message = None
+					outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 					sent = True
@@ -331,6 +350,11 @@ class NotificationService:
 					outbox.status = "failed"
 					outbox.retry_count = outbox.retry_count + 1
 					outbox.next_attempt_at = datetime.utcnow() + timedelta(minutes=10)
+					if reuse_outbox is not None:
+						# Provider False may include timeouts after acceptance.
+						outbox.status = "review_required"
+						outbox.error_message = "retry_delivery_unconfirmed"
+						outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 			elif channel == "sms":
@@ -379,6 +403,8 @@ class NotificationService:
 				self._log_attempt(outbox_id=outbox.id, channel=channel, success=ok, error_message=error_msg)
 				if ok:
 					outbox.status = "sent"
+					outbox.error_message = None
+					outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 					sent = True
@@ -388,6 +414,11 @@ class NotificationService:
 					outbox.error_message = error_msg or "sms_send_failed"
 					outbox.retry_count = outbox.retry_count + 1
 					outbox.next_attempt_at = datetime.utcnow() + timedelta(minutes=10)
+					if reuse_outbox is not None:
+						# Provider False may include timeouts after acceptance.
+						outbox.status = "review_required"
+						outbox.error_message = "retry_delivery_unconfirmed"
+						outbox.next_attempt_at = None
 					self.db.add(outbox)
 					self.db.commit()
 			elif channel == "inapp":
@@ -470,6 +501,13 @@ class NotificationService:
 				if not ok:
 					outbox.retry_count = outbox.retry_count + 1
 					outbox.next_attempt_at = datetime.utcnow() + timedelta(minutes=5)
+					if reuse_outbox is not None:
+						outbox.status = "review_required"
+						outbox.error_message = "retry_delivery_unconfirmed"
+						outbox.next_attempt_at = None
+				elif reuse_outbox is not None:
+					outbox.error_message = None
+					outbox.next_attempt_at = None
 				self.db.add(outbox)
 				self.db.commit()
 				if reuse_outbox is not None:
