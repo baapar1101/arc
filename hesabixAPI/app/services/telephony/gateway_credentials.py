@@ -21,7 +21,8 @@ from app.services.telephony.gateway_grants import BridgeFence
 
 
 def _matches(a, b):
-    return isinstance(a, str) and isinstance(b, str) and bool(a) and compare_digest(a, b)
+    return (isinstance(a, str) and isinstance(b, str) and bool(a)
+            and a.isascii() and b.isascii() and compare_digest(a, b))
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,8 @@ def _session_key(db, key_id, user_id):
 def capture_client(db, auth_ctx, observation, *, api_key, media_ticket):
     """Authenticated host only. Match the original request's key to fresh DB state."""
     scope = _scope(observation)
+    if auth_ctx is None or auth_ctx.get_user_id() != scope.user_id:
+        raise _denied()
     key = _session_key(db, auth_ctx.api_key_id, scope.user_id)
     if not _matches(key.key_hash, hash_api_key(api_key)):
         raise _denied()
