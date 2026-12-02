@@ -79,6 +79,7 @@ async def load_stage(one, two, rate, stage, seconds=2):
     finally:
         stop.set()
         await asyncio.gather(*readers)
+    observation_seconds = max(time.monotonic()-start,0.001)
     result = []
     for direction in (0,1):
         order = list(seen[direction])
@@ -90,6 +91,8 @@ async def load_stage(one, two, rate, stage, seconds=2):
             "received_frames":len(values),"lost_frames":len(sent[direction])-len(values),
             "loss_pct":round(100*(1-len(values)/len(sent[direction])),2),
             "observed_send_fps":round(len(sent[direction])/elapsed,2),
+            "delivered_fps_including_drain":round(len(values)/observation_seconds,2),
+            "observation_seconds":round(observation_seconds,3),
             "latency_ms_p50":percentile(values,0.50),
             "latency_ms_p95":percentile(values,0.95),
             "latency_ms_max":round(max(values),3) if values else None,
@@ -118,11 +121,32 @@ def pg_access(restore=False):
 async def fault(kind,restore=False):
     if kind=="postgres":
         await asyncio.to_thread(pg_access,restore)
+        if restore:
+            def verify():
+                with closing(psycopg2.connect(host="127.0.0.1",port=5432,
+                        dbname="arc_media_rehearsal",user="arc_media_probe",
+                        password="local-ci-probe-only",sslmode="verify-full",
+                        sslrootcert=os.environ["ARC_DB_SSL_ROOT_CERT"],connect_timeout=3)) as db:
+                    with db.cursor() as cur:
+                        cur.execute("SELECT enabled FROM public.arc_media_rehearsal_gate WHERE id=1")
+                        assert cur.fetchone()==(True,)
+            await asyncio.to_thread(verify)
     else:
         # The exact disposable service name is created by this CI step.
         await asyncio.to_thread(subprocess.run,
             ["docker","start" if restore else "stop","arc-combined-media"],
             check=True,timeout=20,stdout=subprocess.DEVNULL)
+        if restore:
+            for _ in range(20):
+                result=await asyncio.to_thread(subprocess.run,
+                    ["docker","exec","-e","REDISCLI_AUTH=local-ci-only","arc-combined-media",
+                     "redis-cli","--tls","--cacert","/tls/ca.crt","-p","6379","PING"],
+                    capture_output=True,text=True,timeout=3)
+                if result.returncode==0 and result.stdout.strip()=="PONG":
+                    break
+                await asyncio.sleep(0.25)
+            else:
+                raise AssertionError("Disposable Redis did not recover")
 
 
 async def main():
