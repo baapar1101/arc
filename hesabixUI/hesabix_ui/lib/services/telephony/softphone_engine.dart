@@ -83,6 +83,8 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _silenceFallback;
   Timer? _reconnectTimer;
   bool _micLive = false;
+  bool _hangupPending = false;
+  static const _durableHangup = bool.fromEnvironment('ARC_TELEPHONY_DURABLE_HANGUP');
   bool _wantOnline = false;
   bool _uiHoldingWs = true;
   int _reconnectAttempt = 0;
@@ -416,38 +418,71 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> rejectIncoming() => hangup();
 
   Future<void> hangup() async {
-    final callId = int.tryParse('${activeCall?['id'] ?? ''}');
+    if (_hangupPending) return;
+    _hangupPending = true;
+    final callId = activeCallId;
     final sid = sessionId;
-    final channel = '${activeCall?['channel'] ?? ''}'.trim();
-    await _stopRingtone();
-    await _incomingNotif.cancelIncomingCall();
-    _ws?.sendJson({
-      'type': 'hangup_media',
-      'reason': 'user_hangup',
-      if (sid != null) 'session_id': sid,
-      if (callId != null) 'call_id': callId,
-      if (channel.isNotEmpty) 'channel': channel,
-    });
-    if (callId != null) {
-      try {
-        await _api.controlCall(
-          businessId,
-          callId,
-          action: 'hangup',
-          extra: {
-            if (sid != null) 'session_id': sid,
-            if (channel.isNotEmpty) 'channel': channel,
-          },
-        );
-      } catch (_) {}
+    final originalCall = activeCall;
+    // A ringing inbound call may not yet be bound to this media session.
+    final inboundUnanswered = originalCall?['direction'] == 'inbound' &&
+        originalCall?['status'] == 'ringing' && !bridgeActive;
+    try {
+      if (_durableHangup && callId != null) {
+        // Use only the durable command queue. Never fall back to a direct
+        // tunnel hangup on an ambiguous transport failure.
+        try {
+          await _api.controlCall(
+            businessId,
+            callId,
+            action: 'hangup',
+            extra: {
+              if (sid != null && !inboundUnanswered) 'session_id': sid,
+            },
+          );
+        } catch (e) {
+          error = _friendlyError(e);
+          notifyListeners();
+          return;
+        }
+      } else {
+        // Legacy compatibility, or a bridge without a known call ID.
+        // The server resolves its current bridge; no raw AMI channel hints.
+        _ws?.sendJson({
+          'type': 'hangup_media',
+          'reason': 'user_hangup',
+          if (sid != null) 'session_id': sid,
+          if (callId != null) 'call_id': callId,
+        });
+        if (callId != null) {
+          try {
+            await _api.controlCall(
+              businessId,
+              callId,
+              action: 'hangup',
+              extra: {
+                if (sid != null && !inboundUnanswered) 'session_id': sid,
+              },
+            );
+          } catch (_) {}
+        }
+      }
+      // Do not tear down a different call/session that arrived during I/O.
+      if (sessionId != sid ||
+          (callId != null ? activeCallId != callId : !identical(activeCall, originalCall))) {
+        return;
+      }
+      await _stopRingtone();
+      await _incomingNotif.cancelIncomingCall();
+      bridgeActive = false;
+      _outPcmBuf.clear();
+      _lastMicFrameAt = null;
+      await _stopLiveMedia();
+      activeCall = null;
+      state = SoftphoneConnectionState.registered;
+      notifyListeners();
+    } finally {
+      _hangupPending = false;
     }
-    bridgeActive = false;
-    _outPcmBuf.clear();
-    _lastMicFrameAt = null;
-    await _stopLiveMedia();
-    activeCall = null;
-    state = SoftphoneConnectionState.registered;
-    notifyListeners();
   }
 
   String get incomingCallerNumber {
