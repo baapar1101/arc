@@ -207,6 +207,7 @@ jobs:
         env:
           ARC_TELEPHONY_COMMAND_CI: '1'
           ARC_MEDIA_COMBINED_CI: '1'
+          DB_CONTAINER: ${{ job.services.postgres.id }}
           ARC_REDIS_TLS_CI: '1'
           ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
           ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
@@ -217,7 +218,7 @@ jobs:
           set -euo pipefail
           work="$(mktemp -d)"
           cleanup() {
-            docker rm -fv arc-combined-media >/dev/null 2>&1 || true
+            docker rm -fv arc-media-runtime-ci arc-combined-media >/dev/null 2>&1 || true
             rm -rf "$work"
           }
           trap cleanup EXIT
@@ -236,6 +237,39 @@ jobs:
             --tls-ca-cert-file /tls/ca.crt --tls-auth-clients no \
             --requirepass local-ci-only --maxmemory-policy noeviction --save '' --appendonly no
           python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -k test_combined_runtime_revocation -q
+          # Independent container smoke uses a fresh DB with no ARC schema.
+          docker exec "$DB_CONTAINER" createdb -U rehearsal arc_media_rehearsal
+          docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d arc_media_rehearsal <<'SQL'
+          CREATE ROLE arc_media_probe LOGIN PASSWORD 'local-ci-probe-only';
+          CREATE TABLE public.arc_media_rehearsal_gate (id integer PRIMARY KEY, enabled boolean NOT NULL);
+          INSERT INTO public.arc_media_rehearsal_gate VALUES (1,true);
+          REVOKE CONNECT ON DATABASE arc_media_rehearsal FROM PUBLIC;
+          GRANT CONNECT ON DATABASE arc_media_rehearsal TO arc_media_probe;
+          GRANT USAGE ON SCHEMA public TO arc_media_probe;
+          GRANT SELECT ON public.arc_media_rehearsal_gate TO arc_media_probe;
+          SQL
+          mkdir "$work/probe"
+          openssl rand -hex 32 > "$work/probe/token"
+          cp "$ARC_DB_SSL_ROOT_CERT" "$work/probe/db-ca.crt"
+          cp "$ARC_REDIS_SSL_ROOT_CERT" "$work/probe/redis-ca.crt"
+          chmod 755 "$work/probe"
+          chmod 444 "$work/probe/"*
+          export ARC_MEDIA_REHEARSAL_ACCESS_TOKEN_FILE="$work/probe/token"
+          docker build -f Dockerfile.media-rehearsal -t arc-media-rehearsal:ci .
+          docker run -d --name arc-media-runtime-ci --network host --read-only \
+            --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+            -v "$work/probe:/run/arc-probe:ro" \
+            -e ARC_MEDIA_REHEARSAL_ENABLED=1 \
+            -e ARC_MEDIA_REHEARSAL_DATABASE_URL=postgresql://arc_media_probe:local-ci-probe-only@127.0.0.1:5432/arc_media_rehearsal \
+            -e ARC_MEDIA_REHEARSAL_DB_CA=/run/arc-probe/db-ca.crt \
+            -e ARC_REDIS_SSL_ROOT_CERT=/run/arc-probe/redis-ca.crt \
+            -e ARC_MEDIA_REHEARSAL_ACCESS_TOKEN_FILE=/run/arc-probe/token \
+            -e ARC_CACHE_REDIS_URL -e ARC_QUEUE_REDIS_URL -e ARC_MEDIA_REDIS_URL \
+            arc-media-rehearsal:ci
+          ARC_MEDIA_CONTAINER_CI=1 python scripts/smoke_media_rehearsal_container.py
+          docker stop -t 15 arc-media-runtime-ci
+          test "$(docker inspect -f '{{.State.ExitCode}}' arc-media-runtime-ci)" = 0
+
       - name: Check final revision and application schema
         working-directory: hesabixAPI
         run: |
