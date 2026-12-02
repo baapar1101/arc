@@ -473,8 +473,10 @@ class TelephonyMediaHub:
 		existing_id = self._bridges_by_session.get(session_id)
 		if existing_id and existing_id in self._bridges:
 			bridge = self._bridges[existing_id]
-			if audiosocket_uuid:
-				bridge.audiosocket_uuid = str(audiosocket_uuid)
+			if (bridge_id and bridge_id != existing_id) or (audiosocket_uuid and str(audiosocket_uuid) != bridge.audiosocket_uuid):
+				return None
+			if call_id is not None and bridge.call_id is not None and call_id != bridge.call_id:
+				return None
 			if call_id is not None:
 				bridge.call_id = call_id
 				link.active_call_id = call_id
@@ -494,7 +496,7 @@ class TelephonyMediaHub:
 			state="active",
 		)
 		async with self._lock:
-			if self._clients.get(session_id) is not link or new_id in self._bridges:
+			if self._clients.get(session_id) is not link or new_id in self._bridges or session_id in self._bridges_by_session:
 				return None
 			self._bridges[new_id] = bridge
 			self._bridges_by_session[session_id] = new_id
@@ -521,10 +523,29 @@ class TelephonyMediaHub:
 		reason: str = "hangup",
 		channel: Optional[str] = None,
 		channels: Optional[list] = None,
-	) -> None:
+		require_current: bool = False,
+		expected_bridge_id: Optional[str] = None,
+		expected_audio_uuid: Optional[str] = None,
+		expected_call_id: Optional[int] = None,
+		expected_socket: Any = None,
+	) -> bool:
 		async with self._lock:
-			bridge_id = self._bridges_by_session.pop(session_id, None)
-			bridge = self._bridges.pop(bridge_id, None) if bridge_id else None
+			bridge_id = self._bridges_by_session.get(session_id)
+			bridge = self._bridges.get(bridge_id) if bridge_id else None
+			current_link = self._clients.get(session_id)
+			if expected_socket is not None and (not current_link or current_link.websocket is not expected_socket):
+				return False
+			if require_current and not bridge:
+				return False
+			if expected_bridge_id and (not bridge or bridge.bridge_id != expected_bridge_id):
+				return False
+			if expected_audio_uuid and (not bridge or bridge.audiosocket_uuid != expected_audio_uuid):
+				return False
+			if expected_call_id is not None and (not bridge or bridge.call_id != expected_call_id):
+				return False
+			self._bridges_by_session.pop(session_id, None)
+			if bridge_id:
+				self._bridges.pop(bridge_id, None)
 			link = self._clients.get(session_id)
 			pbx_id = (bridge.pbx_id if bridge else None) or (link.pbx_id if link else None)
 			as_uuid = bridge.audiosocket_uuid if bridge else None
@@ -545,10 +566,13 @@ class TelephonyMediaHub:
 			if channels:
 				payload["channels"] = list(channels)
 			await self.send_to_tunnel(pbx_id, payload)
-		await self.send_to_client(
-			session_id,
-			{"type": "bridge.ended", "bridge_id": bridge_id, "reason": reason},
-		)
+		# A new bridge may have started while the tunnel send was awaiting I/O.
+		if session_id not in self._bridges_by_session:
+			await self.send_to_client(
+				session_id,
+				{"type": "bridge.ended", "bridge_id": bridge_id, "reason": reason},
+			)
+		return True
 
 
 media_hub = TelephonyMediaHub()
