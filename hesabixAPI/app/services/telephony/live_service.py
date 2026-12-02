@@ -171,6 +171,7 @@ def enqueue_control_command(
 	target: Optional[str] = None,
 	pbx_id: Optional[int] = None,
 	session_id: Optional[str] = None,
+	request_id: Optional[str] = None,
 ) -> Dict[str, Any]:
 	if command_type not in ("hangup", "transfer", "hold", "resume"):
 		raise ApiError("INVALID_COMMAND_TYPE", "INVALID_COMMAND_TYPE", http_status=400)
@@ -218,7 +219,6 @@ def enqueue_control_command(
 	if not pbx or not pbx.is_active:
 		raise ApiError("PBX_OFFLINE", "PBX_OFFLINE", http_status=400)
 
-	command_id = str(uuid.uuid4())
 	extra = dict(call.extra_info or {}) if call else {}
 	from app.services.telephony.ami_channels import expand_hangup_channels
 
@@ -236,6 +236,16 @@ def enqueue_control_command(
 		"session_id": session_id or extra.get("session_id"),
 		"audiosocket_uuid": extra.get("audiosocket_uuid"),
 	}
+	from app.services.telephony.command_identity import reserve_command_identity
+	command_id, existing = reserve_command_identity(
+		db, business_id=business_id, pbx_id=pbx.id, user_id=user_id,
+		request_id=request_id, command_type=command_type,
+		call_id=call.id if call else None,
+		intent={"target": target, "extension": extension, "session_id": payload["session_id"]},
+	)
+	if existing is not None:
+		db.commit()
+		return {"ok": True, "command_id": command_id, "type": command_type, "call_id": call.id if call else None}
 	cmd = TelephonyCommand(
 		business_id=business_id,
 		pbx_id=pbx.id,
