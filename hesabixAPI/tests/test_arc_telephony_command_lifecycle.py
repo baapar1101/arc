@@ -207,6 +207,12 @@ def test_gateway_issuer_requires_current_scoped_binding(store, monkeypatch):
         monkeypatch.setattr(db,"get",get)
         assert auth.require_client_issuer(db,ctx,fence,media_ticket="ci-ticket")=="client"
         assert auth.require_connector_issuer(db,fence,connector_token="ci-connector")=="tunnel"
+        from app.services.telephony.gateway_lifecycle import BridgeObservation
+        observation = BridgeObservation(fence.business_id,fence.pbx_id,fence.session_id,
+            fence.call_id,fence.user_id,str(uuid.uuid4()),str(uuid.uuid4()))
+        assert auth.validate_lifecycle_binding(db,ctx,observation,fence)
+        assert not auth.validate_lifecycle_binding(db,ctx,replace(observation,call_id=302),fence)
+
         for wrong in (replace(fence,business_id=202),replace(fence,pbx_id=102),
                       replace(fence,user_id=2),replace(fence,call_id=302),
                       replace(fence,session_id=str(uuid.uuid4()))):
@@ -220,11 +226,14 @@ def test_gateway_issuer_requires_current_scoped_binding(store, monkeypatch):
             auth.require_client_issuer(db,SimpleNamespace(get_user_id=lambda:2),
                                        fence,media_ticket="ci-ticket")
         monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:False)
+        assert not auth.validate_lifecycle_binding(db,ctx,observation,fence)
         with pytest.raises(ApiError):
             auth.require_client_issuer(db,ctx,fence,media_ticket="ci-ticket")
+        monkeypatch.setattr(auth,"has_telephony_perm",lambda *args:True)
         call = db.get(TelephonyCall,301)
         call.status = "completed"
         call.ended_at = now
         db.commit()
+        assert not auth.validate_lifecycle_binding(db,ctx,observation,fence)
         with pytest.raises(ApiError):
             auth.require_live_call_binding(db,fence)
