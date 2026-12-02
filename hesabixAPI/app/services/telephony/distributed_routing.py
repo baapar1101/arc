@@ -73,12 +73,15 @@ class MediaPacket:
             payload = self.payload
         else:
             raise ValueError("Unsupported media payload")
-        return json.dumps({
+        raw = json.dumps({
             "v": 1, "business_id": self.business_id, "pbx_id": self.pbx_id,
             "session_id": str(uuid.UUID(self.session_id)), "direction": self.direction,
             "source_owner": self.source_owner, "target_owner": self.target_owner,
             "kind": self.kind, "payload": payload,
         }, separators=(",", ":"), ensure_ascii=True)
+        if len(raw) > MAX_ENVELOPE_BYTES:
+            raise ValueError("Invalid media envelope size")
+        return raw
 
     @classmethod
     def decode(cls, raw: str | bytes):
