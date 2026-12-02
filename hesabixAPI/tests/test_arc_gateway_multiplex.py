@@ -526,7 +526,7 @@ def test_connector_transport_real_wss_no_restart():
             await asyncio.sleep(0.15)
             assert delivered.empty()
             assert transport.offer_update("remove",members[0])
-            await until(lambda: not transport._awaiting)
+            await until(lambda: not transport.update_pending)
             await exchange(1)
             assert await store.revoke(fences[1])
             await until(lambda: not transport.ready)
