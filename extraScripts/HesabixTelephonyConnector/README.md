@@ -402,3 +402,16 @@ cannot enable Legacy PCM. No automatic rebind. Other PBXs keep their legacy
 behavior. The trusted launcher must explicitly opt in; no live mount or
 production deployment is changed. CI uses a synthetic client socket and real
 TLS Redis, WSS and TCP AudioSocket, not a running Flutter/Asterisk pair.
+
+Unified inbound redirect candidate: with the private evidence relay enabled,
+softphone_bridge_in requires a recent exact HesabixInboundSoftphone UserEvent
+(Uniqueid + Channel), one-use command claim, both journal-confirmed Setvar and
+Redirect responses, the updated relay dialplan's HesabixInboundMediaReady
+UserEvent (same Uniqueid, Channel and AudioUUID), and current physical audio.
+No Linkedid fallback or channel-less Originate fallback in this opt-in path.
+The relay retains at most four spent inbound legs and 128 provisional ringing
+observations with 60-second expiry. Hangup or channel rename invalidates the
+observed leg. Existing backend call/user/PBX authorization remains required;
+legacy deployments without evidence relay keep their previous dispatch path.
+The sample dialplan change must be reviewed and installed on a real PBX before
+this feature can be exercised there. No production dialplan is modified.

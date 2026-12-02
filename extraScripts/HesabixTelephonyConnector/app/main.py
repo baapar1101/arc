@@ -278,17 +278,18 @@ class AmiClient:
 	def hangup(self, channel: str) -> None:
 		self._send({"Action": "Hangup", "Channel": channel, "Cause": "16"})
 
-	def set_var(self, channel: str, variable: str, value: str) -> None:
+	def set_var(self, channel: str, variable: str, value: str, *, action_id: str = "") -> None:
 		self._send(
 			{
 				"Action": "Setvar",
 				"Channel": channel,
 				"Variable": variable,
 				"Value": value,
+				**({"ActionID": action_id} if action_id else {}),
 			}
 		)
 
-	def redirect(self, channel: str, exten: str, context: str = "from-internal") -> None:
+	def redirect(self, channel: str, exten: str, context: str = "from-internal", *, action_id: str = "") -> None:
 		self._send(
 			{
 				"Action": "Redirect",
@@ -296,6 +297,7 @@ class AmiClient:
 				"Exten": exten,
 				"Context": context,
 				"Priority": "1",
+				**({"ActionID": action_id} if action_id else {}),
 			}
 		)
 
@@ -320,10 +322,20 @@ class AmiClient:
 					raw, self._buf = self._buf.split(b"\r\n\r\n", 1)
 					text = raw.decode("utf-8", errors="ignore")
 					ev: Dict[str, str] = {}
+					headers = {}
+					ambiguous = False
 					for line in text.split("\r\n"):
 						if ": " in line:
 							k, v = line.split(": ", 1)
-							ev[k.strip()] = v.strip()
+							k,v = k.strip(),v.strip()
+							lower = k.lower()
+							if lower in ("event","response","actionid","uniqueid","channel","userevent","audiouuid") and lower in headers and headers[lower]!=v:
+								ambiguous = True
+							headers[lower] = v
+							ev[k] = v
+					if ambiguous:
+						# A conflicting identity frame cannot be safely correlated.
+						break
 					if ev:
 						yield ev
 			except socket.timeout:
@@ -905,6 +917,14 @@ def main() -> int:
 							LOG.warning("Command replay rejected; reconciliation required")
 						continue
 					accepted, reason = True, "submitted_to_ami"
+					inbound_intent = None
+					if ctype=="softphone_bridge_in" and evidence is not None:
+						inbound_intent = evidence.claim_inbound(cmd)
+						if inbound_intent is None:
+							journal.complete(cid,accepted=False,reason="unsupported_or_invalid")
+							if api.ack(cid,accepted=False,dispatch_state="unsupported_or_invalid"):
+								journal.mark_acked(cid)
+							continue
 					ami.begin_capture()
 					try:
 						if ctype == "originate":
@@ -979,8 +999,12 @@ def main() -> int:
 								if channel:
 									_remember_channel(session_id, str(channel))
 									# انتقال کانال زنگ‌خور به AudioSocket — UUID را روی کانال ست کن
-									ami.set_var(str(channel), "HSX_UUID", as_uuid)
-									ami.redirect(str(channel), "s", context="hesabix-softphone-relay")
+									if inbound_intent is not None:
+										ami.set_var(str(channel),"HSX_UUID",as_uuid,action_id=as_uuid)
+										ami.redirect(str(channel),"s",context="hesabix-softphone-relay",action_id=as_uuid)
+									else:
+										ami.set_var(str(channel), "HSX_UUID", as_uuid)
+										ami.redirect(str(channel), "s", context="hesabix-softphone-relay")
 								else:
 									ext = str(cmd.get("extension") or "")
 									ami.originate_to_application(
@@ -1045,6 +1069,9 @@ def main() -> int:
 							for action in actions:
 								if action.original_id in action_to_session:
 									action_to_session[action.action_id] = action_to_session[action.original_id]
+						if inbound_intent is not None and not evidence.register_inbound(cid,actions,inbound_intent):
+							journal.uncertain(cid)
+							continue
 						tracker.register(cid, actions)
 					elif actions:
 						journal.uncertain(cid)

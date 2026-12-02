@@ -113,6 +113,63 @@ class CorrelationTests(unittest.TestCase):
             sink.close()
             peer.close()
 
+    def test_inbound_redirect_needs_exact_leg_both_acks_and_dialplan_evidence(self):
+        import json
+        import uuid
+        from ami_dispatch_evidence import DispatchEvidenceSink
+        local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        peer.settimeout(0.1)
+        sid,audio = str(uuid.uuid4()),str(uuid.uuid4())
+        uid,channel = "171.8","PJSIP/ci-0001"
+        sink = DispatchEvidenceSink(local,business_id=1,pbx_id=2,
+            lookup=lambda value,active:(sid,123) if value==audio else None)
+        self.tracker.on_confirmed = sink.confirmed
+        ami = AmiClient("localhost",1,"ci","ci")
+        ami._sock,wire = socket.socketpair()
+        try:
+            cmd = dict(command_id="ci-inbound",session_id=sid,audiosocket_uuid=audio,
+                       call_id=123,uniqueid=uid,channel=channel)
+            self.assertIsNone(sink.claim_inbound(cmd))
+            sink.observe(dict(Event="UserEvent",UserEvent="HesabixInboundSoftphone",
+                              Uniqueid=uid,Channel=channel))
+            self.assertIsNone(sink.claim_inbound(dict(cmd,channel="PJSIP/wrong")))
+            intent = sink.claim_inbound(cmd)
+            self.assertIsNotNone(intent)
+            self.assertIsNone(sink.claim_inbound(cmd))
+            self.assertEqual(self.journal.claim(cmd),"execute")
+            ami.begin_capture()
+            ami.set_var(channel,"HSX_UUID",audio,action_id=audio)
+            ami.redirect(channel,"s",context="hesabix-softphone-relay",action_id=audio)
+            actions = ami.end_capture()
+            self.assertTrue(sink.register_inbound(cmd["command_id"],actions,intent))
+            self.assertTrue(self.tracker.register(cmd["command_id"],actions))
+            self.event(actions[0])
+            sink.flush()
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            self.event(actions[1])
+            sink.flush()
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            sink.observe(dict(Event="UserEvent",UserEvent="HesabixInboundMediaReady",
+                              Uniqueid="wrong",Channel=channel,AudioUUID=audio))
+            sink.flush()
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            sink.observe(dict(Event="UserEvent",UserEvent="HesabixInboundMediaReady",
+                              Uniqueid=uid,Channel=channel,AudioUUID=audio))
+            sink.flush()
+            body = json.loads(peer.recv(2048))
+            self.assertEqual((body["action_id"],body["unique_id"],body["audio_uuid"]),
+                             (actions[1].action_id,uid,audio))
+            sink.observe(dict(Event="Hangup",Uniqueid=uid))
+            self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="ended"))
+        finally:
+            ami.close()
+            wire.close()
+            sink.close()
+            peer.close()
+
     def test_immediate_rejection(self):
         action, = self.register("Redirect")
         self.event(action, response="Error")

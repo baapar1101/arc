@@ -20,8 +20,10 @@ exten => _X.,1,NoOp(Hesabix Softphone Relay for ${EXTEN})
  same => n,AudioSocket(${HSX_UUID},127.0.0.1:9092)
  same => n,Hangup()
 
-exten => s,1,NoOp(Hesabix Softphone Relay s HSX_UUID=${HSX_UUID})
+exten => s,1,NoOp(Hesabix Softphone Relay s)
  same => n,Set(HSX_UUID=${IF($["${HSX_UUID}"=""]?${UNIQUEID}:${HSX_UUID})})
+ ; Required additional evidence for the opt-in unified inbound path.
+ same => n,UserEvent(HesabixInboundMediaReady,AudioUUID: ${HSX_UUID})
  same => n,AudioSocket(${HSX_UUID},127.0.0.1:9092)
  same => n,Hangup()
 

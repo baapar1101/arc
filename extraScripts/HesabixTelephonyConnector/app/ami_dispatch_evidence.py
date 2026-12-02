@@ -32,6 +32,10 @@ class DispatchEvidenceSink:
         self._seen = set()
         self._ended = set()
         self._closed = False
+        self._inbound = {}
+        self._intents = {}
+        self._redirect_ready = {}
+        self._spent_inbound = set()
 
     @classmethod
     def inherited(cls,fd,**kwargs):
@@ -44,21 +48,75 @@ class DispatchEvidenceSink:
             sock.close()
             raise
 
+    @staticmethod
+    def _header(value):
+        return (isinstance(value,str) and 0<len(value)<=256 and value.isascii()
+                and all(32<ord(c)<127 for c in value))
+
+    def claim_inbound(self,command):
+        """One use of an exact, recently observed inbound dialplan leg."""
+        if self._closed or len(self._spent_inbound)>=4:
+            return None
+        try:
+            uid,channel = command["uniqueid"],command["channel"]
+            sid,audio = _uuid(command["session_id"]),_uuid(command["audiosocket_uuid"])
+            call = command["call_id"]
+            if (not self._header(uid) or not self._header(channel)
+                    or type(call) is not int or call<1):
+                return None
+        except (KeyError,ValueError,TypeError,AttributeError):
+            return None
+        record = self._inbound.get(uid)
+        if (record is None or uid in self._spent_inbound or uid in self._ended
+                or record[0]!=channel or time.monotonic()>=record[1]):
+            return None
+        self._spent_inbound.add(uid)
+        self._inbound.pop(uid,None)
+        return (uid,channel,sid,audio,call,time.monotonic()+60)
+
+    def register_inbound(self,command_id,actions,intent):
+        """Trusted dispatcher only, immediately after capturing the wire actions."""
+        if (self._closed or len(self._intents)>=4 or command_id in self._intents
+                or len(actions)!=2 or [a.kind.lower() for a in actions]!=["setvar","redirect"]
+                or any(a.original_id!=intent[3] for a in actions)
+                or actions[0].action_id==actions[1].action_id):
+            return False
+        self._intents[command_id] = (tuple(a.action_id for a in actions),intent)
+        return True
+
     def confirmed(self,command_id,actions):
         # Called only after a successful durable journal transition.
-        if self._closed or len(actions)!=1 or len(self._seen)>=4:
+        if self._closed or len(self._seen)>=4:
             return
-        action = actions[0]
-        uid = action.originate_uniqueid
-        if (action.kind.lower()!="originate" or action.outcome!="accepted"
-                or action.ambiguous_identity or not uid or uid in self._ended
-                or uid in self._pending or uid in self._active
-                or action.action_id in self._seen):
+        inbound = self._intents.pop(command_id,None)
+        leg = None
+        if inbound is not None:
+            ids,leg = inbound
+            uid,channel,session,audio,call,deadline = leg
+            if (tuple(a.action_id for a in actions)!=ids
+                    or [a.kind.lower() for a in actions]!=["setvar","redirect"]
+                    or any(a.outcome!="accepted" for a in actions)
+                    or time.monotonic()>=deadline):
+                return
+            action = actions[1]
+        elif len(actions)==1:
+            action = actions[0]
+            uid = action.originate_uniqueid
+            if (action.kind.lower()!="originate" or action.outcome!="accepted"
+                    or action.ambiguous_identity):
+                return
+            try:
+                audio = _uuid(action.original_id)
+            except (ValueError,TypeError,AttributeError):
+                return
+        else:
+            return
+        if (not self._header(uid) or uid in self._ended or uid in self._pending
+                or uid in self._active or action.action_id in self._seen):
             return
         try:
-            audio = _uuid(action.original_id)
             identity = self.lookup(audio,False)
-            if identity is None:
+            if identity is None or (leg is not None and identity!=(session,call)):
                 return
             session,call = identity
             _uuid(session)
@@ -70,7 +128,7 @@ class DispatchEvidenceSink:
         body = {"type":"confirmed","business_id":self.scope[0],"pbx_id":self.scope[1],
             "command_id":command_id,"action_id":action.action_id,"unique_id":uid,
             "session_id":session,"audio_uuid":audio,"call_id":call}
-        self._pending[uid] = (body,time.monotonic()+5)
+        self._pending[uid] = (body,time.monotonic()+5,leg)
 
     def _send(self,body):
         try:
@@ -86,7 +144,32 @@ class DispatchEvidenceSink:
         if self._closed:
             return
         headers = {str(k).lower():str(v) for k,v in event.items()}
-        if headers.get("event","").lower()=="hangup":
+        kind = headers.get("event","").lower()
+        uid,channel = headers.get("uniqueid"),headers.get("channel")
+        if kind=="userevent" and self._header(uid) and self._header(channel):
+            event_name = headers.get("userevent")
+            if event_name=="HesabixInboundSoftphone" and uid not in self._ended and uid not in self._spent_inbound:
+                previous = self._inbound.get(uid)
+                if previous is not None and previous[0]!=channel:
+                    self._inbound.pop(uid,None)
+                    self._ended.add(uid)
+                elif previous is None and len(self._inbound)<128:
+                    self._inbound[uid] = (channel,time.monotonic()+60)
+            elif event_name=="HesabixInboundMediaReady" and uid in self._spent_inbound and uid not in self._ended:
+                try:
+                    audio = _uuid(headers.get("audiouuid"))
+                except (ValueError,TypeError,AttributeError):
+                    return
+                previous = self._redirect_ready.get(uid)
+                if previous is not None and previous!=(channel,audio):
+                    self._redirect_ready.pop(uid,None)
+                    self._ended.add(uid)
+                    self._pending.pop(uid,None)
+                else:
+                    self._redirect_ready[uid] = (channel,audio)
+        if kind in ("hangup","rename"):
+            if kind=="rename" and uid not in self._spent_inbound and uid not in self._inbound:
+                return
             uid = headers.get("uniqueid")
             if uid and len(uid)<=256 and uid.isascii():
                 # Bound even unrelated hangup evidence; overflow closes relay,
@@ -95,6 +178,8 @@ class DispatchEvidenceSink:
                     self.close()
                     return
                 self._ended.add(uid)
+                self._inbound.pop(uid,None)
+                self._redirect_ready.pop(uid,None)
                 self._pending.pop(uid,None)
                 body = self._active.pop(uid,None)
                 if body is not None:
@@ -103,9 +188,18 @@ class DispatchEvidenceSink:
     def flush(self):
         if self._closed:
             return
-        for uid,(body,deadline) in list(self._pending.items()):
-            if time.monotonic()>=deadline:
+        now = time.monotonic()
+        for uid,(_,deadline) in list(self._inbound.items()):
+            if now>=deadline:
+                self._inbound.pop(uid,None)
+        for cid,(_,intent) in list(self._intents.items()):
+            if now>=intent[-1]:
+                self._intents.pop(cid,None)
+        for uid,(body,deadline,leg) in list(self._pending.items()):
+            if now>=deadline:
                 self._pending.pop(uid,None)
+                continue
+            if leg is not None and self._redirect_ready.get(uid)!=(leg[1],leg[3]):
                 continue
             try:
                 identity = self.lookup(body["audio_uuid"],True)
@@ -125,4 +219,7 @@ class DispatchEvidenceSink:
             self._closed = True
             self._pending.clear()
             self._active.clear()
+            self._inbound.clear()
+            self._intents.clear()
+            self._redirect_ready.clear()
             self.sock.close()
