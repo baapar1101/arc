@@ -33,7 +33,7 @@ def store():
         schema_translate_map={None: schema}), expire_on_commit=False)
     with engine.begin() as conn:
         conn.execute(sa.text(f"CREATE SCHEMA {schema}"))
-        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections", "api_keys", "business_permissions", "users", "businesses"):
+        for table in ("telephony_commands", "telephony_calls", "telephony_softphone_sessions", "telephony_pbx_connections", "api_keys", "business_permissions", "users", "businesses", "telephony_extensions", "telephony_user_extensions", "telephony_team_supervisors"):
             conn.execute(sa.text(f"CREATE TABLE {schema}.{table} (LIKE public.{table} INCLUDING ALL)"))
     pbx = SimpleNamespace(id=101, business_id=201)
     def command(i, *, business=201, pbx_id=101, status="pending", expires=60, payload=None):
@@ -440,4 +440,198 @@ def test_revocation_wakeup_failure_closes_all_coordinators():
         with pytest.raises(RuntimeError):
             await wakeup.revalidate()
         assert first.closed and second.closed
+    asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv("ARC_MEDIA_COMBINED_CI") != "1", reason="combined disposable PostgreSQL and Redis only")
+@pytest.mark.parametrize("change", ["logout", "connector_rotation", "permission", "call_end"])
+def test_combined_runtime_revocation(store, monkeypatch, change):
+    """Actual DB rows, committed NOTIFY, Redis authority and routed ASGI frames."""
+    import asyncio
+    import psycopg2
+    from starlette.websockets import WebSocket
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.business import Business, BusinessType, BusinessField
+    from adapters.db.models.business_permission import BusinessPermission
+    from adapters.db.models.user import User
+    from adapters.db.models.telephony import TelephonyPbxConnection, TelephonyCall, TelephonySoftphoneSession
+    from adapters.db.repositories.api_key_repo import ApiKeyRepository
+    from app.core.auth_dependency import AuthContext
+    from app.core.security import hash_api_key
+    from app.services.telephony import gateway_authorization as auth, gateway_credentials as credentials
+    from app.services.telephony.distributed_gateway import MediaGateway
+    from app.services.telephony.gateway_grants import BridgeGrantStore
+    from app.services.telephony.gateway_lifecycle_host import CredentialBoundLifecycle
+    from app.services.telephony.gateway_revocation_events import install_rehearsal_notifications
+    from app.services.telephony.gateway_runtime import IntegratedMediaRuntime, build_rehearsal_app
+    from app.services.telephony.gateway_supervisor import GatewaySupervisor
+    from app.services.telephony.media_hub import TelephonyMediaHub, SoftphoneClientLink
+    from app.services.telephony.distributed_ownership import ownership_key
+    from tests.test_arc_media_gateway import ready_client
+
+    assert os.getenv("ARC_REDIS_TLS_CI") == "1"
+    sid,bid,audio = [str(uuid.uuid4()) for _ in range(3)]
+    with store.engine.begin() as conn:
+        assert conn.scalar(sa.text("SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()")) is True
+        install_rehearsal_notifications(conn,store.schema)
+    with store.factory.begin() as db:
+        db.add_all([
+            User(id=1,password_hash="synthetic-not-a-password",referral_code="ci-operator",app_permissions={}),
+            User(id=2,password_hash="synthetic-not-a-password",referral_code="ci-owner",app_permissions={}),
+            Business(id=201,name="CI synthetic",business_type=BusinessType.COMPANY,
+                     business_field=BusinessField.SERVICE,owner_id=2),
+            BusinessPermission(id=1,business_id=201,user_id=1,
+                business_permissions={"join":True,"telephony":{"softphone":True}}),
+            ApiKey(id=91,user_id=1,key_type="session",key_hash=hash_api_key("ci-key")),
+            TelephonyPbxConnection(id=101,business_id=201,name="synthetic",
+                connector_token_hash=hash_api_key("ci-connector"),is_active=True),
+            TelephonyCall(id=301,business_id=201,pbx_id=101,asterisk_uniqueid="ci-call",
+                direction="outbound",status="answered",assigned_user_id=1),
+            TelephonySoftphoneSession(id=1,session_id=sid,business_id=201,pbx_id=101,
+                user_id=1,extension="100",mode="relay",state="in_call",call_id=301,
+                media_ticket_hash=hash_api_key("ci-ticket"),expires_at=datetime.utcnow()+timedelta(minutes=2)),
+        ])
+    # Licensing is the only authorization dependency substituted. User, key,
+    # membership, permission, PBX, call and session queries remain real.
+    monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
+    monkeypatch.setattr(auth.telephony_service,"check_telephony_plugin_active",lambda db,business: business==201)
+
+    class LegacySocket:
+        def __init__(self):
+            self.messages = []
+        async def close(self,**kwargs):
+            pass
+        async def send_json(self,payload):
+            self.messages.append(payload)
+
+    class Peer:
+        def __init__(self,app,token):
+            self.incoming,self.outgoing = asyncio.Queue(),asyncio.Queue()
+            self.incoming.put_nowait({"type":"websocket.connect"})
+            scope = {"type":"websocket","path":"/media/rehearsal","root_path":"",
+                     "scheme":"ws","query_string":b"","headers":[],"subprotocols":[],
+                     "asgi":{"version":"3.0","spec_version":"2.4"}}
+            self.task = asyncio.create_task(app(scope,self.incoming.get,self.outgoing.put))
+            self.token = token
+
+        async def receive(self):
+            return await asyncio.wait_for(self.outgoing.get(),timeout=5)
+
+        async def connect(self):
+            assert (await self.receive())["type"] == "websocket.accept"
+            await self.incoming.put({"type":"websocket.receive","text":self.token})
+            assert (await self.receive())["type"] == "websocket.send"
+
+        async def close(self):
+            if not self.task.done():
+                self.task.cancel()
+            await asyncio.gather(self.task,return_exceptions=True)
+
+    async def scenario():
+        redis = await ready_client()
+        grants = BridgeGrantStore(redis)
+        hub = TelephonyMediaHub()
+        runtime = None
+        listener = None
+        peers = []
+        try:
+            legacy_tunnel,legacy_client = LegacySocket(),LegacySocket()
+            await hub.register_tunnel(business_id=201,pbx_id=101,websocket=legacy_tunnel)
+            await hub.register_client(SoftphoneClientLink(sid,201,101,1,"100",legacy_client))
+            assert await hub.ensure_bridge_active(session_id=sid,bridge_id=bid,
+                                                audiosocket_uuid=audio,call_id=301)
+            capture = hub.capture_active_bridge(sid)
+            assert capture
+            obs = capture[0]
+            with store.factory() as db:
+                ctx = AuthContext(user=db.get(User,1),api_key_id=91,business_id=201,db=db)
+                client = credentials.capture_client(db,ctx,obs,api_key="ci-key",media_ticket="ci-ticket")
+                connector = credentials.capture_connector(db,obs,connector_token="ci-connector")
+            host = CredentialBoundLifecycle(hub,capture,client,connector,grants,store.factory)
+            args,kwargs = store.engine.dialect.create_connect_args(store.engine.url)
+            listener = psycopg2.connect(*args,**kwargs)
+            listener.autocommit = True
+            assert listener.info.ssl_in_use
+            runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+                store=grants,hub=hub,hosts=[host],listener_connection=listener)
+            app = build_rehearsal_app(runtime)
+            async with app.router.lifespan_context(app):
+                handle = runtime.handle_for(host)
+                assert runtime.ready and handle
+                # Trusted issuance callbacks still run the production credential capture checks.
+                async def client_role(fence):
+                    with store.factory() as db:
+                        ctx = AuthContext(user=db.get(User,1),api_key_id=91,business_id=201,db=db)
+                        snapshot = credentials.capture_client(db,ctx,obs,api_key="ci-key",media_ticket="ci-ticket")
+                        return "client" if snapshot == client else None
+                async def tunnel_role(fence):
+                    with store.factory() as db:
+                        snapshot = credentials.capture_connector(db,obs,connector_token="ci-connector")
+                        return "tunnel" if snapshot == connector else None
+                client_token = await runtime.issue(handle,authorize=client_role)
+                tunnel_token = await runtime.issue(handle,authorize=tunnel_role)
+                pending_token = await runtime.issue(handle,authorize=client_role)
+                assert client_token and tunnel_token and pending_token
+                one,two = Peer(app,client_token),Peer(app,tunnel_token)
+                peers.extend([one,two])
+                await one.connect()
+                await two.connect()
+                for source,target,frame in ((one,two,b"\x01\x00"*160),(two,one,b"\x02\x00"*160)):
+                    await source.incoming.put({"type":"websocket.receive","bytes":frame})
+                    assert (await target.receive())["bytes"] == frame
+
+                # Track an actual listener wakeup, not just periodic validation.
+                wake = asyncio.Event()
+                original = runtime.pump.wakeup.revalidate
+                async def observed():
+                    await original()
+                    wake.set()
+                monkeypatch.setattr(runtime.pump.wakeup,"revalidate",observed)
+                with store.factory() as db:
+                    db.get(ApiKey,91).revoked_at = datetime.utcnow()
+                    db.flush()
+                    db.rollback()
+                await asyncio.sleep(0.15)
+                assert not wake.is_set() and runtime.handle_for(host) is handle
+
+                def commit_change():
+                    with store.factory() as db:
+                        if change == "logout":
+                            assert ApiKeyRepository(db).revoke_session(91,1)
+                            return
+                        if change == "connector_rotation":
+                            db.get(TelephonyPbxConnection,101).connector_token_hash = hash_api_key("rotated")
+                        elif change == "permission":
+                            db.get(BusinessPermission,1).business_permissions = {"join":True,"telephony":{"softphone":False}}
+                        else:
+                            row = db.get(TelephonyCall,301)
+                            row.status = "completed"
+                            row.ended_at = datetime.utcnow()
+                        db.commit()
+                await asyncio.to_thread(commit_change)
+                await asyncio.wait_for(wake.wait(),timeout=5)
+                assert runtime.handle_for(host) is None
+                assert await redis.get(handle.fence.key) is None
+                assert await grants.consume(pending_token) is None
+                assert await grants.consume(client_token) is None
+                assert await runtime.issue(handle,authorize=client_role) is None
+                for peer in (one,two):
+                    message = await peer.receive()
+                    assert message["type"] == "websocket.close" and message["code"] == 1008
+                    await asyncio.wait_for(peer.task,timeout=5)
+                assert await redis.get(ownership_key(201,101,"client",sid)) is None
+                assert await redis.get(ownership_key(201,101,"tunnel")) is None
+                assert not any(m.get("type") == "bridge.stop" for m in legacy_tunnel.messages)
+                assert runtime.health()["active_bridges"] == 0
+                assert runtime.health()["active_sockets"] == 0
+            assert listener.closed
+            assert runtime.health()["state"] == "closed"
+        finally:
+            if runtime is not None:
+                await runtime.close()
+            elif listener is not None and not listener.closed:
+                listener.close()
+            for peer in peers:
+                await peer.close()
+            await redis.aclose()
     asyncio.run(scenario())
