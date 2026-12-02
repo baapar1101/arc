@@ -70,3 +70,11 @@ class MediaOwnershipRegistry:
 
     def release(self, lease: MediaLease):
         return bool(self.client.eval(_RELEASE, 1, lease.key, lease.owner))
+
+
+def bridge_fence_key(business_id: int, pbx_id: int, session_id: str):
+    # Separate namespace from socket ownership. The value is an immutable
+    # authorization generation, not a PBX-side fencing token.
+    return ownership_key(business_id, pbx_id, "client", session_id).replace(
+        "arc:media:owner:v1:", "arc:media:bridge:v1:", 1
+    )
