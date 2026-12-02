@@ -418,3 +418,140 @@ def test_connector_adapter_interoperates_with_dynamic_gateway():
             await a.aclose()
             await b.aclose()
     asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1" or not os.getenv("ARC_MEDIA_WSS_CERT"),
+                    reason="disposable TLS Redis and loopback WSS only")
+def test_connector_transport_real_wss_no_restart():
+    import socket
+    import ssl
+    import sys
+    import time
+    from pathlib import Path
+    import uvicorn
+    from starlette.applications import Starlette
+    from starlette.routing import WebSocketRoute
+    connector_app = Path(__file__).resolve().parents[2] / "extraScripts/HesabixTelephonyConnector/app"
+    sys.path.insert(0,str(connector_app))
+    try:
+        from media_multiplex import LocalMember
+        from media_multiplex_transport import MultiplexTransport
+    finally:
+        sys.path.remove(str(connector_app))
+
+    async def until(predicate, timeout=5):
+        end = time.monotonic()+timeout
+        while time.monotonic()<end:
+            if predicate():
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError("Expected transport state not observed")
+
+    async def scenario():
+        a,b = await ready_client(),await ready_client()
+        first,second = GatewaySupervisor(MediaGateway(a)),GatewaySupervisor(MediaGateway(b))
+        store,remote = TunnelSessionStore(a),TunnelSessionStore(b)
+        tenant = uuid.uuid4().int%(2**30)+1
+        peers,fences,members = [],[],[]
+        current = {}
+        delivered = asyncio.Queue()
+        sock = socket.socket()
+        sock.bind(("127.0.0.1",0))
+        sock.listen(16)
+        server = server_task = transport = transport_task = None
+        try:
+            await first.start()
+            await second.start()
+            async def route(ws):
+                await serve_multiplex_tunnel(ws,second,remote,dynamic=True)
+            app = Starlette(routes=[WebSocketRoute("/media/multiplex",route)])
+            config = uvicorn.Config(app,host="127.0.0.1",port=sock.getsockname()[1],
+                ssl_certfile=os.environ["ARC_MEDIA_WSS_CERT"],
+                ssl_keyfile=os.environ["ARC_MEDIA_WSS_KEY"],
+                lifespan="off",log_level="error",access_log=False,ws="websockets",
+                ws_max_size=4132,ws_max_queue=8,ws_per_message_deflate=False)
+            server = uvicorn.Server(config)
+            server_task = asyncio.create_task(server.serve(sockets=[sock]))
+            await until(lambda: server.started)
+            for i in range(2):
+                fence = await store.open_bridge(business_id=tenant,pbx_id=1,
+                    session_id=str(uuid.uuid4()),call_id=i+1,user_id=i+1,ttl_ms=30000)
+                assert fence
+                fences.append(fence)
+                member = LocalMember(fence.session_id,fence.bridge_id,str(uuid.uuid4()),
+                    object(),time.monotonic()+20)
+                members.append(member)
+                current[member.audio_uuid] = member.audio_connection
+                peer = Peer(first,{},await store.issue(fence,role="client"),store=store)
+                peers.append(peer)
+                assert (await peer.connect())["type"]=="websocket.send"
+            def is_current(member):
+                return current.get(member.audio_uuid) is member.audio_connection
+            def on_pcm(member,pcm):
+                delivered.put_nowait((member,pcm))
+            url = "wss://127.0.0.1:"+str(sock.getsockname()[1])+"/media/multiplex"
+            token = await store.issue_bundle(fences[:1])
+            # A trusted CA is required. Default roots do not trust this CI CA;
+            # failed TLS must not consume the bundle or admit a tunnel.
+            bad = MultiplexTransport(url,ca_file=None,members=members[:1],
+                is_audio_current=is_current,on_pcm=on_pcm)
+            with pytest.raises(ssl.SSLCertVerificationError):
+                await bad.run(token)
+            assert not second.gateway._bindings
+            transport = MultiplexTransport(url,ca_file=os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+                members=members[:1],is_audio_current=is_current,on_pcm=on_pcm)
+            transport_task = asyncio.create_task(transport.run(token))
+            await until(lambda: transport.ready)
+            binding = next(iter(second.gateway._bindings.values()))[0]
+
+            async def exchange(i):
+                member = members[i]
+                pcm = bytes([i+1,0])*160
+                assert transport.offer_pcm(member,member.audio_connection,pcm)
+                assert (await peers[i].receive())["bytes"]==pcm
+                await peers[i].pcm(pcm)
+                received = await asyncio.wait_for(delivered.get(),3)
+                assert received==(member,pcm)
+
+            await exchange(0)
+            update = await store.issue_update(fences[1],binding.lease,action="add")
+            assert transport.offer_update("add",members[1],ticket=update)
+            assert not transport.offer_update("add",members[1],ticket=update)
+            await until(lambda: transport.member_current(members[1]))
+            await exchange(1)
+            # A replaced local physical binding cannot send or receive media.
+            current[members[0].audio_uuid] = object()
+            assert not transport.offer_pcm(members[0],members[0].audio_connection,b"\x01\x00")
+            await peers[0].pcm(b"\x01\x00")
+            await asyncio.sleep(0.15)
+            assert delivered.empty()
+            assert transport.offer_update("remove",members[0])
+            await until(lambda: not transport._awaiting)
+            await exchange(1)
+            assert await store.revoke(fences[1])
+            await until(lambda: not transport.ready)
+            # Server may close immediately after the final revoke.
+            await asyncio.wait_for(transport_task,5)
+            assert not transport.offer_pcm(members[1],members[1].audio_connection,b"\x01\x00")
+            with pytest.raises(RuntimeError):
+                await transport.run(token)
+            await until(lambda: not second.gateway._bindings)
+        finally:
+            if transport and transport_task and not transport_task.done():
+                transport.stop()
+            if transport_task:
+                await asyncio.gather(transport_task,return_exceptions=True)
+            if server:
+                server.should_exit=True
+            if server_task:
+                await asyncio.wait_for(server_task,5)
+            sock.close()
+            for peer in peers:
+                await peer.dispose()
+            for fence in fences:
+                await store.revoke(fence)
+            await first.close()
+            await second.close()
+            await a.aclose()
+            await b.aclose()
+    asyncio.run(scenario())
