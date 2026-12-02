@@ -129,8 +129,44 @@ async def resolve_discovery(plan, discover):
     return replace(plan,members=tuple(grants),discovery_scope=None)
 
 
+class AdmissionWindow:
+    """Bounded, single-use UUID admission shared with AudioSocket reader threads."""
+    def __init__(self, grants):
+        self._lock = threading.Lock()
+        self._permits = {g.audio_uuid:g.expires_at for g in grants}
+        self._seen = set(self._permits)
+
+    def allow(self, grant, deadline):
+        with self._lock:
+            if (grant.audio_uuid in self._seen or len(self._seen)>=68
+                    or len(self._permits)>=4 or deadline<=time.monotonic()):
+                return False
+            self._seen.add(grant.audio_uuid)
+            self._permits[grant.audio_uuid] = min(grant.expires_at,deadline)
+            return True
+
+    def admit(self, audio_uuid):
+        with self._lock:
+            deadline = self._permits.pop(audio_uuid,None)
+            return deadline is not None and time.monotonic()<deadline
+
+    def discard(self, audio_uuid):
+        with self._lock:
+            self._permits.pop(audio_uuid,None)
+
+    def seen(self):
+        with self._lock:
+            return tuple(self._seen)
+
+
+def detach(bridge, member):
+    bridge.unbind(member)
+    bridge.server.shutdown_exact(member.audio_uuid,member.audio_connection)
+
+
 async def maintain_members(bridge, transport, members, worker, *, independent=False,
-                           plan=None, acquire_update=None):
+                           plan=None, acquire_update=None, admission=None,
+                           discovery_plan=None, discover=None):
     """Poll exact physical membership on the owner loop, serialize removals.
 
     An expired or detached member is locally muted immediately. Only a
@@ -139,6 +175,9 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
     active = {m.session_id:m for m in members}
     removing = None
     renewal = None
+    adding = None
+    pending = {}
+    next_discovery = 0.0
     was_ready = False
     while not worker.done():
         if not was_ready:
@@ -152,6 +191,13 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
                 if not all(transport.member_current(m) for m in active.values()):
                     return False
             else:
+                if adding is not None and not transport.update_pending:
+                    new = adding
+                    adding = None
+                    if transport.contains_member(new):
+                        active[new.session_id] = new
+                    else:
+                        detach(bridge,new)
                 if renewal is not None and not transport.update_pending:
                     old,new = renewal
                     renewal = None
@@ -187,7 +233,7 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
                         return False
                     removing = member
                 if (acquire_update is not None and not transport.update_pending
-                        and removing is None and renewal is None):
+                        and removing is None and renewal is None and adding is None):
                     # One HTTPS request and one WSS control at a time.
                     due = sorted((m for m in active.values()
                                   if transport.member_current(m)
@@ -219,29 +265,94 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
                             # No retries or resurrection. Other sessions may survive.
                             bridge.unbind(old)
                             bridge.server.shutdown_exact(old.audio_uuid,old.audio_connection)
+                if discover is not None:
+                    # Only authorized candidates may open one physical socket.
+                    now = time.monotonic()
+                    for sid,(grant,deadline) in list(pending.items()):
+                        if now>=deadline or now>=grant.expires_at:
+                            admission.discard(grant.audio_uuid)
+                            pending.pop(sid)
+                    # Also close a late registration that raced an expired permit.
+                    keep = {m.audio_uuid for m in active.values()}
+                    keep.update(g.audio_uuid for g,_ in pending.values())
+                    if adding is not None:
+                        keep.add(adding.audio_uuid)
+                    for audio_uuid in admission.seen():
+                        if audio_uuid not in keep:
+                            conn = bridge.server.connection_identity(audio_uuid)
+                            if conn is not None:
+                                bridge.server.shutdown_exact(audio_uuid,conn)
+                    idle = (not transport.update_pending and removing is None
+                            and renewal is None and adding is None)
+                    if idle and len(active)<4:
+                        for sid,(grant,deadline) in list(pending.items()):
+                            conn = bridge.server.connection_identity(grant.audio_uuid)
+                            if conn is None:
+                                continue
+                            pending.pop(sid)
+                            admission.discard(grant.audio_uuid)
+                            tunnel_id = transport.tunnel_id
+                            started = time.monotonic()
+                            try:
+                                if tunnel_id is None or started>=deadline or started>=grant.expires_at:
+                                    raise ValueError("Expired admission")
+                                candidate = LocalMember(sid,grant.generation,grant.audio_uuid,conn,grant.expires_at)
+                                result = await asyncio.wait_for(
+                                    acquire_update(plan,tunnel_id,candidate,"add"),3)
+                                if (not isinstance(result,dict) or set(result)!={"ticket","ttl_ms"}
+                                        or not isinstance(result["ticket"],str)
+                                        or not TOKEN.fullmatch(result["ticket"])
+                                        or type(result["ttl_ms"]) is not int
+                                        or not 1000<=result["ttl_ms"]<=15000
+                                        or transport.tunnel_id!=tunnel_id
+                                        or time.monotonic()>=deadline
+                                        or time.monotonic()>=candidate.expires_at
+                                        or not bridge.server.is_connection_current(grant.audio_uuid,conn)):
+                                    raise ValueError("Invalid or stale addition")
+                                new = replace(candidate,expires_at=started+result["ttl_ms"]/1000)
+                                bridge.bind(new)
+                                if not transport.offer_update("add",new,ticket=result["ticket"]):
+                                    bridge.unbind(new)
+                                    raise ValueError("Addition not admitted")
+                                adding = new
+                            except Exception:
+                                bridge.server.shutdown_exact(grant.audio_uuid,conn)
+                            break
+                        # Discovery is read-only; failed polls never extend a
+                        # current grant, or cause retry of a spent admission.
+                        if (adding is None and not transport.update_pending
+                                and len(active)+len(pending)<4 and now>=next_discovery):
+                            next_discovery = now+1
+                            try:
+                                snapshot = await resolve_discovery(discovery_plan,discover)
+                            except Exception:
+                                snapshot = None
+                            if snapshot is not None and transport.ready:
+                                for grant in snapshot.members:
+                                    if len(active)+len(pending)>=4:
+                                        break
+                                    if grant.session_id in active or grant.session_id in pending:
+                                        continue
+                                    deadline = min(grant.expires_at,time.monotonic()+5)
+                                    if admission.allow(grant,deadline):
+                                        pending[grant.session_id] = (grant,deadline)
         await asyncio.sleep(0.01)
     await worker
     return was_ready
 
 
 async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independent=False,
-                     acquire_update=None):
+                     acquire_update=None, discovery_plan=None, discover=None):
     """Run one bundle; optionally detach members independently, never reconnect."""
     if plan.discovery_scope is not None or not 1 <= len(plan.members) <= 4:
         raise ValueError("Resolved authorized bundle required")
     if acquire_update is not None and not independent:
         raise ValueError("Renewal requires independent lifecycle mode")
-    remaining = {grant.audio_uuid for grant in plan.members}
-    admission_lock = threading.Lock()
-
-    def admit(audio_uuid):
-        with admission_lock:
-            if audio_uuid not in remaining:
-                return False
-            remaining.remove(audio_uuid)
-            return True
-
-    bridge = AudioSocketMultiplexBridge(admit=admit, port=plan.audio_port)
+    if discover is not None and (not independent or acquire_update is None
+                                 or discovery_plan is None or discovery_plan.discovery_scope is None):
+        raise ValueError("Dynamic discovery requires authenticated lifecycle mode")
+    admission = AdmissionWindow(plan.members)
+    bridge = AudioSocketMultiplexBridge(admit=admission.admit, port=plan.audio_port)
     worker = None
     try:
         bridge.server.start()
@@ -284,7 +395,8 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independ
         worker = asyncio.create_task(transport.run(token))
         token = None
         return await maintain_members(bridge,transport,members,worker,independent=independent,
-                                      plan=plan,acquire_update=acquire_update)
+                                      plan=plan,acquire_update=acquire_update,
+                                      admission=admission,discovery_plan=discovery_plan,discover=discover)
     finally:
         bridge.close()
         if worker is not None:
@@ -304,6 +416,7 @@ def rehearsal_main():
             resolved = plan
             acquire = None
             renew = None
+            poll = None
             if plan.bundle_token is None:
                 try:
                     from .media_multiplex_issuer import acquire_ticket, discover_members, acquire_update
@@ -313,8 +426,10 @@ def rehearsal_main():
                 if plan.discovery_scope is not None:
                     resolved = await resolve_discovery(plan,discover_members)
                     renew = acquire_update
+                    poll = discover_members
             return await run_bundle(resolved,acquire_ticket=acquire,
-                independent=plan.discovery_scope is not None,acquire_update=renew)
+                independent=plan.discovery_scope is not None,acquire_update=renew,
+                discovery_plan=plan if poll else None,discover=poll)
         return 0 if asyncio.run(execute()) else 1
     except KeyboardInterrupt:
         return 130

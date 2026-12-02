@@ -73,6 +73,11 @@ class AuthorizationWakeup:
         if not 1 <= len(self.coordinators) <= 4:
             raise ValueError("Invalid rehearsal coordinator count")
 
+    def add_coordinator(self, coordinator):
+        if len(self.coordinators)>=4 or any(c is coordinator for c in self.coordinators):
+            raise ValueError("Invalid additional coordinator")
+        self.coordinators += (coordinator,)
+
     async def revalidate(self):
         results = await asyncio.gather(
             *(coordinator.tick() for coordinator in self.coordinators),

@@ -102,6 +102,38 @@ class IntegratedMediaRuntime:
                 await self.close()
             raise
 
+    async def register_host(self, host):
+        """Trusted in-process enrollment only; never accepts client-created observations.
+
+        A runtime admits at most four distinct lifecycle hosts over its lifetime.
+        Newly enrolled workers are supervised and notification revalidation sees
+        them before the initial authorization is claimed.
+        """
+        async with self._transition:
+            if (not self.ready or len(self.hosts)>=4 or any(h is host for h in self.hosts)
+                    or host.hub is not self.hub or host.coordinator.store is not self.store
+                    or any(h.coordinator is host.coordinator for h in self.hosts)):
+                return None
+            self.hosts += (host,)
+            self.pump.wakeup.add_coordinator(host.coordinator)
+            try:
+                handle = await host.activate()
+                if handle is None or not self.ready:
+                    await host.close()
+                    return None
+                self._handles[handle.fence.value] = (host,handle)
+                task = asyncio.create_task(host.coordinator.run(),name="arc-media-lifecycle")
+                self._workers.append(task)
+                def stopped(worker):
+                    if self._state=="running":
+                        self._failed = True
+                        self._request_stop()
+                task.add_done_callback(stopped)
+                return handle
+            except BaseException:
+                await host.close()
+                raise
+
     async def _watch(self):
         # Any worker exit is unexpected while the runtime is running.
         await asyncio.wait(self._workers,return_when=asyncio.FIRST_COMPLETED)

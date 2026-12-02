@@ -308,3 +308,14 @@ the tunnel. The initial 64-control budget remains unchanged; this is not an
 unlimited-duration production call implementation. Client-side media grants
 still have their independent lifecycle, and automatic member addition is not
 enabled yet.
+
+Discovery mode polls authorized members while the tunnel is active (at most
+once per second when capacity and control availability permit). Each new UUID
+gets one admission window of at most five seconds. Exact local socket evidence
+is required before a fresh action-bound add ticket is acquired; WSS ACK controls
+remote eligibility. Spent UUIDs cannot be readmitted; the lifetime cap is 68
+UUIDs and four simultaneous members. Backend IntegratedMediaRuntime.register_host
+is a trusted in-process enrollment method, limited to four distinct hosts over
+the runtime lifetime; no public bridge-creation or AMI integration is provided.
+Read-only discovery failures do not extend existing authorization. A rejected
+addition is not retried. Legacy and manual plans remain unchanged.

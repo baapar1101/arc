@@ -15,7 +15,7 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from media_multiplex import pack_amx2, unpack_amx2
-from media_multiplex_runtime import parse_plan, run_bundle
+from media_multiplex_runtime import parse_plan, run_bundle, AdmissionWindow, Grant
 
 
 def make_plan(ca, port, ws_port):
@@ -47,6 +47,22 @@ class PlanTests(unittest.TestCase):
             data["discovery"]["pbx_id"] = True
             with self.assertRaises(ValueError):
                 parse(data)
+
+    def test_dynamic_admission_is_single_use_and_expires(self):
+        from unittest.mock import patch
+        now = time.monotonic()
+        grant = Grant(str(uuid.uuid4()),str(uuid.uuid4()),str(uuid.uuid4()),now+10)
+        window = AdmissionWindow(())
+        self.assertFalse(window.admit(grant.audio_uuid))
+        self.assertTrue(window.allow(grant,now+2))
+        self.assertTrue(window.admit(grant.audio_uuid))
+        self.assertFalse(window.admit(grant.audio_uuid))
+        self.assertFalse(window.allow(grant,now+3))
+        second = Grant(str(uuid.uuid4()),str(uuid.uuid4()),str(uuid.uuid4()),now+10)
+        self.assertTrue(window.allow(second,now+2))
+        with patch("media_multiplex_runtime.time.monotonic",return_value=now+3):
+            self.assertFalse(window.admit(second.audio_uuid))
+        self.assertFalse(window.allow(second,now+5))
 
     def test_auto_ticket_plan(self):
         with tempfile.NamedTemporaryFile() as ca:

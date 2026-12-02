@@ -315,10 +315,11 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
     async def scenario():
         redis = await ready_client()
         store, hub, listener = TunnelSessionStore(redis), Hub(), Listener()
-        first, second = Host(hub, store), Host(hub, store)
+        first, second, third = Host(hub, store), Host(hub, store), Host(hub, store)
         second.observation = replace(second.observation, business_id=first.observation.business_id)
+        third.observation = replace(third.observation, business_id=first.observation.business_id)
         secret = "hsx_tel_disposable_gateway_ci"
-        for host in (first, second):
+        for host in (first, second, third):
             host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
             host.validate = host.coordinator.validate
         runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
@@ -378,6 +379,7 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                         response = await http.post("/media/session-discovery",json=scope,
                             headers={"Authorization":"Bearer "+credential})
                         assert response.status_code == 403
+                discovery_plan = plan
                 plan = await resolve_discovery(plan,discover_members)
                 assert {g.session_id for g in plan.members} == {h.fence.session_id for h in handles}
                 # Discovery order is canonical UUID order, not host registration.
@@ -390,11 +392,18 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                 renewal_requests = []
                 async def renew(p,tunnel_id,member,action):
                     result = await acquire_update(p,tunnel_id,member,action)
-                    renewal_requests.append((member.session_id,tunnel_id))
+                    if action == "renew":
+                        renewal_requests.append((member.session_id,tunnel_id))
+                    return result
+                discovered_third = asyncio.Event()
+                async def poll(p):
+                    result = await discover_members(p)
+                    if any(m["session_id"]==third.observation.session_id for m in result):
+                        discovered_third.set()
                     return result
                 connector_task = asyncio.create_task(run_bundle(plan,
                     listener_ready=listener_ready,acquire_ticket=acquire_ticket,
-                    independent=True,acquire_update=renew))
+                    independent=True,acquire_update=renew,discovery_plan=discovery_plan,discover=poll))
                 await asyncio.wait_for(listener_ready.wait(),3)
                 for grant in plan.members:
                     reader, writer = await asyncio.open_connection("127.0.0.1",audio_port)
@@ -438,6 +447,34 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                     assert (await peers[i].receive())["bytes"] == pcm
                     await peers[i].incoming.put({"type":"websocket.receive","bytes":pcm})
                     assert await asyncio.wait_for(reader.readexactly(3+len(pcm)),3)==frame(16,pcm)
+                # A newly trusted host joins after WSS startup, not in the first bundle.
+                tid = next(iter(runtime._tunnels))
+                third_handle = await runtime.register_host(third)
+                assert third_handle
+                token = await runtime.issue(third_handle,authorize=client_role)
+                third_peer = Peer(runtime,token)
+                peers.append(third_peer)
+                assert (await third_peer.connect())["type"]=="websocket.send"
+                await asyncio.wait_for(discovered_third.wait(),5)
+                await asyncio.sleep(0.1)
+                new_reader,new_writer = await asyncio.open_connection("127.0.0.1",audio_port)
+                audio.append((new_reader,new_writer))
+                new_writer.write(frame(1,uuid.UUID(third.observation.audio_uuid).bytes))
+                await new_writer.drain()
+                await wait_until(lambda: tid in runtime._tunnels and
+                    third_handle.fence.session_id in runtime._tunnels[tid][1])
+                pcm = b"\x37\x00"*160
+                new_writer.write(frame(16,pcm))
+                await new_writer.drain()
+                assert (await third_peer.receive())["bytes"]==pcm
+                await third_peer.incoming.put({"type":"websocket.receive","bytes":pcm})
+                assert await asyncio.wait_for(new_reader.readexactly(3+len(pcm)),3)==frame(16,pcm)
+                assert list(runtime._tunnels)==[tid]
+                # Remove the newly added socket; original sessions stay active.
+                new_writer.close()
+                await new_writer.wait_closed()
+                await wait_until(lambda: tid in runtime._tunnels and
+                    third_handle.fence.session_id not in runtime._tunnels[tid][1])
                 audio[0][1].close()
                 await audio[0][1].wait_closed()
                 await asyncio.sleep(0.25)
