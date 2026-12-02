@@ -415,3 +415,16 @@ observed leg. Existing backend call/user/PBX authorization remains required;
 legacy deployments without evidence relay keep their previous dispatch path.
 The sample dialplan change must be reviewed and installed on a real PBX before
 this feature can be exercised there. No production dialplan is modified.
+
+Independent client lease recovery candidate: the explicitly enabled distributed
+client router permits at most three admission attempts per bridge fence
+(initial attempt plus two recovery attempts), with 250/500ms backoff on
+confirmed contention. Each recovery revalidates fresh credentials under the
+lifecycle lock, exact authenticated WebSocket/capture and current Redis fence,
+then claims a new client lease with SET NX and a fresh owner. A confirmed
+opted-in client lease loss is isolated by renew_all; standard/tunnel lease loss,
+Redis I/O failure, revoked bridge, socket replacement or uncertain WebSocket
+write remain fail-closed. No old lease or media ticket is replayed; no PBX
+command is executed. This does not recover a disconnected physical AudioSocket
+or entire Multiplex tunnel; those need new trusted enrollment. CI exercises
+real disposable TLS Redis and two independent in-process client sockets.

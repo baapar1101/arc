@@ -122,6 +122,11 @@ class BridgeLifecycleCoordinator:
                     pass
                 raise
 
+    async def confirm_current(self,handle):
+        """Fresh serialized check for recovery; never claims or renews a fence."""
+        async with self._lock:
+            return bool(self.current(handle) and await self._valid(handle) and self.current(handle))
+
     async def issue(self, handle, *, authorize):
         """Host supplies a fresh credential check returning the permitted role."""
         async with self._lock:

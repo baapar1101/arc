@@ -24,6 +24,7 @@ if redis.call('GET', KEYS[3]) ~= ARGV[5] then return -1 end
 class Binding:
     lease: MediaLease
     connection: object
+    recoverable: bool = False
 
 
 @dataclass(frozen=True)
@@ -98,7 +99,9 @@ class MediaGateway:
                 raise GatewayUnavailable("Media subscription not confirmed")
             self._state = "ready"
 
-    async def bind(self, business_id, pbx_id, kind, connection, session_id=None):
+    async def bind(self, business_id, pbx_id, kind, connection, session_id=None, *, recoverable=False):
+        if type(recoverable) is not bool or (recoverable and kind!="client"):
+            raise ValueError("Only explicitly scoped client leases may recover")
         key = ownership_key(business_id, pbx_id, kind, session_id)
         async with self._lock:
             self._require_ready()
@@ -112,7 +115,7 @@ class MediaGateway:
             started = time.monotonic()
             if not await self._io(self.redis.set(key, owner, nx=True, px=self.ttl_ms)):
                 return None
-            binding = Binding(MediaLease(key, owner), connection)
+            binding = Binding(MediaLease(key, owner), connection, recoverable)
             self._bindings[key] = (binding, started + self.ttl_ms / 1000)
             self._require_ready()  # subscription failure may race the SET reply
             return binding
@@ -145,9 +148,15 @@ class MediaGateway:
             self._require_ready()
             started = time.monotonic()
             items = list(self._bindings.values())
-            if any(deadline <= started for _, deadline in items):
+            if any(deadline <= started and not b.recoverable for b,deadline in items):
                 self._state = "failed"
                 return False
+            # Never renew an expired local generation. Opt-in client bindings
+            # may be isolated, but their old remote owner expires naturally.
+            for b,deadline in items:
+                if deadline<=started:
+                    self._bindings.pop(b.lease.key,None)
+            items = [(b,deadline) for b,deadline in items if deadline>started]
             if not items:
                 # Also check command-side connectivity when no socket is bound.
                 if not await self._io(self.redis.ping()):
@@ -158,14 +167,21 @@ class MediaGateway:
                 for binding, _ in items:
                     pipe.eval(_RENEW, 1, binding.lease.key, binding.lease.owner, self.ttl_ms)
                 results = await self._io(pipe.execute())
-            if not self.ready or len(results) != len(items) or any(result != 1 for result in results):
+            if (not self.ready or len(results)!=len(items)
+                    or any(result not in (0,1) for result in results)):
                 self._state = "failed"
                 return False
-            if any(deadline <= time.monotonic() for _, deadline in items):
-                self._state = "failed"
-                return False
-            for binding, _ in items:
-                self._bindings[binding.lease.key] = (binding, started + self.ttl_ms / 1000)
+            now = time.monotonic()
+            for (binding,deadline),result in zip(items,results):
+                if result!=1 or deadline<=now:
+                    if not binding.recoverable:
+                        self._state = "failed"
+                        return False
+                    # Confirmed owner mismatch or expired local authority.
+                    # No overwrite, compare-delete of a replacement, or reuse.
+                    self._bindings.pop(binding.lease.key,None)
+                    continue
+                self._bindings[binding.lease.key] = (binding,started+self.ttl_ms/1000)
             return True
 
     async def unbind(self, binding):

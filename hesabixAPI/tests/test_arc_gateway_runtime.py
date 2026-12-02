@@ -973,3 +973,104 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
             tls.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_client_lease_recovery_is_independent_bounded_and_freshly_authorized():
+    from dataclasses import replace
+    from app.services.telephony.media_hub import TelephonyMediaHub,SoftphoneClientLink
+    from app.services.telephony.distributed_ownership import ownership_key
+
+    class LocalSocket:
+        def __init__(self):
+            self.frames = asyncio.Queue()
+        async def send_json(self,payload):
+            pass
+        async def send_bytes(self,payload):
+            self.frames.put_nowait(payload)
+        async def close(self,**kwargs):
+            pass
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = BridgeGrantStore(redis),TelephonyMediaHub(),Listener()
+        first,second = Host(hub,store),Host(hub,store)
+        second.observation = replace(second.observation,business_id=first.observation.business_id)
+        scope = (first.observation.business_id,first.observation.pbx_id)
+        await hub.register_tunnel(business_id=scope[0],pbx_id=scope[1],websocket=LocalSocket())
+        for host in (first,second):
+            o = host.observation
+            link = SoftphoneClientLink(o.session_id,o.business_id,o.pbx_id,o.user_id,"100",LocalSocket())
+            await hub.register_client(link)
+            assert await hub.ensure_bridge_active(session_id=o.session_id,bridge_id=o.bridge_id,
+                audiosocket_uuid=o.audio_uuid,call_id=o.call_id)
+            host.capture = hub.capture_active_bridge(o.session_id)
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[first,second],listener_connection=listener,
+            distributed_client_scope=scope)
+        sid1,sid2 = first.observation.session_id,second.observation.session_id
+        key1 = ownership_key(*scope,"client",sid1)
+        # A real Redis SET NX conflict, never forcibly removed by the router.
+        foreign = str(uuid.uuid4())+":"+uuid.uuid4().hex
+        tunnel = None
+        try:
+            assert await redis.set(key1,foreign,nx=True,px=15000)
+            await runtime.start()
+            router = runtime.client_router
+            h1,h2 = runtime.handle_for(first),runtime.handle_for(second)
+            await wait_until(lambda: sid2 in router._bindings and router._attempts.get(h1.fence.value)==1)
+            assert sid1 not in router._bindings
+            old2 = router._bindings[sid2][2]
+            existing = await redis.get(key1)
+            assert existing in (foreign,foreign.encode())
+            # Simulate release by the actual prior owner, not by recovery.
+            from app.services.telephony.distributed_ownership import _RELEASE
+            assert await redis.eval(_RELEASE,1,key1,foreign)==1
+            await wait_until(lambda: sid1 in router._bindings)
+            old1 = router._bindings[sid1][2]
+            assert router._attempts[h1.fence.value]==2
+            assert router._bindings[sid2][2] is old2
+            assert old1.lease.owner!=foreign
+            tunnel = await runtime.supervisor.bind(*scope,"tunnel",object())
+            assert tunnel
+            pcm = b"\x13\x00"*160
+            async def exchange(host,handle):
+                link = host.capture[1]
+                await hub.forward_media_client_to_tunnel(link.session_id,pcm,expected_socket=link.websocket)
+                for _ in range(100):
+                    delivery = runtime.supervisor.take_for(tunnel)
+                    if delivery is not None:
+                        assert delivery.packet.session_id==link.session_id
+                        assert delivery.packet.payload==pcm
+                        break
+                    await asyncio.sleep(.01)
+                else:
+                    raise AssertionError("Missing PCM")
+                assert await runtime.supervisor.publish(tunnel,business_id=scope[0],pbx_id=scope[1],
+                    session_id=link.session_id,direction="tunnel_to_client",kind="pcm",payload=pcm,
+                    bridge_id=handle.fence.bridge_id,fence_value=handle.fence.value)
+                assert await asyncio.wait_for(link.websocket.frames.get(),2)==hub.pack_pcm_frame(
+                    link.session_id,pcm,direction_type=2)
+            await exchange(first,h1)
+            # Confirmed loss of a single opted-in client lease, not Redis I/O failure.
+            assert await redis.eval(_RELEASE,1,key1,old1.lease.owner)==1
+            assert await runtime.supervisor.gateway.renew_all()
+            assert not runtime.supervisor.is_current(old1)
+            await exchange(second,h2)
+            await wait_until(lambda: sid1 in router._bindings and router._bindings[sid1][2] is not old1)
+            new1 = router._bindings[sid1][2]
+            assert new1.lease.owner!=old1.lease.owner
+            assert router._attempts[h1.fence.value]==3
+            assert router._bindings[sid2][2] is old2 and runtime.ready
+            await exchange(first,h1)
+            # Exhausted recovery budget plus revoked fence cannot rebind.
+            await first.coordinator.end(h1)
+            await wait_until(lambda: sid1 not in router._bindings)
+            assert not await runtime.supervisor.gateway.renew(old1)
+            assert router._attempts[h1.fence.value]==3
+            await exchange(second,h2)
+        finally:
+            await runtime.close()
+            await redis.eval("if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end return 0",
+                1,key1,foreign)
+            await redis.aclose()
+    asyncio.run(scenario())
