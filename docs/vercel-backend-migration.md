@@ -67,3 +67,12 @@ The candidate MediaRouter uses a dedicated node channel, with an atomic Redis ow
 ### Durable PBX command dispatch
 
 The existing telephony_commands table is reused, with transaction-scoped per-business/PBX locks for polling and acknowledgement. Sent commands are not automatically replayed because HTTP response loss cannot establish whether the connector executed them. First terminal acknowledgement wins; pending commands cannot be acknowledged. Optional caller request_id UUIDs are supported by DTMF (REST and WebSocket) and call-control REST, scoped to business, PBX and user. Same UUID with changed intent conflicts; old clients without a UUID still generate independent commands. DTMF requires an owned matching session/call or a call assigned to the caller. The frontend has not yet been changed to persist request UUIDs across retries. Existing PBX/connector behavior and live bridge state have not been tested; durable connector-side deduplication, uncertain-delivery reconciliation and distributed call-state/bridge lifecycle still block activation. No schema migration or production routing change is included.
+
+
+### Flutter command identities
+
+The Flutter TelephonyApi now attaches a UUID to each call-control and DTMF REST intent. A transport attempt uses the same immutable top-level request body; callers may explicitly pass requestId to reuse an intent identity. Deliberate repeated keypad presses are separate intents. SoftphoneEngine no longer enqueues the same DTMF through both WebSocket and REST.
+
+ARC_TELEPHONY_IDEMPOTENT_RETRY is a compile-time Dart define, false by default. Enable only for a deployment verified to enforce request_id idempotency on every relevant backend replica. The opt-in path performs at most one retry of a transport exception without an HTTP response, while the original authenticated store/key/business remain current. It never retries an HTTP rejection or cancellation. No offline command queue or automatic replay after reconnect/restart is introduced. A new user action is not automatically treated as a retry of an earlier uncertain command.
+
+The existing hangup_media WebSocket path is separate from the REST command journal and still requires lifecycle reconciliation; a shared request UUID on REST alone does not make the direct media-tunnel hangup exactly-once. Originate/answer and other legacy command paths are also outside this frontend request-identity change. Do not enable the retry build define or publish a production frontend until backend rollout and integrated call lifecycle tests pass.
