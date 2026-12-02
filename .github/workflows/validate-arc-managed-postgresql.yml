@@ -173,6 +173,13 @@ jobs:
               first.close()
               second.close()
           PY
+      - name: Validate quick-sale ownership and recovery on isolated PostgreSQL
+        working-directory: hesabixAPI
+        env:
+          ARC_QUICK_SALE_CI: '1'
+          ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+          ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+        run: python -m pytest --noconftest tests/test_arc_quick_sale_recovery.py -q
       - name: Check final revision and application schema
         working-directory: hesabixAPI
         run: |
