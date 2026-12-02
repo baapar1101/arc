@@ -535,3 +535,14 @@ inventory validation live in a separate install.sh. CI checks both shell
 scripts and the Python test syntax before Docker build, and preserves build
 and runtime logs even when either stage fails. The image still runs without
 external networking, with all capabilities dropped and no production secrets.
+
+Asterisk core startup correction (after successful image build with Asterisk
+20.6.0): the disposable configuration incorrectly used /var/lib/asterisk as
+astdatadir, whereas Ubuntu packages core-en_US.xml under /usr/share/asterisk.
+The installer now derives the data root from the actual installed core XML
+inventory and requires a nonempty file. Runtime checks readability as the
+asterisk user; astvarlibdir, astcachedir, astdbdir and astkeydir stay private
+and writable in the temporary workspace. A test-only EID is configured for
+the network-none container and Stasis receives an explicit bounded threadpool
+configuration. No core subsystem is disabled. Successful startup and real call
+execution still require the new CI result; no production PBX modifications.

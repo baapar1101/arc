@@ -22,4 +22,15 @@ for name in app_audiosocket res_audiosocket app_echo app_userevent pbx_config fu
 done
 printf '%s\n' "$moddir" >/arc-asterisk-module-dir
 printf 'Verified module directory: %s\n' "$moddir"
+# Asterisk's core XML is required during Stasis initialization; it is
+# packaged under /usr/share on Ubuntu, not necessarily the upstream default.
+mapfile -t docs < <(dpkg-query -L asterisk | awk '/\/documentation\/core-en_US[.]xml$/ { print }' | sort -u)
+if [[ "${#docs[@]}" != 1 ]]; then
+  echo "Expected exactly one packaged Asterisk core XML file" >&2
+  exit 1
+fi
+datadir="$(dirname "$(dirname "${docs[0]}")")"
+test -s "$datadir/documentation/core-en_US.xml"
+printf '%s\n' "$datadir" >/arc-asterisk-data-dir
+printf 'Verified core XML directory: %s/documentation\n' "$datadir"
 rm -rf /var/lib/apt/lists/*

@@ -11,9 +11,14 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
-mkdir -p "$work/etc" "$work/run" "$work/log" "$work/spool" "$work/db"
+mkdir -p "$work/etc" "$work/run" "$work/log" "$work/spool" "$work/db" "$work/cache" "$work/keys" "$work/varlib"
 moddir="$(cat /arc-asterisk-module-dir)"
+datadir="$(cat /arc-asterisk-data-dir)"
 test -d "$moddir"
+# Check readability under the actual unprivileged runtime UID.
+test -r "$datadir/documentation/core-en_US.xml"
+test -s "$datadir/documentation/core-en_US.xml"
+printf 'Asterisk data directory: %s\n' "$datadir"
 printf 'Asterisk module directory: %s\n' "$moddir"
 for module in res_timing_timerfd res_audiosocket app_audiosocket app_echo app_userevent pbx_config codec_ulaw codec_alaw bridge_simple func_logic; do
   test -f "$moddir/$module.so" || { echo "Missing required module: $module" >&2; exit 1; }
@@ -22,10 +27,11 @@ cat >"$work/asterisk.conf" <<EOF
 [directories]
 astetcdir => $work/etc
 astmoddir => $moddir
-astvarlibdir => /var/lib/asterisk
+astvarlibdir => $work/varlib
+astcachedir => $work/cache
 astdbdir => $work/db
-astkeydir => /var/lib/asterisk
-astdatadir => /var/lib/asterisk
+astkeydir => $work/keys
+astdatadir => $datadir
 astagidir => /usr/share/asterisk/agi-bin
 astspooldir => $work/spool
 astrundir => $work/run
@@ -33,6 +39,15 @@ astlogdir => $work/log
 [options]
 nocolor = yes
 verbose = 0
+; Locally administered EID for this network-none test instance only.
+entityid = 02:00:00:00:00:01
+EOF
+cat >"$work/etc/stasis.conf" <<'EOF'
+[threadpool]
+initial_size=5
+max_size=20
+idle_timeout_sec=20
+[declined_message_types]
 EOF
 cat >"$work/etc/modules.conf" <<'EOF'
 [modules]
@@ -63,7 +78,7 @@ write=system,call,originate,command
 EOF
 cat >"$work/etc/logger.conf" <<'EOF'
 [logfiles]
-console => warning,error
+console => notice,warning,error
 EOF
 # Use the repository's actual relay context unchanged, including UserEvent.
 cp /arc/relay.conf "$work/etc/extensions.conf"
