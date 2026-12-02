@@ -348,6 +348,17 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 				continue
 			if target_bridge and not target_session and not media_hub.tunnel_owns_bridge(business_id, pbx_id, target_bridge):
 				continue
+			if payload.get("type") == "bridge.media_detached":
+				call_id = payload.get("call_id")
+				audio_uuid = payload.get("audiosocket_uuid")
+				if (target_session and type(call_id) is int and call_id > 0
+						and isinstance(audio_uuid, str) and audio_uuid):
+					await media_hub.detach_media(
+						target_session, business_id=business_id, pbx_id=pbx_id,
+						call_id=call_id, audio_uuid=audio_uuid,
+						tunnel_id=tunnel.tunnel_id, tunnel_socket=websocket,
+					)
+				continue
 			await _handle_tunnel_control(pbx_id, payload)
 	except WebSocketDisconnect:
 		pass
