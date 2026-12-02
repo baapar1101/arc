@@ -35,6 +35,7 @@ LOG = logging.getLogger("hesabix.telephony.connector")
 
 try:
 	from ami_response_tracker import Action, AmiResponseTracker
+	from ami_dispatch_evidence import DispatchEvidenceSink
 	from bridge_journal import BridgeJournal
 	from command_journal import CommandJournal
 	from media_audiosocket import AudioSocketServer
@@ -42,6 +43,7 @@ try:
 except ImportError:
 	# وقتی به‌صورت پکیج از parent اجرا شود
 	from app.ami_response_tracker import Action, AmiResponseTracker
+	from app.ami_dispatch_evidence import DispatchEvidenceSink
 	from app.bridge_journal import BridgeJournal
 	from app.command_journal import CommandJournal  # type: ignore
 	from app.media_audiosocket import AudioSocketServer  # type: ignore
@@ -456,6 +458,7 @@ def main() -> int:
 			LOG.error("Persistent bridge journal unavailable; connector refused to start")
 			journal.close()
 			return 1
+	evidence = None
 	tracker = AmiResponseTracker(journal)
 	if journal.uncertain_count():
 		LOG.warning("Uncertain command dispatches require operator reconciliation: %d", journal.uncertain_count())
@@ -781,6 +784,38 @@ def main() -> int:
 	except Exception as e:
 		LOG.error("شروع AudioSocket ناموفق: %s — Softphone Relay کار نمی‌کند تا پورت آزاد شود.", e)
 
+	# Optional, inherited local rehearsal relay; disabled in normal deployments.
+	def _dispatch_identity(audio_uuid, require_active):
+		with media_lock:
+			sid = as_uuid_to_session.get(audio_uuid)
+			if not sid or session_to_as_uuid.get(sid) != audio_uuid:
+				return None
+			call_id = session_to_call_id.get(sid)
+			if type(call_id) is not int or call_id < 1 or bridge_journal is None:
+				return None
+			state = bridge_journal.state(audio_uuid)
+			if state not in ("prepared","active"):
+				return None
+			if require_active and (state != "active" or not audio_server.has_connection(audio_uuid)):
+				return None
+			return sid,call_id
+
+	if "ARC_AMI_EVIDENCE_FD" in os.environ:
+		try:
+			if bridge_journal is None:
+				raise ValueError("Bridge journal required")
+			evidence = DispatchEvidenceSink.inherited(os.environ["ARC_AMI_EVIDENCE_FD"],
+				business_id=api.business_id,pbx_id=api.pbx_id,lookup=_dispatch_identity)
+			tracker.on_confirmed = evidence.confirmed
+		except Exception:
+			LOG.error("Private AMI evidence relay unavailable; connector refused to start")
+			audio_server.stop()
+			ami.close()
+			if bridge_journal is not None:
+				bridge_journal.close()
+			journal.close()
+			return 1
+
 	media_enabled = os.environ.get("MEDIA_TUNNEL_ENABLED", "1") != "0"
 	if media_enabled:
 		tunnel = MediaTunnelClient(
@@ -805,8 +840,12 @@ def main() -> int:
 	last_media_ping = 0.0
 	try:
 		for ev in ami.read_events():
+			if evidence is not None:
+				evidence.observe(ev)
 			tracker.observe(ev)
 			tracker.expire()
+			if evidence is not None:
+				evidence.flush()
 			now = time.time()
 			if now - last_hb > 60:
 				api.heartbeat(status="ok", media_tunnel=bool(tunnel_ref.get("client") and tunnel_ref["client"].connected))
@@ -1030,6 +1069,8 @@ def main() -> int:
 		try:
 			tracker.disconnect()
 		finally:
+			if evidence is not None:
+				evidence.close()
 			client = tunnel_ref.get("client")
 			if client:
 				client.stop()

@@ -16,6 +16,8 @@ class Action:
     original_id: str = ""
     response: str = ""
     originate_result: str = ""
+    originate_uniqueid: str = ""
+    ambiguous_identity: bool = False
 
     @property
     def outcome(self):
@@ -33,11 +35,12 @@ class Action:
 
 
 class AmiResponseTracker:
-    def __init__(self, journal, timeout=180):
+    def __init__(self, journal, timeout=180, *, on_confirmed=None):
         self.journal = journal
         self.timeout = timeout
         self.pending = {}
         self.by_action = {}
+        self.on_confirmed = on_confirmed
 
     def register(self, command_id, actions):
         if not actions or len(actions) > 32 or command_id in self.pending:
@@ -76,6 +79,14 @@ class AmiResponseTracker:
             field, value = "originate_result", response
         else:
             return
+        if field == "originate_result" and value == "success":
+            uid = headers.get("uniqueid","")
+            if (not uid or len(uid)>256 or not uid.isascii()
+                    or any(ord(c)<33 or ord(c)==127 for c in uid)
+                    or (action.originate_uniqueid and action.originate_uniqueid!=uid)):
+                action.ambiguous_identity = True
+            else:
+                action.originate_uniqueid = uid
         previous = getattr(action, field)
         if previous and previous != value:
             self.journal.uncertain(command_id)
@@ -90,6 +101,8 @@ class AmiResponseTracker:
             return
         elif all(result == "accepted" for result in outcomes):
             self.journal.complete(command_id, accepted=True, reason="ami_confirmed")
+            if self.on_confirmed is not None:
+                self.on_confirmed(command_id,tuple(actions))
         elif len(outcomes) == 1 and outcomes[0] == "rejected":
             self.journal.complete(command_id, accepted=False, reason="ami_rejected")
         else:

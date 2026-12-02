@@ -330,3 +330,19 @@ handles without sending PBX commands. No Linkedid/channel-name fallback,
 reconnect, production mount, or live PBX credential provisioning is enabled.
 This is not yet wired to main.py command dispatch or actual Asterisk; CI uses
 a disposable AMI-protocol TCP peer, Redis TLS and synthetic capture objects.
+
+Opt-in AMI dispatcher evidence: a trusted local launcher may pass a connected
+AF_UNIX SOCK_SEQPACKET socketpair descriptor via ARC_AMI_EVIDENCE_FD, with
+ARC_BRIDGE_JOURNAL_ENABLED=1. The actual Connector main loop sends confirmed
+single-Originate identities only after durable ami_confirmed command outcome,
+exact wire ActionID and Uniqueid, current journal mapping and physical audio
+connection. It waits at most five seconds for local media readiness. Hangup
+is matched by Uniqueid only; disconnect closes the relay. The backend
+run_dispatch_evidence(observer,sock,resolve_host) requires a separately trusted
+credential-bound host resolver, independently matches the full capture, and
+revokes enrolled members on EOF. No raw credentials cross this pipe. A full
+queue or send failure closes the relay; no replay. Redirect/Setvar inbound
+paths remain unsupported by this evidence mode. The trusted launcher's
+credential resolver and actual PBX/Multiplex co-location are still required;
+no service starts this receiver or passes an FD by default. Legacy command
+execution and media remain unchanged with the opt-in disabled.

@@ -8,6 +8,8 @@ events are only additional evidence; they cannot construct a bridge or fence.
 from __future__ import annotations
 
 import asyncio
+import json
+import socket
 from dataclasses import dataclass, field
 import uuid
 
@@ -81,19 +83,7 @@ class AmiLifecycleObserver:
             self._prepared.pop(aid)
             if event.get("Response")!="Success":
                 return False
-            host = prepared.host
-            if not host.hub.active_bridge_capture_is_current(host.capture):
-                return False
-            handle = await self.runtime.register_host(host)
-            if handle is None:
-                return False
-            # Retain exact handle even if the post-registration capture fails.
-            self._active[aid] = (prepared,handle)
-            if (handle.observation!=host.capture[0]
-                    or not host.hub.active_bridge_capture_is_current(host.capture)):
-                await self._retire(aid)
-                return False
-            return True
+            return await self._activate(prepared)
         if kind=="Hangup":
             uid = event.get("Uniqueid")
             # Never use Linkedid, extension, channel string or a session ID
@@ -106,6 +96,29 @@ class AmiLifecycleObserver:
                     await self._retire(aid)
                     return True
         return False
+
+    async def accept_confirmed(self,prepared):
+        """Trusted local dispatcher confirmation, not a public event endpoint."""
+        self._owner()
+        if not self.prepare(prepared):
+            return False
+        self._prepared.pop(prepared.action_id,None)
+        return await self._activate(prepared)
+
+    async def _activate(self,prepared):
+        aid = prepared.action_id
+        host = prepared.host
+        if not host.hub.active_bridge_capture_is_current(host.capture):
+            return False
+        handle = await self.runtime.register_host(host)
+        if handle is None:
+            return False
+        self._active[aid] = (prepared,handle)
+        if (handle.observation!=host.capture[0]
+                or not host.hub.active_bridge_capture_is_current(host.capture)):
+            await self._retire(aid)
+            return False
+        return True
 
     async def _retire(self,aid):
         prepared,handle = self._active.pop(aid)
@@ -196,3 +209,73 @@ async def run_ami_observer(observer, *, port, username, secret):
                     await asyncio.wait_for(writer.wait_closed(),1)
                 except (OSError,TimeoutError):
                     pass
+
+
+async def run_dispatch_evidence(observer,sock,resolve_host):
+    """Consume a trusted inherited socketpair; no network/HTTP entry point.
+
+    resolve_host is supplied by the trusted launcher and returns a separately
+    authenticated credential-bound host for an exact current MediaHub capture.
+    A dispatcher packet can never create credentials or an observation.
+    Do not run this and the independent AMI reader on the same observer.
+    """
+    observer._owner()
+    if observer._running or observer._closed:
+        raise RuntimeError("AMI observer cannot restart")
+    observer._running = True
+    accepted = {}
+    try:
+        if (sock.family!=socket.AF_UNIX
+                or sock.getsockopt(socket.SOL_SOCKET,socket.SO_TYPE)!=socket.SOCK_SEQPACKET
+                or not callable(resolve_host)):
+            raise ValueError("Private inherited evidence socket required")
+        sock.getpeername()
+        sock.setblocking(False)
+        def unique(pairs):
+            data = dict(pairs)
+            if len(data)!=len(pairs):
+                raise ValueError("Duplicate evidence field")
+            return data
+        while True:
+            raw = await observer._loop.sock_recv(sock,2049)
+            if not raw:
+                return
+            if len(raw)>2048:
+                raise ValueError("Evidence packet too large")
+            data = json.loads(raw.decode("ascii"),object_pairs_hook=unique)
+            if not isinstance(data,dict) or set(data)!={
+                    "type","business_id","pbx_id","command_id","action_id",
+                    "unique_id","session_id","audio_uuid","call_id"}:
+                raise ValueError("Invalid evidence packet")
+            if (any(type(data[k]) is not int or data[k]<1 for k in ("business_id","pbx_id","call_id"))
+                    or (data["business_id"],data["pbx_id"])!=observer.scope
+                    or data["type"] not in ("confirmed","ended")):
+                raise ValueError("Invalid evidence scope")
+            for k in ("command_id","action_id","unique_id"):
+                _header(data[k])
+            for k in ("session_id","audio_uuid"):
+                if str(uuid.UUID(data[k]))!=data[k]:
+                    raise ValueError("Invalid evidence UUID")
+            aid = data["action_id"]
+            identity = dict(data,type="confirmed")
+            if data["type"]=="ended":
+                if accepted.get(aid)==identity:
+                    accepted.pop(aid,None)
+                    await observer.observe({"Event":"Hangup","Uniqueid":data["unique_id"]})
+                continue
+            if aid in accepted or aid in observer._seen or len(observer._seen)>=4:
+                continue
+            host = resolve_host(identity)
+            if host is None:
+                continue
+            obs = host.capture[0]
+            if (obs.business_id,obs.pbx_id,obs.session_id,obs.call_id,obs.audio_uuid)!=(
+                    data["business_id"],data["pbx_id"],data["session_id"],data["call_id"],data["audio_uuid"]):
+                continue
+            if await observer.accept_confirmed(PreparedBridge(host,aid,data["unique_id"])):
+                accepted[aid] = identity
+    finally:
+        try:
+            await observer.close()
+        finally:
+            sock.close()

@@ -61,6 +61,58 @@ class CorrelationTests(unittest.TestCase):
         self.event(action)
         self.assertEqual(self.journal.outcome("ci-1"), (True, "ami_confirmed"))
 
+    def test_confirmed_dispatch_relay_uses_wire_id_and_exact_uniqueid(self):
+        import json
+        import uuid
+        from ami_dispatch_evidence import DispatchEvidenceSink
+        local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        peer.settimeout(0.1)
+        audio,sid = str(uuid.uuid4()),str(uuid.uuid4())
+        current = [False]
+        def lookup(value,active):
+            return (sid,123) if value==audio and (not active or current[0]) else None
+        sink = DispatchEvidenceSink(local,business_id=1,pbx_id=2,lookup=lookup)
+        self.tracker.on_confirmed = sink.confirmed
+        ami = AmiClient("localhost",1,"ci","ci")
+        ami._sock,wire = socket.socketpair()
+        try:
+            self.assertEqual(self.journal.claim({"command_id":"ci-wire"}),"execute")
+            ami.begin_capture()
+            ami.originate_to_application("Local/100@test","AudioSocket",audio+",127.0.0.1:9092",action_id=audio)
+            actions = ami.end_capture()
+            action, = actions
+            self.assertIn(("ActionID: "+action.action_id).encode(),wire.recv(4096))
+            self.assertTrue(self.tracker.register("ci-wire",actions))
+            self.tracker.observe({"Event":"OriginateResponse","Response":"Success",
+                "ActionID":action.action_id,"Uniqueid":"171.2"})
+            sink.flush()
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            self.event(action)
+            self.assertEqual(self.journal.outcome("ci-wire"),(True,"ami_confirmed"))
+            sink.flush()
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            current[0] = True
+            sink.flush()
+            body = json.loads(peer.recv(2048))
+            self.assertEqual((body["action_id"],body["unique_id"],body["audio_uuid"],body["session_id"]),
+                             (action.action_id,"171.2",audio,sid))
+            sink.observe({"Event":"Hangup","Uniqueid":"other","Linkedid":"171.2"})
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            sink.observe({"Event":"Hangup","Uniqueid":"171.2"})
+            self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="ended"))
+            sink.flush()
+            self.event(action)
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+        finally:
+            ami.close()
+            wire.close()
+            sink.close()
+            peer.close()
+
     def test_immediate_rejection(self):
         action, = self.register("Redirect")
         self.event(action, response="Error")

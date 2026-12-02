@@ -698,3 +698,71 @@ def test_private_ami_observer_exact_originate_hangup_and_disconnect():
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_dispatch_evidence_socketpair_enrolls_only_exact_trusted_capture():
+    import json
+    from dataclasses import replace
+    from app.services.telephony.gateway_ami_observer import AmiLifecycleObserver,run_dispatch_evidence
+
+    class CaptureHub(Hub):
+        def __init__(self):
+            self.captures = {}
+        def active_bridge_capture_is_current(self,capture):
+            return self.captures.get(capture[0].session_id) is capture
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = BridgeGrantStore(redis),CaptureHub(),Listener()
+        initial,first,second = Host(hub,store),Host(hub,store),Host(hub,store)
+        for host in (first,second):
+            host.observation = replace(host.observation,business_id=initial.observation.business_id)
+            host.capture = (host.observation,object(),object(),object())
+            hub.captures[host.observation.session_id] = host.capture
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[initial],listener_connection=listener)
+        observer = AmiLifecycleObserver(runtime,business_id=initial.observation.business_id,pbx_id=1)
+        local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        task = None
+        def body(host,aid,uid):
+            obs = host.observation
+            return {"type":"confirmed","business_id":obs.business_id,"pbx_id":obs.pbx_id,
+                "command_id":"ci-command","action_id":aid,"unique_id":uid,
+                "session_id":obs.session_id,"audio_uuid":obs.audio_uuid,"call_id":obs.call_id}
+        def resolve(data):
+            return next((h for h in (first,second) if h.observation.session_id==data["session_id"]),None)
+        def send(data):
+            peer.send(json.dumps(data).encode("ascii"))
+        try:
+            await runtime.start()
+            task = asyncio.create_task(run_dispatch_evidence(observer,local,resolve))
+            a,b = body(first,"arc-a","uid-a"),body(second,"arc-b","uid-b")
+            send(dict(a,audio_uuid=str(uuid.uuid4())))
+            await asyncio.sleep(0.05)
+            assert runtime.handle_for(first) is None
+            send(a)
+            send(b)
+            await wait_until(lambda: runtime.handle_for(first) and runtime.handle_for(second))
+            h2 = runtime.handle_for(second)
+            send(dict(a,type="ended",unique_id="wrong"))
+            await asyncio.sleep(0.05)
+            assert runtime.handle_for(first)
+            send(dict(a,type="ended"))
+            await wait_until(lambda: runtime.handle_for(first) is None)
+            send(a)
+            await asyncio.sleep(0.05)
+            assert runtime.handle_for(first) is None and runtime.handle_for(second) is h2
+            peer.close()
+            await asyncio.wait_for(task,3)
+            assert runtime.handle_for(second) is None
+            assert runtime.handle_for(initial) and runtime.ready
+        finally:
+            peer.close()
+            if task:
+                task.cancel()
+                await asyncio.gather(task,return_exceptions=True)
+            else:
+                local.close()
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())
