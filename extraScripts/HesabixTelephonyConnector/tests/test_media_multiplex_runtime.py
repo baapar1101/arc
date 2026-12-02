@@ -88,9 +88,11 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
 
             async with serve(handler, "127.0.0.1", 0, ssl=ctx, compression=None) as server:
                 plan = parse(make_plan(cert, port, server.sockets[0].getsockname()[1]))
-                task = asyncio.create_task(run_bundle(plan))
+                listener_ready = asyncio.Event()
+                task = asyncio.create_task(run_bundle(plan, listener_ready=listener_ready))
                 peers = []
                 try:
+                    await asyncio.wait_for(listener_ready.wait(), 3)
                     for member in plan.members:
                         reader, writer = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", port), 2)
                         peers.append((reader, writer))

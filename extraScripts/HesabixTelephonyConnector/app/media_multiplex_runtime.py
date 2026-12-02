@@ -96,7 +96,7 @@ def parse_plan(raw):
     return Plan(url, ca, port, tuple(grants), token)
 
 
-async def run_bundle(plan):
+async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
     """Run one bundle; end on any lost physical member, never reconnect."""
     remaining = {grant.audio_uuid for grant in plan.members}
     admission_lock = threading.Lock()
@@ -112,6 +112,8 @@ async def run_bundle(plan):
     worker = None
     try:
         bridge.server.start()
+        if listener_ready is not None:
+            listener_ready.set()
         deadline = min(time.monotonic() + 3, *(g.expires_at for g in plan.members))
         # Capture exact socket identities before consuming the bundle ticket.
         bound = {}
@@ -135,7 +137,17 @@ async def run_bundle(plan):
         transport = MultiplexTransport(plan.url, ca_file=plan.ca_file, members=members,
             is_audio_current=bridge.is_audio_current, on_pcm=bridge.on_pcm)
         bridge.attach_transport(transport)
-        worker = asyncio.create_task(transport.run(plan.bundle_token))
+        # The ticket is minted only after exact local socket bindings exist.
+        token = plan.bundle_token
+        if acquire_ticket is not None:
+            if token is not None:
+                raise ValueError("Ambiguous ticket source")
+            token = await asyncio.wait_for(acquire_ticket(plan), 3)
+        if (not isinstance(token, str) or not TOKEN.fullmatch(token)
+                or not all(bridge.is_audio_current(m) for m in members)):
+            return False
+        worker = asyncio.create_task(transport.run(token))
+        token = None
         was_ready = False
         while not worker.done():
             if not all(bridge.is_audio_current(m) for m in members):
@@ -156,7 +168,7 @@ async def run_bundle(plan):
             if not worker.done():
                 worker.cancel()
             await asyncio.gather(worker, return_exceptions=True)
-        bridge.server.stop()
+        await asyncio.get_running_loop().run_in_executor(None, bridge.server.stop)
 
 
 def rehearsal_main():
