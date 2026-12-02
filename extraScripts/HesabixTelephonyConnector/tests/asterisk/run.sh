@@ -12,10 +12,16 @@ cleanup() {
 }
 trap cleanup EXIT
 mkdir -p "$work/etc" "$work/run" "$work/log" "$work/spool" "$work/db"
+moddir="$(cat /arc-asterisk-module-dir)"
+test -d "$moddir"
+printf 'Asterisk module directory: %s\n' "$moddir"
+for module in res_timing_timerfd res_audiosocket app_audiosocket app_echo app_userevent pbx_config codec_ulaw codec_alaw bridge_simple func_logic; do
+  test -f "$moddir/$module.so" || { echo "Missing required module: $module" >&2; exit 1; }
+done
 cat >"$work/asterisk.conf" <<EOF
 [directories]
 astetcdir => $work/etc
-astmoddir => /usr/lib/asterisk/modules
+astmoddir => $moddir
 astvarlibdir => /var/lib/asterisk
 astdbdir => $work/db
 astkeydir => /var/lib/asterisk
@@ -36,6 +42,7 @@ load=res_audiosocket.so
 load=app_audiosocket.so
 load=app_echo.so
 load=app_userevent.so
+load=func_logic.so
 load=pbx_config.so
 load=codec_ulaw.so
 load=codec_alaw.so
@@ -76,7 +83,26 @@ EOF
 asterisk -V
 asterisk -f -C "$work/asterisk.conf" >"$work/pbx.log" 2>&1 &
 pid=$!
-# The Python runner polls AMI and fails if required real modules aren't loaded.
+# Require actual CLI readiness and the loaded applications, not just file
+# presence. Fail early with PBX logs if the restricted module set cannot boot.
+ready=0
+for attempt in $(seq 1 50); do
+  if ! kill -0 "$pid" 2>/dev/null; then break; fi
+  if asterisk -C "$work/asterisk.conf" -rx 'core show application AudioSocket' >"$work/ready.log" 2>&1 &&
+     grep -Eq 'AudioSocket|audiosocket' "$work/ready.log" &&
+     ! grep -Ei 'not registered|not found|unable|no such' "$work/ready.log" >/dev/null &&
+     asterisk -C "$work/asterisk.conf" -rx 'dialplan show s@hesabix-softphone-relay' | grep -q 'AudioSocket'; then
+    ready=1
+    break
+  fi
+  sleep .2
+done
+if [[ "$ready" != 1 ]]; then
+  cat "$work/ready.log" 2>/dev/null || true
+  tail -n 80 "$work/pbx.log" >&2
+  exit 1
+fi
+asterisk -C "$work/asterisk.conf" -rx 'module show like audiosocket'
 if ! timeout 100s python3 /arc/rehearsal/test_real_asterisk.py; then
   tail -n 80 "$work/pbx.log" >&2
   exit 1

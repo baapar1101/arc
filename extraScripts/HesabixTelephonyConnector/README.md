@@ -516,3 +516,14 @@ physical disconnect and rejection of the old UUID. This is a component-level
 real PBX qualification, not yet the full Unified/Redis/Flutter integration
 against Asterisk. No customer's PBX is touched. ARC_REAL_ASTERISK is emitted
 only after assertions succeed; the Actions artifact contains the run log.
+
+Asterisk CI build correction: Ubuntu noble installs module libraries under its
+architecture-specific lib directory. The Docker build now locates app_audiosocket
+using dpkg-query, checks res_audiosocket in the same directory and records the
+path for the private asterisk.conf. The runner checks every required module,
+actual CLI readiness and the configured relay application before making calls.
+The local Echo harness emits paced synthetic silence to avoid idle-timeout
+artifacts between calls, enforces one-use admission from the first connection,
+and verifies physical-detach evidence without pumping queued AMI Hangup events.
+This is still a real-PBX component test; full Redis/WSS end-to-end validation
+must not be reported as passing until separately executed.

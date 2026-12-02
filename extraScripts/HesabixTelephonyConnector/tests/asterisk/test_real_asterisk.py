@@ -36,6 +36,7 @@ def main():
     identities = {}
     frames = {}
     detached = set()
+    admitted_once = set()
     lock = threading.Lock()
     private, peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
     peer.settimeout(10)
@@ -54,7 +55,10 @@ def main():
     sink = DispatchEvidenceSink(private,business_id=1,pbx_id=1,lookup=lookup)
     def admitted(audio):
         with lock:
-            return audio in identities and audio not in detached
+            if audio not in identities or audio in detached or audio in admitted_once:
+                return False
+            admitted_once.add(audio)
+            return True
     def receive(audio,conn,pcm):
         with lock:
             q = frames.get(audio)
@@ -72,7 +76,19 @@ def main():
     events = queue.Queue(maxsize=2048)
     stopped = threading.Event()
     failures = queue.Queue()
-    reader = None
+    reader = keepalive = None
+    def feed_silence():
+        # Real Local/Echo has no spontaneous voice frames. Asterisk's
+        # AudioSocket idle timeout would otherwise end the first call while
+        # the harness establishes the second one. This is test-only PCM,
+        # never production authorization or a recovery action.
+        while not stopped.wait(.1):
+            with lock:
+                audios = tuple(admitted_once-detached)
+            for audio in audios:
+                conn = audio_server.connection_identity(audio)
+                if conn is not None:
+                    audio_server.send_pcm_exact(audio,conn,bytes(320))
     with tempfile.TemporaryDirectory() as directory:
         journal = CommandJournal(directory,base_url="https://ci.example.invalid",business_id=1,pbx_id=1)
         tracker = AmiResponseTracker(journal,timeout=15,on_confirmed=sink.confirmed)
@@ -137,8 +153,11 @@ def main():
             # verify the real Echo application returns the exact pattern.
             pcm=struct.pack("<160h",*([seed,-seed]*80))
             q=frames[audio]
-            while not q.empty():
-                q.get_nowait()
+            for _ in range(128):
+                try:
+                    q.get_nowait()
+                except queue.Empty:
+                    break
             end=time.monotonic()+5
             while time.monotonic()<end:
                 assert audio_server.send_pcm_exact(audio,conn,pcm)
@@ -152,6 +171,8 @@ def main():
         try:
             wait_for(connect,25)
             audio_server.start()
+            keepalive=threading.Thread(target=feed_silence,daemon=True)
+            keepalive.start()
             reader=threading.Thread(target=listen,daemon=True)
             reader.start()
             # Real outbound Originate -> AudioSocket <-> Local Echo.
@@ -192,7 +213,9 @@ def main():
             # Terminate the exact server-side socket, not the whole PBX.
             conn=audio_server.connection_identity(audio1)
             assert audio_server.shutdown_exact(audio1,conn)
-            ended=packet("detached",audio1)
+            # Do not pump AMI during this assertion: the physical callback
+            # must deliver revocation independently, even if Hangup is queued.
+            ended=json.loads(peer.recv(2048))
             assert ended==dict(first,type="detached")
             wait_for(lambda:not audio_server.has_connection(audio1))
             # The second actual call must still carry its own audio.
@@ -203,7 +226,7 @@ def main():
                 assert retry.recv(1)==b""
             assert not audio_server.has_connection(audio1)
             assert audio_server.shutdown_exact(audio2,audio_server.connection_identity(audio2))
-            assert packet("detached",audio2)==dict(second,type="detached")
+            assert json.loads(peer.recv(2048))==dict(second,type="detached")
             print("ARC_REAL_ASTERISK "+json.dumps({
                 "outbound_ami_confirmed":True,"inbound_redirect_confirmed":True,
                 "real_echo_pcm":True,"two_concurrent_local_calls":True,
@@ -211,6 +234,8 @@ def main():
                 "production_pbx_verified":False}),flush=True)
         finally:
             stopped.set()
+            if keepalive:
+                keepalive.join(2)
             ami.close()
             if reader:
                 reader.join(2)
