@@ -69,6 +69,7 @@ class TelephonyMediaHub:
 
 	def __init__(self) -> None:
 		self.node_id = f"media-{uuid.uuid4().hex[:8]}"
+		self._authorization_wakeup = None
 		self._lock = asyncio.Lock()
 		self._clients: Dict[str, SoftphoneClientLink] = {}
 		self._tunnels_by_pbx: Dict[int, ConnectorTunnelLink] = {}
@@ -138,6 +139,7 @@ class TelephonyMediaHub:
 				capabilities=set(capabilities or ["audiosocket", "pcm_ws_v1"]),
 			)
 			self._tunnels_by_pbx[pbx_id] = link
+			self._signal_authorization_change()
 			LOG.info("media tunnel up pbx=%s tunnel=%s", pbx_id, link.tunnel_id)
 			return link
 
@@ -146,6 +148,7 @@ class TelephonyMediaHub:
 			cur = self._tunnels_by_pbx.get(pbx_id)
 			if cur and cur.tunnel_id == tunnel_id:
 				self._tunnels_by_pbx.pop(pbx_id, None)
+				self._signal_authorization_change()
 				LOG.info("media tunnel down pbx=%s tunnel=%s", pbx_id, tunnel_id)
 
 	async def touch_tunnel(self, pbx_id: int) -> None:
@@ -226,6 +229,7 @@ class TelephonyMediaHub:
 				except Exception:
 					pass
 			self._clients[link.session_id] = link
+			self._signal_authorization_change()
 		# اطلاع به Connector
 		await self.send_to_tunnel(
 			link.pbx_id,
@@ -262,6 +266,7 @@ class TelephonyMediaHub:
 			self._clients.pop(session_id, None)
 			bridge_id = self._bridges_by_session.pop(session_id, None)
 			bridge = self._bridges.pop(bridge_id, None) if bridge_id else None
+			self._signal_authorization_change()
 		tunnel = self._tunnels_by_pbx.get(link.pbx_id)
 		if tunnel:
 			tunnel.online_agents.pop(session_id, None)
@@ -304,6 +309,25 @@ class TelephonyMediaHub:
 		bridge = self._bridges.get(bridge_id)
 		return bool(bridge and bridge.business_id == business_id and bridge.pbx_id == pbx_id
 			and self._bridges_by_session.get(bridge.session_id) == bridge_id)
+
+	def attach_authorization_wakeup(self, callback):
+		"""Optional rehearsal-only signal; does not enable distributed routing."""
+		if not callable(callback) or self._authorization_wakeup is not None:
+			raise ValueError("Authorization wakeup already attached or invalid")
+		self._authorization_wakeup = callback
+
+	def detach_authorization_wakeup(self, callback):
+		if self._authorization_wakeup is callback:
+			self._authorization_wakeup = None
+
+	def _signal_authorization_change(self):
+		if self._authorization_wakeup is not None:
+			try:
+				self._authorization_wakeup()
+			except Exception:
+				# Legacy media must remain unchanged. Periodic validation is
+				# required even when the optional signal path fails.
+				LOG.warning("Media authorization wakeup failed")
 
 	def capture_active_bridge(self, session_id: str):
 		"""Local read-only observation; never a physical PBX verification."""
@@ -573,6 +597,7 @@ class TelephonyMediaHub:
 				self._detached_audio.popitem(last=False)
 			# Preserve call identity; local media removal is not PBX termination.
 			bridge.state = "ended"
+			self._signal_authorization_change()
 			client_socket = link.websocket
 		try:
 			await client_socket.send_json({
@@ -618,6 +643,7 @@ class TelephonyMediaHub:
 			if link:
 				link.bridge_id = None
 				link.active_call_id = None
+			self._signal_authorization_change()
 		# حتی بدون bridge محلی، به Connector بگو AudioSocket و کانال AMI را ببند
 		if pbx_id:
 			payload: Dict[str, Any] = {
