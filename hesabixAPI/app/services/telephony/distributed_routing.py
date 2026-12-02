@@ -57,6 +57,7 @@ class MediaPacket:
     target_owner: str
     kind: str
     payload: bytes | str
+    bridge_id: str | None = None
 
     def keys(self):
         return _keys(self.business_id, self.pbx_id, self.session_id, self.direction)
@@ -73,12 +74,17 @@ class MediaPacket:
             payload = self.payload
         else:
             raise ValueError("Unsupported media payload")
-        raw = json.dumps({
-            "v": 1, "business_id": self.business_id, "pbx_id": self.pbx_id,
+        data = {
+            "v": 2 if self.bridge_id is not None else 1, "business_id": self.business_id, "pbx_id": self.pbx_id,
             "session_id": str(uuid.UUID(self.session_id)), "direction": self.direction,
             "source_owner": self.source_owner, "target_owner": self.target_owner,
             "kind": self.kind, "payload": payload,
-        }, separators=(",", ":"), ensure_ascii=True)
+        }
+        if self.bridge_id is not None:
+            data["bridge_id"] = str(uuid.UUID(self.bridge_id))
+            if data["bridge_id"] != self.bridge_id:
+                raise ValueError("Noncanonical bridge identity")
+        raw = json.dumps(data, separators=(",", ":"), ensure_ascii=True)
         if len(raw) > MAX_ENVELOPE_BYTES:
             raise ValueError("Invalid media envelope size")
         return raw
@@ -88,11 +94,21 @@ class MediaPacket:
         if not isinstance(raw, (str, bytes)) or len(raw) > MAX_ENVELOPE_BYTES:
             raise ValueError("Invalid media envelope size")
         try:
-            data = json.loads(raw)
-            if not isinstance(data, dict) or set(data) != {
+            def unique_fields(pairs):
+                result = dict(pairs)
+                if len(result) != len(pairs):
+                    raise ValueError("Duplicate envelope field")
+                return result
+            data = json.loads(raw, object_pairs_hook=unique_fields)
+            base_fields = {
                 "v", "business_id", "pbx_id", "session_id", "direction",
                 "source_owner", "target_owner", "kind", "payload"
-            } or type(data["v"]) is not int or data["v"] != 1:
+            }
+            if not isinstance(data, dict) or type(data.get("v")) is not int or data["v"] not in (1, 2):
+                raise ValueError
+            if set(data) != base_fields | ({"bridge_id"} if data["v"] == 2 else set()):
+                raise ValueError
+            if data["v"] == 2 and (not isinstance(data["bridge_id"], str) or not data["bridge_id"]):
                 raise ValueError
             if data["kind"] == "pcm":
                 if not isinstance(data["payload"], str):
@@ -104,7 +120,7 @@ class MediaPacket:
                     raise ValueError
             packet = cls(data["business_id"], data["pbx_id"], str(uuid.UUID(data["session_id"])),
                          data["direction"], data["source_owner"], data["target_owner"],
-                         data["kind"], payload)
+                         data["kind"], payload, data.get("bridge_id"))
             packet.encode()  # identical strict validation for publisher and receiver
             return packet
         except (ValueError, TypeError, KeyError, AttributeError, binascii.Error, RecursionError):
