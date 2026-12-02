@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from dataclasses import dataclass
 import socket
 import sqlite3
 import time
@@ -34,6 +35,19 @@ def _uuid(value):
         return str(uuid.UUID(value))
     except (ValueError, TypeError, AttributeError):
         return None
+
+
+@dataclass(frozen=True)
+class ChannelIdentity:
+    audio_uuid: str
+    session_id: str
+    uniqueid: str
+    linkedid: str
+
+
+def channel_id(value):
+    # Treat IDs as opaque identifiers, never as channel names or phone numbers.
+    return value if isinstance(value, str) and 0 < len(value) <= 128 and not any(ch.isspace() for ch in value) else None
 
 
 class AmiSnapshotClient:
@@ -85,7 +99,7 @@ class AmiSnapshotClient:
                 raise SnapshotError("AMI login not confirmed")
             return
 
-    def status(self):
+    def status(self, *, detailed=False):
         aid = "arc-read-" + uuid.uuid4().hex
         self.send({"Action":"Status", "ActionID":aid, "Variables":"HSX_UUID,HSX_SID", "AllVariables":"false"})
         acknowledged = False
@@ -110,7 +124,12 @@ class AmiSnapshotClient:
                             raise SnapshotError("Conflicting channel identity variables")
                         values[name] = content
                 # Do not retain channel names, caller IDs, dialed numbers or Data.
-                rows.append((_uuid(values.get("HSX_UUID")), _uuid(values.get("HSX_SID"))))
+                audio, session = _uuid(values.get("HSX_UUID")), _uuid(values.get("HSX_SID"))
+                if detailed:
+                    rows.append(ChannelIdentity(audio, session,
+                        channel_id(_one(frame, "uniqueid")), channel_id(_one(frame, "linkedid"))))
+                else:
+                    rows.append((audio, session))
             elif event == "statuscomplete":
                 if not acknowledged or _one(frame, "items") != str(len(rows)):
                     raise SnapshotError("Incomplete AMI Status list")
@@ -150,6 +169,47 @@ def reconcile(uncertain, snapshot):
     return result
 
 
+def reconcile_channel_groups(uncertain, snapshot):
+    """Count related live legs without making absence or group membership proof.
+
+    Only an exact HSX UUID + session pair can seed a Linkedid group.
+    Untagged legs in that group count as observed, not authorized targets.
+    Conflicting identities or incomplete channel IDs prevent a clean result.
+    No raw channel identifiers are emitted in the report.
+    """
+    uniqueids = [row.uniqueid for row in snapshot if row.uniqueid]
+    complete_ids = (len(uniqueids) == len(snapshot)
+                    and len(set(uniqueids)) == len(uniqueids)
+                    and all(row.linkedid for row in snapshot))
+    results = reconcile(uncertain, [(row.audio_uuid, row.session_id) for row in snapshot])
+    for result in results:
+        audio, session = result["audio_uuid"], result["session_id"]
+        seeds = [row for row in snapshot if (row.audio_uuid, row.session_id) == (audio, session)]
+        groups = {row.linkedid for row in seeds if row.linkedid}
+        related = [row for row in snapshot if row.linkedid and row.linkedid in groups]
+        conflicting = any(
+            (row.audio_uuid is not None and row.audio_uuid != audio)
+            or (row.session_id is not None and row.session_id != session)
+            for row in related
+        )
+        if conflicting or result["observation"] == "identity_conflict_or_partial" or len(groups) > 1:
+            status = "group_identity_conflict"
+        elif not complete_ids:
+            status = "channel_identity_incomplete"
+        elif not groups:
+            status = "group_not_observed"
+        else:
+            status = "related_live_legs_observed"
+        result.update({
+            "group_observation": status,
+            "linked_groups_observed": len(groups),
+            "related_channels_observed": len(related),
+            "channel_identity_complete": complete_ids,
+            "pbx_termination_verified": False,
+        })
+    return results
+
+
 def main():
     try:
         from main import load_dotenv
@@ -169,9 +229,9 @@ def main():
         with socket.create_connection((host, int(os.environ.get("AMI_PORT", "5038"))), timeout=5) as sock:
             client = AmiSnapshotClient(sock)
             client.login(os.environ["AMI_USER"], os.environ["AMI_SECRET"])
-            snapshot = client.status()
+            snapshot = client.status(detailed=True)
         print(json.dumps({"snapshot_complete":True, "observed_channels":len(snapshot),
-                          "bridges":reconcile(uncertain,snapshot), "read_only":True}, indent=2))
+                          "bridges":reconcile_channel_groups(uncertain,snapshot), "read_only":True}, indent=2))
         return 0
     except Exception:
         # Never print raw AMI frames, passwords or exception payloads.
