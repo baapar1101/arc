@@ -125,6 +125,33 @@ class MediaGateway:
             self._bindings[lease.key] = (binding, started + self.ttl_ms / 1000)
             return True
 
+    @property
+    def ready(self):
+        return self._state == "ready"
+
+    async def renew_all(self):
+        """Renew a bounded set in one Redis roundtrip, never resurrect expired handles."""
+        async with self._lock:
+            self._require_ready()
+            started = time.monotonic()
+            items = list(self._bindings.values())
+            if any(deadline <= started for _, deadline in items):
+                return False
+            if not items:
+                # Also check command-side connectivity when no socket is bound.
+                return bool(await self._io(self.redis.ping()))
+            async with self.redis.pipeline(transaction=False) as pipe:
+                for binding, _ in items:
+                    pipe.eval(_RENEW, 1, binding.lease.key, binding.lease.owner, self.ttl_ms)
+                results = await self._io(pipe.execute())
+            if len(results) != len(items) or any(result != 1 for result in results):
+                return False
+            if any(deadline <= time.monotonic() for _, deadline in items):
+                return False
+            for binding, _ in items:
+                self._bindings[binding.lease.key] = (binding, started + self.ttl_ms / 1000)
+            return True
+
     async def unbind(self, binding):
         async with self._lock:
             self._require_ready()
