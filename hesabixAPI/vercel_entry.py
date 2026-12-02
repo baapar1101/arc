@@ -5,7 +5,7 @@ import hashlib
 import logging
 import os
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 
 _blob_status = "not_requested"
@@ -61,8 +61,37 @@ def platform():
     return {"service": "arc-api", "mode": "isolated-platform-preview",
             "runtime": "python-container", "business_api_enabled": False,
             "database_verified": False, "blob_roundtrip": _blob_status,
+            "ws_probe_enabled": os.getenv("ARC_PREVIEW_WS_SMOKE") == "1",
             "production_ready": False,
             "source": os.getenv("VERCEL_GIT_COMMIT_SHA", "unavailable")}
+
+
+@app.websocket("/__arc/ws-probe")
+async def ws_probe(websocket: WebSocket):
+    """Bounded, synthetic transport probe. Never accepts business credentials."""
+    if os.getenv("ARC_PREVIEW_WS_SMOKE") != "1":
+        await websocket.close(code=1008)
+        return
+    await websocket.accept()
+    try:
+        async with asyncio.timeout(15):
+            await websocket.send_json({"type": "ready", "mode": "synthetic"})
+            if await websocket.receive_text() != "arc-ping-v1":
+                await websocket.close(code=1008)
+                return
+            await websocket.send_text("arc-pong-v1")
+            if await websocket.receive_bytes() != bytes(range(16)):
+                await websocket.close(code=1008)
+                return
+            await websocket.send_bytes(bytes(range(16)))
+            await websocket.close(code=1000)
+    except WebSocketDisconnect:
+        return
+    except (TimeoutError, KeyError, RuntimeError):
+        try:
+            await websocket.close(code=1008)
+        except (WebSocketDisconnect, RuntimeError):
+            pass
 
 
 @app.api_route("/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
