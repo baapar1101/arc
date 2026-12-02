@@ -305,6 +305,34 @@ class TelephonyMediaHub:
 		return bool(bridge and bridge.business_id == business_id and bridge.pbx_id == pbx_id
 			and self._bridges_by_session.get(bridge.session_id) == bridge_id)
 
+	def capture_active_bridge(self, session_id: str):
+		"""Local read-only observation; never a physical PBX verification."""
+		from app.services.telephony.gateway_lifecycle import BridgeObservation
+
+		link = self._clients.get(session_id)
+		bridge_id = self._bridges_by_session.get(session_id)
+		bridge = self._bridges.get(bridge_id) if bridge_id else None
+		tunnel = self._tunnels_by_pbx.get(link.pbx_id) if link else None
+		if (not link or not bridge or not tunnel or not self.tunnel_online(link.pbx_id)
+				or bridge.state != "active" or link.bridge_id != bridge_id
+				or link.active_call_id != bridge.call_id
+				or (link.business_id, link.pbx_id) != (bridge.business_id, bridge.pbx_id)
+				or (tunnel.business_id, tunnel.pbx_id) != (link.business_id, link.pbx_id)):
+			return None
+		try:
+			observation = BridgeObservation(link.business_id, link.pbx_id, session_id,
+				bridge.call_id, link.user_id, bridge.bridge_id, bridge.audiosocket_uuid)
+		except (ValueError, TypeError, AttributeError):
+			return None
+		# Capture object identity as well as the immutable observation.
+		return observation, link, tunnel, bridge
+
+	def active_bridge_capture_is_current(self, capture):
+		observation, link, tunnel, bridge = capture
+		current = self.capture_active_bridge(observation.session_id)
+		return bool(current and current[0] == observation
+			and current[1] is link and current[2] is tunnel and current[3] is bridge)
+
 	def get_client(self, session_id: str) -> Optional[SoftphoneClientLink]:
 		return self._clients.get(session_id)
 
