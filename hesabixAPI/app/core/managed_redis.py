@@ -42,3 +42,28 @@ def managed_redis_client(settings, *, queue: bool = False, subscriber: bool = Fa
                  ssl_ca_certs=settings.arc_redis_ssl_root_cert,
                  decode_responses=not queue, socket_connect_timeout=2,
                  socket_timeout=None if subscriber else (10 if queue else 2), health_check_interval=30)
+
+
+def managed_media_redis_endpoint(settings):
+    cache, queue = managed_redis_endpoints(settings)
+    if settings.arc_media_redis_url is None:
+        raise ValueError("Dedicated ARC_MEDIA_REDIS_URL is required.")
+    media = _endpoint(settings.arc_media_redis_url.get_secret_value())
+    if media[:2] in (cache[:2], queue[:2]):
+        raise ValueError("Media Redis must not share cache or queue endpoints.")
+    return media
+
+
+def managed_media_redis_client(settings):
+    """Candidate gateway client. Provision a dedicated noeviction primary first."""
+    from redis.asyncio import Redis as AsyncRedis
+    from redis.asyncio.retry import Retry
+    from redis.backoff import NoBackoff
+
+    host, port, username, password = managed_media_redis_endpoint(settings)
+    return AsyncRedis(host=host, port=port, username=username or None, password=password,
+                      db=0, ssl=True, ssl_cert_reqs="required", ssl_check_hostname=True,
+                      ssl_ca_certs=settings.arc_redis_ssl_root_cert,
+                      decode_responses=True, socket_connect_timeout=2, socket_timeout=2,
+                      health_check_interval=0, retry=Retry(NoBackoff(), 0),
+                      retry_on_timeout=False, max_connections=8)
