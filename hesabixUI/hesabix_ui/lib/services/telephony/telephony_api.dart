@@ -292,6 +292,17 @@ class TelephonyApi {
     );
   }
 
+  Future<Map<String, dynamic>> hangupStatus(
+    int businessId,
+    int callId,
+    String commandId,
+  ) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/telephony/business/$businessId/calls/$callId/hangup-status/${Uri.encodeComponent(commandId)}',
+    );
+    return _data(res.data);
+  }
+
   Future<Map<String, dynamic>> recordingInfo(int businessId, int callId) async {
     final res = await _api.get<Map<String, dynamic>>(
       '/api/v1/telephony/business/$businessId/calls/$callId/recording',
