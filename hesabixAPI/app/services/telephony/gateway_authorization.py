@@ -67,3 +67,24 @@ def require_connector_issuer(db, fence, *, connector_token):
     if pbx.id != fence.pbx_id or pbx.business_id != fence.business_id:
         raise _denied()
     return "tunnel"
+
+
+def validate_lifecycle_binding(db, auth_ctx, observation, fence):
+    """Fresh DB-side lifecycle check; the host must also check media evidence.
+
+    auth_ctx must be freshly authenticated, not a cached permission snapshot.
+    No database transaction is retained during Redis or WebSocket I/O.
+    """
+    if (observation.business_id, observation.pbx_id, observation.session_id,
+            observation.call_id, observation.user_id) != (
+            fence.business_id, fence.pbx_id, fence.session_id, fence.call_id, fence.user_id):
+        return False
+    try:
+        if (auth_ctx is None or auth_ctx.get_user_id() != fence.user_id
+                or not has_telephony_perm(auth_ctx, db, fence.business_id, "softphone")):
+            return False
+        require_live_call_binding(db, fence)
+        require_call_in_scope(db, auth_ctx, fence.business_id, fence.call_id)
+        return True
+    except ApiError:
+        return False
