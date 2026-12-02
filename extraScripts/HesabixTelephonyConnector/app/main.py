@@ -429,6 +429,10 @@ def main() -> int:
 		LOG.error("Invalid ARC_MULTIPLEX_REHEARSAL setting")
 		return 1
 	unified_mode = os.environ.get("ARC_UNIFIED_MULTIPLEX", "0")
+	turnover_mode = os.environ.get("ARC_UNIFIED_TURNOVER","0")
+	if turnover_mode not in ("0","1") or (turnover_mode=="1" and unified_mode!="1"):
+		LOG.error("Invalid coordinated turnover configuration")
+		return 1
 	if unified_mode not in ("0","1") or (unified_mode=="1" and multiplex_mode=="1"):
 		LOG.error("Invalid unified media configuration")
 		return 1
@@ -811,7 +815,7 @@ def main() -> int:
 			audio_server = UnifiedAudioRuntime(url=env("ARC_UNIFIED_MULTIPLEX_URL"),
 				ca_file=env("ARC_UNIFIED_MULTIPLEX_CA"),port=audio_port,
 				business_id=api.business_id,pbx_id=api.pbx_id,
-				on_connect=on_as_connect,on_hangup=on_as_hangup)
+				on_connect=on_as_connect,on_hangup=on_as_hangup,allow_turnover=turnover_mode=="1")
 		else:
 			audio_server = AudioSocketServer(
 				host=audio_host,port=audio_port,on_pcm=on_as_pcm,
@@ -848,7 +852,7 @@ def main() -> int:
 			if bridge_journal is None:
 				raise ValueError("Bridge journal required")
 			evidence = DispatchEvidenceSink.inherited(os.environ["ARC_AMI_EVIDENCE_FD"],
-				business_id=api.business_id,pbx_id=api.pbx_id,lookup=_dispatch_identity)
+				business_id=api.business_id,pbx_id=api.pbx_id,lookup=_dispatch_identity,recycle=turnover_mode=="1")
 			tracker.on_confirmed = evidence.confirmed
 		except Exception:
 			LOG.error("Private AMI evidence relay unavailable; connector refused to start")
@@ -883,8 +887,11 @@ def main() -> int:
 	last_media_ping = 0.0
 	try:
 		for ev in ami.read_events():
-			if unified_mode=="1" and audio_server.failed:
-				LOG.error("Unified audio generation ended; fresh authorization required")
+			if unified_mode=="1" and (audio_server.failed or audio_server.capacity_drained):
+				if audio_server.capacity_drained:
+					LOG.warning("Media identity capacity drained; operator reconciliation required")
+				else:
+					LOG.error("Unified audio generation ended; fresh authorization required")
 				return 1
 			if evidence is not None:
 				evidence.observe(ev)
@@ -919,6 +926,14 @@ def main() -> int:
 								journal.mark_acked(cid)
 						else:
 							LOG.warning("Command replay rejected; reconciliation required")
+						continue
+					# Reject new media commands at capacity before a bridge
+					# journal entry, inbound intent or AMI action is created.
+					if (unified_mode=="1" and ctype in ("softphone_bridge_in","softphone_bridge_out")
+							and audio_server.admission.exhausted):
+						journal.complete(cid,accepted=False,reason="unsupported_or_invalid")
+						if api.ack(cid,accepted=False,dispatch_state="unsupported_or_invalid"):
+							journal.mark_acked(cid)
 						continue
 					accepted, reason = True, "submitted_to_ami"
 					inbound_intent = None

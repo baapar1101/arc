@@ -1,8 +1,8 @@
 """Explicit, Linux-only single-scope staging Media Edge entrypoint.
 
 Never starts on import, migrates a database, or silently falls back to legacy
-media. Deploy separately from Vercel. Current generation has four lifetime
-evidence slots; not a production service or an automatic restart target.
+media. Deploy separately from Vercel. Explicit turnover opt-in allows a
+bounded 64-identity rehearsal; not a production service or restart target.
 """
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ class EdgeConfig:
     key: Path
     ca: Path
     child_env: dict = field(repr=False)
+    turnover: bool = False
 
 
 def load_config(env):
@@ -59,6 +60,9 @@ def load_config(env):
             or env.get("HESABIX_PROCESS_ROLE")!="media_edge"
             or env.get("HESABIX_ENV_FILE")!="/dev/null"):
         raise ValueError("Explicit Linux staging role and disabled dotenv required")
+    turnover = env.get("ARC_EDGE_TURNOVER_ENABLE","0")
+    if turnover not in ("0","1"):
+        raise ValueError("Invalid explicit turnover setting")
     business_id = number("HESABIX_BUSINESS_ID",2**31-1)
     pbx_id = number("HESABIX_PBX_ID",2**31-1)
     port = number("ARC_EDGE_PORT",65535)
@@ -98,7 +102,7 @@ def load_config(env):
         HESABIX_COMMAND_STATE_DIR=str(state),HESABIX_PBX_ENV="/dev/null",
         MEDIA_TUNNEL_ENABLED="1",HESABIX_MEDIA_INSECURE_SSL="0",
         PYTHONUNBUFFERED="1",PYTHONDONTWRITEBYTECODE="1")
-    return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child)
+    return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child,turnover=="1")
 
 
 def validate(config):
@@ -151,13 +155,14 @@ async def serve(config,settings,url):
         scope = (config.business_id,config.pbx_id)
         runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
             store=store,hub=media_hub,hosts=[],listener_connection=listener,
-            allow_empty=True,distributed_client_scope=scope)
+            allow_empty=True,distributed_client_scope=scope,recycle_hosts=config.turnover)
         registry = CredentialHostRegistry(hub=media_hub,store=store,
-            session_factory=SessionLocal,business_id=scope[0],pbx_id=scope[1])
+            session_factory=SessionLocal,business_id=scope[0],pbx_id=scope[1],recycle=config.turnover)
         return await run_private_launcher(runtime,business_id=scope[0],pbx_id=scope[1],
             resolve_host=None,connector_entry=str(config.connector_entry),connector_env=config.child_env,
             cert_file=str(config.cert),key_file=str(config.key),port=config.port,
             stop=stop,credential_registry=registry,unified_ca_file=str(config.ca),
+            allow_turnover=config.turnover,
             on_ready=lambda _:print("ARC_EDGE_PRIVATE_LISTENER_STARTED",flush=True))
     finally:
         try:

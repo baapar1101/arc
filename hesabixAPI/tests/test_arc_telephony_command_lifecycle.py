@@ -444,7 +444,7 @@ def test_revocation_wakeup_failure_closes_all_coordinators():
 
 
 @pytest.mark.skipif(os.getenv("ARC_MEDIA_COMBINED_CI") != "1", reason="combined disposable PostgreSQL and Redis only")
-@pytest.mark.parametrize("change", ["logout", "connector_rotation", "permission", "call_end", "private_auth"])
+@pytest.mark.parametrize("change", ["logout", "connector_rotation", "permission", "call_end", "private_auth", "private_auth_turnover"])
 def test_combined_runtime_revocation(store, monkeypatch, change):
     """Actual DB rows, committed NOTIFY, Redis authority and routed ASGI frames."""
     import asyncio
@@ -495,8 +495,9 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
     # membership, permission, PBX, call and session queries remain real.
     monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
     monkeypatch.setattr(auth.telephony_service,"check_telephony_plugin_active",lambda db,business: business==201)
-    if change=="private_auth":
-        asyncio.run(_private_authenticated_routes(store,monkeypatch,sid,bid,audio))
+    if change in ("private_auth","private_auth_turnover"):
+        asyncio.run(_private_authenticated_routes(store,monkeypatch,sid,bid,audio,
+            turnover=change=="private_auth_turnover"))
         return
 
     class LegacySocket:
@@ -683,7 +684,7 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
     asyncio.run(scenario())
 
 
-async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio):
+async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnover=False):
     """Real WS handlers, migrated PostgreSQL and Redis; synthetic ASGI peers."""
     import asyncio
     import importlib
@@ -718,12 +719,12 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio):
     listener = psycopg2.connect(*args,**kwargs)
     listener.autocommit = True
     registry = CredentialHostRegistry(hub=hub,store=grants,session_factory=store.factory,
-        business_id=201,pbx_id=101)
+        business_id=201,pbx_id=101,recycle=turnover)
     runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
         store=grants,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,
-        distributed_client_scope=(201,101))
+        distributed_client_scope=(201,101),recycle_hosts=turnover)
     app = build_private_multiplex_app(runtime,credential_registry=registry)
-    observer = AmiLifecycleObserver(runtime,business_id=201,pbx_id=101)
+    observer = AmiLifecycleObserver(runtime,business_id=201,pbx_id=101,recycle=turnover)
     local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
     tasks = []
     evidence_task = None
@@ -754,6 +755,7 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio):
     try:
         async with app.app.router.lifespan_context(app.app):
             assert hub.credential_registry is registry
+            assert runtime.health()["lifetime_admission_limit"]==(64 if turnover else 4)
             assert not any(r.path=="/media/rehearsal" for r in app.app.routes)
             await connect("/ws/telephony/softphone",dict(client_auth,api_key="bad"),valid=False)
             await connect("/ws/telephony/connector/media",dict(connector_auth,connector_token="bad"),valid=False)

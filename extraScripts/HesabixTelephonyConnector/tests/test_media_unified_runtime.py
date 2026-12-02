@@ -84,3 +84,25 @@ class CommandAdmissionTests(unittest.TestCase):
             a.observe(json.dumps({"type":"session.revoked","session_id":member.session_id,
                                  "bridge_id":member.generation}))
         self.assertFalse(a.drained)
+
+
+    def test_exhaustion_preserves_existing_reservation_until_retired(self):
+        a=CommandAdmission(recycle=True)
+        sid=str(uuid.uuid4())
+        for _ in range(63):
+            audio=str(uuid.uuid4())
+            self.assertTrue(a.reserve(sid,audio))
+            a.retire(audio)
+        self.assertFalse(a.exhausted)
+        audio=str(uuid.uuid4())
+        self.assertTrue(a.reserve(sid,audio))
+        self.assertTrue(a.exhausted)
+        self.assertFalse(a.exhausted_and_retired())
+        self.assertFalse(a.reserve(str(uuid.uuid4()),str(uuid.uuid4())))
+        self.assertTrue(a.admit(audio))
+        grant=Grant(sid,str(uuid.uuid4()),audio,time.monotonic()+10)
+        self.assertTrue(a.allow(grant,grant.expires_at))
+        self.assertFalse(a.exhausted_and_retired())
+        a.retire(audio)
+        self.assertTrue(a.exhausted_and_retired())
+        self.assertFalse(a.reserve(sid,audio))

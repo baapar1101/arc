@@ -21,7 +21,7 @@ from app.services.telephony.gateway_private_app import build_private_multiplex_a
 async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
                                connector_entry, connector_env, cert_file,key_file,
                                port, stop, on_ready=None, credential_registry=None,
-                               unified_ca_file=None):
+                               unified_ca_file=None, allow_turnover=False):
     """Own one HTTPS/WSS server, one child and one inherited evidence socket.
 
     Return True only for explicit stop with confirmed cleanup. Any unexpected
@@ -47,12 +47,18 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
     # Unified mode is explicitly scoped to the same hub, store and owner
     # loop. No arbitrary externally supplied authentication resolver.
     unified = credential_registry is not None
+    if (type(allow_turnover) is not bool
+            or "ARC_UNIFIED_TURNOVER" in connector_env
+            or runtime._recycle_hosts!=allow_turnover
+            or (allow_turnover and not unified)):
+        raise ValueError("Turnover requires coordinated runtime and registry opt-in")
     if unified:
         from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
         if (not isinstance(credential_registry,CredentialHostRegistry)
                 or credential_registry.hub is not runtime.hub
                 or credential_registry.store is not runtime.store
                 or credential_registry.scope!=(business_id,pbx_id)
+                or credential_registry._limit!=(64 if allow_turnover else 4)
                 or runtime.client_router is None
                 or runtime.client_router.scope!=(business_id,pbx_id)
                 or resolve_host is not None):
@@ -79,7 +85,8 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
             return nullcontext()
 
     app = build_private_multiplex_app(runtime,credential_registry=credential_registry)
-    observer = AmiLifecycleObserver(runtime,business_id=business_id,pbx_id=pbx_id)
+    observer = AmiLifecycleObserver(runtime,business_id=business_id,pbx_id=pbx_id,
+        recycle=allow_turnover)
     listener = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
     local = child_socket = None
     server = server_task = relay_task = spawn_task = child = child_wait = stop_task = None
@@ -155,6 +162,7 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
                    ARC_MULTIPLEX_REHEARSAL="0",ARC_AMI_EVIDENCE_FD=str(child_socket.fileno()))
         if unified:
             env.update(ARC_UNIFIED_MULTIPLEX="1",ARC_UNIFIED_MULTIPLEX_CA=str(ca),
+                ARC_UNIFIED_TURNOVER="1" if allow_turnover else "0",
                 ARC_UNIFIED_MULTIPLEX_URL="wss://127.0.0.1:%d/media/multiplex"%bound_port,
                 HESABIX_MEDIA_WS_URL="wss://127.0.0.1:%d/ws/telephony/connector/media"%bound_port,
                 HESABIX_MEDIA_CA_FILE=str(ca))

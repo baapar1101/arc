@@ -70,6 +70,8 @@ class IntegratedMediaRuntime:
                 "host_recycling_enabled":self._recycle_hosts,
                 "host_slots_used":len(self.hosts),
                 "lifetime_admissions":len(self._admitted_audio) if self._recycle_hosts else len(self.hosts),
+                "lifetime_admission_limit":64 if self._recycle_hosts else 4,
+                "backend_identity_capacity_remaining":max(0,64-len(self._admitted_audio)) if self._recycle_hosts else max(0,4-len(self.hosts)),
                 "cleanup_errors":self._cleanup_errors, "production_ready":False}
 
     async def start(self):

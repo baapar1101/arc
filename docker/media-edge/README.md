@@ -1,8 +1,10 @@
 # Private Media Edge — staging deployment candidate
 
 This package is not production-ready. It owns one scope, one child Connector,
-and four lifetime evidence identities; restarting does not restore uncertain
-commands. Do not point it at a customer PBX or live database. Use a dedicated
+and four lifetime evidence identities by default. Explicit
+ARC_EDGE_TURNOVER_ENABLE=1 opts into a 64-identity rehearsal across the
+runtime, credential registry, observer, dispatcher and connector.
+Restarting does not restore uncertain commands. Do not point it at a customer PBX or live database. Use a dedicated
 Linux staging host with local Asterisk, a disposable business/PBX, and separate
 managed TLS stores. No public ingress, automatic restart, or migrations.
 
@@ -52,3 +54,21 @@ to the same MediaHub, authorization race/replacement tests, long-lived
 generation turnover beyond four calls, backup/recovery and observability.
 Do not expose the private app via reverse proxy until the ingress and scope
 model has been independently validated. No changes to existing Vercel services.
+
+## Bounded identity exhaustion (opt-in rehearsal)
+
+The continuous eight-call Asterisk test passed in Actions run 46978008672.
+The staged service may opt into the coordinated switches with
+ARC_EDGE_TURNOVER_ENABLE=1 after its own CI gates. The example remains off.
+The Connector's 64th reserved audio identity closes new bridge admission;
+existing admitted calls and previously reserved sockets may drain, and
+unclaimed provisional sockets expire. After a clean tunnel drain and no
+physical admitted sockets, the Connector exits nonzero for operator review.
+The launcher revokes and stops, rather than restarting automatically.
+Backend health reports its own identity limit and remaining count; this is
+not a combined admission counter. Different denial patterns may exhaust
+another registry earlier; it will deny fresh identities, not evict tombstones.
+Do not restart automatically, reset a journal, reuse a session whose bridge
+is uncertain, or treat this as unlimited production capacity. Reconcile
+uncertain entries and PBX state before a fresh explicitly approved instance.
+The four simultaneous-call and 4096 unrelated AMI hangup bounds remain.

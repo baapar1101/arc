@@ -56,6 +56,15 @@ class CommandAdmission:
             self._records[audio] = [sid,time.monotonic()+60,False,False,False]
             return True
 
+    @property
+    def exhausted(self):
+        with self._lock:
+            return self._recycle and len(self._records)>=64
+
+    def exhausted_and_retired(self):
+        with self._lock:
+            return self._recycle and len(self._records)>=64 and all(r[4] for r in self._records.values())
+
     def admit(self,audio):
         with self._lock:
             r = self._records.get(audio)
@@ -122,6 +131,7 @@ class UnifiedAudioRuntime:
         self._stop = threading.Event()
         self._started = threading.Event()
         self._failed = threading.Event()
+        self._capacity_drained = threading.Event()
         self._thread = None
         self._loop = None
         self._task = None
@@ -130,6 +140,10 @@ class UnifiedAudioRuntime:
     @property
     def failed(self):
         return self._failed.is_set()
+
+    @property
+    def capacity_drained(self):
+        return self._capacity_drained.is_set()
 
     def reserve(self,sid,audio):
         return not self._stop.is_set() and not self.failed and self.admission.reserve(sid,audio)
@@ -220,6 +234,13 @@ class UnifiedAudioRuntime:
             # Until a real authenticated discovery matches a locally admitted
             # UUID, the socket is control-only: bridge.offer_pcm drops frames.
             while not self._stop.is_set():
+                # At the lifetime cap, drain the current generation first.
+                # Retired provisional admissions can no longer open sockets.
+                if (self._allow_turnover and self.admission.exhausted_and_retired()
+                        and all(bridge.server.connection_identity(audio) is None
+                                for audio in self.admission.expired())):
+                    self._capacity_drained.set()
+                    return
                 try:
                     resolved = await resolve_discovery(self.plan,self._discover)
                 except Exception:

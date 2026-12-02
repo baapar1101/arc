@@ -650,3 +650,14 @@ Database validator and Softphone socket are still synthetic in this container;
 real PostgreSQL authentication is tested in separate combined CI. Neither the
 production launcher nor service staging opt-in is changed here. Metrics only
 emit after all assertions succeed.
+
+Coordinated staging opt-in (default off): ARC_EDGE_TURNOVER_ENABLE=1 binds
+host recycling, credential registry, AMI observer, inherited evidence sink
+and UnifiedAudioRuntime into the same experimental policy. Connector rejects
+fresh media commands at its 64-reservation lifetime cap before bridge journal
+or AMI dispatch; existing media continues until clean drain and exact socket
+retirement, then exits for operator review. No automatic restart. Backend
+health reports its separate remaining admission budget. Other evidence limits
+can deny earlier and journal uncertainty still requires manual reconciliation.
+Do not infer that repeated calls on a previously uncertain Softphone session
+are authorized. Full actual packaged-service staging/ingress remains untested.
