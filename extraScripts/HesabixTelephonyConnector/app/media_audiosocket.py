@@ -49,12 +49,14 @@ class AudioSocketServer:
 		on_pcm: Optional[Callable[[str, bytes], None]] = None,
 		on_hangup: Optional[Callable[[str], None]] = None,
 		on_connect: Optional[Callable[[str], None]] = None,
+		admit: Optional[Callable[[str], bool]] = None,
 	) -> None:
 		self.host = host
 		self.port = port
 		self.on_pcm = on_pcm
 		self.on_hangup = on_hangup
 		self.on_connect = on_connect
+		self.admit = admit
 		self._sock: Optional[socket.socket] = None
 		self._thread: Optional[threading.Thread] = None
 		self._stop = threading.Event()
@@ -137,11 +139,12 @@ class AudioSocketServer:
 
 	def _handle_conn(self, conn: socket.socket, addr) -> None:
 		as_uuid = ""
+		registered = False
 		try:
 			conn.settimeout(30)
 			# اولین فریم باید UUID باشد
 			ftype, payload = _read_frame(conn)
-			if ftype != AS_UUID or len(payload) < 16:
+			if ftype != AS_UUID or len(payload) not in (16, 36):
 				LOG.warning("AudioSocket: expected UUID from %s", addr)
 				conn.close()
 				return
@@ -149,9 +152,15 @@ class AudioSocketServer:
 			if len(payload) == 16:
 				as_uuid = str(uuid.UUID(bytes=payload))
 			else:
-				as_uuid = payload.decode("ascii", errors="ignore").strip()
+				as_uuid = str(uuid.UUID(payload.decode("ascii")))
+			if self.admit is not None and not self.admit(as_uuid):
+				return
 			with self._lock:
+				# Never replace an existing live connection with another claiming the same UUID.
+				if as_uuid in self._conns or self._stop.is_set():
+					return
 				self._conns[as_uuid] = conn
+				registered = True
 			LOG.info("AudioSocket connected uuid=%s from=%s", as_uuid, addr)
 			if self.on_connect:
 				try:
@@ -161,6 +170,9 @@ class AudioSocketServer:
 			while not self._stop.is_set():
 				ftype, payload = _read_frame(conn)
 				if ftype == AS_PCM:
+					with self._lock:
+						if self._conns.get(as_uuid) is not conn:
+							break
 					if self.on_pcm:
 						self.on_pcm(as_uuid, payload)
 				elif ftype in (AS_HANGUP, AS_ERROR):
@@ -169,12 +181,14 @@ class AudioSocketServer:
 			LOG.debug("AudioSocket conn ended uuid=%s: %s", as_uuid, e)
 		finally:
 			with self._lock:
-				self._conns.pop(as_uuid, None)
+				owned = registered and self._conns.get(as_uuid) is conn
+				if owned:
+					self._conns.pop(as_uuid, None)
 			try:
 				conn.close()
 			except Exception:
 				pass
-			if as_uuid and self.on_hangup:
+			if owned and self.on_hangup:
 				try:
 					self.on_hangup(as_uuid)
 				except Exception:
