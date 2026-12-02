@@ -235,3 +235,58 @@ class TunnelBundleStore(BridgeGrantStore):
             "tunnel", started + min(60, ttl / 1000), f.value)
             for f, ttl in zip(fences, remaining))
         return grants if all(grant.valid() for grant in grants) else None
+
+
+class TunnelSessionStore(TunnelBundleStore):
+    """Trusted host issues updates for one exact existing tunnel generation.
+
+    The host must authenticate the connector and authorize the bridge before
+    issuing. Tokens cannot be used on a replacement tunnel, even on its node.
+    """
+    async def issue_update(self, fence, lease, *, action, ttl_ms=15000):
+        from app.services.telephony.distributed_ownership import MediaLease, ownership_key
+        from app.services.telephony.distributed_routing import _owner
+        if not isinstance(fence, BridgeFence) or not isinstance(lease, MediaLease):
+            raise ValueError("Invalid update identity")
+        if action not in ("add", "renew") or type(ttl_ms) is not int or not 100 <= ttl_ms <= 15000:
+            raise ValueError("Invalid update action or TTL")
+        if lease.key != ownership_key(fence.business_id, fence.pbx_id, "tunnel"):
+            raise ValueError("Update scope mismatch")
+        _owner(lease.owner)
+        token = secrets.token_urlsafe(32)
+        raw = json.dumps({"tunnel_update":action,"fence":fence.value,"owner":lease.owner},
+                         separators=(",", ":"))
+        result = await self._io(self.redis.eval(_ISSUE_BUNDLE,3,
+            fence.key,lease.key,_ticket_key(token),fence.value,lease.owner,raw,ttl_ms))
+        return token if result == 1 else None
+
+    async def consume_update(self, token, lease, *, action):
+        from app.services.telephony.distributed_ownership import MediaLease, ownership_key
+        key = _ticket_key(token)
+        if key is None or not isinstance(lease, MediaLease) or action not in ("add","renew"):
+            return None
+        raw = await self._io(self.redis.getdel(key))
+        if raw is None:
+            return None
+        try:
+            if not isinstance(raw,(str,bytes)) or len(raw)>2048:
+                return None
+            data = json.loads(raw)
+            if (not isinstance(data,dict) or set(data)!={"tunnel_update","fence","owner"}
+                    or data["tunnel_update"]!=action or data["owner"]!=lease.owner):
+                return None
+            fence = BridgeFence.parse(data["fence"])
+            if lease.key != ownership_key(fence.business_id,fence.pbx_id,"tunnel"):
+                return None
+        except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
+            return None
+        started = time.monotonic()
+        remaining = await self._io(self.redis.eval(_BUNDLE_REMAINING,2,
+            fence.key,lease.key,fence.value,lease.owner))
+        if len(remaining)!=2:
+            return None
+        # Tunnel lease is independently renewed by the supervisor. Limit the
+        # grant to the bridge TTL; every media operation still checks the lease.
+        grant = SocketGrant(fence.business_id,fence.pbx_id,fence.session_id,
+            fence.bridge_id,"tunnel",started+min(60,remaining[0]/1000),fence.value)
+        return grant if grant.valid() else None
