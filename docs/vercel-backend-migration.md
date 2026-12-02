@@ -39,3 +39,14 @@ Baseline: PR #8 head f8fee54f9696ad1de68e26bb8dc64f94f17a7825. Keep the current 
 ## Scheduler migration safety gate
 
 The 27 original leader-only loops are now registered with the same intervals; the optional moderation loop remains separate. The managed scheduler supervisor uses a dedicated TLS PostgreSQL connection and session advisory lock. The managed job audit allowlist is intentionally empty. A connection loss or completed/failed task stops the supervisor rather than acquiring a new lock in place. Advisory locks cannot fence writes or external side effects during a partition. Each job needs a repeatability, interrupted-work recovery, transactional claim/fencing (where applicable), and outbound side-effect review before being enabled. Do not activate the example daemon configuration on a paid or live environment. Existing API startup retains the legacy local lock and job registry; no production traffic switch is approved.
+
+
+## Voice and media deployment gate
+
+The isolated preview at commit 44b0ce355828e8b0d149ecb57d954178eb458f6c returned HTTP 200 and reported ws_probe_enabled=true. This is not an external WSS upgrade test. ASGI text/binary/reconnect and TLS Redis Pub/Sub tests passed.
+
+The candidate distributed voice admission module uses one direct PostgreSQL session per admitted voice connection, with bounded per-user slots. It must remain disconnected from the live VoiceSessionGuard until a cancellation/usage-accounting audit and connection-capacity budget pass. All replicas must use the same per-user limit; a lost lock does not fence external STT/TTS or billing side effects. Test on isolated PostgreSQL only.
+
+Softphone media_edge.py and media_hub.py explicitly depend on one process holding client sockets, connector tunnels and bridge state. A one-worker container is not a guarantee that Vercel routes all requests and connections to the same instance. Retain the existing media edge until a dedicated media service or a distributed routing/ownership design is validated end to end. Test authenticated connector/client pairing, tenant isolation, reconnect, call teardown, binary/PCM transport, active-call recovery and duplicate event suppression. Do not switch telephony routing or enable production voice based on the synthetic transport probe.
+
+The remaining real WSS check requires an authorized WebSocket client able to reach the protected preview. HTTP fetches alone do not establish upgrade or sustained-connection behavior. Disable the temporary preview probe after verification.
