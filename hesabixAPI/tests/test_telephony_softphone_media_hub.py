@@ -71,3 +71,52 @@ def test_authenticated_media_scope_and_socket_replacement():
         assert hub.tunnel_owns_bridge(1, 10, "bridge-a")
 
     asyncio.run(scenario())
+
+
+def test_bridge_generation_rejects_late_active_and_stop():
+    import asyncio
+    from app.services.telephony.media_hub import SoftphoneClientLink
+
+    class Socket:
+        def __init__(self):
+            self.messages = []
+
+        async def close(self, **kwargs):
+            pass
+
+        async def send_json(self, payload):
+            self.messages.append(payload)
+
+    async def scenario():
+        hub = TelephonyMediaHub()
+        old, current, connector = [Socket() for _ in range(3)]
+        await hub.register_tunnel(business_id=1, pbx_id=10, websocket=connector)
+        await hub.register_client(SoftphoneClientLink("session-a", 1, 10, 101, "100", old))
+        first = await hub.ensure_bridge_active(session_id="session-a", bridge_id="first",
+                                               audiosocket_uuid="audio-first", call_id=1)
+        assert first
+        assert await hub.stop_bridge("session-a", require_current=True,
+                                     expected_bridge_id="first", expected_audio_uuid="audio-first")
+        assert not await hub.stop_bridge("session-a", require_current=True)
+        await hub.register_client(SoftphoneClientLink("session-a", 1, 10, 101, "100", current))
+        second = await hub.ensure_bridge_active(session_id="session-a", bridge_id="second",
+                                                audiosocket_uuid="audio-second", call_id=2)
+        assert second
+        assert await hub.ensure_bridge_active(session_id="session-a", bridge_id="first",
+                                               audiosocket_uuid="audio-first", call_id=1) is None
+        assert await hub.ensure_bridge_active(session_id="session-a", bridge_id="second",
+                                               audiosocket_uuid="audio-first", call_id=2) is None
+        assert await hub.ensure_bridge_active(session_id="session-a", bridge_id="second",
+                                               call_id=1) is None
+        for constraints in ({"expected_bridge_id": "first"}, {"expected_audio_uuid": "audio-first"},
+                            {"expected_call_id": 1}, {"expected_socket": old}):
+            assert not await hub.stop_bridge("session-a", require_current=True, **constraints)
+        assert hub.get_client("session-a").bridge_id == "second"
+        assert hub.get_client("session-a").active_call_id == 2
+        assert second.audiosocket_uuid == "audio-second"
+        assert await hub.stop_bridge("session-a", require_current=True,
+                                     expected_call_id=2, expected_socket=current)
+        stops = [p for p in connector.messages if p.get("type") == "bridge.stop"]
+        assert [p["bridge_id"] for p in stops] == ["first", "second"]
+
+    asyncio.run(scenario())
