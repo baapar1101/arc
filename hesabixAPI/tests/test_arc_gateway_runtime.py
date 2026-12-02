@@ -268,9 +268,6 @@ def test_private_connector_bundle_issuer_rejects_stale_scope_and_replay():
                 stale[0]["generation"] = str(uuid.uuid4())
                 assert (await request(stale)).status_code == 403
                 assert (await request([members[0], members[0]])).status_code == 403
-                second.valid = False
-                assert (await request(members)).status_code == 403
-                second.valid = True
                 response = await request(members)
                 assert response.status_code == 200
                 assert response.headers["cache-control"] == "no-store"
@@ -278,6 +275,12 @@ def test_private_connector_bundle_issuer_rejects_stale_scope_and_replay():
                 consumed = await store.consume_bundle(ticket)
                 assert consumed and {g.session_id for g in consumed} == {h.fence.session_id for h in handles}
                 assert await store.consume_bundle(ticket) is None
+                second.valid = False
+                await second.coordinator.tick()
+                assert runtime.handle_for(second) is None
+                assert (await request(members)).status_code == 403
+                second.valid = True
+                assert (await request(members)).status_code == 403
                 await first.coordinator.end(handles[0])
                 assert (await request(members)).status_code == 403
         finally:
