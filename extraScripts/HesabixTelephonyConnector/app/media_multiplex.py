@@ -230,6 +230,10 @@ class MultiplexSessionAdapter:
             else:
                 if time.monotonic()>=member.expires_at:
                     raise ValueError
+                if action=="renew":
+                    current=self._active.get(sid)
+                    if current is None or not self._current(current):
+                        raise ValueError
                 self._active[sid]=member
             self._pending=None
             self._deadline=None
