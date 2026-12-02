@@ -107,6 +107,13 @@ class IntegratedMediaRuntime:
         item = self._handles.get(fence_value)
         return bool(self.ready and item and item[0].coordinator.current(item[1]))
 
+    def handle_for(self, host):
+        """Return only an exact registered host's locally current handle."""
+        for registered,handle in self._handles.values():
+            if registered is host and self._current(handle.fence.value):
+                return handle
+        return None
+
     async def issue(self, handle, *, authorize):
         """Trusted issuer callback only; no public ticket-issuance endpoint."""
         item = self._handles.get(handle.fence.value)
