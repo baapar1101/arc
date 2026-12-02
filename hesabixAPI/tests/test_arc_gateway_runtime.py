@@ -212,7 +212,13 @@ def test_local_event_rechecks_current_authorization_without_runtime_restart():
             host.valid = False
             hub.callback()
             await wait_until(lambda: runtime.handle_for(host) is None)
-            assert await redis.get(handle.fence.key) is None
+            # Local authority is invalidated before compare-delete completes.
+            for _ in range(200):
+                if await redis.get(handle.fence.key) is None:
+                    break
+                await asyncio.sleep(0.01)
+            else:
+                raise AssertionError("Remote fence was not revoked")
             assert await store.consume(token) is None
             host.valid = True
             assert runtime.handle_for(host) is None
