@@ -1,0 +1,205 @@
+"""Async, fail-closed candidate media gateway. Not connected to live endpoints.
+
+Only a trusted dedicated non-evicting Redis primary is supported. A caller must
+authenticate connections before binding, enforce current bridge identity and
+check the exact local binding immediately before delivery. No PBX operations.
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+import time
+import uuid
+
+from app.services.telephony.distributed_ownership import MediaLease, ownership_key, _RENEW, _RELEASE
+from app.services.telephony.distributed_routing import MediaPacket, node_channel, _keys, _owner, _PUBLISH
+
+
+@dataclass(frozen=True, eq=False)
+class Binding:
+    lease: MediaLease
+    connection: object
+
+
+@dataclass(frozen=True)
+class Delivery:
+    binding: Binding
+    packet: MediaPacket
+
+
+class GatewayUnavailable(RuntimeError):
+    pass
+
+
+class MediaGateway:
+    """A single-event-loop adapter; explicit start, pump, renewal and shutdown.
+
+    Redis failures/cancellation invalidate every local binding. Redis may still
+    have committed an interrupted command; TTL handles orphan leases. A failed
+    gateway cannot be restarted with its old generation.
+    """
+    def __init__(self, redis_client, *, ttl_ms=30000, io_timeout=2.0):
+        if type(ttl_ms) is not int or not 5000 <= ttl_ms <= 120000:
+            raise ValueError("Invalid gateway lease duration")
+        if not 0 < io_timeout <= 2 or ttl_ms <= 2000 * io_timeout:
+            raise ValueError("Invalid gateway I/O timeout")
+        self.redis = redis_client
+        self.node_id = str(uuid.uuid4())
+        self.channel = node_channel(self.node_id)
+        self.ttl_ms = ttl_ms
+        self.io_timeout = io_timeout
+        self._lock = asyncio.Lock()
+        self._bindings = {}  # key -> (exact binding, conservative local deadline)
+        self._sub = None
+        self._state = "new"
+
+    def _invalidate(self):
+        self._state = "failed"
+        self._bindings.clear()
+
+    def _require_ready(self):
+        if self._state != "ready":
+            raise GatewayUnavailable("Media gateway not ready")
+
+    def is_current(self, binding):
+        if self._state != "ready":
+            return False
+        item = self._bindings.get(binding.lease.key)
+        return bool(item and item[0] is binding and time.monotonic() < item[1])
+
+    async def _io(self, awaitable):
+        try:
+            async with asyncio.timeout(self.io_timeout):
+                return await awaitable
+        except asyncio.CancelledError:
+            self._invalidate()
+            raise
+        except Exception:
+            self._invalidate()
+            raise GatewayUnavailable("Media Redis operation failed") from None
+
+    async def start(self):
+        async with self._lock:
+            if self._state != "new":
+                raise GatewayUnavailable("Media gateway cannot be restarted")
+            self._sub = self.redis.pubsub()
+            await self._io(self._sub.subscribe(self.channel))
+            ack = await self._io(self._sub.get_message(timeout=self.io_timeout))
+            if not ack or ack.get("type") != "subscribe" or ack.get("channel") not in (self.channel, self.channel.encode()):
+                self._invalidate()
+                raise GatewayUnavailable("Media subscription not confirmed")
+            self._state = "ready"
+
+    async def bind(self, business_id, pbx_id, kind, connection, session_id=None):
+        key = ownership_key(business_id, pbx_id, kind, session_id)
+        async with self._lock:
+            self._require_ready()
+            if key in self._bindings or len(self._bindings) >= 64:
+                return None
+            owner = self.node_id + ":" + uuid.uuid4().hex
+            started = time.monotonic()
+            if not await self._io(self.redis.set(key, owner, nx=True, px=self.ttl_ms)):
+                return None
+            binding = Binding(MediaLease(key, owner), connection)
+            self._bindings[key] = (binding, started + self.ttl_ms / 1000)
+            return binding
+
+    async def renew(self, binding):
+        async with self._lock:
+            self._require_ready()
+            if not self.is_current(binding):
+                return False
+            started = time.monotonic()
+            lease = binding.lease
+            if not await self._io(self.redis.eval(_RENEW, 1, lease.key, lease.owner, self.ttl_ms)):
+                self._bindings.pop(lease.key, None)
+                return False
+            # Do not extend a locally expired generation even if Redis replied late.
+            if not self.is_current(binding):
+                self._bindings.pop(lease.key, None)
+                return False
+            self._bindings[lease.key] = (binding, started + self.ttl_ms / 1000)
+            return True
+
+    async def unbind(self, binding):
+        async with self._lock:
+            self._require_ready()
+            item = self._bindings.get(binding.lease.key)
+            if not item or item[0] is not binding:
+                return False
+            self._bindings.pop(binding.lease.key, None)
+            return bool(await self._io(self.redis.eval(
+                _RELEASE, 1, binding.lease.key, binding.lease.owner)))
+
+    async def publish(self, binding, *, business_id, pbx_id, session_id,
+                      direction, kind, payload):
+        source_key, target_key = _keys(business_id, pbx_id, session_id, direction)
+        async with self._lock:
+            self._require_ready()
+            if not self.is_current(binding) or binding.lease.key != source_key:
+                return False
+            target = await self._io(self.redis.get(target_key))
+            if target is None:
+                return False
+            if isinstance(target, bytes):
+                target = target.decode("ascii")
+            packet = MediaPacket(business_id, pbx_id, session_id, direction,
+                                 binding.lease.owner, _owner(target), kind, payload)
+            raw = packet.encode()
+            if not self.is_current(binding):
+                return False
+            count = await self._io(self.redis.eval(_PUBLISH, 2, source_key, target_key,
+                binding.lease.owner, target, node_channel(target.split(":")[0]), raw))
+            return count > 0
+
+    async def receive(self):
+        """Pump one bounded message. Return a validated binding, not a socket write."""
+        async with self._lock:
+            self._require_ready()
+            message = await self._io(self._sub.get_message(timeout=0.1))
+            if message is None:
+                return None
+            if message.get("type") != "message" or message.get("channel") not in (self.channel, self.channel.encode()):
+                # A second subscription ACK may indicate a disconnected stream.
+                self._invalidate()
+                raise GatewayUnavailable("Unexpected media subscription event")
+            try:
+                packet = MediaPacket.decode(message.get("data"))
+                source_key, target_key = packet.keys()
+            except ValueError:
+                return None
+            item = self._bindings.get(target_key)
+            if not item:
+                return None
+            binding = item[0]
+            if not self.is_current(binding) or packet.target_owner != binding.lease.owner:
+                return None
+            owners = await self._io(self.redis.mget([source_key, target_key]))
+            owners = [v.decode("ascii") if isinstance(v, bytes) else v for v in owners]
+            if owners != [packet.source_owner, packet.target_owner] or not self.is_current(binding):
+                return None
+            return Delivery(binding, packet)
+
+    async def close(self):
+        """Stop admission first; best-effort bounded compare-and-delete."""
+        async with self._lock:
+            bindings = [item[0] for item in self._bindings.values()]
+            self._bindings.clear()
+            self._state = "closed"
+            try:
+                if bindings:
+                    async with asyncio.timeout(self.io_timeout):
+                        async with self.redis.pipeline(transaction=False) as pipe:
+                            for binding in bindings:
+                                pipe.eval(_RELEASE, 1, binding.lease.key, binding.lease.owner)
+                            await pipe.execute()
+            except Exception:
+                pass  # Orphan leases expire; never delete another generation.
+            finally:
+                if self._sub is not None:
+                    try:
+                        async with asyncio.timeout(self.io_timeout):
+                            await self._sub.aclose()
+                    except Exception:
+                        pass
+                    self._sub = None
