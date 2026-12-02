@@ -461,3 +461,17 @@ Integration CI exercises 70 additional paced renewals with the actual
 Connector adapter and real disposable TLS Redis, replay denial and successful
 removal afterwards. This validates the former control cap boundary, not hours
 of real PBX traffic. Deploy both ends together for the new policy.
+
+Same-PBX synthetic load gate: tests/test_arc_gateway_same_pbx.py uses four
+provisional real TCP AudioSockets, one actual UnifiedAudioRuntime, one TLS WSS
+tunnel, real disposable TLS Redis and the distributed Softphone router with
+synthetic authenticated client links and DB validator. A test-only startup
+barrier ensures a four-member initial bundle (dynamic joins remain separately
+tested). Stages: 2s at 15fps/direction, 12s at 50fps/direction (400 total fps),
+then selective fence revocation and 3s at 50fps/direction for the surviving
+three calls. Per-stream sequence/identity checks reject any foreign, duplicate
+or out-of-order PCM. Preliminary performance gate: at least 95% delivery and
+p95 <=250ms per stream, unchanged physical socket and owner identities, no
+legacy PCM and all leases/fences released. ARC_SAME_PBX JSON is uploaded as
+media-same-pbx-benchmark. These thresholds are engineering targets, not
+observed results until CI completes. This is not a real Asterisk or WAN test.
