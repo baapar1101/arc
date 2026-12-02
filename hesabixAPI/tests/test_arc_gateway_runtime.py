@@ -293,6 +293,7 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
     import json
     import struct
     import sys
+    import time
     from dataclasses import replace
     from pathlib import Path
     from unittest.mock import patch
@@ -307,7 +308,7 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
     sys.path.insert(0, str(connector))
     try:
         from media_multiplex_runtime import parse_plan, run_bundle, resolve_discovery
-        from media_multiplex_issuer import acquire_ticket, discover_members
+        from media_multiplex_issuer import acquire_ticket, discover_members, acquire_update
     finally:
         sys.path.remove(str(connector))
 
@@ -382,8 +383,18 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                 # Discovery order is canonical UUID order, not host registration.
                 peers = [peers[next(i for i,h in enumerate(handles) if h.fence.session_id==g.session_id)]
                          for g in plan.members]
+                # Shorten local grants only: server-issued fences remain real.
+                initial_deadline = time.monotonic()+8
+                plan = replace(plan,members=tuple(replace(g,expires_at=min(g.expires_at,initial_deadline))
+                                                   for g in plan.members))
+                renewal_requests = []
+                async def renew(p,tunnel_id,member,action):
+                    result = await acquire_update(p,tunnel_id,member,action)
+                    renewal_requests.append((member.session_id,tunnel_id))
+                    return result
                 connector_task = asyncio.create_task(run_bundle(plan,
-                    listener_ready=listener_ready,acquire_ticket=acquire_ticket,independent=True))
+                    listener_ready=listener_ready,acquire_ticket=acquire_ticket,
+                    independent=True,acquire_update=renew))
                 await asyncio.wait_for(listener_ready.wait(),3)
                 for grant in plan.members:
                     reader, writer = await asyncio.open_connection("127.0.0.1",audio_port)
@@ -411,6 +422,22 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                     await peers[i].incoming.put({"type":"websocket.receive","bytes":reply})
                     assert await asyncio.wait_for(reader.readexactly(3+len(reply)),3) == frame(16,reply)
                     assert not peers[1-i].outgoing.qsize() or i == 1
+                # Both sockets must survive their initial local deadline, with
+                # confirmed renewal on the same WSS generation.
+                await asyncio.sleep(max(0,initial_deadline-time.monotonic())+0.2)
+                assert not connector_task.done()
+                assert {sid for sid,_ in renewal_requests} == {g.session_id for g in plan.members}
+                assert len({tid for _,tid in renewal_requests}) == 1
+                assert len(runtime._tunnels) == 1
+                for i,(reader,writer) in enumerate(audio):
+                    while not peers[i].outgoing.empty():
+                        peers[i].outgoing.get_nowait()
+                    pcm = bytes([i+20,0])*160
+                    writer.write(frame(16,pcm))
+                    await writer.drain()
+                    assert (await peers[i].receive())["bytes"] == pcm
+                    await peers[i].incoming.put({"type":"websocket.receive","bytes":pcm})
+                    assert await asyncio.wait_for(reader.readexactly(3+len(pcm)),3)==frame(16,pcm)
                 audio[0][1].close()
                 await audio[0][1].wait_closed()
                 await asyncio.sleep(0.25)

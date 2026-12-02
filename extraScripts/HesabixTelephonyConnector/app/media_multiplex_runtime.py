@@ -129,7 +129,8 @@ async def resolve_discovery(plan, discover):
     return replace(plan,members=tuple(grants),discovery_scope=None)
 
 
-async def maintain_members(bridge, transport, members, worker, *, independent=False):
+async def maintain_members(bridge, transport, members, worker, *, independent=False,
+                           plan=None, acquire_update=None):
     """Poll exact physical membership on the owner loop, serialize removals.
 
     An expired or detached member is locally muted immediately. Only a
@@ -137,6 +138,7 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
     """
     active = {m.session_id:m for m in members}
     removing = None
+    renewal = None
     was_ready = False
     while not worker.done():
         if not was_ready:
@@ -150,6 +152,15 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
                 if not all(transport.member_current(m) for m in active.values()):
                     return False
             else:
+                if renewal is not None and not transport.update_pending:
+                    old,new = renewal
+                    renewal = None
+                    if transport.contains_member(new) and bridge.is_audio_current(new):
+                        active[old.session_id] = new
+                    else:
+                        # Denied renewal is not retried; detach the old member.
+                        bridge.unbind(old)
+                        bridge.server.shutdown_exact(old.audio_uuid,old.audio_connection)
                 # Remote revoke is distinguishable from expired local authority.
                 for sid, member in list(active.items()):
                     if not transport.contains_member(member):
@@ -175,15 +186,51 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
                     if not transport.offer_update("remove",member):
                         return False
                     removing = member
+                if (acquire_update is not None and not transport.update_pending
+                        and removing is None and renewal is None):
+                    # One HTTPS request and one WSS control at a time.
+                    due = sorted((m for m in active.values()
+                                  if transport.member_current(m)
+                                  and m.expires_at-time.monotonic() <= 5),
+                                 key=lambda m:m.expires_at)
+                    if due:
+                        old = due[0]
+                        tunnel_id = transport.tunnel_id
+                        started = time.monotonic()
+                        try:
+                            if tunnel_id is None:
+                                raise ValueError("Tunnel identity required")
+                            result = await asyncio.wait_for(
+                                acquire_update(plan,tunnel_id,old,"renew"),3)
+                            if (not isinstance(result,dict) or set(result)!={"ticket","ttl_ms"}
+                                    or not isinstance(result["ticket"],str)
+                                    or not TOKEN.fullmatch(result["ticket"])
+                                    or type(result["ttl_ms"]) is not int
+                                    or not 1000<=result["ttl_ms"]<=15000
+                                    or transport.tunnel_id != tunnel_id
+                                    or not transport.member_current(old)):
+                                raise ValueError("Invalid or stale renewal")
+                            new = replace(old,expires_at=started+result["ttl_ms"]/1000)
+                            if not transport.offer_renewal(old,new,ticket=result["ticket"],
+                                                           commit=bridge.commit_renewal):
+                                raise ValueError("Renewal not admitted")
+                            renewal = (old,new)
+                        except Exception:
+                            # No retries or resurrection. Other sessions may survive.
+                            bridge.unbind(old)
+                            bridge.server.shutdown_exact(old.audio_uuid,old.audio_connection)
         await asyncio.sleep(0.01)
     await worker
     return was_ready
 
 
-async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independent=False):
+async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independent=False,
+                     acquire_update=None):
     """Run one bundle; optionally detach members independently, never reconnect."""
     if plan.discovery_scope is not None or not 1 <= len(plan.members) <= 4:
         raise ValueError("Resolved authorized bundle required")
+    if acquire_update is not None and not independent:
+        raise ValueError("Renewal requires independent lifecycle mode")
     remaining = {grant.audio_uuid for grant in plan.members}
     admission_lock = threading.Lock()
 
@@ -236,7 +283,8 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independ
         bridge.attach_transport(transport)
         worker = asyncio.create_task(transport.run(token))
         token = None
-        return await maintain_members(bridge,transport,members,worker,independent=independent)
+        return await maintain_members(bridge,transport,members,worker,independent=independent,
+                                      plan=plan,acquire_update=acquire_update)
     finally:
         bridge.close()
         if worker is not None:
@@ -255,16 +303,18 @@ def rehearsal_main():
         async def execute():
             resolved = plan
             acquire = None
+            renew = None
             if plan.bundle_token is None:
                 try:
-                    from .media_multiplex_issuer import acquire_ticket, discover_members
+                    from .media_multiplex_issuer import acquire_ticket, discover_members, acquire_update
                 except ImportError:
                     from media_multiplex_issuer import acquire_ticket, discover_members
                 acquire = acquire_ticket
                 if plan.discovery_scope is not None:
                     resolved = await resolve_discovery(plan,discover_members)
+                    renew = acquire_update
             return await run_bundle(resolved,acquire_ticket=acquire,
-                independent=plan.discovery_scope is not None)
+                independent=plan.discovery_scope is not None,acquire_update=renew)
         return 0 if asyncio.run(execute()) else 1
     except KeyboardInterrupt:
         return 130

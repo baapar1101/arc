@@ -298,3 +298,13 @@ The response includes a conservative ttl_ms. The Connector client exposes
 acquire_update(), but automatic scheduling of renew/add is not yet enabled.
 Old V3 ready messages remain accepted for existing tests; they provide no
 identifier for HTTPS updates. No public routes or production mount.
+
+Discovery-mode runtime now requests a fresh lease/action-bound renewal ticket
+when an active local member has at most five seconds left. Old audio remains
+eligible until the exact acknowledgement; the replacement is committed only
+on the same current socket before the old deadline. Failed or denied issuance
+retires that member without retry. An ambiguous WSS acknowledgement closes
+the tunnel. The initial 64-control budget remains unchanged; this is not an
+unlimited-duration production call implementation. Client-side media grants
+still have their independent lifecycle, and automatic member addition is not
+enabled yet.

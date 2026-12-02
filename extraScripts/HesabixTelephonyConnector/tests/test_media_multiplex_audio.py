@@ -76,6 +76,24 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0)
         self.assertEqual(self.transport.frames, [])
 
+    async def test_ack_commit_requires_unexpired_exact_socket(self):
+        from dataclasses import replace
+        old, peer = self.install()
+        new = replace(old,expires_at=old.expires_at+10)
+        self.assertTrue(self.bridge.is_audio_current(old))
+        self.assertFalse(self.bridge.is_audio_current(new))
+        wrong = replace(new,audio_connection=object())
+        self.assertFalse(self.bridge.commit_renewal(old,wrong))
+        self.assertTrue(self.bridge.commit_renewal(old,new))
+        self.assertFalse(self.bridge.is_audio_current(old))
+        self.assertTrue(self.bridge.is_audio_current(new))
+        self.assertFalse(self.bridge.commit_renewal(old,new))
+        later = replace(new,expires_at=new.expires_at+10)
+        with patch("media_multiplex_audio.time.monotonic",return_value=new.expires_at+0.01):
+            self.assertFalse(self.bridge.commit_renewal(new,later))
+        self.bridge._on_hangup(new.audio_uuid,new.audio_connection)
+        self.assertFalse(self.bridge.commit_renewal(new,later))
+
     async def test_thread_flood_is_bounded_and_close_drops_pending(self):
         member, _ = self.install()
         pcm = b"\x01\x00"

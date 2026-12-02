@@ -35,6 +35,7 @@ class MultiplexTransport:
         self._queue = deque(maxlen=32)
         self._control = None
         self._awaiting = False
+        self._renewal = None
         self._state = "new"
         self._loop = None
         self._stop = False
@@ -59,6 +60,7 @@ class MultiplexTransport:
         self._queue.clear()
         self._control = None
         self._adapter.disconnect()
+        self._renewal = None
 
     def offer_pcm(self, member, connection, pcm):
         """Queue admission only, never a guarantee of delivery."""
@@ -86,6 +88,27 @@ class MultiplexTransport:
             raw = self._adapter.request(action,member,ticket=ticket)
         except ValueError:
             return False
+        self._control = raw
+        self._awaiting = True
+        return True
+
+    def offer_renewal(self, old, new, *, ticket, commit):
+        """Keep old physical authorization until the exact remote ACK arrives."""
+        self._owner()
+        if (not self.ready or self._control is not None or self._awaiting
+                or not isinstance(old,LocalMember) or not isinstance(new,LocalMember)
+                or not self.member_current(old) or not callable(commit)):
+            return False
+        if ((old.session_id,old.generation,old.audio_uuid) !=
+                (new.session_id,new.generation,new.audio_uuid)
+                or old.audio_connection is not new.audio_connection
+                or new.expires_at <= old.expires_at):
+            return False
+        try:
+            raw = self._adapter.request("renew",new,ticket=ticket)
+        except ValueError:
+            return False
+        self._renewal = (old,new,commit)
         self._control = raw
         self._awaiting = True
         return True
@@ -145,6 +168,12 @@ class MultiplexTransport:
                                 # An unrelated revocation may arrive during a
                                 # pending control; it is not an acknowledgement.
                                 self._awaiting = self._adapter.update_pending
+                                if not self._awaiting and self._renewal is not None:
+                                    old,new,commit = self._renewal
+                                    self._renewal = None
+                                    if self._adapter.contains(new):
+                                        if not commit(old,new):
+                                            raise ValueError("Stale local renewal acknowledgement")
                             elif self.ready:
                                 result = self._adapter.to_audio(message)
                                 if result is not None:
@@ -186,6 +215,7 @@ class MultiplexTransport:
             self._queue.clear()
             self._control = None
             self._awaiting = False
+            self._renewal = None
             if reader is not None:
                 reader.cancel()
                 await asyncio.gather(reader,return_exceptions=True)

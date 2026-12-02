@@ -66,6 +66,23 @@ class AudioSocketMultiplexBridge:
                 raise ValueError("Too many physical audio bindings")
             self._members[member.audio_uuid] = member
 
+    def commit_renewal(self, old, new):
+        """Only an acknowledged renewal can replace an unexpired exact member."""
+        self._owner()
+        if (not isinstance(old,LocalMember) or not isinstance(new,LocalMember)
+                or (old.session_id,old.generation,old.audio_uuid) !=
+                   (new.session_id,new.generation,new.audio_uuid)
+                or old.audio_connection is not new.audio_connection
+                or new.expires_at <= old.expires_at
+                or not self.server.is_connection_current(old.audio_uuid,old.audio_connection)):
+            return False
+        with self._lock:
+            if (self._closed or self._members.get(old.audio_uuid) is not old
+                    or time.monotonic() >= old.expires_at):
+                return False
+            self._members[old.audio_uuid] = new
+        return self.is_audio_current(new)
+
     def unbind(self, member):
         self._owner()
         with self._lock:
