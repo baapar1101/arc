@@ -108,6 +108,7 @@ class NotificationPump:
         self._started = False
         self._running = False
         self._signal = asyncio.Event()
+        self._local_changed = False
 
     def start(self):
         if self._started or self._stop:
@@ -120,6 +121,12 @@ class NotificationPump:
             self.connection.close()
             raise
 
+    def local_changed(self):
+        """Nonblocking same-loop signal from an explicitly attached MediaHub."""
+        if not self._stop:
+            self._local_changed = True
+            self._signal.set()
+
     def stop(self):
         self._stop = True
         self._signal.set()
@@ -129,9 +136,10 @@ class NotificationPump:
             raise RuntimeError("Notification listener is not initialized")
         self._running = True
         loop = asyncio.get_running_loop()
-        fd = self.connection.fileno()
+        fd = None
         registered = False
         try:
+            fd = self.connection.fileno()
             loop.add_reader(fd, self._signal.set)
             registered = True
             # Reconcile the subscription establishment window.
@@ -149,7 +157,8 @@ class NotificationPump:
                 notices = self.connection.notifies
                 if len(notices) > 256:
                     raise RuntimeError("Authorization notification backlog exceeded")
-                changed = any(n.channel == CHANNEL and n.payload == MARKER for n in notices)
+                changed = self._local_changed or any(n.channel == CHANNEL and n.payload == MARKER for n in notices)
+                self._local_changed = False
                 notices.clear()
                 if changed:
                     await self.wakeup.revalidate()
