@@ -449,7 +449,7 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
     """Actual DB rows, committed NOTIFY, Redis authority and routed ASGI frames."""
     import asyncio
     import psycopg2
-    from starlette.websockets import WebSocket
+    import httpx
     from adapters.db.models.api_key import ApiKey
     from adapters.db.models.business import Business, BusinessType, BusinessField
     from adapters.db.models.business_permission import BusinessPermission
@@ -555,7 +555,17 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
             runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
                 store=grants,hub=hub,hosts=[host],listener_connection=listener)
             app = build_rehearsal_app(runtime)
+            async def health():
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                        base_url="http://rehearsal.invalid") as http:
+                    return await http.get("/healthz")
+            assert (await health()).status_code == 503
             async with app.router.lifespan_context(app):
+                response = await health()
+                assert response.status_code == 200
+                assert response.headers["cache-control"] == "no-store"
+                assert response.json()["production_ready"] is False
+                assert response.json()["active_bridges"] == 1
                 handle = runtime.handle_for(host)
                 assert runtime.ready and handle
                 # Trusted issuance callbacks still run the production credential capture checks.
@@ -626,6 +636,7 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
                 assert runtime.health()["active_sockets"] == 0
             assert listener.closed
             assert runtime.health()["state"] == "closed"
+            assert (await health()).status_code == 503
         finally:
             if runtime is not None:
                 await runtime.close()
