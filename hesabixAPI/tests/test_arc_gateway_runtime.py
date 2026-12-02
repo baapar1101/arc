@@ -956,6 +956,7 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                 last_grant = initial_grant
                 stop = asyncio.Event()
                 maximum_queue = 0
+                renewal_times = []
                 def payload(direction,seq):
                     return struct.pack("!II",direction,seq)+bytes(312)
                 async def source(direction):
@@ -1003,6 +1004,7 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                             assert current.expires_at>last_grant.expires_at
                             assert current.fence_value==last_grant.fence_value
                             renewals += 1
+                            renewal_times.append(time.monotonic()-started)
                             last_grant = current
                         maximum_queue = max(maximum_queue,len(runtime.supervisor._queue))
                         assert maximum_queue<=runtime.supervisor.queue_limit
@@ -1033,7 +1035,9 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                         if not task.done():
                             task.cancel()
                     await asyncio.gather(*senders,*readers,watching,return_exceptions=True)
+                    await asyncio.gather(sending,return_exceptions=True)
                 metrics = []
+                windows = []
                 for i in range(2):
                     values = sorted(received[i].values())
                     count = duration*10
@@ -1043,13 +1047,33 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                         "loss_pct":round(100*(count-len(values))/count,3),
                         "p95_ms":round(values[math.ceil(.95*len(values))-1],3) if values else None,
                         "max_ms":round(values[-1],3) if values else None})
+                    # Aggregate success cannot conceal a localized outage.
+                    # Each 30-second interval must independently meet the
+                    # delivery and latency targets, including the final tail.
+                    for offset in range(0,duration,30):
+                        lo,hi = offset*10,min(offset+30,duration)*10
+                        samples = sorted(received[i][seq] for seq in range(lo,hi)
+                                         if seq in received[i])
+                        windows.append({"direction":metrics[-1]["direction"],
+                            "start_s":offset,"end_s":min(offset+30,duration),
+                            "offered":hi-lo,"delivered":len(samples),
+                            "p95_ms":round(samples[math.ceil(.95*len(samples))-1],3) if samples else None})
+                intervals = [later-earlier for earlier,later in zip(
+                    [0.0]+renewal_times,renewal_times+[time.monotonic()-started])]
                 print("ARC_MEDIA_SOAK "+json.dumps({
                     "duration_seconds":round(time.monotonic()-started,2),
                     "renewals":renewals,"streams":metrics,"max_gateway_queue":maximum_queue,
+                    "max_renewal_gap_seconds":round(max(intervals),3),
                     "peak_rss_delta_kib":max(0,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss-rss_start),
                     "async_tasks_before":initial_tasks,"async_tasks_after":len(asyncio.all_tasks()),
                     "production_capacity_verified":False}),flush=True)
-                assert renewals>=2, "Expected multiple successful Multiplex renewals"
+                print("ARC_MEDIA_SOAK_WINDOWS "+json.dumps(windows),flush=True)
+                assert renewals>=max(2,duration//15-1), "Insufficient confirmed renewals"
+                # No original 15-second grant may carry the entire interval
+                # without renewal; a small sampling tolerance is allowed.
+                assert max(intervals)<=16.0
+                assert all(w["delivered"]>=.95*w["offered"] for w in windows),windows
+                assert all(w["p95_ms"] is not None and w["p95_ms"]<=500 for w in windows),windows
                 assert all(m["delivered"]>=.95*m["offered"] for m in metrics)
                 assert all(m["p95_ms"]<=500 for m in metrics)
                 assert len(asyncio.all_tasks())<=initial_tasks+4

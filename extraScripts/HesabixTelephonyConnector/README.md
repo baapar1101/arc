@@ -475,3 +475,19 @@ p95 <=250ms per stream, unchanged physical socket and owner identities, no
 legacy PCM and all leases/fences released. ARC_SAME_PBX JSON is uploaded as
 media-same-pbx-benchmark. These thresholds are engineering targets, not
 observed results until CI completes. This is not a real Asterisk or WAN test.
+
+Extended qualification gate: for the backend-migration PR the Redis workflow
+now selects a 300-second single-call soak (10fps/direction, 6,000 offered
+frames) by default; a manual workflow_dispatch may still choose 35–300s.
+This deliberately increases the PR CI runtime within the existing 12-minute
+job timeout. In addition to aggregate measurements, ARC_MEDIA_SOAK_WINDOWS
+reports independent 30-second delivery/latency windows, and ARC_MEDIA_SOAK
+reports the maximum observed interval between renewal observations. Each
+window must satisfy >=95% delivery and p95 <=500ms. A 300s run requires at
+least 19 confirmed renewals and no renewal observation gap above 16s. These
+are test gates, not measurements until the extended workflow completes.
+Baseline measured at commit 950066cb (GitHub Actions run 46904633934): four
+same-PBX calls, 400fps total for 12 seconds, 4800/4800 frames delivered; worst
+stream p95 22.555ms, maximum 49.561ms, sampled gateway queue peak 5. Including
+warm-up and selective revocation stages, 5940/5940 frames delivered. Synthetic
+loopback results only; no production capacity or multi-hour call guarantee.

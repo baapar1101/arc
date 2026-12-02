@@ -25,7 +25,8 @@ jobs:
       ARC_QUEUE_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16380/0
       ARC_MEDIA_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16381/0
       ARC_REDIS_TLS_CI: '1'
-      ARC_MEDIA_SOAK_SECONDS: ${{ inputs.soak_seconds || '35' }}
+      # Extended qualification gate on the migration PR; manual runs may use 35s.
+      ARC_MEDIA_SOAK_SECONDS: ${{ inputs.soak_seconds || '300' }}
       API_KEY_PEPPER: arc-disposable-ci-pepper-not-production
     steps:
       - uses: actions/checkout@v4
