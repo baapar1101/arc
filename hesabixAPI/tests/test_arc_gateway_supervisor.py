@@ -8,7 +8,7 @@ import pytest
 
 from app.services.telephony.distributed_gateway import MediaGateway, GatewayUnavailable
 from app.services.telephony.gateway_supervisor import GatewaySupervisor
-from test_arc_media_gateway import ready_client
+from tests.test_arc_media_gateway import ready_client
 
 pytestmark = pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1",
                                 reason="disposable TLS Redis only")
