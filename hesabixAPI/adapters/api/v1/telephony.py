@@ -801,6 +801,24 @@ def control_call(
 	)
 
 
+@router.get("/business/{business_id}/calls/{call_id}/hangup-status/{command_id}", summary="وضعیت فرمان قطع تماس")
+def hangup_status(
+	request: Request,
+	business_id: int,
+	call_id: int,
+	command_id: str,
+	_: None = Depends(locale_dependency),
+	__: None = Depends(require_business_access_dep),
+	___: None = Depends(require_telephony_plugin_active()),
+	____: None = Depends(require_business_permission_dep("telephony", "control_calls")),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> dict:
+	from app.services.telephony.command_status import read_hangup_status
+
+	return _resp(read_hangup_status(db, ctx, business_id, call_id, command_id), request)
+
+
 @router.get("/business/{business_id}/ops/metrics", summary="متریک عملیاتی تلفن", description="بدون فایل ضبط. ابزار MCP: `get_telephony_ops_metrics`.")
 def ops_metrics(
 	request: Request,
