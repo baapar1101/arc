@@ -43,6 +43,7 @@ class AmiLifecycleObserver:
         self._prepared = {}
         self._active = {}
         self._seen = set()
+        self._seen_uids = set()
         self._closed = False
         self._running = False
 
@@ -55,6 +56,8 @@ class AmiLifecycleObserver:
         self._owner()
         if (self._closed or not isinstance(prepared,PreparedBridge)
                 or len(self._seen)>=4 or prepared.action_id in self._seen
+                or prepared.unique_id in self._seen_uids
+                or prepared.unique_id.lower() in ("<null>","null","(null)")
                 or any(p.unique_id==prepared.unique_id for p in self._prepared.values())
                 or any(p.unique_id==prepared.unique_id for p,_ in self._active.values())):
             return False
@@ -66,6 +69,7 @@ class AmiLifecycleObserver:
                 or not host.hub.active_bridge_capture_is_current(host.capture)):
             return False
         self._seen.add(prepared.action_id)
+        self._seen_uids.add(prepared.unique_id)
         self._prepared[prepared.action_id] = prepared
         return True
 
@@ -249,7 +253,7 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
                 raise ValueError("Invalid evidence packet")
             if (any(type(data[k]) is not int or data[k]<1 for k in ("business_id","pbx_id","call_id"))
                     or (data["business_id"],data["pbx_id"])!=observer.scope
-                    or data["type"] not in ("confirmed","ended")):
+                    or data["type"] not in ("confirmed","ended","detached")):
                 raise ValueError("Invalid evidence scope")
             for k in ("command_id","action_id","unique_id"):
                 _header(data[k])
@@ -258,10 +262,12 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
                     raise ValueError("Invalid evidence UUID")
             aid = data["action_id"]
             identity = dict(data,type="confirmed")
-            if data["type"]=="ended":
+            if data["type"] in ("ended","detached"):
                 if accepted.get(aid)==identity:
                     accepted.pop(aid,None)
-                    await observer.observe({"Event":"Hangup","Uniqueid":data["unique_id"]})
+                    # Physical detach revokes media, not PBX call status.
+                    if aid in observer._active:
+                        await observer._retire(aid)
                 continue
             if aid in accepted or aid in observer._seen or len(observer._seen)>=4:
                 continue

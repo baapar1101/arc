@@ -728,6 +728,10 @@ def main() -> int:
 			_notify_bridge_active(session_id, as_uuid)
 
 	def on_as_hangup(as_uuid: str) -> None:
+		# Unified admission is one-use and this callback belongs to the
+		# exact registered socket. Revoke before journal/control-tunnel I/O.
+		if unified_mode=="1" and evidence is not None:
+			evidence.audio_detached(as_uuid)
 		with media_lock:
 			session_id = as_uuid_to_session.pop(as_uuid, None)
 			if session_id and session_to_as_uuid.get(session_id) == as_uuid:

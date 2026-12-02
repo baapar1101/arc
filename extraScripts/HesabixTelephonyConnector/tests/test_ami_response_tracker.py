@@ -204,6 +204,49 @@ class CorrelationTests(unittest.TestCase):
             ami.close()
             wire.close()
 
+    def test_physical_detach_retires_only_exact_evidence_without_ami_hangup(self):
+        import json
+        import uuid
+        from ami_dispatch_evidence import DispatchEvidenceSink
+        local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        peer.settimeout(.1)
+        identities = {str(uuid.uuid4()):(str(uuid.uuid4()),i+1) for i in range(3)}
+        sink = DispatchEvidenceSink(local,business_id=1,pbx_id=2,
+            lookup=lambda audio,active:identities.get(audio))
+        self.tracker.on_confirmed = sink.confirmed
+        try:
+            audio1,audio2,audio3 = identities
+            def confirm(audio,cid,uid):
+                self.assertEqual(self.journal.claim({"command_id":cid}),"execute")
+                action = Action("Originate",original_id=audio)
+                self.assertTrue(self.tracker.register(cid,[action]))
+                self.event(action)
+                self.tracker.observe({"Event":"OriginateResponse","Response":"Success",
+                    "ActionID":action.action_id,"Uniqueid":uid})
+                sink.flush()
+            confirm(audio1,"physical-1","uid-1")
+            a = json.loads(peer.recv(2048))
+            confirm(audio2,"physical-2","uid-2")
+            b = json.loads(peer.recv(2048))
+            callback = threading.Thread(target=sink.audio_detached,args=(audio1,))
+            callback.start()
+            callback.join(1)
+            self.assertFalse(callback.is_alive())
+            self.assertEqual(json.loads(peer.recv(2048)),dict(a,type="detached"))
+            sink.audio_detached(audio1)
+            sink.observe({"Event":"Hangup","Uniqueid":"uid-1"})
+            confirm(audio1,"physical-replay","uid-fresh")
+            sink.audio_detached(audio3)
+            confirm(audio3,"physical-before-confirm","uid-3")
+            with self.assertRaises(socket.timeout):
+                peer.recv(2048)
+            identities.pop(audio2)
+            sink.flush()
+            self.assertEqual(json.loads(peer.recv(2048)),dict(b,type="detached"))
+        finally:
+            sink.close()
+            peer.close()
+
     def test_immediate_rejection(self):
         action, = self.register("Redirect")
         self.event(action, response="Error")

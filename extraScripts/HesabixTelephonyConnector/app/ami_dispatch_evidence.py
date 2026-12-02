@@ -4,8 +4,10 @@ A trusted launcher owns an inherited connected AF_UNIX SOCK_SEQPACKET
 socketpair. No listening socket, filesystem queue, network fallback or replay.
 The evidence consumer must independently authorize the captured media bridge.
 """
+from functools import wraps
 import json
 import socket
+import threading
 import time
 import uuid
 
@@ -14,6 +16,15 @@ def _uuid(value):
     if not isinstance(value,str) or str(uuid.UUID(value))!=value:
         raise ValueError("Invalid UUID")
     return value
+
+
+def _serialized(method):
+    @wraps(method)
+    def call(self,*args,**kwargs):
+        # Physical reader callbacks and AMI polling share ordered state.
+        with self._lock:
+            return method(self,*args,**kwargs)
+    return call
 
 
 class DispatchEvidenceSink:
@@ -27,9 +38,13 @@ class DispatchEvidenceSink:
         self.sock = sock
         self.scope = (business_id,pbx_id)
         self.lookup = lookup
+        self._lock = threading.RLock()
         self._pending = {}
         self._active = {}
         self._seen = set()
+        self._seen_uids = set()
+        self._seen_audio = set()
+        self._detached_audio = set()
         self._ended = set()
         self._closed = False
         self._inbound = {}
@@ -53,6 +68,7 @@ class DispatchEvidenceSink:
         return (isinstance(value,str) and 0<len(value)<=256 and value.isascii()
                 and all(32<ord(c)<127 for c in value))
 
+    @_serialized
     def claim_inbound(self,command):
         """One use of an exact, recently observed inbound dialplan leg."""
         if self._closed or len(self._spent_inbound)>=4:
@@ -74,6 +90,7 @@ class DispatchEvidenceSink:
         self._inbound.pop(uid,None)
         return (uid,channel,sid,audio,call,time.monotonic()+60)
 
+    @_serialized
     def register_inbound(self,command_id,actions,intent):
         """Trusted dispatcher only, immediately after capturing the wire actions."""
         if (self._closed or len(self._intents)>=4 or command_id in self._intents
@@ -84,6 +101,7 @@ class DispatchEvidenceSink:
         self._intents[command_id] = (tuple(a.action_id for a in actions),intent)
         return True
 
+    @_serialized
     def confirmed(self,command_id,actions):
         # Called only after a successful durable journal transition.
         if self._closed or len(self._seen)>=4:
@@ -111,8 +129,10 @@ class DispatchEvidenceSink:
                 return
         else:
             return
-        if (not self._header(uid) or uid in self._ended or uid in self._pending
-                or uid in self._active or action.action_id in self._seen):
+        if (not self._header(uid) or uid.lower() in ("<null>","null","(null)")
+                or uid in self._ended or uid in self._seen_uids
+                or audio in self._seen_audio or audio in self._detached_audio
+                or uid in self._pending or uid in self._active or action.action_id in self._seen):
             return
         try:
             identity = self.lookup(audio,False)
@@ -125,6 +145,8 @@ class DispatchEvidenceSink:
         except Exception:
             return
         self._seen.add(action.action_id)
+        self._seen_uids.add(uid)
+        self._seen_audio.add(audio)
         body = {"type":"confirmed","business_id":self.scope[0],"pbx_id":self.scope[1],
             "command_id":command_id,"action_id":action.action_id,"unique_id":uid,
             "session_id":session,"audio_uuid":audio,"call_id":call}
@@ -140,6 +162,7 @@ class DispatchEvidenceSink:
             self.close()
             return False
 
+    @_serialized
     def observe(self,event):
         if self._closed:
             return
@@ -185,9 +208,48 @@ class DispatchEvidenceSink:
                 if body is not None:
                     self._send(dict(body,type="ended"))
 
+    @_serialized
+    def audio_detached(self,audio):
+        """Trusted exact physical owner callback, not an AMI acknowledgment.
+
+        Retire even if loss races confirmation. Callers must not hold the
+        media mapping lock. Packet sends are nonblocking and never retried.
+        """
+        if self._closed:
+            return
+        try:
+            _uuid(audio)
+        except (ValueError,TypeError,AttributeError):
+            return
+        if audio in self._detached_audio:
+            return
+        if len(self._detached_audio)>=64:
+            self.close()
+            return
+        self._detached_audio.add(audio)
+        for uid,(body,_,_) in list(self._pending.items()):
+            if body["audio_uuid"]==audio:
+                self._pending.pop(uid,None)
+        for uid,body in list(self._active.items()):
+            if body["audio_uuid"]==audio:
+                self._active.pop(uid,None)
+                if not self._send(dict(body,type="detached")):
+                    return
+
+    @_serialized
     def flush(self):
         if self._closed:
             return
+        # Backstop for a missed physical callback. Lookup is local only.
+        for body in tuple(self._active.values()):
+            try:
+                current = self.lookup(body["audio_uuid"],True)
+            except Exception:
+                current = None
+            if current!=(body["session_id"],body["call_id"]):
+                self.audio_detached(body["audio_uuid"])
+                if self._closed:
+                    return
         now = time.monotonic()
         for uid,(_,deadline) in list(self._inbound.items()):
             if now>=deadline:
@@ -214,6 +276,7 @@ class DispatchEvidenceSink:
                 return
             self._active[uid] = body
 
+    @_serialized
     def close(self):
         if not self._closed:
             self._closed = True

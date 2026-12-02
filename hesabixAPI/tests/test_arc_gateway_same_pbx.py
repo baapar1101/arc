@@ -25,6 +25,7 @@ import uvicorn
 from app.core.security import hash_api_key
 from app.services.telephony.distributed_gateway import MediaGateway
 from app.services.telephony.gateway_grants import TunnelSessionStore
+from app.services.telephony.gateway_ami_observer import AmiLifecycleObserver,run_dispatch_evidence
 from app.services.telephony.gateway_private_app import build_private_multiplex_app
 from app.services.telephony.gateway_runtime import IntegratedMediaRuntime
 from app.services.telephony.gateway_supervisor import GatewaySupervisor
@@ -173,6 +174,8 @@ def test_same_pbx_four_calls_one_tunnel_at_400_fps_and_selective_revocation():
     try:
         from media_unified_runtime import UnifiedAudioRuntime
         from media_multiplex_issuer import discover_members
+        from ami_dispatch_evidence import DispatchEvidenceSink
+        from ami_response_tracker import Action
     finally:
         sys.path.remove(str(connector))
 
@@ -214,6 +217,16 @@ def test_same_pbx_four_calls_one_tunnel_at_400_fps_and_selective_revocation():
             ws="websockets",ws_max_size=4132))
         server_task = asyncio.create_task(server.serve(sockets=[tls]))
         unified = None
+        observer = AmiLifecycleObserver(runtime,business_id=scope[0],pbx_id=scope[1])
+        evidence_local,evidence_peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        evidence_task = None
+        by_audio = {h.observation.audio_uuid:h for h in hosts}
+        def lookup(audio,require_active):
+            host = by_audio.get(audio)
+            if host is None or (require_active and (unified is None or not unified.has_connection(audio))):
+                return None
+            return host.observation.session_id,host.observation.call_id
+        evidence = DispatchEvidenceSink(evidence_peer,business_id=scope[0],pbx_id=scope[1],lookup=lookup)
         calls = {}
         writers = []
         enrolled = threading.Event()
@@ -225,12 +238,14 @@ def test_same_pbx_four_calls_one_tunnel_at_400_fps_and_selective_revocation():
             return await discover_members(plan)
         try:
             await until(lambda: server.started and runtime.ready)
+            evidence_task = asyncio.create_task(run_dispatch_evidence(observer,evidence_local,
+                lambda data:by_audio.get(data["audio_uuid"])))
             with patch.dict(os.environ,{"HESABIX_CONNECTOR_TOKEN":secret}):
                 unified = UnifiedAudioRuntime(
                     url="wss://127.0.0.1:%d/media/multiplex"%tls.getsockname()[1],
                     ca_file=os.environ["ARC_REDIS_SSL_ROOT_CERT"],port=audio_port,
                     business_id=scope[0],pbx_id=scope[1],on_connect=lambda _:None,
-                    on_hangup=lambda _:None,discover=discover)
+                    on_hangup=evidence.audio_detached,discover=discover)
                 await asyncio.to_thread(unified.start)
                 handles = []
                 for i, (host, link) in enumerate(zip(hosts, links)):
@@ -241,9 +256,14 @@ def test_same_pbx_four_calls_one_tunnel_at_400_fps_and_selective_revocation():
                     writer.write(frame(1, uuid.UUID(obs.audio_uuid).bytes))
                     await writer.drain()
                     await until(lambda: unified.has_connection(obs.audio_uuid))
-                    handle = await runtime.register_host(host)
-                    assert handle
-                    handles.append(handle)
+                    # Synthetic journal-confirmed action; actual evidence
+                    # relay and observer own enrollment and retirement.
+                    action = Action("Originate",original_id=obs.audio_uuid,
+                        response="success",originate_result="success",originate_uniqueid="ci-leg-%d"%i)
+                    evidence.confirmed("ci-command-%d"%i,[action])
+                    evidence.flush()
+                    await until(lambda: runtime.handle_for(host) is not None)
+                    handles.append(runtime.handle_for(host))
                     calls[i] = (host, link, reader, writer)
                 enrolled.set()
                 await until(lambda: len(runtime._tunnels)==1
@@ -284,10 +304,20 @@ def test_same_pbx_four_calls_one_tunnel_at_400_fps_and_selective_revocation():
                         and all(g.expires_at-time.monotonic()>6 for g in active.values()),
                         seconds=15)
                     retired = calls.pop(0)
-                    await hosts[0].coordinator.end(handles[0])
+                    # PBX TCP EOF without AMI Hangup or manual fence revoke.
+                    retired[3].close()
+                    await retired[3].wait_closed()
                     await until(lambda: len(active)==3 and links[0].session_id not in runtime.client_router._bindings
                         and not unified.has_connection(hosts[0].observation.audio_uuid))
-                    await asyncio.wait_for(retired[2].read(),3)
+                    assert runtime.handle_for(hosts[0]) is None
+                    assert not await redis.exists(handles[0].fence.key)
+                    assert not unified.reserve(links[0].session_id,hosts[0].observation.audio_uuid)
+                    replay_reader,replay_writer = await asyncio.open_connection("127.0.0.1",audio_port)
+                    writers.append(replay_writer)
+                    replay_writer.write(frame(1,uuid.UUID(hosts[0].observation.audio_uuid).bytes))
+                    await replay_writer.drain()
+                    assert await asyncio.wait_for(replay_reader.read(),3)==b""
+                    assert not unified.has_connection(hosts[0].observation.audio_uuid)
                     assert runtime.handle_for(hosts[0]) is None
                     await hub.forward_media_client_to_tunnel(links[0].session_id,b"\x09\x00",
                         expected_socket=links[0].websocket)
@@ -311,6 +341,11 @@ def test_same_pbx_four_calls_one_tunnel_at_400_fps_and_selective_revocation():
             await asyncio.gather(*(writer.wait_closed() for writer in writers),return_exceptions=True)
             if unified:
                 await asyncio.to_thread(unified.stop)
+            evidence.close()
+            if evidence_task:
+                await asyncio.wait_for(evidence_task,5)
+            else:
+                evidence_local.close()
             server.should_exit = True
             await asyncio.wait_for(server_task,5)
             await runtime.close()

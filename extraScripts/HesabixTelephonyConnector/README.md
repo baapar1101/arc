@@ -491,3 +491,16 @@ same-PBX calls, 400fps total for 12 seconds, 4800/4800 frames delivered; worst
 stream p95 22.555ms, maximum 49.561ms, sampled gateway queue peak 5. Including
 warm-up and selective revocation stages, 5940/5940 frames delivered. Synthetic
 loopback results only; no production capacity or multi-hour call guarantee.
+
+Physical AudioSocket loss policy: the sample dialplan ends the call after
+AudioSocket returns; reconnecting the old UUID or repeating Originate/Redirect
+cannot recover the original call. In unified mode exact registered socket
+loss sends serialized nonblocking private evidence (type detached) before
+legacy signaling and journal cleanup, independently of AMI polling. The
+receiver revokes only the matching enrolled fence, not PBX call status. Old
+UUID and AMI Uniqueid cannot be reauthorized in this generation. Bounded
+UUID tombstones cover loss before confirmation; dispatcher sweep rechecks
+active physical identity as a backstop. Same-PBX CI now closes one of four
+TCP sockets without AMI Hangup/manual revocation, rejects old-UUID replay,
+and measures three survivors. Actual Asterisk and fresh-call recovery remain
+separate; no automatic redial, same-call resurrection or production change.
