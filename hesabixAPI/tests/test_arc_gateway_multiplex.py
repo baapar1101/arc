@@ -321,3 +321,100 @@ def test_dynamic_add_renew_remove_preserves_other_session():
             await a.aclose()
             await b.aclose()
     asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1",reason="disposable TLS Redis only")
+def test_connector_adapter_interoperates_with_dynamic_gateway():
+    import sys
+    import time
+    from pathlib import Path
+    # Same checkout, actual Connector implementation rather than copied codec.
+    connector_app = Path(__file__).resolve().parents[2] / "extraScripts/HesabixTelephonyConnector/app"
+    sys.path.insert(0,str(connector_app))
+    try:
+        from media_multiplex import LocalMember, MultiplexSessionAdapter, pack_hsxm, unpack_hsxm
+    finally:
+        sys.path.remove(str(connector_app))
+
+    async def scenario():
+        a,b = await ready_client(),await ready_client()
+        first,second = GatewaySupervisor(MediaGateway(a)),GatewaySupervisor(MediaGateway(b))
+        store,remote = TunnelSessionStore(a),TunnelSessionStore(b)
+        tenant = uuid.uuid4().int % (2**30)+1
+        fences,clients,members = [],[],[]
+        tunnel,adapter = None,None
+        try:
+            await first.start()
+            await second.start()
+            for i in range(2):
+                fence = await store.open_bridge(business_id=tenant,pbx_id=1,
+                    session_id=str(uuid.uuid4()),call_id=i+1,user_id=i+1,ttl_ms=30000)
+                assert fence
+                fences.append(fence)
+                # Independent local audio identity and conservative local deadline.
+                members.append(LocalMember(fence.session_id,fence.bridge_id,str(uuid.uuid4()),
+                    object(),time.monotonic()+20))
+                peer = Peer(first,{},await store.issue(fence,role="client"),store=store)
+                clients.append(peer)
+                assert (await peer.connect())["type"]=="websocket.send"
+            adapter = MultiplexSessionAdapter(members[:1])
+            tunnel = Tunnel(second,remote,await store.issue_bundle(fences[:1]),dynamic=True)
+            adapter.observe((await tunnel.connect())["text"])
+            assert adapter.ready
+            binding = next(iter(second.gateway._bindings.values()))[0]
+
+            async def exchange(i):
+                member = members[i]
+                pcm = bytes([i+1,0])*160
+                raw = adapter.from_hsxm(member,member.audio_connection,
+                    pack_hsxm(member.session_id,pcm,direction=2))
+                assert unpack_frame(raw)==(member.session_id,member.generation,pcm)
+                await tunnel.incoming.put({"type":"websocket.receive","bytes":raw})
+                assert (await clients[i].receive())["bytes"]==pcm
+                await clients[i].pcm(pcm)
+                returned = (await tunnel.receive())["bytes"]
+                bound,legacy = adapter.to_hsxm(returned)
+                assert bound is member
+                assert unpack_hsxm(legacy,direction=1)==(member.session_id,pcm)
+
+            async def update(action,member,ticket=None):
+                raw = adapter.request(action,member,ticket=ticket)
+                await tunnel.incoming.put({"type":"websocket.receive","text":raw})
+                adapter.observe((await tunnel.receive())["text"])
+
+            await exchange(0)
+            await update("add",members[1],await store.issue_update(fences[1],binding.lease,action="add"))
+            await exchange(0)
+            await exchange(1)
+            await store.renew(fences[1],ttl_ms=120000)
+            old = members[1]
+            members[1] = LocalMember(old.session_id,old.generation,old.audio_uuid,
+                old.audio_connection,time.monotonic()+45)
+            await update("renew",members[1],await store.issue_update(fences[1],binding.lease,action="renew"))
+            assert adapter.from_audio(old,old.audio_connection,b"\x01\x00") is None
+            await update("remove",members[0])
+            assert adapter.from_audio(members[0],members[0].audio_connection,b"\x01\x00") is None
+            await exchange(1)
+            assert await store.revoke(fences[1])
+            adapter.observe((await tunnel.receive())["text"])
+            assert not adapter.ready
+            assert (await tunnel.receive())["code"]==1008
+            await tunnel.task
+            assert (await clients[1].receive())["code"]==1008
+            await clients[1].task
+            assert not second.gateway._bindings
+            await clients[0].disconnect()
+        finally:
+            if adapter:
+                adapter.disconnect()
+            if tunnel:
+                await tunnel.dispose()
+            for peer in clients:
+                await peer.dispose()
+            for fence in fences:
+                await store.revoke(fence)
+            await first.close()
+            await second.close()
+            await a.aclose()
+            await b.aclose()
+    asyncio.run(scenario())
