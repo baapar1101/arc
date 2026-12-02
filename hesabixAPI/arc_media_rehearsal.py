@@ -167,12 +167,19 @@ def create_app(env=None):
     def response(data, status):
         return JSONResponse(data,status_code=status,headers={"Cache-Control":"no-store"})
 
+    def local(connection):
+        return connection.client is not None and connection.client.host == "127.0.0.1"
+
     async def health(request):
+        if not local(request):
+            return response({"error":"denied"},403)
         runtime = state.runtime
         result = runtime.health() if runtime else {"ready":False,"production_ready":False}
         return response(result,200 if result["ready"] else 503)
 
     async def issue(request):
+        if not local(request):
+            return response({"error":"denied"},403)
         # This is a loopback-only synthetic operator endpoint, not ARC auth.
         # Never use query parameters, request bodies or logs for credentials.
         try:
@@ -201,6 +208,9 @@ def create_app(env=None):
             return response({"ticket":ticket},200)
 
     async def media(websocket):
+        if not local(websocket):
+            await websocket.close(code=1008)
+            return
         if state.runtime is None:
             await websocket.close(code=1013)
             return
