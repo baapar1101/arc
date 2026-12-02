@@ -155,6 +155,8 @@ def test_media_detach_is_generation_scoped_and_never_sends_hangup():
         assert hub.get_client("session-a").bridge_id is None
         assert hub.get_client("session-a").active_call_id == 101
         assert not await hub.detach_media("session-a", **args)
+        assert await hub.ensure_bridge_active(session_id="session-a", bridge_id="b1",
+                                               audiosocket_uuid="audio1", call_id=101) is None
         second = await hub.ensure_bridge_active(session_id="session-a", bridge_id="b2",
                                                 audiosocket_uuid="audio2", call_id=102)
         assert second
