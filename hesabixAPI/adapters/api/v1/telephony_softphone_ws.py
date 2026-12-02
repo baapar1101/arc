@@ -167,7 +167,7 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 				continue
 			if not isinstance(payload, dict):
 				continue
-			await _handle_client_control(session_id, business_id_i, user_id, payload)
+			await _handle_client_control(session_id, business_id_i, user_id, payload, websocket=websocket)
 	except WebSocketDisconnect:
 		pass
 	except Exception as e:
@@ -196,6 +196,7 @@ async def _handle_client_control(
 	business_id: int,
 	user_id: int,
 	payload: dict[str, Any],
+	*, websocket: WebSocket = None,
 ) -> None:
 	typ = str(payload.get("type") or "")
 	if typ == "ping":
@@ -232,12 +233,16 @@ async def _handle_client_control(
 			db.close()
 		return
 	if typ == "hangup_media":
-		raw_channels = payload.get("channels") if isinstance(payload.get("channels"), list) else None
+		call_id = payload.get("call_id")
+		if call_id is not None and (type(call_id) is not int or call_id < 1):
+			return
+		# Never accept client-supplied AMI channel names. Only the owned
+		# current bridge identity may be sent to the connector.
 		await media_hub.stop_bridge(
-			session_id,
-			reason=str(payload.get("reason") or "client_hangup"),
-			channel=str(payload.get("channel") or "") or None,
-			channels=raw_channels,
+			session_id, reason="client_hangup", require_current=True,
+			expected_call_id=call_id,
+			expected_bridge_id=str(payload.get("bridge_id") or "") or None,
+			expected_socket=websocket,
 		)
 		return
 
@@ -380,11 +385,12 @@ async def _handle_tunnel_control(pbx_id: int, payload: dict[str, Any]) -> None:
 		return
 	if typ == "bridge.failed":
 		session_id = str(payload.get("session_id") or "")
-		if session_id:
-			await media_hub.stop_bridge(session_id, reason=str(payload.get("reason") or "bridge_failed"))
-			await media_hub.send_to_client(
-				session_id,
-				{"type": "bridge.failed", "reason": payload.get("reason"), "bridge_id": payload.get("bridge_id")},
+		bridge_id = str(payload.get("bridge_id") or "") or None
+		audio_uuid = str(payload.get("audiosocket_uuid") or "") or None
+		if session_id and (bridge_id or audio_uuid):
+			await media_hub.stop_bridge(
+				session_id, reason="bridge_failed", require_current=True,
+				expected_bridge_id=bridge_id, expected_audio_uuid=audio_uuid,
 			)
 		return
 	if typ == "incoming_softphone_ring":
