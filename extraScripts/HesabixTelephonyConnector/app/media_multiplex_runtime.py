@@ -74,7 +74,7 @@ def parse_plan(raw):
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError("Invalid audio port")
     token = data["bundle_token"]
-    if not isinstance(token, str) or not TOKEN.fullmatch(token):
+    if token is not None and (not isinstance(token, str) or not TOKEN.fullmatch(token)):
         raise ValueError("Invalid ticket")
     items = data["members"]
     if not isinstance(items, list) or not 1 <= len(items) <= 4:
@@ -139,6 +139,8 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
         bridge.attach_transport(transport)
         # The ticket is minted only after exact local socket bindings exist.
         token = plan.bundle_token
+        if acquire_ticket is None and token is None:
+            raise ValueError("Missing ticket source")
         if acquire_ticket is not None:
             if token is not None:
                 raise ValueError("Ambiguous ticket source")
@@ -177,7 +179,14 @@ def rehearsal_main():
         raw = sys.stdin.buffer.readline(MAX_PLAN_BYTES + 1)
         plan = parse_plan(raw)
         raw = None
-        return 0 if asyncio.run(run_bundle(plan)) else 1
+        acquire = None
+        if plan.bundle_token is None:
+            try:
+                from .media_multiplex_issuer import acquire_ticket
+            except ImportError:
+                from media_multiplex_issuer import acquire_ticket
+            acquire = acquire_ticket
+        return 0 if asyncio.run(run_bundle(plan, acquire_ticket=acquire)) else 1
     except KeyboardInterrupt:
         return 130
     except Exception:

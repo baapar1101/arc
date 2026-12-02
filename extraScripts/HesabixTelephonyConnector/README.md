@@ -252,3 +252,13 @@ Any physical disconnect, expiration, WSS termination, or ambiguous setup
 ends the entire rehearsal; a new run needs independently issued fresh grants.
 The listener is loopback-only; run on an isolated trusted host. No real Asterisk
 or remote gateway deployment is implied by the disposable CI test.
+
+For automatic ticket acquisition in an explicitly configured private rehearsal,
+set the plan's `bundle_token` to JSON null and supply the existing connector
+credential via `HESABIX_CONNECTOR_TOKEN`. After exact AudioSocket binding the
+runtime makes one verified HTTPS POST to /media/bundle-ticket on the same
+loopback endpoint; no redirect, proxy, or retry. A trusted backend host must
+explicitly mount the isolated issuer route and supply the live credential-bound
+runtime with TunnelBundleStore. The existing business API and rehearsal app do
+not mount this route automatically. The plan must still supply authorized
+member identities and local deadlines; no automatic discovery is implemented.

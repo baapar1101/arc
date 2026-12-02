@@ -37,6 +37,12 @@ def frame(kind, payload):
 
 
 class PlanTests(unittest.TestCase):
+    def test_auto_ticket_plan(self):
+        with tempfile.NamedTemporaryFile() as ca:
+            data = make_plan(ca.name, 12345, 12346)
+            data["bundle_token"] = None
+            self.assertIsNone(parse(data).bundle_token)
+
     def test_strict_private_grants(self):
         with tempfile.NamedTemporaryFile() as ca:
             data = make_plan(ca.name, 12345, 12346)
@@ -89,7 +95,15 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             async with serve(handler, "127.0.0.1", 0, ssl=ctx, compression=None) as server:
                 plan = parse(make_plan(cert, port, server.sockets[0].getsockname()[1]))
                 listener_ready = asyncio.Event()
-                task = asyncio.create_task(run_bundle(plan, listener_ready=listener_ready))
+                from dataclasses import replace
+                auto_plan = replace(plan, bundle_token=None)
+                issued = []
+                async def acquire(p):
+                    self.assertIs(p, auto_plan)
+                    issued.append(True)
+                    return plan.bundle_token
+                task = asyncio.create_task(run_bundle(auto_plan, listener_ready=listener_ready,
+                                                      acquire_ticket=acquire))
                 peers = []
                 try:
                     await asyncio.wait_for(listener_ready.wait(), 3)
@@ -124,6 +138,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                     await peers[0][1].wait_closed()
                     self.assertFalse(await asyncio.wait_for(task, 5))
                     self.assertEqual(observed, [plan.bundle_token])
+                    self.assertEqual(issued, [True])
                 finally:
                     for _, writer in peers:
                         writer.close()

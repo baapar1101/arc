@@ -37,6 +37,7 @@ class IntegratedMediaRuntime:
         self._sockets = set()
         self._cleanup_errors = 0
         self._failed = False
+        self._bundle_issuing = False
 
     @property
     def ready(self):
@@ -121,6 +122,48 @@ class IntegratedMediaRuntime:
             return None
         token = await item[0].coordinator.issue(handle,authorize=authorize)
         return token if self._current(handle.fence.value) else None
+
+    async def issue_connector_bundle(self, members, *, connector_token):
+        """Private host only: resolve exact server-owned handles; no client-created fences."""
+        from hmac import compare_digest
+        from app.core.security import hash_api_key
+        from app.services.telephony.gateway_grants import TunnelBundleStore
+        if (not self.ready or self._bundle_issuing
+                or not isinstance(self.store, TunnelBundleStore)
+                or not isinstance(connector_token, str)
+                or not 1 <= len(connector_token) <= 512 or not connector_token.isascii()
+                or not 1 <= len(members) <= 4 or len(set(members)) != len(members)):
+            return None
+        self._bundle_issuing = True
+        try:
+            digest = hash_api_key(connector_token)
+            matches = []
+            for sid, generation, audio_uuid in members:
+                eligible = [(host, handle) for host, handle in self._handles.values()
+                    if (handle.fence.session_id, handle.fence.bridge_id,
+                        handle.observation.audio_uuid) == (sid, generation, audio_uuid)
+                    and self._current(handle.fence.value)]
+                if len(eligible) != 1:
+                    return None
+                host, handle = eligible[0]
+                if not compare_digest(host.connector.token_hash, digest):
+                    return None
+                matches.append((host, handle))
+            if len({(h.fence.business_id, h.fence.pbx_id) for _, h in matches}) != 1:
+                return None
+            # Each validator checks the fresh DB credential generations and
+            # exact media capture. Do not mint on timeout or partial success.
+            async with asyncio.timeout(2):
+                results = await asyncio.gather(*(host.validate(h.observation, h.fence)
+                                                for host, h in matches))
+            if not all(result is True for result in results):
+                return None
+            if not all(self._current(h.fence.value) for _, h in matches):
+                return None
+            ticket = await self.store.issue_bundle([h.fence for _, h in matches])
+            return ticket if all(self._current(h.fence.value) for _, h in matches) else None
+        finally:
+            self._bundle_issuing = False
 
     async def _authorize(self, grant):
         return (self._current(grant.fence_value) and await self.store.authorize(grant)
