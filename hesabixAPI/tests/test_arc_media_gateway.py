@@ -169,3 +169,90 @@ def test_cancelled_io_invalidates_gateway(monkeypatch):
             await gateway.close()
             await client.aclose()
     asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
+def test_idle_subscription_does_not_block_ownership_or_publish(monkeypatch):
+    async def scenario():
+        redis = await ready_client()
+        gateway = MediaGateway(redis)
+        tenant,sid = uuid.uuid4().int % (2**30)+1,str(uuid.uuid4())
+        entered,release = asyncio.Event(),asyncio.Event()
+        poll = None
+        try:
+            await gateway.start()
+            original = gateway._sub.get_message
+            async def idle(*args, **kwargs):
+                entered.set()
+                await release.wait()
+                return await original(*args, **kwargs)
+            monkeypatch.setattr(gateway._sub,"get_message",idle)
+            poll = asyncio.create_task(gateway.receive())
+            await asyncio.wait_for(entered.wait(),1)
+            async def operations():
+                source = await gateway.bind(tenant,1,"client",object(),sid)
+                target = await gateway.bind(tenant,1,"tunnel",object())
+                assert source and target
+                assert await gateway.renew_all()
+                assert await gateway.publish(source,business_id=tenant,pbx_id=1,
+                    session_id=sid,direction="client_to_tunnel",kind="pcm",payload=b"\x01\x00")
+                return target
+            target = await asyncio.wait_for(operations(),1)
+            assert not poll.done()
+            release.set()
+            delivery = await asyncio.wait_for(poll,1)
+            assert delivery and delivery.binding is target
+        finally:
+            release.set()
+            if poll:
+                await asyncio.gather(poll,return_exceptions=True)
+            await gateway.close()
+            await redis.aclose()
+    asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
+def test_subscription_failure_racing_successful_bind_never_admits_socket(monkeypatch):
+    async def scenario():
+        redis = await ready_client()
+        gateway = MediaGateway(redis)
+        tenant,sid = uuid.uuid4().int % (2**30)+1,str(uuid.uuid4())
+        committed,release = asyncio.Event(),asyncio.Event()
+        bind = None
+        key = None
+        try:
+            await gateway.start()
+            old = await gateway.bind(tenant,1,"tunnel",object())
+            assert old
+            original_set = redis.set
+            async def delayed_set(*args, **kwargs):
+                nonlocal key
+                key = args[0]
+                result = await original_set(*args, **kwargs)
+                committed.set()
+                await release.wait()
+                return result
+            async def broken_poll(*args, **kwargs):
+                await committed.wait()
+                raise ConnectionError("synthetic subscription disconnect")
+            monkeypatch.setattr(redis,"set",delayed_set)
+            monkeypatch.setattr(gateway._sub,"get_message",broken_poll)
+            bind = asyncio.create_task(gateway.bind(tenant,1,"client",object(),sid))
+            await asyncio.wait_for(committed.wait(),1)
+            with pytest.raises(GatewayUnavailable):
+                await gateway.receive()
+            assert not gateway.ready and not gateway.is_current(old)
+            release.set()
+            with pytest.raises(GatewayUnavailable):
+                await bind
+            assert not gateway.ready
+            await gateway.close()
+            assert await redis.get(old.lease.key) is None
+            assert key and await redis.get(key) is None
+        finally:
+            release.set()
+            if bind:
+                await asyncio.gather(bind,return_exceptions=True)
+            await gateway.close()
+            await redis.aclose()
+    asyncio.run(scenario())
