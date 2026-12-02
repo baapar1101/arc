@@ -1,0 +1,28 @@
+name: ARC telephony connector recovery
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'extraScripts/HesabixTelephonyConnector/**'
+      - '.github/workflows/validate-arc-telephony-connector.yml'
+permissions:
+  contents: read
+jobs:
+  connector-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        python-version: ['3.8', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile connector and test durable recovery
+        working-directory: extraScripts/HesabixTelephonyConnector
+        run: |
+          python -m compileall -q app
+          python -m unittest discover -s tests -p 'test_command_journal.py' -v
