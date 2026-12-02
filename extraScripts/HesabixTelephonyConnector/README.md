@@ -224,3 +224,31 @@ MultiplexSessionAdapter صرفاً ماشین حالت تک‌نخی است. م�
 Transport و تمام callbackهای آن در یک event loop مالک اجرا می‌شوند. میزبان باید مالکیت فعلی اتصال فیزیکی AudioSocket را از طریق is_audio_current بررسی و callback خروجی on_pcm را بدون انسداد اجرا کند. اتصال Threadهای AudioSocket به event loop باید جداگانه با صف محدود و اعتبارسنجی مجدد پیش از نوشتن پیاده‌سازی شود. این ماژول هیچ اتصال فیزیکی یا AMI را مالک نیست. خطا، انقضای پاسخ یا قطع WSS نسل را نامعتبر و صف را پاک می‌کند؛ اتصال مجدد یا replay خودکار وجود ندارد. پس از بسته شدن، run دوباره ممنوع است؛ میزبان باید Ticket و Adapter جدید تهیه کند. خطاهای شبکه به فراخواننده منتقل می‌شوند. هیچ توکن یا PCM در گزارش نوشته نمی‌شود.
 
 CI سمت Connector از سرور WSS محلی و گواهی مصنوعی برای round-trip و عدم restart استفاده می‌کند. تست یکپارچه Backend، سرور Uvicorn واقعی با TLS، Redis TLS اختصاصی و خود Transport را به هم متصل می‌کند؛ رد CA نامعتبر، اضافه/حذف عضو، جایگزینی هویت اتصال محلی و ابطال Fence بررسی می‌شوند. این آزمایش هنوز شامل تماس واقعی، شبکه WAN، مدیریت Threadهای AudioSocket یا صدور مجوز عملیاتی نیست. main.py، مسیر legacy، Docker و Production تغییر نکرده‌اند. وابستگی WSS تنها در CI آزمایشی نصب می‌شود.
+
+### ARC isolated Multiplex V3 rehearsal (experimental)
+
+Default `ARC_MULTIPLEX_REHEARSAL=0` preserves the original connector.
+Setting it to `1` selects a **separate one-shot rehearsal** in main.py before
+AMI/API initialization. It does not run CTI, legacy media, or business commands.
+Do not enable it in the production systemd service. No automatic fallback,
+reconnect, ticket minting, or dynamic membership is provided by this entrypoint.
+
+A trusted local launcher supplies one JSON line on a private stdin pipe (never
+command-line arguments, environment, logs, or checked-in files):
+
+- `url`: verified `wss://127.0.0.1:<port>/media/multiplex` endpoint.
+- `ca_file`: absolute path to the trusted local gateway CA certificate.
+- `audio_port`: dedicated loopback TCP listener port (not the live legacy port).
+- `bundle_token`: fresh single-use gateway bundle ticket.
+- `members`: 1–4 objects, each containing canonical UUIDs `session_id`,
+  `generation`, `audio_uuid` and integer `ttl_seconds` (1–60, not beyond
+  independently granted authority). The launcher is responsible for the grant
+  and coordinating local AudioSocket peers. UUIDs alone are not credentials.
+
+The runtime admits each listed UUID at most once and binds its exact physical
+socket. All peers must arrive within three seconds of listener startup. The
+local deadline starts when the plan is parsed, not when WSS becomes ready.
+Any physical disconnect, expiration, WSS termination, or ambiguous setup
+ends the entire rehearsal; a new run needs independently issued fresh grants.
+The listener is loopback-only; run on an isolated trusted host. No real Asterisk
+or remote gateway deployment is implied by the disposable CI test.

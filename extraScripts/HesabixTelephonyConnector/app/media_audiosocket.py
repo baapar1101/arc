@@ -92,6 +92,11 @@ class AudioSocketServer:
 		self._stop.set()
 		with self._lock:
 			for c in list(self._conns.values()):
+				if self._exact_mode:
+					try:
+						c.shutdown(socket.SHUT_RDWR)
+					except OSError:
+						pass
 				try:
 					c.close()
 				except Exception:

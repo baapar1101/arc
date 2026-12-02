@@ -409,6 +409,18 @@ def main() -> int:
 		if candidate:
 			load_dotenv(candidate)
 
+	# Explicit isolated rehearsal, before AMI/API credentials or legacy startup.
+	multiplex_mode = os.environ.get("ARC_MULTIPLEX_REHEARSAL", "0")
+	if multiplex_mode not in ("0", "1"):
+		LOG.error("Invalid ARC_MULTIPLEX_REHEARSAL setting")
+		return 1
+	if multiplex_mode == "1":
+		try:
+			from media_multiplex_runtime import rehearsal_main
+		except ImportError:
+			from app.media_multiplex_runtime import rehearsal_main
+		return rehearsal_main()
+
 	try:
 		api = HesabixClient(
 			base_url=env("HESABIX_API_URL"),
