@@ -1340,7 +1340,7 @@ def test_unified_turnover_keeps_listener_and_uses_fresh_tunnels():
         store,hub,listener = TunnelSessionStore(redis),TelephonyMediaHub(),Listener()
         first = Host(hub,store)
         scope = (first.observation.business_id,first.observation.pbx_id)
-        secret = "hsx_turnover_ci"
+        secret = "hsx_tel_turnover_ci"
         control = Peer()
         await hub.register_tunnel(business_id=scope[0],pbx_id=scope[1],websocket=control)
         runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
@@ -1392,8 +1392,13 @@ def test_unified_turnover_keeps_listener_and_uses_fresh_tunnels():
                     await wait_until(lambda:unified.has_connection(obs.audio_uuid))
                     handle=await runtime.register_host(host)
                     assert handle
-                    await wait_until(lambda:len(runtime._tunnels)==1 and unified._bridge._transport is not None
-                        and unified._bridge._transport.ready and obs.session_id in runtime.client_router._bindings)
+                    try:
+                        await wait_until(lambda:len(runtime._tunnels)==1 and unified._bridge._transport is not None
+                            and unified._bridge._transport.ready and obs.session_id in runtime.client_router._bindings)
+                    except AssertionError:
+                        pytest.fail("Turnover generation %d failed to join: runtime_ready=%s connector_failed=%s tunnel_count=%d client_bound=%s" %
+                            (i+1,runtime.ready,unified.failed,len(runtime._tunnels),
+                             obs.session_id in runtime.client_router._bindings))
                     tid=next(iter(runtime._tunnels))
                     assert tid not in tunnel_ids
                     tunnel_ids.add(tid)
