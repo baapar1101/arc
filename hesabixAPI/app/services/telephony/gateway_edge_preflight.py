@@ -4,8 +4,13 @@ No secrets, DSNs, raw exception messages, Redis keys, or customer rows in
 results. A successful report is point-in-time and is not production readiness.
 """
 from hmac import compare_digest
+import http.client
+import json
+import secrets
 import socket
 import ssl
+import time
+from urllib.parse import urlsplit
 
 from app.services.telephony.gateway_revocation_events import CHANNEL,WATCHED
 
@@ -140,8 +145,109 @@ def probe_local(config):
     finally:
         for sock in probes:
             sock.close()
-    # TCP reachability only. No AMI login or action is sent by preflight.
-    with socket.create_connection(("127.0.0.1",int(config.child_env["AMI_PORT"])),timeout=2):
-        pass
-    return {"tls_hostname_verified":True,"loopback_ports_available":True,
-            "ami_tcp_reachable":True,"ami_authentication_verified":False}
+    ami=probe_ami(config.child_env)
+    return {"tls_hostname_verified":True,"loopback_ports_available":True,**ami}
+
+
+def probe_ami(env):
+    """Strict correlated Login/Events-off, Ping and Logoff on loopback only."""
+    if env.get("AMI_HOST")!="127.0.0.1":
+        raise ValueError("Loopback AMI required")
+    user,secret=env["AMI_USER"],env["AMI_SECRET"]
+    if any(not isinstance(v,str) or not v or len(v)>256
+           or not v.isascii() or any(ord(c)<32 or ord(c)==127 for c in v)
+           for v in (user,secret)):
+        raise ValueError("Invalid AMI credentials")
+    deadline=time.monotonic()+5
+    buf=bytearray()
+    with socket.create_connection(("127.0.0.1",int(env["AMI_PORT"])),timeout=2) as sock:
+        def receive_until(delimiter,limit):
+            while True:
+                index=buf.find(delimiter)
+                if index>=0:
+                    if index>limit:
+                        raise RuntimeError("AMI frame exceeded limit")
+                    raw=bytes(buf[:index])
+                    del buf[:index+len(delimiter)]
+                    return raw.decode("ascii")
+                remaining=deadline-time.monotonic()
+                if len(buf)>limit or remaining<=0:
+                    raise RuntimeError("AMI probe deadline or frame limit")
+                sock.settimeout(remaining)
+                chunk=sock.recv(1024)
+                if not chunk:
+                    raise RuntimeError("AMI probe connection ended")
+                buf.extend(chunk)
+        banner=receive_until(b"\r\n",256)
+        if not banner.startswith("Asterisk Call Manager/"):
+            raise RuntimeError("Unexpected AMI banner")
+        def exchange(action,extra):
+            aid="arc-preflight-"+secrets.token_hex(16)
+            fields={"Action":action,"ActionID":aid,**extra}
+            payload="".join(f"{k}: {v}\r\n" for k,v in fields.items())+"\r\n"
+            remaining=deadline-time.monotonic()
+            if remaining<=0:
+                raise RuntimeError("AMI probe deadline")
+            sock.settimeout(remaining)
+            sock.sendall(payload.encode("ascii"))
+            # No asynchronous events were requested. Reject duplicates,
+            # wrong action identifiers, malformed frames and error responses.
+            headers={}
+            for line in receive_until(b"\r\n\r\n",4096).split("\r\n"):
+                key,sep,value=line.partition(":")
+                key=key.lower()
+                if not sep or not key or key in headers:
+                    raise RuntimeError("Invalid AMI response")
+                headers[key]=value.strip()
+            if headers.get("actionid")!=aid or headers.get("response")!="Success":
+                raise RuntimeError("AMI probe action not confirmed")
+            return headers
+        exchange("Login",{"Username":user,"Secret":secret,"Events":"off"})
+        if exchange("Ping",{}).get("ping")!="Pong":
+            raise RuntimeError("AMI Ping not confirmed")
+        # Socket close also terminates this independent manager session;
+        # do not require a particular server-specific Logoff response.
+        aid="arc-preflight-"+secrets.token_hex(16)
+        sock.sendall(("Action: Logoff\r\nActionID: "+aid+"\r\n\r\n").encode("ascii"))
+    return {"ami_tcp_reachable":True,"ami_authentication_verified":True,"ami_ping_verified":True}
+
+
+def probe_business_api(config):
+    """Authenticated read-only request; never heartbeat, poll or follow redirects."""
+    origin=urlsplit(config.child_env["HESABIX_API_URL"])
+    if (origin.scheme!="https" or not origin.hostname or origin.username is not None
+            or origin.password is not None or origin.path not in ("","/")
+            or origin.query or origin.fragment):
+        raise ValueError("HTTPS API origin required")
+    nonce=secrets.token_hex(16)
+    conn=http.client.HTTPSConnection(origin.hostname,origin.port or 443,
+        timeout=3,context=ssl.create_default_context())
+    try:
+        conn.request("GET","/api/v1/telephony/connector/preflight?nonce="+nonce,
+            headers={"Authorization":"Bearer "+config.child_env["HESABIX_CONNECTOR_TOKEN"],
+                "X-Hesabix-Business-Id":str(config.business_id),
+                "X-Hesabix-Pbx-Id":str(config.pbx_id),"Cache-Control":"no-store",
+                "Accept":"application/json","Connection":"close"})
+        response=conn.getresponse()
+        if (response.status!=200 or response.getheader("Content-Type","").split(";")[0].strip()!="application/json"
+                or "no-store" not in response.getheader("Cache-Control","").lower()):
+            raise RuntimeError("API preflight response not verified")
+        raw=response.read(4097)
+        if len(raw)>4096:
+            raise RuntimeError("API preflight response too large")
+        def unique(pairs):
+            result=dict(pairs)
+            if len(result)!=len(pairs):
+                raise ValueError("Duplicate API field")
+            return result
+        data=json.loads(raw,object_pairs_hook=unique)
+        expected={"protocol":"arc-connector-preflight-v1","nonce":nonce,
+                  "business_id":config.business_id,"pbx_id":config.pbx_id,"authorized":True}
+        if not isinstance(data,dict) or data.get("success") is not True or data.get("data")!=expected:
+            raise RuntimeError("API preflight scope or freshness mismatch")
+        if any(type(data["data"][k]) is not int for k in ("business_id","pbx_id")) or data["data"]["authorized"] is not True:
+            raise RuntimeError("Invalid API preflight response types")
+    finally:
+        conn.close()
+    return {"https_verified":True,"connector_authentication_verified":True,
+            "scope_verified":True,"fresh_response_verified":True}

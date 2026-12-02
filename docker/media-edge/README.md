@@ -128,3 +128,19 @@ WSS ingress, journal review and actual call routing are separate gates.
 Port availability is point-in-time only; do not start on an occupied PBX.
 No secrets or endpoint URLs are printed. A successful report is not permission
 to cut over production.
+
+### Authenticated AMI and API preflight
+
+The connected preflight now performs a bounded separate AMI Login with
+Events off, correlated Ping/Pong, and Logoff on loopback. No Originate,
+Hangup, command polling or dialplan action is sent. The new authenticated
+GET /api/v1/telephony/connector/preflight endpoint checks the existing
+connector credential and license, exact scope and a fresh random nonce;
+it sends Cache-Control: no-store and never dispatches commands or writes
+heartbeat state. The probe uses verified HTTPS and rejects redirects,
+non-JSON, stale/wrong-scope and oversized replies. The staging Business API
+must already contain this endpoint; an older deployed API will fail the gate.
+Do not substitute GET commands/poll, which changes command state. This probe
+is explicit (--preflight), not repeated on health checks. AMI action privileges,
+actual API/WSS ingress, the shared control-plane MediaHub and command routing
+are not proven by successful Login/Ping or this single HTTP endpoint.

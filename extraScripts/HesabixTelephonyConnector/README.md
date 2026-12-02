@@ -695,3 +695,11 @@ PBX dispatch. Notification trigger-name counts are informational. Real TLS
 PostgreSQL/Redis CI covers positive/negative dependency checks. AMI auth,
 actual deployment, API ingress/routing and offline journal review remain
 separate gates. No external staging endpoints have been contacted here.
+
+Authenticated staging preflight adds bounded loopback AMI Login/Ping with
+Events off and exact ActionID matching, plus a read-only HTTPS business API
+connector/preflight route with no-store fresh nonce and exact scope. No poll,
+heartbeat or call dispatch. Real Asterisk CI verifies correct and wrong AMI
+credentials, and combined PostgreSQL CI checks the actual route, denied
+credentials/scope and unchanged heartbeat state. Production AmiClient's own
+login parser and actual ingress/control-plane routing remain separate gates.

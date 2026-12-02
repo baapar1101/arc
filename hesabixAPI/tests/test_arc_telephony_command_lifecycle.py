@@ -517,6 +517,32 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
     # membership, permission, PBX, call and session queries remain real.
     monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
     monkeypatch.setattr(auth.telephony_service,"check_telephony_plugin_active",lambda db,business: business==201)
+    if change=="private_auth_turnover":
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from adapters.api.v1 import telephony as connector_api
+        from adapters.db.models.telephony import TelephonyPbxConnection
+        app=FastAPI()
+        app.include_router(connector_api.router,prefix="/api/v1")
+        def database():
+            with store.factory() as db:
+                yield db
+        app.dependency_overrides[connector_api.get_db]=database
+        path="/api/v1/telephony/connector/preflight"
+        nonce="a"*32
+        headers={"Authorization":"Bearer ci-connector","X-Hesabix-Business-Id":"201","X-Hesabix-Pbx-Id":"101"}
+        with store.factory() as db:
+            before=db.get(TelephonyPbxConnection,101).last_seen_at
+        with TestClient(app) as client:
+            valid=client.get(path,params={"nonce":nonce},headers=headers)
+            assert valid.status_code==200 and valid.headers["cache-control"]=="no-store"
+            assert valid.json()["data"]=={"protocol":"arc-connector-preflight-v1","nonce":nonce,
+                "business_id":201,"pbx_id":101,"authorized":True}
+            assert client.get(path,params={"nonce":nonce},headers=dict(headers,Authorization="Bearer wrong")).status_code==401
+            assert client.get(path,params={"nonce":nonce},headers={**headers,"X-Hesabix-Pbx-Id":"102"}).status_code==401
+            assert client.get(path,params={"nonce":"invalid"},headers=headers).status_code==422
+        with store.factory() as db:
+            assert db.get(TelephonyPbxConnection,101).last_seen_at==before
     if change in ("private_auth","private_auth_turnover"):
         asyncio.run(_private_authenticated_routes(store,monkeypatch,sid,bid,audio,
             turnover=change=="private_auth_turnover"))

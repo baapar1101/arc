@@ -39,6 +39,17 @@ from tests.test_arc_gateway_same_pbx import LocalSocket, until
 
 
 async def scenario():
+    from app.services.telephony.gateway_edge_preflight import probe_ami
+    auth = {"AMI_HOST":"127.0.0.1","AMI_PORT":"5038","AMI_USER":"arc-ci","AMI_SECRET":"arc-loopback-disposable"}
+    assert await asyncio.to_thread(probe_ami,auth)=={
+        "ami_tcp_reachable":True,"ami_authentication_verified":True,"ami_ping_verified":True}
+    try:
+        await asyncio.to_thread(probe_ami,dict(auth,AMI_SECRET="invalid-disposable-secret"))
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("Invalid AMI credential was accepted")
+    print("ARC_AMI_PREFLIGHT verified Login/Ping and wrong-credential rejection",flush=True)
     turnover = os.getenv("ARC_REAL_ASTERISK_TURNOVER","0")=="1"
     redis = await ready_client()
     store,hub,listener = TunnelSessionStore(redis),TelephonyMediaHub(),Listener()

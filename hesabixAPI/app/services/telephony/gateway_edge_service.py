@@ -179,7 +179,7 @@ async def serve(config,settings,url):
 async def preflight(config,settings,url):
     from app.core.security import hash_api_key
     from app.core.managed_redis import managed_media_redis_client
-    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_local
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_local,probe_business_api
     local=probe_local(config)
     listener=connect_listener(url)
     try:
@@ -192,8 +192,9 @@ async def preflight(config,settings,url):
         media=await probe_media_redis(client)
     finally:
         await client.aclose()
+    api=probe_business_api(config)
     return {"status":"preflight_passed","local":local,"postgresql":postgres,
-            "media_redis":media,"journal_review_required":True,
+            "media_redis":media,"business_api":api,"journal_review_required":True,
             "production_ready":False}
 
 

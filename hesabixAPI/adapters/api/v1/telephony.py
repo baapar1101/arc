@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body, Depends, Header, Query, Request
+from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
@@ -511,6 +511,26 @@ def lookup_number(
 
 
 # ─── Connector endpoints ────────────────────────────────────────────────────
+
+
+@router.get("/connector/preflight",include_in_schema=False)
+def connector_preflight(
+	request: Request,
+	response: Response,
+	nonce: str = Query(...,min_length=32,max_length=32,pattern=r"^[0-9a-f]{32}$"),
+	authorization: Optional[str] = Header(None),
+	x_hesabix_business_id: Optional[int] = Header(None,alias="X-Hesabix-Business-Id"),
+	x_hesabix_pbx_id: Optional[int] = Header(None,alias="X-Hesabix-Pbx-Id"),
+	db: Session = Depends(get_db),
+) -> dict:
+	"""Authentication and route verification only. No dispatch or heartbeat."""
+	response.headers["Cache-Control"] = "no-store"
+	if not x_hesabix_business_id or x_hesabix_business_id<1 or not x_hesabix_pbx_id or x_hesabix_pbx_id<1:
+		raise ApiError("BUSINESS_AND_PBX_REQUIRED","BUSINESS_AND_PBX_REQUIRED",http_status=400)
+	pbx = svc.authenticate_connector(db,token=_bearer_token(authorization),
+		business_id=x_hesabix_business_id,pbx_id=x_hesabix_pbx_id)
+	return _resp({"protocol":"arc-connector-preflight-v1","nonce":nonce,
+		"business_id":pbx.business_id,"pbx_id":pbx.id,"authorized":True},request)
 
 
 @router.post(
