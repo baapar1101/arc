@@ -7,7 +7,7 @@ fallback, credential acquisition, or automatic reconnect.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import json
 import logging
 import os
@@ -44,6 +44,7 @@ class Plan:
     audio_port: int
     members: tuple
     bundle_token: str = field(repr=False)
+    discovery_scope: tuple = None
 
 
 def parse_plan(raw):
@@ -55,8 +56,8 @@ def parse_plan(raw):
     if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_PLAN_BYTES:
         raise ValueError("Invalid plan size")
     data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
-    if not isinstance(data, dict) or set(data) != {
-            "url", "ca_file", "audio_port", "members", "bundle_token"}:
+    required = {"url", "ca_file", "audio_port", "members", "bundle_token"}
+    if not isinstance(data, dict) or set(data) not in (required, required | {"discovery"}):
         raise ValueError("Invalid plan")
     url = data["url"]
     if not isinstance(url, str):
@@ -77,6 +78,13 @@ def parse_plan(raw):
     if token is not None and (not isinstance(token, str) or not TOKEN.fullmatch(token)):
         raise ValueError("Invalid ticket")
     items = data["members"]
+    if "discovery" in data:
+        scope = data["discovery"]
+        if (items is not None or token is not None or not isinstance(scope,dict)
+                or set(scope)!={"business_id","pbx_id"}
+                or any(type(v) is not int or not 1 <= v <= 2**63-1 for v in scope.values())):
+            raise ValueError("Invalid discovery plan")
+        return Plan(url,ca,port,(),None,(scope["business_id"],scope["pbx_id"]))
     if not isinstance(items, list) or not 1 <= len(items) <= 4:
         raise ValueError("Invalid member count")
     now = time.monotonic()
@@ -96,8 +104,35 @@ def parse_plan(raw):
     return Plan(url, ca, port, tuple(grants), token)
 
 
+async def resolve_discovery(plan, discover):
+    if plan.discovery_scope is None or plan.members or plan.bundle_token is not None:
+        raise ValueError("Discovery plan required")
+    started = time.monotonic()
+    items = await asyncio.wait_for(discover(plan),3)
+    if not isinstance(items,list) or not 1 <= len(items) <= 4:
+        raise ValueError("No authorized members")
+    grants = []
+    for item in items:
+        if not isinstance(item,dict) or set(item)!={"session_id","generation","audio_uuid","ttl_ms"}:
+            raise ValueError("Invalid discovery member")
+        ttl = item["ttl_ms"]
+        if type(ttl) is not int or not 1000 <= ttl <= 15000:
+            raise ValueError("Invalid discovery deadline")
+        expires = started + ttl/1000
+        if expires <= time.monotonic():
+            raise ValueError("Discovery expired")
+        grants.append(Grant(canonical(item["session_id"]),canonical(item["generation"]),
+                            canonical(item["audio_uuid"]),expires))
+    if len({m.session_id for m in grants}) != len(grants) or len({
+            m.audio_uuid for m in grants}) != len(grants):
+        raise ValueError("Duplicate discovery members")
+    return replace(plan,members=tuple(grants),discovery_scope=None)
+
+
 async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
     """Run one bundle; end on any lost physical member, never reconnect."""
+    if plan.discovery_scope is not None or not 1 <= len(plan.members) <= 4:
+        raise ValueError("Resolved authorized bundle required")
     remaining = {grant.audio_uuid for grant in plan.members}
     admission_lock = threading.Lock()
 
@@ -179,14 +214,19 @@ def rehearsal_main():
         raw = sys.stdin.buffer.readline(MAX_PLAN_BYTES + 1)
         plan = parse_plan(raw)
         raw = None
-        acquire = None
-        if plan.bundle_token is None:
-            try:
-                from .media_multiplex_issuer import acquire_ticket
-            except ImportError:
-                from media_multiplex_issuer import acquire_ticket
-            acquire = acquire_ticket
-        return 0 if asyncio.run(run_bundle(plan, acquire_ticket=acquire)) else 1
+        async def execute():
+            resolved = plan
+            acquire = None
+            if plan.bundle_token is None:
+                try:
+                    from .media_multiplex_issuer import acquire_ticket, discover_members
+                except ImportError:
+                    from media_multiplex_issuer import acquire_ticket, discover_members
+                acquire = acquire_ticket
+                if plan.discovery_scope is not None:
+                    resolved = await resolve_discovery(plan,discover_members)
+            return await run_bundle(resolved,acquire_ticket=acquire)
+        return 0 if asyncio.run(execute()) else 1
     except KeyboardInterrupt:
         return 130
     except Exception:

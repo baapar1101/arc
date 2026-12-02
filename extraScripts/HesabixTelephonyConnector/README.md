@@ -269,3 +269,14 @@ rehearsal endpoint share a single credential-bound runtime and Redis store.
 Run only on 127.0.0.1 with a verified TLS certificate and proxy headers disabled;
 no production mount or automatic host provisioning. The ordinary rehearsal
 factory remains unchanged. The runtime tracks multiplex sockets for shutdown.
+
+For automatic session discovery, the private stdin plan can instead specify
+`"members": null, "bundle_token": null, "discovery": {"business_id": 1, "pbx_id": 1}`
+along with the usual URL, CA and audio port. The connector makes one verified
+HTTPS POST to /media/session-discovery before starting its audio listener.
+The gateway returns only existing credential-bound authorized generations in
+that exact business/PBX; no ticket, call metadata, or new bridge is created.
+Deadlines are capped by both local lifecycle and Redis fence TTLs and reduced
+by elapsed request time. The bundle issuer independently rechecks all grants
+once exact physical sockets are bound. Empty or ambiguous discovery fails
+closed; no polling, automatic call creation, or legacy fallback is enabled.

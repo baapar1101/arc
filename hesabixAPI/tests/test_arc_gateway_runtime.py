@@ -306,8 +306,8 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
     connector = Path(__file__).resolve().parents[2] / "extraScripts/HesabixTelephonyConnector/app"
     sys.path.insert(0, str(connector))
     try:
-        from media_multiplex_runtime import parse_plan, run_bundle
-        from media_multiplex_issuer import acquire_ticket
+        from media_multiplex_runtime import parse_plan, run_bundle, resolve_discovery
+        from media_multiplex_issuer import acquire_ticket, discover_members
     finally:
         sys.path.remove(str(connector))
 
@@ -364,12 +364,24 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
             plan = parse_plan(json.dumps({
                 "url":"wss://127.0.0.1:%d/media/multiplex" % sock.getsockname()[1],
                 "ca_file":os.environ["ARC_REDIS_SSL_ROOT_CERT"],"audio_port":audio_port,
-                "bundle_token":None,
-                "members":[{"session_id":h.fence.session_id,"generation":h.fence.bridge_id,
-                    "audio_uuid":h.observation.audio_uuid,"ttl_seconds":20} for h in handles]
+                "bundle_token":None,"members":None,
+                "discovery":{"business_id":first.observation.business_id,"pbx_id":1}
             }).encode("ascii"))
             listener_ready = asyncio.Event()
             with patch.dict(os.environ, {"HESABIX_CONNECTOR_TOKEN":secret}):
+                async with httpx.AsyncClient(verify=__import__("ssl").create_default_context(
+                        cafile=os.environ["ARC_REDIS_SSL_ROOT_CERT"]),
+                        base_url="https://127.0.0.1:%d" % sock.getsockname()[1],trust_env=False) as http:
+                    for scope,credential in (({"business_id":first.observation.business_id,"pbx_id":2},secret),
+                            ({"business_id":first.observation.business_id,"pbx_id":1},"hsx_tel_wrong")):
+                        response = await http.post("/media/session-discovery",json=scope,
+                            headers={"Authorization":"Bearer "+credential})
+                        assert response.status_code == 403
+                plan = await resolve_discovery(plan,discover_members)
+                assert {g.session_id for g in plan.members} == {h.fence.session_id for h in handles}
+                # Discovery order is canonical UUID order, not host registration.
+                peers = [peers[next(i for i,h in enumerate(handles) if h.fence.session_id==g.session_id)]
+                         for g in plan.members]
                 connector_task = asyncio.create_task(run_bundle(plan,
                     listener_ready=listener_ready,acquire_ticket=acquire_ticket))
                 await asyncio.wait_for(listener_ready.wait(),3)

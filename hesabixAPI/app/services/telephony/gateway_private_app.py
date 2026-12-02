@@ -6,6 +6,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route, WebSocketRoute
 
 from app.services.telephony.gateway_bundle_issuer import build_bundle_issuer_route
+from app.services.telephony.gateway_discovery import build_discovery_route
 from app.services.telephony.gateway_grants import TunnelSessionStore
 
 
@@ -56,6 +57,7 @@ def build_private_multiplex_app(runtime):
     return PrivateTLS(Starlette(lifespan=lifespan, routes=[
         Route("/healthz", health, methods=["GET"]),
         build_bundle_issuer_route(runtime),
+        build_discovery_route(runtime),
         WebSocketRoute("/media/multiplex", multiplex),
         WebSocketRoute("/media/rehearsal", client),
     ]))

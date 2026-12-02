@@ -207,6 +207,16 @@ class TunnelBundleStore(BridgeGrantStore):
             _ISSUE_BUNDLE, len(keys), *keys, *values, raw, ttl_ms))
         return token if accepted == 1 else None
 
+    async def remaining_bundle_ms(self, fences):
+        fences = _bundle_fences(fences)
+        started = time.monotonic()
+        values = await self._io(self.redis.eval(_BUNDLE_REMAINING, len(fences),
+            *(f.key for f in fences), *(f.value for f in fences)))
+        if len(values) != len(fences):
+            return None
+        elapsed = int((time.monotonic() - started) * 1000) + 1
+        return tuple(max(0, ttl - elapsed) for ttl in values)
+
     async def consume_bundle(self, token):
         key = _ticket_key(token)
         if key is None:

@@ -73,6 +73,11 @@ class BridgeLifecycleCoordinator:
         return (not self._closed and item is not None and item[0] is handle
                 and time.monotonic() < item[1])
 
+    def remaining_ms(self, handle):
+        if not self.current(handle):
+            return 0
+        return max(0, int((self._handles[handle.fence.key][1] - time.monotonic()) * 1000))
+
     async def _valid(self, handle):
         try:
             async with asyncio.timeout(self.check_timeout):

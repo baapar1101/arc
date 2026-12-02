@@ -14,7 +14,7 @@ except ImportError:
     from media_multiplex import TOKEN
 
 
-def _request(plan, credential):
+def _post(plan, credential, path, payload, limit):
     if (not isinstance(credential, str) or not credential.startswith("hsx_tel_")
             or len(credential) > 512 or not credential.isascii()
             or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in credential)):
@@ -24,32 +24,50 @@ def _request(plan, credential):
         raise ValueError("Private issuer required")
     ctx = ssl.create_default_context(cafile=plan.ca_file)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-    payload = json.dumps({"members": [
-        {"session_id": m.session_id, "generation": m.generation, "audio_uuid": m.audio_uuid}
-        for m in plan.members]}, separators=(",", ":")).encode("ascii")
+    payload = json.dumps(payload,separators=(",",":")).encode("ascii")
     conn = http.client.HTTPSConnection("127.0.0.1", parsed.port, timeout=2, context=ctx)
     try:
-        conn.request("POST", "/media/bundle-ticket", body=payload, headers={
+        conn.request("POST", path, body=payload, headers={
             "Authorization": "Bearer " + credential, "Content-Type": "application/json",
             "Cache-Control": "no-store"})
         res = conn.getresponse()
         if res.status != 200:
             raise ValueError("Bundle issuance denied")
-        raw = res.read(1025)
-        if len(raw) > 1024:
+        raw = res.read(limit + 1)
+        if len(raw) > limit:
             raise ValueError("Invalid issuer response")
         def unique(pairs):
             data = dict(pairs)
             if len(data) != len(pairs):
                 raise ValueError("Duplicate issuer response field")
             return data
-        data = json.loads(raw.decode("ascii"), object_pairs_hook=unique)
-        if (not isinstance(data, dict) or set(data) != {"ticket"}
-                or not isinstance(data["ticket"], str) or not TOKEN.fullmatch(data["ticket"])):
-            raise ValueError("Invalid issuer response")
-        return data["ticket"]
+        return json.loads(raw.decode("ascii"),object_pairs_hook=unique)
     finally:
         conn.close()
+
+
+def _request(plan, credential):
+    data = _post(plan,credential,"/media/bundle-ticket",{"members":[
+        {"session_id":m.session_id,"generation":m.generation,"audio_uuid":m.audio_uuid}
+        for m in plan.members]},1024)
+    if (not isinstance(data,dict) or set(data)!={"ticket"}
+            or not isinstance(data["ticket"],str) or not TOKEN.fullmatch(data["ticket"])):
+        raise ValueError("Invalid issuer response")
+    return data["ticket"]
+
+
+def _discover(plan, credential):
+    business,pbx = plan.discovery_scope
+    data = _post(plan,credential,"/media/session-discovery",
+                 {"business_id":business,"pbx_id":pbx},2048)
+    if not isinstance(data,dict) or set(data)!={"members"}:
+        raise ValueError("Invalid discovery response")
+    return data["members"]
+
+
+async def discover_members(plan):
+    return await asyncio.get_running_loop().run_in_executor(
+        None,_discover,plan,os.environ.get("HESABIX_CONNECTOR_TOKEN"))
 
 
 async def acquire_ticket(plan):

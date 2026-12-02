@@ -37,6 +37,17 @@ def frame(kind, payload):
 
 
 class PlanTests(unittest.TestCase):
+    def test_discovery_plan_is_explicit_and_has_no_manual_grants(self):
+        with tempfile.NamedTemporaryFile() as ca:
+            data = make_plan(ca.name,12345,12346)
+            data.update(members=None,bundle_token=None,discovery={"business_id":1,"pbx_id":2})
+            plan = parse(data)
+            self.assertEqual(plan.discovery_scope,(1,2))
+            self.assertEqual(plan.members,())
+            data["discovery"]["pbx_id"] = True
+            with self.assertRaises(ValueError):
+                parse(data)
+
     def test_auto_ticket_plan(self):
         with tempfile.NamedTemporaryFile() as ca:
             data = make_plan(ca.name, 12345, 12346)

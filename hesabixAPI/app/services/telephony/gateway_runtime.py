@@ -38,6 +38,7 @@ class IntegratedMediaRuntime:
         self._cleanup_errors = 0
         self._failed = False
         self._bundle_issuing = False
+        self._discovering = False
 
     @property
     def ready(self):
@@ -123,12 +124,54 @@ class IntegratedMediaRuntime:
         token = await item[0].coordinator.issue(handle,authorize=authorize)
         return token if self._current(handle.fence.value) else None
 
+    async def discover_connector_members(self, *, business_id, pbx_id, connector_token):
+        """Read-only private discovery of existing, credential-bound handles."""
+        from hmac import compare_digest
+        from app.core.security import hash_api_key
+        from app.services.telephony.gateway_grants import TunnelBundleStore
+        if (not self.ready or self._discovering or self._bundle_issuing
+                or not isinstance(self.store, TunnelBundleStore)
+                or any(type(v) is not int or not 1 <= v <= 2**63-1
+                       for v in (business_id, pbx_id))
+                or not isinstance(connector_token, str) or not connector_token.isascii()
+                or not 1 <= len(connector_token) <= 512):
+            return None
+        self._discovering = True
+        try:
+            digest = hash_api_key(connector_token)
+            matches = [(host, handle) for host, handle in self._handles.values()
+                       if (handle.fence.business_id, handle.fence.pbx_id) == (business_id,pbx_id)
+                       and self._current(handle.fence.value)
+                       and compare_digest(host.connector.token_hash, digest)]
+            if not matches:
+                return None
+            async with asyncio.timeout(2):
+                results = await asyncio.gather(*(host.validate(h.observation,h.fence)
+                                                for host,h in matches))
+            if not all(result is True for result in results):
+                return None
+            ttl = await self.store.remaining_bundle_ms([h.fence for _,h in matches])
+            if ttl is None or not all(self._current(h.fence.value) for _,h in matches):
+                return None
+            members = []
+            for (host,handle), remote_ms in zip(matches,ttl):
+                local_ms = host.coordinator.remaining_ms(handle)
+                remaining = min(local_ms,remote_ms,15000) - 100
+                if remaining < 1000:
+                    return None
+                members.append({"session_id":handle.fence.session_id,
+                    "generation":handle.fence.bridge_id,"audio_uuid":handle.observation.audio_uuid,
+                    "ttl_ms":remaining})
+            return sorted(members,key=lambda item:item["session_id"])
+        finally:
+            self._discovering = False
+
     async def issue_connector_bundle(self, members, *, connector_token):
         """Private host only: resolve exact server-owned handles; no client-created fences."""
         from hmac import compare_digest
         from app.core.security import hash_api_key
         from app.services.telephony.gateway_grants import TunnelBundleStore
-        if (not self.ready or self._bundle_issuing
+        if (not self.ready or self._bundle_issuing or self._discovering
                 or not isinstance(self.store, TunnelBundleStore)
                 or not isinstance(connector_token, str)
                 or not 1 <= len(connector_token) <= 512 or not connector_token.isascii()
