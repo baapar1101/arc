@@ -17,15 +17,16 @@ pytestmark = pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1",
 
 
 class Peer:
-    def __init__(self, supervisor, grants, token):
+    def __init__(self, supervisor, grants, token, *, store=None):
         self.incoming = asyncio.Queue()
         self.outgoing = asyncio.Queue()
         self.incoming.put_nowait({"type":"websocket.connect"})
         socket = WebSocket({"type":"websocket","path":"/synthetic","headers":[]},
                            self.incoming.get, self.outgoing.put)
         async def authenticate(value):
-            return grants.pop(value, None)
-        self.task = asyncio.create_task(serve_rehearsal_socket(socket, supervisor, authenticate))
+            return await store.consume(value) if store is not None else grants.pop(value, None)
+        self.task = asyncio.create_task(serve_rehearsal_socket(socket, supervisor, authenticate,
+            authorize=store.authorize if store is not None else None))
         self.token = token
 
     async def receive(self):
@@ -138,4 +139,46 @@ def test_websocket_closes_when_lease_lost():
                 await peer.dispose()
             await supervisor.close()
             await a.aclose()
+    asyncio.run(scenario())
+
+
+def test_single_use_fenced_websocket_closes_on_revocation():
+    from app.services.telephony.gateway_grants import BridgeGrantStore
+    async def scenario():
+        a,b = await ready_client(),await ready_client()
+        first,second = GatewaySupervisor(MediaGateway(a)),GatewaySupervisor(MediaGateway(b))
+        grants = BridgeGrantStore(a)
+        other = BridgeGrantStore(b)
+        peers = []
+        try:
+            fence = await grants.open_bridge(business_id=uuid.uuid4().int % (2**30)+1,
+                pbx_id=1,session_id=str(uuid.uuid4()),call_id=123,user_id=45)
+            assert fence
+            client_token = await grants.issue(fence,role="client")
+            tunnel_token = await grants.issue(fence,role="tunnel")
+            await first.start()
+            await second.start()
+            client = Peer(first,{},client_token,store=grants)
+            tunnel = Peer(second,{},tunnel_token,store=other)
+            peers.extend([client,tunnel])
+            assert (await client.connect())["type"] == "websocket.send"
+            assert (await tunnel.connect())["type"] == "websocket.send"
+            replay = Peer(second,{},client_token,store=other)
+            peers.append(replay)
+            assert (await replay.connect())["code"] == 1008
+            await replay.task
+            await client.pcm(b"\x01\x00"*160)
+            assert (await tunnel.receive())["bytes"] == b"\x01\x00"*160
+            assert await grants.revoke(fence)
+            assert (await client.receive())["code"] == 1008
+            assert (await tunnel.receive())["code"] == 1008
+            await asyncio.gather(client.task,tunnel.task)
+            assert not first.gateway._bindings and not second.gateway._bindings
+        finally:
+            for peer in peers:
+                await peer.dispose()
+            await first.close()
+            await second.close()
+            await a.aclose()
+            await b.aclose()
     asyncio.run(scenario())
