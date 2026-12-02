@@ -32,6 +32,7 @@ class BridgeTests(unittest.TestCase):
             self.assertFalse(j.prepare(self.sid, self.audio, call_id=2))
             self.assertFalse(j.prepare(self.sid, self.audio, bridge_id=str(uuid.uuid4())))
             self.assertFalse(j.prepare(str(uuid.uuid4()), self.audio))
+            self.assertFalse(j.prepare(str(uuid.uuid4()), str(uuid.uuid4()), bridge_id=self.bridge))
             self.assertFalse(j.prepare(self.sid, str(uuid.uuid4())))
             self.assertTrue(j.activate(self.sid, self.audio))
             self.assertFalse(j.activate(str(uuid.uuid4()), self.audio))
