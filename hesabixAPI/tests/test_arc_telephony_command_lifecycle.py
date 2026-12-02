@@ -411,6 +411,8 @@ def test_transactional_revocation_notifications_and_listener(store):
                 db.get(TelephonyCall,301).status = "completed"
             await wait_for_check(5)
             assert not coordinator.authorized
+            pump.local_changed()
+            await wait_for_check(6)
         finally:
             pump.stop()
             await asyncio.wait_for(worker,timeout=5)
