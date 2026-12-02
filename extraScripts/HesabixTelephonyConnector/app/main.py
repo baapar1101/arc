@@ -34,10 +34,12 @@ from urllib import error, request
 LOG = logging.getLogger("hesabix.telephony.connector")
 
 try:
+	from command_journal import CommandJournal
 	from media_audiosocket import AudioSocketServer
 	from media_tunnel import MediaTunnelClient
 except ImportError:
 	# وقتی به‌صورت پکیج از parent اجرا شود
+	from app.command_journal import CommandJournal  # type: ignore
 	from app.media_audiosocket import AudioSocketServer  # type: ignore
 	from app.media_tunnel import MediaTunnelClient  # type: ignore
 
@@ -124,14 +126,19 @@ class HesabixClient:
 			LOG.warning("poll failed: %s", e)
 			return []
 
-	def ack(self, command_id: str, accepted: bool = True, **extra: Any) -> None:
+	def ack(self, command_id: str, accepted: bool = True, **extra: Any) -> bool:
 		try:
-			self._post(
+			response = self._post(
 				f"/api/v1/telephony/connector/commands/{command_id}/ack",
 				{"accepted": accepted, **extra},
 			)
-		except Exception as e:
-			LOG.warning("ack failed: %s", e)
+			data = response.get("data") or response
+			return (isinstance(data, dict) and data.get("ok") is True
+				and data.get("command_id") == command_id
+				and data.get("status") == ("acked" if accepted else "failed"))
+		except Exception:
+			LOG.warning("Command acknowledgement not confirmed")
+			return False
 
 
 class AmiClient:
@@ -391,18 +398,37 @@ def main() -> int:
 		LOG.error("پیکربندی ناقص یا نامعتبر: %s", e)
 		return 1
 
+	try:
+		journal = CommandJournal(
+			os.environ.get("HESABIX_COMMAND_STATE_DIR", "/var/lib/hesabix-telephony-connector"),
+			base_url=api.base, business_id=api.business_id, pbx_id=api.pbx_id,
+		)
+	except Exception:
+		LOG.error("Persistent command journal unavailable; connector refused to start")
+		return 1
+	if journal.uncertain_count():
+		LOG.warning("Uncertain command dispatches require operator reconciliation: %d", journal.uncertain_count())
+
+	def flush_command_acks(limit=5):
+		for cid, accepted, reason in journal.pending_acks(limit):
+			if api.ack(cid, accepted=accepted, dispatch_state=reason):
+				journal.mark_acked(cid)
+
 	LOG.info("Connecting AMI %s@%s:%s …", ami.username, ami.host, ami.port)
 	try:
 		ami.connect()
 	except Exception as e:
 		LOG.error("اتصال/ورود AMI ناموفق: %s", e)
 		LOG.error("روی سرور تلفن بررسی کنید: manager.conf، AMI_USER/AMI_SECRET، و: asterisk -rx 'manager show connected'")
+		journal.close()
 		return 1
 
 	try:
 		api.heartbeat(status="ok", media_tunnel=False)
 	except Exception as e:
 		LOG.error("heartbeat حسابیکس ناموفق: %s", e)
+		ami.close()
+		journal.close()
 		return 1
 
 	# Softphone media state
@@ -651,6 +677,7 @@ def main() -> int:
 
 	last_hb = 0.0
 	last_poll = 0.0
+	last_ack_flush = 0.0
 	last_media_ping = 0.0
 	try:
 		for ev in ami.read_events():
@@ -664,10 +691,25 @@ def main() -> int:
 				if client and client.connected:
 					client.send_json({"type": "ping", "ts": int(now)})
 				last_media_ping = now
+			if now - last_ack_flush > 15:
+				flush_command_acks()
+				last_ack_flush = now
 			if now - last_poll > 0.4:
 				for cmd in api.poll_commands():
+					if not isinstance(cmd, dict):
+						continue
 					cid = cmd.get("command_id")
 					ctype = cmd.get("type")
+					decision = journal.claim(cmd)
+					if decision != "execute":
+						if decision == "replay_ack":
+							accepted, reason = journal.outcome(cid)
+							if api.ack(cid, accepted=accepted, dispatch_state=reason):
+								journal.mark_acked(cid)
+						else:
+							LOG.warning("Command replay rejected; reconciliation required")
+						continue
+					accepted, reason = True, "submitted_to_ami"
 					try:
 						if ctype == "originate":
 							ami.originate(
@@ -684,6 +726,7 @@ def main() -> int:
 							host = str(cmd.get("audiosocket_host") or audio_host)
 							port = int(cmd.get("audiosocket_port") or audio_port)
 							if _session_cancelled(session_id):
+								accepted, reason = False, "session_cancelled"
 								LOG.info("skip softphone_bridge_out; session cancelled %s", session_id)
 							else:
 								with media_lock:
@@ -725,6 +768,7 @@ def main() -> int:
 							host = str(cmd.get("audiosocket_host") or audio_host)
 							port = int(cmd.get("audiosocket_port") or audio_port)
 							if _session_cancelled(session_id):
+								accepted, reason = False, "session_cancelled"
 								LOG.info("skip softphone_bridge_in; session cancelled %s", session_id)
 							else:
 								with media_lock:
@@ -759,6 +803,8 @@ def main() -> int:
 							digit = str(cmd.get("digit") or "")
 							if channel and digit:
 								ami.play_dtmf(str(channel), digit)
+							else:
+								accepted, reason = False, "unsupported_or_invalid"
 						elif ctype == "hangup":
 							raw_channels = cmd.get("channels") if isinstance(cmd.get("channels"), list) else []
 							_hangup_session(
@@ -772,16 +818,25 @@ def main() -> int:
 							target = cmd.get("target")
 							if channel and target:
 								ami.redirect(str(channel), str(target), context=str(cmd.get("context") or "from-internal"))
+							else:
+								accepted, reason = False, "unsupported_or_invalid"
 						elif ctype in ("hold", "resume"):
 							channel = cmd.get("channel")
 							if channel and ctype == "hold":
 								ami.park_or_hold(str(channel))
-						if cid:
-							api.ack(str(cid), accepted=True)
-					except Exception as e:
-						LOG.exception("command failed: %s", ctype)
-						if cid:
-							api.ack(str(cid), accepted=False, error=str(e))
+							else:
+								accepted, reason = False, "unsupported_or_invalid"
+						else:
+							accepted, reason = False, "unsupported_or_invalid"
+					except Exception:
+						# A socket write can fail after partial delivery. Do not
+						# report success/failure or issue the command again.
+						journal.uncertain(cid)
+						LOG.warning("PBX command dispatch uncertain; operator review required")
+						continue
+					journal.complete(cid, accepted=accepted, reason=reason)
+					if api.ack(cid, accepted=accepted, dispatch_state=reason):
+						journal.mark_acked(cid)
 				last_poll = now
 			_track_ami_event(ev)
 			mapped = map_ami_event(ev)
@@ -831,6 +886,7 @@ def main() -> int:
 			client.stop()
 		audio_server.stop()
 		ami.close()
+		journal.close()
 	return 0
 
 
