@@ -50,3 +50,10 @@ The candidate distributed voice admission module uses one direct PostgreSQL sess
 Softphone media_edge.py and media_hub.py explicitly depend on one process holding client sockets, connector tunnels and bridge state. A one-worker container is not a guarantee that Vercel routes all requests and connections to the same instance. Retain the existing media edge until a dedicated media service or a distributed routing/ownership design is validated end to end. Test authenticated connector/client pairing, tenant isolation, reconnect, call teardown, binary/PCM transport, active-call recovery and duplicate event suppression. Do not switch telephony routing or enable production voice based on the synthetic transport probe.
 
 The remaining real WSS check requires an authorized WebSocket client able to reach the protected preview. HTTP fetches alone do not establish upgrade or sustained-connection behavior. Disable the temporary preview probe after verification.
+
+
+### Media ownership rehearsal
+
+The existing single-node Softphone handler now checks the authenticated socket generation, business/PBX scope, frame direction, and target session before dispatching incoming media or control. A bridge identifier cannot be reassigned across sessions. These are local checks, not a complete concurrent routing or call-recovery guarantee.
+
+The candidate MediaOwnershipRegistry stores only a tenant/PBX-scoped opaque owner generation with an expiring lease. Redis SET NX PX claims ownership; atomic compare-and-renew/release prevents a previous generation from altering a replacement lease. CI uses disposable TLS Redis. Do not use an evicting cache or the RQ store for media ownership in production. A dedicated non-evicting control store, secure node-to-node transport, generation checks at the recipient, bounded heartbeat/shutdown, and durable PBX command idempotency are still required. Expiring leases alone do not fence external effects. No production gateway or live media routing has been enabled.
