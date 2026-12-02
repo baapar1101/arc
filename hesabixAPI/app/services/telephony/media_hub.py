@@ -10,6 +10,7 @@ import asyncio
 import logging
 import time
 import uuid
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Set
 
@@ -74,6 +75,7 @@ class TelephonyMediaHub:
 		self._bridges: Dict[str, MediaBridge] = {}
 		self._bridges_by_session: Dict[str, str] = {}
 		self._pcm_drop_log_at: Dict[str, float] = {}
+		self._detached_audio = OrderedDict()  # bounded local replay guard
 
 	def _log_pcm_drop(self, key: str, message: str, *args: Any) -> None:
 		now = time.time()
@@ -498,6 +500,8 @@ class TelephonyMediaHub:
 		async with self._lock:
 			if self._clients.get(session_id) is not link or new_id in self._bridges or session_id in self._bridges_by_session:
 				return None
+			if (link.business_id, link.pbx_id, as_uuid) in self._detached_audio:
+				return None
 			self._bridges[new_id] = bridge
 			self._bridges_by_session[session_id] = new_id
 			link.bridge_id = new_id
@@ -536,6 +540,9 @@ class TelephonyMediaHub:
 			self._bridges.pop(bridge_id, None)
 			self._bridges_by_session.pop(session_id, None)
 			link.bridge_id = None
+			self._detached_audio[(business_id, pbx_id, audio_uuid)] = None
+			while len(self._detached_audio) > 4096:
+				self._detached_audio.popitem(last=False)
 			# Preserve call identity; local media removal is not PBX termination.
 			bridge.state = "ended"
 			client_socket = link.websocket
