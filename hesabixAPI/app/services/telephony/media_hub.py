@@ -71,6 +71,7 @@ class TelephonyMediaHub:
 		self.node_id = f"media-{uuid.uuid4().hex[:8]}"
 		self._authorization_wakeup = None
 		self._credential_registry = None
+		self._distributed_client_router = None
 		self._lock = asyncio.Lock()
 		self._clients: Dict[str, SoftphoneClientLink] = {}
 		self._tunnels_by_pbx: Dict[int, ConnectorTunnelLink] = {}
@@ -311,6 +312,12 @@ class TelephonyMediaHub:
 		return bool(bridge and bridge.business_id == business_id and bridge.pbx_id == pbx_id
 			and self._bridges_by_session.get(bridge.session_id) == bridge_id)
 
+	def attach_distributed_client_router(self,router):
+		# One-way opt-in for this hub generation. Shutdown retains the deny gate.
+		if self._distributed_client_router is not None or router.runtime.hub is not self:
+			raise ValueError("Distributed client routing already configured")
+		self._distributed_client_router = router
+
 	@property
 	def credential_registry(self):
 		return self._credential_registry
@@ -414,9 +421,13 @@ class TelephonyMediaHub:
 			return None
 		return frame_type, session_id, pcm
 
-	async def forward_media_client_to_tunnel(self, session_id: str, data: bytes) -> None:
+	async def forward_media_client_to_tunnel(self, session_id: str, data: bytes, *, expected_socket=None) -> None:
 		link = self._clients.get(session_id)
-		if not link or link.muted:
+		if not link or link.muted or (expected_socket is not None and link.websocket is not expected_socket):
+			return
+		router = self._distributed_client_router
+		if router is not None and router.applies(link.business_id,link.pbx_id):
+			await router.publish(link,data,expected_socket=expected_socket)
 			return
 		if self._bridges_by_session.get(session_id) is None:
 			self._log_pcm_drop(f"c2t:{session_id}", "PCM client→tunnel dropped: no bridge for session=%s", session_id)
@@ -434,6 +445,9 @@ class TelephonyMediaHub:
 		link = self._clients.get(session_id)
 		if not link:
 			return
+		router = self._distributed_client_router
+		if router is not None and router.applies(link.business_id,link.pbx_id):
+			return  # Legacy control tunnel cannot inject PCM in this scope.
 		if self._bridges_by_session.get(session_id) is None:
 			self._log_pcm_drop(f"t2c:{session_id}", "PCM tunnel→client dropped: no bridge for session=%s", session_id)
 			return

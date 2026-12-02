@@ -388,3 +388,17 @@ The original control path still sends bridge.active/failed and agent events.
 The trusted host must independently provision the gateway client media role;
 the normal Softphone client route is not yet switched to distributed PCM.
 This is a private integration candidate, not a production service setting.
+
+Distributed Softphone routing candidate: construct IntegratedMediaRuntime with
+explicit distributed_client_scope=(business_id,pbx_id) on its exact MediaHub.
+The single in-process router binds a client lease only from a current enrolled
+lifecycle host and exact authenticated capture. Existing Softphone WebSocket
+PCM framing is preserved, including HSXM direction 2 replies. Client frames
+must arrive from the exact socket; legacy connector PCM is dropped in this
+scope in both directions. Redis fence and lease checks guard each publish and
+delivery; no separate client ticket or second socket is needed. The scope is
+sticky for the hub lifetime, including after Runtime shutdown, so failure
+cannot enable Legacy PCM. No automatic rebind. Other PBXs keep their legacy
+behavior. The trusted launcher must explicitly opt in; no live mount or
+production deployment is changed. CI uses a synthetic client socket and real
+TLS Redis, WSS and TCP AudioSocket, not a running Flutter/Asterisk pair.

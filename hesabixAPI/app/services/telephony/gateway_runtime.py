@@ -15,7 +15,8 @@ from app.services.telephony.gateway_websocket import serve_rehearsal_socket
 
 
 class IntegratedMediaRuntime:
-    def __init__(self, *, supervisor, store, hub, hosts, listener_connection, allow_empty=False):
+    def __init__(self, *, supervisor, store, hub, hosts, listener_connection, allow_empty=False,
+                 distributed_client_scope=None):
         self.hosts = tuple(hosts)
         if not (0 if allow_empty is True else 1) <= len(self.hosts) <= 4 or len({id(h) for h in self.hosts}) != len(self.hosts):
             raise ValueError("One to four distinct trusted lifecycle hosts required")
@@ -43,6 +44,11 @@ class IntegratedMediaRuntime:
         self._discovering = False
         self._tunnels = {}
         self._update_issuing = False
+        self.client_router = None
+        if distributed_client_scope is not None:
+            from app.services.telephony.gateway_client_router import DistributedClientRouter
+            self.client_router = DistributedClientRouter(self,distributed_client_scope)
+            self.hub.attach_distributed_client_router(self.client_router)
 
     @property
     def ready(self):
@@ -93,6 +99,8 @@ class IntegratedMediaRuntime:
                 if self._state != "starting" or not self.pump.ready or not self.supervisor.ready:
                     raise GatewayUnavailable("Runtime stopped during startup")
                 self._state = "running"
+                if self.client_router is not None:
+                    self._workers.append(asyncio.create_task(self.client_router.run(),name="arc-client-routing"))
                 self._monitor = asyncio.create_task(self._watch(),name="arc-media-runtime-watch")
                 if not self.ready:
                     raise GatewayUnavailable("Runtime worker exited during startup")
@@ -395,6 +403,8 @@ class IntegratedMediaRuntime:
                 self.hub.detach_authorization_wakeup(self._callback)
                 self._attached = False
             self.pump.stop()
+            if self.client_router is not None:
+                self.client_router.stop()
             for task in list(self._sockets):
                 task.cancel()
             results = await asyncio.gather(

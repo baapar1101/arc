@@ -167,9 +167,9 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 					if frame_type != 1 or (sid and sid != session_id):
 						await close_ws_safe(websocket, 4403)
 						break
-					await media_hub.forward_media_client_to_tunnel(session_id, pcm)
+					await media_hub.forward_media_client_to_tunnel(session_id, pcm, expected_socket=websocket)
 				else:
-					await media_hub.forward_media_client_to_tunnel(session_id, msg["bytes"])
+					await media_hub.forward_media_client_to_tunnel(session_id, msg["bytes"], expected_socket=websocket)
 				continue
 			text = msg.get("text")
 			if not text:

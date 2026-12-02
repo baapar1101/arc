@@ -849,6 +849,7 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
     from app.core.security import hash_api_key
     from app.services.telephony.gateway_grants import TunnelSessionStore
     from app.services.telephony.gateway_private_app import build_private_multiplex_app
+    from app.services.telephony.media_hub import TelephonyMediaHub,SoftphoneClientLink
     connector = Path(__file__).resolve().parents[2]/"extraScripts/HesabixTelephonyConnector/app"
     sys.path.insert(0,str(connector))
     try:
@@ -858,13 +859,32 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
 
     async def scenario():
         redis = await ready_client()
-        store,hub,listener = TunnelSessionStore(redis),Hub(),Listener()
+        store,hub,listener = TunnelSessionStore(redis),TelephonyMediaHub(),Listener()
         host = Host(hub,store)
+        obs = host.observation
+        class LegacySocket:
+            def __init__(self):
+                self.frames = asyncio.Queue()
+            async def send_json(self,payload):
+                pass
+            async def send_bytes(self,payload):
+                self.frames.put_nowait(payload)
+            async def close(self,**kwargs):
+                pass
+        client_socket,tunnel_socket = LegacySocket(),LegacySocket()
+        await hub.register_tunnel(business_id=obs.business_id,pbx_id=obs.pbx_id,websocket=tunnel_socket)
+        link = SoftphoneClientLink(obs.session_id,obs.business_id,obs.pbx_id,obs.user_id,"100",client_socket)
+        await hub.register_client(link)
+        assert await hub.ensure_bridge_active(session_id=obs.session_id,call_id=obs.call_id,
+            bridge_id=obs.bridge_id,audiosocket_uuid=obs.audio_uuid)
+        host.capture = hub.capture_active_bridge(obs.session_id)
+        assert host.capture
         secret = "hsx_tel_unified_ci"
         host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
         host.validate = host.coordinator.validate
         runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
-            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True)
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,
+            distributed_client_scope=(obs.business_id,obs.pbx_id))
         tls = socket.socket()
         tls.bind(("127.0.0.1",0))
         tls.listen(16)
@@ -904,12 +924,15 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                 # second AudioSocket connection is created or accepted.
                 handle = await runtime.register_host(host)
                 assert handle
-                async def client_role(fence):
-                    return "client"
-                ticket = await runtime.issue(handle,authorize=client_role)
-                peer = Peer(runtime,ticket)
-                assert (await peer.connect())["type"]=="websocket.send"
-                await wait_until(lambda: bool(runtime._tunnels))
+                await wait_until(lambda: bool(runtime._tunnels)
+                    and obs.session_id in runtime.client_router._bindings)
+                # Control tunnel is incapable of injecting or receiving PCM.
+                await hub.forward_media_tunnel_to_client(obs.session_id,b"\x01\x00")
+                assert client_socket.frames.empty()
+                await hub.forward_media_client_to_tunnel(obs.session_id,b"\x01\x00",expected_socket=object())
+                assert tunnel_socket.frames.empty()
+                with pytest.raises(asyncio.TimeoutError):
+                    await asyncio.wait_for(reader.read(1),0.1)
                 pcm = b"\x31\x00"*160
                 async def burst():
                     while True:
@@ -918,18 +941,23 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                         await asyncio.sleep(0.03)
                 sender = asyncio.create_task(burst())
                 try:
-                    assert (await peer.receive())["bytes"]==pcm
+                    assert await asyncio.wait_for(client_socket.frames.get(),5)==hub.pack_pcm_frame(obs.session_id,pcm,direction_type=2)
                 finally:
                     sender.cancel()
                     await asyncio.gather(sender,return_exceptions=True)
                 reply = b"\x32\x00"*160
                 assert not unified.send_pcm(obs.audio_uuid,reply)
-                await peer.incoming.put({"type":"websocket.receive","bytes":reply})
+                await hub.forward_media_client_to_tunnel(obs.session_id,reply,expected_socket=client_socket)
+                assert tunnel_socket.frames.empty()
                 assert await asyncio.wait_for(reader.readexactly(3+len(reply)),3)==frame(16,reply)
                 unified.hangup(obs.audio_uuid)
                 assert await asyncio.wait_for(reader.read(),3)==b""
                 assert await asyncio.to_thread(detached.wait,2)
                 assert not unified.reserve(obs.session_id,obs.audio_uuid)
+                await host.coordinator.end(handle)
+                await wait_until(lambda: obs.session_id not in runtime.client_router._bindings)
+                await hub.forward_media_client_to_tunnel(obs.session_id,reply,expected_socket=client_socket)
+                assert tunnel_socket.frames.empty()
                 await asyncio.to_thread(unified.stop)
         finally:
             if writer:
