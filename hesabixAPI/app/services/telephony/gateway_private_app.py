@@ -68,7 +68,12 @@ def build_private_multiplex_app(runtime, *, credential_registry=None):
                     credential_registry.close()
 
     async def health(request):
-        return JSONResponse(runtime.health(),status_code=200 if runtime.ready else 503,
+        status = runtime.health()
+        if credential_registry is not None:
+            status["runtime_ready"] = runtime.ready
+            status["connector_authenticated"] = credential_registry.connector_ready()
+            status["ready"] = status["runtime_ready"] and status["connector_authenticated"]
+        return JSONResponse(status,status_code=200 if status["ready"] else 503,
                             headers={"Cache-Control":"no-store"})
 
     async def multiplex(ws):

@@ -586,3 +586,14 @@ PostgreSQL combined CI adds real Softphone/Connector ASGI handlers with real
 synthetic DB rows and Redis, wrong credentials, delayed bridge.active,
 revocation and replay checks. Licensing and physical ASGI peers remain test
 substitutes; this is not a live production authentication rollout.
+
+Private edge staging package: docker/media-edge contains the non-root image,
+Linux loopback/host-network staging template and runbook. The service requires
+explicit staging opt-in, a direct managed TLS PostgreSQL listener, dedicated
+TLS Redis, valid local TLS files and a private persistent journal. Parent
+credentials are not inherited by the Connector. The legacy control WSS now
+uses the same explicitly configured trusted CA as Multiplex. Health reports
+connector authentication separately from runtime readiness. CI builds the
+image and checks refusal with missing configuration in network-none mode.
+No staging service is deployed by this commit. Four lifetime admissions,
+public ingress and same-MediaHub control-plane routing remain release gates.

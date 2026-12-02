@@ -64,6 +64,14 @@ class CredentialHostRegistry:
         self._connector = (link,snapshot)
         return True
 
+    def connector_ready(self):
+        self._owner()
+        if not self.applies(*self.scope) or self._connector is None:
+            return False
+        link,_ = self._connector
+        return (self.hub.owns_tunnel_socket(*self.scope,link.tunnel_id,link.websocket)
+                and self.hub.tunnel_online(self.scope[1]))
+
     def forget_client(self,link):
         self._owner()
         item = self._clients.get(link.session_id)

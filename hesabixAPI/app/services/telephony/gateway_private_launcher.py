@@ -156,7 +156,8 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
         if unified:
             env.update(ARC_UNIFIED_MULTIPLEX="1",ARC_UNIFIED_MULTIPLEX_CA=str(ca),
                 ARC_UNIFIED_MULTIPLEX_URL="wss://127.0.0.1:%d/media/multiplex"%bound_port,
-                HESABIX_MEDIA_WS_URL="wss://127.0.0.1:%d/ws/telephony/connector/media"%bound_port)
+                HESABIX_MEDIA_WS_URL="wss://127.0.0.1:%d/ws/telephony/connector/media"%bound_port,
+                HESABIX_MEDIA_CA_FILE=str(ca))
         # Explicit child environment; never inherit the parent's DB/Redis secrets.
         spawn_task = asyncio.create_task(asyncio.create_subprocess_exec(
             sys.executable,str(entry),env=env,cwd=str(entry.parent),
