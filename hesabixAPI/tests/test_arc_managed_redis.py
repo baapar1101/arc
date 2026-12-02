@@ -94,3 +94,49 @@ def test_real_tls_cache_and_rq(monkeypatch):
     finally:
         cache.invalidate_redis_configuration_cache()
         q.close()
+
+
+def test_managed_subscriber_never_uses_legacy_configuration(monkeypatch):
+    from app.core import realtime_redis, queue
+    config = settings()
+    monkeypatch.setattr(realtime_redis, "get_settings", lambda: config)
+    monkeypatch.setattr(queue, "load_redis_settings_from_configuration",
+                        lambda: pytest.fail("legacy Redis settings called"))
+    assert realtime_redis.realtime_redis_enabled()
+    subscriber = realtime_redis.realtime_subscriber_client()
+    try:
+        kwargs = subscriber.connection_pool.connection_kwargs
+        assert kwargs["host"] == "cache.example.invalid"
+        assert kwargs["ssl_cert_reqs"] == "required"
+        assert kwargs["ssl_check_hostname"] is True
+        assert kwargs["socket_timeout"] is None
+    finally:
+        subscriber.close()
+    monkeypatch.setattr(realtime_redis, "get_settings", lambda: settings(queue=None))
+    with pytest.raises(ValueError):
+        realtime_redis.realtime_subscriber_client()
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="isolated Redis TLS fixtures required")
+def test_real_tls_pubsub_between_independent_clients(monkeypatch):
+    from app.core import realtime_redis
+    config = Settings(_env_file=None)
+    monkeypatch.setattr(realtime_redis, "get_settings", lambda: config)
+    publisher = managed_redis_client(config)
+    subscriber = realtime_redis.realtime_subscriber_client()
+    queue = managed_redis_client(config, queue=True)
+    channel = "arc:ci:realtime"
+    with subscriber.pubsub() as subscription, queue.pubsub() as isolated:
+        try:
+            subscription.subscribe(channel)
+            isolated.subscribe(channel)
+            assert subscription.get_message(timeout=2)["type"] == "subscribe"
+            assert isolated.get_message(timeout=2)["type"] == "subscribe"
+            assert publisher.publish(channel, "synthetic-event") == 1
+            received = subscription.get_message(timeout=2)
+            assert received["data"] == "synthetic-event"
+            assert isolated.get_message(timeout=0.2) is None
+        finally:
+            publisher.close()
+            subscriber.close()
+            queue.close()
