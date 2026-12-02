@@ -89,9 +89,15 @@ class BridgeGrantStore:
         if type(ttl_ms) is not int or not 1000 <= ttl_ms <= 120000:
             raise ValueError("Invalid bridge TTL")
         fence = BridgeFence(business_id, pbx_id, session_id, call_id, user_id, str(uuid.uuid4()))
-        if await self._io(self.redis.set(fence.key, fence.value, nx=True, px=ttl_ms)):
-            return fence
-        return None
+        return fence if await self.claim(fence, ttl_ms=ttl_ms) else None
+
+    async def claim(self, fence, *, ttl_ms=120000):
+        """Trusted coordinator supplies a newly generated, never reused fence."""
+        if not isinstance(fence, BridgeFence):
+            raise ValueError("Invalid bridge fence")
+        if type(ttl_ms) is not int or not 1000 <= ttl_ms <= 120000:
+            raise ValueError("Invalid bridge TTL")
+        return bool(await self._io(self.redis.set(fence.key, fence.value, nx=True, px=ttl_ms)))
 
     async def renew(self, fence, *, ttl_ms=120000):
         if type(ttl_ms) is not int or not 1000 <= ttl_ms <= 120000:
