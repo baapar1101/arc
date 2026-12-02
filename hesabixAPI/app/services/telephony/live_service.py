@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from adapters.db.models.telephony import (
 	TelephonyCall,
 	TelephonyCommand,
+	TelephonySoftphoneSession,
 	TelephonyExtension,
 	TelephonyPbxConnection,
 	TelephonyQueue,
@@ -218,6 +219,18 @@ def enqueue_control_command(
 	)
 	if not pbx or not pbx.is_active:
 		raise ApiError("PBX_OFFLINE", "PBX_OFFLINE", http_status=400)
+
+	# Explicit session targets must belong to this caller and call. Never
+	# let a permitted call-control request retarget another media session.
+	if session_id:
+		session = db.query(TelephonySoftphoneSession).filter(
+			TelephonySoftphoneSession.session_id == session_id,
+			TelephonySoftphoneSession.business_id == business_id,
+			TelephonySoftphoneSession.pbx_id == pbx.id,
+			TelephonySoftphoneSession.user_id == user_id,
+		).populate_existing().first()
+		if not session or not call or session.call_id != call.id:
+			raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
 
 	extra = dict(call.extra_info or {}) if call else {}
 	from app.services.telephony.ami_channels import expand_hangup_channels
