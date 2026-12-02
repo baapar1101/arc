@@ -103,13 +103,21 @@ class MultiplexSessionAdapter:
         self._pending = None
         self._updates = 0
         self._state = "awaiting_ready"
+        self._deadline = time.monotonic()+3
+
+    def check_deadline(self):
+        """Host must poll during idle periods as well as before each I/O."""
+        if self._deadline is not None and time.monotonic() >= self._deadline:
+            self.disconnect()
+        return self._state != "closed"
 
     @property
     def ready(self):
-        return self._state == "ready"
+        return self.check_deadline() and self._state == "ready"
 
     def disconnect(self):
         self._state = "closed"
+        self._deadline = None
         self._expected.clear()
         self._active.clear()
         self._retired.clear()
@@ -151,11 +159,14 @@ class MultiplexSessionAdapter:
                 raise ValueError("Invalid update ticket")
             payload={"type":"session."+action,"ticket":ticket}
         self._pending = (action,member)
+        self._deadline = time.monotonic()+3
         self._updates += 1
         return json.dumps(payload,separators=(",",":"))
 
     def observe(self, raw):
         try:
+            if not self.check_deadline():
+                raise ValueError
             self._observe(_json(raw))
         except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
             self.disconnect()
@@ -183,6 +194,7 @@ class MultiplexSessionAdapter:
             self._active=self._expected.copy()
             self._expected.clear()
             self._state="ready"
+            self._deadline=None
             return
         if not self.ready:
             raise ValueError
@@ -191,6 +203,7 @@ class MultiplexSessionAdapter:
             if self._pending[0]=="remove":
                 raise ValueError
             self._pending=None
+            self._deadline=None
             return
         if set(data)!={"type","session_id","bridge_id"}:
             raise ValueError
@@ -219,6 +232,7 @@ class MultiplexSessionAdapter:
                     raise ValueError
                 self._active[sid]=member
             self._pending=None
+            self._deadline=None
         if not self._active:
             self.disconnect()
 
