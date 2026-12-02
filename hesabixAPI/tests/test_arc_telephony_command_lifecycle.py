@@ -1,0 +1,121 @@
+"""Real PostgreSQL command dispatch and request identity regression tests.
+
+No live PBX, connector or customer data. Run only in the disposable TLS rehearsal.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from threading import Barrier
+from types import SimpleNamespace
+import os
+import uuid
+
+import pytest
+import sqlalchemy as sa
+from sqlalchemy.orm import sessionmaker
+
+from adapters.db.models.telephony import TelephonyCommand
+from app.core.responses import ApiError
+from app.core.settings import get_settings
+from app.services.telephony.command_identity import reserve_command_identity
+from app.services.telephony.telephony_service import ack_command, poll_commands
+
+pytestmark = pytest.mark.skipif(os.getenv("ARC_TELEPHONY_COMMAND_CI") != "1",
+                                reason="disposable TLS PostgreSQL only")
+
+
+@pytest.fixture
+def store():
+    url = sa.engine.make_url(get_settings().postgresql_dsn)
+    assert url.host == "127.0.0.1" and url.database == "rehearsal"
+    schema = "arc_tel_ci_" + uuid.uuid4().hex
+    engine = sa.create_engine(url)
+    factory = sessionmaker(bind=engine.execution_options(
+        schema_translate_map={None: schema}), expire_on_commit=False)
+    with engine.begin() as conn:
+        conn.execute(sa.text(f"CREATE SCHEMA {schema}"))
+        conn.execute(sa.text(f"CREATE TABLE {schema}.telephony_commands (LIKE public.telephony_commands INCLUDING ALL)"))
+    pbx = SimpleNamespace(id=101, business_id=201)
+    def command(i, *, business=201, pbx_id=101, status="pending", expires=60, payload=None):
+        return TelephonyCommand(id=i, business_id=business, pbx_id=pbx_id,
+                                command_id=f"ci-{i}", command_type="hangup",
+                                payload=payload or {"type": "hangup"}, status=status,
+                                created_by_user_id=1, call_id=301,
+                                created_at=datetime.utcnow(),
+                                expires_at=datetime.utcnow() + timedelta(seconds=expires))
+    try:
+        yield SimpleNamespace(factory=factory, pbx=pbx, command=command)
+    finally:
+        with engine.begin() as conn:
+            conn.execute(sa.text(f"DROP SCHEMA {schema} CASCADE"))
+        engine.dispose()
+
+
+def test_concurrent_poll_dispatches_each_command_once(store):
+    with store.factory.begin() as db:
+        db.add_all([store.command(1, payload={"command_id": "spoof", "type": "spoof", "call_id": 999}),
+                    store.command(2), store.command(3, business=202),
+                    store.command(4, pbx_id=102), store.command(5, expires=-1)])
+    barrier = Barrier(2)
+    def run():
+        with store.factory() as db:
+            barrier.wait(timeout=10)
+            return poll_commands(db, store.pbx)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(run) for _ in range(2)]
+        rows = [row for f in futures for row in f.result(timeout=15)]
+    assert sorted(row["command_id"] for row in rows) == ["ci-1", "ci-2"]
+    assert all(row["type"] == "hangup" and row["call_id"] == 301 for row in rows)
+    with store.factory() as db:
+        assert not poll_commands(db, store.pbx)
+        assert db.get(TelephonyCommand, 1).status == "sent"
+        assert db.get(TelephonyCommand, 3).status == "pending"
+        assert db.get(TelephonyCommand, 5).status == "pending"
+
+
+def test_ack_is_scoped_and_first_terminal_result_wins(store):
+    with store.factory.begin() as db:
+        db.add_all([store.command(1), store.command(2, status="sent", business=202)])
+    with store.factory() as db:
+        with pytest.raises(ApiError):
+            ack_command(db, store.pbx, "ci-1", {"accepted": True})
+        with pytest.raises(ApiError):
+            ack_command(db, store.pbx, "ci-2", {"accepted": True})
+        assert poll_commands(db, store.pbx)[0]["command_id"] == "ci-1"
+        with pytest.raises(ApiError):
+            ack_command(db, store.pbx, "ci-1", {"accepted": "false"})
+        assert ack_command(db, store.pbx, "ci-1", {"accepted": False, "result": "first"})["status"] == "failed"
+        original = db.get(TelephonyCommand, 1).acked_at
+        assert ack_command(db, store.pbx, "ci-1", {"accepted": True, "result": "second"})["status"] == "failed"
+        db.expire_all()
+        row = db.get(TelephonyCommand, 1)
+        assert row.result_payload == {"accepted": False, "result": "first"}
+        assert row.acked_at == original
+
+
+def test_request_uuid_is_idempotent_and_intent_bound(store):
+    args = dict(business_id=201, pbx_id=101, user_id=1, request_id=str(uuid.uuid4()),
+                command_type="softphone_dtmf", call_id=301,
+                intent={"digit": "5", "session_id": None})
+    with store.factory.begin() as db:
+        command_id, existing = reserve_command_identity(db, **args)
+        assert existing is None
+        row = store.command(1, payload=args["intent"])
+        row.command_id = command_id
+        row.command_type = args["command_type"]
+        db.add(row)
+    with store.factory() as db:
+        replay, existing = reserve_command_identity(db, **args)
+        assert replay == command_id and existing.id == 1
+        db.commit()
+        with pytest.raises(ApiError) as exc:
+            reserve_command_identity(db, **{**args, "intent": {"digit": "6", "session_id": None}})
+        assert exc.value.error_code == "COMMAND_REQUEST_CONFLICT"
+        db.rollback()
+        other, existing = reserve_command_identity(db, **{**args, "user_id": 2})
+        assert other != command_id and existing is None
+        db.rollback()
+        with pytest.raises(ApiError):
+            reserve_command_identity(db, **{**args, "request_id": "invalid"})
+        x, _ = reserve_command_identity(db, **{**args, "request_id": None})
+        y, _ = reserve_command_identity(db, **{**args, "request_id": None})
+        assert x != y
