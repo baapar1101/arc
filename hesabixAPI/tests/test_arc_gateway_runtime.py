@@ -229,3 +229,58 @@ def test_local_event_rechecks_current_authorization_without_runtime_restart():
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_private_connector_bundle_issuer_rejects_stale_scope_and_replay():
+    import httpx
+    from starlette.applications import Starlette
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_bundle_issuer import build_bundle_issuer_route
+
+    async def scenario():
+        redis = await ready_client()
+        store, hub, listener = TunnelSessionStore(redis), Hub(), Listener()
+        first, second = Host(hub, store), Host(hub, store)
+        from dataclasses import replace
+        second.observation = replace(second.observation,
+            business_id=first.observation.business_id, pbx_id=first.observation.pbx_id)
+        secret = "hsx_tel_synthetic_credential"
+        for host in (first, second):
+            host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
+            host.validate = host.coordinator.validate
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store, hub=hub, hosts=[first, second], listener_connection=listener)
+        try:
+            await runtime.start()
+            handles = [runtime.handle_for(h) for h in (first, second)]
+            assert all(handles)
+            members = [{"session_id": h.fence.session_id, "generation": h.fence.bridge_id,
+                        "audio_uuid": h.observation.audio_uuid} for h in handles]
+            app = Starlette(routes=[build_bundle_issuer_route(runtime)])
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                         base_url="https://127.0.0.1") as client:
+                async def request(items, token=secret):
+                    return await client.post("/media/bundle-ticket", json={"members":items},
+                        headers={"Authorization":"Bearer "+token})
+                assert (await request(members, "hsx_tel_wrong")).status_code == 403
+                stale = [dict(m) for m in members]
+                stale[0]["generation"] = str(uuid.uuid4())
+                assert (await request(stale)).status_code == 403
+                assert (await request([members[0], members[0]])).status_code == 403
+                second.valid = False
+                assert (await request(members)).status_code == 403
+                second.valid = True
+                response = await request(members)
+                assert response.status_code == 200
+                assert response.headers["cache-control"] == "no-store"
+                ticket = response.json()["ticket"]
+                consumed = await store.consume_bundle(ticket)
+                assert consumed and {g.session_id for g in consumed} == {h.fence.session_id for h in handles}
+                assert await store.consume_bundle(ticket) is None
+                await first.coordinator.end(handles[0])
+                assert (await request(members)).status_code == 403
+        finally:
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())

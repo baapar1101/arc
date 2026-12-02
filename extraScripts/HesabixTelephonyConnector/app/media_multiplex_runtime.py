@@ -134,9 +134,6 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
         if len(bound) != len(plan.members) or time.monotonic() >= deadline:
             return False
         members = tuple(bound[g.audio_uuid] for g in plan.members)
-        transport = MultiplexTransport(plan.url, ca_file=plan.ca_file, members=members,
-            is_audio_current=bridge.is_audio_current, on_pcm=bridge.on_pcm)
-        bridge.attach_transport(transport)
         # The ticket is minted only after exact local socket bindings exist.
         token = plan.bundle_token
         if acquire_ticket is None and token is None:
@@ -148,6 +145,9 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
         if (not isinstance(token, str) or not TOKEN.fullmatch(token)
                 or not all(bridge.is_audio_current(m) for m in members)):
             return False
+        transport = MultiplexTransport(plan.url, ca_file=plan.ca_file, members=members,
+            is_audio_current=bridge.is_audio_current, on_pcm=bridge.on_pcm)
+        bridge.attach_transport(transport)
         worker = asyncio.create_task(transport.run(token))
         token = None
         was_ready = False
