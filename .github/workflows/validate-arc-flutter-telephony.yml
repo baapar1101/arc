@@ -1,0 +1,30 @@
+name: ARC Flutter telephony commands
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixUI/hesabix_ui/**'
+      - '.github/workflows/validate-arc-flutter-telephony.yml'
+permissions:
+  contents: read
+jobs:
+  telephony-request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze telephony command implementation
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/services/telephony/telephony_command_request.dart lib/services/telephony/telephony_api.dart lib/services/telephony/softphone_engine.dart test/telephony_command_request_test.dart
+      - name: Validate request identity and retry safety
+        run: flutter test test/telephony_command_request_test.dart
