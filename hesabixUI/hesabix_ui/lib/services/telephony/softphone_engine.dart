@@ -22,6 +22,7 @@ import 'softphone_pcm_media.dart';
 import 'softphone_ringtone.dart';
 import 'softphone_ws_client.dart';
 import 'telephony_api.dart';
+import 'telephony_command_request.dart';
 import 'telephony_l10n.dart';
 
 enum SoftphoneConnectionState {
@@ -84,6 +85,12 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _reconnectTimer;
   bool _micLive = false;
   bool _hangupPending = false;
+  bool _disposed = false;
+  int? _hangupCallId;
+  String? _hangupSessionId;
+  String? _hangupCommandId;
+  String? _hangupRequestId;
+  String? hangupObservation;
   static const _durableHangup = bool.fromEnvironment('ARC_TELEPHONY_DURABLE_HANGUP');
   bool _wantOnline = false;
   bool _uiHoldingWs = true;
@@ -428,22 +435,68 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         originalCall?['status'] == 'ringing' && !bridgeActive;
     try {
       if (_durableHangup && callId != null) {
-        // Use only the durable command queue. Never fall back to a direct
-        // tunnel hangup on an ambiguous transport failure.
-        try {
-          await _api.controlCall(
-            businessId,
-            callId,
-            action: 'hangup',
-            extra: {
-              if (sid != null && !inboundUnanswered) 'session_id': sid,
-            },
-          );
-        } catch (e) {
-          error = _friendlyError(e);
-          notifyListeners();
-          return;
+        final sameAttempt = _hangupCallId == callId && _hangupSessionId == sid;
+        if (!sameAttempt) {
+          _hangupCallId = callId;
+          _hangupSessionId = sid;
+          _hangupCommandId = null;
+          _hangupRequestId = TelephonyCommandRequest(const {}).requestId;
         }
+        final key = authStore.apiKey;
+        bool current() => !_disposed && _wantOnline &&
+            sessionId == sid && activeCallId == callId &&
+            authStore.apiKey == key;
+        try {
+          if (_hangupCommandId == null) {
+            // A repeat tap after ambiguous submission uses the same UUID.
+            // A known command is observed with GET, never submitted again.
+            final result = await _api.controlCall(
+              businessId,
+              callId,
+              action: 'hangup',
+              requestId: _hangupRequestId,
+              extra: {
+                if (sid != null && !inboundUnanswered) 'session_id': sid,
+              },
+            );
+            if (!current()) return;
+            final id = result['command_id'];
+            if (id is! String || id.isEmpty) {
+              throw StateError('Hangup command identity missing');
+            }
+            _hangupCommandId = id;
+          }
+          final commandId = _hangupCommandId!;
+          hangupObservation = 'pending';
+          notifyListeners();
+          // Bounded read-only observation; never infer call completion from
+          // acceptance or a single recorded terminal event.
+          for (var attempt = 0; attempt < 6 && current(); attempt++) {
+            final result = await _api.hangupStatus(businessId, callId, commandId);
+            if (!current()) return;
+            if (result['command_id'] != commandId || result['call_id'] != callId) {
+              throw StateError('Hangup status identity mismatch');
+            }
+            hangupObservation = result['dispatch_status']?.toString();
+            notifyListeners();
+            if (result['call_end_recorded'] == true ||
+                const ['failed', 'expired', 'delivery_uncertain', 'acked']
+                    .contains(hangupObservation)) {
+              break;
+            }
+            if (attempt < 5) {
+              await Future<void>.delayed(const Duration(seconds: 2));
+            }
+          }
+        } catch (e) {
+          if (current()) {
+            error = _friendlyError(e);
+            notifyListeners();
+          }
+        }
+        // Keep the current call visible; this branch never synthesizes an
+        // end event or sends a second PBX command through the media tunnel.
+        return;
       } else {
         // Legacy compatibility, or a bridge without a known call ID.
         // The server resolves its current bridge; no raw AMI channel hints.
@@ -932,6 +985,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
     _wantOnline = false;
     _reconnectTimer?.cancel();
