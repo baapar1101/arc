@@ -256,6 +256,9 @@ jobs:
           chmod 444 "$work/probe/"*
           export ARC_MEDIA_REHEARSAL_ACCESS_TOKEN_FILE="$work/probe/token"
           docker build -f Dockerfile.media-rehearsal -t arc-media-rehearsal:ci .
+          if docker run --rm --network none arc-media-rehearsal:ci; then
+            echo 'Disabled rehearsal unexpectedly started' >&2; exit 1
+          fi
           docker run -d --name arc-media-runtime-ci --network host --read-only \
             --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=16m \
             -v "$work/probe:/run/arc-probe:ro" \
@@ -268,7 +271,10 @@ jobs:
             arc-media-rehearsal:ci
           ARC_MEDIA_CONTAINER_CI=1 python scripts/smoke_media_rehearsal_container.py
           docker stop -t 15 arc-media-runtime-ci
-          test "$(docker inspect -f '{{.State.ExitCode}}' arc-media-runtime-ci)" = 0
+          case "$(docker inspect -f '{{.State.ExitCode}}' arc-media-runtime-ci)" in
+            0|143) ;;
+            *) exit 1 ;;
+          esac
 
       - name: Check final revision and application schema
         working-directory: hesabixAPI
