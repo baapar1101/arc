@@ -85,14 +85,14 @@ class HesabixClient:
 			"X-Hesabix-Pbx-Id": str(self.pbx_id),
 		}
 
-	def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+	def _post(self, path: str, payload: Dict[str, Any], *, timeout: int = 20) -> Dict[str, Any]:
 		req = request.Request(
 			f"{self.base}{path}",
 			data=json.dumps(payload).encode("utf-8"),
 			headers=self._headers(),
 			method="POST",
 		)
-		with request.urlopen(req, timeout=20) as resp:
+		with request.urlopen(req, timeout=timeout) as resp:
 			return json.loads(resp.read().decode("utf-8"))
 
 	def _get(self, path: str) -> Dict[str, Any]:
@@ -130,7 +130,7 @@ class HesabixClient:
 		try:
 			response = self._post(
 				f"/api/v1/telephony/connector/commands/{command_id}/ack",
-				{"accepted": accepted, **extra},
+				{"accepted": accepted, **extra}, timeout=3,
 			)
 			data = response.get("data") or response
 			return (isinstance(data, dict) and data.get("ok") is True
@@ -409,10 +409,12 @@ def main() -> int:
 	if journal.uncertain_count():
 		LOG.warning("Uncertain command dispatches require operator reconciliation: %d", journal.uncertain_count())
 
-	def flush_command_acks(limit=5):
+	def flush_command_acks(limit=1):
 		for cid, accepted, reason in journal.pending_acks(limit):
 			if api.ack(cid, accepted=accepted, dispatch_state=reason):
 				journal.mark_acked(cid)
+			else:
+				journal.defer_ack(cid)
 
 	LOG.info("Connecting AMI %s@%s:%s …", ami.username, ami.host, ami.port)
 	try:
@@ -507,6 +509,7 @@ def main() -> int:
 		as_uuid: str = "",
 		channels: Optional[List[Any]] = None,
 		extra_channel: str = "",
+		strict: bool = False,
 	) -> None:
 		now = time.time()
 		if session_id:
@@ -527,12 +530,16 @@ def main() -> int:
 					chans.update(session_channels.get(mapped, set()))
 					session_id = session_id or mapped
 		LOG.info("hangup session=%s uuid=%s channels=%s", session_id, as_uuid, sorted(chans))
+		if strict and not chans and not as_uuid:
+			raise RuntimeError("No identifiable hangup target")
+		failed = False
 		for ch in list(chans):
 			if not ch:
 				continue
 			try:
 				ami.hangup(ch)
 			except Exception:
+				failed = True
 				LOG.debug("AMI hangup failed channel=%s", ch)
 		if as_uuid:
 			audio_server.hangup(as_uuid)
@@ -544,6 +551,8 @@ def main() -> int:
 				session_to_call_id.pop(session_id, None)
 			if as_uuid:
 				as_uuid_to_session.pop(as_uuid, None)
+		if strict and failed:
+			raise RuntimeError("Hangup dispatch uncertain")
 
 	def _notify_bridge_active(session_id: str, as_uuid: str, *, call_id: Any = None) -> None:
 		client = tunnel_ref.get("client")
@@ -812,6 +821,7 @@ def main() -> int:
 								as_uuid=str(cmd.get("audiosocket_uuid") or ""),
 								channels=raw_channels,
 								extra_channel=str(cmd.get("channel") or ""),
+								strict=True,
 							)
 						elif ctype == "transfer":
 							channel = cmd.get("channel")
