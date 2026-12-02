@@ -114,6 +114,38 @@ class CredentialHostRegistry:
             self.hub,capture,client,connector,self.store,self.session_factory)
         return True
 
+    def begin_evidence_join(self,evidence):
+        """Bounded retry only against the socket owners present at first sight."""
+        self._owner()
+        key = tuple(evidence[k] for k in ("business_id","pbx_id","session_id","call_id","audio_uuid"))
+        if not self.applies(*key[:2]) or key in self._seen:
+            return None
+        pins = self.hub.capture_evidence_links(*key)
+        if pins is None:
+            return None
+        link,tunnel,bridge = pins
+        def attempt():
+            nonlocal bridge
+            current = self.hub.capture_evidence_links(*key)
+            if (not self.applies(*key[:2]) or not current or current[0] is not link
+                    or current[1] is not tunnel
+                    or (bridge is not None and current[2] is not bridge)):
+                return False
+            if bridge is None:
+                bridge = current[2]
+            capture = self.hub.capture_active_bridge(key[2])
+            if capture is None:
+                return None
+            if (self._key(capture[0])!=key or capture[1] is not link
+                    or capture[2] is not tunnel):
+                return False
+            host = self.resolve(evidence)
+            if host is not None and (host.capture[1] is not link
+                    or host.capture[2] is not tunnel or host.capture[3] is not capture[3]):
+                return False
+            return host
+        return attempt
+
     def resolve(self,evidence):
         self._owner()
         if self._closed:

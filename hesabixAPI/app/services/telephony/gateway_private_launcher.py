@@ -149,7 +149,8 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
         if not runtime.ready:
             return False
         local,child_socket = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
-        relay_task = asyncio.create_task(run_dispatch_evidence(observer,local,resolve_host))
+        relay_task = asyncio.create_task(run_dispatch_evidence(observer,local,resolve_host,
+            begin_join=credential_registry.begin_evidence_join if unified else None))
         env = dict(connector_env,ARC_BRIDGE_JOURNAL_ENABLED="1",
                    ARC_MULTIPLEX_REHEARSAL="0",ARC_AMI_EVIDENCE_FD=str(child_socket.fileno()))
         if unified:

@@ -574,3 +574,15 @@ FD until spawn settles on cancellation. This is opt-in code, not a runnable
 production service yet: the real DB-backed route integration, bounded evidence
 join, trusted direct LISTEN/Redis configuration, ingress, worker lifecycle and
 operator runbook need additional validation. No deployed services changed.
+
+Scoped credential/evidence synchronization: private launcher enables a one-second,
+20ms-poll join only for existing exact client and connector socket owners. The
+first confirmation consumes its action, unique ID and call/audio identity even
+if it expires. No new credentials are created; active bridge capture and fresh
+DB authorization remain mandatory. A matching ended/detached packet cancels a
+pending join, socket replacement invalidates it, EOF revokes active handles.
+Four lifetime evidence identities remain the explicit qualification bound.
+PostgreSQL combined CI adds real Softphone/Connector ASGI handlers with real
+synthetic DB rows and Redis, wrong credentials, delayed bridge.active,
+revocation and replay checks. Licensing and physical ASGI peers remain test
+substitutes; this is not a live production authentication rollout.

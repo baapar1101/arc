@@ -378,6 +378,21 @@ class TelephonyMediaHub:
 		return bool(current and current[0] == observation
 			and current[1] is link and current[2] is tunnel and current[3] is bridge)
 
+	def capture_evidence_links(self, business_id, pbx_id, session_id, call_id, audio_uuid):
+		"""Pin existing local socket identities before a delayed evidence join."""
+		link = self._clients.get(session_id)
+		tunnel = self._tunnels_by_pbx.get(pbx_id)
+		bridge = self._bridges.get(self._bridges_by_session.get(session_id))
+		if (not link or not tunnel or not self.tunnel_online(pbx_id)
+				or (link.business_id,link.pbx_id)!=(business_id,pbx_id)
+				or (tunnel.business_id,tunnel.pbx_id)!=(business_id,pbx_id)
+				or (link.active_call_id is not None and link.active_call_id!=call_id)
+				or (business_id,pbx_id,audio_uuid) in self._detached_audio
+				or (bridge is not None and (bridge.audiosocket_uuid!=audio_uuid
+					or (bridge.call_id is not None and bridge.call_id!=call_id)))):
+			return None
+		return link,tunnel,bridge
+
 	def get_client(self, session_id: str) -> Optional[SoftphoneClientLink]:
 		return self._clients.get(session_id)
 

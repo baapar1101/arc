@@ -444,7 +444,7 @@ def test_revocation_wakeup_failure_closes_all_coordinators():
 
 
 @pytest.mark.skipif(os.getenv("ARC_MEDIA_COMBINED_CI") != "1", reason="combined disposable PostgreSQL and Redis only")
-@pytest.mark.parametrize("change", ["logout", "connector_rotation", "permission", "call_end"])
+@pytest.mark.parametrize("change", ["logout", "connector_rotation", "permission", "call_end", "private_auth"])
 def test_combined_runtime_revocation(store, monkeypatch, change):
     """Actual DB rows, committed NOTIFY, Redis authority and routed ASGI frames."""
     import asyncio
@@ -495,6 +495,9 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
     # membership, permission, PBX, call and session queries remain real.
     monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
     monkeypatch.setattr(auth.telephony_service,"check_telephony_plugin_active",lambda db,business: business==201)
+    if change=="private_auth":
+        asyncio.run(_private_authenticated_routes(store,monkeypatch,sid,bid,audio))
+        return
 
     class LegacySocket:
         def __init__(self):
@@ -678,3 +681,131 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
                 await peer.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio):
+    """Real WS handlers, migrated PostgreSQL and Redis; synthetic ASGI peers."""
+    import asyncio
+    import importlib
+    import json
+    import socket
+    import psycopg2
+    from adapters.api.v1 import telephony_softphone_ws as ws
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.telephony import TelephonySoftphoneSession
+    from app.services.telephony.gateway_ami_observer import AmiLifecycleObserver,run_dispatch_evidence
+    from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_private_app import build_private_multiplex_app
+    from app.services.telephony.gateway_runtime import IntegratedMediaRuntime
+    from app.services.telephony.gateway_supervisor import GatewaySupervisor
+    from app.services.telephony.distributed_gateway import MediaGateway
+    from app.services.telephony.media_hub import TelephonyMediaHub
+    from tests.test_arc_media_gateway import ready_client
+
+    async def until(predicate,timeout=5):
+        async with asyncio.timeout(timeout):
+            while not predicate():
+                await asyncio.sleep(.01)
+
+    hub = TelephonyMediaHub()
+    monkeypatch.setattr(importlib.import_module("app.services.telephony.media_hub"),"media_hub",hub)
+    monkeypatch.setattr(ws,"media_hub",hub)
+    monkeypatch.setattr(ws,"_db",store.factory)
+    redis = await ready_client()
+    grants = TunnelSessionStore(redis)
+    args,kwargs = store.engine.dialect.create_connect_args(store.engine.url)
+    listener = psycopg2.connect(*args,**kwargs)
+    listener.autocommit = True
+    registry = CredentialHostRegistry(hub=hub,store=grants,session_factory=store.factory,
+        business_id=201,pbx_id=101)
+    runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+        store=grants,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,
+        distributed_client_scope=(201,101))
+    app = build_private_multiplex_app(runtime,credential_registry=registry)
+    observer = AmiLifecycleObserver(runtime,business_id=201,pbx_id=101)
+    local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+    tasks = []
+    evidence_task = None
+
+    async def connect(path,auth,*,valid=True):
+        incoming,outgoing = asyncio.Queue(),asyncio.Queue()
+        incoming.put_nowait({"type":"websocket.connect"})
+        scope = {"type":"websocket","path":path,"root_path":"","scheme":"wss",
+            "query_string":b"","headers":[],"subprotocols":[],"client":("127.0.0.1",12345),
+            "server":("127.0.0.1",443),"asgi":{"version":"3.0","spec_version":"2.4"}}
+        task = asyncio.create_task(app(scope,incoming.get,outgoing.put))
+        tasks.append((task,incoming))
+        assert (await asyncio.wait_for(outgoing.get(),5))["type"]=="websocket.accept"
+        incoming.put_nowait({"type":"websocket.receive","text":json.dumps(auth)})
+        result = await asyncio.wait_for(outgoing.get(),5)
+        if valid:
+            assert result["type"]=="websocket.send" and json.loads(result["text"])["type"]=="auth_ok"
+        else:
+            assert result["type"]=="websocket.close"
+        return incoming,outgoing
+
+    client_auth = {"type":"auth","api_key":"ci-key","session_id":sid,
+        "media_ticket":"ci-ticket","business_id":201}
+    connector_auth = {"type":"auth","connector_token":"ci-connector","business_id":201,"pbx_id":101}
+    data = {"type":"confirmed","business_id":201,"pbx_id":101,"session_id":sid,
+        "call_id":301,"audio_uuid":audio,"command_id":"ci-auth",
+        "action_id":"ci-auth-action","unique_id":"ci-auth-leg"}
+    try:
+        async with app.app.router.lifespan_context(app.app):
+            assert hub.credential_registry is registry
+            assert not any(r.path=="/media/rehearsal" for r in app.app.routes)
+            await connect("/ws/telephony/softphone",dict(client_auth,api_key="bad"),valid=False)
+            await connect("/ws/telephony/connector/media",dict(connector_auth,connector_token="bad"),valid=False)
+            tunnel_in,_ = await connect("/ws/telephony/connector/media",connector_auth)
+            client_in,_ = await connect("/ws/telephony/softphone",client_auth)
+            assert sid in registry._clients and registry._connector is not None
+            # Auth registers the session; trusted call control has now bound it.
+            with store.factory.begin() as db:
+                db.get(TelephonySoftphoneSession,1).state = "in_call"
+            started = asyncio.Event()
+            def begin(identity):
+                attempt = registry.begin_evidence_join(identity)
+                assert attempt is not None
+                started.set()
+                return attempt
+            evidence_task = asyncio.create_task(run_dispatch_evidence(observer,local,registry.resolve,begin_join=begin))
+            peer.send(json.dumps(data).encode("ascii"))
+            await asyncio.wait_for(started.wait(),1)
+            assert not runtime._handles
+            # Real connector handler, delayed bridge.active after evidence.
+            tunnel_in.put_nowait({"type":"websocket.receive","text":json.dumps({
+                "type":"bridge.active","session_id":sid,"bridge_id":bid,
+                "audiosocket_uuid":audio,"call_id":301})})
+            await until(lambda:sid in runtime.client_router._bindings)
+            handle = next(iter(runtime._handles.values()))[1]
+            assert await redis.exists(handle.fence.key)
+            # Pin the same socket pair; a duplicate confirmation is inert.
+            peer.send(json.dumps(data).encode("ascii"))
+            await asyncio.sleep(.05)
+            assert len(runtime._handles)==1
+            with store.factory.begin() as db:
+                db.get(ApiKey,91).revoked_at = datetime.utcnow()
+            await until(lambda:sid not in runtime.client_router._bindings)
+            assert not await redis.exists(handle.fence.key)
+            peer.send(json.dumps(data).encode("ascii"))
+            await asyncio.sleep(.05)
+            assert not runtime._handles or not runtime._current(handle.fence.value)
+            print("ARC_PRIVATE_AUTH_JOIN verified real handlers, delayed bridge.active, DB revocation and replay denial",flush=True)
+            # Disconnect the real handlers before lifespan tears down registry.
+            for task,incoming in tasks:
+                if not task.done():
+                    incoming.put_nowait({"type":"websocket.disconnect","code":1000})
+            await asyncio.wait_for(asyncio.gather(*(t for t,_ in tasks)),5)
+    finally:
+        peer.close()
+        if evidence_task:
+            await asyncio.wait_for(evidence_task,5)
+        else:
+            local.close()
+        for task,_ in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*(t for t,_ in tasks),return_exceptions=True)
+        await runtime.close()
+        await redis.aclose()

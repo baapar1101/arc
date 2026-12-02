@@ -215,7 +215,7 @@ async def run_ami_observer(observer, *, port, username, secret):
                     pass
 
 
-async def run_dispatch_evidence(observer,sock,resolve_host):
+async def run_dispatch_evidence(observer,sock,resolve_host, *, begin_join=None):
     """Consume a trusted inherited socketpair; no network/HTTP entry point.
 
     resolve_host is supplied by the trusted launcher and returns a separately
@@ -228,10 +228,14 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
         raise RuntimeError("AMI observer cannot restart")
     observer._running = True
     accepted = {}
+    pending = {}
+    seen_actions,seen_uids,seen_keys = set(),set(),set()
+    receive = None
     try:
         if (sock.family!=socket.AF_UNIX
                 or sock.getsockopt(socket.SOL_SOCKET,socket.SO_TYPE)!=socket.SOCK_SEQPACKET
-                or not callable(resolve_host)):
+                or not callable(resolve_host)
+                or (begin_join is not None and not callable(begin_join))):
             raise ValueError("Private inherited evidence socket required")
         sock.getpeername()
         sock.setblocking(False)
@@ -241,7 +245,32 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
                 raise ValueError("Duplicate evidence field")
             return data
         while True:
-            raw = await observer._loop.sock_recv(sock,2049)
+            # Retain one outstanding receive across poll timeouts, so a
+            # detach packet cannot be discarded by cancellation.
+            if receive is None:
+                receive = asyncio.create_task(observer._loop.sock_recv(sock,2049))
+            if pending:
+                done,_ = await asyncio.wait({receive},timeout=.02)
+                if not done:
+                    for aid,(identity,attempt,deadline) in list(pending.items()):
+                        if observer._loop.time()>=deadline or not observer.runtime.ready:
+                            pending.pop(aid,None)
+                            continue
+                        host = attempt()
+                        if host is None:
+                            continue
+                        pending.pop(aid,None)
+                        if host is False:
+                            continue
+                        obs = host.capture[0]
+                        if (obs.business_id,obs.pbx_id,obs.session_id,obs.call_id,obs.audio_uuid)!=tuple(
+                                identity[k] for k in ("business_id","pbx_id","session_id","call_id","audio_uuid")):
+                            continue
+                        if await observer.accept_confirmed(PreparedBridge(host,aid,identity["unique_id"])):
+                            accepted[aid] = identity
+                    continue
+            raw = await receive
+            receive = None
             if not raw:
                 return
             if len(raw)>2048:
@@ -263,6 +292,8 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
             aid = data["action_id"]
             identity = dict(data,type="confirmed")
             if data["type"] in ("ended","detached"):
+                if aid in pending and pending[aid][0]==identity:
+                    pending.pop(aid,None)
                 if accepted.get(aid)==identity:
                     accepted.pop(aid,None)
                     # Physical detach revokes media, not PBX call status.
@@ -270,6 +301,20 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
                         await observer._retire(aid)
                 continue
             if aid in accepted or aid in observer._seen or len(observer._seen)>=4:
+                continue
+            if begin_join is not None:
+                uid = data["unique_id"]
+                key = tuple(data[k] for k in ("business_id","pbx_id","session_id","call_id","audio_uuid"))
+                # First sight consumes identity even on timeout/denial.
+                if (len(seen_actions)>=4 or aid in seen_actions or uid in seen_uids
+                        or key in seen_keys or uid.lower() in ("<null>","null","(null)")):
+                    continue
+                seen_actions.add(aid)
+                seen_uids.add(uid)
+                seen_keys.add(key)
+                attempt = begin_join(identity)
+                if attempt is not None:
+                    pending[aid] = (identity,attempt,observer._loop.time()+1.0)
                 continue
             host = resolve_host(identity)
             if host is None:
@@ -281,6 +326,10 @@ async def run_dispatch_evidence(observer,sock,resolve_host):
             if await observer.accept_confirmed(PreparedBridge(host,aid,data["unique_id"])):
                 accepted[aid] = identity
     finally:
+        pending.clear()
+        if receive is not None:
+            receive.cancel()
+            await asyncio.gather(receive,return_exceptions=True)
         try:
             await observer.close()
         finally:
