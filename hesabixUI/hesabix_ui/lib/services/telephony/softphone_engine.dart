@@ -546,8 +546,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     final callId = int.tryParse('${activeCall?['id'] ?? ''}');
     final sid = sessionId;
     if (callId == null || sid == null) return;
-    _ws?.sendJson({'type': 'dtmf', 'digit': digit, 'call_id': callId});
-    await _api.softphoneDtmf(businessId, callId, {'digit': digit, 'session_id': sid});
+    // REST is the sole command enqueue path. Sending the same digit over
+    // WebSocket as well previously created a second independent command.
+    await _api.softphoneDtmf(
+      businessId,
+      callId,
+      {'digit': digit, 'session_id': sid},
+    );
   }
 
   Future<void> unregister() async {
