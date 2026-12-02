@@ -1,0 +1,16 @@
+# Separate synthetic loopback service. Never build the business API into this image.
+FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --no-create-home rehearsal
+COPY requirements.media-rehearsal.txt .
+RUN pip install --no-cache-dir -r requirements.media-rehearsal.txt
+COPY arc_media_rehearsal.py .
+COPY app/core/managed_redis.py app/core/
+COPY app/services/telephony/distributed_ownership.py app/services/telephony/distributed_routing.py app/services/telephony/distributed_gateway.py app/services/telephony/gateway_grants.py app/services/telephony/gateway_lifecycle.py app/services/telephony/gateway_revocation_events.py app/services/telephony/gateway_runtime.py app/services/telephony/gateway_supervisor.py app/services/telephony/gateway_websocket.py app/services/telephony/
+USER 10001
+HEALTHCHECK --interval=10s --timeout=2s --start-period=15s --retries=3 CMD ["python","-c","import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:18080/healthz',timeout=1).status == 200"]
+# Linux host-network rehearsal only; never expose publicly or enable proxy headers.
+CMD ["uvicorn","arc_media_rehearsal:create_app","--factory","--host","127.0.0.1","--port","18080","--workers","1","--no-access-log","--no-proxy-headers","--ws-max-size","4096","--ws-max-queue","8","--limit-concurrency","16","--timeout-graceful-shutdown","10"]
