@@ -90,7 +90,12 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   String? _hangupSessionId;
   String? _hangupCommandId;
   String? _hangupRequestId;
-  String? hangupObservation;
+  String? _hangupObservation;
+  String? _activeBridgeId;
+  String? get hangupObservation =>
+      _hangupCallId == activeCallId && _hangupSessionId == sessionId
+          ? _hangupObservation
+          : null;
   static const _durableHangup = bool.fromEnvironment('ARC_TELEPHONY_DURABLE_HANGUP');
   bool _wantOnline = false;
   bool _uiHoldingWs = true;
@@ -262,6 +267,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
         break;
       case 'bridge.starting':
+        _activeBridgeId = msg['bridge_id']?.toString();
         unawaited(_stopRingtone());
         bridgeActive = false;
         state = SoftphoneConnectionState.inCall;
@@ -271,14 +277,27 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
         break;
       case 'bridge.active':
+        _activeBridgeId = msg['bridge_id']?.toString();
         unawaited(_stopRingtone());
         bridgeActive = true;
         state = SoftphoneConnectionState.inCall;
         unawaited(_startLiveMedia());
         notifyListeners();
         break;
+      case 'bridge.media_detached':
+        if (msg['call_id'] == activeCallId &&
+            _activeBridgeId != null &&
+            msg['bridge_id'] == _activeBridgeId) {
+          _activeBridgeId = null;
+          bridgeActive = false;
+          unawaited(_stopLiveMedia());
+          // Media detachment is not confirmation that the call has ended.
+          notifyListeners();
+        }
+        break;
       case 'bridge.ended':
       case 'bridge.failed':
+        _activeBridgeId = null;
         unawaited(_stopRingtone());
         unawaited(_incomingNotif.cancelIncomingCall());
         bridgeActive = false;
@@ -467,7 +486,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
             _hangupCommandId = id;
           }
           final commandId = _hangupCommandId!;
-          hangupObservation = 'pending';
+          _hangupObservation = 'pending';
           notifyListeners();
           // Bounded read-only observation; never infer call completion from
           // acceptance or a single recorded terminal event.
@@ -477,11 +496,11 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
             if (result['command_id'] != commandId || result['call_id'] != callId) {
               throw StateError('Hangup status identity mismatch');
             }
-            hangupObservation = result['dispatch_status']?.toString();
+            _hangupObservation = result['dispatch_status']?.toString();
             notifyListeners();
             if (result['call_end_recorded'] == true ||
                 const ['failed', 'expired', 'delivery_uncertain', 'acked']
-                    .contains(hangupObservation)) {
+                    .contains(_hangupObservation)) {
               break;
             }
             if (attempt < 5) {
