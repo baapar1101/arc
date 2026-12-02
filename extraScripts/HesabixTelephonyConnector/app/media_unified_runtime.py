@@ -27,7 +27,10 @@ except ImportError:
 
 class CommandAdmission:
     """Four lifetime command identities, provisional until discovery claims."""
-    def __init__(self):
+    def __init__(self, *, recycle=False):
+        if type(recycle) is not bool:
+            raise ValueError("Invalid admission policy")
+        self._recycle = recycle
         self._lock = threading.Lock()
         self._records = {}
         self._closed = False
@@ -44,7 +47,10 @@ class CommandAdmission:
                 return False
             if old is not None:
                 return old[0]==sid and not old[4] and (old[3] or time.monotonic()<old[1])
-            if len(self._records)>=4 or any(r[0]==sid for r in self._records.values()):
+            limit = 64 if self._recycle else 4
+            if (len(self._records)>=limit
+                    or sum(not r[4] for r in self._records.values())>=4
+                    or any(r[0]==sid and (not self._recycle or not r[4]) for r in self._records.values())):
                 return False
             # session, deadline, admitted, discovered, retired
             self._records[audio] = [sid,time.monotonic()+60,False,False,False]
@@ -100,12 +106,17 @@ class CommandAdmission:
 
 class UnifiedAudioRuntime:
     def __init__(self,*,url,ca_file,port,business_id,pbx_id,on_connect,on_hangup,
-                 discover=discover_members,issue=acquire_ticket,update=acquire_update):
+                 discover=discover_members,issue=acquire_ticket,update=acquire_update,
+                 allow_turnover=False):
         self.plan = parse_plan(json.dumps({
             "url":url,"ca_file":ca_file,"audio_port":port,"members":None,
             "bundle_token":None,"discovery":{"business_id":business_id,"pbx_id":pbx_id}
         }).encode("ascii"))
-        self.admission = CommandAdmission()
+        if type(allow_turnover) is not bool:
+            raise ValueError("Invalid turnover policy")
+        self._allow_turnover = allow_turnover
+        self._generations = 0
+        self.admission = CommandAdmission(recycle=allow_turnover)
         self._on_connect,self._on_hangup = on_connect,on_hangup
         self._discover,self._issue,self._update = discover,issue,update
         self._stop = threading.Event()
@@ -220,11 +231,17 @@ class UnifiedAudioRuntime:
                 if not grants:
                     await asyncio.sleep(1)
                     continue
-                await run_bundle(replace(resolved,members=grants),
+                drained = await run_bundle(replace(resolved,members=grants),
                     acquire_ticket=self._issue,independent=True,acquire_update=self._update,
                     discovery_plan=self.plan,discover=self._discover,
-                    existing_bridge=bridge,existing_admission=self.admission)
-                return
+                    existing_bridge=bridge,existing_admission=self.admission,
+                    allow_turnover=self._allow_turnover)
+                if not self._allow_turnover or drained is not True:
+                    return
+                self._generations += 1
+                # Fresh discovery and fresh ticket only. No reconnect of
+                # the ended generation; provisional, unclaimed calls remain.
+                await asyncio.sleep(.25)
         finally:
             if sweep is not None:
                 sweep.cancel()

@@ -610,3 +610,14 @@ adds eight sequential hosts, retired identity replay rejection, four concurrent
 hosts and selective replacement. This opt-in backend candidate is not enabled
 in the launcher; observer, credential registry and physical Connector still use
 prior lifetime bounds. No continuous empty-tunnel or production readiness claim.
+
+Connector turnover candidate (explicit allow_turnover=True): validated removal
+or revocation of the last adapter member marks a clean drain; plain disconnect,
+ACK timeout and ambiguous control never do. Wait for actual WSS worker exit,
+invalidate the old local bindings and queue, retire all discovered UUIDs and
+keep the original AudioSocket listener for fresh discovery/tickets. Four live
+reservations and 64 lifetime UUID tombstones bound the opt-in mode. Redis CI
+adds six successive real TLS WSS tunnels with bidirectional TCP PCM on the
+same listener/thread and backend host recycling, plus unit checks for terminal
+ACK versus disconnect. Existing mode remains single-generation; launcher,
+AMI evidence and registry are not switched to turnover yet. No live deployment.

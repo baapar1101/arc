@@ -39,3 +39,48 @@ class CommandAdmissionTests(unittest.TestCase):
             self.assertFalse(a.reserve(sid,audio))
         a.close()
         self.assertFalse(a.reserve(str(uuid.uuid4()),str(uuid.uuid4())))
+
+
+    def test_recycling_keeps_four_live_slots_and_audio_tombstones(self):
+        a = CommandAdmission(recycle=True)
+        sid = str(uuid.uuid4())
+        used = []
+        for _ in range(64):
+            audio = str(uuid.uuid4())
+            self.assertTrue(a.reserve(sid,audio))
+            self.assertTrue(a.admit(audio))
+            a.retire(audio)
+            used.append(audio)
+        self.assertFalse(a.reserve(sid,str(uuid.uuid4())))
+        self.assertTrue(all(not a.admit(audio) and not a.reserve(sid,audio) for audio in used))
+        b = CommandAdmission(recycle=True)
+        for _ in range(4):
+            self.assertTrue(b.reserve(str(uuid.uuid4()),str(uuid.uuid4())))
+        self.assertFalse(b.reserve(str(uuid.uuid4()),str(uuid.uuid4())))
+
+    def test_adapter_distinguishes_terminal_ack_from_disconnect(self):
+        import json
+        from media_multiplex import LocalMember,MultiplexSessionAdapter
+        member = LocalMember(str(uuid.uuid4()),str(uuid.uuid4()),str(uuid.uuid4()),
+                             object(),time.monotonic()+10)
+        def ready():
+            a = MultiplexSessionAdapter([member])
+            a.observe(json.dumps({"type":"ready","protocol":"arc-media-multiplex-v3",
+                "sessions":[{"session_id":member.session_id,"bridge_id":member.generation}]}))
+            return a
+        a = ready()
+        a.disconnect()
+        self.assertFalse(a.drained)
+        a = ready()
+        a.request("remove",member)
+        a.observe(json.dumps({"type":"session.removed","session_id":member.session_id,
+                             "bridge_id":member.generation}))
+        self.assertTrue(a.drained)
+        self.assertFalse(a.ready)
+        a = ready()
+        a.request("renew",LocalMember(member.session_id,member.generation,member.audio_uuid,
+            member.audio_connection,member.expires_at+1),ticket="A"*43)
+        with self.assertRaises(ValueError):
+            a.observe(json.dumps({"type":"session.revoked","session_id":member.session_id,
+                                 "bridge_id":member.generation}))
+        self.assertFalse(a.drained)

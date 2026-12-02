@@ -42,6 +42,10 @@ class MultiplexTransport:
         self.dropped = 0
 
     @property
+    def drained(self):
+        return self._adapter.drained and self._state=="closed"
+
+    @property
     def ready(self):
         return self._state == "running" and not self._stop and self._adapter.ready
 

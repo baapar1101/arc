@@ -130,6 +130,7 @@ class MultiplexSessionAdapter:
         self._budget = ControlBudget()
         self._tunnel_id = None
         self._state = "awaiting_ready"
+        self.drained = False
         self._deadline = time.monotonic()+3
 
     def check_deadline(self):
@@ -281,6 +282,9 @@ class MultiplexSessionAdapter:
             self._pending=None
             self._deadline=None
         if not self._active:
+            # Only a validated terminal removal/revocation may mark a
+            # clean drain. disconnect() by itself never sets this flag.
+            self.drained = True
             self.disconnect()
 
     def from_audio(self, member, connection, pcm):

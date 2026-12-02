@@ -343,7 +343,7 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
 
 async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independent=False,
                      acquire_update=None, discovery_plan=None, discover=None,
-                     existing_bridge=None, existing_admission=None):
+                     existing_bridge=None, existing_admission=None, allow_turnover=False):
     """Run one bundle; optionally detach members independently, never reconnect."""
     if plan.discovery_scope is not None or not 1 <= len(plan.members) <= 4:
         raise ValueError("Resolved authorized bundle required")
@@ -354,10 +354,13 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independ
         raise ValueError("Dynamic discovery requires authenticated lifecycle mode")
     if (existing_bridge is None)!=(existing_admission is None):
         raise ValueError("Exact external audio owner and admission required")
+    if allow_turnover and (existing_bridge is None or not independent or discover is None):
+        raise ValueError("Turnover requires a trusted external discovery owner")
     admission = existing_admission if existing_bridge is not None else AdmissionWindow(plan.members)
     bridge = existing_bridge if existing_bridge is not None else AudioSocketMultiplexBridge(
         admit=admission.admit,port=plan.audio_port)
-    worker = None
+    worker = transport = None
+    drained = False
     try:
         if existing_bridge is None:
             bridge.server.start()
@@ -399,16 +402,35 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independ
         bridge.attach_transport(transport)
         worker = asyncio.create_task(transport.run(token))
         token = None
-        return await maintain_members(bridge,transport,members,worker,independent=independent,
+        result = await maintain_members(bridge,transport,members,worker,independent=independent,
                                       plan=plan,acquire_update=acquire_update,
                                       admission=admission,discovery_plan=discovery_plan,discover=discover)
+        if allow_turnover:
+            # A terminal ACK makes adapter.ready false before the close
+            # handshake finishes. Wait for actual clean worker completion;
+            # a network exception or missing ACK is never a clean drain.
+            await asyncio.wait_for(asyncio.shield(worker),2)
+            if transport.drained:
+                # All discovered permits belong to the ended generation.
+                # Never reissue them, including an unacknowledged addition.
+                bridge.release_drained_transport(transport)
+                for audio in admission.seen():
+                    admission.retire(audio)
+                    conn = bridge.server.connection_identity(audio)
+                    if conn is not None:
+                        bridge.server.shutdown_exact(audio,conn)
+                drained = True
+                return True
+            return False
+        return result
     finally:
-        bridge.close()
-        if worker is not None:
-            if not worker.done():
-                worker.cancel()
-            await asyncio.gather(worker, return_exceptions=True)
-        await asyncio.get_running_loop().run_in_executor(None, bridge.server.stop)
+        if not drained:
+            bridge.close()
+            if worker is not None:
+                if not worker.done():
+                    worker.cancel()
+                await asyncio.gather(worker, return_exceptions=True)
+            await asyncio.get_running_loop().run_in_executor(None, bridge.server.stop)
 
 
 def rehearsal_main():

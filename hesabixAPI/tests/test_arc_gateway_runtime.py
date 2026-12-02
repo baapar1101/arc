@@ -1306,3 +1306,125 @@ def test_opt_in_host_recycling_reclaims_workers_without_replaying_old_identity()
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_unified_turnover_keeps_listener_and_uses_fresh_tunnels():
+    import struct
+    import sys
+    import uvicorn
+    from dataclasses import replace
+    from pathlib import Path
+    from unittest.mock import patch
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_private_app import build_private_multiplex_app
+    from app.services.telephony.media_hub import TelephonyMediaHub,SoftphoneClientLink
+    connector = Path(__file__).resolve().parents[2]/"extraScripts/HesabixTelephonyConnector/app"
+    sys.path.insert(0,str(connector))
+    try:
+        from media_unified_runtime import UnifiedAudioRuntime
+    finally:
+        sys.path.remove(str(connector))
+    class Peer:
+        def __init__(self):
+            self.frames = asyncio.Queue()
+        async def send_json(self,payload):
+            pass
+        async def send_bytes(self,payload):
+            self.frames.put_nowait(payload)
+        async def close(self,**kwargs):
+            pass
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = TunnelSessionStore(redis),TelephonyMediaHub(),Listener()
+        first = Host(hub,store)
+        scope = (first.observation.business_id,first.observation.pbx_id)
+        secret = "hsx_turnover_ci"
+        control = Peer()
+        await hub.register_tunnel(business_id=scope[0],pbx_id=scope[1],websocket=control)
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,
+            distributed_client_scope=scope,recycle_hosts=True)
+        tls = socket.socket()
+        tls.bind(("127.0.0.1",0))
+        tls.listen(16)
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1",0))
+            port=probe.getsockname()[1]
+        server=uvicorn.Server(uvicorn.Config(build_private_multiplex_app(runtime),
+            host="127.0.0.1",port=tls.getsockname()[1],ssl_certfile=os.environ["ARC_MEDIA_WSS_CERT"],
+            ssl_keyfile=os.environ["ARC_MEDIA_WSS_KEY"],proxy_headers=False,lifespan="on",
+            access_log=False,log_level="error",ws="websockets",ws_max_size=4132))
+        server_task=asyncio.create_task(server.serve(sockets=[tls]))
+        unified=None
+        writers=[]
+        tunnel_ids=set()
+        def frame(kind,data):
+            return bytes([kind])+struct.pack(">H",len(data))+data
+        try:
+            await wait_until(lambda:server.started and runtime.ready)
+            with patch.dict(os.environ,{"HESABIX_CONNECTOR_TOKEN":secret}):
+                unified=UnifiedAudioRuntime(url="wss://127.0.0.1:%d/media/multiplex"%tls.getsockname()[1],
+                    ca_file=os.environ["ARC_REDIS_SSL_ROOT_CERT"],port=port,business_id=scope[0],
+                    pbx_id=scope[1],on_connect=lambda _:None,on_hangup=lambda _:None,allow_turnover=True)
+                await asyncio.to_thread(unified.start)
+                thread=unified._thread
+                audio_server=unified._bridge.server
+                for i in range(6):
+                    host=Host(hub,store)
+                    host.observation=replace(host.observation,business_id=scope[0],pbx_id=scope[1],call_id=100+i)
+                    obs=host.observation
+                    await hub.touch_tunnel(scope[1])
+                    peer=Peer()
+                    link=SoftphoneClientLink(obs.session_id,*scope,obs.user_id,"100",peer)
+                    await hub.register_client(link)
+                    assert await hub.ensure_bridge_active(session_id=obs.session_id,bridge_id=obs.bridge_id,
+                        audiosocket_uuid=obs.audio_uuid,call_id=obs.call_id)
+                    host.capture=hub.capture_active_bridge(obs.session_id)
+                    host.connector=SimpleNamespace(token_hash=hash_api_key(secret))
+                    host.validate=host.coordinator.validate
+                    assert unified.reserve(obs.session_id,obs.audio_uuid)
+                    reader,writer=await asyncio.open_connection("127.0.0.1",port)
+                    writers.append(writer)
+                    writer.write(frame(1,uuid.UUID(obs.audio_uuid).bytes))
+                    await writer.drain()
+                    await wait_until(lambda:unified.has_connection(obs.audio_uuid))
+                    handle=await runtime.register_host(host)
+                    assert handle
+                    await wait_until(lambda:len(runtime._tunnels)==1 and unified._bridge._transport is not None
+                        and unified._bridge._transport.ready and obs.session_id in runtime.client_router._bindings)
+                    tid=next(iter(runtime._tunnels))
+                    assert tid not in tunnel_ids
+                    tunnel_ids.add(tid)
+                    pcm=struct.pack("<160h",*([100+i]*160))
+                    writer.write(frame(16,pcm))
+                    await writer.drain()
+                    assert hub.unpack_pcm_frame(await asyncio.wait_for(peer.frames.get(),2))==(2,obs.session_id,pcm)
+                    await hub.forward_media_client_to_tunnel(obs.session_id,pcm,expected_socket=peer)
+                    assert await asyncio.wait_for(reader.readexactly(323),2)==frame(16,pcm)
+                    await host.coordinator.end(handle)
+                    await wait_until(lambda:unified._generations==i+1 and not runtime._tunnels
+                        and obs.session_id not in runtime.client_router._bindings)
+                    assert not unified.failed and thread.is_alive() and unified._bridge.server is audio_server
+                    assert not unified.reserve(obs.session_id,obs.audio_uuid)
+                    assert not await redis.exists(handle.fence.key)
+                    writer.close()
+                    await writer.wait_closed()
+                    await hub.unregister_client(obs.session_id,websocket=peer)
+                    assert runtime.ready and control.frames.empty()
+                assert len(tunnel_ids)==6
+                assert runtime.health()["lifetime_admissions"]==6
+                print("ARC_TUNNEL_TURNOVER verified six generations on one physical listener",flush=True)
+        finally:
+            for writer in writers:
+                writer.close()
+            await asyncio.gather(*(w.wait_closed() for w in writers),return_exceptions=True)
+            if unified:
+                await asyncio.to_thread(unified.stop)
+            server.should_exit=True
+            await asyncio.wait_for(server_task,5)
+            await runtime.close()
+            tls.close()
+            await redis.aclose()
+    asyncio.run(scenario())

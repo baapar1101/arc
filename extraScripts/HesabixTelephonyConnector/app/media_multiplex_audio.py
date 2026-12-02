@@ -163,6 +163,16 @@ class AudioSocketMultiplexBridge:
             return False
         return self.server.send_pcm_exact(member.audio_uuid, member.audio_connection, pcm)
 
+    def release_drained_transport(self, transport):
+        """Owner loop only after confirmed terminal ACK and worker exit."""
+        self._owner()
+        if self._closed or self._transport is not transport or not transport.drained:
+            raise RuntimeError("Unconfirmed transport drain")
+        with self._lock:
+            self._members.clear()
+            self._queue.clear()
+            self._transport = None
+
     def close(self):
         """Invalidate local routing synchronously; host stops server separately."""
         self._owner()
