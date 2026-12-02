@@ -49,6 +49,11 @@ class MultiplexTransport:
             raise RuntimeError("Transport requires its owner event loop")
 
     def stop(self):
+        # A trusted host may invalidate an attached transport before run().
+        # Such a transport is permanently closed, not reusable with a ticket.
+        if self._state == "new":
+            self._loop = asyncio.get_running_loop()
+            self._state = "closed"
         self._owner()
         self._stop = True
         self._queue.clear()

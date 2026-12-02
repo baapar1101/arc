@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from media_multiplex import LocalMember
 from media_multiplex_audio import AudioSocketMultiplexBridge
+from media_multiplex_transport import MultiplexTransport
 from media_audiosocket import AudioSocketServer, AS_PCM, _read_frame
 
 
@@ -104,6 +105,25 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         with patch("media_audiosocket.os.write", side_effect=BlockingIOError):
             self.assertFalse(self.bridge.on_pcm(member, pcm))
         self.assertTrue(self.bridge.is_audio_current(member))
+
+    async def test_close_before_transport_run_is_permanent(self):
+        member, _ = self.install()
+        bridge = AudioSocketMultiplexBridge(admit=lambda _: True)
+        transport = MultiplexTransport("wss://127.0.0.1:1/media/multiplex",
+            ca_file=None, members=[member],
+            is_audio_current=bridge.is_audio_current, on_pcm=bridge.on_pcm)
+        bridge.attach_transport(transport)
+        bridge.close()
+        self.assertFalse(transport.ready)
+        with self.assertRaises(RuntimeError):
+            await transport.run("a" * 43)
+        bridge.server.stop()
+
+    async def test_partial_write_shuts_down_exact_stream(self):
+        member, peer = self.install()
+        with patch("media_audiosocket.os.write", return_value=1):
+            self.assertFalse(self.bridge.on_pcm(member, b"\x01\x00"))
+        self.assertEqual(peer.recv(1), b"")
 
     async def test_legacy_and_exact_callbacks_cannot_mix(self):
         with self.assertRaises(ValueError):
