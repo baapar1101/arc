@@ -25,6 +25,7 @@ class SocketGrant:
     bridge_id: str
     role: str
     expires_at: float  # monotonic deadline in this process
+    fence_value: str | None = None
 
     def valid(self):
         try:
@@ -51,7 +52,7 @@ class SocketGrant:
                 self.session_id, self.bridge_id, self.incoming, "pcm")
 
 
-async def serve_rehearsal_socket(websocket, supervisor, authenticate):
+async def serve_rehearsal_socket(websocket, supervisor, authenticate, *, authorize=None):
     """ASGI WebSocket API. Authentication callback consumes a short-lived token.
 
     Raw binary PCM is deliberately scoped to a single bridge; this is not the
@@ -76,6 +77,9 @@ async def serve_rehearsal_socket(websocket, supervisor, authenticate):
         if not isinstance(grant, SocketGrant) or not grant.valid():
             close_code = 1008
             return
+        if grant.fence_value is not None and (authorize is None or not await authorize(grant)):
+            close_code = 1008
+            return
         binding = await supervisor.bind(grant.business_id, grant.pbx_id, grant.role,
             websocket, grant.session_id if grant.role == "client" else None)
         if binding is None:
@@ -86,7 +90,15 @@ async def serve_rehearsal_socket(websocket, supervisor, authenticate):
         async with asyncio.timeout(0.25):
             await websocket.send_json({"type": "ready", "protocol": "arc-media-rehearsal-v2"})
         reader = asyncio.create_task(websocket.receive())
+        next_check = time.monotonic()
         while grant.valid() and supervisor.is_current(binding):
+            # Check revoked authority even on an idle socket. The atomic
+            # fenced publish and final receive checks cover media traffic.
+            if grant.fence_value is not None and time.monotonic() >= next_check:
+                if not await authorize(grant):
+                    close_code = 1008
+                    return
+                next_check = time.monotonic() + 0.25
             # Never repeatedly cancel the ASGI receive operation when idle.
             done, _ = await asyncio.wait({reader}, timeout=0.02)
             if done:
@@ -105,12 +117,13 @@ async def serve_rehearsal_socket(websocket, supervisor, authenticate):
                     return
                 await supervisor.publish(binding, business_id=grant.business_id,
                     pbx_id=grant.pbx_id, session_id=grant.session_id,
-                    direction=grant.outgoing, kind="pcm", payload=pcm, bridge_id=grant.bridge_id)
+                    direction=grant.outgoing, kind="pcm", payload=pcm, bridge_id=grant.bridge_id,
+                    fence_value=grant.fence_value)
                 reader = asyncio.create_task(websocket.receive())
             delivery = supervisor.take_for(binding)
             if delivery is None or not grant.matches(delivery.packet):
                 continue
-            if not await supervisor.revalidate(delivery):
+            if not await supervisor.revalidate(delivery, fence_value=grant.fence_value):
                 continue
             if not grant.valid() or not supervisor.is_current(binding):
                 return
