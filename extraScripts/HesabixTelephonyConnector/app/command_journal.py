@@ -112,6 +112,12 @@ class CommandJournal:
             self.db.execute("UPDATE command_journal SET acked=1 WHERE command_id=? AND state='completed'",
                             (command_id,))
 
+    def defer_ack(self, command_id):
+        # Move a temporarily unconfirmed ACK behind other outstanding results.
+        with self.db:
+            self.db.execute("UPDATE command_journal SET updated_at=? WHERE command_id=? AND state='completed' AND acked=0",
+                            (time.time(), command_id))
+
     def uncertain_count(self):
         return self.db.execute("SELECT count(*) FROM command_journal WHERE state='uncertain'").fetchone()[0]
 
