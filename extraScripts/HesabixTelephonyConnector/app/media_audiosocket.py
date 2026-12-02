@@ -120,6 +120,18 @@ class AudioSocketServer:
 			return (not self._stop.is_set() and connection is not None
 				and self._conns.get(as_uuid) is connection)
 
+	def shutdown_exact(self, as_uuid, connection):
+		"""Interrupt only the registered physical socket; handler owns cleanup."""
+		with self._lock:
+			if (not self._exact_mode or connection is None
+					or self._conns.get(as_uuid) is not connection):
+				return False
+			try:
+				connection.shutdown(socket.SHUT_RDWR)
+				return True
+			except OSError:
+				return False
+
 	def send_pcm_exact(self, as_uuid, connection, pcm):
 		"""One nonblocking POSIX write, with identity held through the write.
 		A partial frame poisons the stream: shut down only that exact socket.

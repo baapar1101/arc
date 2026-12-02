@@ -383,7 +383,7 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                 peers = [peers[next(i for i,h in enumerate(handles) if h.fence.session_id==g.session_id)]
                          for g in plan.members]
                 connector_task = asyncio.create_task(run_bundle(plan,
-                    listener_ready=listener_ready,acquire_ticket=acquire_ticket))
+                    listener_ready=listener_ready,acquire_ticket=acquire_ticket,independent=True))
                 await asyncio.wait_for(listener_ready.wait(),3)
                 for grant in plan.members:
                     reader, writer = await asyncio.open_connection("127.0.0.1",audio_port)
@@ -413,7 +413,30 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
                     assert not peers[1-i].outgoing.qsize() or i == 1
                 audio[0][1].close()
                 await audio[0][1].wait_closed()
-                assert await asyncio.wait_for(connector_task,5) is False
+                await asyncio.sleep(0.25)
+                assert not connector_task.done()
+                # The surviving physical socket still carries both directions.
+                reader, writer = audio[1]
+                # Drain any residual media from the earlier synthetic burst.
+                while not peers[1].outgoing.empty():
+                    peers[1].outgoing.get_nowait()
+                pcm = b"\x45\x00"*160
+                writer.write(frame(16,pcm))
+                await writer.drain()
+                assert (await peers[1].receive())["bytes"] == pcm
+                reply = b"\x46\x00"*160
+                await peers[1].incoming.put({"type":"websocket.receive","bytes":reply})
+                assert await asyncio.wait_for(reader.readexactly(3+len(reply)),3) == frame(16,reply)
+                # Media for the detached session must not interrupt the survivor.
+                await peers[0].incoming.put({"type":"websocket.receive","bytes":b"\x09\x00"})
+                await asyncio.sleep(0.1)
+                assert not connector_task.done()
+                # A remote revoke closes the remaining physical socket.
+                survivor = next(h for h in handles if h.fence.session_id == plan.members[1].session_id)
+                host = next(h for h in (first,second) if h.observation.session_id == survivor.fence.session_id)
+                await host.coordinator.end(survivor)
+                assert await asyncio.wait_for(reader.read(),5) == b""
+                await asyncio.wait_for(connector_task,5)
             await runtime.close()
             assert not runtime.ready and not runtime.supervisor.gateway._bindings
         finally:

@@ -94,6 +94,10 @@ class MultiplexTransport:
     def update_pending(self):
         return self._awaiting
 
+    def contains_member(self, member):
+        self._owner()
+        return self.ready and self._adapter.contains(member)
+
     def member_current(self, member):
         self._owner()
         return (self.ready and self._is_audio_current(member)

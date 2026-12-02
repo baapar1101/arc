@@ -129,8 +129,59 @@ async def resolve_discovery(plan, discover):
     return replace(plan,members=tuple(grants),discovery_scope=None)
 
 
-async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
-    """Run one bundle; end on any lost physical member, never reconnect."""
+async def maintain_members(bridge, transport, members, worker, *, independent=False):
+    """Poll exact physical membership on the owner loop, serialize removals.
+
+    An expired or detached member is locally muted immediately. Only a
+    confirmed removal or revocation frees its slot; never retry a control.
+    """
+    active = {m.session_id:m for m in members}
+    removing = None
+    was_ready = False
+    while not worker.done():
+        if not was_ready:
+            if not all(bridge.is_audio_current(m) for m in active.values()):
+                return False
+            was_ready = transport.ready
+        elif not transport.ready:
+            return False
+        if was_ready:
+            if not independent:
+                if not all(transport.member_current(m) for m in active.values()):
+                    return False
+            else:
+                # Remote revoke is distinguishable from expired local authority.
+                for sid, member in list(active.items()):
+                    if not transport.contains_member(member):
+                        bridge.unbind(member)
+                        bridge.server.shutdown_exact(member.audio_uuid,member.audio_connection)
+                        active.pop(sid)
+                        if removing is member:
+                            removing = None
+                if not active:
+                    return False
+                for member in tuple(active.values()):
+                    if bridge.is_audio_current(member):
+                        continue
+                    bridge.unbind(member)
+                    bridge.server.shutdown_exact(member.audio_uuid,member.audio_connection)
+                    if removing is member:
+                        if not transport.update_pending:
+                            # No acknowledgement and still registered: ambiguous.
+                            return False
+                        continue
+                    if transport.update_pending:
+                        continue
+                    if not transport.offer_update("remove",member):
+                        return False
+                    removing = member
+        await asyncio.sleep(0.01)
+    await worker
+    return was_ready
+
+
+async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independent=False):
+    """Run one bundle; optionally detach members independently, never reconnect."""
     if plan.discovery_scope is not None or not 1 <= len(plan.members) <= 4:
         raise ValueError("Resolved authorized bundle required")
     remaining = {grant.audio_uuid for grant in plan.members}
@@ -185,20 +236,7 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None):
         bridge.attach_transport(transport)
         worker = asyncio.create_task(transport.run(token))
         token = None
-        was_ready = False
-        while not worker.done():
-            if not all(bridge.is_audio_current(m) for m in members):
-                return False
-            if transport.ready:
-                was_ready = True
-            elif was_ready:
-                # Authorization is gone. No retry or legacy fallback.
-                return False
-            if was_ready and not all(transport.member_current(m) for m in members):
-                return False
-            await asyncio.sleep(0.01)
-        await worker
-        return was_ready
+        return await maintain_members(bridge,transport,members,worker,independent=independent)
     finally:
         bridge.close()
         if worker is not None:
@@ -225,7 +263,8 @@ def rehearsal_main():
                 acquire = acquire_ticket
                 if plan.discovery_scope is not None:
                     resolved = await resolve_discovery(plan,discover_members)
-            return await run_bundle(resolved,acquire_ticket=acquire)
+            return await run_bundle(resolved,acquire_ticket=acquire,
+                independent=plan.discovery_scope is not None)
         return 0 if asyncio.run(execute()) else 1
     except KeyboardInterrupt:
         return 130

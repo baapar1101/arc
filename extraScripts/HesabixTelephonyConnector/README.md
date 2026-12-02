@@ -280,3 +280,11 @@ Deadlines are capped by both local lifecycle and Redis fence TTLs and reduced
 by elapsed request time. The bundle issuer independently rechecks all grants
 once exact physical sockets are bound. Empty or ambiguous discovery fails
 closed; no polling, automatic call creation, or legacy fallback is enabled.
+
+Discovery-mode execution now detaches individual disconnected, expired or
+revoked members from the existing Multiplex V3 tunnel. Local forwarding stops
+immediately; removal controls are serialized and never replayed. Other current
+members continue until the final member ends or a control outcome becomes
+ambiguous. The old explicit-member rehearsal retains its original all-or-nothing
+behavior by default. No dynamic member admission or automatic renewal ticket
+acquisition is enabled yet.

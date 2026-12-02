@@ -127,6 +127,10 @@ class MultiplexSessionAdapter:
         self._retired.clear()
         self._pending = None
 
+    def contains(self, member):
+        """Exact remote membership, distinct from local media eligibility."""
+        return self.ready and self._active.get(member.session_id) is member
+
     def _current(self, member):
         # While remove is outstanding, stop forwarding that member immediately.
         removing = self._pending and self._pending[0]=="remove" and self._pending[1] is member
