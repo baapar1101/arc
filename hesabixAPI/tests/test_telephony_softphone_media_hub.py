@@ -198,3 +198,95 @@ def test_lifecycle_capture_invalidates_on_tunnel_replacement():
         assert not hub.active_bridge_capture_is_current(capture)
 
     asyncio.run(scenario())
+
+
+def test_credential_bound_lifecycle_revokes_on_media_change_and_bounds_timed_out_worker(monkeypatch):
+    import asyncio
+    import threading
+    import uuid
+    from types import SimpleNamespace
+    from app.services.telephony.media_hub import SoftphoneClientLink
+    from app.services.telephony.gateway_lifecycle_host import CredentialBoundLifecycle
+
+    class Socket:
+        async def close(self, **kwargs):
+            pass
+
+        async def send_json(self, payload):
+            pass
+
+    class Store:
+        def __init__(self):
+            self.current = None
+
+        async def claim(self, fence, *, ttl_ms):
+            if self.current is not None:
+                return False
+            self.current = fence
+            return True
+
+        async def revoke(self, fence):
+            if self.current != fence:
+                return False
+            self.current = None
+            return True
+
+    async def scenario():
+        hub = TelephonyMediaHub()
+        sid, bid, audio = [str(uuid.uuid4()) for _ in range(3)]
+        await hub.register_tunnel(business_id=1, pbx_id=10, websocket=Socket())
+        await hub.register_client(SoftphoneClientLink(sid, 1, 10, 101, "100", Socket()))
+        assert await hub.ensure_bridge_active(session_id=sid, bridge_id=bid,
+                                              audiosocket_uuid=audio, call_id=99)
+        capture = hub.capture_active_bridge(sid)
+        obs = capture[0]
+        credential = SimpleNamespace(observation=obs)
+        store = Store()
+        host = CredentialBoundLifecycle(hub,capture,credential,credential,store,None)
+        monkeypatch.setattr(host,"_db_check",lambda *args:True)
+        try:
+            handle = await host.activate()
+            assert handle and store.current == handle.fence
+            await hub.register_tunnel(business_id=1,pbx_id=10,websocket=Socket())
+            assert await host.on_media_change(handle)
+            assert store.current is None
+            assert not host.coordinator.current(handle)
+        finally:
+            await host.close()
+
+        # A timed-out read-only validator must not spawn an unbounded number
+        # of workers or use the result of the abandoned validation.
+        capture = hub.capture_active_bridge(sid)
+        assert capture
+        host = CredentialBoundLifecycle(hub,capture,credential,credential,Store(),None)
+        started, release = threading.Event(), threading.Event()
+        count = 0
+        def slow(*args):
+            nonlocal count
+            count += 1
+            started.set()
+            release.wait(3)
+            return True
+        monkeypatch.setattr(host,"_db_check",slow)
+        try:
+            pending = asyncio.create_task(host.validate(obs,obs.new_fence()))
+            for _ in range(100):
+                if started.is_set():
+                    break
+                await asyncio.sleep(0.01)
+            assert started.is_set()
+            pending.cancel()
+            try:
+                await pending
+            except asyncio.CancelledError:
+                pass
+            assert not await host.validate(obs,obs.new_fence())
+            assert count == 1
+            await host.close()
+            release.set()
+            await asyncio.wait_for(host._pending,timeout=3)
+            assert not await host.validate(obs,obs.new_fence())
+        finally:
+            release.set()
+            await host.close()
+    asyncio.run(scenario())
