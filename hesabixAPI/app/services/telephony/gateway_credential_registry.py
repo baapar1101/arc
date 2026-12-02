@@ -17,10 +17,80 @@ class CredentialHostRegistry:
         self._prepared = {}
         self._seen = set()
         self._closed = False
+        self._clients = {}
+        self._connector = None
+        self._attached = False
 
     def _owner(self):
         if asyncio.get_running_loop() is not self._loop:
             raise RuntimeError("Credential registry requires owner loop")
+
+    def attach(self):
+        """Explicit opt-in on one in-process MediaHub; no environment switch."""
+        self._owner()
+        if self._closed or self._attached:
+            raise ValueError("Credential registry cannot attach")
+        self.hub.attach_credential_registry(self)
+        self._attached = True
+
+    def applies(self,business_id,pbx_id):
+        return self._attached and not self._closed and self.scope==(business_id,pbx_id)
+
+    def remember_client(self,link,snapshot):
+        from app.services.telephony.gateway_credentials import ClientHandshake
+        self._owner()
+        if (not isinstance(snapshot,ClientHandshake)
+                or not self.applies(link.business_id,link.pbx_id)
+                or (snapshot.business_id,snapshot.pbx_id,snapshot.session_id,snapshot.user_id)!=
+                   (link.business_id,link.pbx_id,link.session_id,link.user_id)
+                or self.hub.get_client(link.session_id) is not link):
+            return False
+        self._clients = {sid:item for sid,item in self._clients.items()
+                         if self.hub.get_client(sid) is item[0]}
+        if link.session_id not in self._clients and len(self._clients)>=4:
+            return False
+        self._clients[link.session_id] = (link,snapshot)
+        return True
+
+    def remember_connector(self,link,snapshot):
+        from app.services.telephony.gateway_credentials import ConnectorHandshake
+        self._owner()
+        if (not isinstance(snapshot,ConnectorHandshake)
+                or not self.applies(link.business_id,link.pbx_id)
+                or (snapshot.business_id,snapshot.pbx_id)!=self.scope
+                or not self.hub.owns_tunnel_socket(link.business_id,link.pbx_id,
+                                                   link.tunnel_id,link.websocket)):
+            return False
+        self._connector = (link,snapshot)
+        return True
+
+    def forget_client(self,link):
+        self._owner()
+        item = self._clients.get(link.session_id)
+        if item and item[0] is link:
+            self._clients.pop(link.session_id,None)
+
+    def forget_connector(self,link):
+        self._owner()
+        if self._connector and self._connector[0] is link:
+            self._connector = None
+
+    def _prepare_live(self,key):
+        from app.services.telephony.gateway_credentials import ClientCredential,ConnectorCredential
+        if not self._attached or key[:2]!=self.scope or key in self._seen:
+            return False
+        capture = self.hub.capture_active_bridge(key[2])
+        if not capture or self._key(capture[0])!=key:
+            return False
+        obs,link,tunnel,_ = capture
+        item = self._clients.get(obs.session_id)
+        connector = self._connector
+        if not item or item[0] is not link or not connector or connector[0] is not tunnel:
+            return False
+        client = item[1]
+        return self.prepare(capture,
+            ClientCredential(obs,client.key_id,client.key_hash,client.media_ticket_hash),
+            ConnectorCredential(obs,connector[1].token_hash))
 
     @staticmethod
     def _key(obs):
@@ -49,6 +119,8 @@ class CredentialHostRegistry:
         if self._closed:
             return None
         key = tuple(evidence[k] for k in ("business_id","pbx_id","session_id","call_id","audio_uuid"))
+        if key not in self._prepared:
+            self._prepare_live(key)
         host = self._prepared.pop(key,None)
         if host is None or not self.hub.active_bridge_capture_is_current(host.capture):
             return None
@@ -58,3 +130,8 @@ class CredentialHostRegistry:
         self._owner()
         self._closed = True
         self._prepared.clear()
+        self._clients.clear()
+        self._connector = None
+        if self._attached:
+            self.hub.detach_credential_registry(self)
+            self._attached = False

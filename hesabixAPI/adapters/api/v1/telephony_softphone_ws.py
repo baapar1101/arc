@@ -102,12 +102,17 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		await close_ws_safe(websocket, 4401)
 		return
 
+	registry = media_hub.credential_registry
+	snapshot = None
 	db = _db()
 	try:
 		row = soft_svc.get_session_by_ticket(db, session_id, media_ticket)
 		if row.user_id != user_id or row.business_id != business_id_i:
 			await close_ws_safe(websocket, 4403)
 			return
+		if registry is not None and registry.applies(business_id_i,row.pbx_id):
+			from app.services.telephony.gateway_credentials import snapshot_client_handshake
+			snapshot = snapshot_client_handshake(db,row,api_key=api_key,media_ticket=media_ticket)
 		soft_svc.mark_session_state(db, session_id, "registered")
 		extension = row.extension
 		pbx_id = row.pbx_id
@@ -127,6 +132,10 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 	)
 	await media_hub.register_client(link)
 	try:
+		if snapshot is not None:
+			if not registry.remember_client(link,snapshot):
+				raise RuntimeError("Private credential registration denied")
+			snapshot = None
 		await websocket.send_json(
 			{
 				"type": "auth_ok",
@@ -137,7 +146,11 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			}
 		)
 	except Exception:
+		if registry is not None:
+			registry.forget_client(link)
 		await media_hub.unregister_client(session_id, reason="send_auth_ok_failed", websocket=websocket)
+		if registry is not None:
+			await close_ws_safe(websocket,4403)
 		return
 
 	try:
@@ -173,6 +186,8 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 	except Exception as e:
 		LOG.warning("softphone client ws error: %s", e)
 	finally:
+		if registry is not None:
+			registry.forget_client(link)
 		# فقط اگر همین سوکت هنوز کلاینت فعال است سشن را ببند (handoff UI↔FGS)
 		removed = await media_hub.unregister_client(
 			session_id,
@@ -287,9 +302,14 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 		return
 	capabilities = auth.get("capabilities") if isinstance(auth.get("capabilities"), list) else ["audiosocket", "pcm_ws_v1"]
 
+	registry = media_hub.credential_registry
+	snapshot = None
 	db = _db()
 	try:
 		pbx = tel_svc.authenticate_connector(db, token=token, business_id=business_id, pbx_id=pbx_id)
+		if registry is not None and registry.applies(business_id,pbx_id):
+			from app.services.telephony.gateway_credentials import snapshot_connector_handshake
+			snapshot = snapshot_connector_handshake(db,pbx,connector_token=token)
 		tel_svc.connector_heartbeat(db, pbx, {"status": "ok", "media_tunnel": True})
 	except Exception:
 		await close_ws_safe(websocket, 4401)
@@ -304,6 +324,10 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 		capabilities=[str(c) for c in capabilities],
 	)
 	try:
+		if snapshot is not None:
+			if not registry.remember_connector(tunnel,snapshot):
+				raise RuntimeError("Private credential registration denied")
+			snapshot = None
 		await websocket.send_json(
 			{
 				"type": "auth_ok",
@@ -313,7 +337,11 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 			}
 		)
 	except Exception:
+		if registry is not None:
+			registry.forget_connector(tunnel)
 		await media_hub.unregister_tunnel(pbx_id, tunnel.tunnel_id)
+		if registry is not None:
+			await close_ws_safe(websocket,4403)
 		return
 
 	try:
@@ -365,6 +393,8 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 	except Exception as e:
 		LOG.warning("connector media tunnel error pbx=%s: %s", pbx_id, e)
 	finally:
+		if registry is not None:
+			registry.forget_connector(tunnel)
 		await media_hub.unregister_tunnel(pbx_id, tunnel.tunnel_id)
 
 

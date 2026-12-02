@@ -536,8 +536,29 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
         peers = []
         try:
             legacy_tunnel,legacy_client = LegacySocket(),LegacySocket()
-            await hub.register_tunnel(business_id=201,pbx_id=101,websocket=legacy_tunnel)
-            await hub.register_client(SoftphoneClientLink(sid,201,101,1,"100",legacy_client))
+            from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
+            registry = CredentialHostRegistry(hub=hub,store=grants,session_factory=store.factory,
+                business_id=201,pbx_id=101)
+            registry.attach()
+            assert hub.credential_registry is registry
+            with store.factory() as db:
+                row = auth.softphone_service.get_session_by_ticket(db,sid,"ci-ticket")
+                client_auth = credentials.snapshot_client_handshake(db,row,
+                    api_key="ci-key",media_ticket="ci-ticket")
+                pbx = auth.telephony_service.authenticate_connector(db,token="ci-connector",
+                    business_id=201,pbx_id=101)
+                connector_auth = credentials.snapshot_connector_handshake(db,pbx,connector_token="ci-connector")
+                with pytest.raises(Exception):
+                    credentials.snapshot_client_handshake(db,row,api_key="wrong",media_ticket="ci-ticket")
+                with pytest.raises(Exception):
+                    credentials.snapshot_connector_handshake(db,pbx,connector_token="wrong")
+            old = await hub.register_tunnel(business_id=201,pbx_id=101,websocket=LegacySocket())
+            assert registry.remember_connector(old,connector_auth)
+            tunnel = await hub.register_tunnel(business_id=201,pbx_id=101,websocket=legacy_tunnel)
+            assert not registry.remember_connector(old,connector_auth)
+            link = SoftphoneClientLink(sid,201,101,1,"100",legacy_client)
+            await hub.register_client(link)
+            assert registry.remember_client(link,client_auth)
             assert await hub.ensure_bridge_active(session_id=sid,bridge_id=bid,
                                                 audiosocket_uuid=audio,call_id=301)
             capture = hub.capture_active_bridge(sid)
@@ -547,17 +568,18 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
                 ctx = AuthContext(user=db.get(User,1),api_key_id=91,business_id=201,db=db)
                 client = credentials.capture_client(db,ctx,obs,api_key="ci-key",media_ticket="ci-ticket")
                 connector = credentials.capture_connector(db,obs,connector_token="ci-connector")
-            from app.services.telephony.gateway_credential_registry import CredentialHostRegistry
-            registry = CredentialHostRegistry(hub=hub,store=grants,session_factory=store.factory,
-                business_id=201,pbx_id=101)
-            assert registry.prepare(capture,client,connector)
-            assert not registry.prepare(capture,client,connector)
             evidence = {"business_id":201,"pbx_id":101,"session_id":sid,"call_id":301,"audio_uuid":audio}
+            # Old tunnel snapshot cannot be inherited by its replacement.
+            assert registry.resolve(evidence) is None
+            assert registry.remember_connector(tunnel,connector_auth)
+            registry.forget_connector(old)
             assert registry.resolve(dict(evidence,call_id=302)) is None
             host = registry.resolve(evidence)
             assert isinstance(host,CredentialBoundLifecycle)
+            assert host.client==client and host.connector==connector
             assert registry.resolve(evidence) is None
             registry.close()
+            assert hub.credential_registry is None
             args,kwargs = store.engine.dialect.create_connect_args(store.engine.url)
             listener = psycopg2.connect(*args,**kwargs)
             listener.autocommit = True

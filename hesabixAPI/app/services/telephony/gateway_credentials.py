@@ -39,6 +39,61 @@ class ConnectorCredential:
     token_hash: str = field(repr=False)
 
 
+@dataclass(frozen=True)
+class ClientHandshake:
+    business_id: int
+    pbx_id: int
+    session_id: str
+    user_id: int
+    key_id: int
+    key_hash: str = field(repr=False)
+    media_ticket_hash: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class ConnectorHandshake:
+    business_id: int
+    pbx_id: int
+    token_hash: str = field(repr=False)
+
+
+def snapshot_client_handshake(db, row, *, api_key, media_ticket):
+    """Capture only independently authenticated relay-session credentials.
+
+    Call before a bridge exists, while processing the original WS auth.
+    A later lifecycle activation still checks fresh call, session, key and
+    permission rows; this snapshot is not a media grant.
+    """
+    from app.services.telephony.gateway_authorization import softphone_service, has_telephony_perm
+    checked = softphone_service.get_session_by_ticket(db,row.session_id,media_ticket)
+    if checked.id!=row.id or checked.mode!="relay" or checked.ended_at is not None:
+        raise _denied()
+    digest = hash_api_key(api_key)
+    candidate = db.query(ApiKey).filter(ApiKey.key_hash==digest).populate_existing().first()
+    if candidate is None:
+        raise _denied()
+    key = _session_key(db,candidate.id,checked.user_id)
+    user = db.get(User,checked.user_id,populate_existing=True)
+    if (not user or not user.is_active or not _matches(key.key_hash,digest)
+            or not _matches(checked.media_ticket_hash,hash_api_key(media_ticket))
+            or not _user_can_access_business(db,checked.user_id,checked.business_id)):
+        raise _denied()
+    ctx = AuthContext(user=user,api_key_id=key.id,business_id=checked.business_id,db=db)
+    if not has_telephony_perm(ctx,db,checked.business_id,"softphone"):
+        raise _denied()
+    return ClientHandshake(checked.business_id,checked.pbx_id,checked.session_id,
+        checked.user_id,key.id,key.key_hash,checked.media_ticket_hash)
+
+
+def snapshot_connector_handshake(db, pbx, *, connector_token):
+    """Called only after authenticate_connector on the same connection."""
+    fresh = db.get(TelephonyPbxConnection,pbx.id,populate_existing=True)
+    if (not fresh or not fresh.is_active or fresh.business_id!=pbx.business_id
+            or not _matches(fresh.connector_token_hash,hash_api_key(connector_token))):
+        raise _denied()
+    return ConnectorHandshake(fresh.business_id,fresh.id,fresh.connector_token_hash)
+
+
 def _scope(observation):
     return BridgeFence(observation.business_id, observation.pbx_id,
                        observation.session_id, observation.call_id,

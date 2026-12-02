@@ -70,6 +70,7 @@ class TelephonyMediaHub:
 	def __init__(self) -> None:
 		self.node_id = f"media-{uuid.uuid4().hex[:8]}"
 		self._authorization_wakeup = None
+		self._credential_registry = None
 		self._lock = asyncio.Lock()
 		self._clients: Dict[str, SoftphoneClientLink] = {}
 		self._tunnels_by_pbx: Dict[int, ConnectorTunnelLink] = {}
@@ -309,6 +310,19 @@ class TelephonyMediaHub:
 		bridge = self._bridges.get(bridge_id)
 		return bool(bridge and bridge.business_id == business_id and bridge.pbx_id == pbx_id
 			and self._bridges_by_session.get(bridge.session_id) == bridge_id)
+
+	@property
+	def credential_registry(self):
+		return self._credential_registry
+
+	def attach_credential_registry(self, registry):
+		if self._credential_registry is not None or registry.hub is not self:
+			raise ValueError("Credential registry already attached or invalid")
+		self._credential_registry = registry
+
+	def detach_credential_registry(self, registry):
+		if self._credential_registry is registry:
+			self._credential_registry = None
 
 	def attach_authorization_wakeup(self, callback):
 		"""Optional rehearsal-only signal; does not enable distributed routing."""

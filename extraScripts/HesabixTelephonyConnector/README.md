@@ -362,3 +362,16 @@ PostgreSQL LISTEN and Redis clients, certificates and a trusted entrypoint.
 The normal Connector child uses legacy media; co-locating Multiplex audio and
 command execution in the same real PBX path remains a separate integration
 gate. No default service or Vercel production deployment is changed.
+
+Live credential provisioning candidate: an explicitly attached
+CredentialHostRegistry on the exact MediaHub lets the existing authenticated
+Softphone/Connector WS handlers capture hash-only handshake snapshots. No
+call must exist at authentication time. On dispatcher evidence, resolve()
+requires the current exact client and tunnel link objects, scope and active
+bridge capture, then constructs a one-use CredentialBoundLifecycle. Fresh DB
+validation still gates activation; socket replacement cannot inherit a prior
+snapshot. The registry is bounded to four client links, one PBX, and four
+lifetime bridge enrollments. Close it explicitly when the trusted host stops.
+No production code attaches the registry by default; the trusted co-located
+host must attach it before authentication and pass registry.resolve to the
+launcher. Separate real-PBX and unified Multiplex audio integration remain.
