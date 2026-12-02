@@ -60,7 +60,8 @@ def parse_control(raw):
     raise ValueError("Invalid control")
 
 
-async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False):
+async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False,
+                                 on_ready=None, on_close=None):
     binding = reader = None
     disconnected = False
     close_code = 1011
@@ -102,9 +103,12 @@ async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False)
             if not await store.authorize(grant):
                 close_code = 1008
                 return
+        ready = {"type":"ready","protocol":"arc-media-multiplex-v3" if dynamic else "arc-media-multiplex-v2",
+                 "sessions":[{"session_id":g.session_id,"bridge_id":g.bridge_id} for g in grants]}
+        if on_ready is not None:
+            ready["tunnel_id"] = on_ready(binding,active,retired)
         async with asyncio.timeout(0.25):
-            await websocket.send_json({"type":"ready","protocol":"arc-media-multiplex-v3" if dynamic else "arc-media-multiplex-v2",
-                "sessions":[{"session_id":g.session_id,"bridge_id":g.bridge_id} for g in grants]})
+            await websocket.send_json(ready)
         reader = asyncio.create_task(websocket.receive())
         next_check = time.monotonic()
         while active and supervisor.is_current(binding):
@@ -213,6 +217,8 @@ async def serve_multiplex_tunnel(websocket, supervisor, store, *, dynamic=False)
     except (TimeoutError, GatewayUnavailable):
         pass
     finally:
+        if on_close is not None:
+            on_close()
         if reader is not None:
             reader.cancel()
             await asyncio.gather(reader,return_exceptions=True)

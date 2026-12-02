@@ -91,6 +91,10 @@ class MultiplexTransport:
         return True
 
     @property
+    def tunnel_id(self):
+        return self._adapter.tunnel_id if self.ready else None
+
+    @property
     def update_pending(self):
         return self._awaiting
 

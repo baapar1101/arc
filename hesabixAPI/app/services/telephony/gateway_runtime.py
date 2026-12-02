@@ -6,6 +6,8 @@ All hosts, credentials and direct LISTEN connection come from trusted callers.
 from __future__ import annotations
 
 import asyncio
+import time
+import uuid
 
 from app.services.telephony.distributed_gateway import GatewayUnavailable
 from app.services.telephony.gateway_revocation_events import AuthorizationWakeup, NotificationPump
@@ -39,6 +41,8 @@ class IntegratedMediaRuntime:
         self._failed = False
         self._bundle_issuing = False
         self._discovering = False
+        self._tunnels = {}
+        self._update_issuing = False
 
     @property
     def ready(self):
@@ -129,7 +133,7 @@ class IntegratedMediaRuntime:
         from hmac import compare_digest
         from app.core.security import hash_api_key
         from app.services.telephony.gateway_grants import TunnelBundleStore
-        if (not self.ready or self._discovering or self._bundle_issuing
+        if (not self.ready or self._discovering or self._bundle_issuing or self._update_issuing
                 or not isinstance(self.store, TunnelBundleStore)
                 or any(type(v) is not int or not 1 <= v <= 2**63-1
                        for v in (business_id, pbx_id))
@@ -171,7 +175,7 @@ class IntegratedMediaRuntime:
         from hmac import compare_digest
         from app.core.security import hash_api_key
         from app.services.telephony.gateway_grants import TunnelBundleStore
-        if (not self.ready or self._bundle_issuing or self._discovering
+        if (not self.ready or self._bundle_issuing or self._discovering or self._update_issuing
                 or not isinstance(self.store, TunnelBundleStore)
                 or not isinstance(connector_token, str)
                 or not 1 <= len(connector_token) <= 512 or not connector_token.isascii()
@@ -207,6 +211,76 @@ class IntegratedMediaRuntime:
             return ticket if all(self._current(h.fence.value) for _, h in matches) else None
         finally:
             self._bundle_issuing = False
+
+    async def issue_connector_update(self, tunnel_id, member, *, action, connector_token):
+        """Issue only against the exact locally registered WSS generation."""
+        from hmac import compare_digest
+        from app.core.security import hash_api_key
+        from app.services.telephony.distributed_ownership import ownership_key
+        from app.services.telephony.gateway_grants import TunnelSessionStore
+        if (not self.ready or self._update_issuing or self._bundle_issuing or self._discovering
+                or not isinstance(self.store,TunnelSessionStore)
+                or action not in ("add","renew")
+                or not isinstance(connector_token,str) or not connector_token.isascii()
+                or not 1 <= len(connector_token) <= 512):
+            return None
+        entry = self._tunnels.get(tunnel_id)
+        if entry is None:
+            return None
+        binding, active, retired = entry
+        sid,generation,audio_uuid = member
+        digest = hash_api_key(connector_token)
+        matches = [(host,h) for host,h in self._handles.values()
+                   if (h.fence.session_id,h.fence.bridge_id,h.observation.audio_uuid)==member
+                   and self._current(h.fence.value)]
+        if len(matches)!=1:
+            return None
+        host,handle = matches[0]
+        fence = handle.fence
+        if (binding.lease.key != ownership_key(fence.business_id,fence.pbx_id,"tunnel")
+                or not compare_digest(host.connector.token_hash,digest)):
+            return None
+
+        def current():
+            if (not self.ready or self._tunnels.get(tunnel_id) is not entry
+                    or not self.supervisor.is_current(binding)
+                    or not self._current(fence.value) or not active
+                    or (sid,generation) in retired):
+                return False
+            # Prove that the credential also owns at least one current member
+            # of this tunnel, rather than only the requested addition.
+            if not any(g.valid() and self._current(g.fence_value)
+                    and compare_digest(self._handles[g.fence_value][0].connector.token_hash,digest)
+                    for g in active.values()):
+                return False
+            existing = active.get(sid)
+            if action=="add":
+                return existing is None and len(active)<4
+            return bool(existing and existing.valid() and existing.fence_value==fence.value)
+
+        if not current():
+            return None
+        self._update_issuing = True
+        try:
+            async with asyncio.timeout(2):
+                valid = await host.validate(handle.observation,fence)
+            if valid is not True or not current():
+                return None
+            started = time.monotonic()
+            ttl = await self.store.remaining_bundle_ms([fence])
+            if ttl is None or not current():
+                return None
+            remaining = min(ttl[0],host.coordinator.remaining_ms(handle),15000)-100
+            if remaining < 1000:
+                return None
+            ticket = await self.store.issue_update(fence,binding.lease,action=action,
+                ttl_ms=min(15000,remaining))
+            remaining -= int((time.monotonic()-started)*1000)+1
+            if not ticket or not current() or remaining<1000:
+                return None
+            return {"ticket":ticket,"ttl_ms":remaining}
+        finally:
+            self._update_issuing = False
 
     async def _authorize(self, grant):
         return (self._current(grant.fence_value) and await self.store.authorize(grant)
@@ -257,9 +331,20 @@ class IntegratedMediaRuntime:
             async def authorize(self, grant):
                 return await runtime._authorize(grant)
 
+        tunnel_id = str(uuid.uuid4())
+
+        def registered(binding,active,retired):
+            self._tunnels[tunnel_id] = (binding,active,retired)
+            return tunnel_id
+
+        def unregister():
+            self._tunnels.pop(tunnel_id,None)
+
         try:
-            await serve_multiplex_tunnel(websocket, self.supervisor, ScopedStore(), dynamic=True)
+            await serve_multiplex_tunnel(websocket,self.supervisor,ScopedStore(),dynamic=True,
+                on_ready=registered,on_close=unregister)
         finally:
+            unregister()
             self._sockets.discard(task)
 
     def _request_stop(self):
@@ -300,6 +385,7 @@ class IntegratedMediaRuntime:
                 await asyncio.gather(*list(self._sockets),return_exceptions=True)
             if not self.pump.connection.closed:
                 self.pump.connection.close()
+            self._tunnels.clear()
             self._handles.clear()
             self._state = "failed" if self._failed or self._cleanup_errors else "closed"
 

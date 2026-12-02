@@ -288,3 +288,13 @@ members continue until the final member ends or a control outcome becomes
 ambiguous. The old explicit-member rehearsal retains its original all-or-nothing
 behavior by default. No dynamic member admission or automatic renewal ticket
 acquisition is enabled yet.
+
+Private dynamic gateways now include a random `tunnel_id` in the V3 ready
+message. The verified HTTPS POST /media/update-ticket accepts that identifier,
+add/renew action and exact session/generation/audio UUIDs. The gateway resolves
+its own live binding and checks current credential and fence; Redis binds the
+single-use ticket to the exact lease owner. No raw Redis owner leaves the server.
+The response includes a conservative ttl_ms. The Connector client exposes
+acquire_update(), but automatic scheduling of renew/add is not yet enabled.
+Old V3 ready messages remain accepted for existing tests; they provide no
+identifier for HTTPS updates. No public routes or production mount.

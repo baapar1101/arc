@@ -456,3 +456,87 @@ def test_private_gateway_real_https_wss_and_two_physical_audio_peers():
             sock.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_private_update_issuer_exact_tunnel_and_action():
+    import json
+    import httpx
+    from dataclasses import replace
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_private_app import build_private_multiplex_app
+
+    class Tunnel(Peer):
+        def __init__(self,runtime,token):
+            self.incoming,self.outgoing = asyncio.Queue(),asyncio.Queue()
+            self.incoming.put_nowait({"type":"websocket.connect"})
+            ws = WebSocket({"type":"websocket","path":"/media/multiplex","headers":[]},
+                           self.incoming.get,self.outgoing.put)
+            self.task = asyncio.create_task(runtime.serve_multiplex(ws))
+            self.token = token
+        async def control(self,action,token):
+            await self.incoming.put({"type":"websocket.receive","text":
+                json.dumps({"type":"session."+action,"ticket":token})})
+            return json.loads((await self.receive())["text"])
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = TunnelSessionStore(redis),Hub(),Listener()
+        first,second,other = Host(hub,store),Host(hub,store),Host(hub,store)
+        second.observation = replace(second.observation,business_id=first.observation.business_id)
+        secret = "hsx_tel_private_update_ci"
+        for host in (first,second,other):
+            host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
+            host.validate = host.coordinator.validate
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[first,second,other],listener_connection=listener)
+        tunnels = []
+        try:
+            await runtime.start()
+            a,b,c = [runtime.handle_for(h) for h in (first,second,other)]
+            async def connect():
+                token = await store.issue_bundle([a.fence])
+                tunnel = Tunnel(runtime,token)
+                tunnels.append(tunnel)
+                ready = json.loads((await tunnel.connect())["text"])
+                assert ready["protocol"]=="arc-media-multiplex-v3"
+                return tunnel,ready["tunnel_id"]
+            tunnel,tid = await connect()
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(
+                    app=build_private_multiplex_app(runtime)),base_url="https://127.0.0.1") as client:
+                async def request(h,action="add",identity=tid,credential=secret):
+                    return await client.post("/media/update-ticket",json={
+                        "tunnel_id":identity,"action":action,"session_id":h.fence.session_id,
+                        "generation":h.fence.bridge_id,"audio_uuid":h.observation.audio_uuid},
+                        headers={"Authorization":"Bearer "+credential})
+                assert (await request(b,credential="hsx_tel_wrong")).status_code==403
+                assert (await request(c)).status_code==403
+                assert (await request(b,identity=str(uuid.uuid4()))).status_code==403
+                assert (await request(a)).status_code==403
+                assert (await request(b,action="renew")).status_code==403
+                response = await request(b)
+                assert response.status_code==200 and response.headers["cache-control"]=="no-store"
+                token = response.json()["ticket"]
+                assert 1000<=response.json()["ttl_ms"]<=15000
+                assert (await tunnel.control("add",token))["type"]=="session.added"
+                assert (await tunnel.control("add",token))["type"]=="session.denied"
+                renew = await request(a,action="renew")
+                assert renew.status_code==200
+                # A ticket for renew must not be consumed as add.
+                assert (await tunnel.control("add",renew.json()["ticket"]))["type"]=="session.denied"
+                stale = (await request(a,action="renew")).json()["ticket"]
+                await tunnel.incoming.put({"type":"websocket.disconnect","code":1000})
+                await asyncio.wait_for(tunnel.task,3)
+                replacement,newid = await connect()
+                assert newid!=tid
+                assert (await request(b)).status_code==403
+                assert (await replacement.control("renew",stale))["type"]=="session.denied"
+                fresh = await request(b,identity=newid)
+                assert fresh.status_code==200
+                assert (await replacement.control("add",fresh.json()["ticket"]))["type"]=="session.added"
+        finally:
+            for tunnel in tunnels:
+                await tunnel.dispose()
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())

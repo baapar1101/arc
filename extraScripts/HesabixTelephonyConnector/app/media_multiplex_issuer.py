@@ -9,9 +9,9 @@ import ssl
 from urllib.parse import urlsplit
 
 try:
-    from .media_multiplex import TOKEN
+    from .media_multiplex import TOKEN, canonical
 except ImportError:
-    from media_multiplex import TOKEN
+    from media_multiplex import TOKEN, canonical
 
 
 def _post(plan, credential, path, payload, limit):
@@ -74,3 +74,23 @@ async def acquire_ticket(plan):
     # The worker performs one bounded request. A lost response is never retried.
     return await asyncio.get_running_loop().run_in_executor(
         None, _request, plan, os.environ.get("HESABIX_CONNECTOR_TOKEN"))
+
+
+def _update(plan, credential, tunnel_id, member, action):
+    if action not in ("add","renew"):
+        raise ValueError("Invalid update action")
+    data = _post(plan,credential,"/media/update-ticket",{
+        "tunnel_id":canonical(tunnel_id),"action":action,
+        "session_id":canonical(member.session_id),"generation":canonical(member.generation),
+        "audio_uuid":canonical(member.audio_uuid)},1024)
+    if (not isinstance(data,dict) or set(data)!={"ticket","ttl_ms"}
+            or not isinstance(data["ticket"],str) or not TOKEN.fullmatch(data["ticket"])
+            or type(data["ttl_ms"]) is not int or not 1000<=data["ttl_ms"]<=15000):
+        raise ValueError("Invalid update response")
+    return data
+
+
+async def acquire_update(plan, tunnel_id, member, action):
+    """One request only. The caller must recheck the exact tunnel after awaiting."""
+    return await asyncio.get_running_loop().run_in_executor(None,_update,plan,
+        os.environ.get("HESABIX_CONNECTOR_TOKEN"),tunnel_id,member,action)

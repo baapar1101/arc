@@ -102,6 +102,7 @@ class MultiplexSessionAdapter:
         self._retired = set()
         self._pending = None
         self._updates = 0
+        self._tunnel_id = None
         self._state = "awaiting_ready"
         self._deadline = time.monotonic()+3
 
@@ -116,11 +117,16 @@ class MultiplexSessionAdapter:
         return self.check_deadline() and self._state == "ready"
 
     @property
+    def tunnel_id(self):
+        return self._tunnel_id if self.ready else None
+
+    @property
     def update_pending(self):
         return self._pending is not None
 
     def disconnect(self):
         self._state = "closed"
+        self._tunnel_id = None
         self._deadline = None
         self._expected.clear()
         self._active.clear()
@@ -183,7 +189,7 @@ class MultiplexSessionAdapter:
     def _observe(self, data):
         kind = data.get("type")
         if self._state=="awaiting_ready":
-            if (set(data)!={"type","protocol","sessions"} or kind!="ready"
+            if (set(data) not in ({"type","protocol","sessions"}, {"type","protocol","sessions","tunnel_id"}) or kind!="ready"
                     or data["protocol"]!="arc-media-multiplex-v3" or not isinstance(data["sessions"],list)
                     or len(data["sessions"])!=len(self._expected)):
                 raise ValueError
@@ -199,6 +205,8 @@ class MultiplexSessionAdapter:
                 raise ValueError
             if any(time.monotonic()>=m.expires_at for m in self._expected.values()):
                 raise ValueError
+            if "tunnel_id" in data:
+                self._tunnel_id = canonical(data["tunnel_id"])
             self._active=self._expected.copy()
             self._expected.clear()
             self._state="ready"
