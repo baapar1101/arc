@@ -32,11 +32,13 @@ def managed_redis_endpoints(settings):
     return cache, queue
 
 
-def managed_redis_client(settings, *, queue: bool = False):
+def managed_redis_client(settings, *, queue: bool = False, subscriber: bool = False):
+    if queue and subscriber:
+        raise ValueError("Realtime subscribers must use the cache endpoint.")
     cache, jobs = managed_redis_endpoints(settings)
     host, port, username, password = jobs if queue else cache
     return Redis(host=host, port=port, username=username or None, password=password,
                  db=0, ssl=True, ssl_cert_reqs="required", ssl_check_hostname=True,
                  ssl_ca_certs=settings.arc_redis_ssl_root_cert,
                  decode_responses=not queue, socket_connect_timeout=2,
-                 socket_timeout=10 if queue else 2, health_check_interval=30)
+                 socket_timeout=None if subscriber else (10 if queue else 2), health_check_interval=30)
