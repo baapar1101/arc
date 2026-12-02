@@ -163,3 +163,7 @@ queue authorization needs an explicit policy before exposing it. Existing nginx
 snippets are for the legacy full API edge and MUST NOT be applied to this
 private app. Next gate is scoped write routes, actual frontend/API origin
 selection and a dedicated TLS ingress allowlist; no deployed route changes.
+
+### Scoped session mutations (loopback qualification)
+
+The private edge adds only POST /api/v1/telephony/business/{business_id}/softphone/sessions/{session_id}/heartbeat and DELETE on the same session path. Both require fresh session ApiKey permission and exact business/PBX/user/session. Heartbeat requires the registered socket credential snapshot, cannot resurrect expired or ended sessions, and accepts no arbitrary payload. DELETE locks the session, preserves the original terminal timestamp on retries, then unregisters its exact scoped client on the owner loop so lifecycle revalidation revokes its media fence. This does not confirm PBX hangup; no new telephony command is enqueued. A database or socket cleanup failure is reported as unconfirmed, never retried automatically. Status advertises session_control_actions only, call_dispatch_enabled=false. A single write worker is admitted at a time in addition to the status reader. CI exercises heartbeat, wrong credential/scope, terminal idempotence and Redis fence revocation with real PostgreSQL and synthetic ASGI sockets. Session creation, outbound/inbound dispatch, DTMF and public routing remain disabled. No deployment.

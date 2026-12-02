@@ -820,7 +820,18 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 assert result.status_code==200 and result.headers["cache-control"]=="no-store"
                 data_status=result.json()["data"]
                 assert data_status["node_id"]==hub.node_id and data_status["ws_client_connected"]
-                assert data_status["connector_authenticated"] and not data_status["mutating_control_enabled"]
+                assert data_status["connector_authenticated"] and data_status["mutating_control_enabled"]
+                assert not data_status["call_dispatch_enabled"]
+                session_path=path.replace("edge-status","sessions/"+sid)
+                with store.factory() as db:
+                    old_expiry=db.get(TelephonySoftphoneSession,1).expires_at
+                hb=await client.post(session_path+"/heartbeat",headers=headers,json={})
+                assert hb.status_code==200 and hb.json()["data"]["session_id"]==sid
+                with store.factory() as db:
+                    assert db.get(TelephonySoftphoneSession,1).expires_at>old_expiry
+                assert (await client.post(session_path+"/heartbeat",headers={"Authorization":"ApiKey wrong"})).status_code==403
+                assert (await client.delete(session_path.replace("/201/","/202/"),headers=headers)).status_code==404
+                assert (await client.post(session_path+"/heartbeat",headers=headers,json={"state":"ended"})).status_code==400
                 assert (await client.get(path,headers={"Authorization":"ApiKey invalid"})).status_code==403
                 assert (await client.get(path.replace("/201/","/202/"),headers=headers)).status_code==404
                 assert (await client.get(path,params={"session_id":str(uuid.uuid4())},headers=headers)).status_code==403
@@ -856,6 +867,18 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
             peer.send(json.dumps(data).encode("ascii"))
             await asyncio.sleep(.05)
             assert len(runtime._handles)==1
+            if turnover:
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
+                        base_url="https://127.0.0.1") as client:
+                    ended=await client.delete(session_path,headers=headers)
+                    assert ended.status_code==200 and ended.json()["data"]["state"]=="ended"
+                    again=await client.delete(session_path,headers=headers)
+                    assert again.status_code==200 and again.json()["data"]["ended_at"]==ended.json()["data"]["ended_at"]
+                    assert (await client.post(session_path+"/heartbeat",headers=headers)).status_code==409
+                    assert hub.get_client(sid) is None
+                with store.factory() as db:
+                    assert db.get(TelephonySoftphoneSession,1).ended_at is not None
+                    assert db.query(TelephonyCommand).count()==0
             with store.factory.begin() as db:
                 db.get(ApiKey,91).revoked_at = datetime.utcnow()
             await until(lambda:sid not in runtime.client_router._bindings)

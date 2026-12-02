@@ -12,44 +12,54 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 
-def _read_access(factory,business_id,pbx_id,api_key,session_id):
-    from sqlalchemy import text
+def _authorize(db,business_id,pbx_id,api_key):
     from adapters.db.models.api_key import ApiKey
     from adapters.db.models.user import User
-    from adapters.db.models.telephony import TelephonyPbxConnection,TelephonySoftphoneSession
+    from adapters.db.models.telephony import TelephonyPbxConnection
     from app.core.auth_dependency import AuthContext,_user_can_access_business
     from app.core.security import hash_api_key
     from app.services.telephony import gateway_authorization as auth
     digest=hash_api_key(api_key)
+    key=db.query(ApiKey).filter(ApiKey.key_hash==digest).populate_existing().first()
+    now=datetime.utcnow()
+    if (not key or key.key_type!="session" or key.revoked_at is not None
+            or (key.expires_at is not None and key.expires_at<=now)):
+        return None
+    user=db.get(User,key.user_id,populate_existing=True)
+    pbx=db.get(TelephonyPbxConnection,pbx_id,populate_existing=True)
+    if (not user or not user.is_active or not pbx or not pbx.is_active
+            or pbx.business_id!=business_id
+            or not _user_can_access_business(db,user.id,business_id)
+            or not auth.check_telephony_plugin_active(db,business_id)):
+        return None
+    ctx=AuthContext(user=user,api_key_id=key.id,business_id=business_id,db=db)
+    if not auth.has_telephony_perm(ctx,db,business_id,"softphone"):
+        return None
+    return user.id,key.id,digest
+
+
+def _read_access(factory,business_id,pbx_id,api_key,session_id):
+    from sqlalchemy import text
+    from adapters.db.models.telephony import TelephonySoftphoneSession
     with factory() as db:
         db.execute(text("SET TRANSACTION READ ONLY"))
         db.execute(text("SET LOCAL statement_timeout = '750ms'"))
         db.execute(text("SET LOCAL lock_timeout = '250ms'"))
-        key=db.query(ApiKey).filter(ApiKey.key_hash==digest).populate_existing().first()
+        identity=_authorize(db,business_id,pbx_id,api_key)
+        if identity is None:
+            return None
+        uid,kid,digest=identity
         now=datetime.utcnow()
-        if (not key or key.key_type!="session" or key.revoked_at is not None
-                or (key.expires_at is not None and key.expires_at<=now)):
-            return None
-        user=db.get(User,key.user_id,populate_existing=True)
-        pbx=db.get(TelephonyPbxConnection,pbx_id,populate_existing=True)
-        if (not user or not user.is_active or not pbx or not pbx.is_active
-                or pbx.business_id!=business_id
-                or not _user_can_access_business(db,user.id,business_id)
-                or not auth.check_telephony_plugin_active(db,business_id)):
-            return None
-        ctx=AuthContext(user=user,api_key_id=key.id,business_id=business_id,db=db)
-        if not auth.has_telephony_perm(ctx,db,business_id,"softphone"):
-            return None
         ticket_hash=None
         if session_id is not None:
             row=db.query(TelephonySoftphoneSession).filter_by(
-                session_id=session_id,business_id=business_id,pbx_id=pbx_id,user_id=user.id
+                session_id=session_id,business_id=business_id,pbx_id=pbx_id,user_id=uid
             ).populate_existing().first()
             if (not row or row.mode!="relay" or row.ended_at is not None
                     or row.expires_at<=now or row.state not in ("creating","registered","ringing","in_call")):
                 return None
             ticket_hash=row.media_ticket_hash
-        return user.id,key.id,digest,ticket_hash
+        return uid,kid,digest,ticket_hash
 
 
 def build_edge_status_route(runtime,registry):
@@ -116,6 +126,7 @@ def build_edge_status_route(runtime,registry):
             "node_id":runtime.hub.node_id,"runtime_ready":True,
             "connector_authenticated":registry.connector_ready(),
             "ws_client_connected":connected,"session_id":sid,
-            "mutating_control_enabled":False,"production_ready":False}})
+            "mutating_control_enabled":True,"session_control_actions":["heartbeat","end"],
+            "call_dispatch_enabled":False,"production_ready":False}})
 
     return Route("/api/v1/telephony/business/{business_id:int}/softphone/edge-status",status,methods=["GET"])
