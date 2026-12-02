@@ -161,3 +161,77 @@ class BridgeGrantStore:
         if isinstance(current, bytes):
             current = current.decode("ascii")
         return current == fence.value and grant.valid()
+
+
+# Static multi-session tunnel tickets. Only trusted hosts may issue a bundle
+# after authenticating the connector and each currently authorized bridge.
+_ISSUE_BUNDLE = """
+for i=1,#KEYS-1 do
+    if redis.call('GET', KEYS[i]) ~= ARGV[i] then return 0 end
+end
+if redis.call('SET', KEYS[#KEYS], ARGV[#KEYS], 'NX', 'PX', ARGV[#KEYS+1]) then return 1 end
+return 0
+"""
+_BUNDLE_REMAINING = """
+local result = {}
+for i=1,#KEYS do
+    if redis.call('GET', KEYS[i]) ~= ARGV[i] then return {} end
+    local ttl = redis.call('PTTL', KEYS[i])
+    if ttl <= 0 then return {} end
+    result[i] = ttl
+end
+return result
+"""
+
+
+def _bundle_fences(fences):
+    fences = tuple(fences)
+    if not 1 <= len(fences) <= 4 or any(not isinstance(f, BridgeFence) for f in fences):
+        raise ValueError("Invalid tunnel bundle")
+    if len({(f.business_id, f.pbx_id) for f in fences}) != 1 or len({f.session_id for f in fences}) != len(fences):
+        raise ValueError("Tunnel bundle scope mismatch")
+    return fences
+
+
+class TunnelBundleStore(BridgeGrantStore):
+    """Separate single-use ticket type; never accepted by single-socket consume()."""
+    async def issue_bundle(self, fences, *, ttl_ms=15000):
+        fences = _bundle_fences(fences)
+        if type(ttl_ms) is not int or not 100 <= ttl_ms <= 15000:
+            raise ValueError("Invalid media ticket TTL")
+        token = secrets.token_urlsafe(32)
+        values = [f.value for f in fences]
+        keys = [f.key for f in fences] + [_ticket_key(token)]
+        raw = json.dumps({"tunnel_bundle": values}, separators=(",", ":"))
+        accepted = await self._io(self.redis.eval(
+            _ISSUE_BUNDLE, len(keys), *keys, *values, raw, ttl_ms))
+        return token if accepted == 1 else None
+
+    async def consume_bundle(self, token):
+        key = _ticket_key(token)
+        if key is None:
+            return None
+        raw = await self._io(self.redis.getdel(key))
+        if raw is None:
+            return None
+        try:
+            if not isinstance(raw, (str, bytes)) or len(raw) > 8192:
+                return None
+            data = json.loads(raw)
+            if not isinstance(data, dict) or set(data) != {"tunnel_bundle"}:
+                return None
+            values = data["tunnel_bundle"]
+            if not isinstance(values, list) or not 1 <= len(values) <= 4:
+                return None
+            fences = _bundle_fences(BridgeFence.parse(value) for value in values)
+        except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+            return None
+        started = time.monotonic()
+        remaining = await self._io(self.redis.eval(_BUNDLE_REMAINING, len(fences),
+            *(f.key for f in fences), *(f.value for f in fences)))
+        if len(remaining) != len(fences):
+            return None
+        grants = tuple(SocketGrant(f.business_id, f.pbx_id, f.session_id, f.bridge_id,
+            "tunnel", started + min(60, ttl / 1000), f.value)
+            for f, ttl in zip(fences, remaining))
+        return grants if all(grant.valid() for grant in grants) else None
