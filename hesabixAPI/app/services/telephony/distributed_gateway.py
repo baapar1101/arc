@@ -169,7 +169,7 @@ class MediaGateway:
                 _RELEASE, 1, binding.lease.key, binding.lease.owner)))
 
     async def publish(self, binding, *, business_id, pbx_id, session_id,
-                      direction, kind, payload):
+                      direction, kind, payload, bridge_id=None):
         source_key, target_key = _keys(business_id, pbx_id, session_id, direction)
         async with self._lock:
             self._require_ready()
@@ -186,7 +186,7 @@ class MediaGateway:
                 self._invalidate()
                 raise GatewayUnavailable("Invalid media owner in Redis") from None
             packet = MediaPacket(business_id, pbx_id, session_id, direction,
-                                 binding.lease.owner, _owner(target), kind, payload)
+                                 binding.lease.owner, _owner(target), kind, payload, bridge_id)
             raw = packet.encode()
             if not self.is_current(binding):
                 return False
@@ -221,6 +221,19 @@ class MediaGateway:
             if owners != [packet.source_owner, packet.target_owner] or not self.is_current(binding):
                 return None
             return Delivery(binding, packet)
+
+    async def revalidate(self, delivery):
+        """Recheck both lease generations immediately before a consumer write."""
+        async with self._lock:
+            self._require_ready()
+            binding, packet = delivery.binding, delivery.packet
+            source_key, target_key = packet.keys()
+            if (not self.is_current(binding) or binding.lease.key != target_key
+                    or binding.lease.owner != packet.target_owner):
+                return False
+            owners = await self._io(self.redis.mget([source_key, target_key]))
+            owners = [v.decode("ascii") if isinstance(v, bytes) else v for v in owners]
+            return owners == [packet.source_owner, packet.target_owner] and self.is_current(binding)
 
     async def close(self):
         """Stop admission first; best-effort bounded compare-and-delete."""
