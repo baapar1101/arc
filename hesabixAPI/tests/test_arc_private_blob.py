@@ -127,3 +127,31 @@ def test_platform_never_enables_business_api():
         assert response.json()["business_api_enabled"] is False
         assert response.json()["production_ready"] is False
         assert client.get("/api/v1/health").status_code == 503
+
+
+def test_preview_websocket_text_binary_and_reconnect(monkeypatch):
+    from fastapi.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect
+    from vercel_entry import app
+    monkeypatch.setenv("ARC_PREVIEW_WS_SMOKE", "1")
+    with TestClient(app) as client:
+        for _ in range(2):
+            with client.websocket_connect("/__arc/ws-probe") as ws:
+                assert ws.receive_json() == {"type": "ready", "mode": "synthetic"}
+                ws.send_text("arc-ping-v1")
+                assert ws.receive_text() == "arc-pong-v1"
+                ws.send_bytes(bytes(range(16)))
+                assert ws.receive_bytes() == bytes(range(16))
+                with pytest.raises(WebSocketDisconnect) as exc:
+                    ws.receive_text()
+                assert exc.value.code == 1000
+        with client.websocket_connect("/__arc/ws-probe") as ws:
+            ws.receive_json()
+            ws.send_text("unexpected")
+            with pytest.raises(WebSocketDisconnect) as exc:
+                ws.receive_text()
+            assert exc.value.code == 1008
+        monkeypatch.setenv("ARC_PREVIEW_WS_SMOKE", "0")
+        with pytest.raises(WebSocketDisconnect):
+            with client.websocket_connect("/__arc/ws-probe"):
+                pytest.fail("disabled probe accepted")
