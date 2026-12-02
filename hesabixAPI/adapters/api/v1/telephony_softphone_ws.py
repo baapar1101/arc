@@ -137,7 +137,7 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			}
 		)
 	except Exception:
-		await media_hub.unregister_client(session_id, reason="send_auth_ok_failed")
+		await media_hub.unregister_client(session_id, reason="send_auth_ok_failed", websocket=websocket)
 		return
 
 	try:
@@ -145,11 +145,16 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			msg = await websocket.receive()
 			if msg.get("type") == "websocket.disconnect":
 				break
+			if not media_hub.owns_client_socket(session_id, websocket):
+				break
 			if "bytes" in msg and msg["bytes"] is not None:
 				parsed = media_hub.unpack_pcm_frame(msg["bytes"])
 				if parsed:
-					_, sid, pcm = parsed
-					await media_hub.forward_media_client_to_tunnel(sid or session_id, pcm)
+					frame_type, sid, pcm = parsed
+					if frame_type != 1 or (sid and sid != session_id):
+						await close_ws_safe(websocket, 4403)
+						break
+					await media_hub.forward_media_client_to_tunnel(session_id, pcm)
 				else:
 					await media_hub.forward_media_client_to_tunnel(session_id, msg["bytes"])
 				continue
@@ -159,6 +164,8 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			try:
 				payload = json.loads(text)
 			except json.JSONDecodeError:
+				continue
+			if not isinstance(payload, dict):
 				continue
 			await _handle_client_control(session_id, business_id_i, user_id, payload)
 	except WebSocketDisconnect:
@@ -309,12 +316,16 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 			msg = await websocket.receive()
 			if msg.get("type") == "websocket.disconnect":
 				break
+			if not media_hub.owns_tunnel_socket(business_id, pbx_id, tunnel.tunnel_id, websocket):
+				break
 			await media_hub.touch_tunnel(pbx_id)
 			if "bytes" in msg and msg["bytes"] is not None:
 				parsed = media_hub.unpack_pcm_frame(msg["bytes"])
 				if not parsed:
 					continue
-				_ftype, session_id, pcm = parsed
+				frame_type, session_id, pcm = parsed
+				if frame_type != 2 or not media_hub.tunnel_owns_session(business_id, pbx_id, session_id):
+					continue
 				await media_hub.forward_media_tunnel_to_client(session_id, pcm)
 				continue
 			text = msg.get("text")
@@ -323,6 +334,14 @@ async def connector_media_tunnel_ws(websocket: WebSocket) -> None:
 			try:
 				payload = json.loads(text)
 			except json.JSONDecodeError:
+				continue
+			if not isinstance(payload, dict):
+				continue
+			target_session = str(payload.get("session_id") or "")
+			target_bridge = str(payload.get("bridge_id") or "")
+			if target_session and not media_hub.tunnel_owns_session(business_id, pbx_id, target_session):
+				continue
+			if target_bridge and not target_session and not media_hub.tunnel_owns_bridge(business_id, pbx_id, target_bridge):
 				continue
 			await _handle_tunnel_control(pbx_id, payload)
 	except WebSocketDisconnect:
