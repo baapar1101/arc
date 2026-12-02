@@ -29,4 +29,4 @@ jobs:
         working-directory: extraScripts/HesabixTelephonyConnector
         run: |
           python -m compileall -q app
-          python -m unittest discover -s tests -p 'test_command_journal.py' -v
+          python -m unittest discover -s tests -p 'test_*.py' -v
