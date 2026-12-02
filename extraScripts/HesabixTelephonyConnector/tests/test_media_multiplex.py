@@ -123,6 +123,18 @@ class MultiplexAdapterTests(unittest.TestCase):
             adapter.observe('{"type":"bridge.stop"}')
         self.assertFalse(adapter.ready)
 
+    def test_renew_ack_cannot_resurrect_expired_local_grant(self):
+        old=member(seconds=1)
+        adapter=MultiplexSessionAdapter([old])
+        ready(adapter,old)
+        new=member(session=old.session_id,generation=old.generation,audio=old.audio_uuid,
+            connection=old.audio_connection,seconds=30)
+        adapter.request("renew",new,ticket="a"*43)
+        with patch("media_multiplex.time.monotonic",return_value=old.expires_at+0.01):
+            with self.assertRaises(ValueError):
+                event(adapter,"session.renewed",new)
+        self.assertFalse(adapter.ready)
+
     def test_revoke_other_member_during_pending_add(self):
         one,two,three=member(),member(),member()
         adapter=MultiplexSessionAdapter([one,two])
