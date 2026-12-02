@@ -118,7 +118,12 @@ if [[ "$ready" != 1 ]]; then
   exit 1
 fi
 asterisk -C "$work/asterisk.conf" -rx 'module show like audiosocket'
-if ! timeout 100s python3 /arc/rehearsal/test_real_asterisk.py; then
+case "${1:-component}" in
+  component) cmd=(python3 /arc/rehearsal/test_real_asterisk.py) ;;
+  e2e) cmd=(/arc/venv/bin/python /arc/rehearsal/test_real_asterisk_e2e.py) ;;
+  *) echo "Unknown isolated test mode" >&2; exit 2 ;;
+esac
+if ! timeout 100s "${cmd[@]}"; then
   tail -n 80 "$work/pbx.log" >&2
   exit 1
 fi

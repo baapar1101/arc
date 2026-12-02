@@ -546,3 +546,16 @@ and writable in the temporary workspace. A test-only EID is configured for
 the network-none container and Stasis receives an explicit bounded threadpool
 configuration. No core subsystem is disabled. Successful startup and real call
 execution still require the new CI result; no production PBX modifications.
+
+Real-PBX distributed E2E candidate: component test passed on Asterisk 20.6.0
+(commit c9f1fc55, Actions run 46972396719). CI retains that test, then builds
+a separate image from the same local PBX image with backend source/tests and
+isolated Python dependencies and disposable TLS Redis. Both run with Docker
+--network none and no host mounts. E2E uses actual journaled outbound AMI
+Originate and inbound Setvar/Redirect, the private evidence relay and observer,
+UnifiedAudioRuntime, authenticated discovery/tickets, WSS Multiplex and the
+distributed client router. It checks exact real Echo PCM through the entire
+media path, dynamic second-call admission on the same tunnel, physical socket
+loss, survivor audio and fence/lease cleanup. DB validation and Softphone
+socket are test doubles; no real login/UI or WAN/production capacity claim.
+ARC_REAL_ASTERISK_E2E metrics are emitted only after assertions pass.

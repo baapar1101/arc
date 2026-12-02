@@ -1,0 +1,6 @@
+**
+!hesabixAPI/
+!hesabixAPI/app/
+!hesabixAPI/app/**
+!hesabixAPI/tests/
+!hesabixAPI/tests/**

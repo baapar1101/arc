@@ -4,13 +4,14 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'extraScripts/HesabixTelephonyConnector/**'
+      - 'hesabixAPI/**'
       - '.github/workflows/validate-arc-real-asterisk.yml'
 permissions:
   contents: read
 jobs:
   asterisk-loopback:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +21,8 @@ jobs:
         run: |
           bash -n tests/asterisk/install.sh
           bash -n tests/asterisk/run.sh
-          python3 -m py_compile tests/asterisk/test_real_asterisk.py
+          bash -n tests/asterisk/run_e2e.sh
+          python3 -m py_compile tests/asterisk/test_real_asterisk.py tests/asterisk/test_real_asterisk_e2e.py
       - name: Build disposable Asterisk 20 test container
         working-directory: extraScripts/HesabixTelephonyConnector
         shell: bash
@@ -34,6 +36,18 @@ jobs:
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 512m --cpus 2 arc-asterisk-ci:local \
             2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk.log"
+      - name: Build real PBX distributed gateway test image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --progress=plain --file extraScripts/HesabixTelephonyConnector/tests/asterisk/Dockerfile.e2e --tag arc-asterisk-e2e:local . 2>&1 | tee "$RUNNER_TEMP/arc-asterisk-e2e-build.log"
+      - name: Run actual PBX through Redis TLS and WSS
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 768m --cpus 2 arc-asterisk-e2e:local \
+            2>&1 | tee "$RUNNER_TEMP/arc-asterisk-e2e.log"
       - name: Upload real Asterisk rehearsal log
         if: always()
         uses: actions/upload-artifact@v4
@@ -42,5 +56,7 @@ jobs:
           path: |
             ${{ runner.temp }}/arc-real-asterisk-build.log
             ${{ runner.temp }}/arc-real-asterisk.log
+            ${{ runner.temp }}/arc-asterisk-e2e-build.log
+            ${{ runner.temp }}/arc-asterisk-e2e.log
           if-no-files-found: ignore
           retention-days: 7
