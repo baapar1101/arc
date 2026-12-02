@@ -213,7 +213,7 @@ async def _handle_client_control(
 		if digit and call_id is not None:
 			db = _db()
 			try:
-				soft_svc.enqueue_dtmf(db, business_id, user_id, int(call_id), digit, session_id=session_id)
+				soft_svc.enqueue_dtmf(db, business_id, user_id, int(call_id), digit, session_id=session_id, request_id=payload.get("request_id"))
 			finally:
 				db.close()
 		return
