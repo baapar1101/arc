@@ -33,6 +33,12 @@ def _open_private(path):
     return fd
 
 
+def journal_scope(base_url,business_id,pbx_id):
+    """Shared stable filename derivation; no credentials or data access."""
+    return hashlib.sha256(json.dumps([base_url.rstrip("/"), int(business_id), int(pbx_id)],
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
 class CommandJournal:
     def __init__(self, directory, *, base_url, business_id, pbx_id):
         path = Path(directory)
@@ -40,8 +46,7 @@ class CommandJournal:
         info = path.lstat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
             raise RuntimeError("Unsafe connector journal directory")
-        scope = hashlib.sha256(json.dumps([base_url.rstrip("/"), int(business_id), int(pbx_id)],
-                                          separators=(",", ":")).encode()).hexdigest()
+        scope = journal_scope(base_url,business_id,pbx_id)
         self.lock_fd = _open_private(path / (scope + ".lock"))
         self.db = None
         try:

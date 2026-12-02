@@ -661,3 +661,13 @@ health reports its separate remaining admission budget. Other evidence limits
 can deny earlier and journal uncertainty still requires manual reconciliation.
 Do not infer that repeated calls on a previously uncertain Softphone session
 are authorized. Full actual packaged-service staging/ingress remains untested.
+
+Offline journal preflight: journal_inspect.py uses the existing scope hash and
+nonblocking exclusive lock without creating a missing journal. SQLite is
+opened read-only/query-only; active/uncertain crash leftovers, prepared/live
+bridges and pending completed ACKs are reported separately. Default output
+is count-only; --show-identities emits bounded opaque review IDs. Missing or
+unsafe/partial DBs and hot sidecars are refused, not repaired. Turnover startup
+now rejects uncertain commands/bridges after quarantine under the exclusive
+journal lock. No automatic clearing, state changes or command replay. Tests
+check byte-identical snapshots, active-owner refusal and unsafe paths.

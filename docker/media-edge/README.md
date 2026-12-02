@@ -72,3 +72,33 @@ Do not restart automatically, reset a journal, reuse a session whose bridge
 is uncertain, or treat this as unlimited production capacity. Reconcile
 uncertain entries and PBX state before a fresh explicitly approved instance.
 The four simultaneous-call and 4096 unrelated AMI hangup bounds remain.
+
+## Offline journal preflight
+
+Stop the scoped staging service before inspection. Run as the same UID/GID
+10001 using the existing environment and persistent journal volume:
+
+```sh
+docker compose -f docker/media-edge/compose.staging.yml stop
+docker compose -f docker/media-edge/compose.staging.yml run --rm --no-deps --entrypoint python arc-media-edge /arc/connector/app/journal_inspect.py
+```
+
+The default JSON report contains counts only. Add `--show-identities --limit 20`
+for opaque local review identifiers; keep this output private. No connector
+authentication token or API call is needed by the inspector. The exact API
+origin/business/PBX configuration selects the hashed journal filename. The
+same exclusive process lock protects the inspection; it never creates a
+missing journal or modifies states. Exit 0 means no unresolved local effects,
+2 means review needed, 3 means uninitialized scope (verify it is intentionally
+new), and 1 means inspection refused. A missing/partial schema, active process,
+unsafe file or SQLite sidecar is not proof of clean state. Completed but
+unacknowledged commands are reported separately; they are not replayed by
+this tool. Stop/inspect is an explicit operator action, not an automated task.
+
+In turnover mode the connector now refuses startup if either journal contains
+uncertain effects after crash quarantine, under the same exclusive process
+lock. Reconcile exact IDs against the authorized command record and PBX
+state, preserve the original files, and escalate unresolved effects; there
+is deliberately no automatic clear, state mutation, or replay command.
+A count-only clean report is not proof that a PBX is idle or that staging is
+ready. Existing default non-turnover behavior is unchanged.

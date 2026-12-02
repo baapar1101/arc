@@ -485,6 +485,16 @@ def main() -> int:
 			LOG.error("Persistent bridge journal unavailable; connector refused to start")
 			journal.close()
 			return 1
+	# Staging turnover never restarts over unresolved effects. The process
+	# lock is still held and both journals have quarantined crash leftovers.
+	# Completed but unacknowledged commands are not uncertain PBX actions.
+	if turnover_mode=="1" and (bridge_journal is None or journal.uncertain_count()
+			or bridge_journal.uncertain_count()):
+		LOG.error("Turnover startup refused: journal reconciliation required")
+		if bridge_journal is not None:
+			bridge_journal.close()
+		journal.close()
+		return 1
 	evidence = None
 	tracker = AmiResponseTracker(journal)
 	if journal.uncertain_count():
