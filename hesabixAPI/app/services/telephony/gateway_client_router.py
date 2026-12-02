@@ -113,6 +113,12 @@ class DistributedClientRouter:
                         await self._remove(sid,recover=True)
                 for host,handle in tuple(self.runtime._handles.values()):
                     await self._admit(host,handle)
+                if self.runtime._recycle_hosts:
+                    retained = set(self.runtime._handles)
+                    retained.update(h.fence.value for _,h,_ in self._bindings.values())
+                    self._attempts = {k:v for k,v in self._attempts.items() if k in retained}
+                    self._retry_after = {k:v for k,v in self._retry_after.items() if k in retained}
+                    self._terminal.intersection_update(retained)
                 # Bounded fanout and one writer per exact client media binding.
                 for sid,(host,handle,binding) in list(self._bindings.items()):
                     fence = handle.fence

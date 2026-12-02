@@ -16,8 +16,14 @@ from app.services.telephony.gateway_websocket import serve_rehearsal_socket
 
 class IntegratedMediaRuntime:
     def __init__(self, *, supervisor, store, hub, hosts, listener_connection, allow_empty=False,
-                 distributed_client_scope=None):
+                 distributed_client_scope=None, recycle_hosts=False):
         self.hosts = tuple(hosts)
+        if type(recycle_hosts) is not bool or (recycle_hosts and (self.hosts or not allow_empty)):
+            raise ValueError("Host recycling requires an initially empty explicit runtime")
+        self._recycle_hosts = recycle_hosts
+        self._admitted_audio = set()
+        self._admitted_bridges = set()
+        self._host_workers = {}
         if not (0 if allow_empty is True else 1) <= len(self.hosts) <= 4 or len({id(h) for h in self.hosts}) != len(self.hosts):
             raise ValueError("One to four distinct trusted lifecycle hosts required")
         if any(h.hub is not hub or h.coordinator.store is not store for h in self.hosts):
@@ -61,6 +67,9 @@ class IntegratedMediaRuntime:
                 "state":self._state, "active_bridges":sum(
                     host.coordinator.current(handle) for host,handle in self._handles.values()),
                 "active_sockets":len(self._sockets),
+                "host_recycling_enabled":self._recycle_hosts,
+                "host_slots_used":len(self.hosts),
+                "lifetime_admissions":len(self._admitted_audio) if self._recycle_hosts else len(self.hosts),
                 "cleanup_errors":self._cleanup_errors, "production_ready":False}
 
     async def start(self):
@@ -110,18 +119,63 @@ class IntegratedMediaRuntime:
                 await self.close()
             raise
 
+    async def _reap_retired_hosts(self):
+        """Transition lock held. Reclaim only after serialized revocation."""
+        for host in tuple(self.hosts):
+            items = [(value,handle) for value,(owner,handle) in self._handles.items() if owner is host]
+            if any(host.coordinator.current(handle) for _,handle in items):
+                continue
+            worker = self._host_workers.get(id(host))
+            if worker is not None and worker.done():
+                self._failed = True
+                self._request_stop()
+                raise GatewayUnavailable("Unexpected lifecycle worker exit")
+            # A concurrent DB tick may be revoking this fence; wait for the
+            # coordinator lock and confirmed worker exit before freeing a slot.
+            if worker is not None:
+                self._workers.remove(worker)
+            try:
+                await host.close()
+                if worker is not None:
+                    await asyncio.wait_for(asyncio.shield(worker),2)
+            except BaseException:
+                if worker is not None:
+                    self._workers.append(worker)
+                self._failed = True
+                self._request_stop()
+                raise
+            self._host_workers.pop(id(host),None)
+            self.pump.wakeup.remove_coordinator(host.coordinator)
+            self.hosts = tuple(h for h in self.hosts if h is not host)
+            for value,_ in items:
+                self._handles.pop(value,None)
+
     async def register_host(self, host):
         """Trusted in-process enrollment only; never accepts client-created observations.
 
-        A runtime admits at most four distinct lifecycle hosts over its lifetime.
-        Newly enrolled workers are supervised and notification revalidation sees
-        them before the initial authorization is claimed.
+        Default rehearsals retain four lifetime hosts. Explicit recycling
+        allows four concurrent hosts and at most 64 distinct observed
+        audio/bridge identities, without forgetting replay tombstones.
         """
         async with self._transition:
+            if self._recycle_hosts and self.ready:
+                await self._reap_retired_hosts()
             if (not self.ready or len(self.hosts)>=4 or any(h is host for h in self.hosts)
                     or host.hub is not self.hub or host.coordinator.store is not self.store
                     or any(h.coordinator is host.coordinator for h in self.hosts)):
                 return None
+            if self._recycle_hosts:
+                capture = getattr(host,"capture",None)
+                if not capture or not self.hub.active_bridge_capture_is_current(capture):
+                    return None
+                obs = capture[0]
+                audio_key = (obs.business_id,obs.pbx_id,obs.audio_uuid)
+                bridge_key = (obs.business_id,obs.pbx_id,obs.bridge_id)
+                if (len(self._admitted_audio)>=64 or audio_key in self._admitted_audio
+                        or bridge_key in self._admitted_bridges):
+                    return None
+                self._admitted_audio.add(audio_key)
+                self._admitted_bridges.add(bridge_key)
             self.hosts += (host,)
             self.pump.wakeup.add_coordinator(host.coordinator)
             try:
@@ -132,8 +186,10 @@ class IntegratedMediaRuntime:
                 self._handles[handle.fence.value] = (host,handle)
                 task = asyncio.create_task(host.coordinator.run(),name="arc-media-lifecycle")
                 self._workers.append(task)
+                if self._recycle_hosts:
+                    self._host_workers[id(host)] = task
                 def stopped(worker):
-                    if self._state=="running":
+                    if self._state=="running" and worker in self._workers:
                         self._failed = True
                         self._request_stop()
                 task.add_done_callback(stopped)
@@ -143,11 +199,13 @@ class IntegratedMediaRuntime:
                 raise
 
     async def _watch(self):
-        # Any worker exit is unexpected while the runtime is running.
-        await asyncio.wait(self._workers,return_when=asyncio.FIRST_COMPLETED)
-        if self._state == "running":
-            self._failed = True
-            self._request_stop()
+        # Poll the live owned worker set, not a stale snapshot.
+        while self._state=="running":
+            if any(task.done() for task in self._workers):
+                self._failed = True
+                self._request_stop()
+                return
+            await asyncio.sleep(.05)
 
     def _current(self, fence_value):
         item = self._handles.get(fence_value)

@@ -78,6 +78,11 @@ class AuthorizationWakeup:
             raise ValueError("Invalid additional coordinator")
         self.coordinators += (coordinator,)
 
+    def remove_coordinator(self, coordinator):
+        if not any(c is coordinator for c in self.coordinators):
+            raise ValueError("Unknown coordinator")
+        self.coordinators = tuple(c for c in self.coordinators if c is not coordinator)
+
     async def revalidate(self):
         results = await asyncio.gather(
             *(coordinator.tick() for coordinator in self.coordinators),

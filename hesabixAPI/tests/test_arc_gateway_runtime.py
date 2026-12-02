@@ -1240,3 +1240,69 @@ def test_private_launcher_rejects_unscoped_registry_before_spawn():
             await runtime.close()
             await redis.aclose()
     asyncio.run(scenario())
+
+
+def test_opt_in_host_recycling_reclaims_workers_without_replaying_old_identity():
+    from dataclasses import replace
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    class CaptureHub(Hub):
+        def active_bridge_capture_is_current(self,capture):
+            return True
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = TunnelSessionStore(redis),CaptureHub(),Listener()
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True,
+            recycle_hosts=True)
+        retired = []
+        def new_host(obs=None):
+            host = Host(hub,store)
+            if obs is not None:
+                host.observation = obs
+            host.capture = (host.observation,object(),object(),object())
+            return host
+        try:
+            await runtime.start()
+            baseline = len(runtime._workers)
+            for _ in range(8):
+                host = new_host()
+                handle = await runtime.register_host(host)
+                assert handle and await redis.exists(handle.fence.key)
+                assert len(runtime.hosts)==1
+                assert len(runtime._workers)==baseline+1
+                assert len(runtime.pump.wakeup.coordinators)==1
+                await host.coordinator.end(handle)
+                assert not await redis.exists(handle.fence.key)
+                retired.append(host.observation)
+                assert runtime.ready
+            assert await runtime.register_host(new_host(retired[0])) is None
+            assert await runtime.register_host(new_host(replace(retired[0],
+                bridge_id=str(uuid.uuid4())))) is None
+            assert await runtime.register_host(new_host(replace(retired[0],
+                audio_uuid=str(uuid.uuid4())))) is None
+            hosts = [new_host() for _ in range(4)]
+            handles = [await runtime.register_host(h) for h in hosts]
+            assert all(handles)
+            assert await runtime.register_host(new_host()) is None
+            assert len(runtime._workers)==baseline+4
+            assert len(runtime.pump.wakeup.coordinators)==4
+            await hosts[0].coordinator.end(handles[0])
+            replacement = new_host()
+            h5 = await runtime.register_host(replacement)
+            assert h5 and runtime.ready
+            assert len(runtime.hosts)==4
+            assert len(runtime._workers)==baseline+4
+            assert all(runtime.handle_for(h) is handle for h,handle in zip(hosts[1:],handles[1:]))
+            assert runtime.health()["lifetime_admissions"]==13
+            assert hosts[0].coordinator not in runtime.pump.wakeup.coordinators
+            listener.signal()
+            await asyncio.sleep(.1)
+            assert runtime.ready
+            await runtime.close()
+            assert not any(await asyncio.gather(*(redis.exists(h.fence.key) for h in [*handles,h5])))
+            assert listener.closed
+        finally:
+            await runtime.close()
+            await redis.aclose()
+    asyncio.run(scenario())

@@ -597,3 +597,16 @@ connector authentication separately from runtime readiness. CI builds the
 image and checks refusal with missing configuration in network-none mode.
 No staging service is deployed by this commit. Four lifetime admissions,
 public ingress and same-MediaHub control-plane routing remain release gates.
+
+Long-lived runtime qualification, backend phase: IntegratedMediaRuntime now
+supports explicit recycle_hosts=True only with an initially empty allow_empty
+runtime. Admission first reclaims non-current hosts under the transition
+lock, waits for coordinator close/revocation and worker exit, removes them
+from notification fanout and prunes retired client-router cache entries.
+Maximum four live hosts remains unchanged. Audio UUID and observed bridge
+identity tombstones are retained (64 lifetime admissions, including failed
+validation). Unexpected worker exit still fails the runtime closed. Redis CI
+adds eight sequential hosts, retired identity replay rejection, four concurrent
+hosts and selective replacement. This opt-in backend candidate is not enabled
+in the launcher; observer, credential registry and physical Connector still use
+prior lifetime bounds. No continuous empty-tunnel or production readiness claim.
