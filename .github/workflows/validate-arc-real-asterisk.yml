@@ -1,0 +1,35 @@
+name: ARC real Asterisk loopback integration
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'extraScripts/HesabixTelephonyConnector/**'
+      - '.github/workflows/validate-arc-real-asterisk.yml'
+permissions:
+  contents: read
+jobs:
+  asterisk-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build disposable Asterisk 20 test container
+        working-directory: extraScripts/HesabixTelephonyConnector
+        run: docker build --file tests/asterisk/Dockerfile --tag arc-asterisk-ci:local .
+      - name: Run real PBX calls with no external network
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 512m --cpus 2 arc-asterisk-ci:local \
+            | tee "$RUNNER_TEMP/arc-real-asterisk.log"
+      - name: Upload real Asterisk rehearsal log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-asterisk-loopback
+          path: ${{ runner.temp }}/arc-real-asterisk.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -504,3 +504,15 @@ active physical identity as a backstop. Same-PBX CI now closes one of four
 TCP sockets without AMI Hangup/manual revocation, rejects old-UUID replay,
 and measures three survivors. Actual Asterisk and fresh-call recovery remain
 separate; no automatic redial, same-call resurrection or production change.
+
+Real Asterisk loopback rehearsal: the new ARC real Asterisk loopback integration
+workflow builds an Ubuntu 24.04 Asterisk package container, then runs it as
+an unprivileged user with Docker --network none, no SIP/trunk configuration or
+production credentials. It uses the repository's relay dialplan, real Local
+channels and Echo application, real AMI Originate/Setvar/Redirect acknowledgments,
+CommandJournal, DispatchEvidenceSink and exact TCP AudioSocket callbacks. The
+scenario checks two concurrent local calls, bidirectional echo, independent
+physical disconnect and rejection of the old UUID. This is a component-level
+real PBX qualification, not yet the full Unified/Redis/Flutter integration
+against Asterisk. No customer's PBX is touched. ARC_REAL_ASTERISK is emitted
+only after assertions succeed; the Actions artifact contains the run log.
