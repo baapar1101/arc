@@ -85,6 +85,10 @@ class MultiplexTransport:
         self._awaiting = True
         return True
 
+    @property
+    def update_pending(self):
+        return self._awaiting
+
     def member_current(self, member):
         self._owner()
         return (self.ready and self._is_audio_current(member)
@@ -106,50 +110,62 @@ class MultiplexTransport:
             async with connect(self._url, ssl=self._ssl, open_timeout=3,
                     close_timeout=0.25,max_size=4132,max_queue=8,
                     compression=None,ping_interval=10,ping_timeout=3) as ws:
-                await asyncio.wait_for(ws.send(bundle_token),0.25)
-                bundle_token = None
-                self._adapter.observe(await asyncio.wait_for(ws.recv(),3))
-                if not self._adapter.ready or self._stop:
-                    return
-                self._state = "running"
-                reader = asyncio.create_task(ws.recv())
-                while not self._stop and self._adapter.check_deadline():
-                    if self._control is not None:
-                        raw,self._control = self._control,None
-                        await asyncio.wait_for(ws.send(raw),0.25)
-                        raw = None
-                    done,_ = await asyncio.wait({reader},timeout=0.01)
-                    if done:
-                        message = reader.result()
+                try:
+                    await asyncio.wait_for(ws.send(bundle_token),0.25)
+                    bundle_token = None
+                    self._adapter.observe(await asyncio.wait_for(ws.recv(),3))
+                    if not self._adapter.ready or self._stop:
+                        return
+                    self._state = "running"
+                    reader = asyncio.create_task(ws.recv())
+                    while not self._stop and self._adapter.check_deadline():
+                        if self._control is not None:
+                            raw,self._control = self._control,None
+                            await asyncio.wait_for(ws.send(raw),0.25)
+                            raw = None
+                        done,_ = await asyncio.wait({reader},timeout=0.01)
+                        if done:
+                            message = reader.result()
+                            reader = None
+                            if isinstance(message,str):
+                                self._adapter.observe(message)
+                                # An unrelated revocation may arrive during a
+                                # pending control; it is not an acknowledgement.
+                                self._awaiting = self._adapter.update_pending
+                            elif self.ready:
+                                result = self._adapter.to_audio(message)
+                                if result is not None:
+                                    member,pcm = result
+                                    if self._is_audio_current(member) and self.member_current(member):
+                                        self._on_pcm(member,pcm)
+                            if self._stop or not self._adapter.ready:
+                                break
+                            reader = asyncio.create_task(ws.recv())
+                        # Recheck exact local binding and deadline at send time,
+                        # including after a queued frame's member was removed.
+                        for _ in range(4):
+                            if not self._queue or not self.ready:
+                                break
+                            queued,member,connection,pcm = self._queue.popleft()
+                            if time.monotonic()-queued > 0.1 or not self._is_audio_current(member):
+                                self.dropped += 1
+                                continue
+                            frame = self._adapter.from_audio(member,connection,pcm)
+                            if frame is None:
+                                self.dropped += 1
+                                continue
+                            await asyncio.wait_for(ws.send(frame),0.25)
+                finally:
+                    # Stop accepting frames before the network close handshake.
+                    self._state = "closing"
+                    self._stop = True
+                    self._adapter.disconnect()
+                    self._queue.clear()
+                    self._control = None
+                    if reader is not None:
+                        reader.cancel()
+                        await asyncio.gather(reader,return_exceptions=True)
                         reader = None
-                        if isinstance(message,str):
-                            self._adapter.observe(message)
-                            # An unrelated revocation may arrive during a
-                            # pending control; it is not an acknowledgement.
-                            self._awaiting = self._adapter.update_pending
-                        elif self.ready:
-                            result = self._adapter.to_audio(message)
-                            if result is not None:
-                                member,pcm = result
-                                if self._is_audio_current(member) and self.member_current(member):
-                                    self._on_pcm(member,pcm)
-                        if self._stop or not self._adapter.ready:
-                            break
-                        reader = asyncio.create_task(ws.recv())
-                    # Recheck exact local binding and deadline at send time,
-                    # including after a queued frame's member was removed.
-                    for _ in range(4):
-                        if not self._queue or not self.ready:
-                            break
-                        queued,member,connection,pcm = self._queue.popleft()
-                        if time.monotonic()-queued > 0.1 or not self._is_audio_current(member):
-                            self.dropped += 1
-                            continue
-                        frame = self._adapter.from_audio(member,connection,pcm)
-                        if frame is None:
-                            self.dropped += 1
-                            continue
-                        await asyncio.wait_for(ws.send(frame),0.25)
         finally:
             self._state = "closed"
             self._stop = True
