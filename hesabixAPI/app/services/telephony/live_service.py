@@ -220,19 +220,29 @@ def enqueue_control_command(
 	if not pbx or not pbx.is_active:
 		raise ApiError("PBX_OFFLINE", "PBX_OFFLINE", http_status=400)
 
-	# Explicit session targets must belong to this caller and call. Never
-	# let a permitted call-control request retarget another media session.
-	if session_id:
-		session = db.query(TelephonySoftphoneSession).filter(
-			TelephonySoftphoneSession.session_id == session_id,
+	# Resolve session hints to the current call, never a stale media mapping.
+	extra = dict(call.extra_info or {}) if call else {}
+	resolved_session_id = None
+	hint = session_id or extra.get("session_id")
+	if hint:
+		query = db.query(TelephonySoftphoneSession).filter(
+			TelephonySoftphoneSession.session_id == hint,
 			TelephonySoftphoneSession.business_id == business_id,
 			TelephonySoftphoneSession.pbx_id == pbx.id,
-			TelephonySoftphoneSession.user_id == user_id,
-		).populate_existing().first()
-		if not session or not call or session.call_id != call.id:
-			raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
+		)
+		if session_id:
+			query = query.filter(TelephonySoftphoneSession.user_id == user_id)
+		session = query.populate_existing().first()
+		if session and call and session.call_id == call.id:
+			resolved_session_id = session.session_id
+		elif session_id:
+			# Rejecting a ringing inbound call before answer has no bound
+			# softphone call yet. Only target the authorized call's own channels.
+			if not (session and call and command_type == "hangup"
+					and call.direction == "inbound" and call.status == "ringing"
+					and session.extension == call.extension and session.call_id is None):
+				raise ApiError("CALL_NOT_FOUND", "CALL_NOT_FOUND", http_status=404)
 
-	extra = dict(call.extra_info or {}) if call else {}
 	from app.services.telephony.ami_channels import expand_hangup_channels
 
 	channels = expand_hangup_channels(
@@ -246,7 +256,7 @@ def enqueue_control_command(
 		"linkedid": call.asterisk_linkedid if call else None,
 		"channel": extra.get("dest_channel") or extra.get("channel"),
 		"channels": channels,
-		"session_id": session_id or extra.get("session_id"),
+		"session_id": resolved_session_id,
 		"audiosocket_uuid": extra.get("audiosocket_uuid"),
 	}
 	from app.services.telephony.command_identity import reserve_command_identity
