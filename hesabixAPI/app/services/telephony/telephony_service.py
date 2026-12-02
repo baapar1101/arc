@@ -2095,47 +2095,73 @@ def click_to_call(
 
 
 def poll_commands(db: Session, pbx: TelephonyPbxConnection, limit: int = 10) -> List[Dict[str, Any]]:
+	from app.core.transaction_lock import acquire_transaction_lock
+
+	business_id, pbx_id = int(pbx.business_id), int(pbx.id)
+	acquire_transaction_lock(db, f"telephony:command-poll:{business_id}:{pbx_id}")
 	now = _now()
 	rows = (
 		db.query(TelephonyCommand)
 		.filter(
-			TelephonyCommand.pbx_id == pbx.id,
+			TelephonyCommand.business_id == business_id,
+			TelephonyCommand.pbx_id == pbx_id,
 			TelephonyCommand.status == "pending",
 			or_(TelephonyCommand.expires_at.is_(None), TelephonyCommand.expires_at > now),
 		)
-		.order_by(TelephonyCommand.created_at.asc())
-		.limit(min(limit, 50))
+		.order_by(TelephonyCommand.created_at.asc(), TelephonyCommand.id.asc())
+		.limit(max(1, min(int(limit), 50)))
+		.populate_existing()
 		.all()
 	)
 	out = []
 	for row in rows:
 		row.status = "sent"
-		out.append(
-			{
-				"command_id": row.command_id,
-				"type": row.command_type,
-				**row.payload,
-				"call_id": row.call_id,
-			}
-		)
+		out.append({
+			**(row.payload or {}),
+			"command_id": row.command_id,
+			"type": row.command_type,
+			"call_id": row.call_id,
+		})
+	# Never auto-requeue "sent": an interrupted HTTP response has uncertain
+	# delivery, and a PBX may already have executed the command.
 	db.commit()
 	return out
 
 
 def ack_command(db: Session, pbx: TelephonyPbxConnection, command_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+	from app.core.transaction_lock import acquire_transaction_lock
+
+	business_id, pbx_id = int(pbx.business_id), int(pbx.id)
+	acquire_transaction_lock(db, f"telephony:command-poll:{business_id}:{pbx_id}")
 	row = (
 		db.query(TelephonyCommand)
-		.filter(TelephonyCommand.pbx_id == pbx.id, TelephonyCommand.command_id == command_id)
+		.filter(TelephonyCommand.business_id == business_id,
+				TelephonyCommand.pbx_id == pbx_id, TelephonyCommand.command_id == command_id)
+		.populate_existing()
 		.first()
 	)
 	if not row:
+		db.rollback()
 		raise ApiError("COMMAND_NOT_FOUND", "COMMAND_NOT_FOUND", http_status=404)
-	ok = bool(payload.get("accepted", True))
+	ok = payload.get("accepted", True)
+	if type(ok) is not bool:
+		db.rollback()
+		raise ApiError("INVALID_COMMAND_ACK", "INVALID_COMMAND_ACK", http_status=400)
+	if row.status in ("acked", "failed"):
+		# First terminal result wins. Repeated ACKs do not change timestamps
+		# or results, even if a later response contradicts the first.
+		status = row.status
+		db.commit()
+		return {"ok": True, "command_id": command_id, "status": status}
+	if row.status != "sent":
+		db.rollback()
+		raise ApiError("COMMAND_NOT_SENT", "COMMAND_NOT_SENT", http_status=409)
 	row.status = "acked" if ok else "failed"
 	row.result_payload = payload
 	row.acked_at = _now()
+	status = row.status
 	db.commit()
-	return {"ok": True, "command_id": command_id, "status": row.status}
+	return {"ok": True, "command_id": command_id, "status": status}
 
 
 # ─── Create person / lead from call ──────────────────────────────────────────
