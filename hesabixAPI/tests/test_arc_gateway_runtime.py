@@ -840,6 +840,10 @@ def test_trusted_private_launcher_empty_runtime_child_evidence_and_shutdown():
 
 
 def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
+    import json
+    import math
+    import time
+    import resource
     import struct
     import sys
     from pathlib import Path
@@ -880,6 +884,8 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
         host.capture = hub.capture_active_bridge(obs.session_id)
         assert host.capture
         secret = "hsx_tel_unified_ci"
+        duration = int(os.getenv("ARC_MEDIA_SOAK_SECONDS","35"))
+        assert 35<=duration<=300, "Soak duration outside disposable CI budget"
         host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
         host.validate = host.coordinator.validate
         runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
@@ -933,23 +939,122 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                 assert tunnel_socket.frames.empty()
                 with pytest.raises(asyncio.TimeoutError):
                     await asyncio.wait_for(reader.read(1),0.1)
-                pcm = b"\x31\x00"*160
-                async def burst():
-                    while True:
-                        writer.write(frame(16,pcm))
-                        await writer.drain()
-                        await asyncio.sleep(0.03)
-                sender = asyncio.create_task(burst())
+                # A paced real-time soak on one unchanged TCP AudioSocket and
+                # one WSS tunnel. Allow bounded loss at renewal boundaries;
+                # duplicates, foreign frames and reordering are hard failures.
+                tunnel_id = next(iter(runtime._tunnels))
+                binding,active,_ = runtime._tunnels[tunnel_id]
+                initial_grant = active[obs.session_id]
+                initial_client = runtime.client_router._bindings[obs.session_id][2]
+                initial_audio = unified._bridge.server.connection_identity(obs.audio_uuid)
+                initial_tasks = len(asyncio.all_tasks())
+                rss_start = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+                started = time.monotonic()
+                offered = [{},{}]
+                received = [{},{}]
+                renewals = 0
+                last_grant = initial_grant
+                stop = asyncio.Event()
+                maximum_queue = 0
+                def payload(direction,seq):
+                    return struct.pack("!II",direction,seq)+bytes(312)
+                async def source(direction):
+                    count = duration*10
+                    for seq in range(count):
+                        await asyncio.sleep(max(0,started+seq/10-time.monotonic()))
+                        offered[direction][seq] = time.monotonic()
+                        pcm = payload(direction,seq)
+                        if direction==0:
+                            writer.write(frame(16,pcm))
+                            await writer.drain()
+                        else:
+                            await hub.forward_media_client_to_tunnel(obs.session_id,pcm,
+                                expected_socket=client_socket)
+                async def consume(direction):
+                    while not stop.is_set():
+                        if direction==0:
+                            # Single queue consumer, bounded lifetime by task cancellation.
+                            raw = await client_socket.frames.get()
+                            kind,sid,pcm = hub.unpack_pcm_frame(raw)
+                            assert (kind,sid)==(2,obs.session_id)
+                        else:
+                            header = await reader.readexactly(3)
+                            assert header==bytes([16])+struct.pack(">H",320)
+                            pcm = await reader.readexactly(320)
+                        actual,seq = struct.unpack("!II",pcm[:8])
+                        assert actual==direction and pcm==payload(direction,seq)
+                        assert seq in offered[direction] and seq not in received[direction]
+                        if received[direction]:
+                            assert seq>next(reversed(received[direction]))
+                        received[direction][seq] = (time.monotonic()-offered[direction][seq])*1000
+                async def monitor():
+                    nonlocal renewals,last_grant,maximum_queue
+                    while not stop.is_set():
+                        assert runtime.ready and not unified.failed
+                        assert runtime.handle_for(host) is handle
+                        assert runtime.client_router._bindings[obs.session_id][2] is initial_client
+                        assert set(runtime._tunnels)=={tunnel_id}
+                        assert runtime._tunnels[tunnel_id][0] is binding
+                        assert unified._bridge.server.connection_identity(obs.audio_uuid) is initial_audio
+                        assert len(runtime.supervisor.gateway._bindings)==2
+                        assert len(runtime.client_router._bindings)==1
+                        current = active[obs.session_id]
+                        if current is not last_grant:
+                            assert current.expires_at>last_grant.expires_at
+                            assert current.fence_value==last_grant.fence_value
+                            renewals += 1
+                            last_grant = current
+                        maximum_queue = max(maximum_queue,len(runtime.supervisor._queue))
+                        assert maximum_queue<=runtime.supervisor.queue_limit
+                        assert tunnel_socket.frames.empty()
+                        await hub.touch_tunnel(obs.pbx_id)
+                        await asyncio.sleep(.1)
+                readers = [asyncio.create_task(consume(i)) for i in range(2)]
+                senders = [asyncio.create_task(source(i)) for i in range(2)]
+                watching = asyncio.create_task(monitor())
                 try:
-                    assert await asyncio.wait_for(client_socket.frames.get(),5)==hub.pack_pcm_frame(obs.session_id,pcm,direction_type=2)
+                    # Propagate reader/monitor failure immediately rather than
+                    # waiting the full soak duration after loss of authority.
+                    sending = asyncio.gather(*senders)
+                    done,_ = await asyncio.wait({sending,watching,*readers},
+                        timeout=duration+5,return_when=asyncio.FIRST_COMPLETED)
+                    assert done, "Soak timed out"
+                    for task in done:
+                        await task
+                    assert sending in done and watching not in done and not any(t in done for t in readers)
+                    await asyncio.sleep(.4)
+                    for task in (watching,*readers):
+                        if task.done():
+                            await task
+                            raise AssertionError("Soak worker stopped prematurely")
                 finally:
-                    sender.cancel()
-                    await asyncio.gather(sender,return_exceptions=True)
+                    stop.set()
+                    for task in (*senders,*readers,watching):
+                        if not task.done():
+                            task.cancel()
+                    await asyncio.gather(*senders,*readers,watching,return_exceptions=True)
+                metrics = []
+                for i in range(2):
+                    values = sorted(received[i].values())
+                    count = duration*10
+                    assert len(offered[i])==count
+                    metrics.append({"direction":"pbx_to_client" if i==0 else "client_to_pbx",
+                        "offered":count,"delivered":len(values),
+                        "loss_pct":round(100*(count-len(values))/count,3),
+                        "p95_ms":round(values[math.ceil(.95*len(values))-1],3) if values else None,
+                        "max_ms":round(values[-1],3) if values else None})
+                print("ARC_MEDIA_SOAK "+json.dumps({
+                    "duration_seconds":round(time.monotonic()-started,2),
+                    "renewals":renewals,"streams":metrics,"max_gateway_queue":maximum_queue,
+                    "peak_rss_delta_kib":max(0,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss-rss_start),
+                    "async_tasks_before":initial_tasks,"async_tasks_after":len(asyncio.all_tasks()),
+                    "production_capacity_verified":False}),flush=True)
+                assert renewals>=2, "Expected multiple successful Multiplex renewals"
+                assert all(m["delivered"]>=.95*m["offered"] for m in metrics)
+                assert all(m["p95_ms"]<=500 for m in metrics)
+                assert len(asyncio.all_tasks())<=initial_tasks+4
+                assert not unified.send_pcm(obs.audio_uuid,b"\x32\x00")
                 reply = b"\x32\x00"*160
-                assert not unified.send_pcm(obs.audio_uuid,reply)
-                await hub.forward_media_client_to_tunnel(obs.session_id,reply,expected_socket=client_socket)
-                assert tunnel_socket.frames.empty()
-                assert await asyncio.wait_for(reader.readexactly(3+len(reply)),3)==frame(16,reply)
                 unified.hangup(obs.audio_uuid)
                 assert await asyncio.wait_for(reader.read(),3)==b""
                 assert await asyncio.to_thread(detached.wait,2)
@@ -959,6 +1064,13 @@ def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
                 await hub.forward_media_client_to_tunnel(obs.session_id,reply,expected_socket=client_socket)
                 assert tunnel_socket.frames.empty()
                 await asyncio.to_thread(unified.stop)
+                await wait_until(lambda: not runtime._tunnels)
+                assert not unified.has_connection(obs.audio_uuid)
+                assert not unified._thread.is_alive()
+                assert not runtime.client_router._bindings
+                assert not runtime.supervisor.gateway._bindings
+                assert await redis.get(handle.fence.key) is None
+                assert tunnel_socket.frames.empty()
         finally:
             if writer:
                 writer.close()

@@ -428,3 +428,20 @@ write remain fail-closed. No old lease or media ticket is replayed; no PBX
 command is executed. This does not recover a disconnected physical AudioSocket
 or entire Multiplex tunnel; those need new trusted enrollment. CI exercises
 real disposable TLS Redis and two independent in-process client sockets.
+
+Long-duration synthetic soak: the Redis TLS CI runs the existing unified
+AudioSocket/Multiplex/Softphone path for 35 seconds by default at 10 PCM
+frames per second per direction (320-byte payloads). The workflow_dispatch
+soak_seconds input supports 35–300 seconds on a disposable loopback Redis
+instance only. It requires at least two confirmed tunnel renewals, >=95%
+delivery per direction, p95 <=500ms, no duplicate/foreign/out-of-order frames,
+unchanged bridge/tunnel/client lease/physical AudioSocket identities, bounded
+supervisor queue and cleanup of leases, fence and socket thread. The uploaded
+media-runtime-soak artifact includes ARC_MEDIA_SOAK JSON with measured loss,
+p95/max latency, renewals, sampled queue maximum, task counts and process peak
+RSS delta (diagnostic only, not a proof of no memory leaks). Synthetic low-rate
+measurements are not PBX production capacity or real 50fps audio guarantees.
+The existing 64-control-attempt lifetime limit per tunnel is unchanged; a
+single-call five-minute run is within the nominal renewal budget, but multi-hour
+calls or four simultaneous long calls require a separately tested rollover
+policy. No automatic tunnel restart or production deployment is introduced.
