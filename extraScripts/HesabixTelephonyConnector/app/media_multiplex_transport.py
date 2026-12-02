@@ -73,6 +73,8 @@ class MultiplexTransport:
         self._owner()
         if not self.ready or self._control is not None or self._awaiting:
             return False
+        if not isinstance(member,LocalMember):
+            return False
         if action != "remove" and not self._is_audio_current(member):
             return False
         try:
@@ -124,7 +126,7 @@ class MultiplexTransport:
                             self._adapter.observe(message)
                             # An unrelated revocation may arrive during a
                             # pending control; it is not an acknowledgement.
-                            self._awaiting = self._adapter._pending is not None
+                            self._awaiting = self._adapter.update_pending
                         elif self.ready:
                             result = self._adapter.to_audio(message)
                             if result is not None:
