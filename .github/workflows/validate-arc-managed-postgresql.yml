@@ -180,6 +180,13 @@ jobs:
           ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
           ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
         run: python -m pytest --noconftest tests/test_arc_quick_sale_recovery.py -q
+      - name: Validate notification retry ownership on isolated PostgreSQL
+        working-directory: hesabixAPI
+        env:
+          ARC_NOTIFICATION_CI: '1'
+          ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+          ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+        run: python -m pytest --noconftest tests/test_arc_notification_recovery.py -q
       - name: Check final revision and application schema
         working-directory: hesabixAPI
         run: |
