@@ -527,3 +527,11 @@ artifacts between calls, enforces one-use admission from the first connection,
 and verifies physical-detach evidence without pumping queued AMI Hangup events.
 This is still a real-PBX component test; full Redis/WSS end-to-end validation
 must not be reported as passing until separately executed.
+
+Asterisk CI Dockerfile parse correction: the previous text replacement inserted
+a duplicate Dockerfile suffix into the module-search expression. The image is
+now described by a short complete Dockerfile; package installation and module
+inventory validation live in a separate install.sh. CI checks both shell
+scripts and the Python test syntax before Docker build, and preserves build
+and runtime logs even when either stage fails. The image still runs without
+external networking, with all capabilities dropped and no production secrets.

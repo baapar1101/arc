@@ -15,21 +15,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Validate test harness syntax
+        working-directory: extraScripts/HesabixTelephonyConnector
+        run: |
+          bash -n tests/asterisk/install.sh
+          bash -n tests/asterisk/run.sh
+          python3 -m py_compile tests/asterisk/test_real_asterisk.py
       - name: Build disposable Asterisk 20 test container
         working-directory: extraScripts/HesabixTelephonyConnector
-        run: docker build --file tests/asterisk/Dockerfile --tag arc-asterisk-ci:local .
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --progress=plain --file tests/asterisk/Dockerfile --tag arc-asterisk-ci:local . 2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk-build.log"
       - name: Run real PBX calls with no external network
         shell: bash
         run: |
           set -euo pipefail
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 512m --cpus 2 arc-asterisk-ci:local \
-            | tee "$RUNNER_TEMP/arc-real-asterisk.log"
+            2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk.log"
       - name: Upload real Asterisk rehearsal log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: real-asterisk-loopback
-          path: ${{ runner.temp }}/arc-real-asterisk.log
+          path: |
+            ${{ runner.temp }}/arc-real-asterisk-build.log
+            ${{ runner.temp }}/arc-real-asterisk.log
           if-no-files-found: ignore
           retention-days: 7
