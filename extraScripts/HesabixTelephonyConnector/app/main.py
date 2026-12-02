@@ -34,11 +34,13 @@ from urllib import error, request
 LOG = logging.getLogger("hesabix.telephony.connector")
 
 try:
+	from ami_response_tracker import Action, AmiResponseTracker
 	from command_journal import CommandJournal
 	from media_audiosocket import AudioSocketServer
 	from media_tunnel import MediaTunnelClient
 except ImportError:
 	# وقتی به‌صورت پکیج از parent اجرا شود
+	from app.ami_response_tracker import Action, AmiResponseTracker
 	from app.command_journal import CommandJournal  # type: ignore
 	from app.media_audiosocket import AudioSocketServer  # type: ignore
 	from app.media_tunnel import MediaTunnelClient  # type: ignore
@@ -152,6 +154,7 @@ class AmiClient:
 		self._sock: Optional[socket.socket] = None
 		self._buf = b""
 		self._lock = threading.Lock()
+		self._capture = threading.local()
 
 	def connect(self) -> None:
 		self._sock = socket.create_connection((self.host, self.port), timeout=10)
@@ -169,9 +172,32 @@ class AmiClient:
 	def _send(self, lines: Union[Dict[str, str], List[Tuple[str, str]]]) -> None:
 		assert self._sock is not None
 		items = list(lines.items()) if isinstance(lines, dict) else list(lines)
+		captured = getattr(self._capture, "actions", None)
+		if captured is not None:
+			if len(captured) >= 32:
+				raise RuntimeError("AMI action count exceeds command limit")
+			kind = next((str(v) for k, v in items if k.lower() == "action"), "")
+			original_id = next((str(v) for k, v in items if k.lower() == "actionid"), "")
+			action = Action(kind, original_id=original_id)
+			items = [(k, v) for k, v in items if k.lower() != "actionid"]
+			items.append(("ActionID", action.action_id))
+			captured.append(action)
+		# Reject delimiter injection in any AMI header, not just action identifiers.
+		if any("\r" in str(k) or "\n" in str(k) or "\r" in str(v) or "\n" in str(v) for k, v in items):
+			raise ValueError("Invalid AMI header")
 		payload = "".join(f"{k}: {v}\r\n" for k, v in items) + "\r\n"
 		with self._lock:
 			self._sock.sendall(payload.encode("utf-8"))
+
+	def begin_capture(self):
+		if getattr(self._capture, "actions", None) is not None:
+			raise RuntimeError("Nested AMI capture")
+		self._capture.actions = []
+
+	def end_capture(self):
+		actions = self._capture.actions
+		self._capture.actions = None
+		return actions
 
 	def _login(self) -> None:
 		self._send({"Action": "Login", "Username": self.username, "Secret": self.secret})
@@ -406,6 +432,7 @@ def main() -> int:
 	except Exception:
 		LOG.error("Persistent command journal unavailable; connector refused to start")
 		return 1
+	tracker = AmiResponseTracker(journal)
 	if journal.uncertain_count():
 		LOG.warning("Uncertain command dispatches require operator reconciliation: %d", journal.uncertain_count())
 
@@ -690,6 +717,8 @@ def main() -> int:
 	last_media_ping = 0.0
 	try:
 		for ev in ami.read_events():
+			tracker.observe(ev)
+			tracker.expire()
 			now = time.time()
 			if now - last_hb > 60:
 				api.heartbeat(status="ok", media_tunnel=bool(tunnel_ref.get("client") and tunnel_ref["client"].connected))
@@ -703,7 +732,7 @@ def main() -> int:
 			if now - last_ack_flush > 15:
 				flush_command_acks()
 				last_ack_flush = now
-			if now - last_poll > 0.4:
+			if now - last_poll > 0.4 and len(tracker.pending) <= 54:
 				for cmd in api.poll_commands():
 					if not isinstance(cmd, dict):
 						continue
@@ -719,6 +748,7 @@ def main() -> int:
 							LOG.warning("Command replay rejected; reconciliation required")
 						continue
 					accepted, reason = True, "submitted_to_ami"
+					ami.begin_capture()
 					try:
 						if ctype == "originate":
 							ami.originate(
@@ -844,9 +874,22 @@ def main() -> int:
 						journal.uncertain(cid)
 						LOG.warning("PBX command dispatch uncertain; operator review required")
 						continue
-					journal.complete(cid, accepted=accepted, reason=reason)
-					if api.ack(cid, accepted=accepted, dispatch_state=reason):
-						journal.mark_acked(cid)
+					finally:
+						actions = ami.end_capture()
+					if accepted:
+						# Preserve the existing AudioSocket -> Session tracking while
+						# assigning unique ActionIDs to each AMI operation.
+						with media_lock:
+							for action in actions:
+								if action.original_id in action_to_session:
+									action_to_session[action.action_id] = action_to_session[action.original_id]
+						tracker.register(cid, actions)
+					elif actions:
+						journal.uncertain(cid)
+					else:
+						journal.complete(cid, accepted=False, reason=reason)
+						if api.ack(cid, accepted=False, dispatch_state=reason):
+							journal.mark_acked(cid)
 				last_poll = now
 			_track_ami_event(ev)
 			mapped = map_ami_event(ev)
@@ -891,12 +934,15 @@ def main() -> int:
 		LOG.exception("حلقه رویداد قطع شد: %s", e)
 		return 1
 	finally:
-		client = tunnel_ref.get("client")
-		if client:
-			client.stop()
-		audio_server.stop()
-		ami.close()
-		journal.close()
+		try:
+			tracker.disconnect()
+		finally:
+			client = tunnel_ref.get("client")
+			if client:
+				client.stop()
+			audio_server.stop()
+			ami.close()
+			journal.close()
 	return 0
 
 
