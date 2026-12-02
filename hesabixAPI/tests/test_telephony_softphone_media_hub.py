@@ -168,3 +168,33 @@ def test_media_detach_is_generation_scoped_and_never_sends_hangup():
         assert not any(m.get("type") == "bridge.stop" for m in old.messages + current.messages)
 
     asyncio.run(scenario())
+
+
+def test_lifecycle_capture_invalidates_on_tunnel_replacement():
+    import asyncio
+    import uuid
+    from app.services.telephony.media_hub import SoftphoneClientLink
+
+    class Socket:
+        async def close(self, **kwargs):
+            pass
+
+        async def send_json(self, payload):
+            pass
+
+    async def scenario():
+        hub = TelephonyMediaHub()
+        sid, bid, audio = [str(uuid.uuid4()) for _ in range(3)]
+        await hub.register_tunnel(business_id=1, pbx_id=10, websocket=Socket())
+        await hub.register_client(SoftphoneClientLink(sid, 1, 10, 101, "100", Socket()))
+        assert hub.capture_active_bridge(sid) is None
+        bridge = await hub.ensure_bridge_active(session_id=sid, bridge_id=bid,
+                                               audiosocket_uuid=audio, call_id=99)
+        assert bridge
+        capture = hub.capture_active_bridge(sid)
+        assert capture and capture[0].bridge_id == bid and capture[0].audio_uuid == audio
+        assert hub.active_bridge_capture_is_current(capture)
+        await hub.register_tunnel(business_id=1, pbx_id=10, websocket=Socket())
+        assert not hub.active_bridge_capture_is_current(capture)
+
+    asyncio.run(scenario())
