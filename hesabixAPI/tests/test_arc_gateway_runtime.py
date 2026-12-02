@@ -837,3 +837,111 @@ def test_trusted_private_launcher_empty_runtime_child_evidence_and_shutdown():
     from unittest.mock import patch
     with patch.dict(os.environ,{"CI_PARENT_ONLY":"not-for-child"}):
         asyncio.run(scenario())
+
+
+def test_unified_audio_uses_single_command_socket_and_no_legacy_pcm():
+    import struct
+    import sys
+    from pathlib import Path
+    from unittest.mock import patch
+    import threading
+    import uvicorn
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_grants import TunnelSessionStore
+    from app.services.telephony.gateway_private_app import build_private_multiplex_app
+    connector = Path(__file__).resolve().parents[2]/"extraScripts/HesabixTelephonyConnector/app"
+    sys.path.insert(0,str(connector))
+    try:
+        from media_unified_runtime import UnifiedAudioRuntime
+    finally:
+        sys.path.remove(str(connector))
+
+    async def scenario():
+        redis = await ready_client()
+        store,hub,listener = TunnelSessionStore(redis),Hub(),Listener()
+        host = Host(hub,store)
+        secret = "hsx_tel_unified_ci"
+        host.connector = SimpleNamespace(token_hash=hash_api_key(secret))
+        host.validate = host.coordinator.validate
+        runtime = IntegratedMediaRuntime(supervisor=GatewaySupervisor(MediaGateway(redis)),
+            store=store,hub=hub,hosts=[],listener_connection=listener,allow_empty=True)
+        tls = socket.socket()
+        tls.bind(("127.0.0.1",0))
+        tls.listen(16)
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1",0))
+            audio_port = probe.getsockname()[1]
+        server = uvicorn.Server(uvicorn.Config(build_private_multiplex_app(runtime),
+            host="127.0.0.1",port=tls.getsockname()[1],ssl_certfile=os.environ["ARC_MEDIA_WSS_CERT"],
+            ssl_keyfile=os.environ["ARC_MEDIA_WSS_KEY"],proxy_headers=False,lifespan="on",
+            access_log=False,log_level="error",ws="websockets",ws_max_size=4132))
+        server_task = asyncio.create_task(server.serve(sockets=[tls]))
+        unified = peer = writer = None
+        connected = threading.Event()
+        detached = threading.Event()
+        obs = host.observation
+        def frame(kind,data):
+            return bytes([kind])+struct.pack(">H",len(data))+data
+        try:
+            await wait_until(lambda: server.started and runtime.ready)
+            with patch.dict(os.environ,{"HESABIX_CONNECTOR_TOKEN":secret}):
+                unified = UnifiedAudioRuntime(
+                    url="wss://127.0.0.1:%d/media/multiplex"%tls.getsockname()[1],
+                    ca_file=os.environ["ARC_REDIS_SSL_ROOT_CERT"],port=audio_port,
+                    business_id=obs.business_id,pbx_id=obs.pbx_id,
+                    on_connect=lambda _:connected.set(),on_hangup=lambda _:detached.set())
+                await asyncio.to_thread(unified.start)
+                assert unified.reserve(obs.session_id,obs.audio_uuid)
+                reader,writer = await asyncio.open_connection("127.0.0.1",audio_port)
+                writer.write(frame(1,uuid.UUID(obs.audio_uuid).bytes))
+                await writer.drain()
+                assert await asyncio.to_thread(connected.wait,2)
+                assert runtime.health()["active_bridges"]==0
+                assert not unified.send_pcm(obs.audio_uuid,b"\x01\x00")
+                with pytest.raises(asyncio.TimeoutError):
+                    await asyncio.wait_for(reader.read(1),0.1)
+                # Trusted dispatcher evidence can now enroll the host. No
+                # second AudioSocket connection is created or accepted.
+                handle = await runtime.register_host(host)
+                assert handle
+                async def client_role(fence):
+                    return "client"
+                ticket = await runtime.issue(handle,authorize=client_role)
+                peer = Peer(runtime,ticket)
+                assert (await peer.connect())["type"]=="websocket.send"
+                await wait_until(lambda: bool(runtime._tunnels))
+                pcm = b"\x31\x00"*160
+                async def burst():
+                    while True:
+                        writer.write(frame(16,pcm))
+                        await writer.drain()
+                        await asyncio.sleep(0.03)
+                sender = asyncio.create_task(burst())
+                try:
+                    assert (await peer.receive())["bytes"]==pcm
+                finally:
+                    sender.cancel()
+                    await asyncio.gather(sender,return_exceptions=True)
+                reply = b"\x32\x00"*160
+                assert not unified.send_pcm(obs.audio_uuid,reply)
+                await peer.incoming.put({"type":"websocket.receive","bytes":reply})
+                assert await asyncio.wait_for(reader.readexactly(3+len(reply)),3)==frame(16,reply)
+                unified.hangup(obs.audio_uuid)
+                assert await asyncio.wait_for(reader.read(),3)==b""
+                assert await asyncio.to_thread(detached.wait,2)
+                assert not unified.reserve(obs.session_id,obs.audio_uuid)
+                await asyncio.to_thread(unified.stop)
+        finally:
+            if writer:
+                writer.close()
+                await asyncio.gather(writer.wait_closed(),return_exceptions=True)
+            if unified:
+                await asyncio.to_thread(unified.stop)
+            if peer:
+                await peer.dispose()
+            server.should_exit = True
+            await asyncio.wait_for(server_task,5)
+            await runtime.close()
+            tls.close()
+            await redis.aclose()
+    asyncio.run(scenario())

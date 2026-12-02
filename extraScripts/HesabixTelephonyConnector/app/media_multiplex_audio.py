@@ -19,7 +19,8 @@ except ImportError:
 
 
 class AudioSocketMultiplexBridge:
-    def __init__(self, *, admit, host="127.0.0.1", port=9092):
+    def __init__(self, *, admit, host="127.0.0.1", port=9092,
+                 on_connect=None,on_hangup=None):
         if host != "127.0.0.1" or not callable(admit):
             raise ValueError("Explicit loopback admission required")
         self._loop = asyncio.get_running_loop()
@@ -30,8 +31,10 @@ class AudioSocketMultiplexBridge:
         self._closed = False
         self._transport = None
         self.dropped = 0
+        self._notify_hangup = on_hangup
         self.server = AudioSocketServer(host=host, port=port, admit=admit,
-            on_pcm_exact=self.offer_pcm, on_hangup_exact=self._on_hangup)
+            on_pcm_exact=self.offer_pcm, on_hangup_exact=self._on_hangup,
+            on_connect_exact=on_connect)
 
     def _owner(self):
         if asyncio.get_running_loop() is not self._loop:
@@ -95,6 +98,8 @@ class AudioSocketMultiplexBridge:
             member = self._members.get(audio_uuid)
             if member is not None and member.audio_connection is connection:
                 del self._members[audio_uuid]
+        if self._notify_hangup is not None:
+            self._notify_hangup(audio_uuid,connection)
 
     def is_audio_current(self, member):
         with self._lock:

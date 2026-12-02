@@ -416,6 +416,17 @@ def main() -> int:
 	if multiplex_mode not in ("0", "1"):
 		LOG.error("Invalid ARC_MULTIPLEX_REHEARSAL setting")
 		return 1
+	unified_mode = os.environ.get("ARC_UNIFIED_MULTIPLEX", "0")
+	if unified_mode not in ("0","1") or (unified_mode=="1" and multiplex_mode=="1"):
+		LOG.error("Invalid unified media configuration")
+		return 1
+	if unified_mode=="1" and (os.environ.get("ARC_BRIDGE_JOURNAL_ENABLED")!="1"
+			or "ARC_AMI_EVIDENCE_FD" not in os.environ
+			or os.environ.get("MEDIA_TUNNEL_ENABLED","1")=="0"
+			or os.environ.get("AUDIOSOCKET_HOST","127.0.0.1")!="127.0.0.1"
+			or os.environ.get("HESABIX_MEDIA_INSECURE_SSL")=="1"):
+		LOG.error("Unified media requires journal, evidence relay and verified control connection")
+		return 1
 	if multiplex_mode == "1":
 		try:
 			from media_multiplex_runtime import rehearsal_main
@@ -510,6 +521,8 @@ def main() -> int:
 				except Exception:
 					LOG.warning("Bridge identity could not be persisted")
 					return False
+			if unified_mode=="1" and not audio_server.reserve(session_id,as_uuid):
+				return False
 			as_uuid_to_session[as_uuid] = session_id
 			session_to_as_uuid[session_id] = as_uuid
 			if bridge_id:
@@ -720,6 +733,8 @@ def main() -> int:
 			client.send_json({"type": "bridge.failed", "session_id": session_id, "reason": "audiosocket_hangup", "audiosocket_uuid": as_uuid})
 
 	def on_tunnel_pcm(session_id: str, pcm: bytes) -> None:
+		if unified_mode=="1":
+			return
 		with media_lock:
 			as_uuid = session_to_as_uuid.get(session_id)
 		if as_uuid:
@@ -771,17 +786,29 @@ def main() -> int:
 
 	audio_host = os.environ.get("AUDIOSOCKET_HOST", "127.0.0.1")
 	audio_port = int(os.environ.get("AUDIOSOCKET_PORT", "9092"))
-	audio_server = AudioSocketServer(
-		host=audio_host,
-		port=audio_port,
-		on_pcm=on_as_pcm,
-		on_hangup=on_as_hangup,
-		on_connect=on_as_connect,
-		admit=_admit_audio if bridge_journal is not None else None,
-	)
 	try:
+		if unified_mode=="1":
+			try:
+				from media_unified_runtime import UnifiedAudioRuntime
+			except ImportError:
+				from app.media_unified_runtime import UnifiedAudioRuntime
+			audio_server = UnifiedAudioRuntime(url=env("ARC_UNIFIED_MULTIPLEX_URL"),
+				ca_file=env("ARC_UNIFIED_MULTIPLEX_CA"),port=audio_port,
+				business_id=api.business_id,pbx_id=api.pbx_id,
+				on_connect=on_as_connect,on_hangup=on_as_hangup)
+		else:
+			audio_server = AudioSocketServer(
+				host=audio_host,port=audio_port,on_pcm=on_as_pcm,
+				on_hangup=on_as_hangup,on_connect=on_as_connect,
+				admit=_admit_audio if bridge_journal is not None else None)
 		audio_server.start()
 	except Exception as e:
+		if unified_mode=="1":
+			LOG.error("Unified audio unavailable; no legacy fallback")
+			ami.close()
+			bridge_journal.close()
+			journal.close()
+			return 1
 		LOG.error("شروع AudioSocket ناموفق: %s — Softphone Relay کار نمی‌کند تا پورت آزاد شود.", e)
 
 	# Optional, inherited local rehearsal relay; disabled in normal deployments.
@@ -840,6 +867,9 @@ def main() -> int:
 	last_media_ping = 0.0
 	try:
 		for ev in ami.read_events():
+			if unified_mode=="1" and audio_server.failed:
+				LOG.error("Unified audio generation ended; fresh authorization required")
+				return 1
 			if evidence is not None:
 				evidence.observe(ev)
 			tracker.observe(ev)

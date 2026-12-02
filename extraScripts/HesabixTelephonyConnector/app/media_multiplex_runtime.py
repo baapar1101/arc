@@ -342,7 +342,8 @@ async def maintain_members(bridge, transport, members, worker, *, independent=Fa
 
 
 async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independent=False,
-                     acquire_update=None, discovery_plan=None, discover=None):
+                     acquire_update=None, discovery_plan=None, discover=None,
+                     existing_bridge=None, existing_admission=None):
     """Run one bundle; optionally detach members independently, never reconnect."""
     if plan.discovery_scope is not None or not 1 <= len(plan.members) <= 4:
         raise ValueError("Resolved authorized bundle required")
@@ -351,11 +352,15 @@ async def run_bundle(plan, *, listener_ready=None, acquire_ticket=None, independ
     if discover is not None and (not independent or acquire_update is None
                                  or discovery_plan is None or discovery_plan.discovery_scope is None):
         raise ValueError("Dynamic discovery requires authenticated lifecycle mode")
-    admission = AdmissionWindow(plan.members)
-    bridge = AudioSocketMultiplexBridge(admit=admission.admit, port=plan.audio_port)
+    if (existing_bridge is None)!=(existing_admission is None):
+        raise ValueError("Exact external audio owner and admission required")
+    admission = existing_admission if existing_bridge is not None else AdmissionWindow(plan.members)
+    bridge = existing_bridge if existing_bridge is not None else AudioSocketMultiplexBridge(
+        admit=admission.admit,port=plan.audio_port)
     worker = None
     try:
-        bridge.server.start()
+        if existing_bridge is None:
+            bridge.server.start()
         if listener_ready is not None:
             listener_ready.set()
         deadline = min(time.monotonic() + 3, *(g.expires_at for g in plan.members))

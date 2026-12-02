@@ -375,3 +375,16 @@ lifetime bridge enrollments. Close it explicitly when the trusted host stops.
 No production code attaches the registry by default; the trusted co-located
 host must attach it before authentication and pass registry.resolve to the
 launcher. Separate real-PBX and unified Multiplex audio integration remain.
+
+Unified connector audio candidate (explicit opt-in): ARC_UNIFIED_MULTIPLEX=1,
+ARC_UNIFIED_MULTIPLEX_URL=wss://127.0.0.1:<port>/media/multiplex and
+ARC_UNIFIED_MULTIPLEX_CA=<absolute CA path>, with the existing bridge journal,
+inherited evidence FD and enabled verified legacy control tunnel. One exact
+AudioSocket listener handles command-reserved provisional sockets. A pending
+socket is muted until current discovery and a consumed Multiplex ticket; no
+legacy PCM is read or written in this mode, and no fallback/reconnect occurs.
+Maximum four lifetime command identities, 60-second provisional deadline.
+The original control path still sends bridge.active/failed and agent events.
+The trusted host must independently provision the gateway client media role;
+the normal Softphone client route is not yet switched to distributed PCM.
+This is a private integration candidate, not a production service setting.
