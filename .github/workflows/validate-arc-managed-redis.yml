@@ -4,6 +4,7 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'hesabixAPI/**'
+      - 'extraScripts/HesabixTelephonyConnector/app/media_multiplex.py'
       - '.github/workflows/validate-arc-managed-redis.yml'
 permissions:
   contents: read
