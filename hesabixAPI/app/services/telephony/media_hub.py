@@ -464,6 +464,12 @@ class TelephonyMediaHub:
 			LOG.warning("ensure_bridge_active: softphone client missing session=%s", session_id)
 			return None
 
+		if bridge_id:
+			claimed = self._bridges.get(bridge_id)
+			if claimed and (claimed.session_id != session_id or claimed.business_id != link.business_id or claimed.pbx_id != link.pbx_id):
+				LOG.warning("Rejected bridge identity collision")
+				return None
+
 		existing_id = self._bridges_by_session.get(session_id)
 		if existing_id and existing_id in self._bridges:
 			bridge = self._bridges[existing_id]
@@ -488,6 +494,8 @@ class TelephonyMediaHub:
 			state="active",
 		)
 		async with self._lock:
+			if self._clients.get(session_id) is not link or new_id in self._bridges:
+				return None
 			self._bridges[new_id] = bridge
 			self._bridges_by_session[session_id] = new_id
 			link.bridge_id = new_id
