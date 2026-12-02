@@ -290,3 +290,44 @@ def test_credential_bound_lifecycle_revokes_on_media_change_and_bounds_timed_out
             release.set()
             await host.close()
     asyncio.run(scenario())
+
+
+def test_optional_media_authorization_wakeup_signals_only_current_teardown():
+    import asyncio
+    import uuid
+    from app.services.telephony.media_hub import SoftphoneClientLink
+
+    class Socket:
+        async def close(self, **kwargs):
+            pass
+
+        async def send_json(self, payload):
+            pass
+
+    async def scenario():
+        hub = TelephonyMediaHub()
+        sid, bid, audio = [str(uuid.uuid4()) for _ in range(3)]
+        signals = []
+        def notify():
+            signals.append(True)
+        hub.attach_authorization_wakeup(notify)
+        old = await hub.register_tunnel(business_id=1,pbx_id=10,websocket=Socket())
+        replacement = await hub.register_tunnel(business_id=1,pbx_id=10,websocket=Socket())
+        socket = Socket()
+        await hub.register_client(SoftphoneClientLink(sid,1,10,101,"100",socket))
+        assert await hub.ensure_bridge_active(session_id=sid,bridge_id=bid,
+                                              audiosocket_uuid=audio,call_id=99)
+        before = len(signals)
+        await hub.unregister_tunnel(10,old.tunnel_id)
+        assert await hub.unregister_client(sid,websocket=Socket()) is None
+        assert not await hub.detach_media(sid,business_id=1,pbx_id=10,call_id=98,
+            audio_uuid=audio,tunnel_id=replacement.tunnel_id,tunnel_socket=replacement.websocket)
+        assert len(signals) == before
+        assert await hub.detach_media(sid,business_id=1,pbx_id=10,call_id=99,
+            audio_uuid=audio,tunnel_id=replacement.tunnel_id,tunnel_socket=replacement.websocket)
+        assert len(signals) == before + 1
+        hub.detach_authorization_wakeup(notify)
+        await hub.unregister_tunnel(10,replacement.tunnel_id)
+        assert len(signals) == before + 1
+
+    asyncio.run(scenario())
