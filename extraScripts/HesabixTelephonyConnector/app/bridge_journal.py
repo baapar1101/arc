@@ -28,6 +28,7 @@ class BridgeJournal:
                 state TEXT NOT NULL CHECK(state IN ('prepared','active','ended','uncertain')),
                 updated_at REAL NOT NULL
             )""")
+            self.db.execute("CREATE UNIQUE INDEX IF NOT EXISTS bridge_journal_bridge_id ON bridge_journal(bridge_id) WHERE bridge_id IS NOT NULL")
             self.db.execute("UPDATE bridge_journal SET state='uncertain',updated_at=? WHERE state IN ('prepared','active')",
                             (time.time(),))
 
@@ -37,6 +38,8 @@ class BridgeJournal:
         if call_id is not None and (type(call_id) is not int or call_id < 1):
             raise ValueError("Invalid call identity")
         with self.lock, self.db:
+            if bridge_id and self.db.execute("SELECT 1 FROM bridge_journal WHERE bridge_id=? AND audio_uuid<>?", (bridge_id, audio_uuid)).fetchone():
+                return False
             row = self.db.execute("SELECT session_id,call_id,bridge_id,state FROM bridge_journal WHERE audio_uuid=?",
                                   (audio_uuid,)).fetchone()
             if row:
