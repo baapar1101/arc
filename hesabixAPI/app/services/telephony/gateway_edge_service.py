@@ -122,9 +122,9 @@ def validate(config):
 
 
 async def serve(config,settings,url):
-    import psycopg2
-    from sqlalchemy.dialects.postgresql.psycopg2 import PGDialect_psycopg2
     from adapters.db.session import SessionLocal,engine
+    from app.core.security import hash_api_key
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis
     from app.core.managed_redis import managed_media_redis_client
     from app.services.telephony.distributed_gateway import MediaGateway
     from app.services.telephony.gateway_grants import TunnelSessionStore
@@ -141,15 +141,11 @@ async def serve(config,settings,url):
     redis = listener = runtime = registry = None
     try:
         redis = managed_media_redis_client(settings)
-        if not await redis.ping():
-            raise RuntimeError("Media Redis unavailable")
-        # Dedicated TLS LISTEN connection, never a transaction-pool lease.
-        args,kwargs = PGDialect_psycopg2().create_connect_args(url)
-        kwargs.update(connect_timeout=3,options="-c statement_timeout=2000",
-                      keepalives=1,keepalives_idle=15,keepalives_interval=5,keepalives_count=3)
-        listener = psycopg2.connect(*args,**kwargs)
-        listener.autocommit = True
-        if not listener.info.ssl_in_use or stop.is_set():
+        await probe_media_redis(redis)
+        listener = connect_listener(url)
+        probe_postgres(listener,business_id=config.business_id,pbx_id=config.pbx_id,
+            token_digest=hash_api_key(config.child_env["HESABIX_CONNECTOR_TOKEN"]))
+        if stop.is_set():
             return False
         store = TunnelSessionStore(redis)
         scope = (config.business_id,config.pbx_id)
@@ -180,6 +176,27 @@ async def serve(config,settings,url):
                 loop.remove_signal_handler(sig)
 
 
+async def preflight(config,settings,url):
+    from app.core.security import hash_api_key
+    from app.core.managed_redis import managed_media_redis_client
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_local
+    local=probe_local(config)
+    listener=connect_listener(url)
+    try:
+        postgres=probe_postgres(listener,business_id=config.business_id,pbx_id=config.pbx_id,
+            token_digest=hash_api_key(config.child_env["HESABIX_CONNECTOR_TOKEN"]))
+    finally:
+        listener.close()
+    client=managed_media_redis_client(settings)
+    try:
+        media=await probe_media_redis(client)
+    finally:
+        await client.aclose()
+    return {"status":"preflight_passed","local":local,"postgresql":postgres,
+            "media_redis":media,"journal_review_required":True,
+            "production_ready":False}
+
+
 def healthcheck(config):
     """Direct loopback HTTPS, hostname verification; no proxies or redirects."""
     conn = http.client.HTTPSConnection("127.0.0.1",config.port,timeout=2,
@@ -200,6 +217,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-config",action="store_true")
     mode.add_argument("--healthcheck",action="store_true")
+    mode.add_argument("--preflight",action="store_true")
     args = parser.parse_args()
     try:
         config = load_config(os.environ)
@@ -208,6 +226,9 @@ def main():
         settings,url = validate(config)
         if args.check_config:
             print("ARC_EDGE_CONFIG_VALID (no connections opened)",flush=True)
+            return 0
+        if args.preflight:
+            print(json.dumps(asyncio.run(preflight(config,settings,url)),sort_keys=True),flush=True)
             return 0
         return 0 if asyncio.run(serve(config,settings,url)) else 1
     except Exception as exc:

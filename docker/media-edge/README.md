@@ -102,3 +102,29 @@ state, preserve the original files, and escalate unresolved effects; there
 is deliberately no automatic clear, state mutation, or replay command.
 A count-only clean report is not proof that a PBX is idle or that staging is
 ready. Existing default non-turnover behavior is unchanged.
+
+## Connected staging preflight (no call dispatch)
+
+After configuration and offline journal review, with the service stopped:
+
+```sh
+docker compose -f docker/media-edge/compose.staging.yml run --rm --no-deps arc-media-edge --preflight
+```
+
+This verifies the local TLS chain and IP hostname with an in-memory handshake,
+checks free loopback HTTPS and AudioSocket ports and AMI TCP reachability,
+checks the direct TLS PostgreSQL primary, authorization schema and exact
+active PBX/business/token hash, and performs LISTEN/UNLISTEN continuity on a
+fresh connection. Media Redis must answer PING and INFO with primary role
+and noeviction policy. INFO must be allowed by the staging Redis ACL; a
+provider that cannot report these fields fails this conservative gate.
+No persistent writes, triggers, test keys, AMI actions or business API calls.
+The service repeats PostgreSQL and media Redis checks at startup. Counts of
+matching notification trigger names are informational, not proof that the
+triggers are trustworthy or installed; the production trigger migration is
+still not implemented. This checks the media store only, not cache/queue
+connectivity or their permissions. AMI login, business API routing, client
+WSS ingress, journal review and actual call routing are separate gates.
+Port availability is point-in-time only; do not start on an occupied PBX.
+No secrets or endpoint URLs are printed. A successful report is not permission
+to cut over production.

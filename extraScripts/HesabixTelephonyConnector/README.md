@@ -685,3 +685,13 @@ Unit tests cover terminal and survivor races, wrong ACK and uncertain add.
 The Asterisk harness records per-generation success and count-only failure
 state to distinguish further races. The intermittent failure's exact cause
 was not established by the old log; requalification is required.
+
+Connected staging preflight: --preflight on the private edge entrypoint checks
+verified local TLS, free local listener ports, AMI TCP reachability, direct TLS
+PostgreSQL authorization columns and exact scoped connector credential,
+LISTEN continuity, and dedicated media Redis primary/noeviction policy.
+PostgreSQL and Redis checks repeat at startup; no migrations, test keys or
+PBX dispatch. Notification trigger-name counts are informational. Real TLS
+PostgreSQL/Redis CI covers positive/negative dependency checks. AMI auth,
+actual deployment, API ingress/routing and offline journal review remain
+separate gates. No external staging endpoints have been contacted here.

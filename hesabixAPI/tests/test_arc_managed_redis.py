@@ -140,3 +140,24 @@ def test_real_tls_pubsub_between_independent_clients(monkeypatch):
             publisher.close()
             subscriber.close()
             queue.close()
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI")!="1",reason="disposable Redis TLS only")
+def test_edge_preflight_real_media_redis_is_read_only():
+    import asyncio
+    from app.core.managed_redis import managed_media_redis_client
+    from app.services.telephony.gateway_edge_preflight import probe_media_redis
+    async def scenario():
+        client=managed_media_redis_client(Settings(_env_file=None))
+        try:
+            assert await probe_media_redis(client)=={"ping":True,"primary":True,"noeviction":True}
+            class BadPolicy:
+                async def ping(self):
+                    return True
+                async def info(self,section):
+                    return {"maxmemory_policy":"allkeys-lru","role":"master"}
+            with pytest.raises(RuntimeError):
+                await probe_media_redis(BadPolicy())
+        finally:
+            await client.aclose()
+    asyncio.run(scenario())

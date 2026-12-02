@@ -491,6 +491,28 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
                 user_id=1,extension="100",mode="relay",state="in_call",call_id=301,
                 media_ticket_hash=hash_api_key("ci-ticket"),expires_at=datetime.utcnow()+timedelta(minutes=2)),
         ])
+    if change=="private_auth_turnover":
+        from app.services.telephony.gateway_edge_preflight import probe_postgres
+        from psycopg2 import sql
+        args,kwargs=store.engine.dialect.create_connect_args(store.engine.url)
+        probe=psycopg2.connect(*args,**kwargs)
+        try:
+            probe.autocommit=True
+            with probe.cursor() as cur:
+                cur.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(store.schema)))
+            result=probe_postgres(probe,business_id=201,pbx_id=101,
+                token_digest=hash_api_key("ci-connector"))
+            assert result["listen_verified"] and result["connector_scope_verified"]
+            assert result["notification_trigger_name_count"]==15
+            for wrong in (dict(business_id=202,pbx_id=101,token_digest=hash_api_key("ci-connector")),
+                          dict(business_id=201,pbx_id=101,token_digest=hash_api_key("wrong"))):
+                with pytest.raises(RuntimeError):
+                    probe_postgres(probe,**wrong)
+            with probe.cursor() as cur:
+                cur.execute("SELECT pg_listening_channels()")
+                assert cur.fetchall()==[]
+        finally:
+            probe.close()
     # Licensing is the only authorization dependency substituted. User, key,
     # membership, permission, PBX, call and session queries remain real.
     monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
