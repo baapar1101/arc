@@ -1,5 +1,6 @@
 """Static single-PBX multiplex rehearsal against disposable TLS Redis."""
 import asyncio
+import json
 import os
 import uuid
 
@@ -7,8 +8,8 @@ import pytest
 from starlette.websockets import WebSocket
 
 from app.services.telephony.distributed_gateway import MediaGateway
-from app.services.telephony.gateway_grants import TunnelBundleStore
-from app.services.telephony.gateway_multiplex import pack_frame, unpack_frame, serve_multiplex_tunnel
+from app.services.telephony.gateway_grants import TunnelBundleStore, TunnelSessionStore
+from app.services.telephony.gateway_multiplex import pack_frame, unpack_frame, serve_multiplex_tunnel, parse_control
 from app.services.telephony.gateway_supervisor import GatewaySupervisor
 from tests.test_arc_gateway_websocket import Peer
 from tests.test_arc_media_gateway import ready_client
@@ -29,12 +30,12 @@ def test_strict_multiplex_frame():
 
 
 class Tunnel:
-    def __init__(self, supervisor, store, token):
+    def __init__(self, supervisor, store, token, *, dynamic=False):
         self.incoming,self.outgoing = asyncio.Queue(),asyncio.Queue()
         self.incoming.put_nowait({"type":"websocket.connect"})
         ws = WebSocket({"type":"websocket","path":"/synthetic-multiplex","headers":[]},
                        self.incoming.get,self.outgoing.put)
-        self.task = asyncio.create_task(serve_multiplex_tunnel(ws,supervisor,store))
+        self.task = asyncio.create_task(serve_multiplex_tunnel(ws,supervisor,store,dynamic=dynamic))
         self.token = token
 
     async def connect(self):
@@ -176,6 +177,145 @@ def test_one_tunnel_two_sessions_and_selective_revocation():
                 await peer.dispose()
             for fence in fences:
                 await grants.revoke(fence)
+            await first.close()
+            await second.close()
+            await a.aclose()
+            await b.aclose()
+    asyncio.run(scenario())
+
+
+def test_dynamic_control_strictness():
+    token = "a"*43
+    assert parse_control(json.dumps({"type":"session.add","ticket":token}))["ticket"]==token
+    for raw in ('{"type":"hangup"}','{"type":"session.add","ticket":"x"}',
+                '{"type":"session.add","type":"session.renew","ticket":"'+token+'"}',
+                json.dumps({"type":"session.add","ticket":token,"business_id":1}),
+                json.dumps({"type":"session.remove","session_id":"bad","bridge_id":"bad"}),
+                "x"*513):
+        with pytest.raises(ValueError):
+            parse_control(raw)
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1",reason="disposable TLS Redis only")
+def test_update_ticket_is_bound_to_exact_tunnel_owner_and_action():
+    from app.services.telephony.distributed_ownership import MediaLease, ownership_key
+    async def scenario():
+        a,b = await ready_client(),await ready_client()
+        first,second = TunnelSessionStore(a),TunnelSessionStore(b)
+        tenant = uuid.uuid4().int % (2**30)+1
+        fence = await first.open_bridge(business_id=tenant,pbx_id=1,
+            session_id=str(uuid.uuid4()),call_id=1,user_id=1)
+        key = ownership_key(tenant,1,"tunnel")
+        lease = MediaLease(key,str(uuid.uuid4())+":"+uuid.uuid4().hex)
+        successor = MediaLease(key,str(uuid.uuid4())+":"+uuid.uuid4().hex)
+        try:
+            assert await first.issue_update(fence,lease,action="add") is None
+            assert await a.set(key,lease.owner,nx=True,px=30000)
+            token = await first.issue_update(fence,lease,action="add")
+            assert token
+            assert await second.consume_update(token,lease,action="renew") is None
+            assert await first.consume_update(token,lease,action="add") is None
+            token = await first.issue_update(fence,lease,action="add")
+            outcomes = await asyncio.gather(first.consume_update(token,lease,action="add"),
+                second.consume_update(token,lease,action="add"))
+            assert len([g for g in outcomes if g is not None])==1
+            token = await first.issue_update(fence,lease,action="add")
+            await b.set(key,successor.owner,px=30000)
+            assert await first.consume_update(token,successor,action="add") is None
+            token = await first.issue_update(fence,successor,action="renew")
+            assert token
+            assert await first.revoke(fence)
+            assert await second.consume_update(token,successor,action="renew") is None
+        finally:
+            await first.revoke(fence)
+            await a.delete(key)
+            await a.aclose()
+            await b.aclose()
+    asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1",reason="disposable TLS Redis only")
+def test_dynamic_add_renew_remove_preserves_other_session():
+    async def scenario():
+        a,b = await ready_client(),await ready_client()
+        first,second = GatewaySupervisor(MediaGateway(a)),GatewaySupervisor(MediaGateway(b))
+        store,remote = TunnelSessionStore(a),TunnelSessionStore(b)
+        tenant = uuid.uuid4().int % (2**30)+1
+        fences,clients = [],[]
+        tunnel = None
+        try:
+            await first.start()
+            await second.start()
+            for i in range(2):
+                fence = await store.open_bridge(business_id=tenant,pbx_id=1,
+                    session_id=str(uuid.uuid4()),call_id=i+1,user_id=i+1,ttl_ms=20000)
+                assert fence
+                fences.append(fence)
+                client = Peer(first,{},await store.issue(fence,role="client"),store=store)
+                clients.append(client)
+                assert (await client.connect())["type"]=="websocket.send"
+            tunnel = Tunnel(second,remote,await store.issue_bundle(fences[:1]),dynamic=True)
+            assert "arc-media-multiplex-v3" in (await tunnel.connect())["text"]
+            binding = next(iter(second.gateway._bindings.values()))[0]
+            async def command(data,expected):
+                await tunnel.incoming.put({"type":"websocket.receive","text":json.dumps(data)})
+                message = json.loads((await tunnel.receive())["text"])
+                assert message["type"]==expected
+                assert "ticket" not in message
+                return message
+            async def exchange(i):
+                pcm = bytes([i+1,0])*160
+                await clients[i].pcm(pcm)
+                assert unpack_frame((await tunnel.receive())["bytes"]) == (
+                    fences[i].session_id,fences[i].bridge_id,pcm)
+                await tunnel.send(fences[i],pcm)
+                assert (await clients[i].receive())["bytes"]==pcm
+            await exchange(0)
+            await tunnel.send(fences[1],b"\x09\x00")
+            await asyncio.sleep(0.15)
+            assert clients[1].outgoing.empty()
+            token = await store.issue_update(fences[1],binding.lease,action="add")
+            assert token
+            assert (await command({"type":"session.add","ticket":token},"session.added"))["session_id"]==fences[1].session_id
+            await command({"type":"session.add","ticket":token},"session.denied")
+            await exchange(0)
+            await exchange(1)
+            assert await store.renew(fences[1],ttl_ms=120000)
+            token = await store.issue_update(fences[1],binding.lease,action="renew")
+            assert token
+            await command({"type":"session.renew","ticket":token},"session.renewed")
+            await command({"type":"session.remove","session_id":fences[0].session_id,
+                "bridge_id":str(uuid.uuid4())},"session.denied")
+            await exchange(0)
+            # Local removal must not alter the shared fence or kill the call.
+            await command({"type":"session.remove","session_id":fences[0].session_id,
+                "bridge_id":fences[0].bridge_id},"session.removed")
+            assert await a.get(fences[0].key)==fences[0].value
+            assert not clients[0].task.done()
+            token = await store.issue_update(fences[0],binding.lease,action="add")
+            assert token
+            await command({"type":"session.add","ticket":token},"session.denied")
+            await clients[0].pcm(b"\x09\x00")
+            await tunnel.send(fences[0],b"\x09\x00")
+            await asyncio.sleep(0.3)
+            assert tunnel.outgoing.empty() and clients[0].outgoing.empty()
+            await exchange(1)
+            assert second.is_current(binding)
+            await command({"type":"session.remove","session_id":fences[1].session_id,
+                "bridge_id":fences[1].bridge_id},"session.removed")
+            assert (await tunnel.receive())["code"]==1008
+            await tunnel.task
+            assert not second.gateway._bindings
+            assert all(not c.task.done() for c in clients)
+            for client in clients:
+                await client.disconnect()
+        finally:
+            if tunnel:
+                await tunnel.dispose()
+            for client in clients:
+                await client.dispose()
+            for fence in fences:
+                await store.revoke(fence)
             await first.close()
             await second.close()
             await a.aclose()
