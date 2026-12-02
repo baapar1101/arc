@@ -170,6 +170,40 @@ class CorrelationTests(unittest.TestCase):
             sink.close()
             peer.close()
 
+    def test_inbound_conflicting_media_ready_closes_relay(self):
+        import uuid
+        from ami_dispatch_evidence import DispatchEvidenceSink
+        local,peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+        peer.settimeout(0.1)
+        sink = DispatchEvidenceSink(local,business_id=1,pbx_id=2,lookup=lambda *_:None)
+        try:
+            uid,channel = "171.8","PJSIP/ci-0001"
+            audio,sid = str(uuid.uuid4()),str(uuid.uuid4())
+            sink.observe(dict(Event="UserEvent",UserEvent="HesabixInboundSoftphone",
+                              Uniqueid=uid,Channel=channel))
+            self.assertIsNotNone(sink.claim_inbound(dict(uniqueid=uid,channel=channel,
+                session_id=sid,audiosocket_uuid=audio,call_id=123)))
+            event = dict(Event="UserEvent",UserEvent="HesabixInboundMediaReady",
+                         Uniqueid=uid,Channel=channel,AudioUUID=audio)
+            sink.observe(event)
+            sink.observe(dict(event,AudioUUID=str(uuid.uuid4())))
+            self.assertEqual(peer.recv(2048),b"")
+        finally:
+            sink.close()
+            peer.close()
+
+    def test_conflicting_ami_identity_headers_terminate_reader(self):
+        ami = AmiClient("localhost",1,"ci","ci")
+        ami._sock,wire = socket.socketpair()
+        try:
+            wire.sendall(b"Event: Hangup\r\nUniqueid: 1\r\nuniqueid: 2\r\n\r\n"
+                         b"Event: Hangup\r\nUniqueid: 3\r\n\r\n")
+            wire.shutdown(socket.SHUT_WR)
+            self.assertEqual(list(ami.read_events()),[])
+        finally:
+            ami.close()
+            wire.close()
+
     def test_immediate_rejection(self):
         action, = self.register("Redirect")
         self.event(action, response="Error")

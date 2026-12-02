@@ -151,8 +151,9 @@ class DispatchEvidenceSink:
             if event_name=="HesabixInboundSoftphone" and uid not in self._ended and uid not in self._spent_inbound:
                 previous = self._inbound.get(uid)
                 if previous is not None and previous[0]!=channel:
-                    self._inbound.pop(uid,None)
-                    self._ended.add(uid)
+                    # Ambiguous physical identity: revoke the relay generation.
+                    self.close()
+                    return
                 elif previous is None and len(self._inbound)<128:
                     self._inbound[uid] = (channel,time.monotonic()+60)
             elif event_name=="HesabixInboundMediaReady" and uid in self._spent_inbound and uid not in self._ended:
@@ -162,9 +163,8 @@ class DispatchEvidenceSink:
                     return
                 previous = self._redirect_ready.get(uid)
                 if previous is not None and previous!=(channel,audio):
-                    self._redirect_ready.pop(uid,None)
-                    self._ended.add(uid)
-                    self._pending.pop(uid,None)
+                    self.close()
+                    return
                 else:
                     self._redirect_ready[uid] = (channel,audio)
         if kind in ("hangup","rename"):

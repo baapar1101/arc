@@ -334,8 +334,8 @@ class AmiClient:
 							headers[lower] = v
 							ev[k] = v
 					if ambiguous:
-						# A conflicting identity frame cannot be safely correlated.
-						break
+						# No further dispatch after ambiguous AMI identity evidence.
+						return
 					if ev:
 						yield ev
 			except socket.timeout:
