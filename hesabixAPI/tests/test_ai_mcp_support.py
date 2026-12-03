@@ -503,6 +503,54 @@ def test_support_oauth_resource_is_not_business_mcp():
         assert mcp_resource_channel("https://api.hesabix.ir/other", request) is None
 
 
+def test_operator_oauth_on_chatgpt_business_resource_is_support():
+    from adapters.api.v1.ai.mcp_oauth import _oauth_channel_for_user
+
+    request = MagicMock()
+    request.url_for.side_effect = lambda name: SimpleNamespace(
+        path="/api/v1/ai/mcp" if name == "mcp_jsonrpc_endpoint" else "/api/v1/ai/mcp/support"
+    )
+    resource = "https://hsxn.hesabix.ir/api/v1/ai/mcp"
+    with patch("adapters.api.v1.ai.mcp_oauth._base_url", return_value="https://hsxn.hesabix.ir"):
+        assert _oauth_channel_for_user(resource, request, _ctx(operator=True)) == "support"
+        assert _oauth_channel_for_user(resource, request, _ctx(superadmin=True, operator=False)) == "support"
+        assert _oauth_channel_for_user(
+            resource, request, _ctx(operator=False, superadmin=False)
+        ) == "business"
+        assert _oauth_channel_for_user(
+            "https://hsxn.hesabix.ir/api/v1/ai/mcp/support",
+            request,
+            _ctx(operator=True),
+        ) == "support"
+
+
+def test_business_mcp_endpoint_accepts_support_oauth_bearer():
+    from adapters.api.v1.ai.mcp import get_mcp_context
+
+    request = MagicMock()
+    request.headers = {
+        "authorization": "Bearer mcp_sup_abc",
+        "accept-language": "en",
+    }
+    request.state.diagnostic_request_id = "d1"
+    request.url.path = "/api/v1/ai/mcp"
+    support_ctx = _ctx(operator=True)
+    with patch(
+        "adapters.api.v1.ai.mcp.authenticate_support_mcp_bearer",
+        return_value=support_ctx,
+    ) as auth, patch(
+        "adapters.api.v1.ai.mcp._resource",
+        return_value="https://hsxn.hesabix.ir/api/v1/ai/mcp",
+    ), patch(
+        "adapters.api.v1.ai.mcp._base_url",
+        return_value="https://hsxn.hesabix.ir",
+    ):
+        result = get_mcp_context(request, MagicMock())
+    assert result is support_ctx
+    auth.assert_called_once()
+    assert auth.call_args.args[2] == "https://hsxn.hesabix.ir/api/v1/ai/mcp"
+
+
 def test_support_protected_resource_metadata_advertises_support_url():
     from adapters.api.v1.ai.mcp_oauth import protected_resource_metadata
 
@@ -550,6 +598,8 @@ def test_support_authorization_html_keeps_client_markup_and_skips_business():
     assert '<span class="client">ChatGPT</span>' in html_body
     assert "&lt;span class=\"client\"" not in html_body
     assert 'mcpChannel="support"' in html_body
+    assert "grantChannel=mcpChannel" in html_body
+    assert "grantChannel=consent.channel||mcpChannel" in html_body
     assert "Support desk connection" in html_body
     assert "not bound to a customer business" in html_body
 

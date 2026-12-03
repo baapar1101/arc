@@ -48,8 +48,16 @@ def _scopes(row) -> set[str]:
         return set()
 
 
-def get_mcp_support_context(request: Request, db: Session = Depends(get_db)) -> AuthContext:
-    """Authenticate a support-desk MCP bearer. Not bound to a business."""
+def authenticate_support_mcp_bearer(
+    request: Request,
+    db: Session,
+    expected_resource: str,
+) -> AuthContext:
+    """Authenticate a support-desk MCP bearer. Not bound to a business.
+
+    ChatGPT custom connectors often authorize against /ai/mcp; the issued
+    support token must then be accepted on that same resource URL.
+    """
     diagnostic_id = getattr(request.state, "diagnostic_request_id", None)
     authorization = request.headers.get("authorization", "")
     scheme, _, token = authorization.partition(" ")
@@ -75,7 +83,7 @@ def get_mcp_support_context(request: Request, db: Session = Depends(get_db)) -> 
             detail="The Hesabix support MCP bearer credential is invalid or expired.",
             headers={"WWW-Authenticate": f'Bearer error="invalid_token", resource_metadata="{resource_metadata}"'},
         )
-    if row.mcp_resource and row.mcp_resource != _support_resource(request):
+    if row.mcp_resource and row.mcp_resource != expected_resource:
         logger.warning(
             "support_mcp_auth_rejected diagnostic_id=%s connection_id=%s reason=wrong_resource",
             diagnostic_id,
@@ -139,6 +147,11 @@ def get_mcp_support_context(request: Request, db: Session = Depends(get_db)) -> 
         db.add(row)
         db.commit()
     return ctx
+
+
+def get_mcp_support_context(request: Request, db: Session = Depends(get_db)) -> AuthContext:
+    """Authenticate a support-desk MCP bearer for /ai/mcp/support."""
+    return authenticate_support_mcp_bearer(request, db, _support_resource(request))
 
 
 def _validate_mcp_http(request: Request, body: Dict[str, Any]) -> Tuple[Optional[Response], Optional[str]]:

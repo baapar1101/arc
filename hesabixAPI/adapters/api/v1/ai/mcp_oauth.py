@@ -90,6 +90,20 @@ def mcp_resource_channel(resource: str, request: Request) -> str | None:
     return None
 
 
+def _is_support_operator(ctx: AuthContext) -> bool:
+    return bool(ctx.is_superadmin() or ctx.can_access_support_operator())
+
+
+def _oauth_channel_for_user(resource: str, request: Request, ctx: AuthContext) -> str | None:
+    """Operators connecting via ChatGPT often get resource=/ai/mcp, not /ai/mcp/support."""
+    channel = mcp_resource_channel(resource, request)
+    if channel is None:
+        return None
+    if channel == "support" or _is_support_operator(ctx):
+        return "support"
+    return "business"
+
+
 def _resolve_protected_resource(request: Request, resource_path: str | None) -> str:
     business = _resource(request)
     support = _support_resource(request)
@@ -606,7 +620,7 @@ def _authorization_html(
     <p class="footnote"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 7.5-7 9-4-1.5-7-4.4-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 11.5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>{e['MCP_OAUTH_FOOTNOTE']}</p>
   </main>
 <script>
-const api={api_json},rid={request_json},i18n={i18n_json},mcpChannel={channel_json};let captchaId='',loginSession='',sessionKey='',selectedChannel='sms',loginMode='otp';
+const api={api_json},rid={request_json},i18n={i18n_json},mcpChannel={channel_json};let grantChannel=mcpChannel,captchaId='',loginSession='',sessionKey='',selectedChannel='sms',loginMode='otp';
 const $=id=>document.getElementById(id);
 function status(id,message,tone=''){{const el=$(id);el.textContent=message;el.dataset.tone=tone}}
 async function request(path,options={{}}){{
@@ -632,19 +646,19 @@ $('reload').addEventListener('click',loadCaptcha);document.querySelectorAll('.ch
 $('send').addEventListener('click',async()=>{{const button=$('send');let requestStarted=false;setBusy(button,true,i18n.MCP_OAUTH_SENDING);status('status','');try{{if(!$('identifier').value.trim())throw Error(selectedChannel==='email'?i18n.MCP_OAUTH_ENTER_EMAIL:i18n.MCP_OAUTH_ENTER_MOBILE);if(selectedChannel==='email'&&!$('identifier').checkValidity())throw Error(i18n.MCP_OAUTH_EMAIL_FORMAT);if(!$('captchaCode').value.trim())throw Error(i18n.MCP_OAUTH_ENTER_CAPTCHA);if(!captchaId)throw Error(i18n.MCP_OAUTH_CAPTCHA_WAIT);requestStarted=true;const result=await request('/auth/login/send-otp',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier:$('identifier').value.trim(),channel:selectedChannel,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});loginSession=result.session_id;$('deliverySummary').textContent=i18n.MCP_OAUTH_CODE_SENT_TO.replace('{{dest}}',maskDestination($('identifier').value,selectedChannel));$('otp').value='';$('loginSection').hidden=true;$('otpSection').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.remove('active');$('otp').focus();status('otpStatus',i18n.MCP_OAUTH_CODE_SENT_ENTER,'success')}}catch(error){{status('status',error.message,'error');if(requestStarted)await loadCaptcha()}}finally{{setBusy(button,false)}}}});
 $('otp').addEventListener('input',()=>{{const value=asciiDigits($('otp').value).replace(/\\D/g,'').slice(0,6);if($('otp').value!==value)$('otp').value=value}});
 $('changeLogin').addEventListener('click',()=>{{status('otpStatus','','');$('otpSection').hidden=true;$('loginSection').hidden=false;$('stepLogin').classList.add('active');$('stepConsent').classList.remove('active');$('captchaCode').value='';loadCaptcha();$('identifier').focus()}});
-async function continueToConsent(login){{const consent=await request('/ai/mcp/oauth/authorize/session',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'ApiKey '+login.api_key}},body:JSON.stringify({{request_id:rid}})}});sessionKey=consent.consent_token;const support=mcpChannel==='support';$('businessField').hidden=support;if($('consentHint'))$('consentHint').textContent=support?i18n.MCP_OAUTH_SUPPORT_CONSENT_HINT:i18n.MCP_OAUTH_CONSENT_HINT;$('business').replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=i18n.MCP_OAUTH_BUSINESS_PLACEHOLDER;placeholder.disabled=true;placeholder.selected=true;$('business').append(placeholder);for(const item of (consent.items||[])){{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;option.dataset.owner=item.owner?'1':'0';$('business').append(option)}}$('loginSection').hidden=true;$('otpSection').hidden=true;$('consent').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.add('active');status('consentStatus',i18n.MCP_OAUTH_LOGIN_OK,'success');if(support)await loadConsentCatalog();else $('business').dispatchEvent(new Event('change'))}}
+async function continueToConsent(login){{const consent=await request('/ai/mcp/oauth/authorize/session',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'ApiKey '+login.api_key}},body:JSON.stringify({{request_id:rid}})}});sessionKey=consent.consent_token;grantChannel=consent.channel||mcpChannel;const support=grantChannel==='support';$('businessField').hidden=support;if($('consentHint'))$('consentHint').textContent=support?i18n.MCP_OAUTH_SUPPORT_CONSENT_HINT:i18n.MCP_OAUTH_CONSENT_HINT;const title=$('page-title');if(title)title.textContent=support?i18n.MCP_OAUTH_H1_SUPPORT:i18n.MCP_OAUTH_H1;const eyebrow=document.querySelector('.eyebrow');if(eyebrow)eyebrow.textContent=support?i18n.MCP_OAUTH_EYEBROW_SUPPORT:i18n.MCP_OAUTH_EYEBROW;const intro=document.querySelector('.intro');if(intro)intro.innerHTML=support?i18n.MCP_OAUTH_SUPPORT_INTRO:i18n.MCP_OAUTH_INTRO;$('business').replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=i18n.MCP_OAUTH_BUSINESS_PLACEHOLDER;placeholder.disabled=true;placeholder.selected=true;$('business').append(placeholder);for(const item of (consent.items||[])){{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;option.dataset.owner=item.owner?'1':'0';$('business').append(option)}}$('loginSection').hidden=true;$('otpSection').hidden=true;$('consent').hidden=false;$('stepLogin').classList.remove('active');$('stepConsent').classList.add('active');status('consentStatus',i18n.MCP_OAUTH_LOGIN_OK,'success');if(support)await loadConsentCatalog();else $('business').dispatchEvent(new Event('change'))}}
 $('verify').addEventListener('click',async()=>{{const button=$('verify');setBusy(button,true,i18n.MCP_OAUTH_VERIFYING);status('otpStatus','');try{{const otp=asciiDigits($('otp').value.trim());if(otp.length!==6)throw Error(i18n.ERR_INVALID_OTP_FORMAT);const login=await request('/auth/login/verify-otp?session_id='+encodeURIComponent(loginSession)+'&otp_code='+encodeURIComponent(otp),{{method:'POST'}});await continueToConsent(login)}}catch(error){{status('otpStatus',error.message,'error')}}finally{{setBusy(button,false)}}}});
 async function passwordLogin(){{const button=$('passwordLogin');let attempted=false;setBusy(button,true,i18n.MCP_OAUTH_SIGNING_IN);status('status','');try{{const identifier=$('identifier').value.trim(),password=$('password').value;if(!identifier)throw Error(i18n.MCP_OAUTH_ENTER_IDENTIFIER);if(!password)throw Error(i18n.MCP_OAUTH_ENTER_PASSWORD);if(!$('captchaCode').value.trim())throw Error(i18n.MCP_OAUTH_ENTER_CAPTCHA);if(!captchaId)throw Error(i18n.MCP_OAUTH_CAPTCHA_WAIT);attempted=true;const login=await request('/auth/login',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{identifier,password,captcha_id:captchaId,captcha_code:$('captchaCode').value.trim()}})}});await continueToConsent(login)}}catch(error){{status('status',error.message,'error');if(attempted)await loadCaptcha()}}finally{{setBusy(button,false)}}}}
 $('passwordLogin').addEventListener('click',passwordLogin);
-async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...document.querySelectorAll('[data-tool-name]:checked')].map(el=>el.dataset.toolName);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const payload={{request_id:rid,approved,scopes,tool_permissions:selected}};if(mcpChannel!=='support')payload.business_id=Number($('business').value);const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(payload)}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
+async function decide(approved){{const button=approved?$('approve'):$('deny');setBusy(button,true,approved?i18n.MCP_OAUTH_CONNECTING:i18n.MCP_OAUTH_RECORDING);status('consentStatus','');try{{const selected=[...document.querySelectorAll('[data-tool-name]:checked')].map(el=>el.dataset.toolName);const hasWrite=selected.some(name=>consentCatalog.some(tool=>tool.name===name&&!tool.read_only));const scopes=['ai:tools:read'];if(hasWrite)scopes.push('ai:tools:write');if($('offline')?.checked)scopes.push('offline_access');const payload={{request_id:rid,approved,scopes,tool_permissions:selected}};if(grantChannel!=='support')payload.business_id=Number($('business').value);const result=await request('/ai/mcp/oauth/authorize/consent',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(payload)}});location.assign(result.redirect_to)}}catch(error){{status('consentStatus',error.message,'error');setBusy(button,false)}}}}
 let consentCatalog=[];
 const categoryLabels={{invoices:i18n.MCP_OAUTH_CAT_INVOICES,products:i18n.MCP_OAUTH_CAT_PRODUCTS,inventory:i18n.MCP_OAUTH_CAT_INVENTORY,people:i18n.MCP_OAUTH_CAT_PEOPLE,financial:i18n.MCP_OAUTH_CAT_FINANCIAL,crm:i18n.MCP_OAUTH_CAT_CRM,reports:i18n.MCP_OAUTH_CAT_REPORTS,workflow:i18n.MCP_OAUTH_CAT_WORKFLOW,export:i18n.MCP_OAUTH_CAT_EXPORT,integration:i18n.MCP_OAUTH_CAT_INTEGRATION,support:i18n.MCP_OAUTH_CAT_SUPPORT,other:i18n.MCP_OAUTH_CAT_OTHER}};
 async function loadConsentCatalog(){{
   const host=$('toolPermissions');host.replaceChildren();$('toolPermissionSection').hidden=true;
   const banner=$('pluginBanner');if(banner){{banner.hidden=true;banner.textContent=''}}
-  if(mcpChannel!=='support'&&!$('business').value)return;
+  if(grantChannel!=='support'&&!$('business').value)return;
   try{{
-    const body=mcpChannel==='support'?{{request_id:rid}}:{{request_id:rid,business_id:Number($('business').value)}};
+    const body=grantChannel==='support'?{{request_id:rid}}:{{request_id:rid,business_id:Number($('business').value)}};
     const result=await request('/ai/mcp/oauth/authorize/catalog',{{method:'POST',headers:{{'Content-Type':'application/json',Authorization:'Bearer '+sessionKey}},body:JSON.stringify(body)}});
     const plugin=result.plugin;
     const approve=$('approve');
@@ -669,7 +683,7 @@ async function loadConsentCatalog(){{
 }}
 $('business').addEventListener('change',loadConsentCatalog);
 $('grantAll').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=true)}});
-$('approve').addEventListener('click',()=>{{if(mcpChannel!=='support'&&!$('business').value){{status('consentStatus',i18n.MCP_OAUTH_SELECT_BUSINESS,'error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
+$('approve').addEventListener('click',()=>{{if(grantChannel!=='support'&&!$('business').value){{status('consentStatus',i18n.MCP_OAUTH_SELECT_BUSINESS,'error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
 $('identifier').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('captchaCode').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('password').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();passwordLogin()}}}});$('otp').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();$('verify').click()}}}});
 </script>
 </body>
@@ -715,7 +729,7 @@ def create_consent_session(
         raise HTTPException(400, "Authorization request expired or invalid")
     if authorization.user_id is not None:
         raise HTTPException(400, "This authorization request was already authenticated")
-    channel = mcp_resource_channel(authorization.resource, request)
+    channel = _oauth_channel_for_user(authorization.resource, request, ctx)
     if channel == "support":
         _require_support_operator(ctx)
         result: list[dict] = []
@@ -775,9 +789,9 @@ def consent_catalog(payload: dict, request: Request, db: Session = Depends(get_d
     user = db.get(User, row.user_id)
     if not user or not user.is_active:
         raise HTTPException(401, "The authenticated user is no longer active")
-    channel = mcp_resource_channel(row.resource, request)
+    ctx = AuthContext(user=user, api_key_id=0, business_id=None, db=db)
+    channel = _oauth_channel_for_user(row.resource, request, ctx)
     if channel == "support":
-        ctx = AuthContext(user=user, api_key_id=0, business_id=None, db=db)
         _require_support_operator(ctx)
         catalog = _support_consent_tools(db, ctx)
         return {
@@ -840,10 +854,10 @@ def consent(payload: dict, request: Request, db: Session = Depends(get_db)) -> d
         db.delete(row)
         db.commit()
         return {"redirect_to": target}
-    channel = mcp_resource_channel(row.resource, request)
+    ctx = AuthContext(user=user, api_key_id=0, business_id=None, db=db)
+    channel = _oauth_channel_for_user(row.resource, request, ctx)
     business_id = None
     if channel == "support":
-        ctx = AuthContext(user=user, api_key_id=0, business_id=None, db=db)
         _require_support_operator(ctx)
         tool_catalog = _support_consent_tools(db, ctx)
         unavailable_message = "A selected tool is unavailable for this support operator"
@@ -996,8 +1010,8 @@ async def token(request: Request, db: Session = Depends(get_db)) -> JSONResponse
     user = db.get(User, user_id)
     probe = AuthContext(user=user, api_key_id=0, business_id=business_id, db=db) if user else None
     channel = mcp_resource_channel(resource, request)
-    support_grant = channel == "support"
-    if support_grant != (business_id is None) or channel is None:
+    support_grant = business_id is None
+    if channel is None or (not support_grant and channel != "business"):
         db.commit()
         return _json_error("invalid_grant", "OAuth grant resource does not match the requested MCP channel")
     access_ok = bool(user and user.is_active and probe)
